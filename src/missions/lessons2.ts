@@ -8,15 +8,17 @@ import type { CueIdea } from './instructorlines.ts';
 import { boxTwoLines, stepBoxTwo } from './lessonbox.ts';
 import { driftTwoLines, stepDriftTwo } from './lessondrift.ts';
 import { nightTwoLines, stepNightTwo } from './lessonnight.ts';
+import { stepArea, stepTouch } from './lessonarea.ts';
 import { pathTwoLines, stepPathTwo } from './lessonpath.ts';
 import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
 
 /** The line each lesson opens with: what to do, step by step, and how the car should end up. */
-export const OPENING: Record<LessonId, CueIdea> = {
-  adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen',
-  adv2: FIX.lessonpath ? 'lesHbOpenP' : 'lesHbOpen',
-  adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen',
-  adv4: FIX.lessonpath ? 'lesNightOpenP' : 'lesNightOpen' };
+export const OPENING: Record<LessonId, CueIdea> = FIX.clearlessons
+  ? { adv1: 'lesWeaveOpen', adv2: 'lesBoxOpen', adv3: 'lesRingOpen', adv4: 'lesLapOpen' } : {
+    adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen',
+    adv2: FIX.lessonpath ? 'lesHbOpenP' : 'lesHbOpen',
+    adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen',
+    adv4: FIX.lessonpath ? 'lesNightOpenP' : 'lesNightOpen' };
 
 /** The line a lesson ends on when it is passed. */
 export const PRAISE: Record<LessonId, CueIdea> = { adv1: 'lesSkidDone', adv2: 'lesHbDone',
@@ -39,6 +41,10 @@ export function newLessonTwo(lessonId: LessonId): LessonState {
 export function stepLessonTwo(state: LessonState, sample: LessonSample): void {
   if (state.done || state.fail) return;
   state.t += sample.dt;
+  if (FIX.clearlessons) {
+    stepArea(state, sample);
+    stepTouch(state, sample);
+  }
   if (state.id === 'adv1') (FIX.lessonpath ? stepPathTwo : stepSkidTwo)(state, sample);
   else if (state.id === 'adv2') stepBoxTwo(state, sample);
   else if (state.id === 'adv3') stepDriftTwo(state, sample);

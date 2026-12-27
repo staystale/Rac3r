@@ -3,7 +3,9 @@
 // skid
 // lesson's run-up and stopping distance are measured (tools/scratch/n27-measure.mjs: the AE86 is at
 // 40 mph after 56 m from rest on dry road, and stops from 40 mph in 44 m on the puddle).
+import { FIX } from '../core/fixes.ts';
 import type { ConeSpot } from './ardscones.ts';
+import { RING2, arc, weaveGroups } from './lessonlay2.ts';
 import type { Point } from '../world/types.ts';
 
 /** The skid lesson: the road down, the white line, the cone, the barrier. */
@@ -24,8 +26,12 @@ export const SKID_LAY = {
  */
 export const PATH_LAY = {
   x: -100, startY: 24, lineY: 58, roadM: 3.5, wideM: 5, wideToY: 82, clusterY: 88,
-  clusterR: 0.7, endY: 112, stepM: 3,
+  clusterR: 0.7, endY: FIX.clearlessons ? 118 : 112, stepM: 3,
 };
+
+/** The cones of the weave: the cluster's three and the two groups' six, then the rows
+ * (?clearlessons). */
+export const WEAVE_CONES = FIX.clearlessons ? 9 : 3;
 
 /** @returns half the path's width at this y, m */
 export function pathHalfAt(posY: number): number {
@@ -40,6 +46,7 @@ export function pathCones(): ConeSpot[] {
   const out: ConeSpot[] = [{ x, y: clusterY - clusterR },
     { x: x - clusterR * 0.87, y: clusterY + clusterR / 2 },
     { x: x + clusterR * 0.87, y: clusterY + clusterR / 2 }];
+  if (FIX.clearlessons) out.push(...weaveGroups(x));
   for (let posY = startY; posY <= endY; posY += stepM) {
     const half = pathHalfAt(posY);
     out.push({ x: x - half, y: posY }, { x: x + half, y: posY });
@@ -61,7 +68,9 @@ export const BOX_LAY = {
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
-export const RING_LAY = { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut: 16 };
+export const RING_LAY = FIX.clearlessons
+  ? { x: RING2.x, y: RING2.y, rIn: 11, rOut: RING2.rOut, R: 19, nIn: 9, nOut: RING2.nOut }
+  : { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut: 16 };
 
 /** The cones of the skid lesson: the one to steer round, then the barrier. */
 export function skidCones(): ConeSpot[] {
@@ -107,16 +116,6 @@ export function ringCones(): ConeSpot[] {
 // the lap in the left lane: the spine south, left along Park Street, left up the east side to the
 // east roundabout (first exit), west along the cross road over the hill to the centre roundabout
 // (first exit), south down the spine to the box. The roads are the driving test's (testcentre.ts).
-const arc = (centreX: number, centreY: number, radius: number, fromDeg: number,
-  toDeg: number): Point[] => {
-  const out: Point[] = [], steps = Math.ceil(Math.abs(toDeg - fromDeg) / 10);
-  for (let i = 0; i <= steps; i++) {
-    const angle = (fromDeg + (toDeg - fromDeg) * i / steps) * Math.PI / 180;
-    out.push([centreX + radius * Math.cos(angle), centreY + radius * Math.sin(angle)]);
-  }
-  return out;
-};
-
 /** The lap's line, in order (the left lane, m). */
 export const NIGHT_ROUTE: Point[] = [
   [2, 22], [2, 48], [3.5, 56], [8, 59.6], [20, 60.2], [150, 60.2], [186, 60.2], [196, 58.5],

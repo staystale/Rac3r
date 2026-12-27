@@ -19,6 +19,21 @@ import type { Mission } from './types.ts';
 /** One goal: the headline, one line on how, and the rules the two already say. */
 interface Goal { head: string; how: string; covers?: string[] }
 
+/** @returns the four lessons' goals as a training course (?clearlessons): a headline and a line
+ * each */
+function courseGoals(lineMph: number): Record<string, Goal> {
+  return {
+    adv1: { head: 'WEAVE THE CONES', how: lineMph + ' mph at the line, brake, then weave.',
+      covers: ['early', 'slow'] },
+    adv2: { head: 'HANDBRAKE TURN IN THE BOX', how: 'Drive in, spin round, drive back out.',
+      covers: ['way', 'nose', 'out', 'spun', 'time'] },
+    adv3: { head: 'DRIFT ROUND THE CONES', how: 'One full lap. Stay inside the ring.',
+      covers: ['short', 'spin', 'lost', 'time'] },
+    adv4: { head: 'ONE LAP IN THE DARK', how: 'Lights on. Follow the arrows.',
+      covers: ['lights', 'time', 'box'] },
+  };
+}
+
 /** @returns the goals of the learner driving tests, the ARDS legs and the advanced lessons */
 function goals(): Record<string, Goal> {
   const lineMph = Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH);
@@ -46,6 +61,7 @@ function goals(): Record<string, Goal> {
     adv4: { head: 'ONE DARK, WET LAP', how: 'Follow the teacher. Stop in the box.',
       covers: ['lost', 'box'] },
   };
+  if (FIX.clearlessons) Object.assign(out, courseGoals(lineMph));
   for (const leg of ARDS_LEGS) {
     out[leg.id] = { head: 'BEAT ' + lapText(leg.targetS), how: 'One lap of ' + leg.name + '.' };
   }

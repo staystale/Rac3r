@@ -2,7 +2,7 @@
 // pane, title face and body face as the guide's cards (guidestyle.ts bodyStyled), but nothing is
 // dimmed, there are no buttons, the sim runs and every tap goes through. The box sits where no HUD
 // piece is and as far from the middle of the screen (where the car is, the road ahead) as it
-// can; the camera keeps the car out from under it as it does for the HUD (hud/keepclear.ts).
+// can. The camera takes no notice of it: a line that comes and goes never moves the view.
 import { STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled } from './guidestyle.ts';
 
 /** A screen rectangle, css px. */
@@ -17,7 +17,7 @@ const BOX_W = 280, PAD = 10, GAP = 8, EDGE = 12, SEARCH_STEP = 12;
 // next line (the cards, H, still hold every step)
 const READ_BASE_MS = 1200, READ_PER_CHAR_MS = 60, READ_MIN_MS = 2500, READ_MAX_MS = 7000;
 
-// the box drawn last frame (the camera keeps clear of it; null: none)
+// the box drawn last frame (null: none)
 let lastBox: Rect | null = null;
 // the words in hand and when they first showed, wall ms
 let shownText: string | null = null, shownAtMs = 0;
@@ -26,7 +26,7 @@ let shownText: string | null = null, shownAtMs = 0;
 export const readingMs = (text: string): number => Math.max(READ_MIN_MS,
   Math.min(READ_MAX_MS, READ_BASE_MS + READ_PER_CHAR_MS * text.length));
 
-/** @returns the box drawn last frame, or null (hud/keepclear.ts) */
+/** @returns the box drawn last frame, or null (for the tools) */
 export const examinerRect = (): Rect | null => lastBox;
 
 /** Wraps words to a width with the context's font. */
@@ -81,7 +81,7 @@ function freePlace(size: { w: number; h: number }, pieces: Rect[], viewW: number
  * @param ctx canvas context
  * @param text the words, or null for none
  * @param title the box's title (TEACHER or EXAMINER)
- * @param pieces the HUD pieces the box keeps clear of (hud.keepout; the last box is left out)
+ * @param pieces the HUD pieces the box keeps clear of (hud.keepout)
  * @param viewW the screen's width, css px
  * @param viewH the screen's height, css px
  */
@@ -101,7 +101,7 @@ export function drawExaminer(ctx: CanvasRenderingContext2D, text: string | null,
   const width = Math.min(BOX_W, viewW - EDGE * 2);
   const lines = wrapWords(ctx, text, width - PAD * 2);
   const height = PAD + STYLED_TITLE_PX + 6 + lines.length * STYLED_LINE_PX + PAD;
-  const others = pieces.filter((piece) => piece !== lastBox && piece.w > 0 && piece.h > 0);
+  const others = pieces.filter((piece) => piece.w > 0 && piece.h > 0);
   lastBox = freePlace({ w: width, h: height }, others, viewW, viewH);
   bodyStyled(ctx, title, lastBox, lines, PAD);
   ctx.restore();

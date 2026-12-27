@@ -19,10 +19,12 @@ const ALLOWED = {
     DEG: [], CONES: [NUM.L3_CONES_MAX] },
   adv4: { MPH: [], S: [NUM.L4_TIME_S, NUM.L4_WARN_S, NUM.LIGHTS_S, NUM.L4_LOST_M], DEG: [], CONES: [NUM.L4_CONES_MAX] },
 };
-const lessonOfIdea = (idea) => (/^(lesSkid|lesPath|lesTipPath)|lesCounterSkid/.test(idea) ? 'adv1'
-  : /^(lesHb|lesTipHb)|lesTipOut|lesTipNose|lesTipWay|lesTipTooFar/.test(idea) ? 'adv2'
-  : /^(lesDrift|lesNightP)|lesCounterDrift/.test(idea) ? (/^lesNight/.test(idea) ? 'adv4' : 'adv3')
-  : /^lesNight|lesCounterNight/.test(idea) ? 'adv4' : null);
+const lessonOfIdea = (idea) => (/^(lesSkid|lesPath|lesTipPath|lesWeave)|lesCounterSkid/.test(idea) ? 'adv1'
+  : /^(lesHb|lesTipHb|lesBox)|lesTipOut|lesTipNose|lesTipWay|lesTipTooFar/.test(idea) ? 'adv2'
+  : /^(lesDrift|lesRing|lesNightP)|lesCounterDrift/.test(idea) ? (/^lesNight/.test(idea) ? 'adv4' : 'adv3')
+  : /^(lesNight|lesLap)|lesCounterNight/.test(idea) ? 'adv4' : null);
+// (?clearlessons: the lines of ?lessonpath it replaces are not said)
+const RETIRED_COURSE = /^(lesPathOpen|lesHbOpenP|lesHbZone|lesHbFasterP|lesNightOpenP|lesNightP[1235]|lesNightRound|lesNightAlong|lesNightTime|lesDriftOpen|lesDriftSlowIn)/;
 // (the lines of the other setting: not said now, so not held to the figures)
 const RETIRED_BY_PATH = /^(lesSkid(Open|Foot|Brake|Stopped|Slide|Power|Into|Counter|Caught1|Done)|lesTipSlow|lesHbOpen$|lesHbFaster$|lesHbBack|lesNightOpen$|lesNightLeft|lesNightBox)/;
 const PATH_ONLY = /^(lesPath|lesTipPath|lesHbOpenP|lesHbOneOf|lesHbZone|lesHbFasterP|lesHbOutP|lesCounter|lesNightOpenP|lesNightP)/;
@@ -39,6 +41,7 @@ for (const [idea, lines] of Object.entries(LESSON_LINES)) {
   const lessonId = lessonOfIdea(idea);
   if (!lessonId) continue;
   if (FIX.lessonpath ? RETIRED_BY_PATH.test(idea) : PATH_ONLY.test(idea)) continue;
+  if (FIX.clearlessons && RETIRED_COURSE.test(idea)) continue;
   lines.forEach((line, i) => { looked++; check(lessonId, idea + '#' + (i + 1), line); });
 }
 for (const [lessonId, brief] of Object.entries(LESSON_BRIEFS)) { looked++; check(lessonId, 'brief', brief.join(' ')); }

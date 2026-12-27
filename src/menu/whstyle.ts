@@ -37,7 +37,7 @@ const WAREHOUSE_CSS = `
 #menu .tpn .st button { flex: 0 0 38px; }
 #menu .tpn .st > div { font-size: 13px; white-space: nowrap; overflow: hidden; }
 #menu .tpn .row > .usedbtn { flex: 0 0 100px; font-size: 11px; padding: 0 2px; }
-#menu .tpn.wide .row > .usedbtn { flex: 0 0 96px; }
+#menu .tpn.wide .row > .usedbtn { flex: 0 0 108px; }
 #menu .tpn .row > .carbtn { flex: 0 0 128px; font-size: 10px; padding: 0 2px; white-space: nowrap;
   overflow: hidden; }
 #menu .tpn .row > .carbtn[disabled] { opacity: 1; }

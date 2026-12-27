@@ -6,8 +6,11 @@ import type { Paint } from './types.ts';
 /** The painted marks not drawn now (the level's own list is not changed). */
 export const hiddenPaint = new Set<Paint>();
 
-/** One arrow on the ground: where, which way it points (rad), and its length (m). */
-export interface TestArrow { x: number; y: number; rot: number; len: number }
+/**
+ * One arrow on the ground: where, which way it points (rad), its length (m), and with `bend` that
+ * it turns this far (rad, negative to the left) before the head: a turn-left arrow.
+ */
+export interface TestArrow { x: number; y: number; rot: number; len: number; bend?: number }
 
 /** The arrows drawn now, as the joker lane's are (render/road.ts). */
 export const testArrows: TestArrow[] = [];

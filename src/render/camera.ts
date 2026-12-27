@@ -1,6 +1,5 @@
 // The CAMERA of the renderer: follow, speed zoom, keeping the HUD clear, the level fly-in, the
 // overview picture (painted in bands) and the menu thumbnail.
-import { leadAheadM, leadCam, leadZoomCap } from "./leadcam.ts";
 import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { LEVEL } from "../world/state.ts";
 import { meterEvent } from "../ui/meter.ts";
@@ -146,12 +145,6 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
     sideLimit = 0.2 * view.W / ppm;
     leadX = Math.max(-sideLimit, Math.min(sideLimit, hwy.camDir.x * ahead));
     leadY = hwy.camDir.y * ahead; }
-  // (?lessonpath, lesson 1: the same look-ahead, along the lesson's direction: render/leadcam.ts)
-  else if (leadCam.on && !camState.menuView) {
-    const ahead = leadAheadM(view.H, PPMz());
-    leadX = leadCam.dirX * ahead;
-    leadY = leadCam.dirY * ahead;
-  }
   // (a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
   // as a change to this look-ahead, which the blend below eases like any other)
   const rig = longRig(car);
@@ -407,8 +400,7 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // (a long vehicle's fit is a second ceiling on the target, eased by the same spring)
   const rig = longRig(car);
   const ceiling = rig ? rigZoom(rig, view, camState.reversing === true, hudArea(ctx)) : 1;
-  const cap = leadZoomCap(view.H, view.PPM, car.y);
-  const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling, cap));
+  const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling));
   springZoom(ctx, target, wallDt);
 }
 

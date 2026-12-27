@@ -7,7 +7,8 @@ import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
 import { MPS_PER_MPH, conesDown, failLesson, holdFor, say, slipOf, speedOf }
   from './lessoncore.ts';
-import { PATH_LAY, pathHalfAt } from './lessonlay.ts';
+import { PATH_LAY, WEAVE_CONES, pathHalfAt } from './lessonlay.ts';
+import { WEAVE_LAY } from './lessonlay2.ts';
 
 // s of braking before the line that is too early; m before the line the foot is asked for; s
 // standing before the nudge on
@@ -19,7 +20,7 @@ const WATER_SLIP_RAD = 0.3, WATER_SLIP_S = 0.2;
 // m past the cluster's middle where it counts as passed (the instructor's box may come back)
 const CLUSTER_PAST_M = 3;
 // the cones: the cluster's three first, then the path's
-const CLUSTER = 3;
+const CLUSTER = WEAVE_CONES;
 
 /** @returns the y of the car's front axle (the line is judged by it) */
 const frontY = (sample: LessonSample): number =>
@@ -45,24 +46,38 @@ function runUp(state: LessonState, sample: LessonSample, speed: number): void {
   say(state, FIX.praise ? 'lesPathBrakeP' : 'lesPathBrake', true);
 }
 
-/** After the line: round the cluster, inside the path, to its end. */
-function throughPath(state: LessonState, sample: LessonSample, speed: number): void {
-  const { x, clusterY, endY } = PATH_LAY, side = Math.abs(sample.x - x);
-  if (sample.knocked.slice(0, CLUSTER).some(Boolean)) failLesson(state, 'cone');
-  // (a path cone down, or the car's middle past the row of them)
-  if (conesDown(sample, CLUSTER) > 0 || side > pathHalfAt(sample.y)) failLesson(state, 'path');
-  // (the brake held with the wheels locked while the cones are near: it cannot steer)
-  // (the back stepping out on the water while swerving: COUNTER STEER)
+/** The words on the water: COUNTER STEER when the back steps out, the brake asked to be eased. */
+function waterWords(state: LessonState, sample: LessonSample, speed: number): void {
   const isSlip = slipOf(sample) > WATER_SLIP_RAD && speed > NUM.SKID_MIN_MPS;
   if (holdFor(state, 'watersl', isSlip, sample.dt) >= WATER_SLIP_S) {
     say(state, 'lesCounterSkid', true, 6);
   }
-  if (sample.frontLocked && sample.brake > 0.1 && Math.abs(clusterY - sample.y) < EASE_M
-    && sample.y < clusterY) say(state, 'lesPathEase', false, 3);
+  // (the brake held with the wheels locked while the cones are near: it cannot steer)
+  if (sample.frontLocked && sample.brake > 0.1 && Math.abs(PATH_LAY.clusterY - sample.y) < EASE_M
+    && sample.y < PATH_LAY.clusterY) say(state, 'lesPathEase', false, 3);
+}
+
+/** After the line: round the cluster, inside the path, to its end. */
+function throughPath(state: LessonState, sample: LessonSample, speed: number): void {
+  // (?testprogress: the brake after the line, for the progress box)
+  if (sample.brake >= NUM.BRAKE_PEDAL) state.mem.braked = 1;
+  const { x, clusterY, endY } = PATH_LAY, side = Math.abs(sample.x - x);
+  if (sample.knocked.slice(0, CLUSTER).some(Boolean)) failLesson(state, 'cone');
+  // (?clearlessons: any cone fails, the area rule keeps the car in; else a path cone down, or the
+  // car's middle past the row of them)
+  if (FIX.clearlessons) {
+    if (conesDown(sample, CLUSTER) > 0) failLesson(state, 'cone');
+  } else if (conesDown(sample, CLUSTER) > 0 || side > pathHalfAt(sample.y)) {
+    failLesson(state, 'path');
+  }
+  waterWords(state, sample, speed);
   if (holdFor(state, 'idle', speed < NUM.STILL_MPS && sample.y < endY, sample.dt) > IDLE_S) {
     say(state, 'lesPathGo', false, 6);
   }
-  if (sample.y > clusterY + CLUSTER_PAST_M) state.mem.passedCluster = 1;
+  // (?clearlessons: past the cluster the way back in through the gap is said)
+  if (FIX.clearlessons && sample.y > clusterY + CLUSTER_PAST_M) say(state, 'lesWeaveBack', true);
+  const lastY = FIX.clearlessons ? WEAVE_LAY.groupY : clusterY;
+  if (sample.y > lastY + CLUSTER_PAST_M) state.mem.passedCluster = 1;
   if (sample.y >= endY) state.done = true;
 }
 

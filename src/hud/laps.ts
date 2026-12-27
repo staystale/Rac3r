@@ -5,6 +5,9 @@ import { LEVEL } from '../world/state.ts';
 import { HUDCOL } from './hudpalette.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { driftHud } from '../game/driftqual.ts';
+import { FIX } from '../core/fixes.ts';
+import { progressNow } from '../missions/progressnow.ts';
+import type { Progress } from '../missions/testprogress.ts';
 import { fmtTime, drawHudPanel, drawHudLabel, drawHudRow, rowRoom, LAP_ROW_H } from './widgets.ts';
 import type { DriftHud } from '../game/driftqual.ts';
 import type { HudRace, HudStage, HudGame } from './hudtypes.ts';
@@ -403,6 +406,29 @@ function drawHudLapDrift(ctx: CanvasRenderingContext2D, drift: DriftHud, lapRect
 }
 
 /**
+ * (?testprogress) The lap box in a lesson or a learner test: what part it is, how far it has got,
+ * and the bar under it in the fuel gauge's style (lesson 1's in three pieces).
+ * @param ctx the HUD canvas
+ * @param progress what to show
+ * @param lapRect the lap panel rectangle
+ */
+function drawHudLapProgress(ctx: CanvasRenderingContext2D, progress: Progress, lapRect: HudRect) {
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: progress.label, style: HEAD_STYLE },
+    { text: progress.value, style: { size: 11, weight: 700, col: HUDCOL.value } });
+  const barX = lapRect.x + 8, barW = lapRect.w - 16, barY = lapRect.y + 24, gap = 2;
+  const colour = progress.isGood ? HUDCOL.live : HUDCOL.cold;
+  const pieces = progress.parts ?? [progress.share], width = (barW - gap * (pieces.length - 1))
+    / pieces.length;
+  pieces.forEach((share, i) => {
+    const left = barX + i * (width + gap);
+    ctx.fillStyle = HUDCOL.gaugeWell;
+    ctx.fillRect(left, barY, width, 4);
+    ctx.fillStyle = share >= 1 ? HUDCOL.live : colour;
+    if (share > 0) ctx.fillRect(left, barY, Math.max(2, width * Math.min(1, share)), 4);
+  });
+}
+
+/**
  * Top-right, under speed: lap counter & timer (circuit levels only).
  * @param ctx
  * @param game the game
@@ -413,6 +439,12 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
   if (LEVEL.subtrack && game.lap) {
     const lapRect = rects.lap;
     drawHudPanel(ctx, lapRect);
+    // (?testprogress: a lesson or a learner test shows how far it has got instead)
+    const progress = FIX.testprogress ? progressNow() : null;
+    if (progress) {
+      drawHudLapProgress(ctx, progress, lapRect);
+      return;
+    }
     // (the run's score in place of the lap's clock - drift judging ignores time)
     const drift = driftHud();
     if (drift) {

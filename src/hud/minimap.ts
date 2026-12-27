@@ -16,6 +16,8 @@
 // the window.
 
 import { LEVEL } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
+import { progressNow as testProgressNow } from '../missions/progressnow.ts';
 import { MARGIN } from './widgets.ts';
 import { COMPASS_PX, drawCompass } from './compass.ts';
 import { nextGateHeading } from '../game/gates.ts';
@@ -133,6 +135,9 @@ let shownNow = () => false;
 // is the progress bar shown: null = with the window (no HUD list); main.ts hands in the source
 let progressNow: (() => boolean) | null = null;
 // the endless highway too (not there)
+
+/** @returns whether a lesson's or test's own progress box takes the bar's place (?testprogress) */
+const barHidden = (): boolean => FIX.testprogress && testProgressNow() !== null;
 // the main view's css px per m (the camera zoom included)
 let viewScale = () => 20;
 
@@ -375,7 +380,7 @@ export function drawHudMinimap(ctx: CanvasRenderingContext2D, hud: HudState, rec
     drawCompass(ctx, spot.x, spot.y, game.car.heading, nextGateHeading());
     return;
   }
-  const mapShown = shownNow(), barShown = progressNow ? progressNow() : mapShown;
+  const mapShown = shownNow(), barShown = !barHidden() && (progressNow ? progressNow() : mapShown);
   if (!mapShown && !barShown) return;
   if (!sub || !sub.pts || sub.pts.length < 2) return;
   if (mapState.level !== LEVEL) Object.assign(mapState, { level: LEVEL, idx: 0, heading: null });
@@ -397,7 +402,7 @@ export function minimapBox(rects: HudRects): HudRect | null {
     return { x: spot.x, y: spot.y, w: COMPASS_PX, h: COMPASS_PX + 14 };
   }
   const sub = LEVEL.subtrack;
-  const mapShown = shownNow(), barShown = progressNow ? progressNow() : mapShown;
+  const mapShown = shownNow(), barShown = !barHidden() && (progressNow ? progressNow() : mapShown);
   if ((!mapShown && !barShown) || !sub || !sub.pts || sub.pts.length < 2) return null;
   const { x, y } = minimapAt(rects), bar = barShown && !LEVEL.endless ? 4 : 0;
   return { x, y, w: SIZE, h: (mapShown ? SIZE + 5 : 0) + bar };

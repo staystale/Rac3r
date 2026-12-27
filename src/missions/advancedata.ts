@@ -6,6 +6,7 @@ import { ADV_IDS, PLACE } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
 import { FIX } from '../core/fixes.ts';
 import { BOX_LAY, NIGHT_BOX, PATH_LAY, RING_LAY, SKID_LAY } from './lessonlay.ts';
+import { LANE_LAY, NIGHT2_BOX, NIGHT2_START_Y, RING_LIMIT_M } from './lessonlay2.ts';
 import { LESSON_BRIEFS } from './lessonbrief.ts';
 import type { Mission } from './types.ts';
 import type { Paint } from '../world/types.ts';
@@ -76,21 +77,32 @@ const PULL_LINE: Paint = { kind: 'line', x: BOX_LAY.pullX, y: BOX_LAY.y - BOX_LA
 // skid lesson's white line (the long pull line is not drawn then)
 const PULL_ZONE: Paint = { kind: 'box', x: BOX_LAY.pullX, y: BOX_LAY.y, w: 2 * BOX_LAY.zoneM,
   h: 2 * BOX_LAY.gateHalfM, lw: 0.35, tone: 0.95 };
-const NIGHT_PAINT: Paint[] = [{ kind: 'box', x: NIGHT_BOX.x, y: NIGHT_BOX.y, w: NIGHT_BOX.wid,
-  h: NIGHT_BOX.len, lw: 0.25, tone: 0.95 },
-{ kind: 'line', x: NIGHT_BOX.x - NIGHT_BOX.wid / 2, y: NIGHT_BOX.y + NIGHT_BOX.len / 2, lw: 0.5,
-  tone: 0.95, pts: [[NIGHT_BOX.x - NIGHT_BOX.wid / 2 - 0.4, NIGHT_BOX.y + NIGHT_BOX.len / 2],
-    [NIGHT_BOX.x + NIGHT_BOX.wid / 2 + 0.4, NIGHT_BOX.y + NIGHT_BOX.len / 2]] }];
+// (the lap's stop box: ?clearlessons has it on the spine, where the lap now ends)
+const BOX4 = FIX.clearlessons ? NIGHT2_BOX : NIGHT_BOX;
+const NIGHT_PAINT: Paint[] = [{ kind: 'box', x: BOX4.x, y: BOX4.y, w: BOX4.wid,
+  h: BOX4.len, lw: 0.25, tone: 0.95 },
+{ kind: 'line', x: BOX4.x - BOX4.wid / 2, y: BOX4.y + BOX4.len / 2, lw: 0.5,
+  tone: 0.95, pts: [[BOX4.x - BOX4.wid / 2 - 0.4, BOX4.y + BOX4.len / 2],
+    [BOX4.x + BOX4.wid / 2 + 0.4, BOX4.y + BOX4.len / 2]] }];
+// (?clearlessons: lesson 3's limit, a painted ring that ends the lesson when the car leaves it)
+const RING_PAINT: Paint[] = [{ kind: 'ring', x: RING_LAY.x, y: RING_LAY.y, r: RING_LIMIT_M, lw: 0.5,
+  tone: 0.95 }];
 
 /** The rebuilt lessons (?advlessons2) as missions: each with its brief, the prompt as data. */
 const ADV_MISSIONS_TWO: Mission[] = [
   { ...lessonOf('adv1', 'truenoh-ae86', { x: SKID_LAY.x, y: SKID_LAY.startY,
     heading: Math.PI / 2 }, [WHITE_LINE]), brief: LESSON_BRIEFS.adv1 },
-  { ...lessonOf('adv2', 'truenoh-ae86', { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
-    FIX.lessonpath ? [PULL_ZONE] : [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
-  { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
-    heading: Math.PI / 2 }, []), brief: LESSON_BRIEFS.adv3 },
-  { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),
+  { ...lessonOf('adv2', 'truenoh-ae86', FIX.clearlessons
+    ? { x: LANE_LAY.x, y: LANE_LAY.startY, heading: Math.PI / 2 }
+    : { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
+  FIX.clearlessons ? [] : FIX.lessonpath ? [PULL_ZONE] : [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
+  // (?clearlessons: on the left of the island, facing up the screen, the way the arrows go)
+  { ...lessonOf('adv3', 'drift-s13', FIX.clearlessons
+    ? { x: RING_LAY.x - RING_LAY.R, y: RING_LAY.y, heading: -Math.PI / 2 }
+    : { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, heading: Math.PI / 2 },
+  FIX.clearlessons ? RING_PAINT : []), brief: LESSON_BRIEFS.adv3 },
+  { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: FIX.clearlessons ? NIGHT2_START_Y : 22,
+    heading: Math.PI / 2 }, NIGHT_PAINT),
     brief: LESSON_BRIEFS.adv4 },
 ];
 

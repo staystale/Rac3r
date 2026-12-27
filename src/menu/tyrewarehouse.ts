@@ -25,6 +25,7 @@ import { BAYS } from './whdata.ts';
 import { createFloor } from './whfloor.ts';
 import { ensureWarehouseStyle } from './whstyle.ts';
 import { addButton, addElement } from './widgets.ts';
+import type { TopModel } from './tyrebars.ts';
 import type { FlickerLayer } from './tyreflicker.ts';
 import type { Floor, FloorModel, Pick } from './whfloor.ts';
 import type { TyreEntry } from './tyredata.ts';
@@ -118,26 +119,41 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
     : { words: `BUY £${price.toLocaleString('en-GB')}`, locked: false };
 }
 
+/** @returns how full the rack is, e.g. "5 OF 20" */
+const rackCount = (warehouse: Warehouse): string =>
+  `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
+
+/** @returns the line under the tyre: what was bought, or why it does not fit (none: it fits) */
+function noteOf(warehouse: Warehouse, entry: TyreEntry | null): TopModel['fitNote'] {
+  if (warehouse.bought) {
+    // (landscape: one short line, so the floor keeps its height)
+    const words = isTallNow() ? warehouse.bought : 'BOUGHT ✓ RACK ' + rackCount(warehouse);
+    return { words, isBad: false, isGood: true };
+  }
+  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
+  if (!fit || fit.kind === 'fits') return undefined;
+  return fit.kind === 'none' ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
+    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
+      + carWords(fit.otherCar!), isBad: false };
+}
+
 /** Paints the top band. */
 function paintTop(warehouse: Warehouse): void {
   const entry = entryOf(warehouse), picked = warehouse.picked, isTall = isTallNow();
-  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  const note = warehouse.bought ? { words: warehouse.bought, isBad: false,
-    isGood: true }
-    : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
-    ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
-    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
-      + carWords(fit.otherCar!), isBad: false };
+  const note = noteOf(warehouse, entry);
   const sold = !!picked && picked.kind === 'used'
     && boughtToday(warehouse.save, storyDay()).includes(picked.place);
+  const onCar = onTheCar(warehouse.carId, warehouse.save, {});
+  // (landscape, just bought and fitted: the tyre looked at is the one on the car, told once)
+  const isToldTwice = !isTall && !!warehouse.bought && onCar.tyre === entry?.tyre;
   paintWarehouseTop(warehouse.menu, warehouse.top, { mode: picked?.kind === 'used' ? 'used'
     : 'shop', carName: carWords(warehouse.carId), money: warehouse.save.money, entry,
   fits: true, price: !picked ? 0 : picked.kind === 'new' ? setPrice(picked.tyre)
     : priceOf(picked), isSold: sold, isTall, fitNote: note,
   hint: `${bay.words}: ${count} TYRES · TAP A STACK`,
-  onCar: onTheCar(warehouse.carId, warehouse.save, {}) },
+  onCar: isToldTwice ? undefined : onCar },
   ownedModels(warehouse.save).length > 1, () => switchCar(warehouse));
 }
 
@@ -249,7 +265,7 @@ function switchCar(warehouse: Warehouse): void {
  */
 function finishBuy(warehouse: Warehouse, isDone: boolean, isForRack: boolean): void {
   if (!isDone) return;
-  const sets = `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
+  const sets = rackCount(warehouse);
   warehouse.bought = isForRack ? `BOUGHT ✓ ON YOUR RACK · ${sets}`
     : `BOUGHT ✓ ON YOUR CAR · OLD SET ON THE RACK · ${sets}`;
   autoSave();

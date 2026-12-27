@@ -19,6 +19,8 @@ const TOUCH_FAILS: Record<string, FailWay> = {
   contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
   reset: { why: 'YOU USED RESET', tip: 'lesTipReset' },
   rolled: { why: 'YOU ROLLED IT', tip: 'lesTipRolled' },
+  // (?clearlessons: every lesson ends at once outside its area, missions/lessonarea.ts)
+  ...(FIX.clearlessons ? { area: { why: 'YOU LEFT THE AREA', tip: 'lesTipArea' as const } } : {}),
 };
 
 /**
@@ -31,7 +33,8 @@ export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
       + ' MPH', tip: FIX.lessonpath ? 'lesTipPathSlow' : 'lesTipSlow' },
     late: { why: 'THE BRAKE CAME TOO LATE', limit: 'MAX ' + NUM.REACT_S + ' S AFTER THE LINE',
       tip: 'lesTipLate' },
-    cone: { why: FIX.lessonpath ? 'YOU HIT THE CONES' : 'YOU HIT THE CONE', tip: FIX.lessonpath
+    cone: { why: FIX.clearlessons ? 'YOU HIT A CONE' : FIX.lessonpath ? 'YOU HIT THE CONES'
+      : 'YOU HIT THE CONE', tip: FIX.lessonpath
       ? 'lesTipPathCone' : 'lesTipCone' },
     ...(FIX.lessonpath ? { path: { why: 'YOU LEFT THE PATH', tip: 'lesTipPath' as const } } : {}),
     barrier: { why: 'YOU WENT PAST THE BARRIER', tip: 'lesTipBarrier' },
@@ -57,13 +60,21 @@ export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
     time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.DRIFT_TIMEOUT_S + ' S',
       tip: 'lesTipDriftTime' }, ...TOUCH_FAILS },
   adv4: { lights: { why: 'LIGHTS OFF', limit: 'ON BY ' + NUM.LIGHTS_S + ' S', tip: 'lesTipLights' },
-    time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.L4_TIME_S + ' S', tip: 'lesTipTime' },
+    time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.L4_TIME_S + ' S',
+      tip: FIX.clearlessons ? 'lesLapTime' : 'lesTipTime' },
     cones: { why: 'TOO MANY CONES DOWN', limit: 'MAX ' + NUM.L4_CONES_MAX,
       tip: 'lesTipNightCone' },
     lost: { why: 'OFF THE ROUTE', limit: 'MAX ' + NUM.L4_LOST_M + ' M', tip: 'lesTipRoute' },
     box: { why: 'PAST THE BOX', limit: 'MAX ' + NUM.L4_PAST_BOX_M + ' M', tip: 'lesTipBox' },
     ...TOUCH_FAILS },
 };
+
+// (?clearlessons: the ways the rebuilt lessons no longer have: lesson 1's slides and barrier, the
+// path, lesson 4's cones and stray)
+if (FIX.clearlessons) {
+  for (const key of ['late', 'notcaught', 'barrier', 'spin', 'path']) delete LESSON_FAILS.adv1[key];
+  for (const key of ['cones', 'lost']) delete LESSON_FAILS.adv4[key];
+}
 
 /**
  * A way of failing as the card and the end sheet write it.
