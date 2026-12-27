@@ -37,6 +37,8 @@ const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
 const SHEETS_AHEAD = 2;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
+// the longest the cruise waits for its strips (a slow device), then the level is changed plainly
+const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
 const LINE_AHEAD_S = 0.8;
 // ms the new level's light comes in over the same fields, and the least of it when the join is near
@@ -118,9 +120,10 @@ interface Trip {
   plain: (() => void) | null;
   /** m / s on the wall clock at the peak */
   speed: number;
-  /** m along the trip (live phases), ms of the last frame, ms since the phase began */
+  /** m along the trip (live phases); ms: the last frame, the cruise's start, the phase so far */
   metres: number;
   lastMs: number;
+  cruiseAt: number;
   phaseMs: number;
   /** the climb's middle of the follow camera */
   from: Spot;
@@ -182,7 +185,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
     layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView),
-    phase: 'ready', rock: null,
+    phase: 'ready', cruiseAt: 0, rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
@@ -411,6 +414,7 @@ function stepClimb(one: Trip, dt: number): void {
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
+  one.cruiseAt = one.lastMs;
   setPhase(one, 'cruise');
 }
 
@@ -440,6 +444,7 @@ const coveredFrom = (one: Trip, index: number): number =>
 function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
+  if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   const inHand = one.nextStrip - Math.floor(one.metres / one.size.stepM + 0.5);
   if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= stripsAhead(one)) return;
   one.layer.start(one.metres);
