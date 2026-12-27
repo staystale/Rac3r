@@ -14,6 +14,7 @@ import { ROSTER } from '../cars.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { PROFILES } from '../render/carprofile.ts';
 import { STICKER_SPOTS, brandOf, cleanStickers, wearableBrands } from '../stickers.ts';
+import { spotsOnCar } from '../liverypicks.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import type { Menu } from '../menu.ts';
 import type { SponsorBrand, SponsorTier } from '../sponsors.ts';
@@ -38,11 +39,11 @@ type Pick = { id: StickerSpot | 'both'; name: string };
  * @returns the rows
  */
 function spotsOf(carId: string): Pick[] {
-  const rows: Pick[] = STICKER_SPOTS.map((spot) => ({ ...spot }));
-  // (an open-wheeler has no windscreen: its doors are its sidepods)
+  const rows: Pick[] = spotsOnCar(carId).map((spot) => ({ ...spot }));
+  // (an open-wheeler's doors are its sidepods)
   if (!PROFILES[carId]?.open) return [...rows, { id: 'both', name: 'BOTH DOORS' }];
-  return [...rows.filter((spot) => spot.id !== 'windscreen').map((spot) => ({ ...spot,
-    name: spot.name.replace('DOOR', 'POD') })), { id: 'both', name: 'BOTH PODS' }];
+  return [...rows.map((spot) => ({ ...spot, name: spot.name.replace('DOOR', 'POD') })),
+    { id: 'both', name: 'BOTH PODS' }];
 }
 
 /**

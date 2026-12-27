@@ -396,10 +396,10 @@ export const FIX = {
     && atLoad('frontrunners'),
   // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight
   evenfront: atLoad('evenfront'),
-  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, pattern, rims and sponsor
-  // stickers come from its driver's name, how good it is and the event - rookies plain and faded,
-  // amateurs two colours and local sponsors, pros a full race design and big sponsors; no sponsors
-  // on the road (rivallooks.ts, game/grid.ts dressRival); off, the grid's liveries as they were
+  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, rims and stickers, all
+  // of the player's own shops, come from its driver's name, how good it is and the event - rookies
+  // one dull colour, amateurs two and a sponsor, pros three and a sticker on every spot; none on
+  // the road (rivallooks.ts, game/grid.ts liveriesOfField); off, the grid's liveries as they were
   rivallooks: atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
@@ -655,18 +655,20 @@ export const FIX = {
   // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
-  // ?advlicence=1 (owner 12-25, needs ?story and ?storyhub): LICENCES > ADVANCED LICENCE opens
-  // four lessons at the Test Centre, ticked when really done; 15 rep once all four; off, as before
+  // ?advlicence=1 (owner 12-25, needs ?story, ?storyhub): LICENCES > ADVANCED LICENCE, four lessons
   advlicence: atLoad('advlicence'),
-  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt: each says what to
-  // do and how the car should end up, and coaches by what the car does; off, as before
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt: each says what to do
+  // and how the car should end up, and coaches by what the car does; off, the lessons as before
   advlessons2: atLoad('advlessons2'),
-  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
-  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
-  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
-  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
-  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  // ?licflow=1 (owner 12-26, needs ?story, ?storyhub): LICENCES has a submenu for each; RESET and
+  // RESTART start the attempt again with its prompt; the end sheet is PASSED or NOT YET, ACCEPT or
+  // RETRY; the licences held show as symbols, and ADVANCED as a stamp on the driving licence
   licflow: atLoad('licflow'),
+  // ?rolledit=1: a car that ends on its side or roof fails a licence mission: YOU ROLLED IT; one
+  // that lands on its wheels drives on (missions/rolled.ts); off, a roll fails as a hit
+  rolledit: atLoad('rolledit'),
+  // ?lessontips=1: drift control says to go in slowly; the ring lap allows 2 s off the road, not 1
+  lessontips: atLoad('lessontips'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
@@ -678,9 +680,7 @@ export const FIX = {
   // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
   // lighter backing (menu/clearcards.ts); off, the cards are as before
   clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
-  // ?cleartests=1 (owner 12-27): while a Test Centre test runs, the other tests' loose cones and
-  // painted marks are away (back when it ends, restarts or is left) and the joker arrow points the
-  // way at a turn (missions/cleartests.ts); off, as it was
+  // ?cleartests=1 (owner 12-27): Test Centre tests clear: others' cones and paint away, arrows
   cleartests: atLoad('cleartests'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
@@ -763,10 +763,10 @@ export const FIX = {
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
   // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
   trophyset: atLoad('trophyset'),
-  // ?trophyhome=1 (owner 12-26; with ?trophyset=1 and the Story hub): a new best is presented at
-  // the last round's ACCEPT, before the trip home; ACCOLADES is a trophy room of your home (MORE,
-  // a tap on the house); menu/trophyhome.ts, trophyroom.ts, accoladegrid.ts; off, as before
+  // ?trophyhome=1 (owner 12-26; with ?trophyset): a new best at ACCEPT, the trophy room, ACCOLADES
   trophyhome: atLoad('trophyhome'),
+  // ?topthree=1 (owner 12-27; with ?trophyset): only a podium finish lights and counts a trophy
+  topthree: atLoad('topthree'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before

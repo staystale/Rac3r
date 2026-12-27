@@ -4,7 +4,7 @@
 // idea: how it was set off, whether it was asked for and whether it was SAID; and the end of each
 // run (the sheet's headline and the next try's tip). Exit 1 when an idea is never asked for, two
 // lines overlap, or a coaching line follows another within COACH_GAP_S.
-//   node tools/lessoncuecheck.mjs [adv1|adv2|adv3|adv4] [--runs]
+//   [LESSONTIPS=1] node tools/lessoncuecheck.mjs [adv1|adv2|adv3|adv4] [--runs]
 import * as Lab from '../src/lab.ts';
 const { step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../src/vehicle.ts');
 const { SURFACES } = await import('../src/world/surfaces.ts');
@@ -20,6 +20,7 @@ const { lcg } = await import('../src/core/random.ts');
 const { gameCar } = await import('./scratch/advancedcond.mjs');
 const drivers = await import('./scratch/n27drivers.mjs');
 const { gripCircle } = await import('./scratch/advdrivers.mjs');
+const { FIX } = await import('../src/core/fixes.ts');
 const lay = await import('../src/missions/lessonlay.ts');
 
 Lab.setLevel('testcentre');
@@ -242,6 +243,10 @@ const lap = (car) => {
 };
 drive('adv3', 'good', ring);
 drive('adv3', 'too gentle, never slides', drivers.ringDriver(11, 'grip', 'lazy'));
+drive('adv3', 'goes in too quickly, stays on the road', (car) => gripCircle(car, 12, RING_LAY.R, RING_LAY,
+  0.05), { maxS: 15 });
+drive('adv3', 'at a good speed, never turns in', (car) => gripCircle(car, 9.8, RING_LAY.R, RING_LAY,
+  0.05), { maxS: 15 });
 drive('adv3', 'spins at once', drivers.ringDriver(11, 'spin'));
 drive('adv3', 'slides 0.3 s, then grips round', afterSlide(0.3, lap));
 drive('adv3', 'slides 1 s, then grips round', afterSlide(1, lap));
@@ -308,11 +313,13 @@ drive('adv4', 'four cones down', night('good'), { downFrom: 4 });
 
 // ---------------------------------------------------------------- the list
 // (the ends the engine's own touch and reset rules give: the same tip for every lesson)
-const ENGINE_TIPS = ['lesTipHit', 'lesTipReset'];
+const ENGINE_TIPS = ['lesTipHit', 'lesTipReset', 'lesTipRolled'];
+// (the words of the other setting of ?lessontips: LESSONTIPS=1 runs this check with it on)
+const OTHERS = FIX.lessontips ? ['lesDriftOpen'] : ['lesDriftSlowIn', 'lesDriftQuick'];
 const lessonOf = { lesSkid: 'adv1', lesHb: 'adv2', lesDrift: 'adv3', lesNight: 'adv4' };
 for (const idea of Object.keys(LESSON_LINES)) {
   const own = Object.keys(lessonOf).find((start) => idea.startsWith(start));
-  if (only && own && lessonOf[own] !== only) continue;
+  if (OTHERS.includes(idea) || (only && own && lessonOf[own] !== only)) continue;
   const how = ENGINE_TIPS.includes(idea) ? 'the engine\'s rule' : asked.get(idea);
   console.log([idea.padEnd(18), how ? 'asked' : 'NEVER ASKED', said.has(idea)
     || ENGINE_TIPS.includes(idea) ? 'SAID' : 'not said', how ?? ''].join(' | '));

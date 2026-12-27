@@ -96,6 +96,17 @@ async function takeShots() {
     const picks = [{ i: -1, label: 'YOU' }, ...dealt.types.map((type, i) => ({ i,
       label: type.toUpperCase() }))];
     console.log('PIC ' + grid.name + '-large ' + await enlarge(page, picks, 5, 3));
+    // the cars as they stand on the grid, against what the shops offer
+    console.log(grid.name + ' not in the shop: ' + JSON.stringify(await page.evaluate(async () => {
+      const P = await import('/src/liverypicks.ts'), S = await import('/src/stickers.ts');
+      const brands = S.wearableBrands().map((brand) => brand.id);
+      return window.__game.ai.map(({ car: { spec } }) => spec).filter((spec) =>
+        [spec.paint, spec.trim, spec.third].some((colour) => !P.PAINT_PICKS.includes(colour))
+        || !P.SPOKE_PICKS.includes(spec.spokes)
+        || Object.entries(S.stickersInLooks(spec.stickers)).some(([spot, brand]) =>
+          !brands.includes(brand) || !P.spotsOnCar(spec.id.split('#')[0]).some(({ id }) =>
+            id === spot))).map((spec) => spec.id);
+    })));
     if (grid.name !== 'mixed') continue;
     for (const type of ['rookie', 'amateur', 'pro']) {
       console.log('PIC one-' + type + ' ' + await enlarge(page,

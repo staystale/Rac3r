@@ -27,6 +27,8 @@ import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, 
   from './ardscones.ts';
 import { isOffGround } from './instructorplan.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
+import { contactHits, lyingWord, rollNow } from './rolled.ts';
+import { roadGraceS } from './goalfails.ts';
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
@@ -128,8 +130,7 @@ export function startMission(): void {
   shared.cutsJudged = false;
   game.coneTally = undefined;
   clearArdsCones();
-  clearLesson();
-  clearTests(chosen);
+  clearLesson(); clearTests(chosen);
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
   const { x, y, heading } = mission.start;
@@ -152,10 +153,10 @@ export function startMission(): void {
  */
 function newRun(mission: Mission): Run {
   const { x, y } = mission.start;
-  return { mission, t: 0, cuts0: game.car._cuts || 0, lapS: 0, hits0: game.car.dmgHits || 0,
+  return { mission, t: 0, cuts0: game.car._cuts || 0, lapS: 0, hits0: contactHits(game.car),
     touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
-    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
+    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: contactHits(game.car), prevKmh: 0,
     struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(), lesson: null,
@@ -263,12 +264,12 @@ function conesFail(active: Run): boolean {
  */
 function brokenRule(active: Run): MissionWhy | null {
   const { rules } = active.mission, car = game.car;
-  if (rules.contact && (car.dmgHits || 0) > active.hits0) return 'contact';
+  if (rules.contact && contactHits(car) > active.hits0) return 'contact';
   if (conesFail(active)) return 'cones';
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.cuts && (car._cuts || 0) > active.cuts0) return 'cut';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
-  if (rules.road && active.off > rules.road.graceS) return 'road';
+  if (rules.road && active.off > roadGraceS(active.mission)) return 'road';
   return brokenLaterRule(active);
 }
 
@@ -473,6 +474,17 @@ function stepLessonRun(active: Run, dt: number): MissionWhy | null {
   return lesson.fail ? 'lesson' : null;
 }
 
+/** @returns the rule this step broke: the mission's, the lesson's or the step in hand's, or null */
+function judge(active: Run, dt: number): MissionWhy | null {
+  const { goal } = active.mission;
+  return brokenRule(active) ?? stepLessonRun(active, dt)
+    ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
+}
+
+/** @returns the sheet's row for a car on its side or roof */
+const rolledLine = (why: MissionWhy): SheetLine[] => (why === 'rolled'
+  ? [{ label: 'THE CAR', value: lyingWord(game.car), ok: false }] : []);
+
 /**
  * One sim step of the running mission.
  * @param dt the step, s
@@ -484,12 +496,13 @@ export function stepMission(dt: number): void {
   if (active.mission.rules.courseCones) {
     game.coneTally = { hits: stepArdsCones(shared.lapState.lap, dt), allowed: conesAllowed() };
   }
-  const { goal } = active.mission;
-  const broken = brokenRule(active) ?? stepLessonRun(active, dt)
-    ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
+  const roll = rollNow(game.car);
+  const broken = roll ? null : judge(active, dt);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
   if (FIX.instructor && !active.lesson) stepInstructor(active.mission, dt, active.exam.say);
-  if (broken) finish(broken);
+  if (roll === 'over') finish('rolled');
+  else if (broken) finish(broken);
+  else if (roll) return;
   else if (goalMet(active)) finishMet(active);
   else hint(active);
 }
@@ -510,6 +523,7 @@ const HEADLINE: Record<MissionWhy, string> = {
   weave: 'FAILED: YOU DID NOT WEAVE THE CONES', minors: 'FAILED: TOO MANY MINOR FAULTS',
   wrongside: 'FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD',
   cut: 'FAILED: TRACK LIMITS', slow: 'FAILED: TOO SLOW', lesson: 'NOT YET',
+  rolled: 'FAILED: YOU ROLLED IT',
 };
 
 // (the race licence test's own words where the driving test's do not fit)
@@ -529,7 +543,7 @@ const headlineOf = (mission: Mission, why: MissionWhy): string =>
  */
 function touchLines(active: Run, why: MissionWhy): SheetLine[] {
   const { rules, goal } = active.mission;
-  const hits = (game.car.dmgHits || 0) - active.hits0, cones = conesTouched(active).knocked;
+  const hits = contactHits(game.car) - active.hits0, cones = conesTouched(active).knocked;
   const touch: SheetLine[] = [];
   if (rules.contact) touch.push({ label: 'HITS', value: String(hits || 'NONE'), ok: !hits });
   if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
@@ -557,7 +571,7 @@ function touchAdvice(active: Run): string[] {
   const { rules } = active.mission, out: string[] = [];
   const touched = (game.car.dmgTouches || 0) > active.touches0;
   if (rules.contact && active.struck) out.push('HIT WHILE STANDING STILL: NOT COUNTED');
-  else if (rules.contact && touched && (game.car.dmgHits || 0) === active.hits0) {
+  else if (rules.contact && touched && contactHits(game.car) === active.hits0) {
     out.push('A LIGHT TOUCH');
   }
   const { brushed } = conesTouched(active);
@@ -679,6 +693,7 @@ function lessonSheetLines(active: Run, why: MissionWhy): SheetLine[] {
     out.push({ label: why === 'reset' ? 'RESET' : 'HITS', value: why === 'reset' ? 'USED' : 'YES',
       ok: false });
   }
+  out.push(...rolledLine(why));
   if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   return out;
 }
@@ -694,14 +709,14 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (active.lesson) return lessonSheetLines(active, why);
   const { rules, goal } = active.mission, out: SheetLine[] = [];
   out.push(...goalLines(active, why));
-  out.push(...touchLines(active, why));
+  out.push(...rolledLine(why), ...touchLines(active, why));
   out.push(...cutLines(active, why));
   // (a test shows the road and speed rows only when one of them failed it: room for the minors)
   const isTest = rules.minors !== undefined;
   if (rules.road && (!isTest || why === 'road')) {
     out.push({ label: rules.road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD',
       value: active.offMax.toFixed(1) + ' S (MAX '
-      + rules.road.graceS + ' S)', ok: why !== 'road' });
+      + roadGraceS(active.mission) + ' S)', ok: why !== 'road' });
   }
   if (rules.speed && (!isTest || why === 'speed')) {
     out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',

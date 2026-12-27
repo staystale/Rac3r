@@ -70,7 +70,7 @@ const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle
   holdUp: 3, cone: 2, brakeNow: 1.5, advLights: 4, advFaster: 4, advSlowDark: 4, advCaught: 4,
   advDriftMore: 4, advDriftFar: 4, lesSkidFoot: 1.5, lesSkidSlide: 10,
   lesSkidInto: 1.5, lesSkidCounter: 1, lesSkidPower: 2, lesDriftInto: 1.5, lesDriftTurn: 1.5,
-  lesDriftHalf: 2, lesDriftCounter: 1, lesDriftHold: 1, lesDriftPower: 2 };
+  lesDriftHalf: 2, lesDriftCounter: 1, lesDriftHold: 1, lesDriftPower: 2, lesDriftQuick: 1.5 };
 // s before an idea may be said again (an idea not listed is said once a run)
 const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 25,
   brakeLater: 25, pace: 30, throttle: 20, gentle: 18, offTrack: 15, room: 20, praise: 25,
@@ -80,7 +80,8 @@ const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 2
   lesNearNightCone: 999, lesNearIsland: 60 };
 // who wins when several are wanted: lower first
 const PRIORITY: Partial<Record<CueIdea, number>> = { failContact: 0, failCut: 0, failSlow: 0,
-  nearSlow: 0, nearCones: 1, failCones: 0, failRoad: 0, failReset: 0, lesNightLights: 0, cone: 2,
+  nearSlow: 0, nearCones: 1, failCones: 0, failRoad: 0, failReset: 0, failRolled: 0,
+  lesNightLights: 0, cone: 2,
   start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
   brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };

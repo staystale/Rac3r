@@ -96,7 +96,8 @@ export function beginInstructor(mission: Mission): void {
 
 // the instructor's line for each way a race licence lap fails
 const LAP_FAILS: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
-  slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
+  slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset',
+  rolled: 'failRolled' };
 
 /**
  * A driving lesson, the test or a race licence lap ended: a failed one is told at once, naming the

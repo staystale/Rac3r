@@ -171,7 +171,7 @@ export interface Mission {
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
   | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside' | 'cut' | 'slow'
-  | 'lesson';
+  | 'lesson' | 'rolled';
 
 /** One line of the end sheet. */
 export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }

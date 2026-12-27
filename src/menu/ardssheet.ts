@@ -113,7 +113,8 @@ export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void
   const isOpen = !!LEVELS.find((one) => one.id === leg.levelId && isOpenTrackLevel(one))
     && FIX.opentrack;
   const fails = addElement(panel, 'div', (isOpen ? 'LEAVE THE PITS INTO TRAFFIC, THEN A LAP FROM '
-    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'ANY CONTACT, 2 SECONDS OFF THE '
+    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'ANY CONTACT, '
+    + (FIX.rolledit ? 'ROLLING IT, ' : '') + '2 SECONDS OFF THE '
     + 'TRACK, A CUT, RESET OR OVER ' + conesAllowed() + ' CONES IN A LAP FAILS IT. RETRIES ARE '
     + 'FREE.', 'sub');
   fails.style.cssText = 'white-space:normal;line-height:1.2';

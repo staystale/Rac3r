@@ -2,6 +2,7 @@
 // for a lesson (its opening said first, every counter rebuilt, so a lesson put back to its start
 // runs as new), one step, and the sheet's lines. The four readers are lessonskid / lessonbox /
 // lessondrift / lessonnight. PURE.
+import { FIX } from '../core/fixes.ts';
 import type { LessonId, LessonLine, LessonSample, LessonState } from './advanced.ts';
 import type { CueIdea } from './instructorlines.ts';
 import { boxTwoLines, stepBoxTwo } from './lessonbox.ts';
@@ -11,7 +12,7 @@ import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
 
 /** The line each lesson opens with: what to do, step by step, and how the car should end up. */
 export const OPENING: Record<LessonId, CueIdea> = { adv1: 'lesSkidOpen', adv2: 'lesHbOpen',
-  adv3: 'lesDriftOpen', adv4: 'lesNightOpen' };
+  adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen', adv4: 'lesNightOpen' };
 
 /** The line a lesson ends on when it is passed. */
 export const PRAISE: Record<LessonId, CueIdea> = { adv1: 'lesSkidDone', adv2: 'lesHbDone',

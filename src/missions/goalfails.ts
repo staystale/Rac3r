@@ -36,6 +36,16 @@ const over = (why: string, figure: number | string, rule: string): CardFail =>
 const conesOver = (count: number, rule: string): CardFail => over('CONES DOWN', count, rule);
 
 const CONTACT = 'ANY CONTACT';
+// s: the ring lap's time with a wheel off the road with ?lessontips
+const RING_LAP_ID = 'tc2', RING_OFF_S = 2;
+
+/**
+ * How long a wheel may be off the road.
+ * @param mission the mission
+ * @returns s (Infinity: no road rule)
+ */
+export const roadGraceS = (mission: Mission): number => (FIX.lessontips
+  && mission.id === RING_LAP_ID ? RING_OFF_S : mission.rules.road?.graceS ?? Infinity);
 
 // the lessons' ways of failing that their goal's sentence does not say
 const LESSON_ROWS: Record<LessonId, CardFail[]> = {
@@ -60,7 +70,8 @@ function limitRows(mission: Mission): CardFail[] {
   if (courseCones) out.push(conesOver(coneRule(), 'courseCones'));
   if (speed) out.push(over('SPEED', Math.round(speed.failKmh / KMH_PER_MPH) + ' MPH', 'speed'));
   if (road) {
-    out.push(over(road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD', road.graceS + ' S', 'road'));
+    out.push(over(road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD',
+      roadGraceS(mission) + ' S', 'road'));
   }
   if (keepLeft) out.push(over('WRONG SIDE', keepLeft.failS + ' S', 'keepLeft'));
   if (minors !== undefined) out.push(over('MINOR FAULTS', minors - 1, 'minors'));
@@ -92,5 +103,6 @@ export function cardFails(mission: Mission): CardFail[] {
     : [...limitRows(mission), ...plainFails(mission)];
   const isResetFail = lessonId ? !!LESSON_FAILS[lessonId].reset : mission.rules.reset;
   if (isResetFail && (!FIX.licflow || mission.lent)) out.push({ why: 'RESET', covers: ['reset'] });
+  if (FIX.rolledit) out.push({ why: 'ROLLING IT', covers: ['rolled'] });
   return out;
 }
