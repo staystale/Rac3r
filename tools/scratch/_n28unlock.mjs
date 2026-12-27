@@ -69,7 +69,8 @@ for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
       await page.evaluate(async () => {
         const { openUnlockCard } = await import('/src/menu/unlockcard.ts');
         const { wordsOfUnlocks } = await import('/src/story/newevents.ts');
-        openUnlockCard(window.__game.menu, { home() {}, code() {}, restart() {} },
+        const menu = Object.assign({}, window.__game.menu, { root: document.querySelector('#menu') });
+        openUnlockCard(menu, { home() {}, code() {}, restart() {} },
           wordsOfUnlocks([{ key: 'event:sheepdog-trials', kind: 'event', name: 'SHEEPDOG TRIALS' }],
             null));
       });
