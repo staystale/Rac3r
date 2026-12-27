@@ -189,13 +189,13 @@ function show(state: ExaminerState, text: string | null, runS: number, airS: num
  * @param state the state (changed)
  * @param before the reminder on show before this step, or null
  * @param pick the direction's number, or -1
- * @param at the direction's place, or undefined
+ * @param place the direction's place, or undefined
  * @param car the car
  */
 function endReminder(state: ExaminerState, before: ExaminerState['reminder'], pick: number,
-  at: ExaminerLine['at'], car: SignalCar): void {
-  if (!before || state.reminder || before.spotId.startsWith('near-') || !at) return;
-  if (Math.hypot(car.x - at[0], car.y - at[1]) <= AT_PLACE_M) state.spent.add(pick);
+  place: ExaminerLine['at'], car: SignalCar): void {
+  if (!before || state.reminder || before.spotId.startsWith('near-') || !place) return;
+  if (Math.hypot(car.x - place[0], car.y - place[1]) <= AT_PLACE_M) state.spent.add(pick);
 }
 
 /** What stepExaminer is told beside the car. */
