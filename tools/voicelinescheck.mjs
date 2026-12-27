@@ -14,13 +14,15 @@ import { lcg } from '../src/core/random.ts';
 const BASE = new URL('../assets/instructor/', import.meta.url);
 const LEAST_CLIP_BYTES = 1500;   // half a second of speech at 24 kbit/s
 const NUMBERS = { TWO: 2, THREE: 3, FOUR: 4, FIVE: 5, SIX: 6, SEVEN: 7, TEN: 10, TWELVE: 12,
-  TWENTY: 20, THIRTY: 30, SEVENTY: 70, NINETY: 90, DOUBLE: 'x2', HALF: 'half' };
+  TWENTY: 20, THIRTY: 30, SEVENTY: 70, NINETY: 90, BOTH: 2, DOUBLE: 'x2', HALF: 'half' };
 const fails = [];
 
 /** The facts a wording states: its numbers, exits, and sides or compass points. */
 function factsOf(text) {
-  // (ten seconds LEFT is no side, and STRAIGHT / RIGHT DOWN are no turn)
+  // (ten seconds LEFT is no side, and STRAIGHT / RIGHT DOWN are no turn; the cluster's
+  // THREE OF THEM is an aside, not a limit)
   const words = text.replace(/SECONDS LEFT/g, 'SECONDS').replace(/RIGHT DOWN/g, 'DOWN')
+    .replace(/THREE OF THEM/g, 'OF THEM')
     .replace(/TWENTY FIVE/g, '25').replace(/FIFTY TWO/g, '52');
   const facts = [...words.matchAll(/\b(FIRST|SECOND|THIRD) EXIT\b/g)].map((hit) => hit[0]);
   for (const word of words.match(/[A-Z]+|\d+/g) ?? []) {

@@ -1462,6 +1462,61 @@
   },
   {
    "role": "instructor",
+   "id": "35-mph-at-the-white-line-then-dodge-the-bdd6800c",
+   "durS": 3.52
+  },
+  {
+   "role": "instructor",
+   "id": "flat-out-35-at-the-white-line-then-dodge-399cdff6",
+   "durS": 3.52
+  },
+  {
+   "role": "instructor",
+   "id": "35-mph-at-the-white-line-then-dodge-the-220432ca",
+   "durS": 4.09
+  },
+  {
+   "role": "instructor",
+   "id": "more-gas-35-mph-at-the-line-496db31e",
+   "durS": 3.31
+  },
+  {
+   "role": "instructor",
+   "id": "keep-the-gas-down-you-need-35-mph-7abe9aa6",
+   "durS": 3.61
+  },
+  {
+   "role": "instructor",
+   "id": "brake-now-then-steer-round-dbbe2f80",
+   "durS": 1.83
+  },
+  {
+   "role": "instructor",
+   "id": "brake-now-then-ease-off-and-steer-f80c5fdc",
+   "durS": 2.0
+  },
+  {
+   "role": "instructor",
+   "id": "ease-off-the-brake-locked-wheels-will-no-adabd480",
+   "durS": 3.21
+  },
+  {
+   "role": "instructor",
+   "id": "off-the-brake-then-steer-the-front-wheel-b956eea9",
+   "durS": 3.77
+  },
+  {
+   "role": "instructor",
+   "id": "keep-going-steer-round-the-cones-5c3e530c",
+   "durS": 2.66
+  },
+  {
+   "role": "instructor",
+   "id": "on-you-go-the-cones-will-not-move-f6821228",
+   "durS": 2.68
+  },
+  {
+   "role": "instructor",
    "id": "in-the-gate-spin-round-back-out-left-fir-f4efb4bb",
    "durS": 3.55
   },
@@ -1469,6 +1524,221 @@
    "role": "instructor",
    "id": "in-spin-out-left-first-then-right-you-fo-e0feb61f",
    "durS": 4.7
+  },
+  {
+   "role": "instructor",
+   "id": "2-turns-left-then-right-in-through-the-g-e463ad43",
+   "durS": 4.89
+  },
+  {
+   "role": "instructor",
+   "id": "two-handbrake-turns-left-then-right-firs-20c2d856",
+   "durS": 4.89
+  },
+  {
+   "role": "instructor",
+   "id": "both-turns-count-left-then-right-gate-fi-6b8bd18a",
+   "durS": 5.2
+  },
+  {
+   "role": "instructor",
+   "id": "1-of-2-done-now-the-right-eb5e5c4a",
+   "durS": 2.33
+  },
+  {
+   "role": "instructor",
+   "id": "1-of-2-done-show-off-now-the-right-be563be1",
+   "durS": 3.21
+  },
+  {
+   "role": "instructor",
+   "id": "1-of-2-done-now-the-right-one-the-tyres-7fee2f3f",
+   "durS": 4.55
+  },
+  {
+   "role": "instructor",
+   "id": "pull-it-in-the-painted-box-that-one-does-d6cff27d",
+   "durS": 3.28
+  },
+  {
+   "role": "instructor",
+   "id": "pull-it-in-the-painted-box-please-that-o-b43814fb",
+   "durS": 3.61
+  },
+  {
+   "role": "instructor",
+   "id": "that-pull-does-not-count-pull-it-in-the-8af06e34",
+   "durS": 3.97
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-nose-at-the-gate-then-gas-cc598723",
+   "durS": 2.63
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-now-point-at-the-gate-then-950b6902",
+   "durS": 2.9
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-aim-for-the-gate-then-gas-2f671ea6",
+   "durS": 4.04
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-steer-the-way-the-back-sli-b3f92706",
+   "durS": 2.89
+  },
+  {
+   "role": "instructor",
+   "id": "the-back-is-out-counter-steer-ef86940b",
+   "durS": 2.3
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-now-wheels-the-way-the-tai-1cc16f22",
+   "durS": 2.84
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-now-steer-the-way-the-tail-e015b1b3",
+   "durS": 2.92
+  },
+  {
+   "role": "instructor",
+   "id": "too-far-round-counter-steer-14a90b4a",
+   "durS": 2.31
+  },
+  {
+   "role": "instructor",
+   "id": "the-back-is-out-on-the-wet-counter-steer-187b26d7",
+   "durS": 2.66
+  },
+  {
+   "role": "instructor",
+   "id": "counter-steer-gently-steer-the-way-the-t-ef84123e",
+   "durS": 3.16
+  },
+  {
+   "role": "instructor",
+   "id": "quick-enough-lovely-brake-then-steer-rou-bc54c4d8",
+   "durS": 2.96
+  },
+  {
+   "role": "instructor",
+   "id": "spot-on-brake-then-ease-off-and-steer-0701bab7",
+   "durS": 2.96
+  },
+  {
+   "role": "instructor",
+   "id": "that-s-the-speed-brake-now-then-steer-ro-09c8b419",
+   "durS": 3.08
+  },
+  {
+   "role": "instructor",
+   "id": "that-s-it-hold-it-there-a341f7a4",
+   "durS": 2.16
+  },
+  {
+   "role": "instructor",
+   "id": "nice-slide-hold-it-there-a078dd71",
+   "durS": 2.29
+  },
+  {
+   "role": "instructor",
+   "id": "that-s-a-drift-hold-it-there-i-won-t-tel-e6eac839",
+   "durS": 3.7
+  },
+  {
+   "role": "instructor",
+   "id": "halfway-on-time-i-can-t-see-a-thing-161f2c6d",
+   "durS": 2.75
+  },
+  {
+   "role": "instructor",
+   "id": "halfway-and-on-time-lovely-i-can-barely-4dc0bcc6",
+   "durS": 3.85
+  },
+  {
+   "role": "instructor",
+   "id": "halfway-on-time-the-wipers-are-doing-the-bc83dfa9",
+   "durS": 3.17
+  },
+  {
+   "role": "instructor",
+   "id": "lights-on-one-lap-in-52-seconds-then-sto-088a55f5",
+   "durS": 4.06
+  },
+  {
+   "role": "instructor",
+   "id": "lights-on-52-seconds-for-the-lap-then-st-e615e358",
+   "durS": 3.85
+  },
+  {
+   "role": "instructor",
+   "id": "lights-on-52-seconds-a-lap-then-stop-in-0c217cde",
+   "durS": 5.42
+  },
+  {
+   "role": "instructor",
+   "id": "left-onto-park-street-696dfe53",
+   "durS": 1.66
+  },
+  {
+   "role": "instructor",
+   "id": "turn-left-onto-park-street-1608886c",
+   "durS": 1.93
+  },
+  {
+   "role": "instructor",
+   "id": "cones-ahead-weave-them-smoothly-197d08ed",
+   "durS": 2.58
+  },
+  {
+   "role": "instructor",
+   "id": "weave-the-cones-ahead-smooth-it-is-wet-28e25c98",
+   "durS": 3.25
+  },
+  {
+   "role": "instructor",
+   "id": "left-at-the-end-6ee47bef",
+   "durS": 1.14
+  },
+  {
+   "role": "instructor",
+   "id": "turn-left-at-the-end-c9873e2c",
+   "durS": 1.56
+  },
+  {
+   "role": "instructor",
+   "id": "more-cones-weave-them-again-5708e4d0",
+   "durS": 2.43
+  },
+  {
+   "role": "instructor",
+   "id": "cones-again-weave-them-41c7bb39",
+   "durS": 2.17
+  },
+  {
+   "role": "instructor",
+   "id": "stop-in-the-box-on-the-left-25f0ad71",
+   "durS": 1.75
+  },
+  {
+   "role": "instructor",
+   "id": "the-box-is-on-the-left-stop-in-it-0e280e0c",
+   "durS": 2.7
+  },
+  {
+   "role": "instructor",
+   "id": "more-gas-into-the-gate-20-mph-or-more-802edc62",
+   "durS": 3.66
+  },
+  {
+   "role": "instructor",
+   "id": "too-slow-to-spin-it-gas-up-to-20-mph-or-9d487a3c",
+   "durS": 3.73
   },
   {
    "role": "instructor",
@@ -1789,6 +2059,36 @@
    "role": "instructor",
    "id": "you-braked-before-the-line-after-it-plea-fe691c17",
    "durS": 4.73
+  },
+  {
+   "role": "instructor",
+   "id": "you-left-the-path-steer-round-the-cones-01796761",
+   "durS": 4.47
+  },
+  {
+   "role": "instructor",
+   "id": "you-left-the-path-go-round-the-cones-the-a0395263",
+   "durS": 5.03
+  },
+  {
+   "role": "instructor",
+   "id": "you-hit-the-cones-ease-off-the-brake-ear-1c1b622d",
+   "durS": 3.41
+  },
+  {
+   "role": "instructor",
+   "id": "you-hit-the-cones-brake-then-let-go-and-11b430b3",
+   "durS": 4.96
+  },
+  {
+   "role": "instructor",
+   "id": "too-slow-at-the-line-gas-down-from-the-s-72a71cd4",
+   "durS": 5.33
+  },
+  {
+   "role": "instructor",
+   "id": "too-slow-at-the-line-gas-flat-up-to-35-m-3a591bd3",
+   "durS": 6.26
   },
   {
    "role": "instructor",
