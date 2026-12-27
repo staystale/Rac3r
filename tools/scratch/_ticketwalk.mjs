@@ -82,7 +82,7 @@ async function look(at, tag, count) {
   await at.tap(/BACK/);
   check(tag + ': BACK goes to ACCOLADES', /ACCOLADES/.test(await at.text()));
   await at.tap(/BACK/);
-  await at.tap(/BACK|HOME/);
+  await at.tap(/BACK/);
   await at.home();
   await at.zone('#menu .htap[aria-label="Trophy room"]');
   await at.shot(tag + '-room');
