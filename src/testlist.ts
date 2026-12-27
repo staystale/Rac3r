@@ -16,7 +16,7 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
-    try: 'Race both: the speedway night on shale and the grass meeting in its bowl.',
+    try: 'Race both: Shale Night on shale and the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',

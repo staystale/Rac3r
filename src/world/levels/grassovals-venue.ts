@@ -106,14 +106,18 @@ export const MEET_SPEC: VenueSpec = {
   pads: meetHedges(MEET_LOOP),
 };
 
+// the two names, in one place: the speedway's is the owner's; the meeting's is a PLACEHOLDER until
+// he names it
+const SPEEDWAY_NAME = 'Shale Night', MEET_NAME = 'Grass Meeting (name open)';
+
 // the two levels - built on first use (world/load.ts buildLevel); never in a menu list
 export const GRASSOVAL_LEVELS: Level[] = [
-  { id: 'grassoval-speedway', name: 'Speedway Night', venue: 'Speedway Night',
+  { id: 'grassoval-speedway', name: SPEEDWAY_NAME, venue: SPEEDWAY_NAME,
     hour: 22, _lap: () => venueLap(SPEEDWAY_SPEC, 'oval'),
-    _build: () => ({ ...venueLevel(SPEEDWAY_SPEC, 'oval', 'grassoval-speedway',
-      'Speedway Night'), hour: 22 }) } as Level,
-  { id: 'grassoval-meet', name: 'Grass Meeting', venue: 'Grass Meeting',
+    _build: () => ({ ...venueLevel(SPEEDWAY_SPEC, 'oval', 'grassoval-speedway', SPEEDWAY_NAME),
+      hour: 22 }) } as Level,
+  { id: 'grassoval-meet', name: MEET_NAME, venue: MEET_NAME,
     hour: 15, _lap: () => venueLap(MEET_SPEC, 'lap'),
-    _build: () => ({ ...venueLevel(MEET_SPEC, 'lap', 'grassoval-meet', 'Grass Meeting'),
+    _build: () => ({ ...venueLevel(MEET_SPEC, 'lap', 'grassoval-meet', MEET_NAME),
       hour: 15 }) } as Level,
 ];
