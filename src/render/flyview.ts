@@ -127,9 +127,10 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
      * @param blend.shareX the share across
      * @param blend.shareY the share down
      * @param blend.south m
+     * @param veil how much of the sheets still lies over the live ground, 0..1 (?flysharp)
      */
     hold(place: FlyPlace, sheets: Overview | null,
-      blend: { shareX: number; shareY: number; south: number }): void {
+      blend: { shareX: number; shareY: number; south: number }, veil = 0): void {
       const lift = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
       const hold = lift.hold ??= { x: 0, y: 0, shareX: 0, shareY: 0 };
       hold.x = place.x;
@@ -140,6 +141,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
+      lift.veil = veil;
     },
     /**
      * Paints a strip: a frame of the game at a place, copied.

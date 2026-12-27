@@ -264,6 +264,13 @@ async function film(page) {
     shots[index + by] && shots[index + by].phase !== shot.phase));
 }
 
+/** @returns six frames of the landing, evenly spread from zoom 0.26 to the end of it */
+function fadeFrames(shots) {
+  const landing = shots.filter((shot) => shot.phase === 'landing' && shot.zoom >= 0.26);
+  return Array.from({ length: 6 }, (unused, at) =>
+    landing[Math.min(landing.length - 1, Math.round(at * (landing.length - 1) / 5))]);
+}
+
 /** Contact sheets of a film, 24 pictures each. */
 async function sheets(shots, name) {
   const context = await browser.newContext({ viewport: { width: 400, height: 300 } });
@@ -377,10 +384,14 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     for (const way of [1, -1]) {
       await tap(page, way);
       const shots = await film(page);
-      // (FULL=1: the frames where the sheets give way to the tiles, whole)
-      if (env.FULL) shots.filter((shot) => shot.zoom > 0.15 && shot.zoom < 0.32).forEach((shot, at) =>
-        writeFileSync(`${OUT}${TAG}full-${label}-${way > 0 ? 'story' : 'menu'}-${shot.phase}-`
-          + `${(shot.zoom).toFixed(3)}-${at}.jpg`, shot.picture));
+      // (FULL=1: whole frames through the landing's fade, 6 from the tiles' hand-over zoom 0.26 to
+      // the level's own zoom: FADE=1; else the frames where the sheets give way to the tiles)
+      if (env.FULL) {
+        const kept = env.FADE ? fadeFrames(shots) : shots.filter((shot) => shot.zoom > 0.15
+          && shot.zoom < 0.32);
+        kept.forEach((shot, at) => writeFileSync(`${OUT}${TAG}full-${label}-${way > 0 ? 'story'
+          : 'menu'}-${shot.phase}-${(shot.zoom).toFixed(3)}-${at}.jpg`, shot.picture));
+      }
       await report(page, `film-${label}-${way > 0 ? 'story' : 'menu'}`);
       await sheets(shots, `${label}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(3000);

@@ -109,7 +109,7 @@ export function climbLeg(climb: { startZoom: number; peakZoom: number;
  */
 export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => void,
   letGo: (job: OverviewJob) => void) {
-  let job: OverviewJob | null = null;
+  let job: OverviewJob | null = null, isLastDense = false;
   const drop = (): void => {
     if (job) letGo(job);
     job = null;
@@ -146,6 +146,7 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
      * @returns the denser sheet when it is whole and the frame lies within it, else the sheets
      */
     pick(look: DenseLook | undefined, chain: Overview | null): Overview | null {
+      isLastDense = false;
       if (!look) return chain;
       if (!job?.isDone) {
         view.stats.denseMissed++;
@@ -159,7 +160,10 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
         && look.y - look.halfHighM >= picture.y0 + DENSE_EDGE_M
         && look.y + look.halfHighM <= picture.y1 - DENSE_EDGE_M;
       view.stats[isWithin ? 'denseDraws' : 'denseMissed']++;
+      isLastDense = isWithin;
       return isWithin ? picture : chain;
     },
+    /** @returns true when the last frame's ground was the denser sheet */
+    wasUsed: (): boolean => isLastDense,
   };
 }

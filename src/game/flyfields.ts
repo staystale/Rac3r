@@ -497,10 +497,12 @@ function stepLanding(one: Trip): void {
   }
   const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
   one.metres = one.homeMetres - Math.abs(offset);
-  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset });
-  if (FIX.flysharp && zoom >= SHEETS_FROM_ZOOM) one.path.dense.drop();
-  shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(look),
-    { shareX: taken, shareY: taken, south: offset });
+  // (?flysharp: the denser sheet stays up to the landing's end, for the veil)
+  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset },
+    Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow()));
+  const sheet = one.path.ground(look);
+  shared.renderer.flyView.hold({ ...one.home, zoom }, sheet,
+    { shareX: taken, shareY: taken, south: offset }, one.path.dense.wasUsed() ? veilAt(one, zoom) : 0);
   noteSlack(one.home, taken, zoom, one);
 }
 
@@ -581,10 +583,26 @@ function workJoined(one: Trip, here: number): boolean {
 }
 
 /** @returns the ground the camera shows at a zoom where the denser sheet serves, else undefined */
-function denseLook(one: Trip, zoom: number, camera: Spot): DenseLook | undefined {
-  if (!FIX.flysharp || zoom >= SHEETS_FROM_ZOOM || zoom < DENSE_FROM_ZOOM) return undefined;
+function denseLook(one: Trip, zoom: number, camera: Spot,
+  top = SHEETS_FROM_ZOOM): DenseLook | undefined {
+  if (!FIX.flysharp || zoom >= top || zoom < DENSE_FROM_ZOOM) return undefined;
   const half = halfGround(one, zoom);
   return { ...camera, halfWideM: half.across, halfHighM: half.down };
+}
+
+/**
+ * ?flysharp: how much of the denser sheet still lies over the live ground on the landing: all of
+ * it at the zoom the tiles take over at, none when the level's own zoom is reached, so the water,
+ * snow, stripes and wet look the tiles bring come up as it fades.
+ * @param one the trip
+ * @param zoom the zoom now
+ * @returns 0..1
+ */
+function veilAt(one: Trip, zoom: number): number {
+  const base = one.plan.zoomNow();
+  if (base <= SHEETS_FROM_ZOOM || zoom < SHEETS_FROM_ZOOM) return 0;
+  const along = Math.log(zoom / SHEETS_FROM_ZOOM) / Math.log(base / SHEETS_FROM_ZOOM);
+  return 1 - smooth(along);
 }
 
 /** @returns half the ground a screen shows at a zoom, across and down (m) */
@@ -628,7 +646,9 @@ function paintDense(one: Trip, kind: 'climb' | 'landing'): boolean {
   if (one.denseKind !== kind) {
     one.denseKind = kind;
     const leg = kind === 'climb' ? climbDenseLeg(one) : landDenseLeg(one);
-    const zone = denseZone(leg, { high: SHEETS_FROM_ZOOM, low: DENSE_FROM_ZOOM },
+    const high = kind === 'landing' ? Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow())
+      : SHEETS_FROM_ZOOM;
+    const zone = denseZone(leg, { high, low: DENSE_FROM_ZOOM },
       (zoom) => halfGround(one, zoom), DENSE_MARGIN_M);
     const artPerM = one.size.artPerM * SHEETS_FROM_ZOOM / one.plan.peakZoom;
     const megabytes = zone ? one.path.dense.start(zone, artPerM, DENSE_MOST_MB) : 0;
