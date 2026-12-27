@@ -32,10 +32,12 @@ for (const [width, height] of [[390, 660], [844, 390]]) {
   const foot = await page.evaluate(() => {
     const pane = document.querySelector('#menu .pane'), box = pane.getBoundingClientRect();
     pane.scrollTop = pane.scrollHeight;
-    return { bottom: box.bottom, screen: innerHeight, isRoom: !!pane.querySelector('canvas') };
+    const cut = [...pane.querySelectorAll('div')].filter((each) => each.style.overflow === 'hidden'
+      && each.scrollHeight > each.clientHeight).map((each) => each.textContent);
+    return { bottom: box.bottom, screen: innerHeight, isRoom: !!pane.querySelector('canvas'), cut };
   });
   await page.screenshot({ path: `${OUT}/room-${width}x${height}.png` });
-  const isOk = foot.isRoom && Math.abs(foot.bottom - foot.screen) < 1;
+  const isOk = foot.isRoom && !foot.cut.length && Math.abs(foot.bottom - foot.screen) < 1;
   if (!isOk) bad++;
   console.log((isOk ? 'ok   ' : 'FAIL ') + `${width}x${height}`, JSON.stringify(foot));
   await context.close();
