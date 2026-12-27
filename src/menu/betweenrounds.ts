@@ -24,7 +24,7 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import {
-  addFactsBox, addRoundRows, addTyreStopper, clearPane, isClear, twoColumns,
+  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, clearPane, isClear, twoColumns,
 } from './clearcards.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
@@ -166,15 +166,27 @@ function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
   const columns = isCompactMenu() && !FIX.clearcards ? (car && isLocked(car) ? 4 : 3) : 2;
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
-  if (car) {
-    addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
-    addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
-  }
+  if (car) addTyresAndUpgrade(menu, grid, { save, car, again: ways.again });
   if (car && isLocked(car) && !isMended) {
     addRepairMain(menu, grid, { save, car, again: ways.again });
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
-  if (!(car && isLocked(car)) && columns === 2) bail.style.gridColumn = '1 / -1';
+  const isAlone = isMended || !(car && isLocked(car));
+  if (isAlone && columns === 2) bail.style.gridColumn = '1 / -1';
+}
+
+/**
+ * The tyres and UPGRADE buttons: the clear cards say TYRES on one line, as the event card does.
+ * @param menu the menu context
+ * @param grid the buttons' grid
+ * @param info the save, the car and the card again
+ */
+function addTyresAndUpgrade(menu: Menu, grid: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const { car, again } = info;
+  if (isClear()) addTyreButton(menu, grid, info);
+  else addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, again));
+  addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, again));
 }
 
 /**
