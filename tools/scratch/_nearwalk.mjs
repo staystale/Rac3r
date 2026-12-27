@@ -46,7 +46,9 @@ async function install() {
       const all = plan.tour, turnTo = (aimX, aimY) => {
         let turn = Math.atan2(aimY - car.y, aimX - car.x) - car.heading;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-        press('a', turn < -0.05); press('d', turn > 0.05);
+        // (the keys turn the wheel slowly: the heading 0.2 s on)
+        const lag = turn - (car.yawRate ?? car.r ?? 0) * 0.2;
+        press('a', lag < -0.05); press('d', lag > 0.05);
         return turn;
       };
       const aim = all[plan.i], left = Math.hypot(aim[0] - car.x, aim[1] - car.y);
@@ -81,7 +83,9 @@ async function install() {
         return;
       }
       const hop = Math.hypot(car.vx, car.vy) * 0.35 + 2.5;
-      if (left < hop) { plan.i++; return; }
+      // (or it is beside or behind the car)
+      const isPast = left < 9 && (aim[0] - car.x) * Math.cos(car.heading) + (aim[1] - car.y) * Math.sin(car.heading) < 1;
+      if (left < hop || isPast) { plan.i++; return; }
       const turn = turnTo(aim[0], aim[1]);
       const queue = window.__game.ai.some((one) => {
         const dx = one.car.x - car.x, dy = one.car.y - car.y;
@@ -264,8 +268,8 @@ const TOUR = [[-148.7, -26, 6, 0], [-148.8, -14, 6, -1], [-149.3, -7, 4, -1], [-
   ...ring(200, 0, 14, 200, 416, 380), [203, 18, 4, -1], [201.6, 25, 6, 0], [201.5, 38, 8, 0], [201.5, 50, 6, 1], [200, 58, 4, 1], [195, 63, 4, 1], [186, 64, 7, 0],
   [150, 63.6, 9, 0], [134, 63.6, 6, -1, 'bay', Math.PI], [121, 64.4, 3.5, 1], [112, 63.8, 5, 1], [60, 63.8, 10, 0], [14, 63.8, 8, 0],
   [4, 63.4, 4, 1], [-0.6, 60, 4, 1], [-1.6, 53, 5, 1], [-1.6, 40, 8, 0], [-1.5, 26, 6, 0], [-2, 19, 4, -1], ...ring(0, 0, 17, 116, 162, 100),
-  [-18.5, 2, 4, -1], [-26, 1.5, 6, 0], [-60, 1.8, 10, 0], [-132, 1.8, 8, 0], [-144, 1.7, 5, 1], [-149, -1, 4, 1], [-151.2, -8, 5, 1], [-151.3, -30, 9, 0], [-151.3, -82, 8, 0],
-  [-151.2, -91, 5, 1], [-148, -97.5, 4, 1], [-141, -100, 4, 1], [-125.3, -100, 5, 0, 'end', 0]];
+  [-18.5, 2, 4, -1], [-26, 1.5, 6, 0], [-60, 1.8, 10, 0], [-132, 1.8, 8, 0], [-144, 1.7, 5, 1], [-149, -1, 4, 1], [-150.9, -8, 5, 1], [-150.9, -30, 9, 0], [-150.9, -82, 8, 0],
+  [-150.9, -91, 5, 1], [-148, -97.5, 4, 1], [-141, -100, 4, 1], [-125.3, -100, 5, 0, 'end', 0]];
 const sets = {
   tc1in: async (at) => {
     for (const pace of [4, 5.5, 8]) {
@@ -276,9 +280,13 @@ const sets = {
     }
   },
   tc5: async (at) => {
-    const isDone = await at.drive({ tour: TOUR }, 330); await at.wait(5); await at.shot('end');
-    await printLog(at.page, 'THE TEST, ' + (isDone ? 'driven to the office' : 'ended before the office'));
-    console.log('  sheet:', await at.text());
+    for (let round = 1; round <= 3; round++) {
+      const isDone = await at.drive({ tour: TOUR }, 330); await at.wait(5); await at.shot('end' + round);
+      await printLog(at.page, 'THE TEST, try ' + round + (isDone ? ', driven to the office' : ', ended before the office'));
+      console.log('  sheet:', await at.text());
+      if (isDone || round === 3) break;
+      if (/RETRY/.test(await at.text())) { await at.tap(/RETRY/); await at.cards(40); } else await at.reset();
+    }
   },
   tc1: async (at) => {
     for (const round of [1, 2, 3]) {
