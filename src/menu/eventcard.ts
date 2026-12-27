@@ -39,6 +39,7 @@ import {
   isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
 import { addFieldBox } from './onecard.ts';
+import type { GridInfo } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
@@ -211,6 +212,19 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
   const slot = roundRules(event, event.venues[round], record.season, round, dealt).gridSlot;
   const { blend } = fieldOfRound(event, { ...record, dealt }, slot as number | undefined);
   return blend ? blendWords(blend) : mixWords(event.mix);
+}
+
+/**
+ * The grid and the rivals of a circuit event under its rounds (?onecard): the cars on the grid and
+ * who they are; no rivals, nothing.
+ * @param panel the card's column
+ * @param event the event
+ * @param record the season's record
+ */
+function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  if (!FIX.onecard || !event.rivals) return;
+  const grid: GridInfo = { cars: event.rivals + 1, rivals: moreDrivers(event, record) };
+  addFieldBox(panel, grid);
 }
 
 // the drivers on MORE INFO of the clear card: ?allblend, those of the next round
@@ -471,9 +485,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
   addRoundRows(left, event, shown);
-  if (FIX.onecard && event.rivals) {
-    addFieldBox(left, { cars: event.rivals + 1, rivals: moreDrivers(event, record) });
-  }
+  addGridUp(left, event, record);
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
   const today = car ? carWords(event, car, save.owned) : 'NO CAR';
   const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;

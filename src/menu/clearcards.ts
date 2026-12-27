@@ -119,6 +119,24 @@ export interface CardRow {
 }
 
 /**
+ * A row's words, with a small detail line under them when it has one.
+ * @param row the row
+ * @param spec the row's words and detail
+ * @returns the detail line's element (the words' own when the row has no detail)
+ */
+function addRowWords(row: HTMLElement, spec: CardRow): HTMLElement {
+  if (spec.detail === undefined) {
+    const named = addElement(row, 'div', spec.words);
+    named.style.cssText = 'flex:1;font-size:14px;min-width:0';
+    return named;
+  }
+  const text = addElement(row, 'div', '');
+  text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';
+  addElement(text, 'div', spec.words).style.cssText = 'font-size:14px;min-width:0';
+  return addElement(text, 'div', spec.detail, 'sub');
+}
+
+/**
  * One row of the strip: its label, the words, the weather symbol with its chance beside it (a row
  * done is greyed and shows your place instead); the next one outlined.
  * @param list the strip
@@ -132,14 +150,7 @@ export function addCardRow(list: HTMLElement, spec: CardRow): HTMLElement {
     + (spec.isNext ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
   addElement(row, 'div', spec.label, 'sub').style.width = '28px';
   if (spec.isDone) row.style.opacity = String(DONE_OPACITY);
-  const text = spec.detail === undefined ? row : addElement(row, 'div', '');
-  if (text !== row) {
-    text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';
-  }
-  const named = addElement(text, 'div', spec.words);
-  named.style.cssText = text === row ? 'flex:1;font-size:14px;min-width:0'
-    : 'font-size:14px;min-width:0';
-  const detail = text === row ? named : addElement(text, 'div', spec.detail ?? '', 'sub');
+  const detail = addRowWords(row, spec);
   const symbol = addElement(row, 'div', '');
   symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
     + 'justify-content:center';
@@ -255,7 +266,7 @@ export interface FactsInfo {
   isMore?: boolean;
   /** ?clearlimits: the line under the red one */
   tip?: LimitNotes['tip'];
-  /** ?onecard: the money rows of an event that is not a series (ENTRY, WIN): replaces the series' */
+  /** ?onecard: the money rows of an event that is no series (ENTRY, WIN), in the series' place */
   rows?: [string, string][];
 }
 

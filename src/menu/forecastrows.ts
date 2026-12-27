@@ -33,13 +33,13 @@ export function roundForecasts(event: StoryEvent, record: EventRecord): RoundFor
 /**
  * The forecast of one race that is not a round of a series (a street race, a highway run, a track
  * day): the weather where and when it would start.
- * @param id what the race is, for the forecast's own seed
+ * @param seedName what the race is, for the forecast's own seed
  * @param climate where it is run
  * @returns the forecast, or none with the switch off or no game clock
  */
-export function oneForecast(id: string, climate: Climate): RoundForecast | undefined {
+export function oneForecast(seedName: string, climate: Climate): RoundForecast | undefined {
   if (!FIX.eventforecast || !CLOCK.isOn) return undefined;
-  return forecastRounds({ eventId: id, seriesSeason: 1, nowS: CLOCK.globalS, climates: [climate],
+  return forecastRounds({ eventId: seedName, seriesSeason: 1, nowS: CLOCK.globalS, climates: [climate],
     firstRound: 0 })[0];
 }
 

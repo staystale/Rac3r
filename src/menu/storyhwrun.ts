@@ -316,11 +316,11 @@ function openRun(menu: Menu, version: HighwayVersion, back: () => void): void {
 /**
  * The weather of a run or street race: the forecast where its road is, for the time it starts.
  * @param version the run (or race)
- * @param id what it is, for the forecast's seed
+ * @param seedName what it is, for the forecast's seed
  * @returns the forecast (none: the forecast is off)
  */
-export const runForecast = (version: { scenery: string; key: number }, id: string):
-RoundForecast | undefined => oneForecast(id + version.key, climateOf({ id: 'highway',
+export const runForecast = (version: { scenery: string; key: number }, seedName: string):
+RoundForecast | undefined => oneForecast(seedName + version.key, climateOf({ id: 'highway',
   scenery: version.scenery }));
 
 /**

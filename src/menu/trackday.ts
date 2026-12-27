@@ -82,7 +82,9 @@ function addTrackDayMore(box: HTMLElement, level: Level): void {
   addElement(box, 'div', 'THE DAMAGE IS BILLED WHEN YOU LEAVE', 'sub');
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'LEAVE BY', 'PAUSE > HOME');
-  if (FIX.opentrack && isOpenTrackLevel(level)) addFact(facts, 'ON THE TRACK', 'CARS OF YOUR CLASS');
+  if (FIX.opentrack && isOpenTrackLevel(level)) {
+    addFact(facts, 'ON THE TRACK', 'CARS OF YOUR CLASS');
+  }
 }
 
 /**

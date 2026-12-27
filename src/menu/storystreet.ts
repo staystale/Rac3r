@@ -233,8 +233,9 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
  * @param car your car
  * @returns ENGINE and BODY, or null when the class's cars have no stock levels
  */
-function rivalLevels(version: StreetVersion, car: OwnedCar): Record<'engine' | 'body', number> | null {
-  const stocks = classMates(car.carId, car.levels).map((id) => stockLevels(id))
+function rivalLevels(version: StreetVersion, car: OwnedCar):
+Record<'engine' | 'body', number> | null {
+  const stocks = classMates(car.carId, car.levels).map((model) => stockLevels(model))
     .filter((levels) => !!levels);
   if (!stocks.length) return null;
   const level = (stat: 'engine' | 'body') => Math.min(LEVEL_MAX, Math.round(stocks.reduce(
