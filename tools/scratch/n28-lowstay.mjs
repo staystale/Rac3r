@@ -11,7 +11,7 @@ const RACES = {
   tarmac: { level: 'brands-snatch-indy', car: 'wrz-awd', secs: 200, opts: { ai: 9, aiCars: 'class', diff: 3, laps: 4 } },
   hatches: { level: 'thruston', car: 'focust-rs', secs: 220, opts: { ai: 9, aiCars: 'class', diff: 3, laps: 3 } },
   gravel: { level: 'birdsmess', car: 'wrz-awd', secs: 200, opts: { ai: 5, aiCars: 'class', diff: 3, laps: 4, rx: true } },
-  hill: { level: 'gurston', car: 'wrz-awd', secs: 120, opts: { ai: 5, aiCars: 'class', diff: 3, laps: 1 } },
+  hill: { level: 'gurston-frown', car: 'wrz-awd', secs: 120, opts: { ai: 5, aiCars: 'class', diff: 3, laps: 1 } },
   tall: { level: 'brands-snatch-indy', car: 'transfit-van', secs: 150, opts: { ai: 7, aiCars: 'same', diff: 3, laps: 3 } },
 };
 const [names = Object.keys(RACES).join(','), seeds = '3'] = process.argv.slice(2);
