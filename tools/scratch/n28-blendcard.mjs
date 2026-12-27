@@ -7,7 +7,7 @@ import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
 const { decodeSave, newSave, addOwnedCar } = await import('../../src/story/save.ts');
 const save = process.env.SAVE_CODE ? decodeSave(process.env.SAVE_CODE.trim()).save : newSave('realish', ['driving', 'ards']);
-if (!process.env.SAVE_CODE) { save.rep = +(process.env.REP || 259); save.pick = 'coarsa-c'; addOwnedCar(save, 'coarsa-c', 'good', 0); }
+if (!process.env.SAVE_CODE) { save.rep = +(process.env.REP || 259); save.pick = 'coarsa-c'; addOwnedCar(save, 'coarsa-c', 'good', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }); }
 if (!save.licences.includes('ards')) save.licences.push('ards');
 save.money = 9000;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
