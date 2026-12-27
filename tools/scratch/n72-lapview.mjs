@@ -75,7 +75,7 @@ for (const [vw, vh] of SIZES) for (const mph of [20, 30, 40]) {
       for (let i = 0; i < route.length - 1; i++) { const [ax, ay] = route[i], [bx, by] = route[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay))); for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); }
       const at = lay2.NIGHT2_TURNS[turnNo].at; let idx = 0, best = 1e9;
       pts.forEach((pt, i) => { const gap = Math.hypot(pt[0] - at[0], pt[1] - at[1]); if (gap < best) { best = gap; idx = i; } });
-      const from = Math.max(0, idx - 170), heading = Math.atan2(pts[from + 1][1] - pts[from][1], pts[from + 1][0] - pts[from][0]);
+      const from = Math.max(0, idx - (turnNo === 1 ? 105 : 170)), heading = Math.atan2(pts[from + 1][1] - pts[from][1], pts[from + 1][0] - pts[from][0]);
       reset(game.car, pts[from][0], pts[from][1], heading); game.car.vx = mps * Math.cos(heading); game.car.vy = mps * Math.sin(heading); game.car.gear = 3;
       const pick = drv.lapDriver(route, mps), memo = { idx: from };
       game.input.update = () => ({ ...{ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false }, ...(() => { const out = pick(game.car, 5, memo, {}); delete out.lights; return out; })() });
