@@ -22,6 +22,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'Street races: paint and stripes, no sponsors.',
     wrong: 'A sticker over a race number, a rival in your colour, two of one model hard to tell '
       + 'apart, a logo you cannot make out, a slower start or a jerky grid.' },
+  { id: 'cleartests', added: '2026-12-27', name: 'Tests at the Test Centre clear at a glance (?cleartests=1)',
+    where: 'Story link + &cleartests=1 (with &tcmissions2=1&advlicence=1&advlessons2=1): LICENCES, each driving test part and each ADVANCED lesson',
+    try: 'While a test runs, no other test\'s cones or painted boxes are near it: the cone slalom, the apron\'s practice cones and the other tests\' marks are away, and come back when you leave, restart or free drive. A joker arrow points the way before a turn that is not plain.',
+    wrong: 'A cone or box of another test still standing near, a cone missing afterwards in free drive, an arrow in the way, on a line you drive, or at a turn that was plain.' },
   { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
     where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
       + 'championship, MORE INFO; race a round, ACCEPT, between rounds',

@@ -1,4 +1,5 @@
 # RAC3R - open work
+- 12-27 TESTS CLEAR (?cleartests=1): while a Test Centre test or lesson runs, the other tests' loose cones and painted marks are away and joker arrows point the way at plain-less turns (missions/cleartests.ts, world/testmarks.ts); checks tools/cleartestscheck.mjs; pictures _n56-pics.
 
 ## CLEAR CARDS (?clearcards=1|2, ?clearpace=1; n27-clear): built for the series card, between rounds, final
 card and results costs behind the switch; waits for the owner to pick from the before / after pictures

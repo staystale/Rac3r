@@ -682,6 +682,11 @@ export const FIX = {
   // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
   // lighter backing (menu/clearcards.ts); off, the cards are as before
   clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
+  // ?cleartests=1 (owner 12-27): every test at the Test Centre clear at a glance: while one runs, the
+  // loose cones and painted marks of the other tests are away (back when it ends, restarts or is
+  // left) and the joker lane's arrow points the way at a turn that is not plain (missions/cleartests.ts);
+  // off, the Test Centre is as it was
+  cleartests: atLoad('cleartests'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

@@ -4,6 +4,7 @@
 import { FX0, FX1, FY0, FY1, KERB_W } from "../world/bounds.ts";
 import { hasOpenEdge } from "../world/openedge.ts";
 import { PAINT, BOARDS, LEVEL } from "../world/state.ts";
+import { hiddenPaint, testArrows } from "../world/testmarks.ts";
 import { COL } from "../world/colours.ts";
 import { showsGroundWords } from "../sponsorboards.ts";
 import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
@@ -461,6 +462,7 @@ function drawPaint(ctx: RoadCtx) {
   for (let index = 0; index < PAINT.length; index++) {
     if (!isMarkSeen(index)) continue;
     const mark = PAINT[index];
+    if (hiddenPaint.size && hiddenPaint.has(mark)) continue;
     view.ctx.strokeStyle = COL.paint;
     view.ctx.globalAlpha = mark.tone!;   // every painted mark has a tone
     // MEASURED BUG (photographed): this read p.w, which is the BOX WIDTH for a box —
@@ -522,6 +524,17 @@ function drawJokerArrow(ctx: RoadCtx, arrow: JokerArrow, alpha: number, pxPerM: 
 }
 
 /**
+ * The tests' arrows (?cleartests): the joker's arrow, pulsing as it does.
+ * @param ctx the road context
+ * @param wallT the wall-clock time in seconds
+ * @param pxPerM pixels per metre
+ */
+function drawTestArrows(ctx: RoadCtx, wallT: number, pxPerM: number) {
+  const alpha = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(wallT * 3.2));
+  for (const arrow of testArrows) drawJokerArrow(ctx, arrow, alpha, pxPerM);
+}
+
+/**
  * JOKER ARROWS: a translucent white arrow, gently pulsing, at joker / pit entries. Hidden once
  * the joker is done in an RX race. Wall clock: the pulse is something the player watches.
  * @param ctx the road context
@@ -535,6 +548,7 @@ function drawArrows(ctx: RoadCtx, game: RoadGame, wallT?: number) {
   const joker = LEVEL.joker, arrows = joker && joker.arrows && !game.jokerTaken ? joker.arrows
     : game.pitArrows;
   const pxPerM = PPMz();
+  if (testArrows.length) drawTestArrows(ctx, wallT || 0, pxPerM);
   if (game.pitBox) {
     drawYourBox({ canvasCtx: view.ctx, pxPerM, toScreenX, toScreenY }, game.pitBox,
       { showsGo: !!game.pitGo, parked: !!game.pitParked, wallT: wallT || 0 });

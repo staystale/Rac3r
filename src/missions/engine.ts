@@ -21,6 +21,7 @@ import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
 import { restartCards } from './guidepause.ts';
 import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
+import { clearTests, standTestsBack } from './cleartests.ts';
 import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
   from './ardscones.ts';
@@ -84,7 +85,7 @@ let run: Run | null = null;
  */
 export function setMission(missionId: string | null | undefined): void {
   chosen = missionId ? missionById(missionId) : null;
-  if (!chosen) run = null;
+  if (!chosen) { run = null; standTestsBack(); }
 }
 
 /** @returns the mission chosen (a launch's), or null */
@@ -128,6 +129,7 @@ export function startMission(): void {
   game.coneTally = undefined;
   clearArdsCones();
   clearLesson();
+  clearTests(chosen);
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
   const { x, y, heading } = mission.start;
