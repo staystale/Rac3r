@@ -4,6 +4,7 @@
 // that difficulty at the wheel from the pit box, the out lap left out, then LAPS timed laps.
 //   lent car: stock | lent (ardsdata.ts); traffic: the game's (stock) | up (the leg's trafficSteps;
 //   upN: N steps) | clear (no cars: the clear lap)
+// SKILL=0..4: the stand-in's own difficulty (1). Every touch is listed (TOUCH), the out lap's too.
 //   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env CONC (3),
 //   MAX_MIN (18): no new run is begun after it. By default Castle Kum on two seeds, then the others on one.
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -32,13 +33,13 @@ async function runJob({ leg, seed, mode }) {
         aiTune: openTuneOf(1), testDrive: true, time: 12, ...(steps ? { aiUp: { steps, ahead: 0, inClass: true } } : {}) });
     }, [leg.levelId, leg.car, isLent ? leg.levels : stockLevels(leg.car), isLent ? leg.tyre : '', mode.endsWith('-up') ? leg.trafficSteps : +(/-up(\d)$/.exec(mode)?.[1] ?? 0)]);
     await page.waitForTimeout(SETTLE_MS);
-    return await page.evaluate(async ([isClear, wanted, persona]) => {
+    return await page.evaluate(async ([isClear, wanted, persona, skill]) => {
       const game = window.__game;
       const { createAIDriver } = await import('/src/ai/circuit.ts');
       const { aiTraits } = await import('/src/ai/traits.ts');
       const { branchesOf, looseBandOf, racingLine, nearestIdx } = await import('/src/ai/line.ts');
       const { carContact } = await import('/src/contact.ts');
-      const level = game.level, pits = level.pits, driver = createAIDriver(level, aiTraits(1, 0, 6, persona));
+      const level = game.level, pits = level.pits, driver = createAIDriver(level, aiTraits(skill, 0, 6, persona));
       if (isClear) game.ai.length = 0;
       if (pits) {
         const branch = branchesOf(level, racingLine(level, looseBandOf(level, driver.traits.skill))).pit, boxIndex = pits.boxes.length - 1;
@@ -50,7 +51,8 @@ async function runJob({ leg, seed, mode }) {
       game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
         ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } }),
         reverse: 0, shiftUp: false, shiftDown: false });
-      const total = level.subtrack.totalDist, laps = [], side = new Map(), touch = new Map(), marks = new Map(), aiLaps = [], speeds = [];
+      const total = level.subtrack.totalDist, laps = [], side = new Map(), touch = new Map(), marks = new Map(), aiLaps = [], speeds = [], touches = [];
+      let hitsSeen = game.car.dmgHits || 0, brakes = 0;
       const fresh = () => ({ caught: 0, passedBy: 0, hits: 0, held: 0, who: [] });
       const heat = () => Math.round(game.car.tyreT.reduce((sum, each) => sum + each, 0) / 4), temps = [heat()];
       let now = 0, lapNo = game.lap.lap, one = fresh(), ends = 0;
@@ -60,6 +62,7 @@ async function runJob({ leg, seed, mode }) {
         now = frame / 60;
         const you = game.car, v = Math.hypot(you.vx, you.vy);
         speeds.push(v);
+        if (v < speeds[Math.max(0, speeds.length - 31)] - 2) brakes = now;
         // (the tyres' mean temperature: in the box, then every 15 s of the out lap, then at each lap's end)
         if (!ends && frame && frame % 900 === 0) temps.push(heat());
         for (const { car } of game.ai) {
@@ -76,8 +79,11 @@ async function runJob({ leg, seed, mode }) {
           if (last !== undefined && now - last <= 1) continue;
           const along = (car.x - you.x) * Math.cos(you.heading) + (car.y - you.y) * Math.sin(you.heading);
           one.hits++;
+          const turn = (car.heading - you.heading) * 180 / Math.PI, off = -(car.x - you.x) * Math.sin(you.heading) + (car.y - you.y) * Math.cos(you.heading);
+          touches.push({ lap: ends + 1, t: +game.lap.lapTime.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), along: +along.toFixed(1), side: +off.toFixed(1), kmh: Math.round(v * 3.6), its: Math.round(Math.hypot(car.vx, car.vy) * 3.6), turn: Math.round(((turn % 360) + 540) % 360 - 180), slowing: now - brakes < 0.3, following: !!driver.state.follow, fails: null });
           one.who.push((along < -1 ? 'AI behind hit you' : along > 1 ? 'you hit the car ahead' : 'side') + ' closing ' + Math.hypot(car.vx - you.vx, car.vy - you.vy).toFixed(1) + ' m/s');
         }
+        if ((you.dmgHits || 0) > hitsSeen) { hitsSeen = you.dmgHits; const near = touches[touches.length - 1]; if (near && near.fails === null) near.fails = true; else touches.push({ lap: ends + 1, t: +game.lap.lapTime.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), other: 'no new car touch: same car again or an object' }); }
         if (driver.state.follow && v > 5) one.held += 1 / 60;
         if (game.lap.lap !== lapNo) {
           lapNo = game.lap.lap;
@@ -88,8 +94,8 @@ async function runJob({ leg, seed, mode }) {
         }
       }
       aiLaps.sort((a, b) => a - b);
-      return { field, models: models.length, laps, aiLap: aiLaps.length ? +aiLaps[aiLaps.length >> 1].toFixed(1) : null, aiN: aiLaps.length, simS: Math.round(now), kw: +(game.car.mods.power).toFixed(3), tyre: game.car.spec.tyre?.id ?? '-', temps: temps.join(' '), wear: +Math.max(...(game.car.tyreWear ?? [0])).toFixed(3), aiTyres: game.ai.map((each) => each.car.spec.tyre?.id ?? 'own').join(' '), aiPower: game.ai.map((each) => +each.car.mods.power.toFixed(2)).join(' ') };
-    }, [mode.endsWith('-clear'), +lapsArg, seed]);
+      return { touches, field, models: models.length, laps, aiLap: aiLaps.length ? +aiLaps[aiLaps.length >> 1].toFixed(1) : null, aiN: aiLaps.length, simS: Math.round(now), kw: +(game.car.mods.power).toFixed(3), tyre: game.car.spec.tyre?.id ?? '-', temps: temps.join(' '), wear: +Math.max(...(game.car.tyreWear ?? [0])).toFixed(3), aiTyres: game.ai.map((each) => each.car.spec.tyre?.id ?? 'own').join(' '), aiPower: game.ai.map((each) => +each.car.mods.power.toFixed(2)).join(' ') };
+    }, [mode.endsWith('-clear'), +lapsArg, seed, +(process.env.SKILL || 1)]);
   } finally { await page.context().close(); }
 }
 let next = 0;
@@ -99,6 +105,8 @@ await Promise.all(Array.from({ length: +(process.env.CONC || 3) }, async () => {
     try {
       const row = { leg: job.leg.levelId, seed: job.seed, mode: job.mode, ...await runJob(job) };
       rows.push(row);
+      for (const each of row.touches) console.log('TOUCH', job.leg.levelId, job.mode, job.seed, JSON.stringify(each));
+      delete row.touches;
       console.log('ROW ' + JSON.stringify({ ...row, took: Math.round((Date.now() - began) / 1000) }));
     } catch (err) { console.log('FAILED RUN', job.leg.levelId, job.mode, job.seed, String(err).slice(0, 300)); }
   }
