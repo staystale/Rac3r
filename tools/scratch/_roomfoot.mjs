@@ -34,10 +34,11 @@ for (const [width, height] of [[390, 660], [844, 390]]) {
     const zone = document.querySelector(sel);
     zone.classList.add('hit');
     const pressed = getComputedStyle(zone).backgroundColor;
+    zone.classList.remove('hit');
     zone.click();
     let lit = 0;
     const began = performance.now();
-    while (performance.now() - began < 180) {
+    while (performance.now() - began < 1500 && !document.querySelector('#menu .pane')) {
       await new Promise(requestAnimationFrame);
       const canvas = document.querySelector('#menu .tflash');
       if (!canvas) break;
