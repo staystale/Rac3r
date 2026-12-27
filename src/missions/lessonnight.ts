@@ -2,10 +2,12 @@
 // Centre's own roads in the dark and the rain: lights on, every turn called early, a few cones to
 // weave, stop in a marked box at the end. PURE (the node check runs it on the car physics).
 // Numbers: NUM; the route, the calls and the box: lessonlay.ts.
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
-import { coach, conesDown, failLesson, holdFor, say, speedOf } from './lessoncore.ts';
-import { NIGHT_BOX, NIGHT_CALLS, NIGHT_ROUTE, denseRoute, routeDistances } from './lessonlay.ts';
+import { coach, conesDown, failLesson, holdFor, say, slipOf, speedOf } from './lessoncore.ts';
+import { NIGHT_BOX, NIGHT_CALLS, NIGHT_CALLS_P, NIGHT_ROUTE, denseRoute, routeDistances }
+  from './lessonlay.ts';
 import type { CueIdea } from './instructorlines.ts';
 
 // m between the route's dense points; points searched behind and ahead of where the car was
@@ -21,7 +23,8 @@ const NEAR_END_M = 80, NEAR_STOP_MPS = 4, STRAY_M = 12, STRAY_S = 1, SHORT_STOP_
 const ROUTE = denseRoute(NIGHT_ROUTE, DENSE_M);
 // where along the route (m) each call's point is
 const ROUTE_AT_M = routeDistances(NIGHT_ROUTE);
-const CALL_AT_M = NIGHT_CALLS.map((call) => ROUTE_AT_M[call.point]);
+const CALLS = FIX.lessonpath ? NIGHT_CALLS_P : NIGHT_CALLS;
+const CALL_AT_M = CALLS.map((call) => ROUTE_AT_M[call.point]);
 
 /** Finds where the car is on the route: the nearest dense point in a window round the last. */
 function progress(state: LessonState, sample: LessonSample): number {
@@ -52,8 +55,8 @@ function stepLights(state: LessonState, sample: LessonSample): void {
 
 /** The calls: each when the car is its lead before the point it speaks of. */
 function stepCalls(state: LessonState, alongM: number, speed: number): void {
-  for (let i = 0; i < NIGHT_CALLS.length; i++) {
-    const call = NIGHT_CALLS[i], pointM = CALL_AT_M[i];
+  for (let i = 0; i < CALLS.length; i++) {
+    const call = CALLS[i], pointM = CALL_AT_M[i];
     const lead = call.leadM > 0 ? Math.max(call.leadM, speed * LEAD_S) : 0;
     if (alongM >= pointM - lead && alongM < pointM + 30) say(state, call.idea as CueIdea);
   }
@@ -80,6 +83,23 @@ function stepBox(state: LessonState, sample: LessonSample, speed: number): void 
   }
 }
 
+// rad of slip on the wet that is the back stepping out; s it must last; the share of the time the
+// lap is on time at its halfway; m of the lap that is halfway
+const WET_SLIP_RAD = 0.3, WET_SLIP_S = 0.2, HALF_TIME_SHARE = 0.5;
+
+/** (?lessonpath, ?praise) The back stepping out on the wet, and the halfway word when on time. */
+function stepNightWords(state: LessonState, sample: LessonSample, speed: number,
+  alongM: number): void {
+  const isSlip = slipOf(sample) > WET_SLIP_RAD && speed > NUM.SKID_MIN_MPS;
+  if (holdFor(state, 'wetslip', isSlip, sample.dt) >= WET_SLIP_S) {
+    say(state, 'lesCounterNight', true, 8);
+  }
+  const halfM = ROUTE.along[ROUTE.along.length - 1] / 2;
+  if (FIX.praise && alongM >= halfM && state.t <= NUM.L4_TIME_S * HALF_TIME_SHARE) {
+    say(state, 'lesNightHalf');
+  }
+}
+
 /**
  * One step of lesson 4.
  * @param state the lesson (changed)
@@ -102,6 +122,7 @@ export function stepNightTwo(state: LessonState, sample: LessonSample): void {
   if (down > NUM.L4_CONES_MAX) failLesson(state, 'cones', null, String(down));
   else if (down === NUM.L4_CONES_MAX) coach(state, 'lesNearNightCone');
   stepCalls(state, alongM, speed);
+  if (FIX.lessonpath) stepNightWords(state, sample, speed, alongM);
   stepBox(state, sample, speed);
 }
 

@@ -2,6 +2,7 @@
 // box, spin round with the handbrake, out of the same gate nose first; to the left, then to the
 // right, against the clock. PURE (the node check runs it on the car physics). The numbers are in
 // NUM (advanced.ts), the places in BOX_LAY (lessonlay.ts).
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
 import { MPS_PER_MPH, coach, conesDown, failLesson, holdFor, say, speedOf, turnBetween }
@@ -29,7 +30,7 @@ function stepIn(state: LessonState, sample: LessonSample, speed: number): void {
   if (!wasOut || sample.x < BOX_LAY.gateX || !isInGate(sample) || sample.vx <= 0) return;
   mem.stage = 1;
   mem.gateMps = speed;
-  if (speed < NUM.L2_GATE_MPS) say(state, 'lesHbFaster', true, 6);
+  if (speed < NUM.L2_GATE_MPS) say(state, FIX.lessonpath ? 'lesHbFasterP' : 'lesHbFaster', true, 6);
   const turn = mem.turns ?? 0;
   say(state, turn === 0 ? 'lesHbLeft' : 'lesHbRight', true, 20);
   mem.armedFor = turn;
@@ -58,6 +59,11 @@ function outTip(state: LessonState): CueIdea | null {
 function stepPull(state: LessonState, sample: LessonSample, speed: number): void {
   const { mem } = state;
   if (sample.handbrake < NUM.HB_PEDAL || sample.x <= BOX_LAY.gateX) return;
+  // (?lessonpath: a pull outside the painted zone does not count: told, no fail, the clock runs on)
+  if (FIX.lessonpath && Math.abs(sample.x - BOX_LAY.pullX) > BOX_LAY.zoneM) {
+    say(state, 'lesHbZone', true, 6);
+    return;
+  }
   if (speed >= NUM.L2_PULL_MPS) {
     Object.assign(mem, { pulled: 1, pulledAt: state.t, lastH: sample.heading, turned: 0,
       gasS: 0 });
@@ -65,8 +71,10 @@ function stepPull(state: LessonState, sample: LessonSample, speed: number): void
     return;
   }
   const isNear = speed > NUM.L2_PULL_MPS - NEAR_PULL_MPS;
-  const lastS = Math.max(mem['said-lesNearPull'] ?? -99, mem['said-lesHbFaster'] ?? -99);
-  if (state.t - lastS > 6) say(state, isNear ? 'lesNearPull' : 'lesHbFaster', true, 6);
+  const lastS = Math.max(mem['said-lesNearPull'] ?? -99, mem['said-lesHbFaster'] ?? -99,
+    mem['said-lesHbFasterP'] ?? -99);
+  const slow: CueIdea = FIX.lessonpath ? 'lesHbFasterP' : 'lesHbFaster';
+  if (state.t - lastS > 6) say(state, isNear ? 'lesNearPull' : slow, true, 6);
 }
 
 /** The turn: the pull, the heading's turn, the way round. */
@@ -80,7 +88,7 @@ function stepTurn(state: LessonState, sample: LessonSample, speed: number): void
   mem.lastH = sample.heading;
   const turn = mem.turns ?? 0, size = Math.abs(mem.turned);
   halfCoach(state, sample, size);
-  if (size >= OUT_CALL_RAD) say(state, 'lesHbOut', true, 20);
+  if (size >= OUT_CALL_RAD) say(state, FIX.lessonpath ? 'lesHbOutP' : 'lesHbOut', true, 20);
   if (size > NUM.L2_MIN_RAD && Math.sign(mem.turned) !== TURN_SIGN[turn]) failLesson(state, 'way');
   else if (size > NUM.L2_MAX_RAD) {
     // (round and past the gate: the turn was there, and the way out was not taken)
@@ -95,7 +103,11 @@ function stepOut(state: LessonState, sample: LessonSample): void {
   const isAcross = (mem.lastX ?? sample.x) >= BOX_LAY.gateX && sample.x < BOX_LAY.gateX
     && isInGate(sample);
   if (!isAcross) return;
-  if (Math.abs(mem.turned ?? 0) < NUM.L2_MIN_RAD) return;
+  if (Math.abs(mem.turned ?? 0) < NUM.L2_MIN_RAD) {
+    // (?lessonpath: out of the gate with no turn counted: the way in is open again)
+    if (FIX.lessonpath) mem.stage = 0;
+    return;
+  }
   const offRad = Math.abs(turnBetween(sample.heading, Math.PI));
   if (offRad > NUM.L2_OUT_RAD || sample.vx > 0) {
     failLesson(state, 'nose', offRad < NEAR_NOSE_RAD ? 'lesHalfNose' : null,
@@ -110,7 +122,8 @@ function stepOut(state: LessonState, sample: LessonSample): void {
     state.done = true;
     return;
   }
-  say(state, 'lesHbBack', true);
+  // (?lessonpath: the count is said at once, "1 OF 2 DONE")
+  say(state, FIX.lessonpath ? 'lesHbOneOf' : 'lesHbBack', true);
 }
 
 /**

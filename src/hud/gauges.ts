@@ -1,6 +1,7 @@
 // hud/gauges.ts — aids, indicators, button row, cone tally, speedo, tyre diagram.
 // Pure moves out of hud.ts.
 
+import { dialUnits } from './dialunits.ts';
 import { LEVEL } from '../world/state.ts';
 import { HUDCOL, wearColours } from './hudpalette.ts';
 import { wearColour } from '../physics/tyrewear.ts';
@@ -137,11 +138,11 @@ export function drawHudSpeedo(ctx: CanvasRenderingContext2D, state: HudState, re
   car: HudCar, spec: Spec, wallDt: number) {
   const speedRect = rects.speed, speedWidth = speedRect.w;
   drawHudPanel(ctx, speedRect);
-  const kph = Math.hypot(car.vx, car.vy) * 3.6;
-  drawHudLabel(ctx, String(Math.round(state.mph ? kph * 0.621371 : kph)), speedRect.x + 10,
+  const kph = Math.hypot(car.vx, car.vy) * 3.6, isMph = state.mph || dialUnits.forceMph;
+  drawHudLabel(ctx, String(Math.round(isMph ? kph * 0.621371 : kph)), speedRect.x + 10,
     speedRect.y + 19,
     { size: 22, weight: 700 });
-  drawHudLabel(ctx, state.mph ? 'mph' : 'km/h', speedRect.x + 62, speedRect.y + 24,
+  drawHudLabel(ctx, isMph ? 'mph' : 'km/h', speedRect.x + 62, speedRect.y + 24,
     { size: 9.5, col: HUDCOL.dim });
   // the temperature and oil lights over the units (hud/enginelights.ts)
   drawEngineLights(ctx, speedRect, car);

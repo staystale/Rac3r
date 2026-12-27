@@ -11,7 +11,10 @@ import { RING_LAY } from './lessonlay.ts';
 
 // rad of slip that is too much (57 deg, in time to save it: a spin is 70); m outside the
 // lane's middle that a car with no slide is running wide; rad of orbit that is halfway
-const TOO_MUCH_RAD = 1, WIDE_M = 4, HALF_RAD = 2.6;
+const TOO_MUCH_RAD = FIX.lessonpath ? 0.785 : 1, WIDE_M = 4, HALF_RAD = 2.6;
+// (?lessonpath: COUNTER STEER from 45 deg, held this long, s: a good drift's entry overshoot is
+// shorter; ?praise: the slide is praised once it has held this long, s)
+const COUNTER_HOLD_S = 0.3, GOOD_HOLD_S = 2;
 // PART OF IT RIGHT: this many s of the slide held, and a slide at all; nearly round, rad
 // (240 deg); sideways but slow at over this, m/s, for so many s
 // ?lessontips: going in faster than this, m/s (25 mph: about 20 is asked for), for this long, s
@@ -63,7 +66,13 @@ function driftWords(state: LessonState, sample: LessonSample, speed: number, sli
   const { mem } = state, radius = Math.hypot(sample.x - RING_LAY.x, sample.y - RING_LAY.y);
   beginWords(state, speed, slip, radius, sample.dt);
   // (about to spin: it cuts in, KEEP THE GAS ON is the wrong advice now)
-  if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
+  if (FIX.lessonpath) {
+    if (holdFor(state, 'toomuch', slip > TOO_MUCH_RAD, sample.dt) >= COUNTER_HOLD_S) {
+      say(state, 'lesCounterDrift', true, 8);
+    }
+  } else if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
+  // (?praise: the slide held, while it is held and not about to be lost)
+  if (FIX.praise && mem.chain > GOOD_HOLD_S && slip < TOO_MUCH_RAD) say(state, 'lesDriftGood');
   if (mem.begun === 1 && mem.chain > 1 && slip < 0.45) say(state, 'lesDriftInto', false, 1);
   if ((mem.orbit ?? 0) > HALF_RAD) say(state, 'lesDriftHalf');
   halfCoach(state, slip, speed, sample.dt);

@@ -104,7 +104,7 @@ export function skidDriver(style = 'good') {
 
 // ---------------------------------------------------------------- lesson 2
 /** One handbrake turn in the box (side -1 left, 1 right), then out; then round to come in again. */
-export function boxDriver(style = 'good') {
+export function boxDriver(style = 'good', entryMps = 11.5) {
   const B = BOX_LAY;
   return (car, t, memo) => {
     const speed = speedOf(car);
@@ -114,8 +114,8 @@ export function boxDriver(style = 'good') {
     if (style === 'lazy') return goTo(car, B.gateX - 20, B.y, 3);
     if (memo.phase === 'in') {
       const trigger = B.pullX - (style === 'slowpull' ? 3 : 0);
-      if (car.x > trigger && speed > (style === 'slowpull' ? 5 : 9.5)) { memo.phase = 'pull'; memo.t0 = t; }
-      return goTo(car, car.x < B.gateX + 2 ? B.gateX + 8 : B.pullX + 14, B.y, style === 'slowpull' ? 6 : 11.5, 3);
+      if (car.x > trigger && speed > (style === 'slowpull' ? 5 : Math.min(9.5, entryMps - 1))) { memo.phase = 'pull'; memo.t0 = t; }
+      return goTo(car, car.x < B.gateX + 2 ? B.gateX + 8 : B.pullX + 14, B.y, style === 'slowpull' ? 6 : entryMps, 3);
     }
     if (memo.phase === 'pull') {
       const age = t - memo.t0, hbOn = age < (style === 'short' ? 0.1 : 0.5);
