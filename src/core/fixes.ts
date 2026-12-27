@@ -74,6 +74,13 @@ export const FIX = {
   // at its end as a "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns
   // from you; off, nothing is sampled or posted
   driftrec: atLoad('driftrec'),
+  // ?laprec=1 (with ?report=1; a DEV TOOL for a test link, not part of the game): in TEST MODE
+  // each clean lap of a circuit is recorded 60 times a second (game/laprec.ts: place, speed, yaw,
+  // steering, pedals, gear, wheels off the track), kept on the device (game/lapstore.ts) and
+  // sent one post a lap by SEND REPORT on the pause menu; TEST MODE gets a LAP RECORDER list of
+  // five tracks (menu/laprecmenu.ts); tools/laprecread.mjs reads the log; off, nothing is
+  // sampled, kept, posted or listed
+  laprec: atLoad('laprec'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
@@ -589,6 +596,10 @@ export const FIX = {
   // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
+  // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
+  // it has got (a label, a value, a bar read from what the game judges by) and the minimap's
+  // orange bar is hidden; the start cards point at it once; off, as is (missions/testprogress.ts)
+  testprogress: atLoad('testprogress'),
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
   // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
@@ -598,6 +609,8 @@ export const FIX = {
   // race every round: other tracks, or on grass short heats and a longer final (story/mixrounds.ts)
   mixrounds: atLoad('mixrounds') && atLoad('earlyevents') && atLoad('moreevents')
     && atLoad('storyevents') && atLoad('morecircuits'),
+  // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
+  ranks: atLoad('ranks'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

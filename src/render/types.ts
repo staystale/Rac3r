@@ -70,8 +70,6 @@ export interface CamState {
   menuView?: boolean;
   // ?storyhub: the hub scene - the camera HOLDS this view (centre m, zoom) and follows no car
   scene?: { x: number; y: number; zoom: number } | null;
-  // ?clearlessons: the scene is a lesson's whole course held in view (render/leadcam.ts fit)
-  lessonScene?: boolean;
   // ?storyhub: the fly between the menu race and the hub - the camera is lifted off the view it
   // has: moved by x, y (m) and zoomed to this zoom, for the frame only (game/hubscene.ts)
   // ov: the level's flat overview picture, drawn in place of the tiles while the zoom is under the

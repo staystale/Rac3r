@@ -96,8 +96,11 @@ const ADV_MISSIONS_TWO: Mission[] = [
     ? { x: LANE_LAY.x, y: LANE_LAY.startY, heading: Math.PI / 2 }
     : { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
   FIX.clearlessons ? [] : FIX.lessonpath ? [PULL_ZONE] : [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
-  { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
-    heading: Math.PI / 2 }, FIX.clearlessons ? RING_PAINT : []), brief: LESSON_BRIEFS.adv3 },
+  // (?clearlessons: on the left of the island, facing up the screen, the way the arrows go)
+  { ...lessonOf('adv3', 'drift-s13', FIX.clearlessons
+    ? { x: RING_LAY.x - RING_LAY.R, y: RING_LAY.y, heading: -Math.PI / 2 }
+    : { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, heading: Math.PI / 2 },
+  FIX.clearlessons ? RING_PAINT : []), brief: LESSON_BRIEFS.adv3 },
   { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: FIX.clearlessons ? NIGHT2_START_Y : 22,
     heading: Math.PI / 2 }, NIGHT_PAINT),
     brief: LESSON_BRIEFS.adv4 },

@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
+    where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
+    try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '
+      + 'it reads SENT. The row counts your clean laps, "3 OF 5 LAPS".',
+    wrong: 'Any banner while driving, a different feel with it on, SENT with nothing sent, a '
+      + 'lap counted after a reset or a wall.' },
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
@@ -37,6 +43,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'done, a slide held, halfway on time). Nothing said once you have passed.',
     wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
       + 'pass.' },
+  { id: 'testprogress', added: '2026-12-27', name: 'Progress in lessons and learner tests',
+    where: 'Story link + &testprogress=1: any advanced lesson or driving test',
+    try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, '
+      + '1 speed, brake, weave, 4 the lap and time left; tests cones, parking, the test. The first '
+      + 'start of '
+      + 'each rings the box on a card; the minimap bar is gone in them.',
+    wrong: 'A bar full before the part is passed, a cut-off label, the orange bar still showing, '
+      + 'the ring card on every RETRY.' },
   { id: 'clearlessons', added: '2026-12-27', name: 'Advanced lessons as a training course',
     where: 'Story link + &advlicence=1&advlessons2=1&lessonpath=1&cleartests=1&clearlessons=1: '
       + 'LICENCES, ADVANCED',
@@ -105,6 +119,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'In a championship it waits: finish or bail out, and all of it is told at home.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
       + 'was open before, text under the ribbon, a card while driving.' },
+  { id: 'ranks', added: '2026-12-27', name: 'Your rank beside your REP (?ranks=1)',
+    where: 'Story link + &ranks=1: the strip at the top of every Story screen',
+    try: 'NOBODY to 150 rep, ROOKIE to 400, AMATEUR to 700, SEMI-PRO to 900, PRO to 1100, '
+      + 'VETERAN to 1350, then EXPERT. It changes the moment the rep does.',
+    wrong: 'The rank cut off or touching the figure, or not the one the rep gives.' },
   { id: 'mixrounds', added: '2026-12-27', name: 'Different rounds (?mixrounds=1)',
     where: 'Story link + &mixrounds=1: CHEAP HATCH CUP, BEIGE BOX, BUMPER TO BUMPER, any grass',
     try: 'The rounds are on different tracks (the final may go back to one); grass runs short '

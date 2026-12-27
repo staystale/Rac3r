@@ -21,25 +21,31 @@ const NIGHT_ARROWS: TestArrow[] = [
 // the driving test's first part: out of the bay and east along the service road to the box
 const PULL_AWAY_ARROWS: TestArrow[] = [{ x: -162, y: -99.5, rot: 0, len: LEN }];
 
-// (?clearlessons) lesson 4: a bent left-turn arrow 40 to 45 m before each left turn and a straight
-// one
-// at the start of the new road pointing down it (the left lane)
-const LEFT = -Math.PI / 2, BENT_LEN = 8, DOWN_LEN = 6;
-const bent = (posX: number, posY: number, rot: number): TestArrow =>
-  ({ x: posX, y: posY, rot, len: BENT_LEN, bend: LEFT });
+// (?clearlessons) lesson 4: every arrow is ON its corner, along the line driven, none before it
+// (the voice calls the turn ahead): a bent arrow through the roundabout's first exit and one more
+// where it leaves, three along the long bend, a bent one round each of the two tight corners
+const LEFT = -Math.PI / 2, ALONG_LEN = 6;
 const LAP_ARROWS: TestArrow[] = [
-  bent(1.9, 104, Math.PI / 2), { x: 30, y: 163.1, rot: 0, len: DOWN_LEN },
-  bent(105, 163.1, 0), { x: 198.1, y: 124, rot: -Math.PI / 2, len: DOWN_LEN },
-  bent(198.1, 108, -Math.PI / 2), { x: 150, y: 63.3, rot: Math.PI, len: DOWN_LEN },
-  bent(60, 63.3, Math.PI), { x: 1.9, y: 84, rot: Math.PI / 2, len: DOWN_LEN },
+  { x: 2, y: 147.4, rot: Math.PI / 2, len: 14, bend: -1.2 },
+  { x: 20, y: 162.4, rot: 0.15, len: ALONG_LEN },
+  { x: 164, y: 161.8, rot: -0.2, len: ALONG_LEN },
+  { x: 184, y: 151.6, rot: -0.7, len: ALONG_LEN },
+  { x: 196, y: 132, rot: -1.25, len: ALONG_LEN },
+  { x: 198.1, y: 65, rot: -Math.PI / 2, len: 10, bend: LEFT },
+  { x: 3.1, y: 63.3, rot: Math.PI, len: 10, bend: LEFT },
 ];
 
-// (?clearlessons) lesson 3: the way round, four arrows round the lane of the ring (clockwise)
-const RING_ARROWS: TestArrow[] = [45, 135, 225, 315].map((deg): TestArrow => {
+// (?clearlessons) lesson 3: the way round, four arrows round the lane of the ring (clockwise); the
+// one at 205 deg is just ahead of the car at its start (180 deg), on the screen at rest
+const RING_ARROWS: TestArrow[] = [25, 115, 205, 295].map((deg): TestArrow => {
   const angle = deg * Math.PI / 180;
   return { x: RING_LAY.x + RING_LAY.R * Math.cos(angle),
     y: RING_LAY.y + RING_LAY.R * Math.sin(angle), rot: angle + Math.PI / 2, len: 7 };
 });
+
+// m past the gate, into the box: the way out's arrows, a line of them up the middle to the gate and
+// on into the lane, so one is on the screen wherever in the box the turn ends
+const OUT_ARROWS_M = [30, 18, 6, -7];
 
 /**
  * @param turns the lesson 2 turns done so far (the turn arrow turns the other way for the second)
@@ -47,7 +53,10 @@ const RING_ARROWS: TestArrow[] = [45, 135, 225, 315].map((deg): TestArrow => {
  * @returns lesson 2's arrow now: the big U-turn arrow where the handbrake goes on, or the way out
  */
 function laneArrows(turns: number, isOut: boolean): TestArrow[] {
-  if (isOut) return [{ x: LANE_LAY.x, y: LANE_LAY.gateY - 7, rot: -Math.PI / 2, len: 7 }];
+  if (isOut) {
+    return OUT_ARROWS_M.map((past): TestArrow =>
+      ({ x: LANE_LAY.x, y: LANE_LAY.gateY + past, rot: -Math.PI / 2, len: 7 }));
+  }
   return [{ x: LANE_LAY.x, y: LANE_LAY.pullY + 1, rot: Math.PI / 2, len: 18,
     bend: turns === 0 ? LEFT * 2 : -LEFT * 2 }];
 }

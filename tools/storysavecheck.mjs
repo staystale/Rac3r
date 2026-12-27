@@ -1306,7 +1306,7 @@ check('ramp: GAME rep 0 is a beginner field, rep 1000 a harder one, each step ne
   rankOf(labels[0]) <= 1 && rankOf(labels[0]) < rankOf(labels[2]) && rankOf(labels[0])
   <= rankOf(labels[1]) && rankOf(labels[1]) <= rankOf(labels[2]));
 check('ranks: six, each beginning above the last; the cuts; the words slowest first, in order',
-  Ranks.RANKS.length === 6 && Ranks.RANKS.every((each, i, all) => !i || each.from > all[i - 1].from)
+  Ranks.RIVAL_RANKS.length === 6 && Ranks.RIVAL_RANKS.every((each, i, all) => !i || each.from > all[i - 1].from)
   && Ranks.rankAt(0) === 'ROOKIE' && Ranks.rankAt(0.72) === 'AMATEUR' && Ranks.rankAt(0.99)
   === 'SEMI-PRO' && Ranks.rankAt(1) === 'PRO' && Ranks.rankAt(1.45) === 'VETERAN'
   && Ranks.rankAt(2) === 'EXPERT' && Ranks.rankWords(['PRO', 'ROOKIE', 'PRO'])

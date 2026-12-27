@@ -96,9 +96,9 @@ async function streets() {
   let nth = 0, all = 0, over = 0, elusive = 0, elusiveOver = 0;
   if (+SHARE === 0) {
     // where the street offers' drivers stand on the ranks' scale, and what each rank's own pace would be
-    const { rankAt, RANKS } = await import('../../src/story/ranks.ts'), { climbDials } = await import('../../src/story/careerramp.ts');
+    const { rankAt, RIVAL_RANKS } = await import('../../src/story/ranks.ts'), { climbDials } = await import('../../src/story/careerramp.ts');
     const paceAt = (tune) => mean([1, 2, 3, 4, 5, 6, 7, 8].flatMap((seed) => Array.from({ length: 8 }, (unused, i) => { const traits = aiTraits(DIFF, i, 8, seed, tune(seed)); return traits.pace * traits.paceK; })));
-    const middles = RANKS.map(({ rank, from }, i) => [rank, i ? (from + (RANKS[i + 1]?.from ?? 2)) / 2 : 0.585]);
+    const middles = RIVAL_RANKS.map(({ rank, from }, i) => [rank, i ? (from + (RIVAL_RANKS[i + 1]?.from ?? 2)) / 2 : 0.585]);
     for (const rep of [20, 214, 400, 700, 1000]) { const at = Math.min(1, careerPoint(rep) / 1000), now = paceAt((seed) => rampTune(DIFF, rep, seed)); console.log('OFFER rep', rep, '| climb', at.toFixed(2), rankAt(at), '| pace', now.toFixed(3), '|', middles.map(([rank, climb]) => rank + ' ' + ((paceAt(() => ({ ...climbDials(DIFF, climb), spread: 0.25 })) / now - 1) * 100).toFixed(0) + '%').join(', ')); }
   }
   // (a rally or RX class keeps its own builds: menu/storystreet.ts gradedField)

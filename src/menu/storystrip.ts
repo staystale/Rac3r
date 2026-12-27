@@ -4,6 +4,7 @@
 // home screen, read live from the Story save. Plus the hub layout's own style.
 import { addElement } from './widgets.ts';
 import { storyStore } from '../story/store.ts';
+import { rankOf } from '../story/ranks.ts';
 import { FIX } from '../core/fixes.ts';
 import { addLiveClock } from './pauseclock.ts';
 import type { Menu } from '../menu.ts';
@@ -55,6 +56,11 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hv.pos { color: #ffd23a; }
 #menu .hcell .hv.below { color: #ff3a2a; }
 #menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
+#menu .hcell .hrankrow { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; \
+line-height: 1; }
+#menu .hcell .hrankrow .hv, #menu .hcell .hrankrow .hv.sm { font-size: 14px; padding: 0; }
+#menu .hcell .hrank { margin-top: 5px; font-size: 13px; line-height: 1; color: #4fd8ff; \
+letter-spacing: .02em; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
 border: 0; box-shadow: none; gap: 6px; }
@@ -62,9 +68,10 @@ border: 0; box-shadow: none; gap: 6px; }
 #menu .hcell.hclock .pclock svg.colon { width: 4px; }
 #menu .hcell.hclock .pclock .side { gap: 1px; }
 #menu .hcell.hname .hk { display: none; }
-#menu .hcell.hname { flex-direction: row; align-items: center; gap: 8px; padding-top: 2px;
-padding-bottom: 3px; }
-#menu .hcell .hv.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu .hcell.hname { flex-direction: row; align-items: center; justify-content: center;
+gap: 8px; padding-top: 2px; padding-bottom: 3px; }
+#menu .hcell .hv.nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; \
+white-space: nowrap; }
 #menu .hcell .hv.nm.sm { font-size: 12px; padding-top: 4px; letter-spacing: .02em; }
 #menu .hmenu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; \
 box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; \
@@ -74,7 +81,7 @@ pointer-events: auto; }
 #menu .hmenu button { min-height: 54px; margin: 0; }
 #menu .hcap { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; \
 background: rgba(20,22,27,.88); border: 2px solid #000; display: flex; flex-direction: column; \
-gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; }
+gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; text-align: center; }
 #menu .hcap.hnext { position: static; margin: 8px 0; }
 #menu .hcap .hbar { height: 8px; background: #241c23; border: 2px solid #000; }
 #menu .hcap .hbar i { display: block; height: 100%; background: #4fd8ff; }
@@ -95,7 +102,7 @@ width: min(720px, calc(100% - 24px)) !important; }
   #menu .hstrip .hcell.hclock { flex: 1.4; }
   #menu .hstrip .hcell.hname { flex: .9; }
   #menu .hcell.hname .hk { display: block; }
-  #menu .hcell.hname { flex-direction: column; align-items: stretch; gap: 1px; padding-top: 4px; }
+  #menu .hcell.hname { flex-direction: column; align-items: center; gap: 1px; padding-top: 4px; }
   #menu .hmenu { top: 63px; right: auto; width: min(300px, 38vw); grid-template-columns: 1fr; \
 overflow-y: auto; }
   #menu .hmenu button { min-height: 46px; }
@@ -110,6 +117,19 @@ export function ensureHubStyle(): void {
   const style = document.createElement('style');
   style.textContent = HUB_CSS;
   document.head.appendChild(style);
+}
+
+/**
+ * (?ranks) The REP cell as REP and its figure on one line, your rank on the line below.
+ * @param box the REP cell
+ * @param rep the rep it is for
+ */
+function addRank(box: HTMLElement, rep: number): void {
+  const row = document.createElement('div');
+  row.className = 'hrankrow';
+  row.append(...box.children);
+  box.appendChild(row);
+  addElement(box, 'span', rankOf(rep), 'hrank');
 }
 
 /**
@@ -129,6 +149,7 @@ export function addStrip(menu: Menu): HTMLElement {
   };
   cell('MONEY', save ? poundsShort(save.money) : '£0');
   cell('REP', String(save ? save.rep : 0), save && save.rep < 0 ? 'below' : '');
+  if (FIX.ranks) addRank(strip.lastElementChild as HTMLElement, save ? save.rep : 0);
   // (?storybank: what is owed; the loan itself lives in the bank)
   cell('LOAN', FIX.storybank && save?.loan ? poundsShort(save.loan.owed) : 'NONE');
   const clock = addElement(strip, 'div', '', 'hcell hclock');

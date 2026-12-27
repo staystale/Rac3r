@@ -59,6 +59,8 @@ function waterWords(state: LessonState, sample: LessonSample, speed: number): vo
 
 /** After the line: round the cluster, inside the path, to its end. */
 function throughPath(state: LessonState, sample: LessonSample, speed: number): void {
+  // (?testprogress: the brake after the line, for the progress box)
+  if (sample.brake >= NUM.BRAKE_PEDAL) state.mem.braked = 1;
   const { x, clusterY, endY } = PATH_LAY, side = Math.abs(sample.x - x);
   if (sample.knocked.slice(0, CLUSTER).some(Boolean)) failLesson(state, 'cone');
   // (?clearlessons: any cone fails, the area rule keeps the car in; else a path cone down, or the
