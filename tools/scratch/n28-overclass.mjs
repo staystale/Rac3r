@@ -92,7 +92,7 @@ async function run(job) {
         if (marks.every((mark) => mark.fin !== null) || (doneAt !== null && now > doneAt + 25) || marks.filter((mark) => mark.fin !== null).length >= cars.length - 1 && now > Math.max(...marks.map((mark) => mark.fin ?? 0)) + 60) break;
       }
       const order = marks.map((mark, at) => at).sort((one, two) => (marks[one].fin ?? 1e6 - marks[one].gone) - (marks[two].fin ?? 1e6 - marks[two].gone));
-      rivals.forEach((one, at) => { one.place = order.indexOf(at + 1) + 1; one.best = marks[at + 1].best && +marks[at + 1].best.toFixed(1); });
+      rivals.forEach((one, at) => { one.place = order.indexOf(at + 1) + 1; one.gap = marks[at + 1].fin !== null && marks[0].fin !== null ? +(marks[0].fin - marks[at + 1].fin).toFixed(1) : null; one.best = marks[at + 1].best && +marks[at + 1].best.toFixed(1); });
       return { rivals, mine: { place: order.indexOf(0) + 1, best: marks[0].best && +marks[0].best.toFixed(1), fin: marks[0].fin, resets, moved: +moved.toFixed(1), seenMe }, mode: shared.mode, level: LEVEL.id, simS: Math.round(frame / 60) };
     }, [job.event, launched.laps, +(process.env.DIFF || 2)]);
     return { ...job, ...launched, ...out, my: out.mine, card: launched.mine };
@@ -107,7 +107,7 @@ await Promise.all(Array.from({ length: +(process.env.CONC || 2) }, async () => {
       rows.push(row);
       const over = row.rivals.filter((one) => !one.may);
       console.log('GRID', row.event, 'season', row.season, 'round', row.round + 1, row.level, 'rep', row.dealt, 'laps', row.laps, 'you', JSON.stringify(launchedOf(row)), 'finished', row.my.place, 'best', row.my.best, 'resets', row.my.resets, 'top m/s', row.my.moved, 'over class', over.length, 'of', row.rivals.length);
-      for (const one of row.rivals.slice().sort((a, b) => a.place - b.place)) console.log('  P' + one.place, one.may ? '    ' : 'OVER', one.isFront ? 'FRONT' : '     ', one.id, 'E' + one.engine + ' B' + one.body, one.kw + ' kW/t (stock ' + one.stockKw + ')', 'power x' + one.power, one.cls, one.may ? 'may enter' : one.why, 'best', one.best, one.miss > 0.02 ? 'BUILD NOT READ ' + one.miss : '');
+      for (const one of row.rivals.slice().sort((a, b) => a.place - b.place)) console.log('  P' + one.place, one.may ? '    ' : 'OVER', one.isFront ? 'FRONT' : '     ', one.id, 'E' + one.engine + ' B' + one.body, one.kw + ' kW/t (stock ' + one.stockKw + ')', 'power x' + one.power, one.cls, one.may ? 'may enter' : one.why, 'best', one.best, 'ahead of you by', one.gap === null ? '-' : one.gap + ' s', one.miss > 0.02 ? 'BUILD NOT READ ' + one.miss : '');
       console.log('ROW ' + JSON.stringify(row));
     } catch (err) { console.log('FAILED', JSON.stringify(job), String(err).slice(0, 500)); }
   }
