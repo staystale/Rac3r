@@ -64,8 +64,8 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   out.push({ at: [-42, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   out.push({ at: [-40, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   // fans along the pits' fence
-  for (const share of sharesOf(0.52, 0.57, 3))
-    out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 9,
+  for (const share of sharesOf(0.545, 0.585, 3))
+    out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 8,
       seed: Math.round(share * 90) }));
   return out;
 }

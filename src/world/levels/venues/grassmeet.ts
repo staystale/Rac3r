@@ -54,7 +54,7 @@ export function meetProps(loop: Point[]): Landmark[] {
   out.push(beside(loop, 0.03, 15, { kind: 'pylon', size: 1.4 }));
   // the farm gate in the hedge, where the paddock opens
   out.push(beside(loop, 0.6, 66, { kind: 'gate', size: 1 }, Math.PI / 2));
-  out.push(beside(loop, 0.985, 16, { kind: 'official_box', size: 4 }));
+  out.push(beside(loop, 0.955, 22, { kind: 'official_box', size: 4 }));
   // an oak ring far out (it sets how far the floor reaches: the grey floor edge stays out of sight)
   for (const share of sharesOf(0, 0.97, 34))
     out.push(beside(loop, share, 96, { kind: 'tree', size: 5 }));
