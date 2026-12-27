@@ -7,7 +7,9 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = process.env.PICS || 'C:/Users/Admin/Desktop/G/_n44-pics/';
 mkdirSync(OUT, { recursive: true });
-const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
+// (LINKQ: a link's own switches, a=1,b=1, instead of the list here)
+const LINK = process.env.LINKQ ? '&' + process.env.LINKQ.replaceAll(',', '&')
+  + '&flyfields=0&menu=1&loadscreen=0&noaudio=1' : ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
   + 'storypaint hwbonus homeclock worldweather morecircuits moreevents repladder firstrun '
   + 'earlyevents eventlimit frontrunners rivalmix2 repgrid trophyset milestones ardstest advlicence '
   + 'repfloor newevents').split(' ').map((name) => '&' + name + '=1').join('')
