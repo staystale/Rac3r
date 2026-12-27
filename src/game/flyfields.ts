@@ -688,11 +688,11 @@ function landDenseLeg(one: Trip): DenseLeg {
 function warmHome(one: Trip): boolean {
   if (!FIX.flysharp || !one.isLeft || !one.landing.length) return false;
   const { stats } = shared.renderer.flyView, leg = landDenseLeg(one);
-  const at = leg.centreAt(shareAtZoom(leg.zoomAt, SHEETS_FROM_ZOOM));
+  const centre = leg.centreAt(shareAtZoom(leg.zoomAt, SHEETS_FROM_ZOOM));
   const half = halfGround(one, SHEETS_FROM_ZOOM);
   const reach = { across: half.across + HOME_WARM_MARGIN_M, down: half.down + HOME_WARM_MARGIN_M };
-  stats.fieldMissing = shared.renderer.flyView.warmField({ x0: at.x - reach.across,
-    y0: at.y - reach.down, x1: at.x + reach.across, y1: at.y + reach.down });
+  stats.fieldMissing = shared.renderer.flyView.warmField({ x0: centre.x - reach.across,
+    y0: centre.y - reach.down, x1: centre.x + reach.across, y1: centre.y + reach.down });
   return stats.fieldMissing > 0;
 }
 

@@ -719,11 +719,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       fillRect(webgl, tex, grid, view, deadline);
       fillRect(webgl, tex, grid, widest, deadline);
     },
-    /**
-     * Computes missing chunks over a rectangle within the frame budget, drawing nothing.
-     * @param rect the rectangle, m
-     * @returns how many chunks of it are still missing
-     */
+    /** Makes missing chunks over a rectangle within the budget; returns how many are left. */
     warm(rect: ShadeRect): number {
       resetOnChange(grid);
       fillRect(webgl, tex, grid, rect, performance.now() + CHUNK_BUDGET_MS, true);
