@@ -208,7 +208,10 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
   if (tryNo === 0) { await driveOnce(LESSON, 0); await shot(LESSON + '-pass-start'); }
   await closeAll();
   const read = await waitRead();
-  if (LESSON === 'adv4') await page.touchscreen.tap(93, 814);
+  // (the LIGHTS button, only when the lights are off: they stay on across a retry, as a player sees)
+  if (LESSON === 'adv4' && !(await page.evaluate(() => !!window.__game.car.lightsOn))) {
+    await page.touchscreen.tap(93, 814);
+  }
   const t0 = Date.now();
   let sheet = '';
   while (Date.now() - t0 < 300000) {
