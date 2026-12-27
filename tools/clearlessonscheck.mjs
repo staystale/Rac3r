@@ -61,6 +61,15 @@ for (const [id, inside, outside] of AREAS) {
     handbrake: 0, carLenM: 4, lightsOn: true, isDark: false, knocked: [] });
   check(id + ': one step outside ends it', state.fail?.key === 'area', state.fail?.why);
 }
+// ---- 1b. any touch ends a lesson (the game's touch count rising), and a steady count does not
+for (const [id, inside] of AREAS.map(([name, spot]) => [name, spot])) {
+  const sample = (touches) => ({ dt, x: inside[0], y: inside[1], heading: 0, vx: 0, vy: 0, yawRate: 0, throttle: 0, brake: 0,
+    handbrake: 0, carLenM: 4, lightsOn: true, isDark: false, knocked: [], touches });
+  const calm = newLessonTwo(id), hit = newLessonTwo(id);
+  stepLessonTwo(calm, sample(3)); stepLessonTwo(calm, sample(3)); stepLessonTwo(hit, sample(3)); stepLessonTwo(hit, sample(4));
+  check(id + ': a steady touch count does not end it', !calm.fail, calm.fail?.key);
+  check(id + ': one more touch ends it as a contact', hit.fail?.key === 'contact', hit.fail?.key);
+}
 // ---- 2. a hit ends every lesson (the engine's contact rule, the lesson's own tip); the game test n67-contact proves a sign hit counts
 for (const mission of ADV_MISSIONS) {
   check(mission.id + ': contact ends it (rule on, a fail way for it)', mission.rules.contact === true && !!LESSON_FAILS[mission.id].contact);

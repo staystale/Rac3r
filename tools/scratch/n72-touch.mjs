@@ -1,6 +1,6 @@
 // n72-touch.mjs - ANY TOUCH ENDS A LESSON (?clearlessons): a car driven at a sign board and a building block at 2 and 8 m/s
-// (placed so it really reaches them): the game's touches (dmgTouches) and hits; and a cone knocked, and the drift's
-// outer cones, which must not count as a touch.
+// (placed so it really reaches them), with no lesson running (a lesson ends on the area first): the game's touches
+// (dmgTouches) and hits; and a cone knocked, and the drift's outer cone, which must not count as a touch.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const UP = { width: 390, height: 844 };
@@ -45,7 +45,7 @@ await page.evaluate(async () => {
   const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
   const mission = eng.missionById('adv3'), lesson = adv.ADV_LAUNCH.adv3;
   const root = document.getElementById('menu'); root.className = 'gone'; root.innerHTML = '';
-  flow.launch(mission.levelId, mission.car, { mission: 'adv3', testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD.adv3 || {}) });
+  flow.launch(mission.levelId, mission.car, { testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD.adv3 || {}) });
 });
 await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
 await closeCards();
@@ -61,8 +61,7 @@ const trial = (label, make) => page.evaluate(async ([name, spec]) => {
   game.input.update = () => ({ steer: 0, throttle: 0.2, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false });
   const t0 = game.car.dmgTouches || 0, h0 = game.car.dmgHits || 0;
   await new Promise((resolve) => setTimeout(resolve, 2500));
-  const les = eng.lessonStateNow();
-  return { touches: (game.car.dmgTouches || 0) - t0, hits: (game.car.dmgHits || 0) - h0, lesson: les && les.fail ? les.fail.key : les && les.done ? 'done' : 'running' };
+  return { touches: (game.car.dmgTouches || 0) - t0, hits: (game.car.dmgHits || 0) - h0 };
 }, [label, make]);
 for (const v of [2, 8]) {
   for (const [label, spec] of [['sign board', { kind: 'board', v }], ['building', { kind: 'block', v }]]) {
