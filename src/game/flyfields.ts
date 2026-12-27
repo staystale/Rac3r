@@ -192,7 +192,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     phase: 'ready' });
-  const home = plan.way > 0 && !location.search.includes('flynosky') ? homeSky() : null;
+  const home = plan.way > 0 ? homeSky() : null;
   if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);

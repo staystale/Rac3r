@@ -44,18 +44,22 @@ export function homeSky(): Sky | null {
 /**
  * Puts a sky on the weather and the field.
  * @param sky the sky
- * @param isLightToo true to set the sky's darkness for it now (else the clock does, 4 a second)
+ * @param isHomeToo true to set the field's levels and the sky's darkness too (else the clock
+ *   moves the light 4 a second, and the field's levels wait for the home's)
  */
-export function applySky(sky: Sky, isLightToo: boolean): void {
+export function applySky(sky: Sky, isHomeToo: boolean): void {
   setRain(sky.rain);
-  if (!location.search.includes('flynowet')) setWetness(sky.wetness);
+  setWetness(sky.wetness);
   WEATHER.snow = sky.snow;
   WEATHER.tempC = sky.tempC;
   WEATHER.trackC = sky.trackC;
-  if (!location.search.includes('flynofield')) Object.assign(FIELD, sky.levels);
+  // (the field's levels are drawn only once the live tiles are: set with the light at the home's;
+  // measured, moving them on the way costs the cruise 17 ms a frame)
+  if (!isHomeToo) return;
+  Object.assign(FIELD, sky.levels);
   // (the sky's darkness follows the cloud: the level change had set it for no cloud, and the
   // clock would only catch up when the race runs again, at the landing)
-  if (isLightToo) refreshSky(sky.rain);
+  refreshSky(sky.rain);
 }
 
 /**
