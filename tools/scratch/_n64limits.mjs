@@ -25,6 +25,9 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] })
 
 /** Taps the first button in view whose words hold these; false when there is none. */
 const tap = async (page, words) => {
+  await page.waitForFunction((text) => [...document.querySelectorAll('#menu button')].some((each) =>
+    each.offsetParent && each.innerText.toUpperCase().includes(text)), words, { timeout: 20000 })
+    .catch(() => {});
   const isHit = await page.evaluate((text) => {
     const hit = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
       && each.innerText.toUpperCase().includes(text));
@@ -43,7 +46,8 @@ async function openCard(page, isMore) {
     throw new Error('no card: ' + await page.evaluate(() => [...document.querySelectorAll(
       '#menu button')].map((each) => each.innerText.split('\n')[0]).join(' | ')));
   }
-  if (isMore) await tap(page, 'MORE INFO');
+  if (isMore && !await tap(page, 'MORE INFO')) throw new Error('no MORE INFO');
+  await page.waitForTimeout(600);
 }
 
 /** In the page, on the real card: redraws the parts the proposal changes. */
@@ -158,8 +162,15 @@ for (const size of [{ width: 390, height: 760 }, { width: 844, height: 390 }]) {
       each.innerText.includes('STORY')).click());
     await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 180000 });
     await page.waitForTimeout(3000);
-    if (!info.ask) await openCard(page, info.more);
-    console.log(name, size.width, await page.evaluate(draw, info));
+    try {
+      if (!info.ask) await openCard(page, info.more);
+      console.log(name, size.width, await page.evaluate(draw, info));
+    } catch (error) {
+      errors.push(name);
+      console.log('BAD', name, size.width, error.message.slice(0, 300), '| SHOWN',
+        (await page.evaluate(() => document.querySelector('#menu').innerText)).slice(0, 700)
+          .replace(/\s+/g, ' '));
+    }
     await page.waitForTimeout(700);
     await page.screenshot({ path: OUT + name + '-' + size.width + '.png' });
     await context.close();
