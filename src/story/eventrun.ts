@@ -10,6 +10,7 @@ import type { RoundFacts } from './diamond.ts';
 import { eventMoney } from './events.ts';
 import { freshRecord } from './eventsave.ts';
 import { payoutOf } from './payout.ts';
+import { moveRep } from './repfloor.ts';
 import { RIVALS_MAX, RIVALS_MIN, repAt } from './streetrace.ts';
 import type { EventRecord } from './eventsave.ts';
 import type { StoryEvent } from './events.ts';
@@ -188,8 +189,8 @@ export interface EventPay { paid: number; loanShare: number; rep: number; bonus:
 
 /**
  * Pays an ACCEPTED round: the prize and the bonus (less a loan's share) as BANK lines, the rep
- * (never below 0), the round's place and points and the rivals' points written down; on the last
- * round the event id goes into the done list.
+ * (story/repfloor.ts says how low), the round's place and points and the rivals' points written
+ * down; on the last round the event id goes into the done list.
  * @param save the save, changed in place (the fee must have been taken)
  * @param event the event
  * @param round the round, 0-based
@@ -212,7 +213,7 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   if (plan.prize > 0) addPayment(save, `Event - ${event.name} R${round + 1}`, plan.prize);
   if (plan.bonus > 0) addPayment(save, `Series bonus - ${event.name}`, plan.bonus);
   save.money += kept;
-  save.rep = Math.max(0, save.rep + plan.rep);
+  moveRep(save, plan.rep);
   const places = [...record.places], pts = [...record.pts], best = [...record.best];
   while (places.length < round) {
     places.push(0);

@@ -36,7 +36,8 @@ export interface WarehouseOptions {
   carId: string;
   /** opens at the used cage, the first set looked at */
   showUsed: boolean;
-  back: () => void;
+  /** where BACK goes, told the car last chosen in the shop */
+  back: (carId: string) => void;
 }
 
 /** Everything one open warehouse holds. */
@@ -54,7 +55,7 @@ interface Warehouse {
   flicker: FlickerLayer;
   floor: Floor;
   isOpen: boolean;
-  back: () => void;
+  back: (carId: string) => void;
   turned: () => void;
 }
 
@@ -296,7 +297,7 @@ function leave(warehouse: Warehouse): void {
   warehouse.floor.end();
   removeEventListener('resize', warehouse.turned);
   warehouse.menu.api.hub?.focusCar();
-  warehouse.back();
+  warehouse.back(warehouse.carId);
 }
 
 /**

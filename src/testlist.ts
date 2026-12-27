@@ -14,6 +14,25 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
+    where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
+      + 'championship, MORE INFO; race a round, ACCEPT, between rounds',
+    try: 'The card is the name, a strip of rounds with weather symbols and chances, your car '
+      + 'with a tick or cross, the entry and the win, START. MORE INFO shows laps, the field, '
+      + 'prizes and bars of your car\'s ENGINE and BODY against the limit and the rivals. '
+      + 'It also shows behind / level / ahead of the rivals.',
+    wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
+      + 'differs from the old card.' },
+  { id: 'damagelook', added: '2026-12-26', name: 'A damaged car looks damaged in Story',
+    where: 'Story link + &damagelook=1: HOME, GARAGE, PAINT, STICKERS, between rounds',
+    try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
+      + 'damage, the same each time, until REPAIR; then it is whole at once. Short of money, '
+      + 'REPAIR still glows: press it and it flickers, gives the error sound and says how much '
+      + 'you are SHORT. With a second, whole car that suits an event, EVENTS stays open and the '
+      + 'card offers to take it; with none it says which car to repair.',
+    wrong: 'A damaged car that looks new, a repaired one with dents, the damage changing between '
+      + 'visits, smoke or loose parts at home, REPAIR taking money you do not have, damage after '
+      + 'a RETRY, a damaged car racing, NEEDS LICENCE or REP hidden behind the damage.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',
@@ -496,6 +515,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'outside of the home is as it always was.',
     wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
       + 'Story, a name cut short on a plaque, a slow home.' },
+  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
+    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
+      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
+      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
+      + 'results show no place, and REP takes only what you had.',
+    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
+      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
+  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
+    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
+    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
+      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
+      + 'with what you won. START AGAIN keeps your licences.',
+    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
+      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

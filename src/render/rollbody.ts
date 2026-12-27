@@ -173,19 +173,23 @@ function darken(img: ImageData, heightPx: number, span: number[]) {
   }
 }
 
+/** An opening on a side picture: the part, its damage corner, from / to px along, low / high up. */
+export interface LostSpan { kind: string; corner: number; span: number[] }
+
 /**
  * The openings a closed car's lost parts leave on one side: a door, a wing over its wheel, a
  * bumper at its end (world/debris.ts partLost, render/carparts.ts partRegion's places).
  * @param car the car
  * @param spec the car as drawn
- * @param img the side picture's pixels
  * @param picture the side picture
  * @param plus the +y side
+ * @returns the openings, in the order the parts were lost
  */
-function openings(car: RenderCar, spec: RenderCarSpec, img: ImageData, picture: ProfilePicture,
-  plus: boolean) {
-  const profile = profileOf(spec), length = picture.Lp, height = picture.Hp,
-    scale = length / profile.len, waist = (profile.waist ?? 0.9) * scale,
+export function lostSpans(car: RenderCar, spec: RenderCarSpec, picture: ProfilePicture,
+  plus: boolean): LostSpan[] {
+  const spans: LostSpan[] = [];
+  const profile = profileOf(spec), length = picture.Lp, scale = length / profile.len,
+    waist = (profile.waist ?? 0.9) * scale,
     clearance = Math.max(1, (spec.rideH ?? 0.13) * scale);
   for (const entry of (car.partLost || '').split(',')) {
     const [kind, cornerText] = entry.split(':'), corner = Number(cornerText),
@@ -193,15 +197,17 @@ function openings(car: RenderCar, spec: RenderCarSpec, img: ImageData, picture: 
     if (kind !== 'bumper' && (corner % 2 === 1) !== plus) continue;
     if (kind === 'panel') {
       const door = doorSpan(spec, length, corner);
-      darken(img, height, [door.x0, door.x1, clearance + 2, waist - 1]);
+      spans.push({ kind, corner, span: [door.x0, door.x1, clearance + 2, waist - 1] });
     }
     if (kind === 'wing') {
       const axle = length / 2 + (front ? spec.lf : -spec.lr) * SPRITE_PPM;
-      darken(img, height, [axle - 7, axle + 7, tyreBox(spec, !front).len, waist - 1]);
+      spans.push({ kind, corner, span: [axle - 7, axle + 7, tyreBox(spec, !front).len,
+        waist - 1] });
     }
-    if (kind === 'bumper') darken(img, height, front ? [length - 5, length, clearance, waist * 0.6]
-      : [0, 5, clearance, waist * 0.6]);
+    if (kind === 'bumper') spans.push({ kind, corner, span: front
+      ? [length - 5, length, clearance, waist * 0.6] : [0, 5, clearance, waist * 0.6] });
   }
+  return spans;
 }
 
 /**
@@ -255,7 +261,9 @@ function paintsOf(car: RenderCar, spec: RenderCarSpec, top: CarSprite, clean: Ca
     if (!hurt && !car.partLost) return side.img;
     const img = copyOf(side.img);
     if (hurt) carveSide(car, img, side.Lp, side.Hp, plusSide === 1);
-    if (car.partLost && !profileOf(spec).open) openings(car, spec, img, side, plusSide === 1);
+    if (car.partLost && !profileOf(spec).open) {
+      for (const { span } of lostSpans(car, spec, side, plusSide === 1)) darken(img, side.Hp, span);
+    }
     return img;
   });
   let below = under.img;

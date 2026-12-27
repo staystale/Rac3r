@@ -6,7 +6,9 @@
 import { EVENTS } from '../src/story/events.ts';
 import { payEvent, recordOf } from '../src/story/eventrun.ts';
 import { DIAMOND_PACE, startedInLastPlaces } from '../src/story/diamond.ts';
-import * as S from '../src/story/save.ts';
+import * as Save from '../src/story/save.ts';
+import * as SaveCode from '../src/story/savecode.ts';
+const S = { ...Save, ...SaveCode };
 
 let failed = 0;
 const check = (name, ok) => { if (!ok) { failed++; console.log('FAIL', name); } };

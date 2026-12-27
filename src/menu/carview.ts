@@ -8,6 +8,7 @@ import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { storyStore } from '../story/store.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
+import { hurtOfModel } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 import type { Livery } from './profile.ts';
 
@@ -90,8 +91,9 @@ export function addCarView(menu: Menu, parent: HTMLElement, carId: string): CarV
     VIEWS.forEach(([view], index) => {
       buttons[index].style.outline = view === chosen ? '3px solid ' + MENU_COL.pick : 'none';
     });
-    drawLift(lift, chosen === 'top' ? menu.api.carSprite(carId, livery)
-      : menu.api.carSide(carId, livery, chosen));
+    const hurt = hurtOfModel(menu, carId);
+    drawLift(lift, chosen === 'top' ? menu.api.carSprite(carId, livery, false, hurt)
+      : menu.api.carSide(carId, livery, chosen, hurt));
   }
   return { show };
 }

@@ -61,6 +61,7 @@ export interface Heat {
   lane: number; indAt: Record<number, number>; touchAt: number;
   hurt: WeakMap<object, number>; pile: { car: object; at: number }[];
   sees: boolean; offences: string[];
+  chaseFrom?: number;   // how many offences are of chases already over (offencesOf)
   weaveT?: number;   // ?moveover: s a drunk has been seen off its line (fades while it is on it)
 }
 
@@ -428,4 +429,13 @@ export function clearHeat(heat: Heat) {
   heat.stars = 0;
   heat.escapeT = heat.bustT = 0;
   heat.sees = false;
+  heat.chaseFrom = heat.offences.length;
 }
+
+/**
+ * What the driver did in the chase it is in: since its heat was last cleared, each once.
+ * @param heat the heat
+ * @returns the offences, first to last
+ */
+export const offencesOf = (heat: Heat): string[] => [...new Set(
+  heat.offences.slice(heat.chaseFrom ?? 0))];

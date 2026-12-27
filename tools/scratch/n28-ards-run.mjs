@@ -9,7 +9,7 @@
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const { decodeSave } = await import('../../src/story/save.ts');
+const { decodeSave } = await import('../../src/story/savecode.ts');
 const PLAN = process.env.PLAN || 'walk', LEG = Number(process.env.LEG || 1);
 const WAYS = (process.env.WAYS || 'gas,cones,road,cut,slow').split(',');
 const UP = { width: 390, height: 844 };
