@@ -501,8 +501,9 @@ function stepLanding(one: Trip): void {
   const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset },
     Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow()));
   const sheet = one.path.ground(look);
+  const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
   shared.renderer.flyView.hold({ ...one.home, zoom }, sheet,
-    { shareX: taken, shareY: taken, south: offset }, one.path.dense.wasUsed() ? veilAt(one, zoom) : 0);
+    { shareX: taken, shareY: taken, south: offset }, veil);
   noteSlack(one.home, taken, zoom, one);
 }
 
