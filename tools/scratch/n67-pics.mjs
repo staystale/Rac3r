@@ -57,15 +57,15 @@ const SHOTS = [
   ['adv4', 'card', 'adv4-card-up', 0, 0, 0, 0, PHONE], ['adv4', 'card', 'adv4-card-wide', 0, 0, 0, 0, WIDE],
   ['adv4', 'play', 'adv4-mid-up', 80, 163.1, 0, 0, PHONE], ['adv4', 'play', 'adv4-mid-wide', 80, 163.1, 0, 0, WIDE],
   ['adv4', 'plan', 'adv4-layout', 100, 163.1, 0, 1.6, PHONE],
-  // every arrow of the lap, the car about 25 m before it
-  ['adv4', 'play', 'adv4-arrow1-bent-roundabout', 1.9, 84, H, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow2-straight-exit', 14, 156, 0.3, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow3-bent-long', 80, 163.1, 0, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow4-straight-north', 190, 148, -1.1, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow5-bent-park', 198.1, 132, -H, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow6-straight-west', 180, 66, W, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow7-bent-spine', 90, 63.3, W, 0, PHONE],
-  ['adv4', 'play', 'adv4-arrow8-straight-spine', 10, 66, 2.6, 0, PHONE],
+  // every arrow of the lap, the car about 10 m before it (a phone shows 11 m ahead along the road at rest)
+  ['adv4', 'play', 'adv4-arrow1-bent-roundabout', 1.9, 94, H, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow2-straight-exit', 20, 161.5, 0.1, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow3-bent-long', 94, 163.1, 0, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow4-straight-north', 197.5, 134, -H, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow5-bent-park', 198.1, 118, -H, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow6-straight-west', 162, 63.3, W, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow7-bent-spine', 72, 63.3, W, 0, PHONE],
+  ['adv4', 'play', 'adv4-arrow8-straight-spine', 2.5, 74, H, 0, PHONE],
 ];
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 for (const [lesson, kind, name, px, py, ph, ppm, size] of SHOTS) {
