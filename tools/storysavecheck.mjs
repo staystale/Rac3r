@@ -1310,7 +1310,7 @@ check('ranks: six, each beginning above the last; the cuts; the words slowest fi
   && Ranks.rankAt(0) === 'ROOKIE' && Ranks.rankAt(0.72) === 'AMATEUR' && Ranks.rankAt(0.99)
   === 'SEMI-PRO' && Ranks.rankAt(1) === 'PRO' && Ranks.rankAt(1.45) === 'VETERAN'
   && Ranks.rankAt(2) === 'EXPERT' && Ranks.rankWords(['PRO', 'ROOKIE', 'PRO'])
-  === '1 ROOKIE · 2 PROS');
+  === '1\u00a0ROOKIE · 2\u00a0PROS');
 const skillAt = (diff, rep) => Ramp.rampTune(diff, rep, 5).skill;
 check('ramp: at rep 1000 the field is the chosen difficulty (skill within the event variation)',
   [0, 1, 2, 3, 4].every((diff) => Math.abs(skillAt(diff, 1000) - tuneOf(diff).skill) <= 0.051));

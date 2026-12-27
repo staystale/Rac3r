@@ -395,7 +395,7 @@ export function blendWords(field: readonly BlendDriver[]): string {
     .map((level) => countOf(level) + ' ' + (countOf(level) === 1 ? level.slice(0, -1) : level));
   const manners = MANNERS.map((manner) => ({ manner,
     many: field.filter((each) => each.manner === manner).length })).filter((each) => each.many)
-    .map(({ manner, many }) => ' +' + many + ' ' + manner);
+    .map(({ manner, many }) => ' +' + many + (FIX.allblend ? '\u00a0' : ' ') + manner);
   const ranks = field.map((each) => each.rank).filter((rank): rank is Rank => !!rank);
   return (ranks.length ? rankWords(ranks) : levels.join(' · ')) + manners.join('');
 }

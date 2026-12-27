@@ -59,10 +59,11 @@ export const lookOfRank = (rank: Rank): DriverKind => RIVAL_RANKS.find((each) =>
   each.rank === rank)!.look;
 
 /**
- * A field's ranks in words, slowest first ("8 ROOKIES · 2 AMATEURS · 1 SEMI-PRO · 3 PROS").
+ * A field's ranks in words, slowest first ("8 ROOKIES · 2 AMATEURS · 1 SEMI-PRO · 3 PROS"),
+ * each number on one line with its word.
  * @param field the drivers' ranks
  * @returns the words
  */
 export const rankWords = (field: readonly Rank[]): string => RIVAL_RANKS.map(({ rank }) => ({ rank,
   many: field.filter((each) => each === rank).length })).filter(({ many }) => many)
-  .map(({ rank, many }) => many + ' ' + rank + (many === 1 ? '' : 'S')).join(' · ');
+  .map(({ rank, many }) => many + '\u00a0' + rank + (many === 1 ? '' : 'S')).join(' · ');
