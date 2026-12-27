@@ -23,7 +23,7 @@ save.done.push(...DONE.filter((each) => !save.done.includes(each)));
 if (process.env.UNPAID) save.done = save.done.filter((each) => each !== 'ards-fee');
 log('save loaded: rep', save.rep, 'money', save.money, 'fee paid', save.done.includes('ards-fee'));
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;

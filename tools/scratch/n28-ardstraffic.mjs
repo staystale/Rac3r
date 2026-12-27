@@ -19,7 +19,7 @@ const jobs = [];
 for (const [at, leg] of legs.entries()) for (const seed of seedList.split(',').map(Number).slice(0, at && !process.argv[2] ? 1 : 9)) for (const mode of modeList.split(',')) jobs.push({ leg, seed, mode });
 const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 
 async function runJob({ leg, seed, mode }) {
   const page = await openPage(browser, server.url, leg.levelId, errors, '&skip=world,ground,car' + LINK_NAMES.map((name) => '&' + name + '=1').join(''), 1);
