@@ -117,16 +117,17 @@ export function ensureHubStyle(): void {
 }
 
 /**
- * (?ranks) Your rank, on the figure's own line at the right of the REP cell.
+ * (?ranks) Your rank, on the REP cell's top line at the right (the figure's line has no room for
+ * the longest: 714 SEMI-PRO).
  * @param box the REP cell
  * @param rep the rep it is for
  */
 function addRank(box: HTMLElement, rep: number): void {
   const row = document.createElement('div');
   row.className = 'hrankrow';
-  row.appendChild(box.lastElementChild!);
+  row.appendChild(box.firstElementChild!);
   addElement(row, 'span', rankOf(rep), 'hrank');
-  box.appendChild(row);
+  box.prepend(row);
 }
 
 /**
