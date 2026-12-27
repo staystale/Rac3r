@@ -39,6 +39,8 @@ async function run(job) {
       return { isStarted, season, round, opens: event.rep, dealt: Math.max(dealt, event.rep), mine: [mine.carId, Object.values(mine.levels).join('/'), fitsEvent(event, mine.carId, mine.levels)], venue: calls[0]?.[0], laps: calls[0]?.[2]?.laps ?? lapsOf(event, event.venues[round]), slot: calls[0]?.[2]?.gridSlot };
     }, [job.event, job.nth, carId, +rep]);
     await page.waitForTimeout(SETTLE_MS);
+    // (the race waits for a first touch or key: game/loop.ts)
+    await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); window.__rt.seed(value); }, job.nth * 11);
     const out = await page.evaluate(async ([eventId, laps, diff]) => {
       const game = window.__game, { shared } = await import('/src/game/state.ts'), { LEVEL } = await import('/src/world/state.ts');
       const { EVENTS, fitsEvent, fitsBracket } = await import('/src/story/events.ts'), { racingClassOf } = await import('/src/carclass.ts'), { bandKeyOf } = await import('/src/story/eventladder.ts');
