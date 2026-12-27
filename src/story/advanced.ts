@@ -3,10 +3,20 @@
 // four are. Free, optional, opens nothing. The lessons are missions (missions/advancedata.ts),
 // the pattern of story/ards.ts: the save has no new field.
 import { ADV_IDS } from '../missions/advanced.ts';
+import { RUNG_START, gateRepOf } from './eventladder.ts';
 import type { StorySave } from './save.ts';
 
 /** rep: what the licence adds when all four lessons are ticked */
 export const ADVANCED_REP_BONUS = 15;
+
+/**
+ * Why the advanced licence cannot be started yet (?firstrun: its rep bonus must not open the
+ * rest before the first highway run is done).
+ * @param save the save
+ * @returns the reason, or '' when it is open
+ */
+export const advancedLockedReason = (save: StorySave): string =>
+  gateRepOf(save) < RUNG_START ? 'NEEDS REP ' + RUNG_START : '';
 
 /** @returns how many of the four lessons are ticked */
 export const advancedPassed = (save: StorySave): number => ADV_IDS

@@ -6,7 +6,7 @@
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
-import { DIFF_PAY, OFFER_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery,
+import { DIFF_PAY, STREET_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery,
   gentleOf }
   from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
@@ -15,7 +15,8 @@ import { areDrunksOut } from '../ai/trafficLife.ts';
 import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
-import { isClassOpen } from './eventladder.ts';
+import { gateRepOf, isClassOpen } from './eventladder.ts';
+import { careerPoint, streetRep } from './repscale.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -222,7 +223,7 @@ export function repAt(place: number, field: number, hardness: number): number {
  * @returns the dials
  */
 export function streetTune(diff: number, rep: number): AiTune {
-  const base = tuneOf(diff), rise = Math.min(Math.max(rep, 0), 1000) / 1000;
+  const base = tuneOf(diff), rise = Math.min(Math.max(careerPoint(rep), 0), 1000) / 1000;
   return { ...base, skill: Math.min(1, base.skill + 0.08 * rise),
     pace: Math.min(1, (base.pace ?? 0.5) + 0.04 * rise),
     aggression: Math.min(1, base.aggression + 0.03 * rise), custom: true };
@@ -258,7 +259,7 @@ export const placesOf = (kind: PaidKind, field: number): number => kind === 'top
 function drawSpec(random: () => number, save: StorySave, key: number): CarClass | null {
   // (?storyevents: only the classes your rep has opened on the unlock ladder, eventladder.ts)
   const isOpen = (carClass: CarClass | undefined): carClass is CarClass => !!carClass
-    && (!FIX.storyevents || isClassOpen(carClass, save.rep));
+    && (!FIX.storyevents || isClassOpen(carClass, gateRepOf(save)));
   const mine = [...new Set(save.owned.map((car) => racingClassOf(car.carId, car.levels))
     .filter(isOpen))];
   const roll = random(), pick = random(), other = random();
@@ -337,7 +338,7 @@ export function moodFrom(drawn: number, hour: number): StreetMood {
 /**
  * One slot's race: drawn from the offer's own seed (its key and how many times it was finished).
  * @param nowMs the time, ms since 1970
- * @param slot which of the OFFER_SLOTS
+ * @param slot which slot
  * @param save the save (difficulty, rep, cars)
  * @param now the game clock now
  * @returns the version
@@ -377,13 +378,14 @@ export function offerOf(offer: { key: number; expires: number; mood?: StreetMood
   const spread = 0.9 + 0.2 * random(), feeShare = FEE_LOW + (FEE_HIGH - FEE_LOW) * random();
   const prize = Math.round((PRIZE_FLAT + PRIZE_PER_KM * length) * (1 + FIELD_PAY * (rivals
     - RIVALS_MIN)) * (now.isNight ? 1 + NIGHT_PAY : 1) * DIFF_PAY[save.diff]
-    * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread * bonus
+    * (1 + Math.max(0, careerPoint(save.rep)) / REP_PER_BASE) * spread * bonus
     / MONEY_ROUND) * MONEY_ROUND;
   const diff = Math.max(0, DIFFS.indexOf(save.diff));
   const skill = streetTune(diff, save.rep).skill;
   const hardness = Math.min(1, (rivals - RIVALS_MIN) / (RIVALS_MAX - RIVALS_MIN) * 0.5
     + traffic / 0.8 * 0.25 + (now.isNight ? 0.25 : 0));
-  const repLadder = Array.from({ length: field }, (unused, i) => repAt(i + 1, field, hardness));
+  const repLadder = Array.from({ length: field }, (unused, i) =>
+    streetRep(repAt(i + 1, field, hardness)));
   const made: StreetVersion = { isFirst: false, key, expires, name: mood.name.slice(0, NAME_MAX),
     mood: mood.mood,
     finishCode: codeOf(length), km: length, road, scenery, traffic, litter,
@@ -404,10 +406,10 @@ export function offerOf(offer: { key: number; expires: number; mood?: StreetMood
  * @param nowMs the time, ms since 1970
  * @param save the save
  * @param now the game clock now
- * @returns OFFER_SLOTS versions
+ * @returns STREET_SLOTS versions
  */
 export function streetOffers(nowMs: number, save: StorySave, now: ClockNow): StreetVersion[] {
-  return Array.from({ length: OFFER_SLOTS }, (unused, slot) => streetVersionOf(nowMs, slot, save,
+  return Array.from({ length: STREET_SLOTS }, (unused, slot) => streetVersionOf(nowMs, slot, save,
     now)).sort((first, second) => first.expires - second.expires);
 }
 

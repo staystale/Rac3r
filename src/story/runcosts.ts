@@ -4,6 +4,9 @@
 // BANK lines, the car whole. What cannot be paid stays on the car as OUTSTANDING repairs and locks
 // that car (not the others) until the garage's REPAIR pays it. RETRY just drops the ledger. Money
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
+import { FIX } from '../core/fixes.ts';
+import { careerPoint } from './repscale.ts';
+import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
@@ -15,15 +18,53 @@ import { EVENTS } from './events.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
 import type { EventVersion } from './eventrun.ts';
+import { addTickets } from './tickets.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
+import { lookOf, packLook, unpackLook, worseLook } from './hurtlook.ts';
+import type { HurtLook, LookRead } from './hurtlook.ts';
 import type { HighwayVersion } from './highwayrun.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
 // rep lost for a bust at 1, 2 and 3 stars
 export const BUST_REP = [3, 6, 10];
+// £ a bust's fine at 1, 2 and 3 stars
+export const BUST_FINE = [500, 1000, 2000];
+// ?repladder: the share of it a career with no rep pays, rising evenly to all of it at this career
+// point: dear from the first run, but the first loan covers the worst bust and a wrecked banger
+const BUST_START_SHARE = 0.6;
+const BUST_FULL_POINT = 100;
+const BUST_ROUND = 50;
 // the most fines a ledger lists (a long run past a gantry a second time adds to the last one)
 const FINES_LISTED = 40;
+
+/**
+ * What a bust costs a Story career.
+ * @param stars the heat when caught, 1-3
+ * @param rep the player's rep
+ * @returns pounds
+ */
+export function bustFineAt(stars: number, rep: number): number {
+  const full = BUST_FINE[Math.max(1, Math.min(3, stars)) - 1];
+  if (!FIX.repladder) return full;
+  const part = Math.min(1, Math.max(0, careerPoint(rep)) / BUST_FULL_POINT);
+  const share = BUST_START_SHARE + (1 - BUST_START_SHARE) * part;
+  return Math.round(full * share / BUST_ROUND) * BUST_ROUND;
+}
+
+/** The mark in save.done that the police have let this career off once (?firstrun). */
+export const LET_OFF_ID = 'cop-letoff';
+
+/**
+ * The first time a career is ever caught, the police let it off with a warning: marks it used.
+ * @param save the save, changed in place
+ * @returns true the once: no fine, no rep lost, the run goes on
+ */
+export function takeLetOff(save: StorySave): boolean {
+  if (!FIX.firstrun || save.done.includes(LET_OFF_ID)) return false;
+  save.done.push(LET_OFF_ID);
+  return true;
+}
 
 /** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
 export type RunEnd = 'finish' | 'busted' | 'crashout';
@@ -42,11 +83,16 @@ export function endOf(why: string | undefined, place: number, isStreetRace: bool
 }
 
 /** One fine, as its card said it: what it was and the pounds. */
-export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
+export interface Fine {
+  kind: 'camera' | 'bust'; what: string; amount: number; stars?: number;
+  mph?: number; why?: string[];   // ?ticketlog: a camera's speed, a bust's offences
+}
 
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
+  look: HurtLook | null;   // ?damagelook: the worst of each corner so far, as it looked
+  mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   place: number;   // a street race's finishing place, 1-based (0: none)
   // a championship round: each rival's place by driver slot (0: did not finish)
   rivalPlaces: number[];
@@ -54,11 +100,14 @@ export interface RunLedger {
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
   // a championship round: the diamond's facts (story/diamond.ts)
   facts: RoundFacts;
+  tickets: string[];   // ?ticketlog: the fines' tickets, in the order given (story/tickets.ts)
 }
 
 /** @returns a ledger with nothing on it */
-export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts() });
+export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
+  hurt: [0, 0, 0, 0], fines: [], stars: 0, look: null,
+  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts(),
+  tickets: [] });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -67,10 +116,14 @@ export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fin
  * @param car the owned car out
  * @param damage the car's damage fields
  */
-export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead): void {
+export function noteDamage(ledger: RunLedger, car: OwnedCar,
+  damage: DamageRead & LookRead): void {
   const hurt = hurtOf(damage);
-  ledger.repairs += repairCost(car.carId, car.levels, hurt);
+  const cost = repairCost(car.carId, car.levels, hurt);
+  ledger.repairs += cost;
+  if (cost > 0) ledger.mends.push(cost);
   ledger.hurt = mostHurt(ledger.hurt, hurt);
+  if (FIX.damagelook) ledger.look = worseLook(ledger.look, lookOf(damage));
 }
 
 /**
@@ -109,6 +162,7 @@ export interface Settlement {
   // ?hwbonus: the time bonus (already inside pay), the finish time and the target; 0 when none
   bonus: number; timeS: number; targetS: number;
   repairs: number; fines: Fine[];
+  mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   fineTotal: number;
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
@@ -140,6 +194,15 @@ function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize
 }
 
 /**
+ * The rep a run really moves: a loss stops at a rep of 0.
+ * @param save the save
+ * @param rep the rep the run gives (minus: takes)
+ * @returns the rep it moves (?ticketlog off: as asked)
+ */
+const repMoved = (save: StorySave, rep: number): number => (FIX.ticketlog
+  ? Math.max(0 - save.rep, rep) : rep);
+
+/**
  * The settlement of a run, worked out and nothing changed.
  * @param save the save
  * @param version the run
@@ -164,8 +227,8 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  return { end, pay, loanShare, rep, ...timing,
-    repairs: ledger.repairs, fines: ledger.fines, fineTotal,
+  return { end, pay, loanShare, rep: repMoved(save, rep), ...timing,
+    repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
 }
 
@@ -188,8 +251,8 @@ function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedg
   const owed = cost > money ? cost : 0;
   const series = event && plan ? seriesLines(save, event, version, ledger) : undefined;
   return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
-    timeS: 0, targetS: 0, repairs: ledger.repairs, fines: ledger.fines, fineTotal, owed,
-    after: owed ? money : money - cost, series };
+    timeS: 0, targetS: 0, repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines,
+    fineTotal, owed, after: owed ? money : money - cost, series };
 }
 
 /**
@@ -244,6 +307,9 @@ function payOut(save: StorySave, what: string, amount: number): void {
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
+  if (version.isFirst) noteFirstTried(save);
+  // (the fines are charged now, paid or owed on the car: their tickets are kept)
+  if (ledger.tickets.length) save.tickets = addTickets(save.tickets, ledger.tickets);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);
@@ -253,6 +319,7 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;
     car.hurt = mostHurt(car.hurt, ledger.hurt);
+    if (ledger.look) car.dents = packLook(worseLook(unpackLook(car.dents), ledger.look));
     return settled;
   }
   const cameras = ledger.fines.filter((fine) => fine.kind === 'camera');
@@ -282,6 +349,17 @@ function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger):
 export const isLocked = (car: OwnedCar | undefined): boolean => !!car && (car.owed ?? 0) > 0;
 
 /**
+ * Why the car you would drive cannot go out: no car at all, or one that owes repairs (the one
+ * test and the one wording of every row, card and button that needs your own car).
+ * @param car the car you would drive (none: you own no car)
+ * @returns the reason, or '' when it can go
+ */
+export function carReasonOf(car: OwnedCar | undefined): string {
+  if (!car) return 'NEEDS A CAR';
+  return isLocked(car) ? 'CAR DAMAGED' : '';
+}
+
+/**
  * The garage's REPAIR: pays what the car owes, when the money covers it.
  * @param save the save, changed in place
  * @param car the owned car
@@ -293,5 +371,6 @@ export function repairOwed(save: StorySave, car: OwnedCar): boolean {
   moveMoney(save, 'Repairs - outstanding', -owed);
   delete car.owed;
   delete car.hurt;
+  delete car.dents;
   return true;
 }

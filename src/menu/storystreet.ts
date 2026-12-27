@@ -1,7 +1,8 @@
 // menu/storystreet.ts - THE STREET RACE OFFERS (?streetraces; story/streetrace.ts): the STREET
-// RACE card in EVENTS, the list of up to three offers, and the pre-race panel (rivals and their
-// tier, length, road, the declared paid places and their prizes, the entry fee, rep by place) with
-// START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
+// RACE card in EVENTS, the list of up to three offers (five with ?earlyevents), and the pre-race
+// panel (rivals and their tier, length, road, the declared paid places and their prizes, the entry
+// fee, rep by place) with START RACE, which takes the fee once, then launches in YOUR OWNED CAR
+// against the rivals.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferList,
@@ -15,9 +16,10 @@ import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
+import { RUNG_START, gateRepOf } from '../story/eventladder.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { ROSTER } from '../cars.ts';
@@ -77,8 +79,8 @@ function cardNote(version: StreetVersion): string {
 export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void): void {
   const save = storyStore().save, list = offers();
   const hasLicence = !!save?.licences.includes('driving'), car = carToDrive();
-  const reason = !hasLicence ? 'NEEDS LICENCE' : !car ? 'NEEDS A CAR' : isLocked(car)
-    ? 'CAR DAMAGED' : '';
+  const reason = !hasLicence ? 'NEEDS LICENCE' : gateRepOf(save) < RUNG_START ? 'REP ' + RUNG_START
+    : carReasonOf(car);
   const note = list.length && hasLicence ? offerCount(list.length, 'RACE',
     list.map((each) => each.pay)) : 'ENTRY FEE · PRIZES BY PLACE';
   rowButton(menu, panel, 'STREET RACES', note, () => showStreetOffers(menu, back), 'cat go',

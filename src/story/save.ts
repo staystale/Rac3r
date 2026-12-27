@@ -10,6 +10,8 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { toEvents } from './eventsave.ts';
 import type { EventRecord } from './eventsave.ts';
+import { dentsField } from './hurtlook.ts';
+import { ticketsField } from './tickets.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -67,8 +69,8 @@ export interface OwnedCar {
    * they are not its model's stock (story/carworth.ts) */
   came?: number[];
   /** ?storycosts: pounds still owed for repairs and fines (the car is locked), and which parts
-   * were hurt (engine, body, suspension, quality: 0-1) */
-  owed?: number; hurt?: number[];
+   * were hurt (engine, body, suspension, quality: 0-1); dents: how it looks (hurtlook.ts) */
+  owed?: number; hurt?: number[]; dents?: string;
   /** ?homecars: how many events it was taken out for (its parked look changes with each) */
   uses?: number;
   /** ?storypaint: its own paint (menu/storycars.ts storyDress): none saved yet = not taken from
@@ -116,6 +118,7 @@ export interface StorySave {
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
   // ?trophyset: the classes whose DIAMOND trophy is earned, for ever (story/diamond.ts)
   diamonds?: string[];
+  tickets?: string[];   // ?ticketlog: the last police tickets, newest first (story/tickets.ts)
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -211,9 +214,11 @@ function toPayments(value: unknown): Payment[] {
   return kept;
 }
 
-// the most adverts kept as bought or saved, and an advert's key shapes ('slot.number[@second]')
+// the most adverts kept as bought or saved, and an advert's key shapes
+// ('[site:]slot.number[@second]')
 const MAX_BOUGHT = 60, MAX_SAVED = 16;
-const SAVED_SHAPE = /^\d{1,2}\.\d{1,6}$/, BOUGHT_SHAPE = /^\d{1,2}\.\d{1,6}@\d{1,11}$/;
+const SAVED_SHAPE = /^(?:[a-z]{1,12}:)?(?:s\d{1,2}~)?\d{1,2}\.\d{1,6}$/;
+const BOUGHT_SHAPE = /^(?:[a-z]{1,12}:)?(?:s\d{1,2}~)?\d{1,2}\.\d{1,6}@\d{1,11}$/;
 
 /**
  * The market state from anything: a whole seed, adverts keyed in the shapes above.
@@ -365,13 +370,13 @@ function paintField(data: Record<string, unknown>): { paint?: OwnedPaint } {
  * @param data the parsed car
  * @returns the fields
  */
-function owedField(data: Record<string, unknown>): { owed?: number; hurt?: number[] } {
+function owedField(data: Record<string, unknown>): Pick<OwnedCar, 'owed' | 'hurt' | 'dents'> {
   const owed = typeof data.owed === 'number' && data.owed > 0 ? Math.min(OWED_TOP,
     Math.round(data.owed)) : 0;
   if (!owed) return {};
   const hurt = (Array.isArray(data.hurt) ? data.hurt : []).slice(0, HURT_PARTS)
     .map((part) => (typeof part === 'number' ? Math.min(1, Math.max(0, part)) : 0));
-  return { owed, hurt };
+  return { owed, hurt, ...dentsField(data.dents) };
 }
 
 /**
@@ -534,11 +539,11 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds'> {
+  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
-  return { ...(front.length ? { front } : {}),
+  return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
 }
@@ -603,7 +608,6 @@ export function checkOf(text: string): string {
   }
   return hash.toString(16).padStart(8, '0');
 }
-
 
 // Crockford's base32 alphabet (no I, L, O or U: read as 1, 1, 0 and V when pasted)
 const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

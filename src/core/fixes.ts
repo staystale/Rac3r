@@ -422,6 +422,13 @@ export const FIX = {
   // BUY page that takes the money, puts the car on your pitch and writes the BARCLUNKS line
   // (story/market.ts, menu/storyflogger.ts); off, the "comes next" screen
   flogger: atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
+  // ?buycars=1 (needs ?flogger=1; owner 12-26): the home's BUY & SELL becomes BUY CARS and opens a
+  // list of PLACES to buy: FLOGGER, three cheap dealers (some fib about the condition), four main
+  // dealers (their own make, brand new, only cars still made), four big dealers (better used,
+  // honest, dearer) and PISSTONHEADS (race cars, tuned cars, dear classics); every advert has
+  // TEST DRIVE and says which open event it suits (story/sitedata.ts, story/market.ts,
+  // menu/storyplaces.ts); off, FLOGGER alone as before
+  buycars: atLoad('buycars') && atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the
@@ -645,11 +652,29 @@ export const FIX = {
   // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
   // drive); ticked only when really done; 15 rep once all four; off, the row as before
   advlicence: atLoad('advlicence'),
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt so each says what to
+  // do, step by step and how the car should end up, and coaches by what the car does (skid control:
+  // a wet stop after a white line, then two caught slides; handbrake turns: left and right in a
+  // coned box against the clock; drift control: a wider ring; night and wet: a timed lap of the
+  // roads with the turns called early); off, the lessons as before
+  advlessons2: atLoad('advlessons2'),
+  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
+  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
+  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
+  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
+  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  licflow: atLoad('licflow'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
   // no places, no race result; off, a track day is alone and the test starts from the grid
   opentrack: atLoad('opentrack'),
+  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, between-rounds
+  // and final cards and the results' costs drawn clearer: a big name, a strip of rounds with
+  // weather symbols and chances, your car with a tick or a cross, the fee and the win, START always
+  // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
+  // lighter backing (menu/clearcards.ts); off, the cards are as before
+  clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -704,11 +729,37 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
+  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  tyreladder: atLoad('tyreladder'),
+  // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
+  // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
+  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
+  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
+  // rep loses nothing; off, as before
+  firstrun: atLoad('firstrun') && atLoad('story'),
+  // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
+  // 750), street races and highway runs give half the rep, and all that is balanced against rep
+  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
+  // (story/repscale.ts); off, the first points
+  repladder: atLoad('repladder'),
+  // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
+  // rep / not enough street races / grass track / stock car events to pick from"): twelve more
+  // grass track and stock car events for the classes that had none (six at the start, six at a
+  // new rung at 50 rep, two of them for UPGRADED small hatches), five street race offers in place
+  // of three (the highway runs stay at three), and a street race win gives three quarters of the
+  // rep it gave before ?repladder in place of half (story/earlyevents.ts)
+  earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
+    && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
   // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
   trophyset: atLoad('trophyset'),
+  // ?trophyhome=1 (owner 12-26; with ?trophyset=1 and the Story hub): a new best is presented at
+  // the last round's ACCEPT, before the trip home; ACCOLADES is a trophy room of your home (MORE,
+  // a tap on the house); menu/trophyhome.ts, trophyroom.ts, accoladegrid.ts; off, as before
+  trophyhome: atLoad('trophyhome'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before
@@ -716,4 +767,16 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
+  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
+  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
+  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
+  // home shuts every event
+  damagelook: atLoad('damagelook'),
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
+  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
+  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
+  // no place, and the results' REP line says what was really lost; off, as before
+  ticketlog: atLoad('ticketlog'),
 };

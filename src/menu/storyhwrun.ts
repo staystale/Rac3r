@@ -19,7 +19,7 @@ import { hourText } from '../world/clock.ts';
 import { litterWords, offersNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
@@ -74,8 +74,7 @@ function cardNote(list: HighwayVersion[]): string {
 export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void): void {
   const list = offers(), save = storyStore().save;
   const hasLicence = !!save?.licences.includes('driving');
-  const reason = !hasLicence ? 'NEEDS LICENCE' : !carToDrive() ? 'NEEDS A CAR'
-    : FIX.storycosts && isLocked(carToDrive()) ? 'CAR DAMAGED' : '';
+  const reason = !hasLicence ? 'NEEDS LICENCE' : carReasonOf(carToDrive());
   const note = list.length && hasLicence ? cardNote(list) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
   rowButton(menu, panel, 'HIGHWAY RUN', note, () => showHighwayRun(menu, back), 'cat go', reason);
 }
@@ -183,14 +182,17 @@ export function fitShortScreen(panel: HTMLElement, facts: HTMLElement): void {
  * The go button and BACK: stacked, or side by side on a short wide screen (both in view).
  * @param menu the menu context
  * @param panel the pane
- * @param action the go button: its words, what it does, and (when it cannot be pressed) why not
+ * @param action the go button: its words, what it does, and (when it cannot be pressed) why not;
+ *   isAsk: it can be pressed all the same, and asks about that reason
  * @param back where BACK goes
  */
 export function addGoRow(menu: Menu, panel: HTMLElement,
-  action: { text: string; run: () => void; blocked?: string }, back: () => void): void {
+  action: { text: string; run: () => void; blocked?: string; isAsk?: boolean },
+  back: () => void): void {
   const row = isCompactMenu() ? addElement(panel, 'div', '') : panel;
   if (row !== panel) row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
-  addButton(menu, row, action.text, action.run, 'go', !!action.blocked, action.blocked);
+  addButton(menu, row, action.text, action.run, action.isAsk ? 'cat' : 'go',
+    !!action.blocked && !action.isAsk, action.blocked);
   addButton(menu, row, '◀ BACK', back);
 }
 
@@ -260,8 +262,12 @@ export function fitOfferList(panel: HTMLElement): void {
   if (isCompactMenu()) panel.style.cssText += ';gap:6px;padding:10px';
 }
 
+// the most offer cards side by side on a short wide screen
+const OFFER_COLUMNS_MAX = 3;
+
 /**
- * The box the offer buttons go in: a column, or on a short wide screen side by side.
+ * The box the offer buttons go in: a column, or on a short wide screen side by side (three at
+ * most in a row, so five street races take two rows).
  * @param panel the pane
  * @param count how many offers
  * @returns the box
@@ -269,7 +275,7 @@ export function fitOfferList(panel: HTMLElement): void {
 export function offerGrid(panel: HTMLElement, count: number): HTMLElement {
   const grid = addElement(panel, 'div', '');
   grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
-    + (isCompactMenu() ? count : 1) + ',minmax(0,1fr))';
+    + (isCompactMenu() ? Math.min(count, OFFER_COLUMNS_MAX) : 1) + ',minmax(0,1fr))';
   return grid;
 }
 

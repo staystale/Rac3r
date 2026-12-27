@@ -67,7 +67,7 @@ export function markTried(): void {
 }
 
 /** @returns the game day now (whole days of the global clock; 0 while the clock is off) */
-function gameDay(): number {
+export function gameDay(): number {
   return Math.floor(CLOCK.globalS / DAY_S);
 }
 

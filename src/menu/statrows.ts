@@ -64,7 +64,8 @@ export const SCORE_OUT_OF = 10;
 const MPH_PER_KPH = 0.621371;
 
 /** A car's measured figures at some levels (undefined: still measuring; null: never got there). */
-type Figures = { topKph?: number | null; zeroTo100?: number | null; zeroTo60?: number | null };
+type Figures = { topKph?: number | null; zeroTo100?: number | null; zeroTo60?: number | null;
+  zeroTo60Mph?: number | null };
 
 /** What a row needs: the car, its levels, its measured figures there, the units. */
 interface RowCtx { carId: string; ref: string; levels: CarLevels | null; figures: Figures;
@@ -92,7 +93,7 @@ function speedRow(kph: number | null | undefined, isMph: boolean): StatRow {
 function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
   const spec = makeCar(ctx.carId).spec, stock = CAR_STATS[ctx.carId] || {};
   const mods = levelMods(ctx.ref, ctx.levels);
-  const zeroTo100 = launchRow(ctx.figures);
+  const zeroTo100 = launchRow(ctx.figures, ctx.isMph);
   if (stat === 'engine') {
     return [{ name: 'POWER', value: peakPowerKw(spec.curve) * mods.power, unit: 'KW', decimals: 0 },
       speedRow(ctx.figures.topKph, ctx.isMph), { ...zeroTo100, also: 'DRIVETRAIN' }];
@@ -136,10 +137,16 @@ function buildRows(ctx: RowCtx): StatRow[] {
  * The launch row: 0-100 KM/H, or (owner 12-01) for a car that never reaches 100 - a tractor, a
  * bus -
  * its 0-60 KM/H, measured the same way; "—" if it never reaches 60 either; "…" while measuring.
+ * With MPH picked it is the 0-60 MPH, measured the same way.
  * @param figures its figures at the levels (undefined: still measuring; null: never got there)
+ * @param isMph the units are mph
  * @returns the row
  */
-function launchRow(figures: RowCtx['figures']): StatRow {
+function launchRow(figures: RowCtx['figures'], isMph: boolean): StatRow {
+  if (isMph) {
+    const value = figures.zeroTo60Mph === null ? '—' : figures.zeroTo60Mph ?? null;
+    return { name: '0-60 MPH', unit: 'S', decimals: 1, isLowerBetter: true, value };
+  }
   const row = { name: '0-100 KM/H', unit: 'S', decimals: 1, isLowerBetter: true };
   if (figures.zeroTo100 !== null) return { ...row, value: figures.zeroTo100 ?? null };
   if (figures.zeroTo60 === undefined) return { ...row, name: '0-60 KM/H', value: null };
@@ -161,8 +168,21 @@ function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
   const grip = stock.gripG == null ? null : stock.gripG * gripShare * mods.gripLat;
   return [{ name: 'GRIP', value: grip, unit: 'G', decimals: 2, also: 'TYRES' },
   { name: 'DAMPING', value: (spec.susZ ?? 0) * mods.damping, unit: '', decimals: 2 },
-  { name: '100-0 BRAKING', value: stock.brake100 == null ? null : stock.brake100 / mods.gripLong,
-    unit: 'M', decimals: 1, isLowerBetter: true }];
+  brakingRow(stock.brake100 == null ? null : stock.brake100 / mods.gripLong, ctx.isMph)];
+}
+
+// how much shorter a stop from 60 mph is than one from 100 km/h: the speeds' ratio, squared
+const STOP_60MPH_SHARE = (60 / MPH_PER_KPH / 100) ** 2;
+
+/**
+ * The braking row: the metres to stop from 100 KM/H, or from 60 MPH with MPH picked.
+ * @param metres the stop from 100 km/h, null when it is not known
+ * @param isMph the units are mph
+ * @returns the row
+ */
+function brakingRow(metres: number | null, isMph: boolean): StatRow {
+  return { name: isMph ? '60-0 BRAKING' : '100-0 BRAKING', unit: 'M', decimals: 1,
+    isLowerBetter: true, value: metres === null || !isMph ? metres : metres * STOP_60MPH_SHARE };
 }
 
 /**
@@ -253,28 +273,61 @@ function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFi
  * @param carId the car
  * @param onReady called once its figures are measured
  * @param ref its race version's key (none: its first)
+ * @param isMph the units are mph: the 0-60 MPH is measured too, even at stock (the table has none)
  * @returns the figures, or nothing to change
  */
 export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefined, carId: string,
-  onReady: () => void, ref: string = carId): Partial<LaunchFigures> {
+  onReady: () => void, ref: string = carId, isMph = false): Partial<LaunchFigures> {
   const stock = stockLevels(carId), levels = levelsOf(carId, (saved || {})[carId]);
-  if (!stock || !levels) return {};
+  // (a fixed-spec car has no levels: only the MPH figure, which the table lacks, is measured)
+  if ((!stock || !levels) && !isMph) return {};
   // (at stock the saved table stands - but a car that never reaches 100 km/h is measured for its
   // 0-60, which the table lacks)
-  const isStock = STAT_NAMES.every((stat) => levels[stat] === stock[stat]);
-  if (isStock && CAR_STATS[carId]?.zeroTo100 != null) return {};
-  const key = ref + ',' + STAT_NAMES.map((stat) => levels[stat]).join(',');
+  const isStock = !stock || !levels || STAT_NAMES.every((stat) => levels[stat] === stock[stat]);
+  const hasTable = CAR_STATS[carId]?.zeroTo100 != null;
+  if (isStock && !isMph && hasTable) return {};
+  const key = ref + ',' + (levels ? STAT_NAMES.map((stat) => levels[stat]).join(',') : 'fixed');
+  // (at stock in MPH only the 0-60 MPH is new: the table's other figures stand)
+  return figuresFor(key, { carId, ref, levels, onReady }, isStock && hasTable);
+}
+
+/**
+ * The figures filed under a key: the measured ones, or (a run started or joined) the waiting.
+ * @param key the car and its levels
+ * @param ask the car, its race version, its levels (null: fixed spec) and the repaint
+ * @param ask.carId the car
+ * @param ask.ref its race version's key
+ * @param ask.levels its levels
+ * @param ask.onReady the asking screen's repaint
+ * @param onlyMph only the 0-60 MPH is new
+ * @returns the figures
+ */
+function figuresFor(key: string, ask: { carId: string; ref: string; levels: CarLevels | null;
+  onReady: () => void }, onlyMph: boolean): Partial<LaunchFigures> {
   const known = FIGURES.get(key);
-  if (known && !(known instanceof Set)) return known;
-  if (known) known.add(onReady);
-  else {
-    const waiting = new Set([onReady]);
-    FIGURES.set(key, waiting);
-    runSliced(measureLaunch(carId, levelMods(ref, levels), rallyBuildSpec(ref, levels)),
-      (figures) => {
+  if (known && !(known instanceof Set)) return onlyMph ? { zeroTo60Mph: known.zeroTo60Mph } : known;
+  if (known) known.add(ask.onReady);
+  else startMeasure(key, ask.carId, ask.ref, ask.levels, ask.onReady);
+  if (onlyMph) return { zeroTo60Mph: undefined };
+  return { topKph: undefined, zeroTo100: undefined, zeroTo60: undefined, zeroTo60Mph: undefined };
+}
+
+/**
+ * Starts a car's measurement and files it under its key; the screens that asked are repainted.
+ * @param key the car and its levels
+ * @param carId the car
+ * @param ref its race version's key
+ * @param levels its levels (null: fixed spec)
+ * @param onReady the first screen's repaint
+ */
+function startMeasure(key: string, carId: string, ref: string, levels: CarLevels | null,
+  onReady: () => void) {
+  const waiting = new Set([onReady]);
+  FIGURES.set(key, waiting);
+  const mods = levels ? levelMods(ref, levels) : undefined;
+  runSliced(measureLaunch(carId, mods, levels ? rallyBuildSpec(ref, levels) : null),
+    (figures) => {
       FIGURES.set(key, figures);
       for (const repaint of waiting) repaint();
     });
-  }
-  return { topKph: undefined, zeroTo100: undefined, zeroTo60: undefined };
 }

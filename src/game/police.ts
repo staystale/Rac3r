@@ -8,19 +8,19 @@
 // reset (game/session.ts doReset); an AI rival - held where it was stopped for BUST_HOLD_S (out of
 // the race), then put back by its own reset (game/ai.ts: its hurt wait, then aiReset); a traffic
 // driver - put away (off the road).
-import { clearHeat, heatOf, stepHeats } from '../ai/policeHeat.ts';
+import { clearHeat, heatOf, offencesOf, stepHeats } from '../ai/policeHeat.ts';
 import type { Driver } from '../ai/policeHeat.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { LEVEL } from '../world/state.ts';
 import { doReset } from './session.ts';
 import { FIX } from '../core/fixes.ts';
-import { endStoryRunAs, noteStoryFine } from '../story/storyrun.ts';
+import {
+  endStoryRunAs, letOffStoryRun, noteStoryFine, storyBustFine,
+} from '../story/storyrun.ts';
 import { game, hwFlow, hwLevel } from './state.ts';
 import type { AiEntry } from './state.ts';
 import type { TrafficCar } from '../ai/types.ts';
 
-// $ a bust's fine at 1, 2, 3 stars (a speed camera's: highway.ts)
-const BUST_FINE = [500, 1000, 2000];
 // m/s a car's speed must change in a car-to-car contact for it to count as running into a car (a
 // door rub is not a crash)
 export const TOUCH_MS = 1.5;
@@ -107,7 +107,7 @@ export function stepPoliceGame() {
     if (driver.isYou && result === 'escaped') game.notice = { text: 'WANTED LEVEL LOST',
       good: true, at: performance.now() };
     if (result !== 'busted') continue;
-    if (driver.isYou) bustPlayer(yours?.stars ?? 1);
+    if (driver.isYou) bustPlayer(yours?.stars ?? 1, yours ? offencesOf(yours) : []);
     else if (driver.kind === 'ai') holdAI(driver.owner as AiEntry);
     else game.traffic.putAway((driver.owner as TrafficCar).car);
     const heat = heatOf(orders, driver.car);
@@ -126,12 +126,14 @@ function holdAI(entry: AiEntry) {
 }
 
 /**
- * BUSTED: the card and the fine, your chasers gone, your heat cleared, a normal reset.
+ * BUSTED: the card and the fine, your chasers gone, your heat cleared, a normal reset. The first
+ * time a Story career is ever caught it is let off: the card says so, no fine, the run goes on.
  * @param stars the heat when you were caught, 1-3
+ * @param why the offences that led to it (ai/policeHeat.ts)
  */
-function bustPlayer(stars: number) {
-  const fine = BUST_FINE[Math.max(1, Math.min(3, stars)) - 1];
-  game.busted = { at: performance.now(), stars, fine, charged: !game.testMode };
+function bustPlayer(stars: number, why: string[]) {
+  const isLetOff = letOffStoryRun(), fine = isLetOff ? 0 : storyBustFine(stars);
+  game.busted = { at: performance.now(), stars, fine, charged: !game.testMode, isLetOff };
   game.bustCount = (game.bustCount || 0) + 1;
   game.bustFines = (game.bustFines || 0) + fine;
   game.traffic.clearPolice(game.car);
@@ -139,7 +141,7 @@ function bustPlayer(stars: number) {
   // (the card is the news: a notice from before the reset - BACK TO THE ROAD, pushed off it -
   // would stay up 2.2 s over the reset car)
   game.notice = null;
-  if (FIX.storycosts && hwFlow()?.state === 'racing') endRunBusted(stars, fine);
+  if (!isLetOff && FIX.storycosts && hwFlow()?.state === 'racing') endRunBusted(stars, fine, why);
   else doReset();
 }
 
@@ -148,10 +150,11 @@ function bustPlayer(stars: number) {
  * run's bill gets the fine and the rep it loses is shown on the results.
  * @param stars the heat when you were caught, 1-3
  * @param fine the fine, £
+ * @param why the offences that led to it
  */
-function endRunBusted(stars: number, fine: number) {
+function endRunBusted(stars: number, fine: number, why: string[]) {
   noteStoryFine({ kind: 'bust', what: 'BUSTED ' + stars + (stars > 1 ? ' STARS' : ' STAR'),
-    amount: fine, stars });
+    amount: fine, stars, why });
   endStoryRunAs('busted', game.car);
   game.flowDoneAt = performance.now();
   hwFlow()!.end!('busted');

@@ -7,7 +7,11 @@ import { addButton, addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
 import { DAYS_PER_SEASON, SEASONS_PER_YEAR } from '../world/clock.ts';
 import { LICENCE_COLOURS } from '../story/save.ts';
-import { licenceCard, setCardColours } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
+import { advancedPassed } from '../story/advanced.ts';
+import { ADV_IDS } from '../missions/advanced.ts';
+import { drawCardStamp } from './licencesymbols.ts';
+import { licenceCard, setCardColours, storyStore } from '../story/store.ts';
 import type { LicenceCard } from '../story/save.ts';
 import type { MenuCtx as Menu } from './widgets.ts';
 
@@ -121,6 +125,7 @@ export function drawCard(canvas: HTMLCanvasElement, card: LicenceCard, name: str
   const pixels = sctx.getImageData(0, 0, CARD_W, CARD_H);
   recolour(pixels.data, colourOf(card.helmet), colourOf(card.visor));
   sctx.putImageData(pixels, 0, 0);
+  if (hasAdvancedStamp()) drawCardStamp(sctx);
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
@@ -128,6 +133,12 @@ export function drawCard(canvas: HTMLCanvasElement, card: LicenceCard, name: str
     writeField(ctx, name.toUpperCase(), { x: NAME_BOX.x + 2, y: NAME_BOX.y, w: NAME_BOX.w - 4 }, 1);
   }
   writeField(ctx, licenceNumber(raceNum, card.day), NUMBER_AT, 8);
+}
+
+/** @returns ?licflow: all four advanced lessons are passed, so the card carries the stamp */
+function hasAdvancedStamp(): boolean {
+  const save = FIX.licflow ? storyStore().save : null;
+  return !!save && advancedPassed(save) >= ADV_IDS.length;
 }
 
 /**

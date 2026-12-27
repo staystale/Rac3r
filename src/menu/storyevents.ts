@@ -10,15 +10,18 @@ import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
 import {
-  RUNG_ARDS, RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
+  RUNG_ARDS, RUNG_GT, gateRepOf, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
 import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
 import { addEventTrophy } from './trophy.ts';
+import { carToDrive } from './storyhwrun.ts';
+import { groupReasonOf, shutReasonOf, suitableCars } from '../story/eventcar.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
-import { showSeriesCard, suitableCars } from './eventcard.ts';
+import { isTrophyHome } from './trophyhome.ts';
+import { showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
@@ -90,8 +93,16 @@ function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): 
  * @returns true when a car is missing
  */
 const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolean =>
-  !lockReasonOf(event, save?.licences ?? [], save?.rep ?? 0)
-    && !suitableCars(event, save?.owned ?? []).length;
+  !rowReasonOf(event, save) && !suitableCars(event, save?.owned ?? []).length;
+
+/**
+ * Why an event's row is greyed (story/eventcar.ts), for the car at home.
+ * @param event the event
+ * @param save the save
+ * @returns the reason, or ''
+ */
+const rowReasonOf = (event: StoryEvent, save: StorySave | null | undefined): string =>
+  shutReasonOf(event, save, carToDrive());
 
 /**
  * The mark of an event none of your cars suits, on a row.
@@ -120,9 +131,9 @@ const eventsOf = (group: EventGroup): StoryEvent[] =>
   EVENTS.filter((each) => group.kinds.includes(each.kind)).sort((one, two) =>
     opensAt(one) - opensAt(two));
 
-/** @returns the types, the ones that open first at the top (owner 12-25) */
-const groupsByRep = (): EventGroup[] => [...GROUPS].sort((one, two) =>
-  opensAt(eventsOf(one)[0]) - opensAt(eventsOf(two)[0]));
+/** @returns the types that have events, the ones that open first at the top */
+const groupsByRep = (): EventGroup[] => GROUPS.filter((group) => eventsOf(group).length > 0)
+  .sort((one, two) => opensAt(eventsOf(one)[0]) - opensAt(eventsOf(two)[0]));
 
 /**
  * A venue's name for a card.
@@ -167,13 +178,14 @@ export function eventNoteOf(event: StoryEvent, rep: number): string {
  * @param group the type
  * @param list its events
  * @param save the save
+ * @param isShut the row is greyed
  * @returns the lines, one per \n
  */
 function groupNoteOf(group: EventGroup, list: StoryEvent[],
-  save: StorySave | null | undefined): string {
+  save: StorySave | null | undefined, isShut: boolean): string {
   const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], rep)).length;
+  const open = isShut ? 0 : list.filter((each) => !rowReasonOf(each, save)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -211,15 +223,14 @@ export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void)
  * @param back EVENTS again (where BACK goes)
  */
 function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
-  const save = storyStore().save, rep = save?.rep ?? 0, licences = save?.licences ?? [];
+  const save = storyStore().save;
   const list = eventsOf(group);
-  const reasons = list.map((each) => lockReasonOf(each, licences, rep));
-  const locked = reasons.every((why) => why) ? reasons[0] : '';
-  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
+  const locked = groupReasonOf(list, save, carToDrive());
+  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save, !!locked),
     () => showEventGroup(menu, group, list, back), locked);
-  // (the type is marked when not one of its open events has a car)
-  const open = list.filter((each) => !lockReasonOf(each, licences, rep));
-  if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
+  // (the type is marked when no car of yours, whole or damaged, suits an event you may enter)
+  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gateRepOf(save)));
+  if (!locked && open.every((each) => lacksCar(each, save))) markNoCar(row);
 }
 
 /**
@@ -259,7 +270,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      lockReasonOf(event, save?.licences ?? [], rep));
+      rowReasonOf(event, save));
     if (lacksCar(event, save)) markNoCar(row);
     addEventTrophy(row, past.top, event, 'big');
   }
@@ -280,7 +291,9 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
   if (!save || !record) return false;
   if (isSeasonDone(record, event)) {
     // (the series' trophy is presented first; ?trophyset)
-    presentSeasonEnd(menu, event.id, () => showFinalCard(menu, event, record, home));
+    // (?trophyhome showed it at ACCEPT already)
+    const final = () => showFinalCard(menu, event, record, home);
+    if (isTrophyHome()) final(); else presentSeasonEnd(menu, event.id, final);
     return true;
   }
   const series = activeSeries(save);

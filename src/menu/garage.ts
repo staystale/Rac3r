@@ -23,16 +23,18 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import {
-  activeCarOf, levelsStoreOf, paintOfOwned, paintedCarOf, storyDress, tyreSetOf,
+  activeCarOf, levelsStoreOf, hurtOfModel, paintOfOwned, paintedCarOf, storyDress,
+  tyreSetOf,
 } from './storycars.ts';
-import { PAINT_KEYS } from '../story/save.ts';
+import { addPaintBuy } from './paintbuy.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
-import { buySet, setPrice } from '../story/tyrebuy.ts';
+import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -82,6 +84,13 @@ function setSpec(profile: Menu['profile'], carId: string, build: string | null,
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
+}
+
+/** @returns the Story car's engine and class line, as an advert tells it ('' in Test) */
+function ownedEngineLine(menu: Menu, carId: string): string {
+  const save = menu.storyCar ? storyStore().save : null;
+  const car = save ? ownedOfModel(save, carId) : undefined;
+  return car ? engineClassLine(carId, car.levels) : '';
 }
 
 /**
@@ -153,6 +162,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   };
   const lbl = row('CAR', MENU_COL.fg, moveCar(-1), moveCar(1));
   lbl.classList.add('car');
+  const engineLine = menu.storyCar ? addElement(panel, 'div', '', 'sub') : null;
+  if (engineLine) engineLine.style.color = MENU_COL.fg;
   const paint = () => {
     const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
@@ -164,6 +175,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     setBuildPicked(menu.profile, car.id, picked);
     const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
+    if (engineLine) engineLine.textContent = ownedEngineLine(menu, car.id);
     onPick(car);
   };
   paint();
@@ -268,7 +280,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
     const worn = menu.storyCar ? storyDress(menu, car.id) : (menu.profile.livery || {})[car.id];
-    drawLift(lift, menu.api.carSprite(car.id, worn));
+    drawLift(lift, menu.api.carSprite(car.id, worn, false, hurtOfModel(menu, car.id)));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
@@ -396,6 +408,22 @@ color:#f6eee6' + (stock ? ';grid-column:span 2' : '');
 }
 
 /**
+ * TRY of the paint shop in Test: free, kept in the profile.
+ * @param menu the menu context
+ * @param row where it goes
+ * @param carId the model
+ * @param cur the colours picked, read when tapped
+ */
+function addTryPaint(menu: Menu, row: HTMLElement, carId: string, cur: ShopLivery): void {
+  addButton(menu, row, 'TRY ✓', () => {
+    menu.profile.livery = menu.profile.livery || {};
+    menu.profile.livery[carId] = { ...cur };
+    saveProfile(menu.profile);
+    showGarage(menu);
+  }, 'go');
+}
+
+/**
  * PAINT SHOP (requirement: palette + number + preview): BODY and SECOND (+ THIRD) from
  * the 16-colour PALETTE, a NUMBER 1-99 (or none), the car previewed on the lift as you go; TRY
  * saves it to the profile, BACK drops the changes, STOCK puts the car's own colours back.
@@ -410,7 +438,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   const stockLivery = { paint: stock.paint, trim: stock.trim, third: stock.third, rims: '',
     spokes: '', num: 0 };
   // (?storypaint: in Story the car's own paint, kept on the owned car, not the profile's)
-  const owned = menu.storyCar ? paintedCarOf(carId) : undefined;
+  const owned = menu.storyCar ? paintedCarOf(carId) : undefined, save = storyStore().save;
   const cur: ShopLivery = { ...stockLivery,
     ...((owned ? storyDress(menu, carId) : (menu.profile.livery || {})[carId]) || {}) };
   addElement(panel, 'h2', (rimsMode ? 'RIMS · ' : 'PAINT · ') + car.name);
@@ -423,7 +451,10 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   const fitted = fittedTyre(car, tyreSetOf(menu, carId).tyre);
   const brand = FIX.realtyres ? fittedBrandColour(fitted) ?? undefined : undefined;
   const tread = FIX.realtyres ? treadOf(fitted) : undefined;
+  // (Story: the BUY button's price follows what is picked)
+  let showPrice = () => {};
   const showLivery = () => {
+    showPrice();
     if (view) view.show({ ...cur, num: 0 });
     if (wheel) {
       const wctx = wheel.getContext('2d')!;
@@ -460,20 +491,11 @@ function showPaintShop(menu: Menu, rimsMode = false) {
       spokes: cur.spokes });
     showLivery();
   });
-  addButton(menu, buttonRow, 'TRY ✓', () => {
-    if (owned) {
-      owned.paint = { ...Object.fromEntries(PAINT_KEYS.map((key) => [key, cur[key]])),
-        stickers: paintOfOwned(menu, owned).stickers };
-      autoSave();
-    } else {
-      menu.profile.livery = menu.profile.livery || {};
-      menu.profile.livery[carId] = { ...cur };
-      saveProfile(menu.profile);
-    }
-    showGarage(menu);
-  }, 'go');
-  // BUY (keeps it for story) comes with story mode's money - shown, greyed
-  addButton(menu, buttonRow, 'BUY', () => {}, '', true, 'STORY');
+  if (owned && save) {
+    paintOfOwned(menu, owned);
+    showPrice = addPaintBuy(menu, buttonRow, { save, car: owned, from: { ...cur }, picked: cur,
+      isRims: rimsMode, done: () => showGarage(menu) });
+  } else addTryPaint(menu, buttonRow, carId, cur);
   addButton(menu, left, '◀ BACK', () => showGarage(menu), 'o3');
   showLivery();
 }
@@ -654,7 +676,7 @@ function addFitButtons(menu: Menu, row: HTMLElement,
   const { carId, save } = shop;
   if (save) {
     return addButton(menu, row, '', () => {
-      if (buySet(save, carId, shop.pick()) === null) return;
+      if (buyFromShop(save, carId, shop.pick()) === null) return;
       autoSave();
       sfx('upgrade');
       showGarage(menu);

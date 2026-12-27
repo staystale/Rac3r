@@ -177,6 +177,14 @@ export interface SoundApi {
   setVolume(level: number): unknown; toggleMute(): unknown;
   groupVolume(group: GroupId): number; groupMuted(group: GroupId): boolean;
   setGroupVolume(group: GroupId, level: number): unknown; toggleGroupMute(group: GroupId): unknown;
+  readonly phoneFacts: AudioFacts;
+}
+
+/** The audio's own state for the phone report (ui/report.ts): a clock (s) that stands still from
+ * one post to the next while `atS` (the page's time, s) moves on is a dead output. */
+export interface AudioFacts {
+  state: string; clockS: number; atS: number; rebuilds: number;
+  sessionType: string | null;   // navigator.audioSession.type, null where there is none
 }
 
 // the audio the game made (createAudio registers it; null with ?noaudio=1: no SOUND screen)

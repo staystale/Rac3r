@@ -191,7 +191,9 @@ export interface Game {
   openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
   // the race licence test's cones: knocked this lap, and allowed (missions/ardscones.ts)
   coneTally?: { hits: number; allowed: number };
-  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
+  flow: RaceFlow | HwFlow | null; flowShown?: boolean;
+  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
+  flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
   audio: ReturnType<typeof createAudio>;
@@ -225,7 +227,8 @@ export interface Game {
   // (game/police.ts) the stars and whether a chaser sees you (the siren's twin); the
   // last bust's card (wall-clock ms, stars, $ fine, charged or not in TEST MODE) and the counts
   heat?: { stars: number; siren: boolean };
-  busted?: { at: number; stars: number; fine: number; charged: boolean } | null;
+  busted?: { at: number; stars: number; fine: number; charged: boolean;
+    isLetOff?: boolean } | null;
   bustCount?: number; bustFines?: number;
   // the joker (game/rules.ts)
   jokerPrev?: { x: number; y: number } | null; jokerLap?: number | null; jokerAt?: number;

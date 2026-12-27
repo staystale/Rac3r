@@ -1,5 +1,6 @@
 // ai/hwFlow.ts: the highway race's flow steps (highwayrace.ts createHwFlow): the CATCH THEM /
 // PULLING AWAY countdown step by step, your position, and the final results table.
+import { FIX } from "../core/fixes.ts";
 import type { HwCtx, HwEntry, HwFlow, HwRow } from "./hwFlowTypes.ts";
 
 const GRACE = 2;
@@ -38,7 +39,8 @@ export function order(ctx: HwCtx) {
  * The race is over: the results table - those over the finish line first, by their time,
  * then by how far up the road - and your place.
  * @param ctx the flow's context
- * @param why how it ended: 'away' (the getaway), 'finish' (you crossed the line), 'time'
+ * @param why how it ended: 'away' (the getaway), 'finish' (you crossed the line), 'time',
+ *   'busted' (the police stopped you: ?ticketlog, nobody has a place, 0)
  */
 export function endRace(ctx: HwCtx, why = 'away') {
   const flow = ctx.flow, sRef = ctx.sRef;
@@ -55,8 +57,9 @@ export function endRace(ctx: HwCtx, why = 'away') {
   // (Infinity - Infinity is NaN, falsy: two not over the line go by the road)
   rows.sort((first, second) => (first.done ?? Infinity) - (second.done ?? Infinity)
     || second.s - first.s);
+  const isPlaced = !(FIX.ticketlog && why === 'busted');
   rows.forEach((row, i) => {
-    row.pos = i + 1;
+    row.pos = isPlaced ? i + 1 : 0;
     row.gapM = rows[0].s - row.s;
     row.gap = row.done != null && rows[0].done != null ? row.done - rows[0].done : 0;
   });

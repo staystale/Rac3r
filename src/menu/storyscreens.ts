@@ -9,15 +9,18 @@ import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip, pounds } from './storystrip.ts';
+import { showAccoladeGrid } from './accoladegrid.ts';
+import { showSettings } from './settings.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
 import { showArdsList } from './ardssheet.ts';
 import { showAdvancedList } from './advancedsheet.ts';
-import { advancedPassed } from '../story/advanced.ts';
+import { advancedLockedReason, advancedPassed } from '../story/advanced.ts';
 import { ADV_LESSONS } from '../missions/advancedata.ts';
 import { ardsLockedReason } from '../story/ards.ts';
+import { addHeldSymbols, licencesHeld, showLicenceHub } from './licencehub.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission } from '../missions/types.ts';
 
@@ -61,6 +64,18 @@ export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: s
 }
 
 /**
+ * ?trophyhome: the ACCOLADES and SETTINGS rows of MORE, both coming back to MORE.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param again shows MORE again
+ */
+function addMoreRows(menu: Menu, panel: HTMLElement, again: () => void): void {
+  rowButton(menu, panel, 'ACCOLADES', 'EVERYTHING YOU HAVE WON', () => showAccoladeGrid(menu,
+    again));
+  rowButton(menu, panel, 'SETTINGS', 'NAME · STEERING · SOUND', () => showSettings(menu, again));
+}
+
+/**
  * The count lines of an EVENTS row: how many are on offer, and the best first prize among them.
  * @param count how many offers stand
  * @param noun one of them, singular ("RUN")
@@ -72,8 +87,11 @@ export function offerCount(count: number, noun: string, pays: number[]): string 
     + pounds(Math.max(...pays));
 }
 
-/** How many of the driving licence's missions are passed, and how many there are. */
-function licenceCount(): { done: number; of: number } {
+/**
+ * How many of the driving licence's missions are passed, and how many there are.
+ * @returns the count done and the count of missions
+ */
+export function licenceCount(): { done: number; of: number } {
   const save = storyStore().save, all = missionsOf(TEST_CENTRE);
   const done = save ? all.filter((mission) => save.done.includes(mission.id)
     || (save.licences.includes('driving') && mission.id === 'tc5')).length : 0;
@@ -99,6 +117,26 @@ const GROUPS: [string, string, string][] = [
 ];
 
 /**
+ * The LICENCES row of EVENTS: as it was (the driving missions done), or with ?licflow the
+ * licences held out of those on offer, with a small symbol for each one held.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param ways where BACK and the other screens go
+ */
+function addLicencesRow(menu: Menu, panel: HTMLElement, ways: HomeWays): void {
+  const open = () => showLicences(menu, ways);
+  if (!FIX.licflow) {
+    const count = licenceCount();
+    rowButton(menu, panel, 'LICENCES', 'DRIVING LICENCE · ' + count.done + ' OF ' + count.of
+      + ' DONE', open, 'cat go');
+    return;
+  }
+  const { held, of } = licencesHeld(storyStore().save);
+  const button = rowButton(menu, panel, 'LICENCES', held + ' OF ' + of + ' HELD', open, 'cat go');
+  addHeldSymbols(button, storyStore().save);
+}
+
+/**
  * EVENTS: LICENCES first, then the other groups, locked with what opens them.
  * @param menu the menu context
  * @param ways where BACK and the other screens go
@@ -107,9 +145,7 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
   const panel = pane(menu);
   addElement(panel, 'h2', 'EVENTS');
   addElement(panel, 'div', 'WHAT YOU CAN ENTER. LOCKED ROWS SAY WHAT OPENS THEM.', 'sub');
-  const count = licenceCount();
-  rowButton(menu, panel, 'LICENCES', 'DRIVING LICENCE · ' + count.done + ' OF ' + count.of
-    + ' DONE', () => showLicences(menu, ways), 'cat go');
+  addLicencesRow(menu, panel, ways);
   const held = !!storyStore().save?.licences.includes('driving');
   if (FIX.storyevents) addTrackDayRow(menu, panel, () => showEvents(menu, ways));
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));
@@ -160,10 +196,11 @@ function addAdvancedRow(menu: Menu, panel: HTMLElement, back: () => void): void 
       () => undefined, 'cat', 'COMING SOON');
     return;
   }
-  const isHeld = save.licences.includes('advanced');
+  const isHeld = save.licences.includes('advanced'), why = advancedLockedReason(save);
   rowButton(menu, panel, 'ADVANCED LICENCE' + (isHeld ? ' \u2713' : ''),
     isHeld ? 'LICENCE HELD \u2713' : advancedPassed(save) + ' OF ' + ADV_LESSONS.length
-      + ' TICKED · OPTIONAL', () => showAdvancedList(menu, back), isHeld ? 'cat passed' : 'cat');
+      + ' TICKED · OPTIONAL', () => showAdvancedList(menu, back), isHeld ? 'cat passed' : 'cat',
+    why);
 }
 
 /**
@@ -173,6 +210,10 @@ function addAdvancedRow(menu: Menu, panel: HTMLElement, back: () => void): void 
  * @param ways where BACK goes
  */
 export function showLicences(menu: Menu, ways: HomeWays): void {
+  if (FIX.licflow) {
+    showLicenceHub(menu, ways);
+    return;
+  }
   const start = (mission: Mission) => {
     markTried();
     hideMenu(menu);
@@ -212,8 +253,11 @@ export function showNext(menu: Menu, title: string, note: string, ways: HomeWays
  */
 export function showMore(menu: Menu, ways: HomeWays): void {
   const panel = pane(menu);
+  // (?trophyhome: two more rows; on a screen on its side CSS lays them two across, so MORE fits)
+  if (FIX.trophyhome && FIX.trophyset) panel.classList.add('hmore');
   addElement(panel, 'h2', 'MORE');
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
+  if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
   rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);
   addButton(menu, panel, '◀ BACK', ways.home);

@@ -36,7 +36,8 @@ const WATER_DRY_PER_S_PER_C = 1 / (780 * 20);
 // snow settles below SNOW_SETTLE_C and melts above it per C (15 C: a full coat in ~10 min, 43 C
 // ~3 min), packed snow slower, both faster in rain; all of what melts is left as water; snow
 // falling on water adds SNOW_INTO_WATER of itself to it
-const SNOW_SETTLE_C = 1, SNOW_MELT_PER_S_PER_C = 1 / 7000, PACKED_MELT_PER_S_PER_C = 1 / 14000;
+export const SNOW_SETTLE_C = 1;
+const SNOW_MELT_PER_S_PER_C = 1 / 7000, PACKED_MELT_PER_S_PER_C = 1 / 14000;
 const RAIN_MELT = 2, SNOW_INTO_WATER = 0.6;
 // MELTWATER (owner: weather melting ice and snow should leave water): a melting full coat
 // dries as slowly as in the rain and soaks the track's damp as a drizzle of this rain would
@@ -78,7 +79,9 @@ export const FIELD_SQ = 0.5;
 // of a dry spell's rate; a rainy start deals START_RAIN.
 const RAIN_WATER_BASE = 0.11, RAIN_WATER_PER_RAIN = 0.22, RUNOFF_PER_S = 1 / 300;
 const RAIN_EVAP_SHARE = 0.2;
-const START_RAIN = [0.075, 0.25], START_DRYING = 0.35, START_SNOW = [0.15, 0.38], SNOW_LYING = 0.6;
+const START_RAIN = [0.075, 0.25], START_DRYING = 0.35, START_SNOW = [0.15, 0.38];
+/** how often snow lies at the start of an event on cold ground, when none is falling */
+export const SNOW_LYING = 0.6;
 // a SNOWY level (a snow-themed stage, weather only: weather.ts) in the cold: its snow always lies,
 // deep (most of the ground) - what its own drawn snow was
 const SNOWY_START_SNOW = [0.75, 1.05];

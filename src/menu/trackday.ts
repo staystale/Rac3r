@@ -8,7 +8,9 @@ import { pane, rowButton } from './storyscreens.ts';
 import { storyDress } from './storycars.ts';
 import { trackDayCategories } from './tracks.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
+import { carNameOf } from '../story/eventcar.ts';
+import { askSwapCar } from './swapcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { FIX } from '../core/fixes.ts';
 import { storyStore } from '../story/store.ts';
@@ -57,8 +59,15 @@ function startTrackDay(menu: Menu, level: Level, car: OwnedCar): void {
  * @param car the car, if any
  * @returns the reason, or ''
  */
-const carBlock = (car: OwnedCar | undefined): string => !car ? 'NEED A CAR'
-  : isLocked(car) ? 'CAR DAMAGED' : '';
+const carBlock = (car: OwnedCar | undefined): string => carReasonOf(car);
+
+/**
+ * The car to take out instead of a damaged one (?damagelook).
+ * @param car the car picked now
+ * @returns the first of yours that owes nothing (none: the picked one can go, or none can)
+ */
+const wholeCar = (car: OwnedCar | undefined): OwnedCar | undefined => (FIX.damagelook
+  && isLocked(car) ? storyStore().save?.owned.find((each) => !isLocked(each)) : undefined);
 
 /**
  * One category's tracks, a button each (its name and length).
@@ -68,14 +77,17 @@ const carBlock = (car: OwnedCar | undefined): string => !car ? 'NEED A CAR'
  * @param back the category list again
  */
 function showTrackDayList(menu: Menu, name: string, levels: Level[], back: () => void): void {
-  const panel = pane(menu, true), car = carToDrive(), blocked = carBlock(car);
+  const panel = pane(menu, true), car = carToDrive(), other = wholeCar(car);
+  const blocked = other ? '' : carBlock(car);
   addElement(panel, 'h2', 'TRACK DAY · ' + name);
-  addElement(panel, 'div', blocked || 'PICK A TRACK. LEAVE BY PAUSE > HOME: THE DAMAGE IS '
+  addElement(panel, 'div', blocked || (other ? 'TAP TO TAKE YOUR ' + carNameOf(other) + '. ' : '')
+    + 'PICK A TRACK. LEAVE BY PAUSE > HOME: THE DAMAGE IS '
     + 'BILLED.', 'sub');
   for (const level of levels) {
     const length = LAP_METRES[level.id];
     rowButton(menu, panel, level.name.toUpperCase(), length ? Math.round(length) + ' M' : 'OPEN',
-      () => startTrackDay(menu, level, car!), 'cat go', blocked);
+      () => (other ? askSwapCar(menu, car, other, () => showTrackDayList(menu, name, levels, back))
+        : startTrackDay(menu, level, car!)), 'cat go', blocked);
   }
   addButton(menu, panel, '◀ BACK', back);
 }

@@ -10,9 +10,11 @@ import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
+import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, followView, placeCarTaps, placeGroupTap, placeTap } from
-  './homecartaps.ts';
+import { addCarTaps, addHouseTap, followView, placeCarTaps, placeGroupTap, placeHouseTap,
+  placeTap } from './homecartaps.ts';
+import { showTrophyRoom } from './trophyroom.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { allStackRings, carOutline } from './tyremiddle.ts';
 import { showTyreScreen } from './tyrescreen.ts';
@@ -20,6 +22,7 @@ import { ensureTyreStyle } from './tyrestyle.ts';
 import type { FlickerShape } from './tyreflicker.ts';
 import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar,
   storyDress, switchHomeCar } from './storycars.ts';
+import { showLicenceSub } from './licencehub.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { showBetweenRounds } from './betweenrounds.ts';
@@ -86,6 +89,9 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     comeHome(menu, () => {
       if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
+      else if (dest === 'driving' || dest === 'advanced' || dest === 'ards') {
+        showLicenceSub(menu, ways(menu), dest);
+      }
       else if (dest === 'event' && card) {
         openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
       } else renderHome(menu);
@@ -151,7 +157,7 @@ function addCaption(menu: Menu): HTMLElement {
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null }): void {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -173,6 +179,10 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   const hub = menu.api.hub!, spot = shownCar() ? hub.vehicleAt() : middle;
   placeTap(pieces.tap, spot, TAP_CAR);
   placeCarTaps(menu, pieces.carTaps);
+  if (pieces.house) {
+    placeHouseTap(menu, pieces.house);
+    pieces.house.hidden = pieces.house.hidden || overlapsBox(pieces.house, pieces.menuBox);
+  }
   if (pieces.stack) {
     placeGroupTap(menu, pieces.stack.zone, pieces.stack.count);
     pieces.stack.zone.hidden = pieces.stack.zone.hidden
@@ -272,20 +282,24 @@ function renderHome(menu: Menu): void {
     'cat go big pick');
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
-  const shop = () => (FIX.flogger ? showFlogger(menu, way) : showNext(menu, 'BUY & SELL',
-    'FLOGGER AND THE DEALERS', way));
-  rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', shop);
+  const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
+    : showNext(menu, 'BUY & SELL', 'FLOGGER AND THE DEALERS', way));
+  rowButton(menu, menuBox, FIX.buycars ? 'BUY CARS' : 'BUY & SELL', FIX.buycars
+    ? 'FLOGGER · DEALERS · SELL YOURS' : 'FLOGGER', shop);
   rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
   addButton(menu, menuBox, '◀ MAIN MENU', mine.out, 'big');
   const cap = addCaption(menu);
   // (a parked vehicle needs no hint; the empty pitch says what to do)
-  const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: BUY & SELL',
+  const buyWords = FIX.buycars ? 'BUY CARS' : 'BUY & SELL';
+  const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: ' + buyWords,
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
+  const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () => showTrophyRoom(menu,
+    () => renderHome(menu))) : null;
   const tap = taps.tap, carTaps = taps.carTaps;
-  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack };
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));

@@ -14,6 +14,80 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
+    where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
+      + 'championship, MORE INFO; race a round, ACCEPT, between rounds',
+    try: 'The card is the name, a strip of rounds with weather symbols and chances, your car '
+      + 'with a tick or cross, the entry and the win, START. MORE INFO shows laps, the field, '
+      + 'prizes and bars of your car\'s ENGINE and BODY against the limit and the rivals. '
+      + 'It also shows behind / level / ahead of the rivals.',
+    wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
+      + 'differs from the old card.' },
+  { id: 'damagelook', added: '2026-12-26', name: 'A damaged car looks damaged in Story',
+    where: 'Story link + &damagelook=1: HOME, GARAGE, PAINT, STICKERS, between rounds',
+    try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
+      + 'damage, the same each time, until REPAIR; then it is whole at once. Short of money, '
+      + 'REPAIR still glows: press it and it flickers, gives the error sound and says how much '
+      + 'you are SHORT. With a second, whole car that suits an event, EVENTS stays open and the '
+      + 'card offers to take it; with none it says which car to repair.',
+    wrong: 'A damaged car that looks new, a repaired one with dents, the damage changing between '
+      + 'visits, smoke or loose parts at home, REPAIR taking money you do not have, damage after '
+      + 'a RETRY, a damaged car racing, NEEDS LICENCE or REP hidden behind the damage.' },
+  { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
+    where: 'Story, GARAGE, PAINT and RIMS',
+    try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',
+    wrong: 'A free respray in Story, a TRY button there, paying for a colour already on the car, '
+      + 'or Test mode asking for money.' },
+  { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
+    where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
+    try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
+      + 'to do most of a step before the next opens? Street races and highway runs give half '
+      + 'the rep.',
+    wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
+      + 'racing like late ones.' },
+  { id: 'earlyevents', added: '2026-12-26',
+    name: 'More early events and street races (?earlyevents=1)',
+    where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '
+      + 'TRACK, STOCK CARS, STREET RACES',
+    try: 'Six more grass track and stock car events from the start (estates, vans, saloons, '
+      + 'hatches), six more at 50 rep (two for UPGRADED small hatches); five street races on '
+      + 'offer and a win gives more rep.',
+    wrong: 'A class with nothing to enter at the start, an upgraded event with rivals that are '
+      + 'stock, a street race list that does not fit the screen, or anything different without '
+      + 'the switch.' },
+  { id: 'roundtyres', added: '2026-12-26',
+    name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
+    where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '
+      + 'championship',
+    try: 'The card lists the next rounds with their forecast. With dry-road tyres on and rain '
+      + 'called, one gold TYRES line says so; CHANGE TYRES, fit wets, BACK: the line is gone. '
+      + 'START ROUND 2 is one tap.',
+    wrong: 'A line when the tyres are fine, no line for dry tyres in a likely downpour, or '
+      + 'any extra screen or pop-up before round 2.' },
+  { id: 'firstrun', added: '2026-12-26',
+    name: 'The first highway run opens the rest (?firstrun=1)',
+    where: 'Story link + &firstrun=1, a new story: pass the driving licence, then EVENTS',
+    try: 'Only the HIGHWAY RUN is open; track days, grass track, hill climbs, street races and '
+      + 'the ADVANCED LICENCE say REP 5. Finish the run: +5 rep and they open. Quit one: it is '
+      + 'offered again. An old story with runs or results done loses nothing.',
+    wrong: 'Anything open before the run, anything shut after it, an old story with a row shut '
+      + 'that was open, or the run missing after a quit.' },
+  { id: 'mph060', added: '2026-12-26',
+    name: '0-60 MPH when MPH is picked',
+    where: 'Settings: SPEED to MPH; then the GARAGE and the upgrade screens (ENGINE, DRIVETRAIN) '
+      + 'and the FLOGGER adverts',
+    try: 'The launch row says 0-60 MPH (a figure after a moment, "..." while it is measured); '
+      + 'switch to KM/H and it says 0-100 KM/H as before.',
+    wrong: 'Any 0-100 or KM/H left with MPH picked, a figure stuck on "...", or KM/H changed.' },
+  { id: 'buycars', added: '2026-12-26', name: 'BUY CARS: places to buy (?buycars=1)',
+    where: 'Story link + &flogger=1&buycars=1: the home, BUY CARS, then each place',
+    try: 'Open FLOGGER, a cheap dealer (DODGY DAVE), a main dealer (FJORD MAIN STEALER), a big '
+      + 'dealer (ARNOLD CLUNK) and PISSTONHEADS. TEST DRIVE an advert, buy a cheap one and a '
+      + 'new Transit, try one you cannot afford, SELL YOUR CAR, BACK from every screen.',
+    wrong: 'A place empty or the wrong cars (a Fjord dealer selling a Pugoat), a dealer with no '
+      + 'new car shown as open, a price that looks wrong for the car, a card that says '
+      + 'SUITS an event the car cannot enter, a test drive that keeps anything, BACK going '
+      + 'the wrong way, any text cut off.' },
   { id: 'cars27', added: '2026-12-26',
     name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '
@@ -364,10 +438,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
     try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '
       + 'corner, brake earlier / later, keep the pace up, back on the throttle, gentle on the '
-      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth", and the retry line '
-      + 'after a failed lap. Gone after a read.',
+      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth". Fail a lap: he '
+      + 'names the rule at once, and the sheet shows the same words. He is relaxed and dry: the '
+      + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
+      + 'examiner now say why.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
-      + 'a cue that does not match what you did, the lap judged differently with it on.' },
+      + 'a cue that does not match what you did, the lap judged differently with it on, a joke '
+      + 'that hides the advice or grates, the same joke twice running.' },
   { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
     where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
     try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '
@@ -388,6 +465,27 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Get a lesson HALF right on purpose (brake well but do not steer round the cone; slide '
+      + 'for 2 seconds; pull but no gas): the instructor says what was right and the one next '
+      + 'thing, and the sheet names the rule with its figure. Fail the same way twice: other '
+      + 'words. Each lesson tells you first, in steps, how the car should END UP, then '
+      + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
+      + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
+      + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '
+      + 'clock. 3 DRIFT CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, '
+      + 'turns called early.',
+    wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
+      + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
+  { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
+    where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
+    try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
+      + 'driving mission or a lesson, RESET and RESTART put you back at the start, no loading '
+      + 'screen, and say what to do again. The end: PASSED, or NOT PASSED YET with one reason and '
+      + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
+    wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
+      + 'end screen, a button off the screen, a symbol over words.' },
   { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
     try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
@@ -409,6 +507,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
+  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
+    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
+      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
+      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. The '
+      + 'outside of the home is as it always was.',
+    wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
+      + 'Story, a name cut short on a plaque, a slow home.' },
+  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
+    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
+      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
+      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
+      + 'results show no place, and REP takes only what you had.',
+    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
+      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

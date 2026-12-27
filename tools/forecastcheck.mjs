@@ -2,14 +2,15 @@
 // cases, (1) the shown chance is calibrated in every 10 point band (within 5 points), (2) the next
 // round is right clearly more often than the last, (3) how often each line of the event comes
 // true and how often the heaviness word is right, (4) the shown figure does not change inside a
-// game hour. Run: node tools/forecastcheck.mjs [cases]
+// game hour (but for what falls), (5) rain or snow falling now is never called anything else for
+// the next round, and snow that may lie on cold ground counts as snow. Run: node tools/forecastcheck.mjs [cases]
 process.env.WORLDWEATHER = '1'; process.env.STORY = '1'; process.env.STORYEVENTS = '1';
 process.env.EVENTFORECAST = '1';
 process.env.FINERWEATHER = process.env.FINERWEATHER ?? '1';
-const { forecastRounds, forecastWords, forecastLine } = await import('../src/story/forecast.ts');
+const { forecastRounds, forecastWords, forecastLine, fallingAt, lyingChance } = await import('../src/story/forecast.ts');
 const { worldNow } = await import('../src/world/worldweather.ts');
 const { YEAR_DAYS, DAY_S } = await import('../src/world/clock.ts');
-const CASES = Number(process.argv[2] || 8000), FAIL = [];
+const CASES = Number(process.argv[2] || 20000), FAIL = [];
 const RAIN = ['drizzle', 'rain', 'heavy'], SNOW = ['flurry', 'snow'];
 const lcgNext = (() => { let state = 12345; return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 const bands = Array.from({ length: 10 }, () => ({ n: 0, hit: 0, shown: 0 }));
@@ -19,11 +20,21 @@ const rightBy = [0, 0, 0, 0, 0], countBy = [0, 0, 0, 0, 0];
 const RACE_S = 4 * 60 * 24, race = { n: 0, start: 0, end: 0, any: 0, shown: 0 };
 const lines = {}, heavyWord = { said: 0, right: 0 }, heavyAny = { said: 0, right: 0 };
 for (let index = 0; index < CASES; index++) {
-  const nowS = Math.floor(lcgNext() * YEAR_DAYS * DAY_S * 3);
+  // (many years: three hold only 21 winter days, whose own luck moves a band by 5 points)
+  const nowS = Math.floor(lcgNext() * YEAR_DAYS * DAY_S * 30);
   const roundsTotal = 3 + Math.floor(lcgNext() * 4), first = Math.floor(lcgNext() * 2);
   const forecasts = forecastRounds({ eventId: 'ev' + (index % 17), seriesSeason: 1 + (index % 3),
     nowS, climates: Array(roundsTotal).fill('north'), firstRound: first });
-  const truths = forecasts.map((one) => worldNow(one.startS).kind);
+  // (the next round is about now; under a dry sky, snow lies on cold ground as often as at a start)
+  const truths = forecasts.map((one, at) => {
+    const sky = (at === 0 ? fallingAt(nowS) : null) ?? worldNow(one.startS).kind;
+    if (RAIN.includes(sky) || SNOW.includes(sky)) return sky;
+    return lcgNext() < lyingChance(one.startS, 'north') ? 'flurry' : sky;
+  });
+  const falls = fallingAt(nowS), next = forecasts[0];
+  if (falls && !(SNOW.includes(falls) ? SNOW : RAIN).includes(next.kind)) {
+    FAIL.push(falls + ' is falling and the next round says ' + forecastWords(next));
+  }
   forecasts.forEach((one, at) => {
     const truth = truths[at], isRain = RAIN.includes(truth), isSnow = SNOW.includes(truth);
     const family = one.kind ? (SNOW.includes(one.kind) ? isSnow : isRain) : !isRain && !isSnow;
@@ -89,7 +100,10 @@ for (let index = 0; index < CASES; index++) {
   const hourStart = Math.floor(nowS / 3600) * 3600;
   const again = forecastRounds({ eventId: 'ev' + (index % 17), seriesSeason: 1 + (index % 3),
     nowS: hourStart + 3599, climates: Array(roundsTotal).fill('north'), firstRound: first });
-  if (again.map(forecastWords).join() !== forecasts.map(forecastWords).join()) FAIL.push('flicker');
+  // (the next round's changes only when a shower that was falling has stopped)
+  const held = fallingAt(nowS) === fallingAt(hourStart + 3599) ? 0 : 1;
+  const wordsOf = (list) => list.slice(held).map(forecastWords).join();
+  if (wordsOf(again) !== wordsOf(forecasts)) FAIL.push('flicker');
 }
 console.log('calibration (shown % vs how often it came true):');
 bands.forEach((band, at) => {

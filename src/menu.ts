@@ -10,6 +10,7 @@
 // levelId: canvas } (painted once, cached) api.launch(level, car) start a Test Mode session
 // api.carSprite(id) -> canvas of the generated pixel car
 import type { HomeCar } from './game/hubcars.ts';
+import type { HurtLook } from './story/hurtlook.ts';
 import { CSS } from './menu/style.ts';
 import { MENU_PIXEL_CSS } from './menu/pixelstyle.ts';
 import { loadProfile } from './menu/profile.ts';
@@ -37,16 +38,20 @@ export interface MenuApi {
   daytime: boolean;   // the clock runs (setup shows the time rows)
   dev: boolean;   // ?dev: developer mode (the setup shows AI DRIVERS)
   genStage: (options: Partial<StageRecipe>) => Level;   // a generated stage, installed
-  // a car's pixel sprite: by id (with a livery) or from a spec (with its wheels or not)
+  // a car's pixel sprite: by id (with a livery, and the damage it shows) or from a spec (with its
+  // wheels or not)
   carSprite: (car: string | Spec, livery?: Livery | null,
-    wheels?: boolean) => { c: HTMLCanvasElement };
+    wheels?: boolean, hurt?: HurtLook | null) => { c: HTMLCanvasElement };
   // a car's side picture, the left or the right flank (the garage preview's side views)
-  carSide: (carId: string, livery: Livery | null, flank: 'left' | 'right') =>
-    { c: HTMLCanvasElement };
+  carSide: (carId: string, livery: Livery | null, flank: 'left' | 'right',
+    hurt?: HurtLook | null) => { c: HTMLCanvasElement };
   // the game-wide speed units (the HUD's: the speedo tap, the pause list) - the garage's chip
   units?: { mph: () => boolean; setMph: (mph: boolean) => void };
   // ?storyhub: the hub scene the Story home screens drive (game/hubscene.ts, menuflow.ts)
   hub?: HubApi;
+  // ?trophyhome: a calm screen for a moment (the trophy card): the HUD and the touch controls are
+  // not drawn while it is on (game/loop.ts renderFrame); every new session turns it off
+  calm?: (on: boolean) => void;
 }
 
 /** What the Story home screens ask of the game: the scene up, its view held, the garage zoom. */
@@ -95,7 +100,8 @@ export interface Menu {
   // ?storyhub: the car at home and its pick (Story's own: Test mode's profile.active is never used)
   storyCar?: { get: () => string | null; set: (carId: string) => void } | null;
   // ?storyhub: the way back to the Story home (the mission sheet's buttons)
-  homeBack?: ((to: 'home' | 'licences' | 'event') => void) | null;
+  homeBack?: ((to: 'home' | 'licences' | 'event' | 'driving' | 'advanced' | 'ards') => void)
+    | null;
   eventCard?: string | null;   // ?storyevents: the series card the next 'event' homeBack opens
   // ?flogger: where HOME goes from a used car's test drive (back to its advert); one use
   testDriveBack?: (() => void) | null;

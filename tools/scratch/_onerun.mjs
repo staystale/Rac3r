@@ -73,7 +73,7 @@ await context.addInitScript((arg) => {
   localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
 }, save);
 const page = await context.newPage();
-page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err), String(err.stack).split('\n').slice(0, 5).join(' | ')); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
@@ -269,6 +269,17 @@ if (bail) {
   await tap(/DONE/, 2500);
   console.log('HOME:', await text());
   console.log('SAVE:', JSON.stringify((await saved()).events));
+  // NEXTRACE=1: the next series' first round, to see the controls and the HUD back after the card
+  if (process.env.NEXTRACE) {
+    await tap(/^EVENTS/);
+    await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) })
+      .first().click({ timeout: 30000, noWaitAfter: true });
+    await page.waitForTimeout(1200);
+    await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    await tap(/START ROUND 1/, 500);
+    await inSession();
+    await shot('z-next-race');
+  }
 }
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);

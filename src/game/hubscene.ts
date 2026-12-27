@@ -4,6 +4,7 @@
 // the menu mode with no driver: the vehicle stands, held (game/sim.ts), engine off. Nothing here
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
+import { wearLook } from '../hurtwear.ts';
 import { myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
@@ -239,6 +240,7 @@ export function endHub(): void {
   free = null;
   put(null);
   game.car.exhaustFloor = undefined;
+  wearLook(game.car, null);
   releaseCar(game.car);
 }
 
