@@ -22,7 +22,6 @@ const launchGrid = (page, grid) => page.evaluate(async (row) => {
     'story/frontrunners.ts', 'story/eventrun.ts', 'rivallooks.ts'].map(load));
   const event = E.EVENTS.find((each) => each.id === row.event), rep = event.rep + 30;
   const seed = D.dealSeedOf(event.id, 0, 0), front = F.frontOf(event, 0, 4, rep);
-  window.__game.menu.profile.raceNum = 14;
   const count = row.count ?? event.rivals;
   const kinds = K.kindsByRep(event, rep, seed);
   const types = L.typesOfField(kinds, front?.slots ?? []);
@@ -34,6 +33,7 @@ const launchGrid = (page, grid) => page.evaluate(async (row) => {
   while (window.__game.ai.length !== count || window.__game.level.id !== event.venues[0]) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
+  window.__game.car.spec.num = 14;
   return { ms: performance.now() - t0, types: aiTypes, cars: window.__game.ai.map((each) =>
     each.car.spec.id + ' / ' + each.car.driverName) };
 }, grid);
