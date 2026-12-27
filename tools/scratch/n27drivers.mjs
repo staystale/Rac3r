@@ -327,3 +327,24 @@ export function lapDriver(route, paceMps, style = 'good') {
     return { steer, throttle: speed < target ? Math.min(1, 0.3 + (target - speed) * 0.4) : 0, brake: speed > target + 0.4 ? Math.min(1, (speed - target) * 0.5) : (target === 0 && speed < 1 ? 1 : 0), ...lights };
   };
 }
+
+/** Lesson 2's lane at a steady throttle (a first-timer's), pulling at the arrow whatever the speed. */
+export function laneThrottle(throttle) {
+  const Z = LANE_LAY;
+  return (car, t, memo, state) => {
+    memo.turn ??= 0; memo.phase ??= 'in';
+    const side = memo.turn === 0 ? -1 : 1, speed = speedOf(car);
+    if (memo.phase === 'in') {
+      if (car.y >= Z.pullY) { memo.phase = 'pull'; memo.t0 = t; (memo.pulls ??= []).push({ mph: speed / 0.44704, x: car.x, y: car.y, turn: memo.turn }); }
+      return goTo(car, Z.x, Z.pullY + 14, 99, 3).steer !== undefined ? { steer: goTo(car, Z.x, Z.pullY + 14, 99, 3).steer, throttle } : { throttle };
+    }
+    if (memo.phase === 'pull') {
+      const age = t - memo.t0;
+      if (age > 3.4) memo.phase = 'out';
+      const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
+      return { steer: age < 2.4 ? side : clamp(-beta * 2, -1, 1), throttle: age > 0.2 ? 1 : 0, handbrake: age < 0.5 ? 1 : 0 };
+    }
+    if (state && (state.mem.turns ?? 0) > memo.turn) { memo.turn = state.mem.turns; memo.phase = 'in'; }
+    return goTo(car, Z.x, car.y > Z.gateY + 10 ? Z.gateY + 4 : Z.gateY - 20, 8, 3);
+  };
+}

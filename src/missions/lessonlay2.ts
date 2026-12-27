@@ -48,8 +48,8 @@ export function weaveGroups(middleX: number): ConeSpot[] {
  * side
  * the turn leans to.
  */
-export const LANE_LAY = { x: 150, startY: 92, gateY: 100, laneHalfM: 6, boxHalfM: 18,
-  boxEndY: 136, pullY: 108, stepM: 3.5 };
+export const LANE_LAY = { x: 150, startY: 92, gateY: 100, laneHalfM: 6, boxHalfM: 19,
+  boxEndY: 138, pullY: 108, stepM: 3.5 };
 
 /** @returns the cones of the lane and the box: the gate's two posts first, then the rest */
 export function laneCones(): ConeSpot[] {
