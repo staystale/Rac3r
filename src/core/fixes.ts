@@ -396,10 +396,10 @@ export const FIX = {
     && atLoad('frontrunners'),
   // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight
   evenfront: atLoad('evenfront'),
-  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, pattern, rims and sponsor
-  // stickers come from its driver's name, how good it is and the event - rookies plain and faded,
-  // amateurs two colours and local sponsors, pros a full race design and big sponsors; no sponsors
-  // on the road (rivallooks.ts, game/grid.ts dressRival); off, the grid's liveries as they were
+  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, rims and stickers, all
+  // of the player's own shops, come from its driver's name, how good it is and the event - rookies
+  // one dull colour, amateurs two and a sponsor, pros three and a sticker on every spot; none on
+  // the road (rivallooks.ts, game/grid.ts liveriesOfField); off, the grid's liveries as they were
   rivallooks: atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,

@@ -3,12 +3,13 @@ import { paintLockReason } from './paintlock.ts';
 import { reliabilityRow } from '../tyres2.ts';
 import { COL } from '../world/colours.ts';
 import {
-  ROSTER, CLASSES, classOf, PALETTE, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
+  ROSTER, CLASSES, classOf, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
   fittedTyre, stockPaint,
 } from '../cars.ts';
-import { RIM_FINISH, rimColour, TYRE_LOOK } from '../carpaint.ts';
+import { rimColour, TYRE_LOOK } from '../carpaint.ts';
+import { PAINT_PICKS, RIM_PICKS, SPOKE_PICKS } from '../liverypicks.ts';
 import {
-  drawWheelFace, SPOKES, STOCK_RIM, OLD_WHEEL, realWheel, faceSize, type WheelGeo,
+  drawWheelFace, STOCK_RIM, OLD_WHEEL, realWheel, faceSize, type WheelGeo,
 } from '../render/wheelface.ts';
 import { SPRITE_PPM } from '../render/shared.ts';
 import { realScale } from '../carreal.ts';
@@ -375,10 +376,6 @@ function addTrailerRow(menu: Menu, panel: HTMLElement): () => void {
 type ShopLivery = Livery & {
   paint: string; trim: string; third: string; rims: string; spokes: string; num: number;
 };
-// CHROME and GOLD on the line below the palette for every part (owner 11-07: "can chrome
-// and gold be for every colour body second n 3rd too"), the rims also STOCK (the car's own)
-const PAINT_PICKS = [...PALETTE, RIM_FINISH.chrome, RIM_FINISH.gold];
-const RIM_PICKS = [...PAINT_PICKS, ''];
 
 /**
  * One row of colour swatches in the paint shop: its label and the 16 palette colours (
@@ -512,7 +509,7 @@ function spokesRow(menu: Menu, right: HTMLElement, pick: (choice: string) => voi
   addElement(right, 'div', 'SPOKES', 'sub');
   const grid = addElement(right, 'div', '');
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px';
-  return ['', ...SPOKES].map((choice) => {
+  return SPOKE_PICKS.map((choice) => {
     const button = addButton(menu, grid, choice ? choice.toUpperCase() : 'STEEL',
       () => pick(choice));
     button.dataset.c = choice;

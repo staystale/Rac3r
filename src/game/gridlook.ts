@@ -52,34 +52,32 @@ export function uniqueModels(dealt: string[], pool: string[], fixed: number[] = 
 }
 
 // ?rivallooks: how many cars of a grid may wear one body colour, and how near two paints are to
-// count as one (the table's two purples are 65 apart, its two blues 68)
+// count as one
 const MOST_ALIKE = 2, SAME_PAINT = 70;
 
 /**
- * The livery of each car from its driver's favourites (?rivallooks): the first that is no close
- * shade of the player's car or of another of its model, on at most MOST_ALIKE cars; with none left,
- * the one furthest from its model's others.
+ * The body colour of each car from its driver's favourites (?rivallooks): the first that is no
+ * close shade of the player's car or of another of its model and that no car on the grid wears;
+ * else one that fewer than MOST_ALIKE wear; else the one furthest from its model's others.
  * @param models the road id of each car, by slot
- * @param favourites each driver's livery indexes, its favourite first
- * @param bodies the liveries' body colours
+ * @param favourites each driver's body colours, its favourite first
  * @param yours the player's body colour
- * @returns the livery index by slot
+ * @returns the body colour by slot
  */
-export function dealFavourites(models: string[], favourites: number[][], bodies: string[],
-  yours: string): number[] {
-  const looks: number[] = [];
+export function dealFavourites(models: string[], favourites: string[][], yours: string): string[] {
+  const bodies: string[] = [];
   models.forEach((model, slot) => {
-    const same = looks.filter((unused, other) => models[other] === model)
-      .map((look) => bodies[look]);
-    const gap = (index: number): number => Math.min(...same.map((body) => colourDistance(
-      bodies[index], body)), colourDistance(bodies[index], yours));
-    const isFree = (index: number): boolean => gap(index) >= CLOSE_SHADES
-      && looks.filter((look) => colourDistance(bodies[look], bodies[index]) < SAME_PAINT).length
-        < MOST_ALIKE;
-    looks.push(favourites[slot].find(isFree)
-      ?? favourites[slot].reduce((best, index) => (gap(index) > gap(best) ? index : best)));
+    const same = bodies.filter((unused, other) => models[other] === model);
+    const gap = (body: string): number => Math.min(colourDistance(body, yours),
+      ...same.map((other) => colourDistance(body, other)));
+    const wearing = (body: string): number => bodies.filter((other) =>
+      colourDistance(body, other) < SAME_PAINT).length;
+    const own = favourites[slot], clear = own.filter((body) => gap(body) >= CLOSE_SHADES);
+    bodies.push(clear.find((body) => !wearing(body))
+      ?? clear.find((body) => wearing(body) < MOST_ALIKE)
+      ?? own.reduce((best, body) => (gap(body) > gap(best) ? body : best)));
   });
-  return looks;
+  return bodies;
 }
 
 /**

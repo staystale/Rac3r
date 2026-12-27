@@ -3,7 +3,7 @@ import { fillForRace } from './fuel.ts';
 import { hwLevel } from './state.ts';
 import { lcg } from "../core/random.ts";
 import { makeCar, reset } from '../vehicle.ts';
-import { GRAVITY, ROSTER, PALETTE, applyTyre, tyreOf } from '../cars.ts';
+import { GRAVITY, ROSTER, PALETTE, applyLivery, applyTyre, tyreOf } from '../cars.ts';
 import { rimColour } from '../carpaint.ts';
 import { SPOKES } from '../render/wheelface.ts';
 import { HW_SLOT_STEP_M, hwGrid } from '../highwayrace.ts';
@@ -42,8 +42,9 @@ import { conditionTyreFitter } from '../ai/tyrechoice.ts';
 import { armStageTiming, ratioAtStart, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
-import { dealFavourites, dealLooks, uniqueModels } from './gridlook.ts';
-import { dressOf, favouritesOf, sceneOf, typeOfSkill } from '../rivallooks.ts';
+import { dealLooks, uniqueModels } from './gridlook.ts';
+import { liveriesOf, sceneOf, typeOfSkill } from '../rivallooks.ts';
+import type { RivalLivery, RivalType } from '../rivallooks.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -547,38 +548,40 @@ export interface FieldDeal {
   driverNames: ReturnType<typeof dealDriverNames>; rallyField: boolean;
   fitTyre: ReturnType<typeof conditionTyreFitter>;
   looks: number[];   // each car's livery (AI_LIVERIES index)
+  liveries: RivalLivery[];   // ?rivallooks: each car's paint and stickers, else none
 }
 
 /**
- * The liveries of a field: each slot's own, and with ?moreevents a repeated model apart in colour;
- * with ?rivallooks each driver's favourite.
+ * The liveries of a field: each slot's own, and with ?moreevents a repeated model apart in colour.
  * @param ids the road ids of the field
- * @param names the drivers
  * @returns the livery index by slot
  */
-function looksOfField(ids: string[], names: string[]): number[] {
-  const bodies = AI_LIVERIES.map((each) => each[0]);
-  if (FIX.rivallooks) {
-    return dealFavourites(ids, names.map((name) => favouritesOf(name, bodies.length)), bodies,
-      String(game.car.spec.paint));
-  }
-  return FIX.moreevents ? dealLooks(ids, bodies) : ids.map((model, slot) => slot);
-}
+const looksOfField = (ids: string[]): number[] => FIX.moreevents
+  ? dealLooks(ids, AI_LIVERIES.map((each) => each[0])) : ids.map((model, slot) => slot);
 
 /**
- * Dresses a rival for its driver, how good it is and where it races (?rivallooks). A track day is
- * no race: its drivers wear no sponsors, as on the road.
- * @param car the AI car, named
+ * How good a rival is, for its car's look: as the event says, else from its skill.
  * @param i its place in the field
- * @param look its livery
- * @param skill its driver's skill, 0..1
+ * @param count the field's size
+ * @param seed the deal's seed
+ * @returns the type
  */
-function dressRival(car: GameCar, i: number, look: number, skill: number): void {
-  if (!FIX.rivallooks || !car.driverName) return;
-  Object.assign(car.spec, dressOf(car.driverName, shared.aiTypes?.[i] ?? typeOfSkill(skill),
-    shared.openTrack ? 'street' : sceneOf(LEVEL), AI_LIVERIES[look][0],
-    String(game.car.spec.paint)));
-}
+const rivalTypeOf = (i: number, count: number, seed: number): RivalType => shared.aiTypes?.[i]
+  ?? typeOfSkill(aiTraits(shared.aiDiff, i, count, seed,
+    shared.aiTune || tuneOf(shared.aiDiff)).skill);
+
+/**
+ * The rivals' liveries (?rivallooks): for each driver, how good it is and where it races. A track
+ * day is no race: its drivers wear no sponsors, as on the road.
+ * @param ids the road ids of the field
+ * @param names the drivers
+ * @param seed the deal's seed
+ * @returns the livery by slot (none with the switch off)
+ */
+const liveriesOfField = (ids: string[], names: string[], seed: number): RivalLivery[] =>
+  (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId, name: names[i],
+    type: rivalTypeOf(i, ids.length, seed),
+    scene: shared.openTrack ? 'street' : sceneOf(LEVEL) })), String(game.car.spec.paint)) : []);
 
 /**
  * Deals a field again from a seed (the open track's swap: a fresh car and driver of the class).
@@ -590,7 +593,8 @@ export function dealFieldAgain(count: number, seed: number): FieldDeal {
   const dealt = dealtIds(count, seed), driverNames = dealDriverNames(count, seed);
   return { count, seed, dealt, ids: dealt.map(roadIdOf), nums: aiNumbers(count, seed),
     driverNames, rallyField: fieldAtBuilds(),
-    fitTyre: conditionTyreFitter(), looks: looksOfField(dealt.map(roadIdOf), driverNames) };
+    fitTyre: conditionTyreFitter(), looks: looksOfField(dealt.map(roadIdOf)),
+    liveries: liveriesOfField(dealt.map(roadIdOf), driverNames, seed) };
 }
 
 /**
@@ -604,8 +608,7 @@ export function makeRacer(deal: FieldDeal, i: number) {
   const car = makeCar(ids[i]) as GameCar, look = looks[i] % AI_LIVERIES.length;
   const [paint, trim] = AI_LIVERIES[look];
   // own sprite (cached by id), same physics
-  car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim,
-    ...(FIX.rivallooks ? {} : aiPaintParts(look)) };
+  car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(look) };
   car.num = nums[i];
   // (?hwnonum: off an organised event - the highway - no race number is worn, as the player's)
   car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
@@ -615,7 +618,7 @@ export function makeRacer(deal: FieldDeal, i: number) {
   const traits = aiTraits(shared.aiDiff, i, count, seed, tune);
   // (?opentrack: a track day's driver keeps a headway behind the car it follows)
   if (shared.openTrack) traits.followGap = OPEN_HEADWAY_S;
-  dressRival(car, i, look, traits.skill);
+  if (deal.liveries[i]) applyLivery(car.spec, { ...deal.liveries[i], num: car.spec.num });
   const drv = createAIDriver(LEVEL, traits);
   // (its own levels when the race's event has a spec, before its fuel -
   // game/aiupgrades.ts; a road version in a rally class at its rally build)
@@ -661,7 +664,7 @@ export function spawnAI(count: number = racerCount()) {
   // (?stagetiming: after the field's tyres, whose numbers its ratio follows)
   armStageTiming();
   const deal: FieldDeal = { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre,
-    looks: looksOfField(ids, driverNames) };
+    looks: looksOfField(ids), liveries: liveriesOfField(ids, driverNames, seed) };
   for (let i = 0; i < count; i++) {
     const { car, drv } = makeRacer(deal, i), slot = i < shared.gridSlot ? i : i + 1;
     if (LEVEL.stage) {
