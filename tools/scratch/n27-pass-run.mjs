@@ -214,7 +214,7 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
   }
   const t0 = Date.now();
   let sheet = '';
-  while (Date.now() - t0 < 300000) {
+  while (Date.now() - t0 < Number(process.env.TRYCAP || 300) * 1000) {
     await page.waitForTimeout(500);
     sheet = await text();
     if (/TICKED|NOT YET|PASSED|RETRY/.test(sheet)) break;

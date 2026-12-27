@@ -69,9 +69,9 @@ function instructed(car, t, memo, style) {
   const co = Math.cos(car.heading), si = Math.sin(car.heading), vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
   const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
   memo.phase ??= 'roll';
-  // (a person keeps the car on the pan: when it is more than 14 m from the middle, steer back towards it)
+  // (a person keeps the car on the pan: when it is more than 28 m from the middle, steer back towards it)
   const toMiddle = wrapPi(Math.atan2(96 - car.y, -100 - car.x) - car.heading);
-  const away = Math.hypot(car.x + 100, car.y - 96) > 14;
+  const away = Math.hypot(car.x + 100, car.y - 96) > 28;
   if (memo.phase === 'roll') {
     if (speed > 7 && !away) { memo.phase = 'stab'; memo.t0 = t; }
     return { steer: away ? clamp(toMiddle * 1.5, -1, 1) : 0.15, throttle: away ? 0.35 : 0.7 };
