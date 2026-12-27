@@ -144,10 +144,10 @@ const STEP_MOST = 0.13;
  */
 export function fieldStepAt(rep: number): FieldStep {
   const last = FIELD_BY_REP[FIELD_BY_REP.length - 1];
-  const at = Math.min(last.rep, Math.max(0, rep));
-  const index = Math.max(1, FIELD_BY_REP.findIndex((row) => at <= row.rep));
+  const held = Math.min(last.rep, Math.max(0, rep));
+  const index = Math.max(1, FIELD_BY_REP.findIndex((row) => held <= row.rep));
   const low = FIELD_BY_REP[index - 1], high = FIELD_BY_REP[index];
-  const along = (at - low.rep) / (high.rep - low.rep);
+  const along = (held - low.rep) / (high.rep - low.rep);
   const between = (key: 'front' | 'slowest' | 'share') => low[key] + (high[key] - low[key]) * along;
   return { rep, front: Math.max(between('front'), climbShare(rep) > 1 ? climbShare(rep) : 0),
     slowest: between('slowest'), share: between('share') };

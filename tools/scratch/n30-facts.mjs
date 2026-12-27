@@ -24,7 +24,7 @@ const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep } = await import('../../src/story/gridplace.ts');
 const { heatOf, rivalDialsOfField } = await import('../../src/story/rivalmix2.ts');
-const { isBlended, blendStreet, withBlendCars, withGradedCars, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
+const { isBlended, blendStreet, withBlendCars, withGradedCars, blendWords, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
 const { strongestBuild } = await import('../../src/story/legalbuild.ts');
 const { rampTune } = await import('../../src/story/careerramp.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
@@ -34,7 +34,8 @@ const { CAR_CLASSES, canBeRival, bandOfClass, classLabel, racingClassOf } = awai
 const { careerPoint } = await import('../../src/story/repscale.ts');
 const { specAt } = await import('../../src/seriesspec.ts');
 const { lcg } = await import('../../src/core/random.ts');
-const RULES = (process.argv[2] || '').split(',').filter(Boolean), DIFF = 2, POWER_LAP = 0.1;
+const RULES = (process.argv[2] || '').split(',').filter(Boolean), DIFF = 2, POWER_LAP = 0.096;
+const { paceFigure, groundOf } = await import('../../src/story/carpace.ts');
 const middle = (list) => list.slice().sort((one, two) => one - two)[Math.floor(list.length / 2)] ?? NaN;
 const mean = (list) => list.reduce((sum, each) => sum + each, 0) / list.length;
 /** The biggest step between neighbours, % (and the whole spread). */
@@ -77,14 +78,14 @@ function read(event, front, kinds, seed, tuneRep) {
   const cars = ids.map((entry, i) => {
     const id = roadIdOf(entry), levels = (front.folkAims ? buildFor(event, entry, front.folkAims[i])?.levels : frontLevelsFor(front, id, seed, i)) ?? stockLevels(id), traits = aiTraits(DIFF, i, event.rivals, seed, tune);
     if (levels && !fitsEvent(event, id, levels)) over++;
-    return { kw: levels ? (specAt(id, levels)?.kwPerTonne ?? NaN) : NaN, pace: traits.pace * traits.paceK, skill: traits.skill, isFront: front.slots.includes(i) };
+    return { figure: levels ? paceFigure(id, specAt(id, levels)?.kwPerTonne ?? NaN, groundOf(event)) : NaN, kw: levels ? (specAt(id, levels)?.kwPerTonne ?? NaN) : NaN, pace: traits.pace * traits.paceK, skill: traits.skill, isFront: front.slots.includes(i) };
   });
   return { cars, over, models: new Set(ids.map(roadIdOf)).size };
 }
 const words = (reads) => {
   const cars = reads.flatMap((each) => each.cars), known = reads.map((each) => each.cars.filter((car) => car.kw)), has = known.every((each) => each.length > 1);
   const fronts = cars.filter((car) => car.isFront && car.kw).map((car) => car.kw), rest = cars.filter((car) => !car.isFront && car.kw).map((car) => car.kw), paces = reads.map((each) => holeOf(each.cars.map((car) => car.pace)));
-  const both = known.map((each) => holeOf(each.map((car) => car.pace * car.kw ** POWER_LAP)));
+  const both = known.map((each) => holeOf(each.map((car) => car.pace * (car.figure ?? car.kw) ** POWER_LAP)));
   return ['kW/t front ' + (fronts.length ? mean(fronts).toFixed(0) : '-'), 'rest ' + (rest.length ? Math.min(...rest).toFixed(0) + '-' + Math.max(...rest).toFixed(0) : '-'), 'car hole ' + (has ? mean(known.map((each) => holeOf(each.map((car) => car.kw))[0])).toFixed(0) + '%' : '-'),
     'skill ' + Math.min(...cars.map((car) => car.skill)).toFixed(2) + '-' + Math.max(...cars.map((car) => car.skill)).toFixed(2), 'pace spread ' + mean(paces.map((each) => each[1])).toFixed(0) + '% hole ' + mean(paces.map((each) => each[0])).toFixed(0) + '%', 'both spread ' + (has ? mean(both.map((each) => each[1])).toFixed(0) + '% hole ' + mean(both.map((each) => each[0])).toFixed(0) : '-') + '%', 'over ' + reads.reduce((sum, each) => sum + each.over, 0)].join(' | ');
 };

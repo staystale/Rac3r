@@ -22,8 +22,8 @@ for (const track of new Set(rows.map((row) => row.track))) {
 const mean = (list) => list.reduce((sum, each) => sum + each, 0) / list.length, tarmac = mean(worths.tarmac);
 const cells = Object.entries(shares).sort(([one], [two]) => (one < two ? -1 : 1)).map(([id, list]) => `${/^[a-z]\w*$/.test(id) ? id : `'${id}'`}: ${+Math.exp(middle(list) / tarmac).toFixed(2)}`);
 const lines = ['']; for (const cell of cells) { if ((lines.at(-1) + cell).length > 95) lines.push(''); lines[lines.length - 1] += (lines.at(-1) ? ' ' : '  ') + cell + ','; }
-console.log(`// story/carpace-data.ts - MEASURED, made by tools/scratch/n30-carpace.mjs and n30-carpacefit.mjs; do
-// not edit by hand, run them again when cars or grip change. Every road car driven alone by one
+console.log(`// story/carpace-data.ts - MEASURED, made by tools/scratch/n30-carpace.mjs and n30-carpacefit.mjs;
+// run them again when cars or grip change, not edited by hand. Every road car driven alone by one
 // driver at stock and at ENGINE 7, BODY 6, on two tarmac circuits, a rallycross track, a grass oval
 // and a gravel stage.
 

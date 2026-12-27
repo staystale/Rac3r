@@ -1,5 +1,5 @@
-// story/carpace-data.ts - MEASURED, made by tools/scratch/n30-carpace.mjs and n30-carpacefit.mjs; do
-// not edit by hand, run them again when cars or grip change. Every road car driven alone by one
+// story/carpace-data.ts - MEASURED, made by tools/scratch/n30-carpace.mjs and n30-carpacefit.mjs;
+// run them again when cars or grip change, not edited by hand. Every road car driven alone by one
 // driver at stock and at ENGINE 7, BODY 6, on two tarmac circuits, a rallycross track, a grass oval
 // and a gravel stage.
 
