@@ -61,17 +61,17 @@ function boxProgress(state: LessonState): Progress {
     share: state.done ? 1 : Math.min(ALMOST, made) };
 }
 
-/** @returns lesson 3: SLIDE held long enough, then ROUND; the bar is how far round */
+/** @returns lesson 3: SLIDE held long enough, then ROUND; the bar is the one named */
 function driftProgress(state: LessonState): Progress {
   const { mem } = state, isHeld = (mem.best ?? 0) >= NUM.DRIFT_CHAIN_S;
   const round = Math.min(1, (mem.orbit ?? 0) / NUM.DRIFT_ORBIT_RAD);
   const isSliding = mem.begun === 1 && (mem.chain ?? 0) > 0 && (mem.gap ?? 1) < 0.15;
-  const share = held(round, state.done);
-  if (!isHeld && !state.done) return { label: 'SLIDE', isGood: isSliding, share,
+  if (!isHeld && !state.done) return { label: 'SLIDE', isGood: isSliding,
+    share: held(Math.min(1, (mem.chain ?? 0) / NUM.DRIFT_CHAIN_S), false),
     value: Math.min(NUM.DRIFT_CHAIN_S, mem.chain ?? 0).toFixed(1) + ' OF ' + NUM.DRIFT_CHAIN_S
       + ' S' };
-  return { label: 'ROUND', isGood: isSliding, share,
-    value: Math.round(Math.min(300, (mem.orbit ?? 0) * 180 / Math.PI)) + ' OF 300' };
+  const share = held(round, state.done);
+  return { label: 'ROUND', isGood: isSliding, share, value: Math.floor(share * 100) + ' %' };
 }
 
 /** @returns lesson 4: LAP, how far round, and the time left */

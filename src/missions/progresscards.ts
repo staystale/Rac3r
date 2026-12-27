@@ -13,7 +13,7 @@ export const PROGRESS_IDS: string[] = [...TEST_CENTRE_MISSIONS, ...ADV_MISSIONS]
 /** The line under the headline for each mission (the rest say the common one). */
 const LINES: Record<string, string> = {
   adv1: 'Lights up part by part.',
-  adv3: 'Lit while you drift. Fills as you go round.',
+  adv3: 'Lit while you drift. Full when it is done.',
 };
 const COMMON = 'Fills up as you do it.';
 
