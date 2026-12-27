@@ -69,10 +69,16 @@ export function laneCones(): ConeSpot[] {
 }
 
 /**
- * Lesson 3: the painted limit ring's radius, m (the outer cones stand at 27; a good drift reaches
- * 31 to 34 m from the middle: tools/scratch/n61-slip.mjs).
+ * Lesson 3's ring as a training course: ONE edge, the painted ring with the outer cones stood on it
+ * (the
+ * area ends there). The largest circle the apron holds (tarmac y 83 to 150, x to 190): middle (155,
+ * 116),
+ * radius 33. A good drift reaches 31 to 34 m from the middle (tools/scratch/n67-ring.mjs).
  */
-export const RING_LIMIT_M = 33;
+export const RING2 = { x: 155, y: 116, rOut: 33, nOut: 24 };
+
+/** The ring's limit, m: the painted line and the outer cones. */
+export const RING_LIMIT_M = RING2.rOut;
 
 /**
  * Lesson 4, ONE LAP of the south-east block, all left turns, in the left lane: the spine south, the

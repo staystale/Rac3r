@@ -5,7 +5,7 @@
 // 40 mph after 56 m from rest on dry road, and stops from 40 mph in 44 m on the puddle).
 import { FIX } from '../core/fixes.ts';
 import type { ConeSpot } from './ardscones.ts';
-import { arc, weaveGroups } from './lessonlay2.ts';
+import { RING2, arc, weaveGroups } from './lessonlay2.ts';
 import type { Point } from '../world/types.ts';
 
 /** The skid lesson: the road down, the white line, the cone, the barrier. */
@@ -68,7 +68,9 @@ export const BOX_LAY = {
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
-export const RING_LAY = { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut: 16 };
+export const RING_LAY = FIX.clearlessons
+  ? { x: RING2.x, y: RING2.y, rIn: 11, rOut: RING2.rOut, R: 19, nIn: 9, nOut: RING2.nOut }
+  : { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut: 16 };
 
 /** The cones of the skid lesson: the one to steer round, then the barrier. */
 export function skidCones(): ConeSpot[] {
