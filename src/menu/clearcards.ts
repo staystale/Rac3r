@@ -139,7 +139,7 @@ export function addCardRow(list: HTMLElement, spec: CardRow): HTMLElement {
   const named = addElement(text, 'div', spec.words);
   named.style.cssText = text === row ? 'flex:1;font-size:14px;min-width:0'
     : 'font-size:14px;min-width:0';
-  const detail = text === row ? named : addElement(text, 'div', spec.detail, 'sub');
+  const detail = text === row ? named : addElement(text, 'div', spec.detail ?? '', 'sub');
   const symbol = addElement(row, 'div', '');
   symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
     + 'justify-content:center';
