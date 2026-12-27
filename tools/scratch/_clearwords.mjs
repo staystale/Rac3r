@@ -212,6 +212,14 @@ async function shopcar(page, tag, isChange) {
   await shot(isChange ? 'shopcar-rack' : 'plain-rack');
   const before = await sets();
   say(isChange ? 'CHANGE' : 'PLAIN', 'head first', first, '| head now', head, '| sets before', before);
+  // (a set that does not fit the car says NO FIT: step to one that does)
+  for (let step = 0; step < 3; step++) {
+    const canFit = await page.locator('#menu .tpn.bot button', { hasText: /^FIT/ }).count();
+    if (canFit) break;
+    await page.evaluate(() => document.querySelectorAll('.tpn.bot .st')[1]
+      .querySelectorAll('button')[1].click());
+    await page.waitForTimeout(800);
+  }
   await press(page, /^FIT/, '#menu .tpn.bot button');
   await page.waitForTimeout(1200);
   const after = await sets();
