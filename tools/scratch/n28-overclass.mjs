@@ -32,7 +32,8 @@ async function run(job) {
       const { EVENTS, fitsEvent, lapsOf } = await import('/src/story/events.ts');
       const event = EVENTS.find((one) => one.id === eventId), store = storyStore().save, rounds = event.venues.length;
       const round = nth % rounds, season = 1 + Math.floor(nth / rounds), mine = store.owned.find((one) => one.carId === car);
-      delete mine.owed; delete mine.hurt;
+      // (its own tyres, new: a set worn through crawls round, and the places would tell nothing)
+      delete mine.owed; delete mine.hurt; if (mine.set) mine.set.wear = [0, 0, 0, 0];
       store.events = { ...store.events, [eventId]: { season, places: Array.from({ length: round }, () => 5), paid: true, dealt: Math.max(dealt, event.rep) } };
       const calls = [], menu = { root: document.createElement('div'), profile: { livery: {} }, api: { launch: (...args) => { calls.push(args); window.__game.launch(...args); } } };
       const isStarted = card.startRound(menu, event, mine);
