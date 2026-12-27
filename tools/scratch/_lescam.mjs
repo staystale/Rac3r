@@ -15,7 +15,7 @@ await context.addInitScript(() => {
 const page = await context.newPage();
 page.on('pageerror', (err) => console.log('PAGE ERROR', String(err).slice(0, 200)));
 await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0&bundle=0${extraQuery()}`
-  + '&flyfields=0&flylive=0&flysharp=0');
+  + '&flyfields=0&flylive=0&flysharp=0&rules=0&guide=0');
 await page.waitForFunction('window.__game && window.__game.menu && window.__game.renderer', null,
   { timeout: 400000 });
 await page.waitForTimeout(3000);
@@ -43,6 +43,7 @@ for (const style of ['weave', 'slide']) {
     });
     if (next) await page.touchscreen.tap(next.x, next.y);
   }
+  await page.waitForFunction(() => !window.__game.renderer.flying, null, { timeout: 60000 });
   const rows = await page.evaluate(async (how) => {
     const game = window.__game, { renderer } = game, out = [];
     const clamp = (value) => Math.max(-1, Math.min(1, value));
