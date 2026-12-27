@@ -56,9 +56,8 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hv.pos { color: #ffd23a; }
 #menu .hcell .hv.below { color: #ff3a2a; }
 #menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
-#menu .hcell .hrankrow { display: flex; align-items: baseline; justify-content: space-between; \
-gap: 4px; white-space: nowrap; }
-#menu .hcell .hrank { font-size: 10px; color: #4fd8ff; letter-spacing: 0; }
+#menu .hcell .hrankrow { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+#menu .hcell .hrank { font-size: 13px; color: #4fd8ff; letter-spacing: .02em; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
 border: 0; box-shadow: none; gap: 6px; }
@@ -66,9 +65,9 @@ border: 0; box-shadow: none; gap: 6px; }
 #menu .hcell.hclock .pclock svg.colon { width: 4px; }
 #menu .hcell.hclock .pclock .side { gap: 1px; }
 #menu .hcell.hname .hk { display: none; }
-#menu .hcell.hname { flex-direction: row; align-items: center; gap: 8px; padding-top: 2px;
-padding-bottom: 3px; }
-#menu .hcell .hv.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu .hcell.hname { flex-direction: row; align-items: center; justify-content: center;
+gap: 8px; padding-top: 2px; padding-bottom: 3px; }
+#menu .hcell .hv.nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #menu .hcell .hv.nm.sm { font-size: 12px; padding-top: 4px; letter-spacing: .02em; }
 #menu .hmenu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; \
 box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; \
@@ -99,7 +98,7 @@ width: min(720px, calc(100% - 24px)) !important; }
   #menu .hstrip .hcell.hclock { flex: 1.4; }
   #menu .hstrip .hcell.hname { flex: .9; }
   #menu .hcell.hname .hk { display: block; }
-  #menu .hcell.hname { flex-direction: column; align-items: stretch; gap: 1px; padding-top: 4px; }
+  #menu .hcell.hname { flex-direction: column; align-items: center; gap: 1px; padding-top: 4px; }
   #menu .hmenu { top: 63px; right: auto; width: min(300px, 38vw); grid-template-columns: 1fr; \
 overflow-y: auto; }
   #menu .hmenu button { min-height: 46px; }
@@ -117,17 +116,16 @@ export function ensureHubStyle(): void {
 }
 
 /**
- * (?ranks) Your rank, on the REP cell's top line at the right (the figure's line has no room for
- * the longest: 714 SEMI-PRO).
+ * (?ranks) The REP cell as REP and its figure on one line, your rank on the line below.
  * @param box the REP cell
  * @param rep the rep it is for
  */
 function addRank(box: HTMLElement, rep: number): void {
   const row = document.createElement('div');
   row.className = 'hrankrow';
-  row.appendChild(box.firstElementChild!);
-  addElement(row, 'span', rankOf(rep), 'hrank');
-  box.prepend(row);
+  row.append(...box.children);
+  box.appendChild(row);
+  addElement(box, 'span', rankOf(rep), 'hrank');
 }
 
 /**

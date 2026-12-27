@@ -16,13 +16,14 @@ let failed = 0;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 800000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-for (const [rep, width, height] of [[214, 390, 760], [714, 390, 760], [1100, 390, 760],
-  [214, 844, 390], [1100, 844, 390]]) {
+for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760], [1100, 390, 760],
+  [259, 844, 390], [1100, 844, 390]]) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
+    localStorage.setItem('carsim.profile.v1', JSON.stringify({ name: 'G' }));
   }, saveOf(rep));
   const page = await context.newPage();
   page.on('pageerror', (err) => { failed++; console.log('FAIL page error', String(err)); });
@@ -43,9 +44,9 @@ for (const [rep, width, height] of [[214, 390, 760], [714, 390, 760], [1100, 390
     .replace(/\s+/g, ' ').slice(0, 120)));
   await page.waitForTimeout(6000);
   const seen = await page.evaluate(() => {
-    const row = document.querySelector('.hrankrow');
-    return { words: row.innerText.replace(/\s+/g, ' '), room: row.clientWidth,
-      need: row.scrollWidth };
+    const row = document.querySelector('.hrankrow'), rank = document.querySelector('.hrank');
+    return { words: row.parentElement.innerText.replace(/\s+/g, ' '), room: row.clientWidth,
+      need: Math.max(row.scrollWidth, rank.scrollWidth) };
   });
   const isOk = seen.need <= seen.room;
   if (!isOk) failed++;
