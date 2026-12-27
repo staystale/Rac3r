@@ -91,7 +91,7 @@ const WET_SLIP_RAD = 0.3, WET_SLIP_S = 0.2, HALF_TIME_SHARE = 0.5;
 function stepNightWords(state: LessonState, sample: LessonSample, speed: number,
   alongM: number): void {
   const isSlip = slipOf(sample) > WET_SLIP_RAD && speed > NUM.SKID_MIN_MPS;
-  if (holdFor(state, 'wetslip', isSlip, sample.dt) >= WET_SLIP_S) {
+  if (FIX.lessonpath && holdFor(state, 'wetslip', isSlip, sample.dt) >= WET_SLIP_S) {
     say(state, 'lesCounterNight', true, 8);
   }
   const halfM = ROUTE.along[ROUTE.along.length - 1] / 2;
@@ -122,7 +122,7 @@ export function stepNightTwo(state: LessonState, sample: LessonSample): void {
   if (down > NUM.L4_CONES_MAX) failLesson(state, 'cones', null, String(down));
   else if (down === NUM.L4_CONES_MAX) coach(state, 'lesNearNightCone');
   stepCalls(state, alongM, speed);
-  if (FIX.lessonpath) stepNightWords(state, sample, speed, alongM);
+  if (FIX.lessonpath || FIX.praise) stepNightWords(state, sample, speed, alongM);
   stepBox(state, sample, speed);
 }
 

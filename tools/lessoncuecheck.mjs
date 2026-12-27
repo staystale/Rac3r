@@ -21,6 +21,7 @@ const { gameCar } = await import('./scratch/advancedcond.mjs');
 const drivers = await import('./scratch/n27drivers.mjs');
 const { gripCircle } = await import('./scratch/advdrivers.mjs');
 const { FIX } = await import('../src/core/fixes.ts');
+const { NUM } = await import('../src/missions/advanced.ts');
 const lay = await import('../src/missions/lessonlay.ts');
 
 Lab.setLevel('testcentre');
@@ -211,11 +212,16 @@ drive('adv2', 'good: left, then right', box);
 drive('adv2', 'the wrong way round', drivers.boxDriver('wrong'));
 drive('adv2', 'waits outside', drivers.boxDriver('lazy'));
 drive('adv2', 'far too slow to pull', drivers.boxDriver('slowpull'));
+// (just under the speed the pull needs, m/s)
+const NEAR_PULL = NUM.L2_PULL_MPS - 0.1;
 drive('adv2', 'a little too slow to pull', (car, t, memo) => {
   const out = box(car, t, memo);
-  return car.x > BOX_LAY.gateX ? { steer: 0, throttle: 0.2, handbrake: speedOf(car) < 8.9 ? 1 : 0,
-    brake: speedOf(car) > 8.9 ? 0.2 : 0 } : out;
+  return car.x > (FIX.lessonpath ? BOX_LAY.pullX - 1 : BOX_LAY.gateX) ? { steer: 0, throttle: 0.2,
+    handbrake: speedOf(car) < NEAR_PULL ? 1 : 0,
+    brake: speedOf(car) > NEAR_PULL ? 0.2 : 0 } : out;
 }, { maxS: 12 });
+drive('adv2', 'a little too slow, in the zone', () => ({ handbrake: 1 }), { maxS: 4,
+  place: { x: 127, y: 120, heading: 0, speed: NUM.L2_PULL_MPS - 0.4, mem: { stage: 1, turns: 0 } } });
 drive('adv2', 'pulls, no gas after', (car, t, memo) => (memo.pulled || memo.phase === 'pull'
   ? { steer: (memo.pulled = true) && t - memo.t0 < 1 ? -1 : -0.2, throttle: 0,
     handbrake: t - memo.t0 < 0.3 ? 1 : 0 } : box(car, t, memo)), { maxS: 30 });
@@ -349,7 +355,7 @@ const RETIRED = ['lesSkidOpen', 'lesSkidFoot', 'lesSkidBrake', 'lesSkidStopped',
   'lesHalfCalm', 'lesHbOpen', 'lesHbFaster', 'lesHbOut', 'lesHbBack', 'lesDriftCounter',
   'lesNightOpen', 'lesNightLeft1', 'lesNightLeft2', 'lesNightBox'];
 // (the lessons' say-at-a-pass lines are not said with ?praise)
-const PRAISED_AT_PASS = ['lesDriftDone', 'lesNightDone', 'lesHbDone'];
+const PRAISED_AT_PASS = ['lesDriftDone', 'lesNightDone', 'lesHbDone', 'lesSkidDone'];
 const SKIPPED = [...OTHERS, ...(FIX.lessonpath ? RETIRED : PATH_IDEAS),
   ...(FIX.praise ? (FIX.lessonpath ? ['lesPathBrake'] : []) : PRAISE_IDEAS),
   ...(FIX.praise ? PRAISED_AT_PASS : [])];
