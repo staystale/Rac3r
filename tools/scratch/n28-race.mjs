@@ -19,7 +19,7 @@ const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrai
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
 const WHO = { weak: 1, middling: 2, strong: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
 const [events, cars, reps, whos = 'weak,middling,strong', seeds = '5', tyres = 'pre-spun'] = process.argv.slice(2);
-// SETS=now,83/-,... : each race once per setting of the blended cars, front/rest in kW per tonne
+// SETS=today,now,83/-,... (today: ?fieldblend off, now: the event's own row): each race once per setting of the blended cars, front/rest in kW per tonne
 const SETS = (process.env.SETS || 'now').split(',');
 // a car as id@engine/body/suspension/drivetrain/quality is raced at those levels
 for (const car of cars.split(',')) if (car.includes('@')) {
@@ -143,7 +143,7 @@ function race(job) {
   const LAPS = process.env.SOLO ? 3 : lapsOf(event, venue), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
   const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
   let front = frontOf(event, season, slot, job.rep);
-  const blend = process.env.BLEND ? blendOfField(event, job.rep, seed, front.slots) : null,
+  const blend = process.env.BLEND && job.set !== 'today' ? blendOfField(event, job.rep, seed, front.slots) : null,
     named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
   // (SET=front/rest, kW per tonne, - for none: the cars' figures tried, in place of the event's row)
   const tried = job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
