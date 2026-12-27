@@ -51,10 +51,13 @@ const wantsCards = (): boolean => shared.settings.rules === '1'
 export function openingCards(kind: string | null, isAsked: boolean): string | null {
   if (!kind || !FIX.advlessons2 || !missionById(kind)) return isAsked ? kind : null;
   if (!wantsCards()) return null;
-  const base = rulesSeen(kind) ? kind + 'goal' : kind;
-  // (?testprogress: once per mission, the card that rings the progress box follows)
-  return FIX.testprogress && hasProgressCard(kind) && !rulesSeen(kind + 'prog')
-    ? base + '+' + kind + 'prog' : base;
+  const isSeen = rulesSeen(kind);
+  // (?testprogress: once per mission, the card that rings the progress box: in the whole deck
+  // after its goal card, else after the goal card alone)
+  if (!FIX.testprogress || !hasProgressCard(kind) || rulesSeen(kind + 'prog')) {
+    return isSeen ? kind + 'goal' : kind;
+  }
+  return isSeen ? kind + 'goal+' + kind + 'progcard+' + kind + 'prog' : kind + '+' + kind + 'prog';
 }
 
 /**

@@ -39,8 +39,9 @@ export const TEST_LIST: TestEntry[] = [
       + 'pass.' },
   { id: 'testprogress', added: '2026-12-27', name: 'Progress in lessons and learner tests',
     where: 'Story link + &testprogress=1: any advanced lesson or driving test',
-    try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, 1 speed, '
-      + 'brake, weave, 4 the lap and time left; tests cones, parking, the test. The first start of '
+    try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, '
+      + '1 speed, brake, weave, 4 the lap and time left; tests cones, parking, the test. The first '
+      + 'start of '
       + 'each rings the box on a card; the minimap bar is gone in them.',
     wrong: 'A bar full before the part is passed, a cut-off label, the orange bar still showing, '
       + 'the ring card on every RETRY.' },

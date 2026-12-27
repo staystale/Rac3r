@@ -21,10 +21,19 @@ const COMMON = 'Fills up as you do it.';
 const progressCard = (missionId: string): GuideCard => ({ title: 'YOUR PROGRESS',
   text: () => LINES[missionId] ?? COMMON, target: (scene: GuideScene) => scene.L.lap });
 
-/** @returns the decks: `<id>prog` is the card alone */
-export function progressDecks(): Record<string, GuideCard[]> {
-  return Object.fromEntries(PROGRESS_IDS.map((mission) =>
-    [mission + 'prog', [progressCard(mission)]]));
+/**
+ * @param decks the missions' decks
+ * @returns the decks with the card after each goal card, and `<id>progcard` the card alone (the
+ * memory key `<id>prog` has no deck: it only marks the card seen)
+ */
+export function withProgressCards(decks: Record<string, GuideCard[]>): Record<string, GuideCard[]> {
+  const out = { ...decks };
+  for (const mission of PROGRESS_IDS) {
+    const deck = decks[mission];
+    if (deck) out[mission] = [deck[0], progressCard(mission), ...deck.slice(1)];
+    out[mission + 'progcard'] = [progressCard(mission)];
+  }
+  return out;
 }
 
 /** @returns whether a mission has the card */

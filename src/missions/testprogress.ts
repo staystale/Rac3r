@@ -40,7 +40,8 @@ const held = (share: number, isDone: boolean): number => isDone ? 1
 /** @returns lesson 1: SPEED, BRAKE, WEAVE, each lit when done */
 function skidProgress(input: ProgressInput, state: LessonState): Progress {
   const { mem } = state, isDone = state.done, line = NUM.L1_LINE_MPS;
-  const crossed = isDone || mem.crossed === 1, braked = isDone || mem.braked === 1 || mem.passedCluster === 1;
+  const crossed = isDone || mem.crossed === 1;
+  const braked = isDone || mem.braked === 1 || mem.passedCluster === 1;
   const speed = crossed ? 1 : held(input.carMps / line, false);
   const weave = held((input.carY - PATH_LAY.lineY) / (PATH_LAY.endY - PATH_LAY.lineY), isDone);
   const parts = [speed, braked ? 1 : 0, crossed && braked ? weave : 0];
