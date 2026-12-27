@@ -60,13 +60,13 @@ const targets = await page.evaluate(async () => {
   const block = pick(LEVEL.props, (o) => o.kind === 'block'); if (block) out.push(['building', block.x, block.y]);
   return out;
 });
-for (const [label, tx, ty] of targets) for (const v of [8, 13]) {
+for (const [label, tx, ty] of targets) for (const v of (process.env.SPEEDS || '8,13').split(',').map(Number)) {
   const hits = await page.evaluate(async ([name, x, y, speed]) => {
     const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts'), game = window.__game;
     // 14 m west of it, heading east at it (a wall on the far side reads the same)
-    reset(game.car, x - 14, y, 0); game.car.vx = speed; game.car.vy = 0; game.car.gear = 3;
+    reset(game.car, x - (speed < 5 ? 4 : 14), y, 0); game.car.vx = speed; game.car.vy = 0; game.car.gear = 3;
     const before = game.car.dmgHits || 0;
-    game.input.update = () => ({ steer: 0, throttle: 0.3, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false });
+    game.input.update = () => ({ steer: 0, throttle: speed < 5 ? 0.12 : 0.3, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false });
     await new Promise((resolve) => setTimeout(resolve, 2500));
     return { hits: (game.car.dmgHits || 0) - before, stoppedAt: +(game.car.x - x).toFixed(1), speedAfter: +Math.hypot(game.car.vx, game.car.vy).toFixed(1) };
   }, [label, tx, ty, v]);
