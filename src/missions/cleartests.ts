@@ -6,8 +6,11 @@
 import { game } from '../game/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
+import { dialUnits } from '../hud/dialunits.ts';
+import { leadCam } from '../render/leadcam.ts';
+import { PATH_LAY } from './lessonlay.ts';
 import { hiddenPaint, testArrows } from '../world/testmarks.ts';
-import { reverseSlalomCones } from '../world/levels/tcareas.ts';
+import { SKID_PAN, reverseSlalomCones } from '../world/levels/tcareas.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
 import { TEST_CENTRE_MISSIONS, slalomSpots } from './testcentre.ts';
 import { arrowsOf } from './testarrows.ts';
@@ -27,6 +30,8 @@ function foreignSpots(mission: Mission): { x: number; y: number }[] {
 
 /** Puts back what a test took: its cones (none twice), its paint and its arrows. */
 export function standTestsBack(): void {
+  dialUnits.forceMph = false;
+  leadCam.on = false;
   hiddenPaint.clear();
   testArrows.length = 0;
   const gone = parkedFrom === LEVEL ? parked.filter((spot) => !game.cones.list.some((obj) =>
@@ -38,12 +43,32 @@ export function standTestsBack(): void {
 }
 
 /**
+ * ?lessonpath: the test's words are in mph, so the dial is; the skid pan's painted rings, which run
+ * across lesson 1's path and look like lines to obey, are not drawn while it runs.
+ * @param mission the test or lesson that begins
+ */
+function lessonPathMarks(mission: Mission): void {
+  dialUnits.forceMph = true;
+  if (mission.id !== 'adv1') return;
+  // (the camera looks down the path: the cluster stays on the screen)
+  Object.assign(leadCam, { on: true, dirX: 0, dirY: 1, aimY: PATH_LAY.clusterY });
+  for (const mark of LEVEL.paint) {
+    if (mark.kind === 'ring' && Math.hypot(mark.x - SKID_PAN.at[0], mark.y - SKID_PAN.at[1]) < 1) {
+      hiddenPaint.add(mark);
+    }
+  }
+}
+
+/**
  * A test begins at the Test Centre: the other tests' loose cones come off the track, their painted
  * marks are not drawn, and the arrows of this test's turns are set.
  * @param mission the test or lesson that begins (null: none)
  */
 export function clearTests(mission: Mission | null): void {
   standTestsBack();
+  if (FIX.lessonpath && mission?.levelId === 'testcentre' && LEVEL.id === 'testcentre') {
+    lessonPathMarks(mission);
+  }
   if (!FIX.cleartests || !mission || mission.levelId !== 'testcentre') return;
   if (LEVEL.id !== 'testcentre') return;
   const spots = foreignSpots(mission);

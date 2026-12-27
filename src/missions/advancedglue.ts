@@ -10,9 +10,12 @@ import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
-import { beginLessonVoice, endLessonVoice, stepLessonVoice } from './instructorglue.ts';
+import { beginLessonVoice, endLessonVoice, setBoxAway, stepLessonVoice }
+  from './instructorglue.ts';
+import { isBoxAway } from './lessonpath.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
-import { NIGHT_CONES, boxCones, ringCones, skidCones } from './lessonlay.ts';
+import { NIGHT_CONES, boxCones, boxGuideCones, pathCones, ringCones, skidCones }
+  from './lessonlay.ts';
 import { PRAISE, newLessonTwo, stepLessonTwo } from './lessons2.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { MissionWhy } from './types.ts';
@@ -53,13 +56,14 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
 
 /** @returns the cones of a rebuilt lesson (?advlessons2) */
 function spotsTwo(lessonId: LessonId): ConeSpot[] {
-  if (lessonId === 'adv1') return skidCones();
-  if (lessonId === 'adv2') return boxCones();
+  if (lessonId === 'adv1') return FIX.lessonpath ? pathCones() : skidCones();
+  if (lessonId === 'adv2') return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
   return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
 }
 
 /** Takes the lesson's cones off the track. */
 export function clearLesson(): void {
+  setBoxAway(false);
   const old = new Set(cones);
   if (old.size) game.cones.cull((obj: Loose) => !old.has(obj));
   cones = [];
@@ -112,7 +116,7 @@ function sampleNow(dt: number): LessonSample {
   const car = game.car, pedals = game.in;
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
-    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len,
+    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len, frontM: car.spec.lf,
     lightsOn: !!car.lightsOn, frontLocked: !!car.t?.lockedF,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
@@ -143,6 +147,7 @@ export function stepAdvanced(state: LessonState, dt: number): void {
     keepParts(state);
   }
   stepLessonVoice(state.cues, dt);
+  if (FIX.lessonpath) setBoxAway(isBoxAway(state));
   state.cues = [];
 }
 
@@ -162,7 +167,8 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
   missesInRow = state.done ? 0 : missesInRow + 1;
   lastTip = tip;
   lastLesson = state.id;
-  const praise = FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
+  // (?praise: nothing is said at a pass, the sheet shows it)
+  const praise = FIX.praise ? null : FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
   const idea: CueIdea | null = state.done ? praise : tip;
   return idea ? endLessonVoice(idea, state.done || !!FIX.advlessons2) : null;
 }

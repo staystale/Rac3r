@@ -256,7 +256,8 @@ const SPOKEN_RULES: [RegExp, string][] = [
   [/40 MPH/g, 'FORTY MILES AN HOUR'],
   [/25 MPH/g, 'TWENTY FIVE MILES AN HOUR'],
   [/20 MPH/g, 'TWENTY MILES AN HOUR'],
-  [/ABOUT 20\./g, 'ABOUT TWENTY.'],
+  [/ABOUT 20\./g, 'ABOUT TWENTY.'], [/: 35 AT/g, ': THIRTY FIVE AT'],
+  [/52 SECONDS/g, 'FIFTY TWO SECONDS'], [/1 OF 2/g, 'ONE OF TWO'], [/^2 TURNS/g, 'TWO TURNS'],
   [/HOLD R AND/g, 'HOLD THE REVERSE BUTTON AND'],
   [/CONE 2/g, 'CONE TWO'], [/CONE 3/g, 'CONE THREE'], [/CONE 4/g, 'CONE FOUR'],
   // (a button's name taken out can leave two full stops: a stray sound in the clip)

@@ -15,6 +15,39 @@ export const SKID_LAY = {
 };
 
 /**
+ * The skid lesson as a path (?lessonpath): two rows of cones from the access road to the white
+ * line (the road is 7 m wide), widening on the water to a path of half width wideM, a tight
+ * cluster of three cones in the middle (centre clusterY, radius clusterR) and the path's end. The
+ * room either side of the cluster is measured (tools/scratch/n61-dodge.mjs): the AE86 gets 2.8 to
+ * 3.3 m to the side in the 30 m after the line when it steers at once and lifts, a little less
+ * after a pause, nothing while the brake holds its front wheels.
+ */
+export const PATH_LAY = {
+  x: -100, startY: 24, lineY: 58, roadM: 3.5, wideM: 5, wideToY: 82, clusterY: 88,
+  clusterR: 0.7, endY: 112, stepM: 3,
+};
+
+/** @returns half the path's width at this y, m */
+export function pathHalfAt(posY: number): number {
+  const { lineY, roadM, wideM, wideToY } = PATH_LAY;
+  if (posY <= lineY) return roadM;
+  return posY >= wideToY ? wideM : roadM + (wideM - roadM) * (posY - lineY) / (wideToY - lineY);
+}
+
+/** @returns the path's cones: the cluster first (three), then the two rows from the road's start */
+export function pathCones(): ConeSpot[] {
+  const { x, startY, clusterY, clusterR, endY, stepM } = PATH_LAY;
+  const out: ConeSpot[] = [{ x, y: clusterY - clusterR },
+    { x: x - clusterR * 0.87, y: clusterY + clusterR / 2 },
+    { x: x + clusterR * 0.87, y: clusterY + clusterR / 2 }];
+  for (let posY = startY; posY <= endY; posY += stepM) {
+    const half = pathHalfAt(posY);
+    out.push({ x: x - half, y: posY }, { x: x + half, y: posY });
+  }
+  return out;
+}
+
+/**
  * The handbrake lesson: the gate in the west wall of a coned box on the dry apron. The box is
  * big because the AE86's handbrake turn is: measured at 11 m/s, a half turn with the lock held and
  * the throttle on takes 20 to 25 m on and 20 to 30 m to the side (tools/scratch/_n27dbg.mjs).
@@ -23,6 +56,8 @@ export const SKID_LAY = {
  */
 export const BOX_LAY = {
   startX: 88, y: 120, gateX: 118, gateHalfM: 6, pullX: 130, backX: 172, halfM: 22,
+  // (?lessonpath) the pull zone: this far either side of the pull line, m; the guide cones' rows
+  zoneM: 5, guideFromX: 106, guideStepM: 3,
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
@@ -32,6 +67,15 @@ export const RING_LAY = { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut
 export function skidCones(): ConeSpot[] {
   return [{ x: SKID_LAY.x, y: SKID_LAY.coneY },
     ...SKID_LAY.barrierXs.map((x) => ({ x, y: SKID_LAY.barrierY }))];
+}
+
+/** @returns the cones that guide the way in and out of the gate: a row each side (?lessonpath) */
+export function boxGuideCones(): ConeSpot[] {
+  const { gateX, gateHalfM, y, guideFromX, guideStepM } = BOX_LAY, out: ConeSpot[] = [];
+  for (let x = guideFromX; x < gateX - guideStepM; x += guideStepM) {
+    out.push({ x, y: y - gateHalfM }, { x, y: y + gateHalfM });
+  }
+  return out;
 }
 
 /** The cones of the handbrake box: the gate's two posts first, then the walls. */
@@ -100,6 +144,17 @@ export const NIGHT_CALLS: { idea: string; point: number; leadM: number }[] = [
   { idea: 'lesNightAlong', point: 20, leadM: 0 },
   { idea: 'lesNightRound2', point: 22, leadM: 60 },
   { idea: 'lesNightBox', point: 32, leadM: 4 },
+];
+
+/**
+ * The calls of the lap with ?lessonpath: one instruction each, where it is needed (the cones are on
+ * the road from x 56 and from x 120 on the way back).
+ */
+export const NIGHT_CALLS_P: { idea: string; point: number; leadM: number }[] = [
+  { idea: 'lesNightP1', point: 2, leadM: 40 }, { idea: 'lesNightP2', point: 5, leadM: 125 },
+  { idea: 'lesNightP3', point: 6, leadM: 60 }, { idea: 'lesNightRound1', point: 10, leadM: 45 },
+  { idea: 'lesNightAlong', point: 20, leadM: 0 }, { idea: 'lesNightP5', point: 21, leadM: 50 },
+  { idea: 'lesNightRound2', point: 22, leadM: 60 }, { idea: 'lesNightP6', point: 32, leadM: 4 },
 ];
 
 /** The route as points a metre or two apart (the reader finds where the car is on it). */

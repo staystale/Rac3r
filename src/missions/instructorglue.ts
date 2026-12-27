@@ -151,8 +151,15 @@ export function stepInstructor(mission: Mission, dt: number, examinerSay: string
   voiceLine('ards', instructor.line(), nowS);
 }
 
+// (?lessonpath, lesson 1: the box is away over the line until the cluster is passed; the voice
+// still speaks)
+let isBoxAway = false;
+
+/** @param isAway the instructor's box is not shown now (the voice still speaks) */
+export const setBoxAway = (isAway: boolean): void => { isBoxAway = isAway; };
+
 /** @returns what the instructor says now, or null */
-export const instructorLine = (): string | null => instructor.line();
+export const instructorLine = (): string | null => (isBoxAway ? null : instructor.line());
 
 /**
  * An advanced licence lesson begins (?advlicence): the tip of the last miss is said first, then

@@ -126,7 +126,7 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   let pick;
-  if (id === 'adv1') pick = drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
+  if (id === 'adv1') pick = how === 'path' ? drv.pathDriver('dab') : drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
   else if (id === 'adv2') pick = drv.boxDriver('good');
   else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good', tune[2] || tune[0]), 0.2);
   else {

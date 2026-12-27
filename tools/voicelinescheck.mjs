@@ -19,8 +19,10 @@ const fails = [];
 
 /** The facts a wording states: its numbers, exits, and sides or compass points. */
 function factsOf(text) {
-  // (ten seconds LEFT is no side, and STRAIGHT / RIGHT DOWN are no turn)
+  // (ten seconds LEFT is no side, and STRAIGHT / RIGHT DOWN are no turn; the cluster's
+  // THREE OF THEM is an aside, not a limit)
   const words = text.replace(/SECONDS LEFT/g, 'SECONDS').replace(/RIGHT DOWN/g, 'DOWN')
+    .replace(/THREE OF THEM/g, 'OF THEM').replace(/BOTH TURNS COUNT/g, 'TWO TURNS')
     .replace(/TWENTY FIVE/g, '25').replace(/FIFTY TWO/g, '52');
   const facts = [...words.matchAll(/\b(FIRST|SECOND|THIRD) EXIT\b/g)].map((hit) => hit[0]);
   for (const word of words.match(/[A-Z]+|\d+/g) ?? []) {

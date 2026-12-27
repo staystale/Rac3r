@@ -3,6 +3,7 @@
 // from the lesson's real start with controls only (no placed car, no preset speed). Each takes a
 // `style`: 'good' does the skill, 'lazy' ignores the teacher, and the named misses fail a way.
 // The node check (advancedreaders2.mjs) and the page runner (n27-lessons-run.mjs) drive the same.
+import { PATH_LAY } from '../../src/missions/lessonlay.ts';
 import { SKID_LAY, BOX_LAY, RING_LAY, NIGHT_ROUTE, NIGHT_BOX } from '../../src/missions/lessonlay.ts';
 import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
 import { gripCircle } from './advdrivers.mjs';
@@ -104,7 +105,7 @@ export function skidDriver(style = 'good') {
 
 // ---------------------------------------------------------------- lesson 2
 /** One handbrake turn in the box (side -1 left, 1 right), then out; then round to come in again. */
-export function boxDriver(style = 'good') {
+export function boxDriver(style = 'good', entryMps = 11.5) {
   const B = BOX_LAY;
   return (car, t, memo) => {
     const speed = speedOf(car);
@@ -114,8 +115,8 @@ export function boxDriver(style = 'good') {
     if (style === 'lazy') return goTo(car, B.gateX - 20, B.y, 3);
     if (memo.phase === 'in') {
       const trigger = B.pullX - (style === 'slowpull' ? 3 : 0);
-      if (car.x > trigger && speed > (style === 'slowpull' ? 5 : 9.5)) { memo.phase = 'pull'; memo.t0 = t; }
-      return goTo(car, car.x < B.gateX + 2 ? B.gateX + 8 : B.pullX + 14, B.y, style === 'slowpull' ? 6 : 11.5, 3);
+      if (car.x > trigger && speed > (style === 'slowpull' ? 5 : Math.min(9.5, entryMps - 1))) { memo.phase = 'pull'; memo.t0 = t; }
+      return goTo(car, car.x < B.gateX + 2 ? B.gateX + 8 : B.pullX + 14, B.y, style === 'slowpull' ? 6 : entryMps, 3);
     }
     if (memo.phase === 'pull') {
       const age = t - memo.t0, hbOn = age < (style === 'short' ? 0.1 : 0.5);
@@ -222,5 +223,32 @@ export function delayedOf(driver, delayS = 0.2) {
     let out = memo.last ?? { steer: 0, throttle: 0 };
     while (memo.queue.length && memo.queue[0].at <= t) out = memo.last = memo.queue.shift().out;
     return out;
+  };
+}
+
+// ---------------------------------------------------------------- lesson 1 as a path (?lessonpath)
+/**
+ * Lesson 1 as a path: flat out to the line, then the dodge. Styles: good, dab (a short brake first),
+ * early (brakes before the line), slow, straight (into the cluster), wide (out of the path), stop (stops in
+ * the path), lock (holds the brake hard while steering), slide (throttle and lock on the water).
+ */
+export function pathDriver(style = 'good', side = 1) {
+  const P = PATH_LAY;
+  return (car, t, memo) => {
+    const front = car.y + car.spec.lf, speed = speedOf(car);
+    if (style === 'slow') return { throttle: speed < 12 ? 0.5 : 0.1 };
+    if (style === 'early' && front > P.lineY - 8) return { brake: 1 };
+    if (front < P.lineY) return { throttle: 1 };
+    memo.at ??= t;
+    const since = t - memo.at;
+    const pathX = (posY) => P.x + side * (style === 'straight' ? 0 : style === 'wide' ? 9
+      * Math.min(1, (posY - P.lineY) / 20) : 3 * (posY < P.clusterY + 2 ? Math.min(1, (posY - P.lineY) / 24)
+        : Math.max(0.15, 1 - (posY - P.clusterY - 2) / 14)));
+    const want = Math.atan2(8, pathX(car.y + 8) - car.x);
+    const steer = clamp(wrapPi(want - car.heading) * 2.5, -1, 1);
+    if (style === 'stop') return { steer, brake: since > 0.3 ? 1 : 0 };
+    if (style === 'lock') return { steer: side, brake: since < 3 ? 1 : 0 };
+    if (style === 'slide') return { steer: since < 1.5 ? side : -side * 0.3, throttle: since < 1.5 ? 1 : 0 };
+    return { steer, throttle: 0, brake: style === 'dab' && since < 0.4 ? 0.35 : 0 };
   };
 }

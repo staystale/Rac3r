@@ -5,7 +5,7 @@
 import { ADV_IDS, PLACE } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
 import { FIX } from '../core/fixes.ts';
-import { BOX_LAY, NIGHT_BOX, RING_LAY, SKID_LAY } from './lessonlay.ts';
+import { BOX_LAY, NIGHT_BOX, PATH_LAY, RING_LAY, SKID_LAY } from './lessonlay.ts';
 import { LESSON_BRIEFS } from './lessonbrief.ts';
 import type { Mission } from './types.ts';
 import type { Paint } from '../world/types.ts';
@@ -64,11 +64,18 @@ const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
 
 // ?advlessons2: the white line the skid lesson brakes after, the line the handbrake is pulled at,
 // and the night lap's stop box (the paint is the level's, laid while the switch is on)
-const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - 6, y: SKID_LAY.lineY, lw: 0.5, tone: 0.95,
-  pts: [[SKID_LAY.x - 6, SKID_LAY.lineY], [SKID_LAY.x + 6, SKID_LAY.lineY]] };
+// (?lessonpath: as wide as the path and its cones, 3.5 m each side of the middle and a metre more)
+const LINE_HALF_M = FIX.lessonpath ? PATH_LAY.roadM + 1 : 6;
+const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - LINE_HALF_M, y: SKID_LAY.lineY, lw: 0.5,
+  tone: 0.95, pts: [[SKID_LAY.x - LINE_HALF_M, SKID_LAY.lineY],
+    [SKID_LAY.x + LINE_HALF_M, SKID_LAY.lineY]] };
 const PULL_LINE: Paint = { kind: 'line', x: BOX_LAY.pullX, y: BOX_LAY.y - BOX_LAY.halfM, lw: 0.35,
   tone: 0.9, pts: [[BOX_LAY.pullX, BOX_LAY.y - BOX_LAY.halfM + 0.5],
     [BOX_LAY.pullX, BOX_LAY.y + BOX_LAY.halfM - 0.5]] };
+// (?lessonpath) the zone to pull in, the one mark: a box across the gate's width, as bright as the
+// skid lesson's white line (the long pull line is not drawn then)
+const PULL_ZONE: Paint = { kind: 'box', x: BOX_LAY.pullX, y: BOX_LAY.y, w: 2 * BOX_LAY.zoneM,
+  h: 2 * BOX_LAY.gateHalfM, lw: 0.35, tone: 0.95 };
 const NIGHT_PAINT: Paint[] = [{ kind: 'box', x: NIGHT_BOX.x, y: NIGHT_BOX.y, w: NIGHT_BOX.wid,
   h: NIGHT_BOX.len, lw: 0.25, tone: 0.95 },
 { kind: 'line', x: NIGHT_BOX.x - NIGHT_BOX.wid / 2, y: NIGHT_BOX.y + NIGHT_BOX.len / 2, lw: 0.5,
@@ -80,7 +87,7 @@ const ADV_MISSIONS_TWO: Mission[] = [
   { ...lessonOf('adv1', 'truenoh-ae86', { x: SKID_LAY.x, y: SKID_LAY.startY,
     heading: Math.PI / 2 }, [WHITE_LINE]), brief: LESSON_BRIEFS.adv1 },
   { ...lessonOf('adv2', 'truenoh-ae86', { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
-    [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
+    FIX.lessonpath ? [PULL_ZONE] : [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
   { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
     heading: Math.PI / 2 }, []), brief: LESSON_BRIEFS.adv3 },
   { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),
