@@ -576,6 +576,13 @@ export const FIX = {
   // ?praise=1 (owner 12-27): a line of encouragement while it is going well in the ARDS test, the
   // driving test and the advanced lessons; none said at a pass; off, as before
   praise: atLoad('praise'),
+  // ?clearlessons=1 (owner 12-27; needs ?lessonpath, ?advlessons2 and ?cleartests): the four advanced
+  // lessons rebuilt as a training course: each has an area, leaving it or hitting anything restarts;
+  // 1 weaves a second set of cones, 2 is one coned lane into one box with a painted arrow, one
+  // turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block with calls
+  // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
+  clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
+    && atLoad('cleartests'),
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
   // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
