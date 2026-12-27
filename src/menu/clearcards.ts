@@ -89,8 +89,8 @@ const CHANCE_PX = 34;
 
 /**
  * The rounds, a row each: R1, the track, then the weather symbol with its chance beside it (a
- * round done is greyed and shows your place instead); the next round outlined. Every event reads the same, the
- * track named on every row even when they all share it.
+ * round done is greyed and shows your place instead); the next round outlined. Every event reads
+ * the same, the track named on every row even when they all share it.
  * @param panel the pane
  * @param event the event
  * @param record the season's record
