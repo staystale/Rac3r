@@ -2,13 +2,14 @@
 // the stable clip id of every teacher, examiner and instructor line (the voice clips are named by
 // it: assets/instructor/<role>/<id>.mp3, see missions/instructorvoice.ts). Its one import is data
 // with no imports of its own, so the node tools read this file too.
-import { LESSON_LINES } from './lessonlines.ts';
+import { LESSON_LINES, ROLLED_LINES } from './lessonlines.ts';
 import type { LessonIdea } from './lessonlines.ts';
 
 /** The ideas the instructor has a line for; each has 2 or 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'nearSlow' | 'nearCones' | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'cone'
+  | 'nearSlow' | 'nearCones' | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'failRolled'
+  | 'cone'
   | 'passed' | 'holdUp' | AdvancedIdea | LessonIdea;
 
 /** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
@@ -19,7 +20,7 @@ export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4'
   | 'advDriftHold' | 'advDriftFar' | 'advDriftShort' | 'advDriftCones' | 'advDriftDone'
   | 'advLights' | 'advSlowDark' | 'advDarkCar' | 'advNightDone' | 'advNoLights' | 'advTooFast'
   | 'advPassed' | 'advHit' | 'advHitSkid' | 'advHitHb' | 'advHitDrift' | 'advStopShort'
-  | 'advRetry' | 'advReset';
+  | 'advRetry' | 'advReset' | 'advRolled';
 
 /** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
 const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
@@ -124,6 +125,7 @@ const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
     'YOU HIT SOMETHING. EASE THE GAS WHEN IT RUNS WIDE OF THE ISLAND. AGAIN.',
     'YOU HIT SOMETHING. EASE THE GAS AND STAY ROUND THE ISLAND. AGAIN.'],
   advRetry: ['THIS TAKES A FEW GOES. TAKE A BREATH.', 'IT TAKES PRACTICE. TAKE A BREATH.'],
+  advRolled: ROLLED_LINES,
   advReset: [
     'YOU USED RESET. TAKE YOUR TIME, NO RESET. AGAIN.',
     'YOU USED RESET. THAT ENDS IT. TRY WITHOUT. AGAIN.'],
@@ -206,6 +208,7 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
   nearCones: [
     'NO CONES TO SPARE NOW. SLOWER INTO THE CORNERS.',
     'ONE MORE CONE IS TOO MANY. AIM FOR THE GAPS. THE REST LOOK NERVOUS.'],
+  failRolled: ROLLED_LINES,
   failReset: [
     'YOU USED RESET. NO RESET ON THE TEST. GO AGAIN.',
     'YOU USED RESET. THAT ENDS THE LAP. REAL CARS DO NOT HAVE ONE. I CHECKED.'],
@@ -242,6 +245,8 @@ const SPOKEN_RULES: [RegExp, string][] = [
   [/35 MPH/g, 'THIRTY FIVE MILES AN HOUR'],
   [/40 MPH/g, 'FORTY MILES AN HOUR'],
   [/25 MPH/g, 'TWENTY FIVE MILES AN HOUR'],
+  [/20 MPH/g, 'TWENTY MILES AN HOUR'],
+  [/ABOUT 20\./g, 'ABOUT TWENTY.'],
   [/HOLD R AND/g, 'HOLD THE REVERSE BUTTON AND'],
   [/CONE 2/g, 'CONE TWO'], [/CONE 3/g, 'CONE THREE'], [/CONE 4/g, 'CONE FOUR'],
   // (a button's name taken out can leave two full stops: a stray sound in the clip)

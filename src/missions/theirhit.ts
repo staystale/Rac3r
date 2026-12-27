@@ -2,6 +2,7 @@
 // physics/touchfrom.ts), read against the road's direction under it; and the hits a mission does
 // not count against you.
 import { game } from '../game/state.ts';
+import { contactHits } from './rolled.ts';
 import { LEVEL } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { takeTheirTouches, type TouchCalls, type TouchedCar } from '../physics/touchfrom.ts';
@@ -51,7 +52,7 @@ function wasTheirTouch(run: object, now: number): boolean {
 export function noteStruck(active: StruckRun): void {
   // (?fairtouch: a race licence lap lets a touch the other car made go)
   const isTheirs = wasTheirTouch(active, active.t) && !!active.mission.lent,
-    hitsNow = game.car.dmgHits || 0;
+    hitsNow = contactHits(game.car);
   if (hitsNow <= active.hitsSeen) return;
   if (active.prevKmh < STANDING_KMH) {
     active.struck += hitsNow - active.hitsSeen;

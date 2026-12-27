@@ -2,6 +2,7 @@
 // lesson's, more cones, a little faster; the teacher talks the player round: feather the throttle
 // to build speed, turn in and power to get the back out, steer into it, counter steer when it is
 // too much. PURE (the node check runs it on the car physics). Numbers: NUM; the ring: RING_LAY.
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
 import { coach, conesDown, failLesson, holdFor, say, slipOf, speedOf, turnBetween }
@@ -13,6 +14,8 @@ import { RING_LAY } from './lessonlay.ts';
 const TOO_MUCH_RAD = 1, WIDE_M = 4, HALF_RAD = 2.6;
 // PART OF IT RIGHT: this many s of the slide held, and a slide at all; nearly round, rad
 // (240 deg); sideways but slow at over this, m/s, for so many s
+// ?lessontips: going in faster than this, m/s (25 mph: about 20 is asked for), for this long, s
+const QUICK_MPS = 11.2, QUICK_S = 0.5;
 const NEAR_HOLD_S = 2, SOME_SLIDE_S = 0.7, NEAR_ORBIT_RAD = 4.19, CRAWL_MPS = 4, CRAWL_S = 0.6;
 
 /** The slide chain's counters and the words that go with it. */
@@ -41,17 +44,24 @@ function halfCoach(state: LessonState, slip: number, speed: number, dt: number):
   if (isHeld && (mem.orbit ?? 0) > NEAR_ORBIT_RAD) coach(state, 'lesNearIsland');
 }
 
+/** Before the first slide: the speed to go in at, then turn in and give it the gas. */
+function beginWords(state: LessonState, speed: number, slip: number, radius: number,
+  dt: number): void {
+  const isBuilt = speed >= NUM.L3_BUILD_MPS, isWaiting = state.mem.begun !== 1;
+  if (!isBuilt && isWaiting && state.t > 3) say(state, 'lesDriftFeather');
+  const isGripping = isWaiting && slip < NUM.SLIDE_RAD;
+  const noSlideS = holdFor(state, 'noslide', isBuilt && isGripping, dt);
+  const quickS = holdFor(state, 'quick', speed > QUICK_MPS && isGripping, dt);
+  if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
+    say(state, 'lesDriftTurn', false, 1);
+  } else if (FIX.lessontips && quickS > QUICK_S) say(state, 'lesDriftQuick', false, 1);
+  else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
+}
+
 /** The words before and during the slide, from what the car does. */
 function driftWords(state: LessonState, sample: LessonSample, speed: number, slip: number): void {
   const { mem } = state, radius = Math.hypot(sample.x - RING_LAY.x, sample.y - RING_LAY.y);
-  const isBuilt = speed >= NUM.L3_BUILD_MPS;
-  if (!isBuilt && mem.begun !== 1 && state.t > 3) say(state, 'lesDriftFeather');
-  const noSlideS = holdFor(state, 'noslide', isBuilt && slip < NUM.SLIDE_RAD && mem.begun !== 1,
-    sample.dt);
-  if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
-    say(state, 'lesDriftTurn', false, 1);
-  }
-  else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
+  beginWords(state, speed, slip, radius, sample.dt);
   // (about to spin: it cuts in, KEEP THE GAS ON is the wrong advice now)
   if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
   if (mem.begun === 1 && mem.chain > 1 && slip < 0.45) say(state, 'lesDriftInto', false, 1);
