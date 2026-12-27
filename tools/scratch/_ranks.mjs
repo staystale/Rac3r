@@ -30,6 +30,7 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
   await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(3000);
+  const began = Date.now();
   const tap = (words) => page.evaluate((text) => [...document.querySelectorAll('#menu button')]
     .filter((each) => each.offsetParent && each.innerText.includes(text)).at(-1)?.click(), words);
   await tap('STORY');
@@ -38,10 +39,11 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
     window.__said = menu.className + ' ' + getComputedStyle(menu).visibility + ' ' + (window.__game.mode || '');
     return !!cell && cell.checkVisibility({ visibilityProperty: true, opacityProperty: true });
   });
-  for (let i = 0; i < 60 && !await isUp(); i++) {
+  for (let i = 0; i < 200 && !await isUp(); i++) {
     await page.waitForTimeout(2000);
     if (i % 5 === 4) await tap('STORY');
   }
+  console.log('after s', Math.round((Date.now() - began) / 1000));
   console.log('menu:', await page.evaluate(() => window.__said));
   console.log(await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
     .replace(/\s+/g, ' ').slice(0, 120)));
@@ -52,7 +54,7 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
       need: Math.max(row.scrollWidth, rank.scrollWidth),
       heights: [...document.querySelectorAll('.hcell')].map((each) => each.offsetHeight) };
   });
-  const isOk = seen.need <= seen.room;
+  const isOk = seen.words !== '' && seen.need <= seen.room;
   if (!isOk) failed++;
   console.log((isOk ? 'ok   ' : 'FAIL ') + width + 'x' + height, JSON.stringify(seen));
   await page.screenshot({ path: `${OUT}rank-${rep}-${width}.png` });
