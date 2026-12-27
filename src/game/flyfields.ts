@@ -18,8 +18,8 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
-import { climbLeg, denseZone } from './flydense.ts';
-import { applySky, blendSky, homeSky, readSky } from './flysky.ts';
+import { climbLeg, denseZone, shareAtZoom } from './flydense.ts';
+import { applySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
 import type { Land, LandLine } from '../world/countryside.ts';
@@ -28,7 +28,7 @@ import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
 import type { DenseLeg, DenseLook } from './flydense.ts';
-import type { Sky } from './flysky.ts';
+import type { SkyTrip } from './flysky.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
@@ -67,6 +67,8 @@ const PAUSE_MAX_MS = 1000;
 // ?flysharp: ms the denser sheet takes to fade off the live ground after the tiles take over, and
 // the share of the level's own zoom the denser sheet is kept ready up to (its last frame)
 const VEIL_MS = 500, VEIL_TOP_SHARE = 1.02, VEIL_TAP_MS = 100;
+// m added round the home's view for the cover field's chunks made ahead of the landing
+const HOME_WARM_MARGIN_M = 12;
 // ?flysharp: the denser sheet serves from the tiles' hand-over zoom down to this zoom (the stretch
 // of the sheets there is at most 1.5 x); the memory it may take (MB); m added round its ground for
 // a camera that is only predicted
@@ -142,7 +144,7 @@ interface Trip {
   tapMs: number;
   tapVeil: number;
   /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
-  sky: { from: Sky; to: Sky } | null;
+  sky: SkyTrip | null;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
   /** m along the trip where the two lands meet */
@@ -191,7 +193,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
-  if (home) trip.sky = { from: readSky(), to: home };
+  if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
@@ -221,7 +223,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   if (!one) return false;
   one.rock = rock;
   one.plain = plain;
-  if (one.sky) applySky(one.sky.to);
+  if (one.sky) applySky(one.sky.to, true);
   shared.flyHold = true;
   if (one.isBroken || !isCountryOn() || !shared.renderer.flyView.canPaint()) {
     breakOff(one);
@@ -362,10 +364,9 @@ function step(now: number): void {
 function stepSky(one: Trip): void {
   // (after the level is changed the home's own weather goes on from the sky it was given)
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
-  const { from, to } = one.sky;
   const end = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
   const metres = one.phase === 'ready' ? 0 : one.metres;
-  applySky(blendSky(from, to, smooth(Math.min(1, metres / end))));
+  moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
 }
 
 /** Writes where the camera is, for the tools. */
@@ -595,7 +596,7 @@ function paintAhead(one: Trip, first: number, count: number): boolean {
 function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
-  if (one.phase === 'over') return paintDense(one, 'landing');
+  if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
   return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
@@ -614,7 +615,8 @@ function workJoined(one: Trip, here: number): boolean {
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
-  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || paintDense(one, 'landing');
+  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2)
+    || paintDense(one, 'landing') || warmHome(one);
 }
 
 /** @returns the ground the camera shows at a zoom where the denser sheet serves, else undefined */
@@ -636,7 +638,10 @@ function denseLook(one: Trip, zoom: number, camera: Spot,
  */
 function veilAt(one: Trip, zoom: number): number {
   if (zoom < SHEETS_FROM_ZOOM) return 0;
-  if (one.veilFromMs < 0) one.veilFromMs = one.phaseMs;
+  if (one.veilFromMs < 0) {
+    one.veilFromMs = one.phaseMs;
+    shared.renderer.flyView.stats.fieldMissingAtVeil = shared.renderer.flyView.stats.fieldMissing;
+  }
   const veil = 1 - smooth((one.phaseMs - one.veilFromMs) / (VEIL_MS * one.plan.slow));
   if (one.tapMs < 0) return veil;
   // (a tap: what was left goes in VEIL_TAP_MS)
@@ -670,6 +675,24 @@ function climbDenseLeg(one: Trip): DenseLeg {
 function landDenseLeg(one: Trip): DenseLeg {
   return { zoomAt: (share) => landingPlace(one, share).zoom,
     centreAt: (share) => ({ x: one.home.x, y: one.home.y + landingPlace(one, share).offset }) };
+}
+
+/**
+ * ?flysharp: makes the cover field's chunks (the water, snow and ice lying) over the home's view
+ * at the zoom the tiles take over at, a frame's budget at a time, so the live tiles find them made
+ * and the lying cover does not fill in after the landing.
+ * @param one the trip
+ * @returns true while chunks are still missing
+ */
+function warmHome(one: Trip): boolean {
+  if (!FIX.flysharp || !one.isLeft || !one.landing.length) return false;
+  const { stats } = shared.renderer.flyView, leg = landDenseLeg(one);
+  const centre = leg.centreAt(shareAtZoom(leg.zoomAt, SHEETS_FROM_ZOOM));
+  const half = halfGround(one, SHEETS_FROM_ZOOM);
+  const reach = { across: half.across + HOME_WARM_MARGIN_M, down: half.down + HOME_WARM_MARGIN_M };
+  stats.fieldMissing = shared.renderer.flyView.warmField({ x0: centre.x - reach.across,
+    y0: centre.y - reach.down, x1: centre.x + reach.across, y1: centre.y + reach.down });
+  return stats.fieldMissing > 0;
 }
 
 /**

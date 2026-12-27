@@ -41,13 +41,21 @@ export function homeSky(): Sky | null {
   return { ...sky, levels: startLevels(sky, false, middle, () => false) };
 }
 
-/** Puts a sky on the weather and the field. */
-export function applySky(sky: Sky): void {
+/**
+ * Puts a sky on the weather and the field.
+ * @param sky the sky
+ * @param isHomeToo true to set the field's levels and the sky's darkness too (else the clock
+ *   moves the light 4 a second, and the field's levels wait for the home's)
+ */
+export function applySky(sky: Sky, isHomeToo: boolean): void {
   setRain(sky.rain);
   setWetness(sky.wetness);
   WEATHER.snow = sky.snow;
   WEATHER.tempC = sky.tempC;
   WEATHER.trackC = sky.trackC;
+  // (the field's levels are drawn only once the live tiles are: set with the light at the home's;
+  // measured, moving them on the way costs the cruise 17 ms a frame)
+  if (!isHomeToo) return;
   Object.assign(FIELD, sky.levels);
   // (the sky's darkness follows the cloud: the level change had set it for no cloud, and the
   // clock would only catch up when the race runs again, at the landing)
@@ -69,4 +77,24 @@ export function blendSky(from: Sky, target: Sky, share: number): Sky {
     levels: { water: mix(from.levels.water, target.levels.water),
       snow: mix(from.levels.snow, target.levels.snow), ice: mix(from.levels.ice, target.levels.ice),
       packed: mix(from.levels.packed, target.levels.packed) } };
+}
+
+/** The sky on a trip to the home: the sky left, the home's, and when it was last set. */
+export interface SkyTrip { from: Sky; to: Sky; setAt: number; isHome: boolean }
+
+// ms between two settings of the sky on the way (the clock moves the sky four times a second:
+// its light and the wet bands are not remade every frame)
+const SKY_STEP_MS = 250;
+
+/**
+ * Moves the sky a share of the way to the home's, at the clock's own pace; the home's once only.
+ * @param trip the sky of the trip
+ * @param share how far, 0..1
+ * @param now the time, ms
+ */
+export function moveSky(trip: SkyTrip, share: number, now: number): void {
+  if (trip.isHome || (share < 1 && now - trip.setAt < SKY_STEP_MS)) return;
+  trip.setAt = now;
+  trip.isHome = share >= 1;
+  applySky(blendSky(trip.from, trip.to, share), trip.isHome);
 }

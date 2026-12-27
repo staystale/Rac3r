@@ -77,6 +77,21 @@ F. Afterwards, if wanted: a few cars on the road outside the park.
   (a trip of 67 s that never reached the change, 0 strips, the camera held 108 times) against about
   1.1 s of flight a sheet at the cruise. So the water, snow and shading still arrive with the live
   tiles at the hand-over zoom 0.28.
+- THE VEIL (render/flyveil.ts): from the zoom the tiles take over at (0.28) the denser sheet stays
+  drawn over the live ground, over the tiles AND their shading and field, and fades 1 to 0 over
+  `VEIL_MS` 500 ms, so the stripes, water, ice and snow come up as it fades; the cars, props and
+  HUD are on the 2D canvas above it and never doubled. It fades by time because the home's own zoom
+  is only 0.304 (the landing has about 80 ms left past 0.28): the trip stays up about 0.42 s after
+  the landing. It is drawn only when the denser sheet holds the whole screen. A tap in the tail
+  takes it off in 100 ms; a new fly ends the tail at once (`settleFlyTail`). Not mirrored on the
+  way out (the denser sheet is rarely ready at the start).
+- THE HOME'S COVER FIELD ahead of the landing (`warmHome`, `FlyView.warmField`): the field's
+  chunks (the water, snow and ice lying) over the home's view at 0.28 are made in the covered phases
+  at the field's own 2 ms a frame budget, so they do not fill in over the second after the landing.
+  Chunks made: 0 missing at the veil's start (`stats.fieldMissingAtVeil`).
+- The sky on the way moves 4 a second (`moveSky`), the field's levels and the light only at the
+  home's: moving the levels every step cost the cruise a frame in two (measured: median 50 to 67 ms,
+  p95 100 to 150), and nothing draws them before the tiles.
 
 ## What would count as wrong
 A line between two lands, a jump in speed or position, trees or hedges popping, a freeze, a blur or a
