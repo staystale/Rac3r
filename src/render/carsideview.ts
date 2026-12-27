@@ -197,7 +197,7 @@ export function sideView(spec: RenderCarSpec, top: CarSprite,
     ? lostSpans(hurt, spec, picture, flank === 'right') : [];
   if (hurt) {
     carveSide(hurt, picture.img, picture.Lp, picture.Hp, flank === 'right');
-    paintOpenings(hurt, spec, picture, spans);
+    paintOpenings(hurt, spec, picture, spans, flank === 'right' ? 1 : 0);
   }
   // (the left flank is the body picture turned round, its sticker laid on afterwards)
   return { c: dressedCanvas(spec, picture, flank, flank === 'left', spans) };

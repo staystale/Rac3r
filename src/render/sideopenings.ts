@@ -43,7 +43,6 @@ function wingPainter(car: RenderCar, spec: RenderCarSpec, lost: LostSpan, length
   return (along, high) => {
     const ahead = along + 0.5 - axle, above = high - 0.5 - radius;
     const fromHub = Math.hypot(ahead, above);
-    if (!isBare && fromHub <= radius + 0.3) return LEAVE;
     if (hasHub && fromHub <= HUB_PX) return fromHub <= HUB_MIDDLE_PX ? EDGE : METAL;
     if (above < 0) return LEAVE;
     if (hasStrut && Math.abs(ahead) < 1.2) return high % 2 ? EDGE : METAL;
@@ -105,6 +104,22 @@ function insideTear(lost: LostSpan, along: number, high: number,
 }
 
 /**
+ * Whether a place is on one of the side's wheels: they stand in front of any opening.
+ * @param car the car, its damage on it
+ * @param spec the car as drawn
+ * @param length the picture's length, px
+ * @param side the side's front corner (0 the -y side, 1 the +y)
+ * @returns the test: px along the car and px up
+ */
+function wheelTest(car: RenderCar, spec: RenderCarSpec, length: number, side: number) {
+  const wheels = [side, side + 2].filter((corner) => !car.wheelOff?.[corner]).map((corner) => ({
+    radius: tyreBox(spec, corner > 1).len / 2,
+    axle: length / 2 + (corner < 2 ? spec.lf : -spec.lr) * SPRITE_PPM }));
+  return (along: number, high: number) => wheels.some(({ radius, axle }) =>
+    Math.hypot(along + 0.5 - axle, high - 0.5 - radius) <= radius + 0.3);
+}
+
+/**
  * The painter of what shows behind a lost part.
  * @param car the car, its damage on it
  * @param spec the car as drawn
@@ -135,12 +150,14 @@ function tearPixel(data: Uint8ClampedArray, idx: number, chance: [number, number
  * @param spec the car as drawn
  * @param picture the side picture, carved, changed in place
  * @param lost the opening
+ * @param side the side's front corner (0 the -y side, 1 the +y)
  */
 function paintOpening(car: RenderCar, spec: RenderCarSpec, picture: ProfilePicture,
-  lost: LostSpan) {
+  lost: LostSpan, side: number) {
   const { img, Lp: length, Hp: height } = picture, { data, width } = img;
   const [from, upto, low, top] = lost.span.map(Math.round), isWing = lost.kind === 'wing';
   const painter = painterOf(car, spec, lost, length), lowest = isWing ? 1 : low;
+  const isWheel = wheelTest(car, spec, length, side);
   const roll = hash2d((car.num || 1) * 7919 + lost.corner * 31);
   // (a hub hangs in the hole its lost wheel left, no higher than that wheel was)
   const hubTop = isWing ? tyreBox(spec, lost.corner > 1).len : 0;
@@ -148,7 +165,7 @@ function paintOpening(car: RenderCar, spec: RenderCarSpec, picture: ProfilePictu
   const topRow = height + 2 - Math.max(low, top - 2);
   const paintPixel = (col: number, high: number, isFold: boolean) => {
     const row = height + 2 - high, idx = (row * width + col) * 4, step = painter(col - 2, high);
-    if (step === LEAVE) return;
+    if (step === LEAVE || isWheel(col - 2, high)) return;
     const isHole = isClear(col, row);
     if (isHole ? step < METAL || high >= hubTop : isFold) return;
     const inside = isHole ? 1 : insideTear(lost, col - 2, high, roll);
@@ -170,8 +187,9 @@ function paintOpening(car: RenderCar, spec: RenderCarSpec, picture: ProfilePictu
  * @param spec the car as drawn
  * @param picture the side picture, carved, changed in place
  * @param spans the openings (render/rollbody.ts lostSpans)
+ * @param side the side's front corner (0 the -y side, 1 the +y)
  */
 export function paintOpenings(car: RenderCar, spec: RenderCarSpec, picture: ProfilePicture,
-  spans: LostSpan[]) {
-  for (const lost of spans) paintOpening(car, spec, picture, lost);
+  spans: LostSpan[], side: number) {
+  for (const lost of spans) paintOpening(car, spec, picture, lost, side);
 }
