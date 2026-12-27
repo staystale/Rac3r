@@ -72,7 +72,7 @@ while (t < 200 + LAPS * 120) {
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
-    if (f.stuck > 3 || f.drv.state.giveUp) { putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
+    if (f.stuck > 3 || f.drv.state.giveUp) { if (process.env.RESETLOG) { const q = L.querySubtrack(sub, c.x, c.y); console.log(`PUTBACK #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} lapdist ${q.trackDist.toFixed(0)} off ${(q.side === "left" ? 1 : -1) * q.dist | 0} at ${c.x.toFixed(0)},${c.y.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} giveUp ${!!f.drv.state.giveUp}`); } putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
     { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = t; inc.spin++; f.inc = (f.inc || 0) + 1; } } }
     // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
     // crosses itself on the ground - tools/lib/lapread.mjs)
