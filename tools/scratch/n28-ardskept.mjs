@@ -2,7 +2,7 @@
 // licence kept, and which events needing it are open before and after. SAVE_CODE=... (never printed)
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const S = await import('../../src/story/save.ts'), A = await import('../../src/story/ards.ts');
+const S = await import('../../src/story/savecode.ts'), A = await import('../../src/story/ards.ts');
 const E = await import('../../src/story/events.ts');
 const { ARDS_LEGS } = await import('../../src/missions/ardsdata.ts');
 const save = S.decodeSave(process.env.SAVE_CODE.trim()).save;

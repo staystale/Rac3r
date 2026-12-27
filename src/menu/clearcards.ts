@@ -213,7 +213,7 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
 export function addTyreButton(menu: Menu, panel: HTMLElement,
   info: { save: StorySave; car: OwnedCar; again: () => void }): void {
   const count = info.save.rack?.length ?? 0;
-  const note = count ? count + (count === 1 ? ' SET' : ' SETS') : 'NONE ON RACK';
+  const note = count ? count + (count === 1 ? ' SET' : ' SETS') : 'NO SETS';
   const button = rowButton(menu, panel, 'TYRES', note,
     () => showSeriesTyres(menu, info.car, info.again));
   // (one line, the count at the end: the card must keep START, BACK and MORE INFO in view)

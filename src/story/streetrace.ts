@@ -17,6 +17,7 @@ import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
 import { gateRepOf, isClassOpen } from './eventladder.ts';
 import { careerPoint, streetRep } from './repscale.ts';
+import { balanceRep, moveRep } from './repfloor.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -147,7 +148,7 @@ export function rampRepOf(save: StorySave, key: number): number {
   for (let index = 0; index + 1 < dealt.length; index += 2) {
     if (dealt[index] === key) return dealt[index + 1];
   }
-  return save.rep;
+  return balanceRep(save.rep);
 }
 
 /**
@@ -394,7 +395,7 @@ export function offerOf(offer: { key: number; expires: number; mood?: StreetMood
     fee: Math.max(FEE_MIN, Math.round(prize * feeShare / MONEY_ROUND) * MONEY_ROUND),
     tier: tierOf(skill), spec: specClass ? classLabel(specClass) : '',
     specIndex: specClass ? CAR_CLASSES.indexOf(specClass) : -1, skill, repLadder,
-    rampRep: save.rep };
+    rampRep: balanceRep(save.rep) };
   if (!FIX.careerramp) return made;
   const ramped = { ...made, ...rampPart(save, key, diff, rivals, bonus) };
   return { ...ramped, fee: Math.max(FEE_MIN, Math.round(ramped.pay * feeShare / MONEY_ROUND)
@@ -434,7 +435,7 @@ export function takeFee(save: StorySave, version: StreetVersion): boolean {
 
 /**
  * Pays a finished street race by the place: the prize of that place (less a loan's share), a BANK
- * line, the rep by place (never taking rep below 0), the offer used up (the one that
+ * line, the rep by place (story/repfloor.ts says how low), the offer used up (the one that
  * takes its place is a new one: its own fee, dealt at your rep now).
  * @param save the save, changed in place
  * @param version the race
@@ -447,7 +448,7 @@ export function payStreet(save: StorySave, version: StreetVersion, place: number
   if (prize > 0) addPayment(save, `Street race - ${version.name}`, prize);
   save.money += kept;
   const rep = version.repLadder[Math.max(0, Math.min(version.repLadder.length, place) - 1)] ?? 0;
-  save.rep = Math.max(0, save.rep + rep);
+  moveRep(save, rep);
   const state = stateOf(save);
   const dealt = state.dealt?.filter((unused, index, all) =>
     all[index - index % 2] !== version.key);

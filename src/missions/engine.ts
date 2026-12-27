@@ -28,8 +28,10 @@ import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './s
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
+import { voiceLeftS } from './instructorvoice.ts';
 import { beginInstructor, sayFail, instructorLine, stepInstructor }
   from './instructorglue.ts';
+import { teacherNear } from './teachernear.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
@@ -467,7 +469,8 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
-    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help });
+    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help,
+      airS: voiceLeftS(), near: teacherNear(active.mission, active, signalCar) });
 }
 
 /**
