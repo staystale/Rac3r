@@ -177,3 +177,11 @@ export function nightTwoLines(state: LessonState): LessonLine[] {
       value: state.t.toFixed(0) + ' S OF ' + NUM.L4_TIME_S },
     { label: 'STOPPED IN THE BOX', ok: state.done, value: state.done ? 'YES' : 'NOT YET' }];
 }
+
+/**
+ * @param state lesson 4
+ * @returns how far round the lap the car has got, 0 to 1 (the route's own length)
+ */
+export const lapShareOf = (state: LessonState): number =>
+  ROUTE.along[Math.min(state.mem.idx ?? 0, ROUTE.along.length - 1)]
+  / ROUTE.along[ROUTE.along.length - 1];

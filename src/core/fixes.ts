@@ -592,6 +592,10 @@ export const FIX = {
   // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
+  // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
+  // it has got (a label, a value, a bar read from what the game judges by) and the minimap's
+  // orange bar is hidden; the start cards point at it once; off, as is (missions/testprogress.ts)
+  testprogress: atLoad('testprogress'),
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
   // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race

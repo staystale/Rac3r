@@ -7,6 +7,7 @@
 import { FIX } from '../core/fixes.ts';
 import { shared } from '../game/state.ts';
 import { rulesSeen } from '../guide.ts';
+import { hasProgressCard } from './progresscards.ts';
 import { missionById, missionRunning } from './engine.ts';
 
 // the silence this module asked for (so it never undoes the pause menu's own)
@@ -50,7 +51,13 @@ const wantsCards = (): boolean => shared.settings.rules === '1'
 export function openingCards(kind: string | null, isAsked: boolean): string | null {
   if (!kind || !FIX.advlessons2 || !missionById(kind)) return isAsked ? kind : null;
   if (!wantsCards()) return null;
-  return rulesSeen(kind) ? kind + 'goal' : kind;
+  const isSeen = rulesSeen(kind);
+  // (?testprogress: once per mission, the card that rings the progress box: in the whole deck
+  // after its goal card, else after the goal card alone)
+  if (!FIX.testprogress || !hasProgressCard(kind) || rulesSeen(kind + 'prog')) {
+    return isSeen ? kind + 'goal' : kind;
+  }
+  return isSeen ? kind + 'goal+' + kind + 'progcard+' + kind + 'prog' : kind + '+' + kind + 'prog';
 }
 
 /**
