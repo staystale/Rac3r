@@ -3,7 +3,8 @@
 // (s = the game's AI of that difficulty; "r" = told to leave room: it hangs back behind a car and
 // passes on a straight only, when there is a car's width beside it):
 // EXTRA=lowstay,fairtouch adds switches.
-//   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
+//   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN,
+// FROM (the first seed)
 // (every frame is 1/60 s of the fake clock, so the PC's frame rate cannot matter; "t" = steered ten
 // times a second only, as on a page that draws 10 frames a second)
 // "-c44": the lent car's centre of gravity at 0.44 m; "-u5": its SUSPENSION at 5; "-g": it
@@ -17,7 +18,7 @@ import { LINK_NAMES } from './n28-link.mjs';
 
 const [only = 'brands-snatch-indy,castle-cum,thruston', drivers = 's3,s3t,s3r,s1,s1r', seeds = '8'] = process.argv.slice(2);
 const legs = only.split(',').map((id) => ARDS_LEGS.find((leg) => leg.levelId === id)), jobs = [];
-for (let seed = 1; seed <= +seeds; seed++) for (const leg of legs) for (const who of drivers.split(',')) jobs.push({ leg, who, seed: seed * 7 });
+for (let seed = +(process.env.FROM || 1); seed <= +seeds; seed++) for (const leg of legs) for (const who of drivers.split(',')) jobs.push({ leg, who, seed: seed * 7 });
 const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
@@ -122,12 +123,15 @@ async function runTry({ leg, who, seed }) {
         const isRunning = eng.missionRunning();
         hasRun ||= isRunning;
         // (a hit the test let go: noted, and the lap goes on)
-        const isLetGo = (you.dmgHits || 0) > hits0 && isRunning;
+        // (the test judges a hit on the step after it: two frames on)
+        const isHit = (you.dmgHits || 0) > hits0, rolledNow = !!you.roll;
+        if (isHit && isRunning) window.__rt.step(2);
+        const isLetGo = isHit && eng.missionRunning();
         if ((you.dmgHits || 0) > hits0) {
           hits0 = you.dmgHits;
           let near = null, best = 99;
           for (const { car } of game.ai) { const d = Math.hypot(car.x - you.x, car.y - you.y); if (d < best) { best = d; near = car; } }
-          end = { how: you.roll ? 'ROLLED OVER' : 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
+          end = { how: rolledNow ? 'ROLLED OVER' : 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
           end.kinds = kinds.filter((one) => one[0] > frame - 12).slice(-4).map((one) => one[1]);
           end.at = at0.map((one) => +one.toFixed(1)); end.heading = +you.heading.toFixed(2);
           end.dv = +Math.hypot(you.vx - v0[0], you.vy - v0[1]).toFixed(1); end.off = +past[past.length - 1][0].off.toFixed(1);
@@ -141,7 +145,7 @@ async function runTry({ leg, who, seed }) {
               kmh: Math.round(my.v * 3.6), its: Math.round(a.v * 3.6), mySlow: +((mine.v - my.v) / 0.5).toFixed(1), itsSlow: +((b.v - a.v) / 0.5).toFixed(1),
               // (metres each moved across the road toward the other in the last half second)
               iMoved: +((my.off - mine.off) * toIt).toFixed(2), itMoved: +(-(a.off - b.off) * toIt).toFixed(2), wasGap: +wrap(b.s - mine.s).toFixed(1), turn: Math.round(turnAhead(my.s, 45)) });
-          } else if (!you.roll) end.how = 'object';
+          } else if (!rolledNow) end.how = 'object';
           if (isLetGo) { excused.push(end); end = null; }
         } else if (hasRun && !isRunning) {
           const timed = laps[1];
