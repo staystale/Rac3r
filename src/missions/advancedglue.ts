@@ -10,7 +10,9 @@ import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
-import { beginLessonVoice, endLessonVoice, stepLessonVoice } from './instructorglue.ts';
+import { beginLessonVoice, endLessonVoice, setBoxAway, stepLessonVoice }
+  from './instructorglue.ts';
+import { isBoxAway } from './lessonpath.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
 import { NIGHT_CONES, boxCones, boxGuideCones, pathCones, ringCones, skidCones }
   from './lessonlay.ts';
@@ -61,6 +63,7 @@ function spotsTwo(lessonId: LessonId): ConeSpot[] {
 
 /** Takes the lesson's cones off the track. */
 export function clearLesson(): void {
+  setBoxAway(false);
   const old = new Set(cones);
   if (old.size) game.cones.cull((obj: Loose) => !old.has(obj));
   cones = [];
@@ -144,6 +147,7 @@ export function stepAdvanced(state: LessonState, dt: number): void {
     keepParts(state);
   }
   stepLessonVoice(state.cues, dt);
+  if (FIX.lessonpath) setBoxAway(isBoxAway(state));
   state.cues = [];
 }
 

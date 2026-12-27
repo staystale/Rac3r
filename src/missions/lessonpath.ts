@@ -16,6 +16,8 @@ const EARLY_HOLD_S = 0.3, FOOT_M = 22, IDLE_S = 3;
 const EASE_M = 16;
 // rad of slip on the water that is the back stepping out, and for how long, s
 const WATER_SLIP_RAD = 0.3, WATER_SLIP_S = 0.2;
+// m past the cluster's middle where it counts as passed (the instructor's box may come back)
+const CLUSTER_PAST_M = 3;
 // the cones: the cluster's three first, then the path's
 const CLUSTER = 3;
 
@@ -60,8 +62,13 @@ function throughPath(state: LessonState, sample: LessonSample, speed: number): v
   if (holdFor(state, 'idle', speed < NUM.STILL_MPS && sample.y < endY, sample.dt) > IDLE_S) {
     say(state, 'lesPathGo', false, 6);
   }
+  if (sample.y > clusterY + CLUSTER_PAST_M) state.mem.passedCluster = 1;
   if (sample.y >= endY) state.done = true;
 }
+
+/** @returns whether the instructor's box is away: over the line until the cluster is passed */
+export const isBoxAway = (state: LessonState): boolean => state.id === 'adv1'
+  && state.mem.crossed === 1 && state.mem.passedCluster !== 1;
 
 /**
  * One step of lesson 1 as a path.
