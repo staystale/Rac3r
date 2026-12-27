@@ -23,6 +23,7 @@ const { gripCircle } = await import('./scratch/advdrivers.mjs');
 const { FIX } = await import('../src/core/fixes.ts');
 const { NUM } = await import('../src/missions/advanced.ts');
 const lay = await import('../src/missions/lessonlay.ts');
+const { LANE_LAY, NIGHT2_BOX, NIGHT2_ROUTE, NIGHT2_START_Y, laneCones } = await import('../src/missions/lessonlay2.ts');
 
 Lab.setLevel('testcentre');
 const only = process.argv.slice(2).find((word) => word.startsWith('adv'));
@@ -41,6 +42,11 @@ const SETUPS = {
   adv3: { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, ...north, cones: lay.ringCones() },
   adv4: { x: 2, y: 22, ...north, cones: lay.NIGHT_CONES, ground: () => DAMP, isDark: true },
 };
+// (?clearlessons: lesson 2's lane and box run south, lesson 4's lap starts on the spine and has no cones)
+if (FIX.clearlessons) {
+  SETUPS.adv2 = { x: LANE_LAY.x, y: LANE_LAY.startY, ...north, cones: laneCones() };
+  SETUPS.adv4 = { x: 2, y: NIGHT2_START_Y, ...north, cones: [], ground: () => DAMP, isDark: true };
+}
 
 /** @returns whether the car covers a cone */
 function covers(car, cone) {
@@ -52,7 +58,7 @@ function covers(car, cone) {
 
 const asked = new Map(), said = new Map(), fails = [];
 /** Drives one run and keeps what was asked for and what was said. */
-function drive(lessonId, label, driver, { maxS = 95, downFrom = 0, place = null } = {}) {
+function drive(lessonId, label, driver, { maxS = 95, downFrom = 0, place = null, feed = null } = {}) {
   if (only && only !== lessonId) return;
   const setup = SETUPS[lessonId], build = LENT_BUILD[lessonId];
   const carId = ADV_MISSIONS.find((mission) => mission.id === lessonId).car;
@@ -82,10 +88,16 @@ function drive(lessonId, label, driver, { maxS = 95, downFrom = 0, place = null 
     step(car, pedals, dt);
     t += dt;
     setup.cones.forEach((cone, i) => { down[i] ||= covers(car, cone); });
+    // (feed: a sample the car does not make, to reach a rule the physics seldom does)
     stepLessonTwo(state, { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
       yawRate: car.yawRate, throttle: pedals.throttle, brake: pedals.brake,
       handbrake: pedals.handbrake, carLenM: car.spec.len, lightsOn: lit, isDark: !!setup.isDark,
-      frontLocked: !!car.t.lockedF, knocked: down });
+      frontLocked: !!car.t.lockedF, knocked: down, ...(feed ? feed(t) : {}) });
+    // (?clearlessons: the first turn done, the car is put back at the lane's start)
+    if (state.mem.putBack === 1) {
+      state.mem.putBack = 0;
+      reset(car, from.x, from.y, from.heading);
+    }
     for (const cue of state.cues) {
       if (!cues.at(-1)?.startsWith(cue.idea + '@')) cues.push(cue.idea + '@' + t.toFixed(1));
       if (!asked.has(cue.idea)) asked.set(cue.idea, `${label}, ${t.toFixed(1)} s`);
@@ -202,6 +214,74 @@ drive('adv1', 'drives round, never slides', (car) => gripCircle(car, 6.4, 13, PA
 }
 
 // ---------------------------------------------------------------- 2 HANDBRAKE TURNS
+if (FIX.clearlessons) {
+  // 2 as a lane: the same ways to lose a turn, down the screen
+const box = drivers.laneDriver('good', 10);
+/** The good driver, with its pedals changed for the seconds after the first pull. */
+const afterPull = (change) => (car, t, memo) => {
+  const out = box(car, t, memo);
+  return memo.phase === 'pull' ? { ...out, ...change(t - memo.t0, out, car) } : out;
+};
+drive('adv2', 'good: left, then right', box);
+drive('adv2', 'the wrong way round', drivers.laneDriver('wrong'));
+drive('adv2', 'waits outside', drivers.laneDriver('lazy'));
+drive('adv2', 'far too slow to pull', drivers.laneDriver('slow'));
+// (just under the speed the pull needs, m/s)
+const NEAR_PULL = NUM.L2_PULL_MPS - 0.1;
+drive('adv2', 'a little too slow to pull', (car, t, memo) => {
+  const out = box(car, t, memo);
+  return car.y > LANE_LAY.pullY - 1 ? { steer: 0, throttle: 0.2,
+    handbrake: speedOf(car) < NEAR_PULL ? 1 : 0,
+    brake: speedOf(car) > NEAR_PULL ? 0.2 : 0 } : out;
+}, { maxS: 12 });
+drive('adv2', 'a little too slow, in the zone', () => ({ handbrake: 1 }), { maxS: 4,
+  place: { x: LANE_LAY.x, y: LANE_LAY.pullY - 1, heading: Math.PI / 2, speed: NUM.L2_PULL_MPS - 0.4,
+    mem: { stage: 1, turns: 0 } } });
+drive('adv2', 'pulls, no gas after', (car, t, memo) => (memo.pulled || memo.phase === 'pull'
+  ? { steer: (memo.pulled = true) && t - memo.t0 < 1 ? -1 : -0.2, throttle: 0,
+    handbrake: t - memo.t0 < 0.3 ? 1 : 0 } : box(car, t, memo)), { maxS: 30 });
+drive('adv2', 'pulls and gas, no lock', drivers.laneDriver('short'));
+for (const throttle of [0, 0.4]) {
+  drive('adv2', `pulls, then goes straight on, gas ${throttle}`, (car, t, memo) => {
+    if (memo.phase !== 'pull') return box(car, t, memo);
+    const age = t - memo.t0;
+    return { steer: 0, handbrake: age < 0.3 ? 1 : 0, throttle: speedOf(car) < 3 ? throttle : 0,
+      brake: age > 0.3 && speedOf(car) > 3 ? 0.8 : 0 };
+  }, { maxS: 30 });
+}
+for (const [turned, label] of [[-1.4, 'nearly round, stops turning'], [-0.7, 'a third round']]) {
+  drive('adv2', label, (car) => ({ throttle: speedOf(car) < 2 ? 0.3 : 0.21, brake: 0.2 }), {
+    maxS: 13, place: { x: LANE_LAY.x, y: LANE_LAY.gateY + 12, heading: Math.PI / 2 + turned, speed: 1,
+      mem: { stage: 1, pulled: 1, pulledAt: 0, turned, lastH: Math.PI / 2 + turned, gasS: 1 } } });
+}
+drive('adv2', 'nearly round, then straightens', afterPull((age) => (age > 1.2 && age < 3.4
+  ? { steer: 0, throttle: 0.4 } : {})), { maxS: 30 });
+drive('adv2', 'keeps the lock on', drivers.laneDriver('nocounter'));
+drive('adv2', 'round, then waits', (car, t, memo) => (memo.phase === 'out' ? { brake: 1 }
+  : box(car, t, memo)), { maxS: 30 });
+drive('adv2', 'one turn, then too long outside', (car, t, memo) => (memo.turn === 1
+  ? { brake: 1 } : box(car, t, memo)));
+for (const offDeg of [70, 95]) {
+  drive('adv2', `out of the gate ${offDeg} degrees crooked`, () => ({ steer: 0 }), { maxS: 4,
+    place: { x: LANE_LAY.x, y: LANE_LAY.gateY + 1.5, heading: -Math.PI / 2 - offDeg * Math.PI / 180,
+      speed: 6, slipRad: offDeg * Math.PI / 180, mem: { stage: 1, pulled: 1, pulledAt: 0,
+        turned: -2.2, lastH: -Math.PI / 2 - offDeg * Math.PI / 180 } } });
+}
+drive('adv2', 'two cones down', box, { downFrom: 2 });
+drive('adv2', 'three cones down', box, { downFrom: 3 });
+
+  // (the ways out of the gate the area leaves open: crawling straight on with the gas, one turn then time)
+  drive('adv2', 'pulls, crawls straight on with gas', (car, t, memo) => {
+    if (memo.phase !== 'pull') return box(car, t, memo);
+    const age = t - memo.t0;
+    return { steer: 0, handbrake: age < 0.3 ? 1 : 0, throttle: speedOf(car) < 1.5 ? 0.5 : 0,
+      brake: age > 0.3 && speedOf(car) > 1.5 ? 0.8 : 0 };
+  }, { maxS: 30 });
+  drive('adv2', 'one turn done, then waits at the start', () => ({ brake: 1 }), { maxS: 100,
+    place: { mem: { turns: 1 } } });
+  drive('adv2', 'lane: out of the area', drivers.laneDriver('wide'));
+  drive('adv2', 'lane: the second turn left again', drivers.laneDriver('leftleft', 10));
+} else {
 const box = drivers.boxDriver('good');
 /** The good driver, with its pedals changed for the seconds after the first pull. */
 const afterPull = (change) => (car, t, memo) => {
@@ -255,8 +335,10 @@ for (const offDeg of [70, 95]) {
 drive('adv2', 'two cones down', box, { downFrom: 2 });
 drive('adv2', 'three cones down', box, { downFrom: 3 });
 
+}
+
 // ---------------------------------------------------------------- 3 DRIFT CONTROL
-const ring = drivers.ringDriver(12, 0.45);
+const ring = drivers.ringDriver(12, 0.45, 'good', FIX.clearlessons ? 8.5 : 12);
 /** The good driver until so many s of slide are held, then another way. */
 const afterSlide = (heldS, after) => (car, t, memo, state) => (memo.over || (state.mem.chain ?? 0)
   > heldS ? { steer: 0, throttle: 0, ...after(car, memo.over ??= t, t) } : ring(car, t, memo, state));
@@ -266,6 +348,15 @@ const lap = (car) => {
     RING_LAY.y + RING_LAY.R * Math.sin(ahead), 7);
 };
 drive('adv3', 'good', ring);
+// (a spin inside the ring: put down sliding on the spot, with the slide held first or not)
+if (FIX.clearlessons) {
+  const ON_RING = { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, heading: Math.PI / 2, speed: 8, slipRad: 1.4 };
+  // (a spin held 1.5 s while moving: the physics stalls first, so the sample is fed)
+  const SPUN = () => ({ x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, heading: 0, vx: 0, vy: 9 });
+  drive('adv3', 'spins (fed)', () => ({}), { maxS: 5, feed: SPUN });
+  drive('adv3', 'held the slide, then spins (fed)', () => ({}), { maxS: 5, feed: SPUN,
+    place: { mem: { begun: 1, best: 2.4, chain: 2.4, slideS: 2.4 } } });
+}
 drive('adv3', 'too gentle, never slides', drivers.ringDriver(11, 'grip', 'lazy'));
 drive('adv3', 'goes in too quickly, stays on the road', (car) => gripCircle(car, 12, RING_LAY.R, RING_LAY,
   0.05), { maxS: 15 });
@@ -295,6 +386,40 @@ drive('adv3', 'seven cones down', ring, { downFrom: 7 });
 drive('adv3', 'eight cones down', ring, { downFrom: 8 });
 
 // ---------------------------------------------------------------- 4 NIGHT AND WET
+if (FIX.clearlessons) {
+  // 4 as one lap: three paces, no lights, out of the area, the box
+  const lapOf = (pace, style) => drivers.lapDriver(NIGHT2_ROUTE, pace, style);
+  drive('adv4', 'lap: calm', lapOf(8.9), { maxS: 140 });
+  drive('adv4', 'lap: normal', lapOf(13.4), { maxS: 140 });
+  drive('adv4', 'lap: quick', lapOf(17.9), { maxS: 140 });
+  // the end of the lap: the car meets the box another way each time (as the old lap's were)
+  const lapGood = lapOf(13.4);
+  const atEnd = (after) => (car, t, memo) => (t > 30 && car.y > 76 && car.x < 4 && car.vy > -0.5
+    ? after(car, memo, t) : lapGood(car, t, memo));
+  const boxAt = NIGHT2_BOX.y - NIGHT2_BOX.len / 2;
+  drive('adv4', 'stops short, rolls in', atEnd((car, memo) => {
+    if (speedOf(car) < 0.3 && car.y < boxAt) memo.stopS = (memo.stopS ?? 0) + dt;
+    return (memo.stopS ?? 0) > 2.5 ? { throttle: car.y < NIGHT2_BOX.y - 1 ? 0.25 : 0,
+      brake: car.y < NIGHT2_BOX.y - 1 ? 0 : 1 } : { brake: car.y > boxAt - 14 ? 0.7 : 0 };
+  }), { maxS: 140 });
+  drive('adv4', 'stops just past, backs in', atEnd((car, memo) => {
+    if (speedOf(car) < 0.3 && car.y > NIGHT2_BOX.y + 4) memo.stopS = (memo.stopS ?? 0) + dt;
+    if ((memo.stopS ?? 0) > 2.5) return car.y > NIGHT2_BOX.y + 1 ? { reverse: 0.5 } : { brake: 1 };
+    return { throttle: car.y < boxAt && speedOf(car) < 5 ? 0.3 : 0,
+      brake: car.y > NIGHT2_BOX.y + 4.5 ? 1 : speedOf(car) > 6 ? 0.6 : 0 };
+  }), { maxS: 140 });
+  drive('adv4', 'rolls past slowly', atEnd((car) => ({ throttle: speedOf(car) < 3 ? 0.25 : 0,
+    brake: speedOf(car) > 3.5 ? 0.6 : 0 })), { maxS: 140 });
+  drive('adv4', 'goes past fast', atEnd(() => ({ throttle: 0.6 })), { maxS: 140 });
+  drive('adv4', 'a crawl, out of time near the end', lapOf(4.6), { maxS: 140 });
+  drive('adv4', 'out of time far from the end', (car, t, memo) => (t > 40 ? { brake: 1 }
+    : lapGood(car, t, memo)), { maxS: 140 });
+  drive('adv4', 'lap: no lights', (car, t, memo) => ({ ...lapOf(13.4)(car, t, memo), lights: false }),
+    { maxS: 20 });
+  drive('adv4', 'lap: off the road', () => ({ throttle: 0.6, steer: 0.3 }), { maxS: 20 });
+  drive('adv4', 'the back steps out on the wet', () => ({ throttle: 0.2 }), { maxS: 4,
+    place: { x: 60, y: 63.3, heading: Math.PI, speed: 12, slipRad: 0.45, isLit: true } });
+} else {
 const night = (style) => drivers.nightDriver(((auto) => (car) => auto.drive(car, dt))(
   createAutoDriver(drivers.routeSubtrack())), style);
 const boxAt = NIGHT_BOX.y - NIGHT_BOX.len / 2;
@@ -337,6 +462,8 @@ drive('adv4', 'the back steps out on the wet', () => ({ throttle: 0.2 }), { maxS
   place: { x: 60, y: 60.2, heading: 0, speed: 12, slipRad: 0.45, isLit: true } });
 drive('adv4', 'four cones down', night('good'), { downFrom: 4 });
 
+}
+
 // ---------------------------------------------------------------- the list
 // (the ends the engine's own touch and reset rules give: the same tip for every lesson)
 const ENGINE_TIPS = ['lesTipHit', 'lesTipReset', 'lesTipRolled'];
@@ -356,7 +483,15 @@ const RETIRED = ['lesSkidOpen', 'lesSkidFoot', 'lesSkidBrake', 'lesSkidStopped',
   'lesNightOpen', 'lesNightLeft1', 'lesNightLeft2', 'lesNightBox'];
 // (the lessons' say-at-a-pass lines are not said with ?praise)
 const PRAISED_AT_PASS = ['lesDriftDone', 'lesNightDone', 'lesHbDone', 'lesSkidDone'];
-const SKIPPED = [...OTHERS, ...(FIX.lessonpath ? RETIRED : PATH_IDEAS),
+// (?clearlessons: its new lines, and the lines of ?lessonpath it replaces)
+const COURSE_IDEAS = ['lesWeaveOpen', 'lesWeaveBack', 'lesBoxOpen', 'lesHbSlow', 'lesRingOpen',
+  'lesLapOpen', 'lesLapTime', 'lesLapRound', 'lesLapLong', 'lesLapPark', 'lesLapSpine', 'lesLapNow', 'lesTipArea'];
+const RETIRED_COURSE = ['lesPathOpen', 'lesHbOpenP', 'lesHbZone', 'lesHbFasterP', 'lesNightOpenP',
+  'lesNightP1', 'lesNightP2', 'lesNightP3', 'lesNightP5', 'lesNightRound1', 'lesNightAlong',
+  'lesNightRound2', 'lesNightTime', 'lesTipTime', 'lesNearRoute', 'lesNearNightCone', 'lesTipRoute',
+  'lesTipNightCone', 'lesTipPath', 'lesDriftOpen', 'lesDriftSlowIn', 'lesDriftQuick'];
+const SKIPPED = [...OTHERS, ...(FIX.clearlessons ? [...RETIRED, ...RETIRED_COURSE] : [...COURSE_IDEAS,
+  ...(FIX.lessonpath ? RETIRED : PATH_IDEAS)]),
   ...(FIX.praise ? (FIX.lessonpath ? ['lesPathBrake'] : []) : PRAISE_IDEAS),
   ...(FIX.praise ? PRAISED_AT_PASS : [])];
 const lessonOf = { lesSkid: 'adv1', lesHb: 'adv2', lesDrift: 'adv3', lesNight: 'adv4' };

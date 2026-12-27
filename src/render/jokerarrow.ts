@@ -2,6 +2,7 @@
 // translucent white arrow outlined dark, rotated to its heading, drawn by render/road.ts.
 import type { LEVEL } from '../world/state.ts';
 import { testArrows } from '../world/testmarks.ts';
+import { bentArrowOutline } from './bentarrow.ts';
 // (what the arrow needs of the road context: the canvas and the world-to-screen helpers)
 interface RoadCtx {
   view: { ctx: CanvasRenderingContext2D };
@@ -18,20 +19,29 @@ type JokerArrow = NonNullable<NonNullable<typeof LEVEL.joker>['arrows']>[number]
  * @param alpha the pulse alpha
  * @param pxPerM pixels per metre
  */
-export function drawJokerArrow(ctx: RoadCtx, arrow: JokerArrow, alpha: number, pxPerM: number) {
+export function drawJokerArrow(ctx: RoadCtx, arrow: NonNullable<JokerArrow> & { bend?: number },
+  alpha: number, pxPerM: number) {
   const { view, toScreenX, toScreenY } = ctx;
   const arrowLen = arrow!.len || 7;
   view.ctx.save(); view.ctx.translate(toScreenX(arrow!.x),
     toScreenY(arrow!.y)); view.ctx.rotate(arrow!.rot);
   view.ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
   view.ctx.beginPath();
-  view.ctx.moveTo(arrowLen * 0.5 * pxPerM, 0);
-  view.ctx.lineTo(0, -arrowLen * 0.42 * pxPerM);
-  view.ctx.lineTo(0, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.42 * pxPerM);
+  if (arrow.bend) {
+    // (a bent arrow, ?clearlessons: render/bentarrow.ts)
+    bentArrowOutline(arrowLen, arrow.bend).forEach(([offX, offY], i) => {
+      if (i) view.ctx.lineTo(offX * pxPerM, offY * pxPerM);
+      else view.ctx.moveTo(offX * pxPerM, offY * pxPerM);
+    });
+  } else {
+    view.ctx.moveTo(arrowLen * 0.5 * pxPerM, 0);
+    view.ctx.lineTo(0, -arrowLen * 0.42 * pxPerM);
+    view.ctx.lineTo(0, -arrowLen * 0.16 * pxPerM);
+    view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, -arrowLen * 0.16 * pxPerM);
+    view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, arrowLen * 0.16 * pxPerM);
+    view.ctx.lineTo(0, arrowLen * 0.16 * pxPerM);
+    view.ctx.lineTo(0, arrowLen * 0.42 * pxPerM);
+  }
   view.ctx.closePath();
   view.ctx.fill();
   view.ctx.strokeStyle = `rgba(20,22,28,${(alpha * 0.8).toFixed(3)})`;

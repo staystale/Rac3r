@@ -35,6 +35,8 @@ const lesson = (missionId: string): string => 'MISSION ' + missionNumber(mission
  * @returns the cards
  */
 function lessonCards(lessonId: keyof typeof LESSON_BRIEFS): GuideCard[] {
+  // (?clearlessons: the start card is the goal card alone, one headline and one line)
+  if (FIX.clearlessons) return [];
   const brief = LESSON_BRIEFS[lessonId];
   const title = ADV_LESSONS.find((one) => one.id === lessonId)!.title;
   const steps = brief.slice(0, -1), ending = brief[brief.length - 1];

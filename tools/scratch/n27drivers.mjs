@@ -4,6 +4,7 @@
 // `style`: 'good' does the skill, 'lazy' ignores the teacher, and the named misses fail a way.
 // The node check (advancedreaders2.mjs) and the page runner (n27-lessons-run.mjs) drive the same.
 import { PATH_LAY } from '../../src/missions/lessonlay.ts';
+import { LANE_LAY } from '../../src/missions/lessonlay2.ts';
 import { SKID_LAY, BOX_LAY, RING_LAY, NIGHT_ROUTE, NIGHT_BOX } from '../../src/missions/lessonlay.ts';
 import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
 import { gripCircle } from './advdrivers.mjs';
@@ -250,5 +251,100 @@ export function pathDriver(style = 'good', side = 1) {
     if (style === 'lock') return { steer: side, brake: since < 3 ? 1 : 0 };
     if (style === 'slide') return { steer: since < 1.5 ? side : -side * 0.3, throttle: since < 1.5 ? 1 : 0 };
     return { steer, throttle: 0, brake: style === 'dab' && since < 0.4 ? 0.35 : 0 };
+  };
+}
+
+// ---------------------------------------------------------------- lesson 2 as a lane (?clearlessons)
+/**
+ * Lesson 2 as one coned lane into one box, run south: in at the entry speed, pull and steer over to
+ * the side of the turn (left first, then right), let go and counter steer, out of the lane. Styles:
+ * good, slow (a pull under 20 mph), wrong (the wrong way first), wide (drives out of the area).
+ */
+export function laneDriver(style = 'good', entryMps = 10) {
+  const Z = LANE_LAY;
+  return (car, t, memo, state) => {
+    const speed = speedOf(car);
+    memo.turn ??= 0;
+    memo.phase ??= 'in';
+    const side = memo.turn === 0 || style === 'leftleft' ? -1 : 1;
+    if (style === 'wide') return goTo(car, Z.x + 40, Z.startY + 20, 8);
+    if (style === 'lazy') return car.y > Z.gateY - 4 ? { brake: 1 } : goTo(car, Z.x, Z.gateY - 3, 3);
+    if (memo.phase === 'in') {
+      if (car.y > Z.pullY && speed > (style === 'slow' ? 4 : 8.5)) { memo.phase = 'pull'; memo.t0 = t; }
+      // (short: a tap of the handbrake, a short lock; nocounter: the lock held for good)
+      return goTo(car, Z.x, Z.pullY + 14, style === 'slow' ? 6 : entryMps, 3);
+    }
+    if (memo.phase === 'pull') {
+      const age = t - memo.t0, wrongSide = style === 'wrong' ? -side : side;
+      if (age > 3.4 && style !== 'nocounter') memo.phase = 'out';
+      const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
+      const lock = style === 'nocounter' ? 9 : style === 'short' ? 0.3 : 2.4;
+      const steer = age < lock ? wrongSide : clamp(-beta * 2, -1, 1);
+      return { steer, throttle: age > 0.2 ? 1 : 0, handbrake: age < (style === 'short' ? 0.1 : 0.5) ? 1 : 0 };
+    }
+    if (state && (state.mem.turns ?? 0) > memo.turn) { memo.turn = state.mem.turns; memo.phase = 'in'; memo.t0 = undefined; }
+    // out: first back to the lane's middle (so the gate is met straight), then up the lane
+    return goTo(car, Z.x, car.y > Z.gateY + 10 ? Z.gateY + 4 : Z.gateY - 20, 8, 3);
+  };
+}
+
+// ---------------------------------------------------------------- lesson 4 as one lap (?clearlessons)
+/**
+ * A person-like lap of the south-east block: lights on at once, steer at a point ahead on the lap's
+ * line, a speed that fits the bend (a share of the grip) up to the pace, and a stop in the box.
+ * @param route the lap's line (NIGHT2_ROUTE)
+ * @param paceMps the speed on the straights, m/s
+ */
+export function lapDriver(route, paceMps, style = 'good') {
+  const pts = []; // dense, 1 m
+  for (let i = 0; i < route.length - 1; i++) {
+    const [ax, ay] = route[i], [bx, by] = route[i + 1], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(len));
+    for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
+  }
+  pts.push(route[route.length - 1]);
+  const bendAt = (i) => { const a = pts[Math.min(pts.length - 1, i + 8)], b = pts[i], c = pts[Math.min(pts.length - 1, i + 16)];
+    return Math.abs(wrapPi(Math.atan2(c[1] - a[1], c[0] - a[0]) - Math.atan2(a[1] - b[1], a[0] - b[0]))) / 8; };
+  return (car, t, memo) => {
+    const speed = speedOf(car);
+    memo.idx ??= 0;
+    let best = memo.idx, bestD = Infinity;
+    for (let i = Math.max(0, memo.idx - 5); i < Math.min(pts.length, memo.idx + 60); i++) {
+      const gap = Math.hypot(pts[i][0] - car.x, pts[i][1] - car.y);
+      if (gap < bestD) { bestD = gap; best = i; }
+    }
+    memo.idx = best;
+    const look = Math.min(pts.length - 1, best + Math.round(5 + speed * 0.7));
+    const want = Math.atan2(pts[look][1] - car.y, pts[look][0] - car.x);
+    const steer = clamp(wrapPi(want - car.heading) * 2.2, -1, 1);
+    let target = paceMps;
+    for (let k = 0; k < 40; k += 4) target = Math.min(target, Math.sqrt(3.2 / Math.max(0.002, bendAt(Math.min(pts.length - 2, best + k)))));
+    // the stop: the box is at y 92 on the last leg
+    const left = pts.length - 1 - best;
+    if (left < 40) target = Math.min(target, Math.sqrt(Math.max(0, left - 12)) * 1.6);
+    if (left < 14) target = 0;
+    const lights = memo.lit ? {} : { lights: true };
+    memo.lit = true;
+    return { steer, throttle: speed < target ? Math.min(1, 0.3 + (target - speed) * 0.4) : 0, brake: speed > target + 0.4 ? Math.min(1, (speed - target) * 0.5) : (target === 0 && speed < 1 ? 1 : 0), ...lights };
+  };
+}
+
+/** Lesson 2's lane at a steady throttle (a first-timer's), pulling at the arrow whatever the speed. */
+export function laneThrottle(throttle) {
+  const Z = LANE_LAY;
+  return (car, t, memo, state) => {
+    memo.turn ??= 0; memo.phase ??= 'in';
+    const side = memo.turn === 0 ? -1 : 1, speed = speedOf(car);
+    if (memo.phase === 'in') {
+      if (car.y >= Z.pullY) { memo.phase = 'pull'; memo.t0 = t; (memo.pulls ??= []).push({ mph: speed / 0.44704, x: car.x, y: car.y, turn: memo.turn }); }
+      return goTo(car, Z.x, Z.pullY + 14, 99, 3).steer !== undefined ? { steer: goTo(car, Z.x, Z.pullY + 14, 99, 3).steer, throttle } : { throttle };
+    }
+    if (memo.phase === 'pull') {
+      const age = t - memo.t0;
+      if (age > 3.4) memo.phase = 'out';
+      const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
+      return { steer: age < 2.4 ? side : clamp(-beta * 2, -1, 1), throttle: age > 0.2 ? 1 : 0, handbrake: age < 0.5 ? 1 : 0 };
+    }
+    if (state && (state.mem.turns ?? 0) > memo.turn) { memo.turn = state.mem.turns; memo.phase = 'in'; }
+    return goTo(car, Z.x, car.y > Z.gateY + 10 ? Z.gateY + 4 : Z.gateY - 20, 8, 3);
   };
 }
