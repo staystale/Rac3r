@@ -24,7 +24,7 @@ export const SKID_LAY = {
  */
 export const PATH_LAY = {
   x: -100, startY: 24, lineY: 58, roadM: 3.5, wideM: 5, wideToY: 82, clusterY: 88,
-  clusterR: 0.7, endY: 112, stepM: 6,
+  clusterR: 0.7, endY: 112, stepM: 3,
 };
 
 /** @returns half the path's width at this y, m */
