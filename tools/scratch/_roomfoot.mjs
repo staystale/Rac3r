@@ -41,5 +41,5 @@ for (const [width, height] of [[390, 660], [844, 390]]) {
   await context.close();
 }
 await browser.close();
-server.stop?.();
+server.stop();
 process.exit(bad ? 1 : 0);
