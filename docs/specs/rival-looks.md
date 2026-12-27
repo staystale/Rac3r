@@ -37,3 +37,25 @@ Off: the grid as it was.
 - Regulars: an event deals new names each round, so a driver is not yet somebody you meet again
   through a season. Dealing an event's names from its season would do it; that changes the deal.
 - `?fieldblend` deals levels, not kinds: `typesOfField` needs its rows when the two meet.
+
+## The six ranks (?ranklooks, needs ?rivallooks)
+
+The three types become the six ranks of src/story/ranks.ts. The rank alone sets how many sponsors a
+car wears and how big they are, at every track, event, street race and track day; the scene
+(rivallooks.ts SCENE_TRADES) only leans which brand of that size.
+
+| Rank | Paint | Rims | Sponsors (brands, size) |
+|---|---|---|---|
+| ROOKIE | one dull colour, bare grey or black trim | own | 0 or 1, local |
+| AMATEUR | two colours | own, black or white | 1 or 2, local |
+| SEMI-PRO | two colours | silver, white or black, spoked | 2 or 3, local and national |
+| PRO | three contrasting colours | chrome or white | 3 or 4, national, a big one on the bonnet |
+| VETERAN | three colours | gold or chrome | 4 or 5, big on bonnet and boot, a brand on each door |
+| EXPERT | gold second colour, contrasting third | gold or chrome | all 5 spots, top brands on bonnet and boot |
+
+- A driver's rank: the dealt rank (?allblend), else the driver's skill read back onto the career
+  climb (careerramp.ts climbOfSkill) and cut by RIVAL_RANKS.
+- Street cars and track days: same sponsors by rank. A street car's body is one of the paint
+  shop's unusual colours (lime, pink, purple, cyan, orange, amber, blue, green) from AMATEUR up,
+  and its brands lean to dealers, fuel, drink and oil; a race car's lean to its track.
+- node tools/rivallookscheck.mjs ranks checks it.

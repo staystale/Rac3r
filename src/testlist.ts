@@ -20,6 +20,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'it reads SENT. The row counts your clean laps, "3 OF 5 LAPS".',
     wrong: 'Any banner while driving, a different feel with it on, SENT with nothing sent, a '
       + 'lap counted after a reset or a wall.' },
+  { id: 'ranklooks', added: '2026-12-27',
+    name: 'Rivals look as good as their rank (?ranklooks=1)',
+    where: 'Story link + &rivallooks=1&ranklooks=1: an event, then a street race, then a track day',
+    try: 'Six ranks on the grid: ROOKIE plain dull car, AMATEUR two colours and a local sticker, '
+      + 'SEMI-PRO more stickers and better rims, PRO three colours and bigger brands, VETERAN '
+      + 'big brands all over, EXPERT gold with top brands. Same at every track and on the road. '
+      + 'Can you put the cars in order?',
+    wrong: 'Two ranks that look alike, a sticker over a race number, a rival in your colour, a '
+      + 'look you cannot make yourself, a slower start.' },
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
