@@ -17,7 +17,7 @@ type Board = VenueSpec['boards'][number];
  * @returns the shares
  */
 export const sharesOf = (from: number, until: number, count: number): number[] =>
-  Array.from({ length: count }, (_, i) => from + (until - from) * i / Math.max(1, count - 1));
+  Array.from({ length: count }, (_item, i) => from + (until - from) * i / Math.max(1, count - 1));
 
 /**
  * A prop beside the lap at a share and an offset, turned along it (plus a turn).
@@ -56,7 +56,8 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   out.push({ at: [-42, 31], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   // fans along the pits' fence
   for (const share of sharesOf(0.55, 0.62, 4))
-    out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 9, seed: Math.round(share * 90) }));
+    out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 9,
+      seed: Math.round(share * 90) }));
   return out;
 }
 

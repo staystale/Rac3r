@@ -98,12 +98,12 @@ export const MEET_SPEC: VenueSpec = {
 
 // the two levels - built on first use (world/load.ts buildLevel); never in a menu list
 export const GRASSOVAL_LEVELS: Level[] = [
-  { id: 'grassoval-speedway', name: 'Speedway Night', venue: 'Speedway Night', unlisted: true,
+  { id: 'grassoval-speedway', name: 'Speedway Night', venue: 'Speedway Night',
     hour: 22, _lap: () => venueLap(SPEEDWAY_SPEC, 'oval'),
     _build: () => ({ ...venueLevel(SPEEDWAY_SPEC, 'oval', 'grassoval-speedway',
-      'Speedway Night'), unlisted: true, hour: 22 }) } as Level,
-  { id: 'grassoval-meet', name: 'Grass Meeting', venue: 'Grass Meeting', unlisted: true,
+      'Speedway Night'), hour: 22 }) } as Level,
+  { id: 'grassoval-meet', name: 'Grass Meeting', venue: 'Grass Meeting',
     hour: 15, _lap: () => venueLap(MEET_SPEC, 'lap'),
     _build: () => ({ ...venueLevel(MEET_SPEC, 'lap', 'grassoval-meet', 'Grass Meeting'),
-      unlisted: true, hour: 15 }) } as Level,
+      hour: 15 }) } as Level,
 ];

@@ -201,7 +201,8 @@ const CAT_THUMBS = 3;
  */
 // (?story: until the licence the Test mode holds the Test Centre only)
 const inCat = (level: Level, catId: string) => {
-  if (level.unlisted) return false;   // (?grassovals: reached by level id only)
+  // (?grassovals: its two ovals are reached by level id only)
+  if (FIX.grassovals && level.id.startsWith('grassoval-')) return false;
   if (level.id === 'storyhub') return false;   // (?storyhub: your home is never a track)
   if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
   return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;

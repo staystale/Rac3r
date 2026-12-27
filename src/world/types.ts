@@ -534,8 +534,6 @@ export interface Level {
   startLine?: Point[];
   snowy?: boolean;   // a snow-themed stage (weather only): its theme biases the weather
   seams?: boolean;
-  // a level only a level id reaches (?grassovals): never in a menu list (menu/tracks.ts)
-  unlisted?: boolean;
   randomise?: () => void;   // the Grass Track: new random patches every load
   patches?: Patch[];
   stage?: { finish: number };   // rally stage: finish distance
@@ -643,8 +641,6 @@ export interface Sector {
   startDist: number;
   endDist: number;
   surface: Surface;
-  // the look the road is drawn with when not its surface's (a venue's shale: render/road.ts)
-  art?: string;
 }
 
 // A kerb along the road edge. 'left' = the +normal side.

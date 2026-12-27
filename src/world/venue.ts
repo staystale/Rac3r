@@ -25,6 +25,7 @@ import { boxLines, racePits } from "./pitlane.ts";
 import { VENUE_ROAD_M, distToLine, isNearLine, kerbOut, lineLength, pointAlong }
   from "./venuegeo.ts";
 import { laneBehindPole, laneSpawn, venueJoker, venueStartLane } from "./venuejoker.ts";
+import { pitBitSolids } from "./pitbitsolids.ts";
 import { looseGroundFields } from "./venuegrass.ts";
 import { insideKerb, insideLine, nearWater } from "./venueoval.ts";
 import { STACK_RADIUS_M } from "../core/tyresize.ts";
@@ -330,7 +331,7 @@ function traceLayout(spec: VenueSpec, layout: string, scale: number): Subtrack {
   const loose = looseStretches(spec, layout, scale, pts);
   const sectors = layoutSectors(loose);
   if (spec.roadArt) for (const sector of sectors) if (sector.surface !== SURFACES.racetarmac)
-    sector.art = spec.roadArt;
+    Object.assign(sector, { art: spec.roadArt });
   const sub = createSubtrack(pts, VENUE_ROAD_M, sectors, [], true);
   // no kerbs on a loose stretch (nor on a venue with none: spec.kerbless)
   sub.curvedKerbs = spec.innerKerb ? [insideKerb(sub, spec.innerKerb)] : spec.kerbless ? []
@@ -746,7 +747,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
     zones: scenery.zones, covers: scenery.covers, bumps: prepBumps(venueBumps(build)), boards: [],
     seams: false, cones: loose,
     ...(spec.bushless ? {} : { bushes: CIRCUIT_BUSHES }),
-    lanes, barriers, props, solids: solidsFromProps(props), crossings: venueCrossings(props),
+    lanes, barriers, props, solids: [...solidsFromProps(props), ...pitBitSolids(props)], crossings: venueCrossings(props),
     paint: [{ kind: 'chequered', x: sub.pts[0].x, y: sub.pts[0].y, len: 1.6, wid: VENUE_ROAD_M,
       rot: sub.pts[0].heading }, ...splitLinePaint(spec, sub), ...scenery.paint,
       ...(pits ? boxLines(pits) : []), ...handPaint(spec, sub)],

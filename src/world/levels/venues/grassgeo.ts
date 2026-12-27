@@ -19,9 +19,9 @@ const STEP_M = 3;
  */
 export function ovalLoop(half: number, radius: number): Point[] {
   const pts: Point[] = [];
-  const along = (from: number, to: number, y: number): void => {
-    const count = Math.round(Math.abs(to - from) / STEP_M);
-    for (let i = 0; i < count; i++) pts.push([from + (to - from) * i / count, y]);
+  const along = (from: number, until: number, y: number): void => {
+    const count = Math.round(Math.abs(until - from) / STEP_M);
+    for (let i = 0; i < count; i++) pts.push([from + (until - from) * i / count, y]);
   };
   const arc = (centreX: number, from: number): void => {
     const count = Math.round(Math.PI * radius / STEP_M);
@@ -56,7 +56,8 @@ export function kidneyLoop(shape: { halfLength: number; halfWidth: number; dent:
   for (let i = 0; i < count; i++) {
     const phase = 2 * Math.PI * i / count;
     const away = Math.atan2(Math.sin(phase - Math.PI), Math.cos(phase - Math.PI));
-    const push = shape.dent * Math.exp(-((away / shape.dentWidth) ** 2)) * (1 - Math.cos(phase)) / 2;
+    const dentShare = Math.exp(-((away / shape.dentWidth) ** 2)) * (1 - Math.cos(phase)) / 2;
+    const push = shape.dent * dentShare;
     const x = shape.halfLength * Math.sin(phase) * (1 + shape.skew * Math.cos(phase));
     const y = shape.halfWidth * Math.cos(phase) + push;
     pts.push([x * cosT - y * sinT, x * sinT + y * cosT]);
