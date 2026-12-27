@@ -7,11 +7,12 @@ import { SPRITE_PPM } from './shared.ts';
 import { tyreBox } from './cars.ts';
 import { heightsPx, paintSideProfile, profileOf } from './carprofile.ts';
 import type { ProfilePicture } from './carprofile.ts';
-import { accentsOf } from './rollbody.ts';
+import { accentsOf, openings } from './rollbody.ts';
+import { carveSide } from './cardamage.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { shrunkSticker } from './stickershrink.ts';
 import { stickersInLooks } from '../stickers.ts';
-import type { CarSprite, RenderCarSpec } from './types.ts';
+import type { CarSprite, RenderCar, RenderCarSpec } from './types.ts';
 
 /** The flank a side view shows. */
 export type Flank = 'left' | 'right';
@@ -159,13 +160,21 @@ export function dressedSide(spec: RenderCarSpec, picture: ProfilePicture, flank:
  * @param spec the car as drawn (render/cars.ts drawnSpec)
  * @param top its top sprite (its colours along the flank)
  * @param flank which side
+ * @param hurt the car wearing the damage to show (?damagelook; none: whole)
  * @returns the picture, wrapped as the lift draws a sprite
  */
 export function sideView(spec: RenderCarSpec, top: CarSprite,
-  flank: Flank): { c: HTMLCanvasElement } {
+  flank: Flank, hurt?: RenderCar): { c: HTMLCanvasElement } {
   const canvasTop = top.c as HTMLCanvasElement;
   const pixels = canvasTop.getContext('2d')!.getImageData(0, 0, canvasTop.width, canvasTop.height);
   const picture = paintSideProfile(spec, accentsOf(pixels, top.Lp, flank === 'right'));
+  // (the flank shows its damage as a rolled car's does: render/rollbody.ts)
+  if (hurt) {
+    carveSide(hurt, picture.img, picture.Lp, picture.Hp, flank === 'right');
+    if (hurt.partLost && !profileOf(spec).open) {
+      openings(hurt, spec, picture.img, picture, flank === 'right');
+    }
+  }
   // (the left flank is the body picture turned round, its sticker laid on afterwards)
   return { c: dressedCanvas(spec, picture, flank, flank === 'left') };
 }

@@ -182,8 +182,8 @@ function darken(img: ImageData, heightPx: number, span: number[]) {
  * @param picture the side picture
  * @param plus the +y side
  */
-function openings(car: RenderCar, spec: RenderCarSpec, img: ImageData, picture: ProfilePicture,
-  plus: boolean) {
+export function openings(car: RenderCar, spec: RenderCarSpec, img: ImageData,
+  picture: ProfilePicture, plus: boolean) {
   const profile = profileOf(spec), length = picture.Lp, height = picture.Hp,
     scale = length / profile.len, waist = (profile.waist ?? 0.9) * scale,
     clearance = Math.max(1, (spec.rideH ?? 0.13) * scale);

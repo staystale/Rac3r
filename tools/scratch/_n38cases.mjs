@@ -57,6 +57,9 @@ const CASES = [
     limit.engine + 1) }), rack: 7 },
   { tag: 'e-locked', event: locked, carId: carFor(locked), rep: locked.rep, after: { rep: 5 } },
   { tag: 'f-nofit', event: BASE, carId, dress: true, other: wrongId, after: { pick: wrongId } },
+  { tag: 'x-damaged', event: BASE, carId, dress: true, other: E.poolOf(BASE).find((id) => id !== carId
+    && ROSTER.some((row) => row.id === id) && stockLevels(id) && fits(BASE, id, stockLevels(id))),
+    damage: true },
   { tag: 'g-longname', event: longEvent, carId: carFor(longEvent) },
   { tag: 'h-longcar', event: BASE, carId: longCar },
   { tag: 'i-longtrack', event: longTrack, carId: carFor(longTrack) },
@@ -80,7 +83,7 @@ const LINK = LINK_SWITCHES.map((name) => '&' + name + '=1').join('')
   + '&menu=1&loadscreen=0&guide=0&noaudio=1' + extraQuery();
 const errors = [];
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const first = { v: 1, diff: 'game', money: 20000, rep: 400, licences: ['driving', 'ards'],
   owned: [{ id: 'c1', carId, condition: 'good', levels: stock }], done: ['tc5', 'hw-first'],
   tried: true, started: true, market: { seed: 4242, bought: [], saved: [] } };
@@ -175,6 +178,16 @@ async function openCard(item, width, height) {
   await page.waitForTimeout(1200);
   const name = item.event.name.replace(/[.*+?^${}()|[\]\\]/g, (mark) => '\\' + mark);
   await tap(new RegExp(name));
+  if (item.damage) {
+    await page.evaluate(async () => {
+      const { storyStore } = await import('/src/story/store.ts');
+      const first = storyStore().save.owned[0];
+      first.owed = 300;
+      first.hurt = [0.4, 0.2, 0, 0];
+    });
+    await tap(/MORE INFO/, 600);
+    await tap(/LESS INFO/, 900);
+  }
   if (item.after) {
     await page.evaluate(async (change) => {
       const { storyStore } = await import('/src/story/store.ts');

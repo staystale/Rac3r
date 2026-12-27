@@ -14,6 +14,8 @@ import { stepTrafficBody } from "./trafficPhys.ts";
 import { roadCar } from "./trafficDrop.ts";
 import { rebuildCars } from "./trafficSpawn.ts";
 import type { TrafficVehicle } from "./types.ts";
+import { wearLook } from "../hurtwear.ts";
+import type { HurtLook } from "../story/hurtlook.ts";
 
 /** A car parked in a bay. */
 export interface ParkedCar {
@@ -119,8 +121,11 @@ function stepLive(entry: ParkedCar, dt: number): void {
   }
 }
 
-/** A car standing at home: the bay it stands in and the paint, livery and stickers it wears. */
-export interface HomeStand { bay: Bay; livery: Livery | null }
+/**
+ * A car standing at home: the bay it stands in, the paint, livery and stickers it wears, and the
+ * damage it shows (none: whole).
+ */
+export interface HomeStand { bay: Bay; livery: Livery | null; hurt?: HurtLook | null }
 
 /**
  * Stands the cars of your home outside it (?homecars): the home's earlier cars leave, each new
@@ -133,6 +138,7 @@ export function parkHome(ctx: TrafficCtx, stands: HomeStand[]): void {
   for (const stand of stands) {
     const car = roadCar(stand.bay.carId!);
     car.spec = applyLivery({ ...car.spec }, stand.livery);
+    if (stand.hurt) wearLook(car, stand.hurt);
     parkOne(ctx, stand.bay, car);
     const entry = ctx.parked[ctx.parked.length - 1];
     entry.live = true;

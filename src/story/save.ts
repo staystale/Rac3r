@@ -10,6 +10,7 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { toEvents } from './eventsave.ts';
 import type { EventRecord } from './eventsave.ts';
+import { dentsField } from './hurtlook.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -67,8 +68,8 @@ export interface OwnedCar {
    * they are not its model's stock (story/carworth.ts) */
   came?: number[];
   /** ?storycosts: pounds still owed for repairs and fines (the car is locked), and which parts
-   * were hurt (engine, body, suspension, quality: 0-1) */
-  owed?: number; hurt?: number[];
+   * were hurt (engine, body, suspension, quality: 0-1); dents: how it looks (hurtlook.ts) */
+  owed?: number; hurt?: number[]; dents?: string;
   /** ?homecars: how many events it was taken out for (its parked look changes with each) */
   uses?: number;
   /** ?storypaint: its own paint (menu/storycars.ts storyDress): none saved yet = not taken from
@@ -367,13 +368,13 @@ function paintField(data: Record<string, unknown>): { paint?: OwnedPaint } {
  * @param data the parsed car
  * @returns the fields
  */
-function owedField(data: Record<string, unknown>): { owed?: number; hurt?: number[] } {
+function owedField(data: Record<string, unknown>): Pick<OwnedCar, 'owed' | 'hurt' | 'dents'> {
   const owed = typeof data.owed === 'number' && data.owed > 0 ? Math.min(OWED_TOP,
     Math.round(data.owed)) : 0;
   if (!owed) return {};
   const hurt = (Array.isArray(data.hurt) ? data.hurt : []).slice(0, HURT_PARTS)
     .map((part) => (typeof part === 'number' ? Math.min(1, Math.max(0, part)) : 0));
-  return { owed, hurt };
+  return { owed, hurt, ...dentsField(data.dents) };
 }
 
 /**

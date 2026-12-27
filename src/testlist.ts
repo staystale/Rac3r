@@ -23,6 +23,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'It also shows behind / level / ahead of the rivals.',
     wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
       + 'differs from the old card.' },
+  { id: 'damagelook', added: '2026-12-26', name: 'A damaged car looks damaged in Story',
+    where: 'Story link + &damagelook=1: HOME, GARAGE, PAINT, STICKERS, between rounds',
+    try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
+      + 'damage, the same each time, until REPAIR; then it is whole at once. Short of money, '
+      + 'REPAIR still glows: press it and it flickers, gives the error sound and says how much '
+      + 'you are SHORT. With a second, whole car that suits an event, EVENTS stays open and the '
+      + 'card offers to take it; with none it says which car to repair.',
+    wrong: 'A damaged car that looks new, a repaired one with dents, the damage changing between '
+      + 'visits, smoke or loose parts at home, REPAIR taking money you do not have, damage after '
+      + 'a RETRY, a damaged car racing, NEEDS LICENCE or REP hidden behind the damage.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',

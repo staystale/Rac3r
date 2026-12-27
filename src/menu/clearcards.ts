@@ -208,8 +208,8 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
 export function addTyreButton(menu: Menu, panel: HTMLElement,
   info: { save: StorySave; car: OwnedCar; again: () => void }): void {
   const count = info.save.rack?.length ?? 0;
-  const note = count ? count + (count === 1 ? ' SET' : ' SETS') + ' ON YOUR RACK' : 'RACK EMPTY';
-  const button = rowButton(menu, panel, 'CHANGE TYRES', note,
+  const note = count ? count + (count === 1 ? ' SET' : ' SETS') : 'NONE ON RACK';
+  const button = rowButton(menu, panel, 'TYRES', note,
     () => showSeriesTyres(menu, info.car, info.again));
   // (one line, the count at the end: the card must keep START, BACK and MORE INFO in view)
   const text = button.querySelector('.tx') as HTMLElement;
@@ -277,6 +277,8 @@ export interface GoWords {
   isAsk?: boolean;
   /** the reason is already on the card (the padlock line, the car's red line): not said again */
   isQuiet?: boolean;
+  /** the car of yours to take instead (the wrong class, or damaged) */
+  swap?: OwnedCar;
 }
 
 /**

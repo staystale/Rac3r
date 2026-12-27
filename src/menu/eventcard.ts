@@ -6,7 +6,7 @@
 // round. Nothing is drawn while driving.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { askSwapCar, carNameOf } from './swapcar.ts';
+import { askSwapCar } from './swapcar.ts';
 import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
@@ -15,7 +15,8 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { carReasonOf, isLocked } from '../story/runcosts.ts';
+import { carReasonOf } from '../story/runcosts.ts';
+import { carNameOf, garageReasonOf, suitableCars, swapFor } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -78,19 +79,11 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
   const reason = carReasonOf(car);
-  if (reason || !car) return reason;
-  if (fitsEvent(event, car.carId, car.levels)) return '';
+  // (?damagelook: the wrong class is not hidden behind the damage)
+  if (!car || (reason && !FIX.damagelook)) return reason;
+  if (fitsEvent(event, car.carId, car.levels)) return reason;
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
-
-/**
- * The cars that suit an event.
- * @param event the event
- * @param owned the cars in the garage
- * @returns the ones in its bracket (every car when it has none)
- */
-export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): OwnedCar[] =>
-  owned.filter((car) => !event.bands.length || fitsEvent(event, car.carId, car.levels));
 
 /**
  * How the car picked now stands with an event, for the card's YOUR CAR line.
@@ -115,22 +108,12 @@ function carWords(event: StoryEvent, car: OwnedCar, owned: readonly OwnedCar[]):
 function startReason(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
 string {
   const other = swapFor(event, car, owned);
-  return other ? 'TAP TO TAKE YOUR ' + carNameOf(other) : carReason(event, car);
+  if (other) return 'TAP TO TAKE YOUR ' + carNameOf(other);
+  return (FIX.damagelook && garageReasonOf(event, car, owned)) || carReason(event, car);
 }
 
-/**
- * The car of yours to take instead when the one picked now does not suit an event.
- * @param event the event
- * @param car the car picked now
- * @param owned the cars in the garage
- * @returns the first that suits and owes nothing (none: the picked one suits, or none does)
- */
-function swapFor(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
-OwnedCar | undefined {
-  if (car && fitsEvent(event, car.carId, car.levels)) return undefined;
-  return suitableCars(event, owned).find((each) => !isLocked(each));
-}
-
+// the longest TAKE YOUR button words that stay on one line on a phone, characters
+const TAKE_FITS = 22;
 // the share of the ramp a field is at rep 100 on the plain line (rep / 1000)
 const RAMP_PLAIN_AT_100 = 0.1;
 
@@ -440,8 +423,13 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   if (locked) addStopper(right, 'padlock', locked);
   else addTyreStopper(right, event, record, car);
   const again = () => showSeriesCard(menu, event, back, isMore);
-  const isTyres = !!car && !locked && FIX.tyrescreens && !!menu.api.hub;
-  addClearButtons(menu, right, goWords(menu, info, back), { back,
+  const go = goWords(menu, info, back);
+  // (another car of yours suits it, or this one is damaged: the main button takes that car; the
+  // rack on offer would be the wrong car's, so CHANGE TYRES waits)
+  const start: GoWords = go.swap ? { text: 'TAKE YOUR ' + takeName(go.swap) + ' ▶', run: go.run,
+    blocked: '' } : go;
+  const isTyres = !!car && !locked && !go.swap && FIX.tyrescreens && !!menu.api.hub;
+  addClearButtons(menu, right, start, { back,
     moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
@@ -449,6 +437,18 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((venueId) => roundLaps(event, venueId)) });
   }
+}
+
+/**
+ * The name on the TAKE YOUR button: the whole name when the button stays short, else without the
+ * make.
+ * @param car the car to take
+ * @returns the words
+ */
+function takeName(car: OwnedCar): string {
+  const full = carNameOf(car);
+  return ('TAKE YOUR ' + full + ' ▶').length <= TAKE_FITS ? full
+    : full.split(' ').slice(1).join(' ') || full;
 }
 
 /**
@@ -472,6 +472,6 @@ function goWords(menu: Menu, info: GoInfo, back: () => void): GoWords {
   run: () => {
     if (swap) askSwapCar(menu, car, swap, () => showSeriesCard(menu, event, back, info.isMore));
     else if (car) startRound(menu, event, car);
-  }, blocked, isAsk: !!swap,
+  }, blocked, isAsk: !!swap, swap,
   isQuiet: !swap && !!(locked || startReason(event, car, save.owned)) };
 }

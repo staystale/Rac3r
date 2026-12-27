@@ -22,6 +22,7 @@ import * as H from '../src/story/highwayrun.ts';
 import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
+import * as Look from '../src/story/hurtlook.ts';
 import * as Q from '../src/story/streetrace.ts';
 import { startSlotByRep } from '../src/story/gridplace.ts';
 import { racesNow, rivalBuilds } from '../src/story/elusive.ts';
@@ -936,6 +937,65 @@ check('costs: REPAIR pays only when the money covers it, writes the bank line, u
     return R.repairOwed(broke.made, broke.car);
   })() && !R.isLocked(broke.car) && broke.made.money === 300
   && broke.made.payments[0].what === 'Repairs - outstanding' && broke.car.hurt === undefined);
+// ?damagelook: the damage kept on a car that owes repairs, as it looked
+{
+  const wasOn = FIX.damagelook;
+  FIX.damagelook = true;
+  const HIT = { dmg: [0.7, 0.2, 0, 0], crushL: [0.6, 0.1, 0, 0], crushS: [0.3, 0, 0, 0],
+    roofDmg: 0.2, wheelOff: [true, false, false, false], suspOff: [5, 0, 0, 0],
+    tearSize: [0.5, 0, 0, 0], tyreP: [1, 0.4, 0, 1], onRim: [false, false, true, false],
+    partLost: 'bumper:0,wing:0,drop:exhaust:3', partsOff: 17,
+    lampSim: { dead: [true, false, false, false] } };
+  const LATER = { dmg: [0, 0, 0.4, 0], crushL: [0, 0, 0.3, 0], partLost: 'bumper:2,wing:0' };
+  const damaged = (hits, money = 0) => {
+    const { made, car, version } = costSave(), ledger = R.newLedger();
+    made.money = money;
+    for (const hit of hits) R.noteDamage(ledger, car, hit);
+    R.acceptRun(made, version, ledger, car, 'crashout');
+    return { made, car };
+  };
+  const { made, car } = damaged([HIT, LATER]), look = Look.lookOfOwned(car);
+  const near = (one, two) => one.every((share, at) => Math.abs(share - two[at]) < 0.06);
+  check('damage look: a run that cannot be paid keeps the worst of each corner and every part lost, '
+    + 'in ' + car.dents.length + ' characters (' + car.dents + ')',
+  car.dents.length <= 40 && near(look.dmg, [0.7, 0.2, 0.4, 0]) && near(look.crushL,
+    [0.6, 0.1, 0.3, 0]) && near(look.tyreP, [1, 0.4, 0, 1]) && look.wheelOff.join()
+    === 'true,false,false,false' && look.onRim[2] && look.lampDead[0] && !look.lampDead[1]
+    && look.suspOff[0] === 5 && look.partLost === 'bumper:0,wing:0,drop:exhaust:3,bumper:2');
+  const plain = S.encodeSave({ ...made, owned: [{ ...car, dents: undefined }] });
+  const code = S.encodeSave(made), back = S.decodeSave(code).save.owned[0];
+  check('damage look: it survives the save code (' + (code.length - plain.length) + ' characters '
+    + 'more), the same look every time', back.dents === car.dents
+    && JSON.stringify(Look.lookOfOwned(back)) === JSON.stringify(look)
+    && Look.packLook(look) === car.dents);
+  const older = S.decodeSave(plain).save.owned[0], made1 = Look.lookOfOwned(older);
+  check('damage look: a car locked before there was a record gets a look of its own, always the same',
+    older.owed > 0 && !older.dents && made1.crushL.some((share) => share > 0.1)
+    && JSON.stringify(made1) === JSON.stringify(Look.lookOfOwned({ ...older })));
+  const read = (dents, owed = car.owed) => S.decodeSave(S.encodeSave({ ...made,
+    owned: [{ ...car, owed, dents }] })).save.owned[0];
+  check('damage look: a broken record is dropped and the car kept, a car that owes nothing has none',
+    [7, 'zz', car.dents + '<b>', 'Z'.repeat(27), car.dents + 'b9', null, { a: 1 }].every((bad) =>
+      read(bad).dents === undefined && read(bad).owed === car.owed)
+    && read(car.dents, 0).dents === undefined);
+  const dearer = Look.lookOfOwned({ ...older, hurt: [1, 1, 1, 1] });
+  const scrape = Look.lookOfOwned({ ...older, hurt: [0, 0.004, 0, 0.03] });
+  check('damage look: a heavy bill looks worse than a light one, a scrape still shows a dent, only '
+    + 'fines shows none', Math.max(...dearer.dmg) > Math.max(...scrape.dmg)
+    && dearer.wheelOff.every(Boolean) && Math.max(...scrape.crushL) >= 0.1
+    && Look.lookOfOwned({ ...older, hurt: [0, 0, 0, 0] }) === null);
+  const paid = damaged([HIT], 90000), retry = costSave();
+  R.noteDamage(R.newLedger(), retry.car, HIT);
+  check('damage look: a bill paid at ACCEPT and a RETRY leave no record; REPAIR clears it',
+    !paid.car.dents && !paid.car.owed && !retry.car.dents && Look.lookOfOwned(retry.car) === null
+    && (() => {
+      made.money = 90000;
+      return R.repairOwed(made, car) && !('dents' in car) && Look.lookOfOwned(car) === null;
+    })());
+  FIX.damagelook = false;
+  check('damage look: with the switch off nothing is recorded', !damaged([HIT]).car.dents);
+  FIX.damagelook = wasOn;
+}
 const loaned = costSave();
 loaned.made.money = 0;
 B.takeLoan(loaned.made, 'short');

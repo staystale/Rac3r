@@ -13,6 +13,7 @@ import {
 import { isStreet } from './streetrace.ts';
 import type { Fine, RunEnd, RunLedger, Settlement } from './runcosts.ts';
 import type { DamageRead } from './repairbill.ts';
+import type { LookRead } from './hurtlook.ts';
 import { setOnCar } from './tyrebuy.ts';
 import type { HighwayVersion, RunPay } from './highwayrun.ts';
 import type { OwnedCar } from './save.ts';
@@ -115,7 +116,7 @@ export function noteStoryTime(seconds: number): void {
  * reset and the end add what is hurt then).
  * @param damage the car's damage fields
  */
-export function noteStoryDamage(damage: DamageRead): void {
+export function noteStoryDamage(damage: DamageRead & LookRead): void {
   const car = carOut();
   if (FIX.storycosts && current && car && !current.ended) noteDamage(current.ledger, car, damage);
 }
@@ -160,7 +161,7 @@ export function noteStoryFine(fine: Fine): boolean {
  * @param rivalPlaces a championship round: each rival's place by driver slot
  * @param raceS a championship round: your time with penalties, s
  */
-export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0,
+export function endStoryRunAs(end: RunEnd, damage: DamageRead & LookRead, place = 0,
   rivalPlaces: number[] = [], raceS = 0): void {
   if (!FIX.storycosts || !current || current.ended) return;
   noteStoryDamage(damage);
