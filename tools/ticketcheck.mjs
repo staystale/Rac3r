@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 
 for (const name of ['TICKETLOG', 'STORY', 'STORYMONEY', 'STORYCOSTS']) process.env[name] ??= '1';
-const S = await import('../src/story/save.ts');
+const S = { ...await import('../src/story/save.ts'), ...await import('../src/story/savecode.ts') };
 const T = await import('../src/story/tickets.ts');
 const Run = await import('../src/story/storyrun.ts');
 const Heat = await import('../src/ai/policeHeat.ts');

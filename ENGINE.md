@@ -2366,7 +2366,7 @@ TEACHER (worker FE, ?tcexaminer, no new switch; owner 12-21: lessons 1 to 4 need
 
 The foundation of Story mode; spec `docs/specs/story-stage1.md`. `src/story/save.ts` is pure (no
 DOM): the save shape, the start money by difficulty, `sanitise` (every field rebuilt and clamped),
-`migrate` (versions), the SAVE CODE `R3S1-<base64url JSON>-<FNV-1a 8 hex>` (`encodeSave` /
+`migrate` (versions), `src/story/savecode.ts` the SAVE CODE (`encodeSave` /
 `decodeSave`, never throws; the code also copies the name and race number, which on paste go back
 into the profile after the name filter runs again) and `gateOf`. `src/story/store.ts` keeps the
 store (`carsim.story.v1`, apart from the profile) and auto-saves on every change. `src/menu/story.ts`
@@ -2429,6 +2429,13 @@ THE ARDS TEST'S CONES AND FAILS (?ardstest; missions/ardscones.ts, rules in miss
 - Shown by `menu/ticketlist.ts`: the count on the trophy room's plaque, the list by a tap on it or on the tickets' cell in ACCOLADES.
 - A busted run has no place: `ai/hwFlow.ts endRace` gives every row place 0, so the podium is skipped, POS reads -, no place jingle plays and the flag says BUSTED. The results' REP is what is really moved (`runcosts.ts repMoved`).
 - `tools/ticketcheck.mjs` (node, in verify).
+
+## Rep below zero (?repfloor, with ?storycosts and ?storyhub)
+
+- `story/repfloor.ts`: every change of rep that can be a loss goes through `moveRep` (a bust, a street race last or got away from, a championship round last). One loss stops at -9; from -9 any loss is -10, and a save at -10 IS a career that is over (`isCareerOver`), so a reload cannot undo it. Off: rep stops at 0.
+- What is balanced on rep reads `balanceRep` (below 0 counts as 0): `careerPoint`, `gateRepOf`, `nextHome`, `openEventsFor`, a street race's field.
+- A warning waits as a mark in `save.done` until `menu/repcards.ts showRepWarning` has shown it over the home. `storyhome.ts renderHome` shows CAREER OVER in the home's place (MAIN MENU leaves Story, STORY opens on it again); START AGAIN is `restartSave` at the same difficulty.
+- `tools/repfloorcheck.mjs` (node, in verify).
 
 ## Trophies at home (?trophyhome, with ?trophyset)
 

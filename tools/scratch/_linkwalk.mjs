@@ -4,7 +4,7 @@
 // RAC3R_QUERY=... CHECK_PORT=8197 node tools/scratch/_linkwalk.mjs    pictures: tools/scratch/linkwalk/
 //   SAVE_FILE=<a save code's file>: that save only (its name and number too), DEPTH deep (2)
 import { mkdirSync, readFileSync } from 'node:fs';
-import { decodeSave } from '../../src/story/save.ts';
+import { decodeSave } from '../../src/story/savecode.ts';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./linkwalk/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });

@@ -779,4 +779,8 @@ export const FIX = {
   // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
   // no place, and the results' REP line says what was really lost; off, as before
   ticketlog: atLoad('ticketlog'),
+  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0; a warning on
+  // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
+  // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
+  repfloor: atLoad('repfloor'),
 };
