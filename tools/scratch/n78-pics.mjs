@@ -63,7 +63,7 @@ for (const [missionId, name, px, py, ph, mem, size, extra] of SHOTS) {
     st.shared.paused = false;
     if (isCard) localStorage.setItem('carsim.rulesSeen', JSON.stringify({ [id]: 1 }));
     else localStorage.setItem('carsim.rulesSeen', JSON.stringify({ [id]: 1, [id + 'prog']: 1 }));
-    const mission = eng.missionById(id), launch = adv.ADV_LAUNCH[id] || { time: 12, weather: 'clear' };
+    const mission = eng.missionById(id), launch = adv.ADV_LAUNCH[id] || { time: 12, weather: { mode: 'dry', season: 1 } };
     const root = document.getElementById('menu'); root.className = 'gone'; root.innerHTML = '';
     flow.launch(mission.levelId, mission.car, { mission: id, testDrive: true, time: launch.time, weather: launch.weather, learners: 0, ...(adv.LENT_BUILD[id] || {}) });
   }, [missionId, extra === 'card']);
