@@ -1,11 +1,13 @@
 // n28-blendcard.mjs - ?fieldblend IN THE GAME: the event card's FIELD row on a phone screen
 // (390 px, MORE INFO), then START: the drivers that lined up, counted from the game's own field.
 //   SAVE_CODE=... EVENT="CHEAP HATCH" GROUP="CIRCUIT RACING" node tools/scratch/n28-blendcard.mjs
+//   ALL=1: ?allblend, the list and the card alone; no SAVE_CODE: a new career at REP (259) with a hatch
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const { decodeSave } = await import('../../src/story/save.ts');
-const save = decodeSave(process.env.SAVE_CODE.trim()).save;
+const { decodeSave, newSave, addOwnedCar } = await import('../../src/story/save.ts');
+const save = process.env.SAVE_CODE ? decodeSave(process.env.SAVE_CODE.trim()).save : newSave('realish', ['driving', 'ards']);
+if (!process.env.SAVE_CODE) { save.rep = +(process.env.REP || 259); save.pick = 'coarsa-c'; addOwnedCar(save, 'coarsa-c', 'good', 0); }
 if (!save.licences.includes('ards')) save.licences.push('ards');
 save.money = 9000;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
@@ -35,7 +37,7 @@ const tap = async (words) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(1500);
 };
-await page.goto(`${server.url}/?touch=1${LINK_NAMES.map((name) => '&' + name + '=1').join('')}&fieldblend=1&menu=1&loadscreen=0${extraQuery()}`);
+await page.goto(`${server.url}/?touch=1${LINK_NAMES.map((name) => '&' + name + '=1').join('')}&fieldblend=1${process.env.ALL ? '&allblend=1&ranks=1&inclass=1' : ''}&menu=1&loadscreen=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 await tap(/^STORY$/);
@@ -51,6 +53,7 @@ await page.evaluate(() => { const row = [...document.querySelectorAll('#menu .pi
 await page.waitForTimeout(400);
 await pic('blend-card');
 console.log('FIELD ROW height', await page.evaluate(() => { const row = [...document.querySelectorAll('#menu .picker *')].find((each) => each.textContent === 'FIELD'), words = row?.nextElementSibling; return words ? [words.textContent, Math.round(words.getBoundingClientRect().height), getComputedStyle(words).lineHeight, getComputedStyle(words).fontSize].join(' | ') : 'none'; }));
+if (process.env.ALL) { console.log('page errors:', errors.length); await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0); }
 await tap(/START ROUND/);
 await page.waitForFunction(() => window.__game.ai?.length > 2, null, { timeout: 300000 });
 await page.waitForTimeout(3000);
