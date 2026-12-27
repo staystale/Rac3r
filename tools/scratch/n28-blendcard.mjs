@@ -24,7 +24,14 @@ const pic = async (name) => console.log('PIC ' + name + ' ' + (await page.screen
 const tap = async (words) => {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
   try { await button.scrollIntoViewIfNeeded({ timeout: 60000 }); } catch (err) { console.log('STUCK', String(words), await text()); await pic('stuck'); throw err; }
-  const box = await button.boundingBox();
+  // (pressed once the menu has kept its place for 1 s)
+  let box = await button.boundingBox();
+  for (let kept = 0, looks = 0; kept < 4 && looks < 80; looks++) {
+    await page.waitForTimeout(250);
+    const now = await button.boundingBox();
+    kept = now && box && Math.abs(now.y - box.y) < 1 ? kept + 1 : 0;
+    box = now ?? box;
+  }
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(1500);
 };

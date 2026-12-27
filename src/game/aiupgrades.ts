@@ -181,8 +181,8 @@ export function carsByDriver(dealt: string[], front: AiFront): string[] {
   if (!aims) return dealt;
   const cars = dealt.slice();
   const reachOf = (entry: string) => {
-    const id = roadIdOf(entry), stock = stockLevels(id);
-    return stock ? specAt(id, { ...stock, engine: Math.max(stock.engine, front.engine ?? 0),
+    const carId = roadIdOf(entry), stock = stockLevels(carId);
+    return stock ? specAt(carId, { ...stock, engine: Math.max(stock.engine, front.engine ?? 0),
       body: Math.max(stock.body, front.body ?? 0) })?.kwPerTonne ?? 0 : 0;
   };
   const reach = cars.map(reachOf);

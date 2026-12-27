@@ -166,8 +166,8 @@ export function aimsOfField(event: StoryEvent, front: AiFront,
     && value !== undefined;
   const low = middleOf(poolOf(event).map(kwPerTonneOf).filter(isFigure));
   const high = middleOf(front.quick.map((entry) => {
-    const id = roadIdOf(entry), stock = stockLevels(id);
-    return stock && specAt(id, { ...stock, engine: Math.max(stock.engine, engine),
+    const carId = roadIdOf(entry), stock = stockLevels(carId);
+    return stock && specAt(carId, { ...stock, engine: Math.max(stock.engine, engine),
       body: Math.max(stock.body, body) })?.kwPerTonne;
   }).filter(isFigure));
   if (!(high > low)) return undefined;
