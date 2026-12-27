@@ -20,6 +20,8 @@ import { roadIdOf } from '../raceversions.ts';
 import { heldToBands, strongestBuild } from '../story/legalbuild.ts';
 import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
+import { kwAtFigure, paceFigure } from '../story/carpace.ts';
+import type { Ground } from '../story/carpace.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
@@ -39,6 +41,8 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
+  ground?: Ground;   // ?allblend: aims are figures on this ground (story/carpace.ts), not kW
+  pool?: string[];   // ?allblend: the cars the field is dealt from
   bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
@@ -151,6 +155,39 @@ function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels
   return levels;
 }
 
+// (a road car is a series' car only upgraded: seriesspec.ts fitsBand)
+const leastRoad = (stock: CarLevels): CarLevels => ({ ...stock,
+  engine: Math.min(LEVEL_MAX, stock.engine + 1) });
+
+/**
+ * The power to weight at which a car meets a place's aim.
+ * @param front the field
+ * @param carId the roster id
+ * @param aim the aim
+ * @returns kW per tonne
+ */
+const kwOf = (front: AiFront, carId: string, aim: number): number => (front.ground
+  ? kwAtFigure(carId, aim, front.ground) : aim);
+
+/**
+ * A road-car field's levels for one car: a front runner's up to the series band's top, the rest
+ * stock; ?allblend: every car up to its own figure in the band.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param index the car's place in the field
+ * @returns the levels, or null (its stock)
+ */
+function roadLevelsFor(front: AiFront, carId: string, stock: CarLevels, index: number):
+  CarLevels | null {
+  const isFront = front.slots.includes(index), steps = isFront ? front.steps : 0;
+  if (front.aims) {
+    const most = Math.min(front.bandHigh!, kwOf(front, carId, front.aims[index]));
+    return withSteps(fitToBand(carId, leastRoad(stock), most), steps);
+  }
+  return isFront ? withSteps(fitToBand(carId, stock, front.bandHigh!), steps) : null;
+}
+
 /**
  * A blended field's build of a car (?fieldblend): the strongest up to a power to weight that is
  * within the event's limit and still one of its classes.
@@ -178,14 +215,11 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   CarLevels | null {
   const stock = stockLevels(carId);
   if (!stock) return null;
-  if (front.bandHigh !== undefined) {
-    return front.slots.includes(index) ? withSteps(fitToBand(carId, stock, front.bandHigh),
-      front.steps) : null;
-  }
+  if (front.bandHigh !== undefined) return roadLevelsFor(front, carId, stock, index);
   if (front.engine === undefined || front.restEngine === undefined) return null;
   if (front.aims && front.bands) {
     const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);
-    return blendBuild(front, carId, from, front.aims[index]).levels;
+    return blendBuild(front, carId, from, kwOf(front, carId, front.aims[index])).levels;
   }
   const dealt = front.slots.includes(index)
     ? withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
@@ -193,6 +227,54 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
     : aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
       body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
   return dealt && front.bands ? heldToBands(carId, stock, dealt, front.bands) : dealt;
+}
+
+/**
+ * How quick a car may be in a graded field (?allblend): its figure at its least and at its
+ * strongest build the field allows.
+ * @param front the field
+ * @param entry the car
+ * @returns [least, most], or null for a fixed-spec car
+ */
+export function carRangeOf(front: AiFront, entry: string): [number, number] | null {
+  const carId = roadIdOf(entry), stock = stockLevels(carId), ground = front.ground ?? 'tarmac';
+  if (!stock) return null;
+  const figureAt = (levels: CarLevels) => paceFigure(carId, specAt(carId, levels)?.kwPerTonne ?? 0,
+    ground);
+  // (a road-car field: its band's top, which any car of the band can be built up to)
+  if (front.bandHigh !== undefined) {
+    return [figureAt(leastRoad(stock)), paceFigure(carId, front.bandHigh, ground)];
+  }
+  return [figureAt(stock),
+    paceFigure(carId, blendBuild(front, carId, stock, Infinity).kwPerTonne, ground)];
+}
+
+/**
+ * Who drives what in a graded field (?allblend): from the slowest driver up, each gets a car that
+ * can be built to its aim and is not quicker than it at stock, of those the one with the least to
+ * give; the cars and drivers left over are paired in order of pace. The front runners keep theirs.
+ * @param dealt the field's cars by place
+ * @param front the field
+ * @param aims each place's figure
+ * @returns the cars by place
+ */
+function carsByFigure(dealt: string[], front: AiFront, aims: number[]): string[] {
+  const cars = dealt.slice();
+  const places = cars.map((unused, place) => place).filter((place) => !front.slots.includes(place))
+    .sort((one, two) => aims[one] - aims[two]);
+  const left = places.map((place) => ({ entry: dealt[place],
+    range: carRangeOf(front, dealt[place]) ?? [aims[place], aims[place]] }));
+  const without = places.filter((place) => {
+    const fits = left.filter(({ range }) => range[0] <= aims[place] && range[1] >= aims[place])
+      .sort((one, two) => one.range[1] - two.range[1])[0];
+    if (!fits) return true;
+    cars[place] = fits.entry;
+    left.splice(left.indexOf(fits), 1);
+    return false;
+  });
+  left.sort((one, two) => one.range[1] - two.range[1]);
+  without.forEach((place, order) => { cars[place] = left[order].entry; });
+  return cars;
 }
 
 /**
@@ -206,7 +288,8 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
  */
 export function carsByDriver(dealt: string[], front: AiFront): string[] {
   const { aims, slots } = front;
-  if (!aims) return dealt;
+  if (aims && front.ground) return carsByFigure(dealt, front, aims);
+  if (!aims || front.bandHigh !== undefined) return dealt;
   const cars = dealt.slice();
   const reachOf = (entry: string) => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);

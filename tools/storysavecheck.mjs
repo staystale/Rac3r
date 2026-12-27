@@ -30,6 +30,7 @@ import { racesNow, rivalBuilds } from '../src/story/elusive.ts';
 import { FIX } from '../src/core/fixes.ts';
 import * as Pay from '../src/story/payout.ts';
 import * as Ramp from '../src/story/careerramp.ts';
+import * as Ranks from '../src/story/ranks.ts';
 import { tuneOf } from '../src/ai/tune.ts';
 import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
@@ -1304,6 +1305,12 @@ const rankOf = (text) => ranks.indexOf(text.split(' ')[0] === 'HOT' ? 'HOT SHOTS
 check('ramp: GAME rep 0 is a beginner field, rep 1000 a harder one, each step never easier',
   rankOf(labels[0]) <= 1 && rankOf(labels[0]) < rankOf(labels[2]) && rankOf(labels[0])
   <= rankOf(labels[1]) && rankOf(labels[1]) <= rankOf(labels[2]));
+check('ranks: six, each beginning above the last; the cuts; the words slowest first, in order',
+  Ranks.RIVAL_RANKS.length === 6 && Ranks.RIVAL_RANKS.every((each, i, all) => !i || each.from > all[i - 1].from)
+  && Ranks.rankAt(0) === 'ROOKIE' && Ranks.rankAt(0.72) === 'AMATEUR' && Ranks.rankAt(0.99)
+  === 'SEMI-PRO' && Ranks.rankAt(1) === 'PRO' && Ranks.rankAt(1.45) === 'VETERAN'
+  && Ranks.rankAt(2) === 'EXPERT' && Ranks.rankWords(['PRO', 'ROOKIE', 'PRO'])
+  === '1\u00a0ROOKIE · 2\u00a0PROS');
 const skillAt = (diff, rep) => Ramp.rampTune(diff, rep, 5).skill;
 check('ramp: at rep 1000 the field is the chosen difficulty (skill within the event variation)',
   [0, 1, 2, 3, 4].every((diff) => Math.abs(skillAt(diff, 1000) - tuneOf(diff).skill) <= 0.051));
