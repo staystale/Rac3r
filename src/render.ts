@@ -530,8 +530,9 @@ function paintFlat(
  */
 function makeDebugTools(ctx: RenderCtx) {
   timeLayers(ctx);
-  const { view, camState } = ctx;
+  const { view, camState, cam } = ctx;
   return {
+    debugView: () => ({ x: cam.x, y: cam.y, ppm: view.PPM * view.zoom, w: view.W, h: view.H }),
     // (not a debug tool - the menu flow sets it) the menu race on (true) or a session (false): the
     // camera's framing (CamState.menuView)
     setMenuView(menu: boolean) { camState.menuView = menu; },

@@ -5,7 +5,7 @@
 import { ADV_IDS, PLACE } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
 import { FIX } from '../core/fixes.ts';
-import { BOX_LAY, NIGHT_BOX, RING_LAY, SKID_LAY } from './lessonlay.ts';
+import { BOX_LAY, NIGHT_BOX, PATH_LAY, RING_LAY, SKID_LAY } from './lessonlay.ts';
 import { LESSON_BRIEFS } from './lessonbrief.ts';
 import type { Mission } from './types.ts';
 import type { Paint } from '../world/types.ts';
@@ -64,8 +64,11 @@ const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
 
 // ?advlessons2: the white line the skid lesson brakes after, the line the handbrake is pulled at,
 // and the night lap's stop box (the paint is the level's, laid while the switch is on)
-const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - 6, y: SKID_LAY.lineY, lw: 0.5, tone: 0.95,
-  pts: [[SKID_LAY.x - 6, SKID_LAY.lineY], [SKID_LAY.x + 6, SKID_LAY.lineY]] };
+// (?lessonpath: as wide as the path and its cones, 3.5 m each side of the middle and a metre more)
+const LINE_HALF_M = FIX.lessonpath ? PATH_LAY.roadM + 1 : 6;
+const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - LINE_HALF_M, y: SKID_LAY.lineY, lw: 0.5,
+  tone: 0.95, pts: [[SKID_LAY.x - LINE_HALF_M, SKID_LAY.lineY],
+    [SKID_LAY.x + LINE_HALF_M, SKID_LAY.lineY]] };
 const PULL_LINE: Paint = { kind: 'line', x: BOX_LAY.pullX, y: BOX_LAY.y - BOX_LAY.halfM, lw: 0.35,
   tone: 0.9, pts: [[BOX_LAY.pullX, BOX_LAY.y - BOX_LAY.halfM + 0.5],
     [BOX_LAY.pullX, BOX_LAY.y + BOX_LAY.halfM - 0.5]] };
