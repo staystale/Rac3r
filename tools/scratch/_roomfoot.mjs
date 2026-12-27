@@ -62,6 +62,9 @@ for (const [width, height] of [[390, 660], [844, 390]]) {
   await sheet.screenshot({ path: `${OUT}/ring-${width}x${height}.png` });
   await sheet.close();
   await page.bringToFront();
+  await page.waitForSelector("#menu .pane", { state: "attached", timeout: 60000 }).catch(async () => {
+    await page.screenshot({ path: `${OUT}/stuck-${width}x${height}.png` });
+  });
   await page.waitForTimeout(1500);
   const foot = await page.evaluate(() => {
     const pane = document.querySelector('#menu .pane'), box = pane.getBoundingClientRect();
