@@ -394,6 +394,11 @@ export const FIX = {
   // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
   // (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, pattern, rims and sponsor
+  // stickers come from its driver's name, how good it is and the event - rookies plain and faded,
+  // amateurs two colours and local sponsors, pros a full race design and big sponsors; no sponsors
+  // on the road (rivallooks.ts, game/grid.ts dressRival); off, the grid's liveries as they were
+  rivallooks: atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000

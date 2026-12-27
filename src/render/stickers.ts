@@ -6,6 +6,7 @@ import { sponsorImage } from '../sponsors.ts';
 import { STICKER_SPOTS, stickersInLooks } from '../stickers.ts';
 import { spotRects } from './stickerspots.ts';
 import { shrunkSticker } from './stickershrink.ts';
+import { hasLook } from '../upgradelooks.ts';
 import type { StickerSpot } from '../stickers.ts';
 import type { SpotRect } from './stickerspots.ts';
 import type { SpriteCtx } from './carsprite.ts';
@@ -14,6 +15,9 @@ import type { SpriteCtx } from './carsprite.ts';
 const MARGIN_PX = 2;
 // a sticker is not drawn smaller than this, px along and across
 const LEAST_PX = 2;
+// a car with the look ',stkclear,' (a rival's: rivallooks.ts) leaves off a sticker that would be
+// drawn at under this share of its size: a logo smaller than that is a blob
+const CLEAR_SCALE = 0.75;
 
 /**
  * Draws a picture scaled down to fit (never up), with smoothing only while it shrinks.
@@ -52,6 +56,7 @@ function layAcross(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): voi
   const roomAlong = rect.end - rect.start, roomAcross = rect.bottom - rect.top + 1;
   // (the sticker's width runs across the car, its height along it)
   const scale = Math.min(1, roomAlong / image.naturalHeight, roomAcross / image.naturalWidth);
+  if (scale < CLEAR_SCALE && hasLook(spr.spec, ',stkclear,')) return;
   const high = Math.round(image.naturalHeight * scale);
   const wide = Math.round(image.naturalWidth * scale);
   if (high < LEAST_PX || wide < LEAST_PX) return;
