@@ -82,11 +82,31 @@ async function card(at, tag, words, button) {
 async function bustRun(at) {
   await at.tap(/^EVENTS/);
   await at.tap(/HIGHWAY RUN/);
+  if (!/START RUN/.test(await at.text())) await at.tap(/KM\s*PAYS/);
   await at.tap(/START RUN/);
   await at.page.waitForFunction("window.__game.flow && window.__game.level?.id === 'highway' "
     + "&& window.__game.flow.state === 'racing'", null, { timeout: 600000 });
-  await at.page.evaluate(() => { window.__game.input.update = () => ({ steer: 0, throttle: 0,
-    brake: 1, handbrake: 0, reverse: 0 }); });
+  // (a gantry camera catches the car, which starts the chase; it then stands still)
+  await at.page.evaluate(async () => {
+    const { __game: game } = window;
+    const began = performance.now();
+    // (gantries stand 3 km apart: one is stood 25 m ahead, again each second until it was passed)
+    let gantry = null, stoodAt = -9999;
+    while (!game.camCaught && performance.now() - began < 90000) {
+      const car = game.car, cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+      if (performance.now() - stoodAt > 1000) {
+        stoodAt = performance.now();
+        if (!gantry) game.level.props.push(gantry = { kind: 'gantry', wid: 26 });
+        Object.assign(gantry, { x: car.x + cos * 25, y: car.y + sin * 25, ang: car.heading,
+          _camHit: 0 });
+      }
+      car.vx = cos * 50;
+      car.vy = sin * 50;
+      await new Promise((done) => setTimeout(done, 15));
+    }
+    game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 });
+    return game.camCaught && { mph: game.camCaught.mph, fine: game.camCaught.fine };
+  });
   for (let tries = 0; tries < 300; tries++) {
     const isBusted = await at.page.evaluate(() => {
       const { traffic, car, busted } = window.__game;
@@ -101,6 +121,7 @@ async function bustRun(at) {
     if (isBusted) break;
     await at.page.waitForTimeout(300);
   }
+  check(`${at.size}: busted`, await at.page.evaluate('!!window.__game.busted'));
   await at.page.waitForTimeout(5500);
 }
 
