@@ -15,6 +15,9 @@ const ROUTES = {
   tc3: [[-146, -40.5, 0], [-105, -44, 0]],
   tc5: [[-148, -34, H], [58, -2, 0], [129, 66, 0]],
   adv1: [[-100, 15, H], [-100, 75, H]],
+  // lesson 1 as a path: the whole layout from above, and the line at 390x844, 390x660 and 844x390
+  adv1path: [[-100, 68, H, 0.44], [-100, 46, H], [-100, 46, H, 0, 390, 660], [-100, 46, H, 0, 844, 390],
+    [-100, 80, H, 0, 390, 660]],
   adv2: [[88, 120, 0], [118, 120, 0], [150, 120, 0]],
   adv3: [[184, 117, H], [153, 119, 0]],
   adv4: [[2, 22, H], [151, 60.2, 0], [203, 50, -H], [66, 2, Math.PI]],
@@ -57,7 +60,8 @@ async function closeCards() {
 for (const id of ONLY) {
   let index = 0;
   // (each point on a fresh launch: a car put past the cones would fail the test and its sheet would cover the next picture)
-  for (const [x, y, heading] of ROUTES[id]) {
+  for (const [x, y, heading, zoom, vw, vh] of ROUTES[id]) {
+    const missionId = id === 'adv1path' ? 'adv1' : id;
     await page.evaluate(async (missionId) => {
       const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
       const mission = eng.missionById(missionId), lesson = adv.ADV_LAUNCH[missionId];
@@ -65,10 +69,10 @@ for (const id of ONLY) {
       flow.launch(mission.levelId, mission.car, lesson
         ? { mission: missionId, testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD[missionId] || {}) }
         : { mission: missionId });
-    }, id);
+    }, missionId);
     await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
     await closeCards();
-    if (id === 'adv4') await page.touchscreen.tap(93, 814);   // (lights on: the night lap fails without them in 5 s)
+    if (missionId === 'adv4') await page.touchscreen.tap(93, 814);   // (lights on: the night lap fails without them in 5 s)
     if (index > 0) {
       await page.evaluate(async ([px, py, ph]) => {
         const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts');
@@ -76,8 +80,11 @@ for (const id of ONLY) {
         if (st.shared.renderer && st.shared.renderer.snap) st.shared.renderer.snap(window.__game.car);
       }, [x, y, heading]);
     }
-    await page.waitForTimeout(450);
+    await page.evaluate(async (zoomTo) => (await import('/src/game/state.ts')).shared.renderer.debugZoom(zoomTo || null), zoom || 0);
+    if (vw) await page.setViewportSize({ width: vw, height: vh });
+    await page.waitForTimeout(vw ? 1200 : 450);
     await page.screenshot({ path: `${OUT}${id}-${index}-${TAG}.png`, timeout: 200000 });
+    if (vw) await page.setViewportSize(UP);
     index++;
   }
   console.log('pics', id, ROUTES[id].length);
