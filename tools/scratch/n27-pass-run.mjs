@@ -126,7 +126,17 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   let pick;
-  if (id === 'adv1') pick = how === 'path' ? drv.pathDriver('dab') : drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
+  if (how.startsWith('course')) {
+    // (?clearlessons: the course: a driver that passes it, or one that leaves its area)
+    const lay2 = await import('/src/missions/lessonlay2.ts');
+    if (how === 'course:leave') {
+      pick = id === 'adv2' ? drv.laneDriver('wide') : id === 'adv1' ? (car) => ({ steer: car.y > 30 ? 0.6 : 0, throttle: 1 })
+        : id === 'adv3' ? () => ({ throttle: 1 }) : () => ({ throttle: 0.6, steer: 0.4 });
+    } else if (id === 'adv1') pick = drv.pathDriver('dab');
+    else if (id === 'adv2') pick = drv.laneDriver('good', 10);
+    else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(12.5, 0.45, 'good', 8.5), 0.2);
+    else pick = drv.lapDriver(lay2.NIGHT2_ROUTE, 13.4);
+  } else if (id === 'adv1') pick = how === 'path' ? drv.pathDriver('dab') : drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
   else if (id === 'adv2') pick = drv.boxDriver('good');
   else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good', tune[2] || tune[0]), 0.2);
   else {
@@ -143,7 +153,7 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
     const t = engine.missionSeconds();
     if (t === state.last) return state.out;
     state.last = t; state.steps++;
-    state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, ...pick(game.car, t, memo, {}) };
+    state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, ...pick(game.car, t, memo, engine.lessonStateNow() || {}) };
     if (state.steps % 60 === 1) {
       const car = game.car, co = Math.cos(car.heading), si = Math.sin(car.heading);
       const slip = Math.atan2(-car.vx * si + car.vy * co, Math.max(1, car.vx * co + car.vy * si)) * 57.3;
@@ -157,7 +167,7 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
       get brake() { return compute().brake; }, get handbrake() { return compute().handbrake; },
       get reverse() { return compute().reverse || 0; }, shiftUp: false, shiftDown: false };
   };
-}, [lesson, TUNES[tryNo % TUNES.length], process.env.DRIVER || 'good']);
+}, [lesson, TUNES[tryNo % TUNES.length], process.env.PLAN ? process.env.PLAN.split(',')[tryNo % process.env.PLAN.split(',').length] : process.env.DRIVER || 'good']);
 async function waitRead(maxMs = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < maxMs) {
