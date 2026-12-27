@@ -211,6 +211,10 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
   return blend ? blendWords(blend) : mixWords(event.mix);
 }
 
+// the drivers on MORE INFO of the clear card: ?allblend, those of the next round
+const moreDrivers = (event: StoryEvent, record: EventRecord): string => (FIX.allblend
+  ? driverWords(event, record) : mixWords(event.mix));
+
 /**
  * Launches the next round of a championship in the owned car, the fee taken first (once).
  * @param menu the menu context
@@ -477,7 +481,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((unused, index) => roundLaps(event, index)),
-      drivers: FIX.allblend ? driverWords(event, record) : mixWords(event.mix) });
+      drivers: moreDrivers(event, record) });
   }
 }
 
