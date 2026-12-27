@@ -13,7 +13,8 @@ export type LessonIdea =
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
   // 3 DRIFT CONTROL
-  | 'lesDriftOpen' | 'lesDriftFeather' | 'lesDriftPower' | 'lesDriftInto' | 'lesDriftTurn'
+  | 'lesDriftOpen' | 'lesDriftSlowIn' | 'lesDriftQuick' | 'lesDriftFeather'
+  | 'lesDriftPower' | 'lesDriftInto' | 'lesDriftTurn'
   | 'lesDriftCounter' | 'lesDriftHold' | 'lesDriftHalf' | 'lesDriftDone'
   // 4 NIGHT AND WET
   | 'lesNightOpen' | 'lesNightLights' | 'lesNightLeft1' | 'lesNightLeft2'
@@ -26,13 +27,19 @@ export type LessonIdea =
   // after a miss: the tip the next try opens with
   | 'lesTipEarly' | 'lesTipSlow' | 'lesTipLate' | 'lesTipCone' | 'lesTipBarrier' | 'lesTipSpun'
   | 'lesTipCaught' | 'lesTipWay' | 'lesTipOut' | 'lesTipTime' | 'lesTipShort' | 'lesTipLost'
-  | 'lesTipLights' | 'lesTipBox' | 'lesTipHit' | 'lesTipReset'
+  | 'lesTipLights' | 'lesTipBox' | 'lesTipHit' | 'lesTipReset' | 'lesTipRolled'
   // the same, when part of it was right (Half), or for a way of its own (Tip)
   | 'lesHalfSpeed' | 'lesHalfEarly' | 'lesHalfBrake' | 'lesHalfSteer' | 'lesHalfStop'
   | 'lesHalfCatch' | 'lesHalfCalm' | 'lesHalfOut' | 'lesHalfGas' | 'lesHalfTurn' | 'lesHalfNose'
   | 'lesHalfTime' | 'lesTipTooFar' | 'lesTipNose' | 'lesTipHbTime' | 'lesTipHbCone' | 'lesHalfHold'
   | 'lesHalfSlide' | 'lesHalfRound' | 'lesHalfLost' | 'lesTipStall' | 'lesTipDriftTime'
   | 'lesTipDriftCone' | 'lesHalfLap' | 'lesHalfBox' | 'lesTipRoute' | 'lesTipNightCone';
+
+/** The instructor's words for a car on its side or roof, in a lesson and on an ARDS lap. */
+export const ROLLED_LINES = [
+  'YOU ROLLED IT. I SPILT MY TEA. EASE OFF WHEN IT LIFTS.',
+  'YOU ROLLED IT. THE WHEELS GO AT THE BOTTOM. SLOW DOWN FIRST, THEN STEER.',
+  'YOU ROLLED IT. LOVELY VIEW OF THE SKY. EASE OFF WHEN IT LIFTS.'];
 
 /** The lines of the rebuilt lessons. */
 export const LESSON_LINES: Record<LessonIdea, string[]> = {
@@ -87,6 +94,14 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesDriftOpen: [
     'SIDEWAYS ROUND THE ISLAND. SPEED FIRST, TURN IN, FULL GAS.',
     'ROUND THE ISLAND LIKE A FAST CRAB. SPEED, TURN IN, FULL GAS.'],
+  // (?lessontips: the opening and the word for going in too quickly)
+  lesDriftSlowIn: [
+    'GO IN SLOW, ABOUT 20. TURN IN, THEN STAB THE GAS. SLOW IN, SHOW OFF AFTER.',
+    'SLOW IN, ABOUT 20. TURN IN, THEN STAB THE GAS. SAVE THE SHOWING OFF FOR THE SLIDE.'],
+  lesDriftQuick: [
+    "TOO QUICK GOING IN. 20 MPH. THE ISLAND ISN'T GOING ANYWHERE.",
+    'TOO QUICK GOING IN. LIFT, BACK TO 20 MPH. THE ISLAND WILL WAIT.',
+    'TOO QUICK. 20 MPH, THEN TURN IN. IT IS AN ISLAND, NOT A FERRY.'],
   lesDriftFeather: [
     'SQUEEZE THE GAS. BUILD SPEED ROUND THE ISLAND FIRST.',
     'MORE SPEED FIRST, ROUND THE ISLAND. GAS ON SMOOTHLY, LIKE POURING TEA.'],
@@ -189,6 +204,7 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
     'YOU HIT SOMETHING. BRAKE EARLIER, BEFORE YOU STEER.',
     'YOU HIT SOMETHING. SLOW DOWN FIRST, THEN STEER. THAT WILL BUFF OUT. PROBABLY.',
     'YOU HIT SOMETHING. BRAKE SOONER. IT WAS NOT HIDING, EITHER.'],
+  lesTipRolled: ROLLED_LINES,
   lesTipReset: [
     'YOU USED RESET. TAKE YOUR TIME, NO RESET.',
     'YOU USED RESET. TRY WITHOUT IT. REAL ROADS DO NOT HAVE ONE. SHAME, REALLY.'],

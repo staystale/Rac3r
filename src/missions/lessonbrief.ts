@@ -1,6 +1,7 @@
 // missions/lessonbrief.ts - WHAT EACH REBUILT LESSON ASKS, AS DATA (?advlessons2): a line a
 // step and the last the way the car should END UP. The lesson's first cards (cards.ts) and the
 // prompt a reset or restart shows again read it; the teacher says the first step in the box.
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
 
@@ -18,7 +19,8 @@ export const LESSON_BRIEFS: Record<LessonId, string[]> = {
     '4. Turn round outside and come in again. This time the RIGHT. Both within '
       + NUM.L2_TIME_S + ' seconds, at most ' + NUM.L2_CONES_MAX + ' cones down.',
     'END UP: facing out of the gate, driving out of it, twice.'],
-  adv3: ['1. Build speed round the ring, island on your right. Feather the throttle.',
+  adv3: [FIX.lessontips ? '1. Roll round at about 20 mph, island on your right.'
+    : '1. Build speed round the ring, island on your right. Feather the throttle.',
     '2. Turn in and power to get the back out. Steer into the slide.',
     '3. Hold it: keep the throttle on and steer with it. Counter steer if it is too much.',
     '4. Go right round the island, no spin, no stopping. At most ' + NUM.L3_CONES_MAX

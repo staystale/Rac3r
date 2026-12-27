@@ -137,10 +137,13 @@ function held(state: LessonState, key: string, isOn: boolean, dt: number): numbe
   return state.mem[key];
 }
 
+// (the engine's rule: on its side or roof, missions/rolled.ts)
+const ROLLED: { why: string; tip: CueIdea } = { why: 'YOU ROLLED IT', tip: 'advRolled' };
+
 /**
  * ALL THE WAYS A LESSON FAILS, with what the sheet says and the tip the instructor opens the next
- * try with: one table, a tip for each lesson and each key (contact and reset are the engine's
- * rules).
+ * try with: one table, a tip for each lesson and each key (contact, reset and rolled are the
+ * engine's rules).
  */
 export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea }>> = {
   adv1: { spin: { why: 'YOU SPUN', tip: 'advSpun' },
@@ -148,21 +151,21 @@ export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea 
     late: { why: 'THE BRAKE CAME TOO LATE', tip: 'advLate' },
     cone: { why: 'YOU HIT A CONE', tip: 'advHitCone' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitSkid' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv2: { spun: { why: 'YOU SPUN ROUND', tip: 'advHbSpun' },
     short: { why: 'NOT ROUND AND AWAY', tip: 'advHbShort' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitHb' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv3: { spin: { why: 'YOU SPUN', tip: 'advSpun' }, lost: { why: 'YOU LOST IT', tip: 'advSpun' },
     cones: { why: 'TOO MANY CONES DOWN', tip: 'advDriftCones' },
     short: { why: 'THE SLIDE WAS NOT HELD LONG ENOUGH', tip: 'advDriftShort' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitDrift' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv4: { lights: { why: 'LIGHTS OFF', tip: 'advNoLights' },
     fast: { why: 'TOO FAST FOR YOUR LIGHTS', tip: 'advTooFast' },
     passed: { why: 'YOU DROVE PAST IT', tip: 'advPassed' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHit' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
 };
 
 /** Ends the lesson as failed (the key is one of the lesson's in FAILS). */

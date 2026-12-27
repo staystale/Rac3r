@@ -155,7 +155,8 @@ export function stepAdvanced(state: LessonState, dt: number): void {
 export function endLesson(state: LessonState, why: MissionWhy): string | null {
   clearLesson();
   const rules = FIX.advlessons2 ? LESSON_FAILS : FAILS;
-  const own = why === 'contact' || why === 'reset' ? rules[state.id][why].tip : null;
+  const own = why === 'contact' || why === 'reset' || why === 'rolled'
+    ? rules[state.id][why].tip : null;
   const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip : own;
   if (lastLesson !== state.id) missesInRow = 0;
   missesInRow = state.done ? 0 : missesInRow + 1;

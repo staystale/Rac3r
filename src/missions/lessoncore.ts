@@ -13,10 +13,11 @@ const DEG_PER_RAD = 180 / Math.PI;
 /** m/s in a mile an hour. */
 export const MPS_PER_MPH = 0.44704;
 
-// the two ways the engine's own rules end any lesson
+// the ways the engine's own rules end any lesson
 const TOUCH_FAILS: Record<string, FailWay> = {
   contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
   reset: { why: 'YOU USED RESET', tip: 'lesTipReset' },
+  rolled: { why: 'YOU ROLLED IT', tip: 'lesTipRolled' },
 };
 
 /**
