@@ -79,7 +79,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'racing like late ones.' },
   { id: 'newevents', added: '2026-12-27', name: 'NEW ribbons and the unlock card (?newevents=1)',
     where: 'Story link + &storyevents=1&newevents=1: EVENTS, a type, then back home after a race',
-    try: 'A blue ribbon marked NEW across the corner of every open event never opened ("2 NEW" on its type, the '
+    try: 'A blue ribbon marked NEW across the corner of every open event never opened '
+      + '("2 NEW" on its type, the '
       + 'total on EVENTS); tap one: it blinks with the button and is gone. After a race or a test '
       + 'that opens something: one card, confetti, names, SHOW ME or LATER.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
