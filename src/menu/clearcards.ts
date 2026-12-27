@@ -176,7 +176,7 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * @param car the owned car
  * @returns the canvas
  */
-function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
+export function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
   const hurt = FIX.damagelook ? lookOfOwned(car) : null;
   const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
   const isTall = sprite.height > sprite.width;
