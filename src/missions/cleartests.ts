@@ -8,8 +8,6 @@ import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { dialUnits } from '../hud/dialunits.ts';
 import { leadCam } from '../render/leadcam.ts';
-import { PATH_LAY } from './lessonlay.ts';
-import { LANE_LAY, RING2 } from './lessonlay2.ts';
 import { hiddenPaint, testArrows } from '../world/testmarks.ts';
 import { SKID_PAN, reverseSlalomCones } from '../world/levels/tcareas.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
@@ -33,7 +31,6 @@ function foreignSpots(mission: Mission): { x: number; y: number }[] {
 export function standTestsBack(): void {
   dialUnits.forceMph = false;
   leadCam.on = false;
-  leadCam.fit = null;
   leadCam.lap = false;
   hiddenPaint.clear();
   testArrows.length = 0;
@@ -52,20 +49,10 @@ export function standTestsBack(): void {
  */
 function lessonPathMarks(mission: Mission): void {
   dialUnits.forceMph = true;
-  if (FIX.clearlessons && mission.id === 'adv2') {
-    // (the lane and the box held whole in view)
-    leadCam.fit = { x: LANE_LAY.x, y: (LANE_LAY.startY + LANE_LAY.boxEndY) / 2,
-      w: 2 * LANE_LAY.boxHalfM + 4, h: LANE_LAY.boxEndY - LANE_LAY.startY + 6 };
-  }
-  if (FIX.clearlessons && mission.id === 'adv3') {
-    // (the island and the ring held whole in view)
-    const across = 2 * RING2.rOut + 3;
-    leadCam.fit = { x: RING2.x, y: RING2.y, w: across, h: across };
-  }
   if (FIX.clearlessons && mission.id === 'adv4') leadCam.lap = true;
   if (mission.id !== 'adv1') return;
-  // (the camera looks down the path: the cluster stays on the screen)
-  Object.assign(leadCam, { on: true, dirX: 0, dirY: 1, aimY: PATH_LAY.clusterY });
+  // (the camera looks down the path: the cones ahead are on the screen)
+  Object.assign(leadCam, { on: true, dirX: 0, dirY: 1 });
   for (const mark of LEVEL.paint) {
     if (mark.kind === 'ring' && Math.hypot(mark.x - SKID_PAN.at[0], mark.y - SKID_PAN.at[1]) < 1) {
       hiddenPaint.add(mark);

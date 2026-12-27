@@ -34,8 +34,9 @@ const LAP_ARROWS: TestArrow[] = [
   bent(60, 63.3, Math.PI), { x: 1.9, y: 84, rot: Math.PI / 2, len: DOWN_LEN },
 ];
 
-// (?clearlessons) lesson 3: the way round, four arrows round the lane of the ring (clockwise)
-const RING_ARROWS: TestArrow[] = [45, 135, 225, 315].map((deg): TestArrow => {
+// (?clearlessons) lesson 3: the way round, four arrows round the lane of the ring (clockwise); the
+// one at 205 deg is just ahead of the car at its start (180 deg), on the screen at rest
+const RING_ARROWS: TestArrow[] = [25, 115, 205, 295].map((deg): TestArrow => {
   const angle = deg * Math.PI / 180;
   return { x: RING_LAY.x + RING_LAY.R * Math.cos(angle),
     y: RING_LAY.y + RING_LAY.R * Math.sin(angle), rot: angle + Math.PI / 2, len: 7 };
