@@ -271,7 +271,7 @@ export function liveriesOf(rivals: Rival[], yours: string): RivalLivery[] {
 const UNUSUAL = [LIME, PINK, PURPLE, CYAN, ORANGE, AMBER, BLUE, GREEN];
 // an expert's bodies: the ones gold or chrome shows against
 const EXPERT_BODIES = [BLACK, NAVY, RED, PURPLE, GREEN, BLUE, WHITE];
-// an expert's accent: the paint shop's gold and chrome
+// an expert's accent, in the order tried: the paint shop's gold, then chrome
 const ACCENTS = [RIM_FINISH.gold, RIM_FINISH.chrome];
 // the rims of each rank ('' = the car's own): better as the rank climbs, gold and chrome at the top
 const RIMS_OF_RANK: Record<Rank, readonly string[]> = { ROOKIE: [''], AMATEUR: ['', BLACK, WHITE],
@@ -358,11 +358,9 @@ RivalLivery {
   const pair = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
   let [trim, third] = pair;
   if (rank === 'EXPERT') {
-    // (an expert's big second colour is gold or chrome, whichever shows against its body; the
+    // (an expert's big second colour is gold, so it reads at a glance, chrome where gold clashes; the
     // third, the contrast: the scheme's own colours, else white or black)
-    const first = pickFrom(ACCENTS, chanceOf(name, 'accent'));
-    trim = [first, ...ACCENTS.filter((each) => each !== first)].find((each) =>
-      apart(each, body)) ?? first;
+    trim = ACCENTS.find((each) => apart(each, body)) ?? ACCENTS[0];
     third = [pair[0], pair[1], WHITE, BLACK].find((each) => apart(each, body)
       && apart(each, trim)) ?? pair[1];
   }
