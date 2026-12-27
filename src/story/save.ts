@@ -119,7 +119,14 @@ export interface StorySave {
   // ?trophyset: the classes whose DIAMOND trophy is earned, for ever (story/diamond.ts)
   diamonds?: string[];
   tickets?: string[];   // ?ticketlog: the last police tickets, newest first (story/tickets.ts)
+  // ?newevents: the events whose card was opened (no NEW ribbon), and what has been told as
+  // unlocked: the highest rep and the licences it was told at (story/newevents.ts)
+  opened?: string[];
+  told?: Told;
 }
+
+/** What the unlock card has told: everything open at this rep with these licences. */
+export interface Told { rep: number; licences: string[] }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
 export interface StoryStore { v: number; save: StorySave | null; backedOut: boolean }
@@ -532,13 +539,29 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'> {
+  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets' | 'opened'
+  | 'told'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
+    ...newEventsFields(data),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
+}
+
+/**
+ * The ?newevents lists from anything: the events opened and what has been told (both kept when
+ * present, even empty: an empty list says "a new career", a missing one "an old save").
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function newEventsFields(data: Record<string, unknown>): Pick<StorySave, 'opened' | 'told'> {
+  const told = data.told && typeof data.told === 'object' ? data.told as Record<string, unknown>
+    : null;
+  return { ...(Array.isArray(data.opened) ? { opened: toIds(data.opened) } : {}),
+    ...(told ? { told: { rep: readRep(told.rep, toCount),
+      licences: toIds(told.licences, LICENCES) } } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

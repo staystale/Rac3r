@@ -8,6 +8,7 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
+import { showUnlocks } from './unlockcard.ts';
 import { showCareerOver, showRepWarning } from './repcards.ts';
 import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
@@ -30,6 +31,9 @@ import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
 import { showBetweenRounds } from './betweenrounds.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
+import { EVENTS } from '../story/events.ts';
+import { newCountOf } from '../story/newevents.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { startHome } from '../story/homes.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
@@ -108,8 +112,12 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
   });
 }
 
-/** The news of the career over the screen now shown: a milestone, a rep below 0. */
+/**
+ * The news of the career over the screen now shown: what has unlocked (with a career step in the
+ * same card), else a milestone; a rep below 0 after them, never on top of the unlock card.
+ */
 function tellNews(menu: Menu): void {
+  if (FIX.newevents && showUnlocks(menu, ways(menu))) return;
   showMilestone(menu);
   showRepWarning(menu);
 }
@@ -301,8 +309,10 @@ function renderHome(menu: Menu): void {
     hub.zoomOut();
     comeHome(menu, () => renderHome(menu));
   }));
-  rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way),
-    'cat go big pick');
+  const eventsRow = rowButton(menu, menuBox, 'EVENTS', eventsNext(),
+    () => showEvents(menu, way), 'cat go big pick');
+  const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
+  if (fresh) addNewRibbon(eventsRow, fresh);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
