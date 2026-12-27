@@ -48,7 +48,19 @@ try {
         shiftDown: false });
     });
     await page.evaluate((zm) => window.__game.renderer.debugZoom(zm), zoomRace);
-    for (const [i, wait] of [+(process.env.WAIT1 || 8000), 4000].entries()) {
+    // PLACE=1: after the first wait the player is put on the road 14 m behind the leading AI car,
+    // moving as it does, and drives on with the field round it
+    if (process.env.PLACE) await page.waitForTimeout(+(process.env.WAIT1 || 8000));
+    if (process.env.PLACE) await page.evaluate(async () => {
+      const game = window.__game, { reset } = await import('/src/vehicle.ts');
+      const lead = game.ai.reduce((best, entry) => (entry.car.x > best.car.x ? entry : best));
+      const sub = game.level.subtrack, wall = await import('/src/world/tyrewall.ts');
+      const where = wall.querySubtrack(sub, lead.car.x, lead.car.y), onTrack = wall.onTrack;
+      const spot = onTrack(sub, (where.trackDist - 14 + sub.totalDist) % sub.totalDist, 0, {});
+      reset(game.car, spot.x, spot.y, spot.rot);
+      Object.assign(game.car, { vx: lead.car.vx, vy: lead.car.vy });
+    });
+    for (const [i, wait] of [process.env.PLACE ? 1500 : +(process.env.WAIT1 || 8000), 4000].entries()) {
       await page.waitForTimeout(wait);
       await shoot(`race-${i}`);
     }
