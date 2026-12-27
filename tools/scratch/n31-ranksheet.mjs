@@ -5,7 +5,7 @@ import { extraQuery, gotoGame, launchBrowser, startServer } from '../lib/browser
 const mode = process.argv[2] ?? 'sheet';
 const NAMES = ('story storyhub storyevents careerramp frontrunners rivalmix2 moreevents repladder '
   + 'tyreladder morecircuits stickers trackdressing repgrid cars26 cars27 streetraces stationfix '
-  + 'rivallooks ranklooks').split(' ');
+  + 'fieldblend allblend rivallooks ranklooks').split(' ');
 const query = '/?touch=1&guide=0&' + NAMES.map((name) => name + '=1').join('&') + extraQuery();
 const RANKS = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
 const MODELS = (process.env.MODELS ?? 'hatch-fwd,porch-gt3r,saloon-rwd').split(',');
@@ -39,26 +39,32 @@ async function sheet() {
     });
     const pics = rows.map((row) => row.cells.map((cell) => g.renderer.pixelCarWithWheels(
       cell.spec).c));
-    const wide = Math.max(...pics.flat().map((pic) => pic.width));
-    const high = Math.max(...pics.flat().map((pic) => pic.height));
-    const zoom = Math.floor((780 - 24) / models.length / wide);
-    const cell = wide * zoom + 8, tall = high * zoom + 52;
+    // (nose up, as on the phone: ranks across, models down)
+    const shortest = Math.max(...pics.flat().map((pic) => pic.height));
+    const colW = Math.floor(780 / ranks.length), zoom = Math.floor((colW - 8) / shortest);
+    const rowH = models.map((unused, ci) => Math.max(...pics.map((row) => row[ci].width)) * zoom
+      + 14);
     const out = document.createElement('canvas');
-    out.width = Math.max(780, cell * models.length + 24); out.height = tall * ranks.length + 8;
+    out.width = 780; out.height = 70 + rowH.reduce((sum, each) => sum + each, 0);
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#4a4e56'; ctx.fillRect(0, 0, out.width, out.height);
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = false; ctx.textAlign = 'center';
     rows.forEach((row, ri) => {
-      const top = ri * tall + 4;
-      if (ri) { ctx.fillStyle = '#7a7e86'; ctx.fillRect(8, top - 2, out.width - 16, 2); }
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif';
-      const stickers = Object.keys(S.stickersInLooks(row.cells[0].spec.stickers)).length;
-      ctx.fillText(row.rank, 14, top + 30);
-      ctx.fillStyle = '#c8ccd4'; ctx.font = '16px sans-serif';
-      ctx.fillText(stickers + ' stickers', 14 + 190, top + 30);
-      row.cells.forEach((each, ci) => {
-        const pic = pics[ri][ci];
-        ctx.drawImage(pic, 12 + ci * cell, top + 44, pic.width * zoom, pic.height * zoom);
+      const mid = ri * colW + colW / 2;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (row.rank.length > 6 ? 15 : 17) + 'px sans-serif';
+      ctx.fillText(row.rank, mid, 26);
+      ctx.fillStyle = '#c8ccd4'; ctx.font = '13px sans-serif';
+      const worn = Object.keys(S.stickersInLooks(row.cells[0].spec.stickers)).length;
+      ctx.fillText(worn + ' stickers', mid, 46);
+      let top = 64;
+      row.cells.forEach((cell, ci) => {
+        const pic = pics[ri][ci], tall = pic.width * zoom, wide = pic.height * zoom;
+        ctx.save();
+        ctx.translate(mid - wide / 2, top + tall);
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(pic, 0, 0, pic.width * zoom, pic.height * zoom);
+        ctx.restore();
+        top += rowH[ci];
       });
     });
     return { url: out.toDataURL('image/png').split(',')[1], rows: rows.map((row) => ({
@@ -68,7 +74,65 @@ async function sheet() {
   for (const row of data.rows) console.log(JSON.stringify(row));
 }
 
+/** Waits for the grid to be on the road and takes the phone-sized picture. */
+async function shoot(name) {
+  await page.waitForFunction(() => !document.body.innerText.includes('LOADING'), null,
+    { polling: 200, timeout: 60000 });
+  await page.waitForTimeout(1500);
+  const shot = await page.screenshot({ type: 'png' });
+  console.log('PIC ' + name + ' ' + shot.toString('base64'));
+}
+
+/** A real circuit round as eventcard.ts startRound launches it, then a street race start. */
+async function grids() {
+  const rep = Number(process.env.REP ?? 1000);
+  const circuit = await page.evaluate(async ([atRep, eventId]) => {
+    const load = (path) => import('/src/' + path);
+    const [E, F, D, B] = await Promise.all(['story/events.ts', 'story/frontrunners.ts',
+      'story/eventrun.ts', 'story/fieldblend.ts'].map(load));
+    const event = E.EVENTS.find((each) => each.id === eventId), seed = D.dealSeedOf(event.id, 0, 0);
+    const front = F.frontOf(event, 0, 4, atRep);
+    const blend = B.blendOfField(event, atRep, seed, front?.slots ?? []);
+    const aiTypes = blend.map((driver) => driver.rank);
+    window.__game.launch(event.venues[0], 'cleo-cup', { ai: event.rivals, diff: 2, aiCars: 'class',
+      gridSlot: 4, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
+      aiTune: { ...(await load('story/careerramp.ts')).climbDials(2, 1) },
+      livery: { paint: '#c8302c', trim: '#16181d', num: 14 }, ...(front ? { aiFront: front } : {}) });
+    while (window.__game.ai.length !== event.rivals) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return { venue: event.venues[0], aiTypes };
+  }, [rep, process.env.EVENT ?? 'hot-hatch-trophy']);
+  console.log('circuit', JSON.stringify(circuit));
+  await shoot('ranks-circuit-grid');
+  console.log('circuit liveries', JSON.stringify(await page.evaluate(() => window.__game.ai.map(
+    (each) => [each.car.driverName, each.car.spec.paint, each.car.spec.trim, each.car.spec.third,
+      each.car.spec.stickers]))));
+  const street = await page.evaluate(async ([atRep, car]) => {
+    const load = (path) => import('/src/' + path);
+    const [B, R, K, CC] = await Promise.all(['story/fieldblend.ts', 'story/careerramp.ts',
+      'carclass.ts', 'story/eventladder.ts'].map(load));
+    const raced = K.racingClassOf(car, null), rivals = 8;
+    const tune = R.rampTune(2, atRep, 77, 0, true);
+    const graded = B.blendStreet({ key: 77, rivals, rampRep: atRep, tune }, 2,
+      K.classMates(car, null), CC.bandKeyOf(raced));
+    window.__game.launch('highway', car, { ai: rivals, diff: 2, aiCars: 'class', road: 'twisty',
+      aiTune: graded.tune, aiFront: graded.front, aiPool: graded.front.pool, traffic: 0,
+      livery: { paint: '#c8302c', trim: '#16181d', num: 14 } });
+    while (window.__game.ai.length !== rivals) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return 'ok';
+  }, [rep, process.env.STREETCAR ?? 'hatch-rwd']);
+  console.log('street', street);
+  await shoot('ranks-street-start');
+  console.log('street liveries', JSON.stringify(await page.evaluate(() => window.__game.ai.map(
+    (each) => [each.car.driverName, each.car.spec.id, each.car.spec.paint, each.car.spec.trim,
+      each.car.spec.third, each.car.spec.stickers]))));
+}
+
 if (mode === 'sheet') await sheet();
+else await grids();
 console.log('page errors ' + errors.length + ' ' + errors.slice(0, 3).join(' | '));
 await browser.close();
 server.stop();

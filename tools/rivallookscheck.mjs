@@ -3,7 +3,9 @@
 // screen's colours, the sticker editor's spots and brands: liverypicks.ts), pros wear three
 // contrasting colours, no road car wears a sponsor, a driver looks the same each time, and a dealt
 // grid keeps clear of the player's colour with no two cars alike. node tools/rivallookscheck.mjs
-for (const name of ['STICKERS', 'RIVALLOOKS', 'MORECIRCUITS', 'STORYEVENTS', 'STORY', 'ARDS',
+// node tools/rivallookscheck.mjs ranks: the six ranks (?ranklooks); no argument: the three types
+const ranked = process.argv[2] === 'ranks';
+for (const name of [...(ranked ? ['RANKLOOKS'] : []), 'STICKERS', 'RIVALLOOKS', 'MORECIRCUITS', 'STORYEVENTS', 'STORY', 'ARDS',
   'MOREEVENTS', 'STREETRACES', 'LAGUNASECA', 'HARUNAPASS', 'MORECLIMBS', 'IMOLA', 'ZANDVOORT',
   'REDBULLRING', 'INTERLAGOS', 'EARLYEVENTS', 'REPLADDER', 'FRONTRUNNERS', 'RIVALMIX2']) {
   process.env[name] = '1';
@@ -62,6 +64,98 @@ function notInShop(spec, carId) {
   return out;
 }
 
+const RANKS = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
+const SIZE = { local: 1, national: 2, big: 3, tyre: 3, top: 4, maker: 0 };
+const { SPONSOR_BRANDS } = await import('../src/sponsors.ts');
+const { climbOfSkill } = await import('../src/story/careerramp.ts');
+const { rankAt } = await import('../src/story/ranks.ts');
+const { RIM_FINISH } = await import('../src/carpaint.ts');
+
+/** The six ranks: every look makeable, the same each time, the rank alone sets how many and how
+ * big at every scene, street cars wear them, an expert has gold or chrome. */
+function rankChecks() {
+  const sizeOf = (id) => SIZE[SPONSOR_BRANDS.find((each) => each.id === id).tier];
+  const withScreen = cars.filter((carId) => spotsOnCar(carId).length === 5);
+  const bad = { shop: new Set(), same: new Set(), many: new Set(), big: new Set(),
+    scene: new Set(), colours: new Set() };
+  const mean = Object.fromEntries(RANKS.map((rank) => [rank, { count: 0, size: 0, n: 0 }]));
+  const RANGE = { ROOKIE: [0, 1], AMATEUR: [1, 2], 'SEMI-PRO': [2, 3], PRO: [3, 4],
+    VETERAN: [4, 5], EXPERT: [5, 5] };
+  const MOST = { ROOKIE: 1, AMATEUR: 1, 'SEMI-PRO': 2, PRO: 3, VETERAN: 3, EXPERT: 4 };
+  let looks = 0;
+  for (const name of names) for (const rank of RANKS) {
+    const counts = new Set();
+    for (const scene of SCENES) {
+      const body = R.favouritesOf(name, rank, scene)[0];
+      const rival = { name, type: rank, scene, carId: withScreen[0] };
+      const livery = R.liveryOf(rival, body);
+      if (JSON.stringify(livery) !== JSON.stringify(R.liveryOf(rival, body))) bad.same.add(name);
+      const worn = Object.values(livery.stickers), brands = new Set(worn);
+      counts.add(brands.size);
+      const [least, most] = RANGE[rank];
+      if (brands.size < least || brands.size > most) bad.many.add(rank + ' ' + brands.size);
+      if (worn.some((id) => sizeOf(id) > MOST[rank])) bad.big.add(rank + ' ' + worn.join());
+      if (rank === 'EXPERT' && sizeOf(livery.stickers.bonnet) !== 4) bad.big.add('expert bonnet');
+      if (rank === 'VETERAN' && sizeOf(livery.stickers.bonnet) < 3) bad.big.add('veteran bonnet');
+      if (scene === 'club') {
+        const row = mean[rank];
+        row.count += brands.size; row.size += worn.reduce((sum, id) => sum + sizeOf(id), 0)
+          / Math.max(1, worn.length); row.n++;
+      }
+      const parts = ['paint', 'trim', 'third'].map((part) => livery[part]);
+      if (rank === 'EXPERT' && ![RIM_FINISH.gold, RIM_FINISH.chrome].includes(livery.trim)) {
+        bad.colours.add('expert second ' + livery.trim);
+      }
+      if (['PRO', 'VETERAN', 'EXPERT'].includes(rank) && Math.min(
+        colourDistance(parts[0], parts[1]), colourDistance(parts[0], parts[2]),
+        colourDistance(parts[1], parts[2])) < CLOSE_SHADES) bad.colours.add(rank + ' ' + parts);
+      if (['AMATEUR', 'SEMI-PRO'].includes(rank) && livery.third !== livery.trim) {
+        bad.colours.add(rank + ' third');
+      }
+      for (const carId of cars) {
+        const spec = applyLivery(makeSpec(carId), R.liveryOf({ ...rival, carId }, body));
+        const missing = notInShop(spec, carId);
+        looks++;
+        if (missing.length) bad.shop.add(carId + ' ' + missing.join(' '));
+      }
+    }
+    // the scene never changes how many
+    if (counts.size > 1) bad.scene.add(name + ' ' + rank + ' ' + [...counts]);
+  }
+  check(looks + ' ranked looks: all can be made in the shop', !bad.shop.size,
+    [...bad.shop].slice(0, 4).join('; '));
+  check('the same each time', !bad.same.size, [...bad.same].slice(0, 4).join(', '));
+  check('the rank sets how many sponsors, the same at every scene incl. the road',
+    !bad.many.size && !bad.scene.size, [...bad.many, ...bad.scene].slice(0, 5).join('; '));
+  check('the rank sets how big (nothing above its size; veteran big, expert top)',
+    !bad.big.size, [...bad.big].slice(0, 4).join('; '));
+  check('colours: expert's second colour gold or chrome, pro and up well apart, two-colour ranks two',
+    !bad.colours.size, [...bad.colours].slice(0, 4).join('; '));
+  const rows = RANKS.map((rank) => mean[rank]);
+  console.log('     sponsors a car / mean size by rank: ' + RANKS.map((rank, i) => rank + ' '
+    + (rows[i].count / rows[i].n).toFixed(1) + '/' + (rows[i].size / rows[i].n).toFixed(1))
+    .join(', '));
+  check('more and bigger sponsors every rank up', rows.every((row, i) => !i
+    || (row.count > rows[i - 1].count - 0.01 && row.size >= rows[i - 1].size - 0.01
+    && row.count + row.size > rows[i - 1].count + rows[i - 1].size)));
+  // the street: stickers by rank (the road wears sponsors now), the paint unusual
+  const street = names.slice(0, 60).map((name) => R.liveryOf({ name, type: 'PRO',
+    scene: 'street', carId: cars[0] }, R.favouritesOf(name, 'PRO', 'street')[0]));
+  check('a street PRO wears stickers', street.every((each) => Object.keys(each.stickers).length));
+  // skill to rank by the same cuts: rises with skill, the floor a rookie, the ceiling a pro
+  for (let diff = 0; diff <= 4; diff++) {
+    let last = -1, ok = true;
+    for (let skill = 0; skill <= 1; skill += 0.02) {
+      const at = RANKS.indexOf(rankAt(climbOfSkill(diff, skill)));
+      if (at < last) ok = false;
+      last = at;
+    }
+    check('difficulty ' + diff + ': skill to rank never falls as skill rises, ends '
+      + rankAt(climbOfSkill(diff, 1)), ok && rankAt(climbOfSkill(diff, 0.0)) === 'ROOKIE');
+  }
+}
+if (ranked) rankChecks();
+
 const wrong = new Set(), notShop = new Set(), counts = {};
 let looks = 0;
 for (const name of names) for (const type of TYPES) for (const scene of SCENES) {
@@ -109,11 +203,13 @@ for (const event of events) for (let seed = 1; seed <= 8; seed++) {
   const yours = PALETTE[(seed * 5) % PALETTE.length];
   game.car = { spec: { id: 'fiester-mk7', num: 7, paint: yours }, levels: null };
   shared.aiPool = E.poolOf(event);
-  shared.aiTypes = R.typesOfField(kindsByRep(event, event.rep + 30, seed), []);
+  // (?ranklooks: no ranks dealt, so each is read from its driver's skill)
+  shared.aiTypes = ranked ? null : R.typesOfField(kindsByRep(event, event.rep + 30, seed), []);
+  shared.aiDiff = 2;
   const deal = G.dealFieldAgain(event.rivals, seed * 7919);
   const worn = deal.liveries;
   deal.driverNames.forEach((name, i) => {
-    if (worn[i].paint === R.favouritesOf(name, shared.aiTypes[i])[0]) first++;
+    if (shared.aiTypes && worn[i].paint === R.favouritesOf(name, shared.aiTypes[i])[0]) first++;
     const parts = notInShop(applyLivery(makeSpec(deal.ids[i]), worn[i]), deal.ids[i]);
     if (parts.length) bad.add(event.id + ' not in the shop: ' + parts.join(' '));
   });

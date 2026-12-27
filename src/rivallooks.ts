@@ -300,8 +300,8 @@ const DEAL_OF_RANK: Record<Rank, RankDeal> = {
   AMATEUR: { counts: [1, 2], spots: [['bonnet'], DOORS], tiers: [LOCAL, LOCAL] },
   'SEMI-PRO': { counts: [2, 3], spots: [['bonnet'], DOORS, ['boot']],
     tiers: [NATIONAL, LOCAL_NATIONAL, LOCAL] },
-  PRO: { counts: [3, 4], spots: FULL, tiers: [BIG, NATIONAL, NATIONAL, NATIONAL] },
-  VETERAN: { counts: [4, 5], spots: EACH, tiers: [BIG, BIG, NATIONAL, NATIONAL, NATIONAL] },
+  PRO: { counts: [3, 3, 4], spots: FULL, tiers: [BIG, NATIONAL, NATIONAL, NATIONAL] },
+  VETERAN: { counts: [4, 5, 5], spots: EACH, tiers: [BIG, BIG, NATIONAL, NATIONAL, NATIONAL] },
   EXPERT: { counts: [5], spots: EACH, tiers: [TOP_ONLY, TOP, NATIONAL, NATIONAL, NATIONAL] },
 };
 // the trades a scene's brands lean to (a nudge: where none of them is of the rank's size, any is)
@@ -354,22 +354,21 @@ RivalLivery {
   const schemes = isRookie ? PLAIN_TRIM.filter((plain) => plain !== body)
     .map((plain): [string, string] => [plain, body]) : SCHEMES[body];
   const apart = (one: string, two: string): boolean => colourDistance(one, two) >= CLOSE_SHADES;
-  // an expert's third colour is gold or chrome, whichever shows against its body and second
-  const accentOf = ([second]: [string, string]): string | undefined => {
-    const first = pickFrom(ACCENTS, chanceOf(name, 'accent'));
-    return [first, ...ACCENTS.filter((each) => each !== first)].find((each) =>
-      apart(each, body) && apart(each, second));
-  };
-  const fits = (pair: [string, string]): boolean => isClear(pair)
-    && (rank !== 'EXPERT' || !!accentOf(pair));
   const favourite = pickFrom(schemes, chanceOf(name, 'scheme'));
-  const pair = fits(favourite) ? favourite : schemes.find(fits) ?? schemes.find(isClear)
-    ?? favourite;
-  const third = rank === 'EXPERT' ? accentOf(pair) ?? pair[1] : pair[1];
+  const pair = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
+  let [trim, third] = pair;
+  if (rank === 'EXPERT') {
+    // (an expert's big second colour is gold or chrome, whichever shows against its body; the
+    // third, the contrast: the scheme's own colours, else white or black)
+    const first = pickFrom(ACCENTS, chanceOf(name, 'accent'));
+    trim = [first, ...ACCENTS.filter((each) => each !== first)].find((each) =>
+      apart(each, body)) ?? first;
+    third = [pair[0], pair[1], WHITE, BLACK].find((each) => apart(each, body)
+      && apart(each, trim)) ?? pair[1];
+  }
   const worn = rankSponsorsOf(name, rank, scene), stickers: CarStickers = {};
   for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
-  return { paint: body, trim: pair[0],
-    third: rank === 'AMATEUR' || rank === 'SEMI-PRO' ? pair[0] : third,
+  return { paint: body, trim, third: rank === 'AMATEUR' || rank === 'SEMI-PRO' ? trim : third,
     rims: pickFrom(RIMS_OF_RANK[rank], chanceOf(name, 'rims/' + rank)),
     spokes: isRookie ? '' : pickFrom(SPOKES, chanceOf(name, 'spokes')), stickers };
 }
