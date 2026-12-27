@@ -18,6 +18,7 @@ import { pitInput } from './pitstop.ts';
 import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
+import { stepLapRec } from './laprec.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow, registerWarmFrame } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
@@ -158,6 +159,8 @@ function stepPlayerPart(inp: CarInput) {
   if (LEVEL.dakar) stepGates();   // the checkpoint gates (game/gates.ts)
   // GHOST CARS: record the lap / run, place the best's ghost (game/ghostrun.ts)
   stepGhost();
+  // ?laprec: the lap recorder reads the step (game/laprec.ts)
+  stepLapRec(inp);
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything
   // remembered as a road distance moves with it
   if (LEVEL.endless && !stepEndlessHighway()) return false;

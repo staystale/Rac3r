@@ -124,5 +124,20 @@ export function createReporter(query: string, level: () => string,
         run: run(), weather: weatherNow(), trace, frames: [] });
       fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
     },
+    /**
+     * Posts one recorded lap (?laprec, game/lapstore.ts): one post of its own, no frames (the
+     * readers skip it), read by tools/laprecread.mjs. Not keepalive: a lap is large.
+     * @param lap the lap: its facts and its packed tape
+     * @returns true when the server answered OK
+     */
+    async lap(lap: object): Promise<boolean> {
+      const body = JSON.stringify({ session, part: part++, kind: 'lap', query, level: level(),
+        run: run(), weather: weatherNow(), lap, frames: [] });
+      try {
+        return (await fetch('/__report', { method: 'POST', body })).ok;
+      } catch {
+        return false;
+      }
+    },
   };
 }

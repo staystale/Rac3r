@@ -25,6 +25,7 @@ import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
 import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { addLapRecorderRow } from './laprecmenu.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
   thruston: 'UK CIRCUIT',
@@ -303,6 +304,8 @@ export function showTrackSelect(menu: Menu) {
     addElement(text, 'span', category.sub, 'k');
     addElement(button, 'span', String(cardCount(lvs)), 'n');
   }
+  // (?laprec: the lap recorder's five tracks, menu/laprecmenu.ts)
+  addLapRecorderRow(menu, panel, () => showTrackSelect(menu));
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ BACK', () => showMainMenu(menu));
 }
