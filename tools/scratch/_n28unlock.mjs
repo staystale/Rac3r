@@ -35,21 +35,22 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] })
 
 /** Clicks the first visible button whose text contains the words. */
 async function tap(page, words, wait = 900) {
-  const found = await page.evaluate((text) => {
-    const button = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
-      && each.innerText.includes(text));
-    if (button) button.click();
-    return !!button;
-  }, words);
-  if (!found) {
-    console.log('STUCK on', words, await page.evaluate(() => [...document.querySelectorAll('#menu button')]
-      .filter((each) => each.offsetParent).map((each) => each.innerText.replace(/\n+/g, ' / ')).join(' | ')));
-    throw new Error('no button ' + words);
+  try {
+    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 8000,
+      noWaitAfter: true });
+  } catch (error) {
+    const found = await page.evaluate((text) => {
+      const button = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
+        && each.innerText.includes(text));
+      if (button) button.click();
+      return !!button;
+    }, words);
+    if (!found) throw new Error('no button ' + words);
   }
   await page.waitForTimeout(wait);
 }
 
-for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
+for (const size of (process.env.ONLY844 ? [{ width: 844, height: 390 }] : [{ width: 390, height: 660 }, { width: 844, height: 390 }])) {
   for (const [name, save] of Object.entries(CASES)) {
     const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
     await context.addInitScript((arg) => {
