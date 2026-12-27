@@ -148,13 +148,12 @@ export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
 /**
  * Your house as the flicker outlines it, read again each frame.
  * @param menu the menu context
- * @returns gives the corners of the house's footprint, in order round it
+ * @returns gives the box of the house's footprint
  */
 export const houseOutline = (menu: Menu) => (): FlickerShape => {
-  const hub = menu.api.hub!, { x, y } = myPitch().caravan;
-  const along = STATIC.long / 2, across = STATIC.wide / 2;
-  return { corners: [[-along, -across], [along, -across], [along, across], [-along, across]]
-    .map(([east, south]) => hub.screenAt(x + east, y + south)) };
+  const hub = menu.api.hub!, home = myPitch().caravan, box = hub.screenAt(home.x, home.y);
+  const metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
+  return { box, half: { x: STATIC.long * metre / 2, y: STATIC.wide * metre / 2 } };
 };
 
 /**

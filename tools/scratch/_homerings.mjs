@@ -55,7 +55,7 @@ const sheet = await context.newPage();
 await sheet.setViewportSize({ width: WIDE, height: 300 });
 const css = 'position:absolute;left:0;top:0;image-rendering:pixelated;';
 await sheet.setContent('<body style="margin:0;overflow:hidden">'
-  + `<div style="position:absolute;left:-90px;top:-150px;zoom:1.45">`
+  + `<div style="position:absolute;left:-85px;top:-165px;zoom:1.35">`
   + `<img style="${css}width:${WIDE}px" src="data:image/png;base64,${still}">`
   + rings.map((url) => `<img style="${css}width:${Math.ceil(WIDE / CHUNK) * CHUNK}px" src="${url}">`)
     .join('') + '</div>');
