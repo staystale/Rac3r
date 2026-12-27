@@ -65,6 +65,8 @@ for (const id of ONLY) {
   }, id);
   await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
   await closeCards();
+  // (the night lap fails without lights in 5 s: they go on, as a player's first tap)
+  if (id === 'adv4') await page.touchscreen.tap(93, 814);
   let index = 0;
   for (const [x, y, heading] of ROUTES[id]) {
     await page.evaluate(async ([px, py, ph]) => {
@@ -72,7 +74,7 @@ for (const id of ONLY) {
       reset(window.__game.car, px, py, ph);
       if (st.shared.renderer && st.shared.renderer.snap) st.shared.renderer.snap(window.__game.car);
     }, [x, y, heading]);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}${id}-${index}-${TAG}.png`, timeout: 200000 });
     index++;
   }
