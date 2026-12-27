@@ -152,13 +152,13 @@ void {
 }
 
 /**
- * The laps and lengths: one row when every round is on one track, else a row a round.
+ * The laps and lengths: one row when every round is the same race, else a row a round.
  * @param box the facts box
  * @param event the event
  * @param laps each round's laps
  */
 function addLapRows(box: HTMLElement, event: StoryEvent, laps: number[]): void {
-  const isSame = new Set(event.venues).size === 1;
+  const isSame = new Set(event.venues).size === 1 && new Set(laps).size === 1;
   const rounds = isSame ? [0] : event.venues.map((unused, index) => index);
   for (const index of rounds) {
     const metres = LAP_METRES[event.venues[index]];

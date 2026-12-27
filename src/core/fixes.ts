@@ -581,6 +581,10 @@ export const FIX = {
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
   // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts)
   newevents: atLoad('storyevents') && atLoad('newevents'),
+  // ?mixrounds=1 (needs ?earlyevents and what it needs; owner 12-27): no championship runs the same
+  // race every round: other tracks, or on grass short heats and a longer final (story/mixrounds.ts)
+  mixrounds: atLoad('mixrounds') && atLoad('earlyevents') && atLoad('moreevents')
+    && atLoad('storyevents') && atLoad('morecircuits'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

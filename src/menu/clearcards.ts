@@ -11,6 +11,7 @@ import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
 import type { LimitNotes } from './limitwords.ts';
+import { hasHeats } from '../story/mixrounds.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { addFact } from './storyhwrun.ts';
 import { storyDress } from './storycars.ts';
@@ -108,7 +109,9 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
     addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
     const forecast = forecasts[index - next], done = index < next;
     if (done) row.style.opacity = String(DONE_OPACITY);
-    addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
+    const heat = index < event.venues.length - 1 ? 'HEAT' : 'FINAL';
+    const words = venueTitle(venueId) + (FIX.mixrounds && hasHeats(event) ? ' · ' + heat : '');
+    addElement(row, 'div', words).style.cssText = 'flex:1;font-size:14px;min-width:0';
     const symbol = addElement(row, 'div', '');
     symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
       + 'justify-content:center';

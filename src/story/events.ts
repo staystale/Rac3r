@@ -16,6 +16,7 @@ import { careerPoint } from './repscale.ts';
 import { withMoreEvents } from './moreevents.ts';
 import { EARLY_EVENTS } from './earlyevents.ts';
 import { venuesAreOn } from './moreevents.ts';
+import { withMixedRounds } from './mixrounds.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -174,10 +175,14 @@ const FIRST_EVENTS: StoryEvent[] = [
 const BASE_EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
   : FIRST_EVENTS;
 
-/** The events: the table above, and with ?moreevents the new rows and bigger grids. */
-export const EVENTS: StoryEvent[] = FIX.earlyevents
+// the table with ?moreevents' new rows and bigger grids, and ?earlyevents' rows
+const FULL_EVENTS: StoryEvent[] = FIX.earlyevents
   ? [...withMoreEvents(BASE_EVENTS), ...EARLY_EVENTS.filter(venuesAreOn)]
   : FIX.moreevents ? withMoreEvents(BASE_EVENTS) : BASE_EVENTS;
+
+/** The events, with ?mixrounds their rounds on different tracks. */
+export const EVENTS: StoryEvent[] = FIX.mixrounds ? FULL_EVENTS.map(withMixedRounds)
+  : FULL_EVENTS;
 
 /**
  * The classes of an event's bracket.

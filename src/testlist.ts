@@ -95,6 +95,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'In a championship it waits: finish or bail out, and all of it is told at home.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
       + 'was open before, text under the ribbon, a card while driving.' },
+  { id: 'mixrounds', added: '2026-12-27', name: 'Different rounds (?mixrounds=1)',
+    where: 'Story link + &mixrounds=1: CHEAP HATCH CUP, BEIGE BOX, BUMPER TO BUMPER, any grass',
+    try: 'The rounds are on different tracks (the final may go back to one); grass runs short '
+      + 'heats and a longer final, named on the card.',
+    wrong: 'The same track and laps every round (unless the event is named after its track), a '
+      + 'lap count on the road that is not the card\'s, a field that is far too quick or slow.' },
   { id: 'earlyevents', added: '2026-12-26',
     name: 'More early events and street races (?earlyevents=1)',
     where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '

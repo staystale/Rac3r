@@ -17,6 +17,7 @@ import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { limitNotesOf } from './limitwords.ts';
+import { hasHeats, heatLaps } from '../story/mixrounds.ts';
 import { noteCardOpened } from '../story/carlimits.ts';
 import { carNameOf, garageReasonOf, suitableCars, swapFor, takeName } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -71,11 +72,13 @@ const venueName = (venueId: string): string => (LEVELS.find((level) => level.id 
 /**
  * The laps of a round: the test switch ?evlaps when set, else the event's own.
  * @param event the event
- * @param venueId the round's level
+ * @param round the round, 0 first
  * @returns laps
  */
-export function roundLaps(event: StoryEvent, venueId: string): number {
-  return FIX.evlaps ? Math.min(10, FIX.evlaps) : lapsOf(event, venueId);
+export function roundLaps(event: StoryEvent, round: number): number {
+  if (FIX.evlaps) return Math.min(10, FIX.evlaps);
+  const laps = lapsOf(event, event.venues[round]);
+  return FIX.mixrounds && hasHeats(event) ? heatLaps(event, round, laps) : laps;
 }
 
 /**
@@ -244,7 +247,7 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front, blend),
     ...(front ? { aiFront: front } : {}),
     ...(FIX.rivallooks ? { aiTypes: typesOfRound(event, record.dealt, seed, front, blend) } : {}),
-    laps: roundLaps(event, venue),
+    laps: roundLaps(event, round),
     time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
@@ -278,7 +281,7 @@ export function addRounds(box: HTMLElement, event: StoryEvent, record: EventReco
   isMore: boolean): void {
   const forecasts = roundForecasts(event, record);
   event.venues.forEach((venueId, index) => {
-    const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
+    const length = LAP_METRES[venueId], laps = roundLaps(event, index);
     const done = index < record.places.length, place = record.places[index];
     const size = ' · ' + (length ? Math.round(length) + ' M · ' : '')
       + (laps > 1 ? laps + ' LAPS' : event.kind === 'hill' || event.kind === 'rally' ? 'ONE RUN'
@@ -485,7 +488,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   addCardButtons(menu, right, info, back);
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
-      laps: event.venues.map((venueId) => roundLaps(event, venueId)) });
+      laps: event.venues.map((unused, index) => roundLaps(event, index)) });
   }
 }
 
