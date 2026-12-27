@@ -164,7 +164,9 @@ async function openCard(item, width, height) {
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await tap(/^STORY$/, 1000);
-  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+  // (a series under way opens on its between-rounds card, not on the home)
+  await page.waitForFunction(item.between ? "/START ROUND 2/.test(document.querySelector('#menu')?.innerText || '')"
+    : "document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(2500);
   if (item.between) return;
   await tap(/^EVENTS/);

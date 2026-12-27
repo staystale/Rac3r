@@ -45,8 +45,8 @@ export const isClear = (): boolean => FIX.clearcards > 0;
  * @param panel the pane
  */
 export function clearPane(panel: HTMLElement): void {
-  panel.style.gap = '12px';
-  panel.style.padding = '16px';
+  panel.style.gap = '10px';
+  panel.style.padding = '12px 16px';
   if (FIX.clearcards < 2) return;
   panel.style.width = 'calc(100% - 16px)';
   panel.style.margin = '8px';
@@ -92,10 +92,11 @@ export function fittingRack(save: StorySave, car: OwnedCar): TyreSet[] {
 export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   const forecasts = roundForecasts(event, record), next = record.places.length;
   const list = addElement(panel, 'div', '');
-  list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+  const gap = isCompactMenu() ? 4 : 6, pad = isCompactMenu() ? 2 : 4;
+  list.style.cssText = 'display:flex;flex-direction:column;gap:' + gap + 'px';
   event.venues.forEach((venueId, index) => {
     const row = addElement(list, 'div', '');
-    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:6px 10px;${ROW_BOX}`
+    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:${pad}px 10px;${ROW_BOX}`
       + (index === next ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
     addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
     const forecast = forecasts[index - next], done = index < next;
@@ -212,8 +213,8 @@ export function addTyreButton(menu: Menu, panel: HTMLElement,
     () => showSeriesTyres(menu, info.car, info.again));
   // (one line, the count at the end: the card must keep START, BACK and MORE INFO in view)
   const text = button.querySelector('.tx') as HTMLElement;
-  text.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;'
-    + 'width:100%';
+  text.style.cssText = 'display:flex;flex-direction:row;justify-content:space-between;'
+    + 'align-items:baseline;gap:8px;width:100%';
 }
 
 /**
