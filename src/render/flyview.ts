@@ -110,7 +110,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     size: (zoom: number) => stripSize(ctx, zoom),
     /** false while the GPU ground's context is lost (no strip can be painted) */
     canPaint: () => ctx.gpu.active,
-    /** ?flysharp: makes the cover field's chunks over a rectangle (m); returns how many are left. */
+    /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
     warmField: (rect: { x0: number; y0: number; x1: number; y1: number }): number =>
       ctx.gpu.warmField(rect),
     startSheet,
