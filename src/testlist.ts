@@ -37,6 +37,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'done, a slide held, halfway on time). Nothing said once you have passed.',
     wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
       + 'pass.' },
+  { id: 'testprogress', added: '2026-12-27', name: 'Progress in lessons and learner tests',
+    where: 'Story link + &testprogress=1: any advanced lesson or driving test',
+    try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, 1 speed, '
+      + 'brake, weave, 4 the lap and time left; tests cones, parking, the test. The first start of '
+      + 'each rings the box on a card; the minimap bar is gone in them.',
+    wrong: 'A bar full before the part is passed, a cut-off label, the orange bar still showing, '
+      + 'the ring card on every RETRY.' },
   { id: 'clearlessons', added: '2026-12-27', name: 'Advanced lessons as a training course',
     where: 'Story link + &advlicence=1&advlessons2=1&lessonpath=1&cleartests=1&clearlessons=1: '
       + 'LICENCES, ADVANCED',
