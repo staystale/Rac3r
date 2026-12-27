@@ -6,7 +6,7 @@ import { FIX } from '../core/fixes.ts';
 import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass, storyStore } from '../story/store.ts';
 import type { CueIdea } from './instructorlines.ts';
-import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
+import { FAILS, NUM, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
@@ -125,6 +125,7 @@ function sampleNow(dt: number): LessonSample {
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len, frontM: car.spec.lf,
+    touches: car.dmgTouches || 0,
     lightsOn: !!car.lightsOn, frontLocked: !!car.t?.lockedF,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
@@ -152,8 +153,17 @@ function putBack(state: LessonState): void {
   state.mem.putBack = 0;
   reset(game.car, LANE_LAY.x, LANE_LAY.startY, Math.PI / 2);
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
+  state.mem.arrowKey = -1;
+}
+
+/** (?clearlessons, lesson 2) The turn arrow while the way in, the way out once the turn is made. */
+function syncArrows(state: LessonState): void {
+  const { mem } = state, isOut = mem.pulled === 1 && Math.abs(mem.turned ?? 0) >= NUM.L2_MIN_RAD;
+  const key = (mem.turns ?? 0) * 2 + (isOut ? 1 : 0);
+  if (key === mem.arrowKey) return;
+  mem.arrowKey = key;
   testArrows.length = 0;
-  testArrows.push(...arrowsOf('adv2', state.mem.turns ?? 0));
+  testArrows.push(...arrowsOf('adv2', mem.turns ?? 0, isOut));
 }
 
 /**
@@ -170,6 +180,7 @@ export function stepAdvanced(state: LessonState, dt: number): void {
   stepLessonVoice(state.cues, dt);
   if (FIX.lessonpath) setBoxAway(isBoxAway(state));
   if (state.mem.putBack === 1) putBack(state);
+  if (FIX.clearlessons && state.id === 'adv2') syncArrows(state);
   state.cues = [];
 }
 

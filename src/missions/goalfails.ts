@@ -50,12 +50,12 @@ export const roadGraceS = (mission: Mission): number => (FIX.lessontips
 // the lessons' ways of failing that their goal's sentence does not say
 const COURSE_ROWS: Record<LessonId, CardFail[]> = {
   adv1: [{ why: 'LEAVING THE AREA', covers: ['area'] },
-    { why: 'ANY CONE OR CONTACT', covers: ['cone', 'contact'] }],
+    { why: 'ANY CONE OR CONTACT', covers: ['cone', 'contact', 'rolled'] }],
   adv2: [conesOver(NUM.L2_CONES_MAX, 'cones'),
-    { why: 'LEAVING THE AREA OR ANY CONTACT', covers: ['area', 'contact'] }],
+    { why: 'LEAVING THE AREA OR ANY CONTACT', covers: ['area', 'contact', 'rolled'] }],
   adv3: [conesOver(NUM.L3_CONES_MAX, 'cones'),
-    { why: 'LEAVING THE RING OR ANY CONTACT', covers: ['area', 'contact'] }],
-  adv4: [{ why: 'LEAVING THE ROAD OR ANY CONTACT', covers: ['area', 'contact'] }],
+    { why: 'LEAVING THE RING OR ANY CONTACT', covers: ['area', 'contact', 'rolled'] }],
+  adv4: [{ why: 'LEAVING THE ROAD OR ANY CONTACT', covers: ['area', 'contact', 'rolled'] }],
 };
 const LESSON_ROWS: Record<LessonId, CardFail[]> = FIX.clearlessons ? COURSE_ROWS : {
   adv1: FIX.lessonpath ? [{ why: CONTACT, covers: ['contact'] }]
@@ -113,6 +113,9 @@ export function cardFails(mission: Mission): CardFail[] {
     : [...limitRows(mission), ...plainFails(mission)];
   const isResetFail = lessonId ? !!LESSON_FAILS[lessonId].reset : mission.rules.reset;
   if (isResetFail && (!FIX.licflow || mission.lent)) out.push({ why: 'RESET', covers: ['reset'] });
-  if (FIX.rolledit) out.push({ why: 'ROLLING IT', covers: ['rolled'] });
+  // (the course's four cards do not say it: their contact row covers it, the rule stays)
+  if (FIX.rolledit && !(lessonId && FIX.clearlessons)) {
+    out.push({ why: 'ROLLING IT', covers: ['rolled'] });
+  }
   return out;
 }

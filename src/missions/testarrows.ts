@@ -41,12 +41,15 @@ const RING_ARROWS: TestArrow[] = [45, 135, 225, 315].map((deg): TestArrow => {
     y: RING_LAY.y + RING_LAY.R * Math.sin(angle), rot: angle + Math.PI / 2, len: 7 };
 });
 
-/** @returns lesson 2's arrows: the big turn arrow where the handbrake goes on, the way out
- * (?clearlessons) */
-function laneArrows(turns: number): TestArrow[] {
-  const turn = { x: LANE_LAY.x, y: LANE_LAY.pullY - 2, rot: Math.PI / 2, len: 12,
-    bend: turns === 0 ? LEFT * 2 : -LEFT * 2 };
-  return [turn, { x: LANE_LAY.x, y: LANE_LAY.gateY - 7, rot: -Math.PI / 2, len: 7 }];
+/**
+ * @param turns the lesson 2 turns done so far (the turn arrow turns the other way for the second)
+ * @param isOut the turn is made: the way out is shown then, the turn arrow before (?clearlessons)
+ * @returns lesson 2's arrow now: the big U-turn arrow where the handbrake goes on, or the way out
+ */
+function laneArrows(turns: number, isOut: boolean): TestArrow[] {
+  if (isOut) return [{ x: LANE_LAY.x, y: LANE_LAY.gateY - 7, rot: -Math.PI / 2, len: 7 }];
+  return [{ x: LANE_LAY.x, y: LANE_LAY.pullY + 1, rot: Math.PI / 2, len: 18,
+    bend: turns === 0 ? LEFT * 2 : -LEFT * 2 }];
 }
 
 const ARROWS: Record<string, TestArrow[]> = { adv4: NIGHT_ARROWS, tc1: PULL_AWAY_ARROWS };
@@ -54,11 +57,12 @@ const ARROWS: Record<string, TestArrow[]> = { adv4: NIGHT_ARROWS, tc1: PULL_AWAY
 /**
  * @param missionId the test or lesson
  * @param turns the lesson 2 turns done so far (the turn arrow turns the other way for the second)
+ * @param isOut lesson 2: the turn is made, so the way out is shown
  * @returns the arrows of a test
  */
-export function arrowsOf(missionId: string, turns = 0): TestArrow[] {
+export function arrowsOf(missionId: string, turns = 0, isOut = false): TestArrow[] {
   if (FIX.clearlessons) {
-    if (missionId === 'adv2') return laneArrows(turns);
+    if (missionId === 'adv2') return laneArrows(turns, isOut);
     if (missionId === 'adv3') return RING_ARROWS;
     if (missionId === 'adv4') return LAP_ARROWS;
   }

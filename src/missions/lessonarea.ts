@@ -48,6 +48,18 @@ export function isInArea(lessonId: LessonId, posX: number, posY: number): boolea
 }
 
 /**
+ * The touch rule (?clearlessons): any touch of the car's body ends the lesson, however slow (the
+ * game's own count of them, damage.ts dmgTouches; a cone is not one: it is knocked, not struck).
+ * @param state the lesson (changed)
+ * @param sample the car now
+ */
+export function stepTouch(state: LessonState, sample: LessonSample): void {
+  if (sample.touches === undefined) return;
+  state.mem.touch0 ??= sample.touches;
+  if (sample.touches > state.mem.touch0) failLesson(state, 'contact');
+}
+
+/**
  * The one out-of-area rule: the car's middle outside the lesson's area ends it.
  * @param state the lesson (changed)
  * @param sample the car now

@@ -98,6 +98,8 @@ export interface LessonSample {
   lightsOn: boolean; isDark: boolean;
   // (?lessonpath) the front axle's distance ahead of the car's middle, m
   frontM?: number;
+  // (?clearlessons) the touches the car has had in the game (any hit of its body, however slow)
+  touches?: number;
   // (?advlessons2) the front wheels are locked by the brake
   frontLocked?: boolean;
   knocked: boolean[];   // the lesson's cones, in the order they are laid: you knocked it
