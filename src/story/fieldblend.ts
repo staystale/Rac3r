@@ -22,6 +22,8 @@ import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
 import { FIX } from '../core/fixes.ts';
 import { strongestBuild } from './legalbuild.ts';
+import { lookOfRank, rankAt, rankWords } from './ranks.ts';
+import type { Rank } from './ranks.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { heatOf } from './rivalmix2.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
@@ -57,14 +59,17 @@ const KIND_OF_LEVEL: Record<DriverLevel, DriverKind> = { ROOKIES: 'AMATEURS', AM
   LOCALS: 'LOCALS', VETERANS: 'VETERANS', PROS: 'PROS' };
 
 /**
- * The event kind whose look a level's car wears (?rivallooks).
- * @param level the driver's level
+ * The event kind whose look a driver's car wears (?rivallooks).
+ * @param driver the driver
  * @returns the kind
  */
-export const kindOfLevel = (level: DriverLevel): DriverKind => KIND_OF_LEVEL[level];
+export const kindOfDriver = (driver: BlendDriver): DriverKind => (driver.rank
+  ? lookOfRank(driver.rank) : KIND_OF_LEVEL[driver.level]);
 
-/** One driver of a blended field: its level, its point on the climb and its manner (none: null). */
-export interface BlendDriver { level: DriverLevel; point: number; manner: DriverKind | null }
+/** One driver of a blended field: its level, its point on the climb and its manner (none: null);
+ * ?allblend: its rank, where that point really is once the rep has moved it. */
+export interface BlendDriver { level: DriverLevel; point: number; manner: DriverKind | null;
+  rank?: Rank }
 
 /**
  * The shares of the levels behind the front runners at a career point.
@@ -109,8 +114,12 @@ function levelCounts(event: StoryEvent, rep: number, many: number): number[] {
   return counts;
 }
 
-// ?allblend: the slowest driver's point on the climb by the rep the field was dealt at, [rep, point]
-// (a late event has no beginners); and the most two neighbours stand apart in a small field
+// past the chosen difficulty the whole blend climbs with the front runners: x this at a rep
+const headAt = (rep: number): number => Math.max(1, climbShare(rep));
+
+// ?allblend: the slowest driver's point on the climb by the rep the field was dealt at,
+// [rep, point] (a late event has no beginners); and the most two neighbours stand apart in a
+// small field
 const SLOWEST: [number, number][] = [[900, 0.725], [700, 0.633], [400, 0.542]];
 const STEP_MOST = 0.13;
 
@@ -158,7 +167,8 @@ export function blendOfField(event: StoryEvent, rep: number, seed: number,
         manner: MANNERS.includes(kinds[place]) ? kinds[place] : null };
     }
   });
-  return field;
+  const head = headAt(rep);
+  return FIX.allblend ? field.map((each) => ({ ...each, rank: rankAt(each.point * head) })) : field;
 }
 
 /**
@@ -173,7 +183,7 @@ export function blendOfField(event: StoryEvent, rep: number, seed: number,
  */
 export function blendDials(event: StoryEvent, diff: number, rep: number,
   field: readonly BlendDriver[]): KindDials[] {
-  const heat = heatOf(event, rep), head = Math.max(1, climbShare(rep));
+  const heat = heatOf(event, rep), head = headAt(rep);
   return field.map(({ point, manner }) => {
     const rough = manner ? KIND_DIALS[manner] : {};
     return { ...heat, own: { ...climbDials(diff, point * head), spread: OWN_SPREAD },
@@ -264,7 +274,7 @@ const LEVELS_NAMED = 3;
 
 /**
  * The words of a blended field, slowest first: its three biggest levels, its pros, its manners
- * ("4 ROOKIES · 5 AMATEURS · 2 PROS +2 AGGRESSIVE").
+ * ("4 ROOKIES · 5 AMATEURS · 2 PROS +2 AGGRESSIVE"); ?allblend: all its ranks.
  * @param field the drivers (blendOfField)
  * @returns the words
  */
@@ -278,7 +288,8 @@ export function blendWords(field: readonly BlendDriver[]): string {
   const manners = MANNERS.map((manner) => ({ manner,
     many: field.filter((each) => each.manner === manner).length })).filter((each) => each.many)
     .map(({ manner, many }) => ' +' + many + ' ' + manner);
-  return levels.join(' · ') + manners.join('');
+  const ranks = field.map((each) => each.rank).filter((rank): rank is Rank => !!rank);
+  return (ranks.length ? rankWords(ranks) : levels.join(' · ')) + manners.join('');
 }
 
 

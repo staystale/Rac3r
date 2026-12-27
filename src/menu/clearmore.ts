@@ -16,7 +16,7 @@ import { classLabel, racingClassOf } from '../carclass.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
-import { bracketWords, limitOf, mixWords, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
+import { bracketWords, limitOf, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
 import { cardMoneyOf } from '../story/eventrun.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
@@ -194,6 +194,7 @@ function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
 export interface MoreInfo {
   save: StorySave; event: StoryEvent; car: OwnedCar | undefined; shown: EventRecord;
   laps: number[]; seasonWords: string;
+  drivers: string;   // the rivals of the next round in words
 }
 
 /**
@@ -212,7 +213,7 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   addSpecBlock(box, event, car);
   const facts = addElement(box, 'div', '', 'picker');
   addLapRows(facts, event, info.laps);
-  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' · ' + mixWords(event.mix));
+  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
   const money = cardMoneyOf(save, event);
   addFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
   addFact(facts, 'BONUS', pounds(money.bonus));

@@ -152,6 +152,26 @@ function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels
 }
 
 /**
+ * A road-car field's levels for one car: a front runner's up to the series band's top, the rest
+ * stock; ?allblend: every car up to its own figure in the band.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param index the car's place in the field
+ * @returns the levels, or null (its stock)
+ */
+function roadLevelsFor(front: AiFront, carId: string, stock: CarLevels, index: number):
+  CarLevels | null {
+  const isFront = front.slots.includes(index), steps = isFront ? front.steps : 0;
+  if (front.aims) {
+    // (a road car is a series' car only upgraded: seriesspec.ts fitsBand)
+    const from = { ...stock, engine: Math.min(LEVEL_MAX, stock.engine + 1) };
+    return withSteps(fitToBand(carId, from, front.aims[index]), steps);
+  }
+  return isFront ? withSteps(fitToBand(carId, stock, front.bandHigh!), steps) : null;
+}
+
+/**
  * A blended field's build of a car (?fieldblend): the strongest up to a power to weight that is
  * within the event's limit and still one of its classes.
  * @param front the field
@@ -178,16 +198,7 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   CarLevels | null {
   const stock = stockLevels(carId);
   if (!stock) return null;
-  if (front.bandHigh !== undefined && front.aims) {
-    // (a road car is a series' car only upgraded: seriesspec.ts fitsBand)
-    const fitted = fitToBand(carId, { ...stock, engine: Math.min(LEVEL_MAX, stock.engine + 1) },
-      front.aims[index]);
-    return withSteps(fitted, front.slots.includes(index) ? front.steps : 0);
-  }
-  if (front.bandHigh !== undefined) {
-    return front.slots.includes(index) ? withSteps(fitToBand(carId, stock, front.bandHigh),
-      front.steps) : null;
-  }
+  if (front.bandHigh !== undefined) return roadLevelsFor(front, carId, stock, index);
   if (front.engine === undefined || front.restEngine === undefined) return null;
   if (front.aims && front.bands) {
     const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);

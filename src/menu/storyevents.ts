@@ -14,7 +14,7 @@ import {
 import {
   RUNG_ARDS, RUNG_GT, gateRepOf, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
-import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
+import { finishesOf, isSeasonDone, nextSeasonOf, recordOf } from '../story/eventrun.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
@@ -24,7 +24,7 @@ import { carToDrive } from './storyhwrun.ts';
 import { groupReasonOf, shutReasonOf, suitableCars } from '../story/eventcar.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
 import { isTrophyHome } from './trophyhome.ts';
-import { showSeriesCard } from './eventcard.ts';
+import { driverWords, showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
@@ -164,14 +164,17 @@ function roundsLine(event: StoryEvent): string {
  * An event button's lines, ONE FACT A LINE: rounds, bracket, field, entry, prize.
  * @param event the event
  * @param rep the player's rep
+ * @param save the save (none: a blended event's drivers go unnamed)
  * @returns the lines, one per \n
  */
-export function eventNoteOf(event: StoryEvent, rep: number): string {
+export function eventNoteOf(event: StoryEvent, rep: number, save?: StorySave | null): string {
   if (event.coming) return 'COMING';
   const money = eventMoney(event, rep), lines = [roundsLine(event), bracketWords(event)];
-  // (a blended event's drivers are dealt by round, so only its card names them)
+  // (a blended event's drivers are dealt by round: ?allblend names the next one's, as its card)
   if (event.rivals) {
-    lines.push(event.rivals + ' RIVALS' + (isBlended(event) ? '' : ' · ' + mixWords(event.mix)));
+    const drivers = !isBlended(event) ? mixWords(event.mix)
+      : FIX.allblend && save ? driverWords(event, nextSeasonOf(save, event)) : '';
+    lines.push(event.rivals + ' RIVALS' + (drivers && ' · ' + drivers));
   }
   if (!money.pay) {
     lines.push(event.kind === 'trackday' ? 'NO FEE · NO PRIZE · DAMAGE BILLED' : 'NO FIELD');
@@ -274,7 +277,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   for (const event of list) {
     const record = save ? recordOf(save, event.id) : undefined;
     const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
-    const note = eventNoteOf(event, rep) + (past.top ? '\nYOUR BEST P' + past.top
+    const note = eventNoteOf(event, rep, save) + (past.top ? '\nYOUR BEST P' + past.top
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
