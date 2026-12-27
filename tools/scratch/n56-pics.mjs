@@ -9,7 +9,7 @@ mkdirSync(OUT, { recursive: true });
 // the points of each test's route (x, y, heading rad): its start, then where it turns or ends
 const H = Math.PI / 2;
 const ROUTES = {
-  tc1: [[-176, -88, -H], [-150, -100, 0], [-125, -100, 0]],
+  tc1: [[-176, -88, -H], [-170, -99.5, 0], [-125, -100, 0]],
   tc2: [[-80, -167, 0], [0, -165, 0], [200, 0, H]],
   tc6: [[28, 100, 0], [78, 100, 0], [135, 100, 0]],
   tc3: [[-146, -40.5, 0], [-105, -44, 0]],
@@ -17,7 +17,7 @@ const ROUTES = {
   adv1: [[-100, 15, H], [-100, 75, H]],
   adv2: [[88, 120, 0], [118, 120, 0], [150, 120, 0]],
   adv3: [[184, 117, H], [153, 119, 0]],
-  adv4: [[2, 22, H], [2, 60, H]],
+  adv4: [[2, 22, H], [150, 60, 0], [203, 50, -H], [60, 2, Math.PI]],
 };
 const ONLY = (process.env.ONLY || Object.keys(ROUTES).join(',')).split(',');
 const errors = [];
