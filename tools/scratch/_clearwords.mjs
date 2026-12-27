@@ -73,7 +73,8 @@ async function openHome(browser, server, size) {
 }
 
 /** Looks at this many adverts of the place (PASS steps on) and says where the button row is. */
-async function sweep(page, count, tag, name) {
+async function sweep(page, wanted, tag, name) {
+  const count = Math.min(wanted, Number(process.env.SWEEP || wanted));
   let worst = { room: 1e9 };
   for (let index = 0; index < count; index++) {
     const look = await page.evaluate(() => {
