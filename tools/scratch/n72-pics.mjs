@@ -49,6 +49,7 @@ for (const lesson of ['adv1', 'adv2', 'adv3', 'adv4']) {
 SHOTS.push(['adv1', 'plan', 'adv1-layout', -100, 24, Math.PI / 2, 4.6, PHONE], ['adv2', 'plan', 'adv2-layout', 150, 114, Math.PI / 2, 8, PHONE],
   ['adv3', 'plan', 'adv3-layout', 155, 116, Math.PI / 2, 5.4, PHONE], ['adv4', 'map', 'adv4-map', 100, 163.1, 0, 1.6, PHONE]);
 for (const [tag, size] of [['up', PHONE], ['wide', WIDE]]) SHOTS.push(['adv2', 'drive2', 'adv2-' + tag, 0, 0, 0, 0, size]);
+SHOTS.push(['adv3', 'start', 'adv3-start', 0, 0, 0, 0, PHONE]);   // (as the player finds it)
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 for (const [lesson, kind, name, px, py, ph, ppm, size] of SHOTS) {
   if (ONLY.length && !ONLY.some((word) => name.includes(word))) continue;
@@ -84,6 +85,10 @@ for (const [lesson, kind, name, px, py, ph, ppm, size] of SHOTS) {
     continue;
   }
   await closeCards();
+  if (kind === 'start') {
+    await page.screenshot({ path: OUT + name + '.png', timeout: 200000 });
+    continue;
+  }
   if (lesson === 'adv4') await page.touchscreen.tap(93, size[1] - 30);   // (lights on: the lap needs them in 5 s)
   await page.evaluate(async ([x, y, heading, ppm, isPlan]) => {
     const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts');

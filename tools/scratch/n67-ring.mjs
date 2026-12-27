@@ -52,7 +52,7 @@ function run(label, expected, id, setup, driver, maxS) {
   return { got, said, slips, radii, downN, t: +t.toFixed(1) };
 }
 const R = lay.RING_LAY;
-const setup = { car: 'drift-s13', build: LENT_BUILD.adv3, drift: true, x: R.x + R.R, y: R.y, heading: Math.PI / 2, cones: lay.ringCones(), ground: () => SURFACES.tarmac };
+const setup = { car: 'drift-s13', build: LENT_BUILD.adv3, drift: true, x: R.x - R.R, y: R.y, heading: -Math.PI / 2, cones: lay.ringCones(), ground: () => SURFACES.tarmac };
 const tunes = [[12, 0.45], [12.5, 0.45], [13, 0.45], [12, 0.55], [12.5, 0.6], [13, 0.5]];
 for (const [label, enter] of [['18 mph', 8.05], ['20 mph', 8.94], ['25 mph', 11.18]]) {
   const rows = tunes.map(([v, aim]) => run('', 'TICK', 'adv3', setup, drivers.delayedOf(drivers.ringDriver(v, aim, 'good', enter), 0.2), 100));
