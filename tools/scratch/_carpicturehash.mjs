@@ -44,9 +44,11 @@ await until('home', "window.__game.level.id === 'storyhub'");
 await until('landed', '!window.__game.renderer.flyView?.stats.phase');
 await page.waitForTimeout(3000);
 const hashes = await page.evaluate(async () => {
-  const [{ createCars }, { createCarSprite }, { createCarDamage }, { ROSTER }, { makeCar }] =
+  const [{ createCars }, { createCarSprite }, { createCarDamage }, { ROSTER }, { makeCar },
+    { newBodyFrame }] =
     await Promise.all(['/src/render/cars.ts', '/src/render/carsprite.ts',
-      '/src/render/cardamage.ts', '/src/cars.ts', '/src/vehicle.ts'].map((path) => import(path)));
+      '/src/render/cardamage.ts', '/src/cars.ts', '/src/vehicle.ts',
+      '/src/render/rollbody.ts'].map((path) => import(path)));
   const clockNow = 5000;
   performance.now = () => clockNow;
   const cars = createCars({ ctx: null, W: 844, H: 390 }, {}, { PPMz: () => 20,
@@ -73,6 +75,14 @@ const hashes = await page.evaluate(async () => {
       crushS: [0.3, 0, 0, 0.3], roofDmg: 0.2, wheelOff: [false, true, false, false],
       partLost: 'wing:0,boot:4,spoiler:4', _dsp: null });
     out[row.id + ' hurt'] = picture(hurt);
+    // (rolled on each side: the race's dark openings where a door, wing or bumper came off)
+    Object.assign(hurt, { partLost: 'bumper:0,wing:0,panel:0,wing:1,panel:1,wing:2,bumper:2',
+      _dsp: null });
+    for (const [name, phi] of [['left', Math.PI / 2], ['right', -Math.PI / 2]]) {
+      hurt.roll = { ...hurt.roll, phi };
+      newBodyFrame();
+      out[row.id + ' rolled ' + name] = picture(hurt);
+    }
   }
   const game = window.__game;
   const atHome = [game.car, ...game.traffic.parked.filter((each) => each.isHome)
