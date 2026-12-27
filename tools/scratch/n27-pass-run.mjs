@@ -133,11 +133,17 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune]) => {
   }
   const memo = {}, state = { last: -1, out: {}, steps: 0, frames: 0 };
   window.__ctl = state;
+  window.__trace = [];
   const compute = () => {
     const t = engine.missionSeconds();
     if (t === state.last) return state.out;
     state.last = t; state.steps++;
     state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, ...pick(game.car, t, memo, {}) };
+    if (state.steps % 60 === 1) {
+      const car = game.car, co = Math.cos(car.heading), si = Math.sin(car.heading);
+      const slip = Math.atan2(-car.vx * si + car.vy * co, Math.max(1, car.vx * co + car.vy * si)) * 57.3;
+      (window.__trace ||= []).push([t.toFixed(1), car.x.toFixed(0), car.y.toFixed(0), Math.hypot(car.vx, car.vy).toFixed(1), slip.toFixed(0), state.out.steer.toFixed(2), state.out.throttle.toFixed(2), (state.out.brake || 0).toFixed(2), car.surface && car.surface.id].join(' '));
+    }
     return state.out;
   };
   game.input.update = () => {
@@ -194,6 +200,7 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
     if (/TICKED|NOT YET|PASSED|RETRY/.test(sheet)) break;
   }
   const info = await reading();
+  if (process.env.TRACE) console.log('TRACE t x y speed slip steer throttle brake ground\n' + (await page.evaluate(() => (window.__trace || []).join('\n'))));
   const verdict = /PASSED|TICKED/.test(sheet) && !/NOT PASSED|NOT YET|FAILED/.test(sheet) ? 'PASS' : 'FAIL';
   console.log(LESSON, 'TRY', tryNo + 1, verdict, '| goal card up', !!isUp, '| driver read', read, '| tune', JSON.stringify(TUNES[tryNo % TUNES.length]), '|', info, '|', sheet.slice(0, 200));
   out.push(verdict);
