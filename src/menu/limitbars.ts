@@ -5,7 +5,8 @@
 import { addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
 import { PIP_COLOURS } from './statsections.ts';
-import { LEVEL_MAX } from '../carlevels.ts';
+import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
+import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
 import { specOf } from '../story/events.ts';
@@ -80,6 +81,31 @@ function addStatBar(box: HTMLElement, limits: CarLimits, stat: LimitStat, level:
 }
 
 /**
+ * A slim row for a part the event does not limit: its name and your level, and NO LIMIT (it may be
+ * taken to the top).
+ * @param box the bars' box
+ * @param stat the part
+ * @param level your level in it
+ */
+export function addNoLimitRow(box: HTMLElement, stat: StatName, level: number): void {
+  const row = addElement(box, 'div', '');
+  row.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
+  addElement(row, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '14px';
+  addElement(row, 'div', 'NO LIMIT').style.cssText = `font-size:14px;color:${MENU_COL.dim}`;
+}
+
+/**
+ * The slim NO LIMIT rows of the parts the bars above do not draw, in the garage's order.
+ * @param box the bars' box
+ * @param levels the car's levels
+ * @param drawn the parts already drawn as bars
+ */
+export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatName[]): void {
+  STAT_NAMES.filter((stat) => !drawn.includes(stat))
+    .forEach((stat) => addNoLimitRow(box, stat, levels[stat]));
+}
+
+/**
  * The bars of a car against an event with a level rule, and the rivals' usual level under them.
  * @param panel the pane
  * @param event the event
@@ -94,6 +120,7 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
   box.style.cssText = 'display:flex;flex-direction:column;gap:12px';
   addStatBar(box, limits, 'engine', car.levels.engine);
   addStatBar(box, limits, 'body', car.levels.body);
+  addNoLimitRows(box, car.levels, ['engine', 'body']);
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;justify-content:space-between';
   addElement(row, 'div', 'RIVALS UP TO', 'sub');

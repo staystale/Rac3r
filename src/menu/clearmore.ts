@@ -4,7 +4,7 @@
 // garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
-import { addLimitBars } from './limitbars.ts';
+import { addLimitBars, addNoLimitRows } from './limitbars.ts';
 import { fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
@@ -116,6 +116,7 @@ export function addBarsAgainst(panel: HTMLElement, levels: CarLevels,
     addLevelBar(row, levels[stat], { limit: limit ? limit[stat] : null, rivals: rivals[stat] });
     isOver = isOver || (!!limit && levels[stat] > limit[stat]);
   }
+  addNoLimitRows(box, levels, ['engine', 'body']);
   addLegend(box, !!limit);
   if (isOver) {
     addElement(box, 'div', OVER_LIMIT_WORDS).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;

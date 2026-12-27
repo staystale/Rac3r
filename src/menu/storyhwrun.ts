@@ -22,6 +22,7 @@ import { setOnCar } from '../story/tyrebuy.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { showOneCard } from './onecard.ts';
+import { addNoLimitRows } from './limitbars.ts';
 import type { OneRow } from './onecard.ts';
 import { oneForecast } from './forecastrows.ts';
 import { climateOf } from '../world/clock.ts';
@@ -341,10 +342,12 @@ export function runRow(version: HighwayVersion, forecast: RoundForecast | undefi
  * MORE INFO of a run: its mood and the road's traffic, its drivers, the target, the rep and the
  * time the offer lasts, then the rules.
  * @param box MORE INFO's box
+ * @param car your car (every part's level, and that none is limited)
  * @param version the run
  */
-function addRunMore(box: HTMLElement, version: HighwayVersion): void {
+function addRunMore(box: HTMLElement, version: HighwayVersion, car: OwnedCar): void {
   addElement(box, 'div', version.mood, 'sub');
+  addNoLimitRows(addElement(box, 'div', '', 'picker'), car.levels, []);
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'TRAFFIC', trafficWords(version.traffic));
   addFact(facts, 'LITTER', litterWords(version.litter));
@@ -376,7 +379,7 @@ function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMor
     start: { text: 'START RUN ▶', run: () => startRun(menu, version, car), blocked: reason,
       isQuiet: !!reason },
     back, again: (more) => showOneRun(menu, version, back, more),
-    more: (box) => addRunMore(box, version) }, isMore);
+    more: (box) => addRunMore(box, version, car) }, isMore);
   watchOffer(panel, version, offers, (next) => showOneRun(menu, next, back, isMore),
     () => showOfferEnded(menu, back, true));
 }

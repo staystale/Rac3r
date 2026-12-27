@@ -5,6 +5,7 @@ import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
+import { addNoLimitRows } from './limitbars.ts';
 import { oneForecast } from './forecastrows.ts';
 import { MENU_COL } from './palette.ts';
 import { climateOf } from '../world/clock.ts';
@@ -76,10 +77,12 @@ const wholeCar = (car: OwnedCar | undefined): OwnedCar | undefined => (FIX.damag
 /**
  * MORE INFO of a track day: how you leave and what is billed, and who else is on the track.
  * @param box MORE INFO's box
+ * @param car your car (every part's level, and that none is limited)
  * @param level the track
  */
-function addTrackDayMore(box: HTMLElement, level: Level): void {
+function addTrackDayMore(box: HTMLElement, level: Level, car: OwnedCar): void {
   addElement(box, 'div', 'THE DAMAGE IS BILLED WHEN YOU LEAVE', 'sub');
+  addNoLimitRows(addElement(box, 'div', '', 'picker'), car.levels, []);
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'LEAVE BY', 'PAUSE > HOME');
   if (FIX.opentrack && isOpenTrackLevel(level)) {
@@ -111,7 +114,7 @@ function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = f
       run: () => askSwapCar(menu, car, other, () => again(isMore)) }
       : { text: 'START ▶', run: () => startTrackDay(menu, level, car), blocked: reason,
         isQuiet: !!reason },
-    back, again, more: (box) => addTrackDayMore(box, level) }, isMore);
+    back, again, more: (box) => addTrackDayMore(box, level, car) }, isMore);
 }
 
 /**
