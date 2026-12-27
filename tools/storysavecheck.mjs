@@ -1,7 +1,8 @@
 // storysavecheck.mjs - node test of the Story save (src/story/save.ts): the code round trip, bad
 // codes, an old and a newer version, a hand-edited blocked name, the gate table, a restart, a
 // broken store. node tools/storysavecheck.mjs
-import * as S from '../src/story/save.ts';
+import * as Save from '../src/story/save.ts';
+import * as SaveCode from '../src/story/savecode.ts';
 import * as B from '../src/story/bank.ts';
 import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
@@ -41,6 +42,7 @@ import { existsSync } from 'node:fs';
 import * as W from '../src/story/hwbonus.ts';
 import * as A from '../src/story/ards.ts';
 import { ARDS_LEGS, ARDS_MISSIONS } from '../src/missions/ardsdata.ts';
+const S = { ...Save, ...SaveCode };
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };

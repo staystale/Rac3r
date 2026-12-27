@@ -1,10 +1,11 @@
 // menu/repcards.ts - THE THREE SCREENS OF A REP BELOW ZERO (?repfloor; owner 12-26; the rules are
 // story/repfloor.ts): the REP BELOW ZERO and LAST CHANCE cards over the home once the results are
-// accepted, never while driving, and CAREER OVER in the home's place, whose one way on is a new
-// career. Few words, nothing said twice.
+// accepted, never while driving, and CAREER OVER in the home's place: a new career, or the main
+// menu (STORY opens on it again). Few words, nothing said twice.
 import { addButton, addElement, addPane } from './widgets.ts';
 import { openCard } from './milestonecard.ts';
 import { MENU_COL } from './palette.ts';
+import { isCompactMenu } from './panelrow.ts';
 import { ticketsHeldNow } from './ticketlist.ts';
 import { FIX } from '../core/fixes.ts';
 import { takeRepWarning } from '../story/repfloor.ts';
@@ -66,25 +67,30 @@ function careerRows(save: StorySave): [string, string, string][] {
 }
 
 /**
- * CAREER OVER, in place of the home: no way back, only a new career.
+ * CAREER OVER, in place of the home: a new career, or out to the main menu.
  * @param menu the menu context
- * @param startAgain starts it
+ * @param startAgain starts the new career
+ * @param out leaves Story for the main menu
  */
-export function showCareerOver(menu: Menu, startAgain: () => void): void {
-  const save = storyStore().save!, panel = addPane(menu, false);
+export function showCareerOver(menu: Menu, startAgain: () => void, out: () => void): void {
+  const save = storyStore().save!, panel = addPane(menu, false), isShort = isCompactMenu();
   menu.root.classList.remove('hub');
   panel.style.width = 'min(420px, calc(100% - 24px))';
   panel.style.margin = 'auto';
+  if (isShort) panel.style.cssText += ';gap:6px;padding:10px';
   addElement(panel, 'h2', 'CAREER OVER').style.cssText = 'font-size:26px;color:' + MENU_COL.title;
   addElement(panel, 'div', 'EVEN THE BURGER VAN WON\'T SERVE YOU NOW.', 'sub').style.color
     = MENU_COL.fg;
+  const rows = addElement(panel, 'div', '');
   for (const [name, value, colour] of careerRows(save)) {
-    const row = addElement(panel, 'div', '');
-    row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:8px 0;'
-      + 'font-size:14px;border-bottom:2px solid ' + MENU_COL.edge;
+    const row = addElement(rows, 'div', '');
+    row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;'
+      + 'padding:' + (isShort ? 7 : 12) + 'px 0;font-size:14px;border-bottom:2px solid ' + MENU_COL.edge;
     addElement(row, 'span', name).style.color = MENU_COL.dim;
     addElement(row, 'span', value).style.color = colour;
   }
-  addElement(panel, 'div', 'YOU KEEP YOUR LICENCES.', 'sub').style.margin = '14px 0 8px';
+  addElement(panel, 'div', 'YOU KEEP YOUR LICENCES.', 'sub').style.margin = isShort ? '4px 0'
+    : '12px 0 4px';
   addButton(menu, panel, 'START AGAIN ▶', startAgain, 'go');
+  addButton(menu, panel, '◀ MAIN MENU', out);
 }

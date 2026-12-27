@@ -8,6 +8,7 @@ for (const name of ['REPFLOOR', 'TICKETLOG', 'STORY', 'STORYMONEY', 'STORYCOSTS'
 const [S, F, R, Q, H, E, L, Homes, Suits, Bank, Grid] = await Promise.all(['save', 'repfloor',
   'runcosts', 'streetrace', 'highwayrun', 'eventrun', 'eventladder', 'homes', 'suitsevent', 'bank',
   'gridplace'].map((name) => import('../src/story/' + name + '.ts')));
+const { encodeSave, decodeSave } = await import('../src/story/savecode.ts');
 const { EVENTS, eventMoney, lockReasonOf } = await import('../src/story/events.ts');
 const { stockLevels } = await import('../src/carlevels.ts');
 const isOn = process.env.REPFLOOR !== '0';
@@ -65,7 +66,7 @@ const reload = (save) => {
   S.writeStore({ setItem: (key, value) => { text = value; } }, { v: 1, save, backedOut: true });
   return S.readStore({ getItem: () => text }).save;
 };
-const coded = (save) => S.decodeSave(S.encodeSave(save)).save;
+const coded = (save) => decodeSave(encodeSave(save)).save;
 
 if (isOn) {
   // the warnings

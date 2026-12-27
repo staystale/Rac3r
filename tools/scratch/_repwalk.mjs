@@ -165,8 +165,16 @@ for (const size of SIZES) {
     null, { timeout: 300000 });
   await at.page.waitForTimeout(1500);
   await card(at, '3-over', OVER, 'START AGAIN');
-  check(`${at.size}: nothing else to press`, await at.page.evaluate(() =>
-    document.querySelectorAll('#menu button').length) === 1);
+  check(`${at.size}: MAIN MENU is in view too, and nothing else to press`, await at.inView('MAIN MENU')
+    && await at.page.evaluate(() => document.querySelectorAll('#menu button').length) === 2);
+  await at.tap(/MAIN MENU/);
+  await at.page.waitForTimeout(5000);
+  check(`${at.size}: MAIN MENU leaves, still over`, !(await at.text()).includes('CAREER OVER')
+    && /TEST MODE/.test(await at.text()) && (await at.saved()).rep === -10, (await at.text()).slice(0, 160));
+  await at.shot('3-main-menu');
+  await at.tap(/^STORY/);
+  await at.page.waitForTimeout(6000);
+  await card(at, '3-over-again', OVER, 'START AGAIN');
   await at.story();
   await at.page.waitForTimeout(6000);
   check(`${at.size}: closing the page does not undo it`, (await at.text()).includes('CAREER OVER')

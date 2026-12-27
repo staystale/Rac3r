@@ -4,7 +4,7 @@
 // SAVE_FILE=... RAC3R_QUERY=... node tools/scratch/_linkards.mjs    pictures: tools/scratch/linkwalk/
 import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
-import { decodeSave } from '../../src/story/save.ts';
+import { decodeSave } from '../../src/story/savecode.ts';
 const OUT = new URL('./linkwalk/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);

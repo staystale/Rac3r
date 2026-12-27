@@ -278,7 +278,7 @@ function renderHome(menu: Menu): void {
   const save = storyStore().save;
   // (?repfloor: a career that has ended has no home, only a new career)
   if (isCareerOver(save)) {
-    showCareerOver(menu, held!.more.startAgain);
+    showCareerOver(menu, held!.more.startAgain, held!.out);
     return;
   }
   const series = FIX.onerun && save ? activeSeries(save) : null;
