@@ -1,6 +1,6 @@
 // _carpicturehash.mjs - a hash of car pictures by the game's own drawing (render/cars.ts), to prove
 // a change to it draws the same: every roster car whole (standing, steering and braking) and hurt,
-// on the garage's lift and from both sides, and the cars standing at the Story home as they are.
+// on the garage's lift and from both sides, and the cars at the Story home as they stand.
 // node tools/scratch/_carpicturehash.mjs <file.json>   writes it, or compares with it when it exists
 // (RAC3R_QUERY=story=1,... the switches)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,18 +17,31 @@ await context.addInitScript(() => {
     started: true, owned: cars.map((carId, i) => ({ id: 'c' + i, carId, condition: 'fair',
       levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 5 } })) } }));
 });
-const page = await context.newPage(), errors = [];
+const page = await context.newPage(), errors = [], began = Date.now();
 // (a busy PC: the menu can take minutes to answer)
 page.setDefaultTimeout(300000);
-page.on('pageerror', (err) => errors.push(String(err)));
+const log = (...words) => console.log(((Date.now() - began) / 1000).toFixed(0) + ' s', ...words);
+page.on('pageerror', (err) => { errors.push(String(err)); log('PAGE ERROR', String(err)); });
+page.on('console', (msg) => msg.type() === 'error' && log('console:', msg.text()));
+/** Waits for a page expression; when it never comes, says what the page shows and ends. */
+async function until(what, expression) {
+  log('wait:', what);
+  try {
+    await page.waitForFunction(expression, null, { timeout: 240000, polling: 500 });
+  } catch {
+    log('NEVER:', what, JSON.stringify(await page.evaluate(() => ({ mode: window.__game?.mode,
+      level: window.__game?.level?.id, fly: window.__game?.renderer?.flyView?.stats,
+      body: document.body.innerText.replace(/\s+/g, ' ').slice(0, 400) }))));
+    await browser.close();
+    process.exit(1);
+  }
+}
 await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0&bundle=0${extraQuery()}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000, polling: 500 });
+await until('main menu', 'window.__game && window.__game.menu');
 await page.waitForTimeout(1500);
 await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
-await page.waitForFunction("window.__game.level.id === 'storyhub'", null,
-  { timeout: 240000, polling: 500 });
-await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase', null,
-  { timeout: 240000, polling: 500 });
+await until('home', "window.__game.level.id === 'storyhub'");
+await until('landed', '!window.__game.renderer.flyView?.stats.phase');
 await page.waitForTimeout(3000);
 const hashes = await page.evaluate(async () => {
   const [{ createCars }, { createCarSprite }, { createCarDamage }, { ROSTER }, { makeCar }] =
