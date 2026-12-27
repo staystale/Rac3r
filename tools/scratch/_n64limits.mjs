@@ -23,10 +23,32 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 
-/** In the page: opens the real card, then redraws the parts the proposal changes. */
+/** Taps the first button in view whose words hold these; false when there is none. */
+const tap = async (page, words) => {
+  const isHit = await page.evaluate((text) => {
+    const hit = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
+      && each.innerText.toUpperCase().includes(text));
+    hit?.click();
+    return !!hit;
+  }, words);
+  await page.waitForTimeout(900);
+  return isHit;
+};
+
+/** Opens the event's card as a player does: EVENTS, its type, its row. */
+async function openCard(page, isMore) {
+  await tap(page, 'EVENTS');
+  const isIn = await tap(page, process.env.GROUP || 'STOCK CARS') && await tap(page, 'BUMPER TO');
+  if (!isIn) {
+    throw new Error('no card: ' + await page.evaluate(() => [...document.querySelectorAll(
+      '#menu button')].map((each) => each.innerText.split('\n')[0]).join(' | ')));
+  }
+  if (isMore) await tap(page, 'MORE INFO');
+}
+
+/** In the page, on the real card: redraws the parts the proposal changes. */
 async function draw(info) {
   const load = (path) => import('/src/' + path);
-  const { showSeriesCard } = await load('menu/eventcard.ts');
   const { EVENTS, fitsEvent, specOf } = await load('story/events.ts');
   const { popQuestion } = await load('menu/milestonecard.ts');
   const { swapFor } = await load('story/eventcar.ts');
@@ -39,7 +61,6 @@ async function draw(info) {
       'YOUR YAWRIS STILL FITS.'], { safe: 'DON\'T DO IT', risky: 'DO IT ANYWAY', onRisky() {} });
     return 'asked';
   }
-  showSeriesCard(menu, event, () => {}, info.more);
   const add = (parent, words, css) => {
     const each = document.createElement('div');
     each.textContent = words;
@@ -137,6 +158,7 @@ for (const size of [{ width: 390, height: 760 }, { width: 844, height: 390 }]) {
       each.innerText.includes('STORY')).click());
     await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 180000 });
     await page.waitForTimeout(3000);
+    if (!info.ask) await openCard(page, info.more);
     console.log(name, size.width, await page.evaluate(draw, info));
     await page.waitForTimeout(700);
     await page.screenshot({ path: OUT + name + '-' + size.width + '.png' });
