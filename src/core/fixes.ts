@@ -577,7 +577,7 @@ export const FIX = {
   // driving test and the advanced lessons; none said at a pass; off, as before
   praise: atLoad('praise'),
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
-  // never opened (and "2 NEW" on its type's row, the total on EVENTS), and one card back at the
+  // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
   // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts)
   newevents: atLoad('storyevents') && atLoad('newevents'),
