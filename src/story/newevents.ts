@@ -60,8 +60,8 @@ function classUnlocks(save: StorySave): Unlock[] {
  * @returns the unlocks: licences, homes, the tests, events (in the table's order), classes
  */
 export function unlocksOf(save: StorySave): Unlock[] {
-  const out: Unlock[] = save.licences.map((id) => ({ key: 'licence:' + id, kind: 'licence',
-    name: LICENCE_NAMES[id] ?? id.toUpperCase() }));
+  const out: Unlock[] = save.licences.map((each) => ({ key: 'licence:' + each, kind: 'licence',
+    name: LICENCE_NAMES[each] ?? each.toUpperCase() }));
   const rep = balanceRep(save.rep);
   for (const home of HOMES.slice(1)) {
     if (rep >= home.rep) out.push({ key: 'home:' + home.id, kind: 'home', name: home.name });

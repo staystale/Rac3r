@@ -15,7 +15,8 @@ const LINK = ('story storyhub storybank storymoney storycosts streetraces career
 const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
 const saveOf = (rep, licences, told) => ({ v: 1, diff: 'game', money: 3000, rep, licences,
   pick: 'yawris-xp90', owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: LV }],
-  done: ['tc5', 'hw-first'], tried: true, started: true, opened: [], told,
+  done: ['tc5', 'hw-first', ...(rep > 700 ? ['step-700'] : [])], tried: true, started: true,
+  opened: [], told,
   market: { seed: 4242, bought: [], saved: [] } });
 const CASES = {
   events6: saveOf(50, ['driving'], { rep: 5, licences: ['driving'] }),
@@ -40,7 +41,11 @@ async function tap(page, words, wait = 900) {
     if (button) button.click();
     return !!button;
   }, words);
-  if (!found) throw new Error('no button ' + words);
+  if (!found) {
+    console.log('STUCK on', words, await page.evaluate(() => [...document.querySelectorAll('#menu button')]
+      .filter((each) => each.offsetParent).map((each) => each.innerText.replace(/\n+/g, ' / ')).join(' | ')));
+    throw new Error('no button ' + words);
+  }
   await page.waitForTimeout(wait);
 }
 

@@ -1,5 +1,5 @@
-// menu/newribbon.ts - THE NEW RIBBON (?newevents; owner 12-27): a small blue ribbon on the corner of
-// an EVENTS row for an event that is unlocked and never opened, "2 NEW" on a type's row. Blue is
+// menu/newribbon.ts - THE NEW RIBBON (?newevents; owner 12-27): a small blue ribbon on the corner
+// of an EVENTS row for an event unlocked and never opened, "2 NEW" on a type's row. Blue is
 // the menu's own (MENU_COL.good), in hard pixel edges. Two looks while the owner picks (?newevents=
 // 1 the rosette (C, the pick), 2 the diagonal sash (A)); the unlocked tag, trophy and NO SUITABLE
 // CAR mark sit in the row's body and the lower right, clear of the top right corner.
@@ -10,7 +10,8 @@ import { FIX } from '../core/fixes.ts';
 // the ribbon's blues: light edge, body, shade; and the dark ink (all from the menu's blue)
 const LIGHT = '#bff4ff', SHADE = '#0e3aa8', INK = '#04122c';
 const CSS = `
-#menu .nribbon { position: absolute; z-index: 2; pointer-events: none; font-family: R3Head, monospace;
+#menu .nribbon { position: absolute; z-index: 2; pointer-events: none;
+  font-family: R3Head, monospace;
   font-weight: 700; letter-spacing: .02em; color: ${INK}; text-shadow: 1px 1px 0 ${LIGHT}; }
 /* the row's text wraps clear of the ribbon: the sash's corner, the rosette's width */
 #menu button.newrow .tx { padding-right: 46px; }
@@ -42,7 +43,7 @@ const CSS = `
 `;
 let isStyled = false;
 
-/** ?newevents=2 shows style A, the diagonal sash; ?newevents=1 the rosette (C), the owner's pick. */
+/** ?newevents=2 shows style A, the diagonal sash; ?newevents=1 the rosette (C), the pick. */
 export const STYLE_SASH = 2;
 
 /**
