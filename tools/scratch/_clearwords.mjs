@@ -227,7 +227,7 @@ async function shopcar(page, tag, isChange) {
 }
 
 try {
-  const server = await startServer(), browser = await launchBrowser();
+  const server = await startServer(), browser = await launchBrowser(process.env.GPU ? undefined : { args: ['--disable-gpu'] });
   for (const size of SIZES) {
     const tag = size.join('x');
     for (const what of ['adverts', 'tyres', 'shopcar', 'plain']) {
