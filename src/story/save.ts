@@ -146,8 +146,7 @@ const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
  */
 export function newSave(diff: StoryDiff, licences: string[] = []): StorySave {
   return { v: SAVE_VERSION, diff, money: START_MONEY[diff], rep: 0, licences: [...licences],
-    owned: [], done: [], tried: false, started: false,
-    ...(FIX.newevents ? { opened: [], told: { rep: 0, licences: [...licences] } } : {}) };
+    owned: [], done: [], tried: false, started: false };
 }
 
 /**

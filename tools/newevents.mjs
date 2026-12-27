@@ -15,7 +15,8 @@ if (process.argv[2] === 'off') {
   const S = await import('../src/story/save.ts');
   const N = await import('../src/story/newevents.ts');
   const save = S.newSave('game');
-  console.log(JSON.stringify({ fields: 'told' in save || 'opened' in save, lists: N.ensureLists(save),
+  console.log(JSON.stringify({ fields: 'told' in save || 'opened' in save, lists: N.ensureLists(save)
+    && 'told' in save,
     taken: N.takeUnlocks(save).length, fresh: N.isNewEvent(save, { id: 'trackday', coming: false }) }));
   process.exit(0);
 }
@@ -56,6 +57,7 @@ check('an old save: no card for what was open', N.takeUnlocks(old).length === 0)
 
 // an event with any result never has a ribbon, whatever the lists say
 const odd = S.newSave('game', ['driving']);
+N.ensureLists(odd);
 odd.done.push(H.FIRST_RUN_ID);
 odd.rep = 500;
 odd.events = Object.fromEntries(open(odd).map((each) => [each.id, record]));
@@ -64,8 +66,9 @@ check('an event with a result never has the ribbon (lists empty, every open even
 
 // a new career
 const fresh = S.newSave('game');
-check('a new career starts with empty lists', Array.isArray(fresh.opened) && !fresh.opened.length
-  && fresh.told.rep === 0 && !fresh.told.licences.length);
+N.ensureLists(fresh);
+check('a new career, drawn first at rep 0, has empty lists', Array.isArray(fresh.opened)
+  && !fresh.opened.length && fresh.told.rep === 0 && !fresh.told.licences.length);
 const rows = [];
 const step = (name, change) => {
   change(fresh);
@@ -95,6 +98,8 @@ for (const rung of L.RUNGS.slice(3)) step('REP ' + rung.rep, (save) => { save.re
 
 // rep lost and earned again: told once
 const lost = S.newSave('game', ['driving']);
+lost.rep = 0;
+N.ensureLists(lost);
 lost.done.push(H.FIRST_RUN_ID);
 lost.rep = 120;
 N.takeUnlocks(lost);
@@ -108,6 +113,7 @@ check('a higher rep than ever tells the rest', N.takeUnlocks(lost).length > 0);
 
 // the ribbon goes when the card is opened, for good
 const rib = S.newSave('game', ['driving']);
+N.ensureLists(rib);
 rib.done.push(H.FIRST_RUN_ID);
 rib.rep = 5;
 const some = open(rib)[0];
@@ -126,6 +132,7 @@ const code = C.encodeSave(rib), back = C.decodeSave(code);
 check('the lists survive a save code', 'save' in back && JSON.stringify(back.save.opened)
   === JSON.stringify(rib.opened) && JSON.stringify(back.save.told) === JSON.stringify(rib.told));
 const restart = S.restartSave(fresh, 'game');
+N.ensureLists(restart);
 check('a new career after CAREER OVER: clean lists, the licences carried are not told again',
   !restart.opened.length && restart.told.rep === 0 && restart.told.licences.includes('driving')
   && !N.takeUnlocks(restart).some((each) => each.kind === 'licence'));

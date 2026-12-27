@@ -83,8 +83,10 @@ export function unlocksOf(save: StorySave): Unlock[] {
 }
 
 /**
- * Makes the lists of a save that has none: it is an old save (a new career gets them with the
- * save), so what it raced counts as opened and what is open counts as told.
+ * Makes the lists of a save that has none, the first time the home or EVENTS is drawn: what it
+ * raced counts as opened and what is open counts as told. A new career (or a restart, which keeps
+ * only its licences) is drawn at rep 0 first, so its lists are empty; an old save gets its ribbons
+ * only on open events never raced and no card for what was open.
  * @param save the save, changed in place
  * @returns the save has the lists
  */
