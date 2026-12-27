@@ -42,7 +42,7 @@ export function weaveGroups(middleX: number): ConeSpot[] {
 
 /**
  * Lesson 2, the lane and the box, run down the screen (south): a coned lane 12 m wide, as long as
- * the tarmac allows (y 83 to 150), so there is a run up to the handbrake's speed, then a box 38 m wide.
+ * the tarmac allows (y 83 to 150), for a run up to the handbrake's speed, then a box 38 m wide.
  * The pull is just past its gate. The turn's footprint (tools/scratch/n67-box.mjs): at 20 to 25 mph
  * 16 to 23 m on from the pull and 14 to 17 m to the side the turn leans to.
  */
