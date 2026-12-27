@@ -57,7 +57,7 @@ export function pathCones(): ConeSpot[] {
 export const BOX_LAY = {
   startX: 88, y: 120, gateX: 118, gateHalfM: 6, pullX: 130, backX: 172, halfM: 22,
   // (?lessonpath) the pull zone: this far either side of the pull line, m; the guide cones' rows
-  zoneM: 5, guideFromX: 96, guideStepM: 3,
+  zoneM: 5, guideFromX: 106, guideStepM: 3,
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
