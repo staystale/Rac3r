@@ -19,6 +19,10 @@ import type { Wordings } from './wording.ts';
 
 // s: a line is due this long from when it first shows; a reminder is shown this long
 const DUE_S = 2, REMIND_S = 4;
+// s: what is half right waits until the line on show has been up this long (the longest direction
+// a car can be near its box in is 3.9 s aloud, the ring lap's 4.4); it then stays this long after
+// the car has moved on
+const NEAR_WAIT_S = 4.5, NEAR_AFTER_S = 2;
 // m: back within this share of offM, a lost car is on the way again
 const BACK_SHARE = 0.6;
 export const SIGNAL_SAY: Wordings = ['REMEMBER TO SIGNAL.', 'DO NOT FORGET TO SIGNAL.',
@@ -31,6 +35,7 @@ const MEMORY = newWordMemory();
 /** What the examiner keeps over a run. */
 export interface ExaminerState {
   say: string | null;
+  sayAt: number;   // run s the words on show came up
   shownAt: Map<number, number>;   // when each direction line first showed, run s
   offS: number; isLost: boolean; lastIndex: number;
   reminded: Set<string>;
@@ -43,8 +48,8 @@ export interface ExaminerState {
 }
 
 /** @returns a fresh state */
-export const newExaminerState = (): ExaminerState => ({ say: null, shownAt: new Map(), offS: 0,
-  isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(), reminder: null,
+export const newExaminerState = (): ExaminerState => ({ say: null, sayAt: 0, shownAt: new Map(),
+  offS: 0, isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(), reminder: null,
   speedWarned: false, lineWords: new Map(), lostWords: null, helpWords: new Map() });
 
 /** @returns the wording in use for a key; the first ask picks it */
@@ -120,15 +125,29 @@ function updateReminder(state: ExaminerState, want: { words: Wordings; spotId: s
   canStart: boolean, car: SignalCar, spellOver: boolean): void {
   if (!spellOver) state.speedWarned = false;
   const live = state.reminder;
-  // (what is half right is said to its end: it would be cut off as soon as the car moves)
-  const isNear = !!live && live.spotId.startsWith('near-');
-  if (live && (car.t >= live.until || (!isNear && (live.spotId === 'speed' ? !spellOver
-    : car.indicator !== 0)))) state.reminder = null;
+  // (what is half right is said to its end, whatever the car does meanwhile)
+  const isDropped = live?.spotId === 'speed' ? !spellOver
+    : !live?.spotId.startsWith('near-') && car.indicator !== 0;
+  if (live && (car.t >= live.until || isDropped)) state.reminder = null;
   if (state.reminder || !want || !canStart) return;
   state.reminder = { text: pickWording(want.words, MEMORY, audioRandom),
     until: car.t + REMIND_S, spotId: want.spotId };
   if (want.spotId === 'speed') state.speedWarned = true;
   else state.reminded.add(want.spotId);
+}
+
+/**
+ * What the learner has half right, when it may be said: never over a line still being said. While
+ * its own words are up and it still holds, they stay (the direction would come back in its place).
+ * @param state the state (changed)
+ * @param near what is half right now, or null
+ * @param runS the run's clock, s
+ * @returns the line that may start now, or null
+ */
+function nearDue(state: ExaminerState, near: NearLine | null, runS: number): NearLine | null {
+  const live = state.reminder;
+  if (near && live?.spotId === near.id) live.until = Math.max(live.until, runS + NEAR_AFTER_S);
+  return runS - state.sayAt >= NEAR_WAIT_S ? near : null;
 }
 
 /**
@@ -146,6 +165,7 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
   signals: SignalState, car: SignalCar,
   spell: { over: boolean; dt: number; help?: Wordings | null; near?: NearLine | null }): void {
   updateLost(state, route, car, spell.dt);
+  const wasSaying = state.say;
   const pick = examinerPick(lines, car.stepIndex, car.t, car, car.t - state.stepAt);
   if (pick >= 0 && !state.shownAt.has(pick)) state.shownAt.set(pick, car.t);
   const isDue = pick >= 0 && car.t - (state.shownAt.get(pick) as number) < DUE_S;
@@ -153,15 +173,17 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
     state.reminder = null;
     state.lostWords ??= pickWording(route.lost, MEMORY, audioRandom);
     state.say = state.lostWords;
+    if (state.say !== wasSaying) state.sayAt = car.t;
     return;
   }
   state.lostWords = null;
   updateReminder(state, wantedReminder(state, route, signals, car,
-    { over: spell.over, isTold: pick >= 0 && !!lines[pick].at, near: spell.near }), !isDue, car,
-  spell.over);
+    { over: spell.over, isTold: pick >= 0 && !!lines[pick].at,
+      near: nearDue(state, spell.near ?? null, car.t) }), !isDue, car, spell.over);
   const line = pick >= 0 ? heldWords(state.lineWords, pick, lines[pick].say) : null;
   if (isDue) state.say = line;
   // (a bay nearly parked: which of its conditions is not met yet)
   else if (spell.help) state.say = heldWords(state.helpWords, spell.help, spell.help);
   else state.say = state.reminder ? state.reminder.text : line;
+  if (state.say !== wasSaying) state.sayAt = car.t;
 }

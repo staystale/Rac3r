@@ -40,11 +40,13 @@ async function install() {
     if (!plan || st.shared.guide.active || st.shared.mode !== 'session') { near.free(); return; }
     const fwd = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
     if (plan.edge) {
+      plan.from ??= performance.now();
       // (the ring: right until a wheel is off, then back)
       if (offCount(car) && !plan.offAt) { plan.offAt = performance.now(); note('DRIVER', 'a wheel is off'); }
       const since = plan.offAt ? performance.now() - plan.offAt : -1;
-      press('w', fwd < 4); press('s', false);
-      press('d', !plan.offAt && fwd > 2); press('a', since >= 0 && since < 900);
+      press('w', fwd < 2.5); press('s', false);
+      press('d', !plan.offAt && fwd > 1.5 && performance.now() - plan.from > 6000);
+      press('a', since >= 0 && since < 1500);
       if (since > 2500) { near.plan = null; near.free(); note('DRIVER', 'done'); }
       return;
     }
@@ -54,6 +56,14 @@ async function install() {
       press('z', left > 0.35 && fwd > -1);
       if (left <= 0.35) press('s', Math.abs(fwd) > 0.1);
       if (left <= 0.35 && Math.abs(fwd) <= 0.1) { near.plan = null; near.free(); note('DRIVER', 'stopped'); }
+      return;
+    }
+    // (the slalom: along the wave round the cones, 4.5 m on)
+    if (plan.wave && car.x < 113) {
+      const aheadX = car.x + 4.5, amp = 3.3 * Math.min(1, Math.max(0, (aheadX - 36) / 10));
+      let turn = Math.atan2(100 - amp * Math.cos(Math.PI * (aheadX - 50) / 14) - car.y, 4.5) - car.heading;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      press('a', turn < -0.05); press('d', turn > 0.05); press('w', fwd < 2.8); press('s', fwd > 3.6);
       return;
     }
     const pts = plan.pts;
@@ -187,12 +197,11 @@ async function open(name) {
   return at;
 }
 const OUTWAY = [[-176, -94], [-173, -99], [-167, -100.5], [-158, -100], [-145, -100]];
-const WEAVE = [0, 1, 2, 3, 4].map((i) => [50 + 14 * i, 100 + (i % 2 ? 2.6 : -2.6)]).concat([[118, 100], [124, 100]]);
 const sets = {
   tc1: async (at) => {
     for (const round of [1, 2, 3]) {
       await at.drive({ pts: [...OUTWAY, [-127.6, -100]], v: 5 });
-      await at.wait(9);
+      await at.wait(12);
       if (round === 1) await at.shot('short');
       await printLog(at.page, 'try ' + round + ': stopped SHORT of the box, 9 s');
       if (round === 3) break;
@@ -214,7 +223,7 @@ const sets = {
   },
   tc6: async (at) => {
     for (const round of [1, 2]) {
-      await at.drive({ pts: [...WEAVE, [round === 1 ? 132.6 : 137.4, 100]], v: 4 }, 150);
+      await at.drive({ wave: true, pts: [[118, 100], [round === 1 ? 132.6 : 137.4, 100]], v: 3.5 }, 150);
       await at.wait(9);
       await printLog(at.page, 'try ' + round + ': stopped ' + (round === 1 ? 'SHORT' : 'PAST'));
       if (round === 1) {
