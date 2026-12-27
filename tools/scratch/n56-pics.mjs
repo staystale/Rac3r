@@ -56,9 +56,9 @@ async function closeCards() {
 }
 for (const id of ONLY) {
   await page.evaluate(async (missionId) => {
-    const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts');
+    const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
     const mission = eng.missionById(missionId), lesson = adv.ADV_LAUNCH[missionId];
-    window.__game.menu.api.launch(mission.levelId, mission.car, lesson
+    flow.launch(mission.levelId, mission.car, lesson
       ? { mission: missionId, testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD[missionId] || {}) }
       : { mission: missionId });
   }, id);
