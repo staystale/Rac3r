@@ -77,6 +77,10 @@ async function runTry({ leg, who, seed }) {
       };
       const hits0 = you.dmgHits || 0, cuts0 = you._cuts || 0, past = [], laps = [], spot = [], was = new Map();
       let hasRun = false, frame = 0, lapNo = game.lap.lap, passed = 0, passedBy = 0, end = null;
+      // what the car last struck, by the game's own note of it
+      const kinds = [];
+      let kind = you._hitKind ?? null;
+      Object.defineProperty(you, '_hitKind', { configurable: true, get: () => kind, set: (value) => { kind = value; if (value) kinds.push([frame, String(value.kind ?? value)]); } });
       const hot = querySubtrack(sub, -98, -133).trackDist;
       for (; frame < 330 * 60 && !end; frame++) {
         const lapT = game.lap.lapTime;
@@ -85,6 +89,7 @@ async function runTry({ leg, who, seed }) {
         const [me, others] = past[past.length - 1];
         if (level.id === 'brands-snatch-indy' && frame % 6 === 0) others.forEach((it) => { const d = wrap(it.s - hot); if (Math.abs(d) < 100) spot.push([Math.round(d / 20) * 20, +it.v.toFixed(1), +it.off.toFixed(1)]); });
         others.forEach((it, at) => { const gap = wrap(it.s - me.s), old = was.get(at); if (old !== undefined && Math.abs(gap) < 40 && Math.abs(old) < 40) { if (old > 0 && gap <= 0) passed++; if (old < 0 && gap >= 0) passedBy++; } was.set(at, gap); });
+        const v0 = [you.vx, you.vy], at0 = [you.x, you.y];
         window.__rt.step(1);
         if (game.lap.lap !== lapNo) { lapNo = game.lap.lap; if (game.lap.lastTime) laps.push(+game.lap.lastTime.toFixed(2)); }
         const isRunning = eng.missionRunning();
@@ -93,6 +98,10 @@ async function runTry({ leg, who, seed }) {
           let near = null, best = 99;
           for (const { car } of game.ai) { const d = Math.hypot(car.x - you.x, car.y - you.y); if (d < best) { best = d; near = car; } }
           end = { how: 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
+          end.kinds = kinds.filter((one) => one[0] > frame - 12).slice(-4).map((one) => one[1]);
+          end.at = at0.map((one) => +one.toFixed(1)); end.heading = +you.heading.toFixed(2);
+          end.dv = +Math.hypot(you.vx - v0[0], you.vy - v0[1]).toFixed(1); end.off = +past[past.length - 1][0].off.toFixed(1);
+          end.things = game.cones.list.filter((one) => Math.hypot(one.x - you.x, one.y - you.y) < 5).map((one) => [one.kind, +(one.x - you.x).toFixed(1), +(one.y - you.y).toFixed(1), one.down ?? 0, one.home ? [one.home.x, one.home.y] : one.x0 ?? null]);
           if (best < 7) {
             const at = game.ai.findIndex((one) => one.car === near), old = past[Math.max(0, past.length - 31)], now = past[past.length - 1];
             const dx = near.x - you.x, dy = near.y - you.y, a = now[1][at], b = old[1][at], my = now[0], mine = old[0], toIt = Math.sign(a.off - my.off) || 1;
