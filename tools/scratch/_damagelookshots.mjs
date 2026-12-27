@@ -1,13 +1,13 @@
 // _damagelookshots.mjs - ?damagelook: pictures of a car that owes repairs at home, in the garage,
 // its side view and between rounds, REPAIR when you are short, and the way from EVENTS to a START
-// with the whole car. node tools/scratch/_damagelookshots.mjs <out dir> [home,garage,button,rounds,events]
+// with the whole car. node tools/scratch/_damagelookshots.mjs <out dir> [home,garage,paint,button,rounds,events]
 // (RAC3R_QUERY=story=1,... another list of switches)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { stockLevels } from '../../src/carlevels.ts';
 
 const OUT = (process.argv[2] || 'damagelook') + '/';
-const PARTS = (process.argv[3] || 'home,garage,button,rounds,events').split(',');
+const PARTS = (process.argv[3] || 'home,garage,paint,button,rounds,events').split(',');
 mkdirSync(OUT, { recursive: true });
 const LINK = 'story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
   + 'moreevents onerun homecars storypaint storystickers trophyset damagelook';
@@ -21,13 +21,13 @@ const LOOKS = {
     dents: 'zudauq97mhc9c' + '13' + 'f000' + 'k000' + '09r9' + 'b0w0w1p0b2m0' },
 };
 const carOf = (carId, index, look) => ({ id: 'c' + (index + 1), carId, condition: 'fair',
-  levels: stockLevels(carId), uses: index * 2, ...(look ? LOOKS[look] : {}) });
+  levels: { ...stockLevels(carId), body: 4 }, uses: index * 2, ...(look ? LOOKS[look] : {}) });
 const saveOf = (looks, more = {}) => ({ v: 1, diff: 'game', money: 60, rep: 150,
   licences: ['driving', 'ards'], owned: looks.map((look, i) => carOf(CARS[i], i, look)),
   done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5', 'hw-first'], tried: true, started: true, ...more });
 
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const errors = [], SCALE = Number(process.env.SCALE || 2);
 const SIZES = (process.env.SIZES || '390x660,844x390').split(',').map((size) => {
   const [width, height] = size.split('x').map(Number);
@@ -99,6 +99,8 @@ for (const size of SIZES) {
     if (!PARTS.includes(name)) return;
     log('PART', name, tag);
     try { await run(); } catch (err) { console.log('STUCK', name, tag, String(err).slice(0, 900)); }
+    // (a stuck part leaves no page running behind it)
+    for (const context of browser.contexts()) await context.close();
   };
   await part('home', async () => {
     for (const [name, looks] of [['two', ['heavy', null]], ['three', ['light', 'middle', 'heavy']]]) {
@@ -112,16 +114,19 @@ for (const size of SIZES) {
       const { context, page } = await openHome(size, saveOf([look, null]));
       await tap(page, /GARAGE/, 2500);
       await page.screenshot({ path: OUT + 'garage-' + look + tag });
-      if (look === 'heavy') {
-        await tap(page, /PAINT/, 1500);
-        await page.screenshot({ path: OUT + 'paint-top' + tag });
-        for (const side of ['LEFT', 'RIGHT']) {
-          await tap(page, new RegExp('^' + side), 800);
-          await page.screenshot({ path: OUT + 'paint-' + side.toLowerCase() + tag });
-        }
-      }
       await context.close();
     }
+  });
+  await part('paint', async () => {
+    const { context, page } = await openHome(size, saveOf(['heavy', null]));
+    await tap(page, /GARAGE/, 2500);
+    await tap(page, /PAINT/, 1500);
+    await page.screenshot({ path: OUT + 'paint-top' + tag });
+    for (const side of ['LEFT', 'RIGHT']) {
+      await tap(page, new RegExp('^' + side), 800);
+      await page.screenshot({ path: OUT + 'paint-' + side.toLowerCase() + tag });
+    }
+    await context.close();
   });
   await part('button', async () => {
     const { context, page } = await openHome(size, saveOf(['middle', null], { money: 100 }));
