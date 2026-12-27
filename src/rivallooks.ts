@@ -8,6 +8,7 @@
 import { PALETTE } from './cars.ts';
 import { rimColour } from './carpaint.ts';
 import { lcg } from './core/random.ts';
+import { CLOSE_SHADES, colourDistance } from './game/gridlook.ts';
 import { SPOKES } from './render/wheelface.ts';
 import { SPONSOR_BRANDS } from './sponsors.ts';
 import { stickerLooks } from './stickers.ts';
@@ -215,11 +216,17 @@ export interface RivalDress { paint: string; trim: string; third: string; spokes
  * @param type its type
  * @param scene where it races
  * @param body its body colour (a SCHEMES row)
+ * @param yours the player's body colour ('': none to keep clear of)
  * @returns the paint, rims and marks (Spec.stickers: the pattern and the stickers)
  */
-export function dressOf(name: string, type: RivalType, scene: RivalScene, body: string):
-RivalDress {
-  const [second, third] = pickFrom(SCHEMES[body], chanceOf(name, 'scheme'));
+export function dressOf(name: string, type: RivalType, scene: RivalScene, body: string,
+  yours = ''): RivalDress {
+  // (the second colour covers as much of the car as the first: not in the player's colour either)
+  const isClear = ([second]: [string, string]): boolean => !yours
+    || colourDistance(second, yours) >= CLOSE_SHADES;
+  const favourite = pickFrom(SCHEMES[body], chanceOf(name, 'scheme'));
+  const [second, third] = isClear(favourite) ? favourite
+    : SCHEMES[body].find(isClear) ?? favourite;
   const isRookie = type === 'rookie';
   const pattern = pickFrom(PATTERNS_OF[scene === 'street' && type === 'pro' ? 'amateur' : type],
     chanceOf(name, 'pattern/' + type));

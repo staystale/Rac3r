@@ -52,8 +52,8 @@ export function uniqueModels(dealt: string[], pool: string[], fixed: number[] = 
 }
 
 // ?rivallooks: how many cars of a grid may wear one body colour, and how near two paints are to
-// count as one (the table's two purples are 39 apart)
-const MOST_ALIKE = 2, SAME_PAINT = 60;
+// count as one (the table's two purples are 65 apart, its two blues 68)
+const MOST_ALIKE = 2, SAME_PAINT = 70;
 
 /**
  * The livery of each car from its driver's favourites (?rivallooks): the first that is no close

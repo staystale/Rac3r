@@ -49,6 +49,11 @@ check('no big, tyre or top brand at a banger meeting', !['big', 'tyre', 'top'].s
 console.log('     sponsors a car: ' + Object.entries(counts).map(([key, mean]) =>
   key + ' ' + mean.toFixed(1)).join(', '));
 
+const near = bodies.flatMap((body) => bodies.filter((yours) => G.colourDistance(body, yours)
+  >= G.CLOSE_SHADES && names.some((name) => G.colourDistance(R.dressOf(name, 'pro', 'club', body,
+  yours).trim, yours) < G.CLOSE_SHADES)).map((yours) => body + ' by ' + yours));
+check('no second colour in a close shade of the player', !near.length, near.join(', '));
+
 // grids of 20 over 40 deals, 10 models twice each, against every player colour in the table
 let first = 0, dealt = 0, close = 0, yoursClose = 0;
 for (let deal = 0; deal < 40; deal++) {

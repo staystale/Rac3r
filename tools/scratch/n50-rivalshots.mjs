@@ -8,8 +8,8 @@ const NAMES = ('story storyhub storyevents careerramp frontrunners rivalmix2 mor
 const query = (on) => '/?touch=1&guide=0&' + NAMES.map((name) => name + '=1').join('&')
   + (on ? '&rivallooks=1' : '') + extraQuery();
 const GRIDS = [
-  { name: 'banger', event: 'banger-bash', car: 'hatch-fwd' },
-  { name: 'mixed', event: 'hot-hatch-trophy', car: 'cleo-cup' },
+  { name: 'banger', event: 'banger-bash', car: 'hatch-fwd', slot: 8 },
+  { name: 'mixed', event: 'hot-hatch-trophy', car: 'cleo-cup', slot: 8 },
   // (no event deals pros alone: the top event's cars with every driver a pro)
   { name: 'pro', event: 'third-mortgage-world-tour', car: 'porch-gt3r', all: 'pro' }];
 const server = await startServer(), browser = await launchBrowser();
@@ -21,14 +21,14 @@ const launchGrid = (page, grid) => page.evaluate(async (row) => {
   const [E, K, F, D, L] = await Promise.all(['story/events.ts', 'story/rivalmix2.ts',
     'story/frontrunners.ts', 'story/eventrun.ts', 'rivallooks.ts'].map(load));
   const event = E.EVENTS.find((each) => each.id === row.event), rep = event.rep + 30;
-  const seed = D.dealSeedOf(event.id, 0, 0), front = F.frontOf(event, 0, 4, rep);
+  const seed = D.dealSeedOf(event.id, 0, 0), front = F.frontOf(event, 0, row.slot ?? 4, rep);
   const count = row.count ?? event.rivals;
   const kinds = K.kindsByRep(event, rep, seed);
   const types = L.typesOfField(kinds, front?.slots ?? []);
   const aiTypes = Array.from({ length: count }, (unused, i) => row.all ?? types[i % types.length]);
   const t0 = performance.now();
   window.__game.launch(row.level ?? event.venues[0], row.car, { ai: count, diff: 2,
-    aiCars: 'class', gridSlot: 4, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
+    aiCars: 'class', gridSlot: row.slot ?? 4, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
     livery: { paint: '#c8302c', trim: '#16181d', num: 14 }, ...(front ? { aiFront: front } : {}) });
   while (window.__game.ai.length !== count || window.__game.level.id !== event.venues[0]) {
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -88,7 +88,9 @@ async function takeShots() {
   for (const grid of GRIDS) {
     const dealt = await launchGrid(page, grid);
     console.log(grid.name + ' ' + dealt.cars.map((car, i) => car + ' ' + dealt.types[i]).join(', '));
-    await page.waitForTimeout(3500);
+    await page.waitForFunction(() => !document.body.innerText.includes('LOADING'), null,
+      { polling: 200, timeout: 60000 });
+    await page.waitForTimeout(1500);
     const shot = await page.screenshot({ type: 'jpeg', quality: 90 });
     console.log('PIC ' + grid.name + '-race ' + shot.toString('base64'));
     const picks = [{ i: -1, label: 'YOU' }, ...dealt.types.map((type, i) => ({ i,
@@ -117,9 +119,12 @@ async function measureCost(on) {
     const bytes = [...pics].reduce((sum, pic) => sum + pic.width * pic.height * 4, 0);
     // (the same cars painted afresh: a new id is a new picture)
     const paint = g.ai.map((each) => {
-      const t0 = performance.now();
-      g.renderer.pixelCar(drawnSpec({ ...each.car.spec, id: each.car.spec.id + 'x' }));
-      return performance.now() - t0;
+      const times = Array.from({ length: 7 }, (unused, i) => {
+        const t0 = performance.now();
+        g.renderer.pixelCar(drawnSpec({ ...each.car.spec, id: each.car.spec.id + '99' + i }));
+        return performance.now() - t0;
+      });
+      return times.sort((one, two) => one - two)[3];
     });
     return { ai: g.ai.length, pictures: pics.size, kB: Math.round(bytes / 1024),
       paintAll: paint.reduce((sum, ms) => sum + ms, 0), paintWorst: Math.max(...paint),
@@ -134,7 +139,12 @@ async function measureCost(on) {
 
 try {
   if (mode === 'shots') await takeShots();
-  else for (const on of [false, true, true, false, false, true]) await measureCost(on);
+  else {
+    for (const on of [false, true, true, false, false, true, true, false]) {
+      // (a load starved by another job is left out, not the whole measure)
+      await measureCost(on).catch((error) => console.log('LOST ' + error.message.split('\n')[0]));
+    }
+  }
   console.log('page errors ' + errors.length + ' ' + errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();

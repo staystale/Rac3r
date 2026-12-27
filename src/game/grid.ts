@@ -565,7 +565,8 @@ function looksOfField(ids: string[], names: string[]): number[] {
 function dressRival(car: GameCar, i: number, look: number, skill: number): void {
   if (!FIX.rivallooks || !car.driverName) return;
   Object.assign(car.spec, dressOf(car.driverName, shared.aiTypes?.[i] ?? typeOfSkill(skill),
-    shared.openTrack ? 'street' : sceneOf(LEVEL), AI_LIVERIES[look][0]));
+    shared.openTrack ? 'street' : sceneOf(LEVEL), AI_LIVERIES[look][0],
+    String(game.car.spec.paint)));
 }
 
 /**
