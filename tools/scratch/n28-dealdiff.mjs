@@ -24,6 +24,7 @@ async function dealSome(more, part) {
     store.save.owned.push(mine); store.save.pick = 'coarsa-c'; store.save.money = 1e6;
     for (const event of EVENTS.filter((each) => each.rivals && !each.coming && each.venues.length).filter((unused, ix) => ix % parts === at)) {
       const deals = [], words = [note.eventNoteOf(event, 5000)];
+      const overs = [];
       let rivals = 0, over = 0;
       for (const dealt of [event.rep, event.rep + 300]) for (let season = 1; season <= count; season++) for (let round = 0; round < event.venues.length; round++) {
         store.save.rep = dealt;
@@ -39,14 +40,14 @@ async function dealSome(more, part) {
         for (let i = 0; i < event.rivals; i++) {
           const levels = (opts.aiFront && frontLevelsFor(opts.aiFront, deal.ids[i], opts.dealSeed, i)) || stockLevels(deal.ids[i]);
           rivals++;
-          if (event.bands.length && !event.roadCars && levels && !fitsEvent(event, deal.ids[i], levels)) over++;
+          if (event.bands.length && !event.roadCars && levels && !fitsEvent(event, deal.ids[i], levels)) { over++; overs.push(deal.ids[i] + ' E' + levels.engine + ' B' + levels.body); }
           field.push([deal.dealt[i], levels, aiTraits(opts.diff, i, event.rivals, opts.dealSeed, opts.aiTune)]);
           if (dealt === event.rep && season === 1 && round === 0) { const { car, drv } = grid.makeRacer(deal, i); field.push([car.num, car.spec, car.mods, car.fuel, drv.traits]); }
         }
         deals.push(JSON.stringify([venue, opts, deal.nums, deal.driverNames, deal.looks, deal.liveries, field]));
       }
       const bytes = new TextEncoder().encode(deals.join('\n')), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('');
-      out.push({ id: event.id, rounds: deals.length, rivals, over, hash, chars: deals.join('').length, words: words[0] });
+      out.push({ id: event.id, rounds: deals.length, rivals, over, overs, hash, chars: deals.join('').length, words: words[0] });
     }
     return { out, isOn: [FIX.inclass, FIX.fieldblend, FIX.frontrunners, FIX.rivalmix2, FIX.rivallooks] };
   }, [seasons, part, PAGES]);
@@ -66,7 +67,7 @@ before.out.forEach((row, at) => {
   const other = after.out[at];
   if (again.out[at].hash !== row.hash) unsteady.push(row.id);
   if (other.hash !== row.hash || other.words !== row.words) changed.push(row.id);
-  console.log(other.hash === row.hash ? 'SAME   ' : 'CHANGED', row.id, row.rounds, 'rounds', row.rivals, 'rivals', row.hash, other.hash, 'over', row.over, other.over, other.words === row.words ? '' : 'ROW: ' + (row.words + ' => ' + other.words).replace(/\n/g, ' / '));
+  console.log(other.hash === row.hash ? 'SAME   ' : 'CHANGED', row.id, row.rounds, 'rounds', row.rivals, 'rivals', row.hash, other.hash, 'over', row.over, other.over, other.overs.join(', '), other.words === row.words ? '' : 'ROW: ' + (row.words + ' => ' + other.words).replace(/\n/g, ' / '));
 });
 const sum = (list, key) => list.reduce((total, row) => total + row[key], 0);
 console.log('EVENTS', before.out.length, 'ROUNDS', sum(before.out, 'rounds'), 'RIVALS', sum(before.out, 'rivals'), '| changed by fieldblend:', changed.join(', ') || 'none', '| not the same twice without it:', unsteady.join(', ') || 'none', '| over class without', sum(before.out, 'over'), 'with', sum(after.out, 'over'));
