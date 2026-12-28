@@ -38,19 +38,19 @@ export interface Talk { name: string; text: string }
 
 /**
  * The line a challenge's race opens with.
- * @param id the challenge's key
+ * @param key the challenge's key
  * @param names the rivals' names (the first speaks)
  * @param isRematch the challenger was beaten before
  * @returns the name and the words
  */
-export function lineFor(id: string, names: readonly string[], isRematch: boolean): Talk {
+export function lineFor(key: string, names: readonly string[], isRematch: boolean): Talk {
   const list = isRematch ? REMATCH_SAYS : SAYS, many = names.length > 1;
-  const nth = (tries.get(id) ?? 0) + 1;
-  tries.set(id, nth);
-  let pick = hashOf(id + '#' + nth) % list.length;
-  const last = lastSaid.get(id);
+  const nth = (tries.get(key) ?? 0) + 1;
+  tries.set(key, nth);
+  let pick = hashOf(key + '#' + nth) % list.length;
+  const last = lastSaid.get(key);
   if (pick === last) pick = (pick + 1) % list.length;
-  lastSaid.set(id, pick);
+  lastSaid.set(key, pick);
   return { name: names[0] ?? 'RIVAL', text: many ? list[pick].many : list[pick].one };
 }
 

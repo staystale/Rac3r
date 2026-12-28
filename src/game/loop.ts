@@ -375,6 +375,19 @@ export function renderFrame(frame: Frame) {
 }
 
 /**
+ * The teacher's, examiner's or instructor's box, and (?chaltalk) the challenger's in it.
+ * @param view the renderer
+ */
+function drawSay(view: typeof shared.renderer): void {
+  if (!(FIX.tcexaminer || FIX.instructor || FIX.advlicence || FIX.chaltalk)) return;
+  const talk = FIX.chaltalk ? talkNow(!game.start.on || game.start.green) : null;
+  const mission = examinerLine();
+  shared.guide.say(view.ctx, mission ?? talk?.text ?? null,
+    mission === null && talk ? talk.name : examinerTitle(),
+    shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
+}
+
+/**
  * One animation frame: input, the fixed-step sim, audio, then the draw.
  * @param now the requestAnimationFrame timestamp in ms
  */
@@ -424,14 +437,7 @@ export function loop(now: number) {
   const view = shared.renderer;
   shared.guide.draw(view.ctx, game, shared.hud.layout(view.W, view.H), view.W, view.H, wallDt,
     view);
-  if (FIX.tcexaminer || FIX.instructor || FIX.advlicence || FIX.chaltalk) {
-    // (?chaltalk: a challenge race's rival speaks in the same box, from the start)
-    const talk = FIX.chaltalk ? talkNow(!game.start.on || game.start.green) : null;
-    const mission = examinerLine();
-    shared.guide.say(view.ctx, mission ?? talk?.text ?? null,
-      mission === null && talk ? talk.name : examinerTitle(),
-      shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
-  }
+  drawSay(view);
   // one car sprite built since read back now, not in the frames of the crash that dents it
   // (render/spritepixels.ts); counted with the texture warm-up in the phone report
   const readT0 = performance.now();

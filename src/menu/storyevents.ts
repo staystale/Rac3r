@@ -257,6 +257,41 @@ function eventRow(menu: Menu, panel: HTMLElement, name: string, note: string,
 }
 
 /**
+ * A type's rows: its events, and with ?chaltalk its challenges among them (story/challenge.ts).
+ * @param group the type
+ * @param list its events
+ * @returns the challenge type's figures and the rows
+ */
+function rowsOf(group: EventGroup, list: StoryEvent[]) {
+  const type = { name: group.name, slug: list[0]?.kind, events: list,
+    firstRep: Math.min(...list.map(opensAt)) };
+  const spread = FIX.challenges && FIX.chaltalk && list.length && !group.kinds.includes('skill');
+  const rows = spread ? listOrder(list, opensAt, challengesOf(type.slug, type.name, type.firstRep))
+    : list.map((event) => ({ event }));
+  return { type, rows };
+}
+
+/**
+ * One event's row in its type's list.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param event the event
+ * @param again the list again (where BACK from the card goes)
+ */
+function addEventListRow(menu: Menu, panel: HTMLElement, event: StoryEvent, again: () => void) {
+  const save = storyStore().save, rep = save?.rep ?? 0;
+  const record = save ? recordOf(save, event.id) : undefined;
+  const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
+  const note = eventNoteOf(event, rep, save) + (past.top ? '\nYOUR BEST P' + past.top
+    + ' · LAST TIME P' + past.last : '');
+  const row = eventRow(menu, panel, event.name, note,
+    () => showEventDetail(menu, event, again), rowReasonOf(event, save));
+  if (lacksCar(event, save)) markNoCar(row);
+  addEventTrophy(row, past.top, event, 'big');
+  if (FIX.newevents && isNewEvent(save, event)) addNewRibbon(row);
+}
+
+/**
  * One type's events, each a button with one fact a line.
  * @param menu the menu context
  * @param group the type
@@ -272,29 +307,15 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
     addChallengeRows(menu, panel, { name: group.name, slug: list[0].kind, events: list,
       firstRep: Math.min(...list.map(opensAt)) }, () => showEventGroup(menu, group, list, back));
   }
-  // (?chaltalk: the challenges stand among the events, in the order they open: story/challenge.ts)
-  const type = { name: group.name, slug: list[0]?.kind, events: list,
-    firstRep: Math.min(...list.map(opensAt)) };
-  const spread = FIX.challenges && FIX.chaltalk && list.length && !group.kinds.includes('skill');
-  const rows = spread ? listOrder(list, opensAt, challengesOf(type.slug, type.name, type.firstRep))
-    : list.map((event) => ({ event }));
+  // (?chaltalk: the challenges stand among the events, in the order they open)
+  const { type, rows } = rowsOf(group, list);
   for (const item of rows) {
     if ('def' in item) {
       addChallengeRow(menu, panel, { type, def: item.def,
         back: () => showEventGroup(menu, group, list, back) });
       continue;
     }
-    const { event } = item;
-    const record = save ? recordOf(save, event.id) : undefined;
-    const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
-    const note = eventNoteOf(event, rep, save) + (past.top ? '\nYOUR BEST P' + past.top
-      + ' · LAST TIME P' + past.last : '');
-    const row = eventRow(menu, panel, event.name, note,
-      () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      rowReasonOf(event, save));
-    if (lacksCar(event, save)) markNoCar(row);
-    addEventTrophy(row, past.top, event, 'big');
-    if (FIX.newevents && isNewEvent(save, event)) addNewRibbon(row);
+    addEventListRow(menu, panel, item.event, () => showEventGroup(menu, group, list, back));
   }
   addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);

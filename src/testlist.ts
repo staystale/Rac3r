@@ -403,31 +403,26 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Challenges through the lists, the challenger speaks (?chaltalk)',
     added: '2026-12-28',
     where: 'Story link + &challenges=1&chaltalk=1: a type\'s list, then a challenge race',
-    try: 'The challenges stand among the events in the order they open, the first with the type, '
-      + 'each next later. Start one: the challenger\'s name and one line show in the teacher\'s '
-      + 'box once the race is away, then go.',
-    wrong: 'Challenges bunched on top, one opening with or before the one below, the box over the '
-      + 'lights or the controls, the same line twice running, anything different with it off.',
+    try: 'Challenges stand among the events in the order they open; start one: its name and a line '
+      + 'show in the teacher\'s box once the race is away.',
+    wrong: 'Challenges bunched on top, the box over the lights or the controls, the same line twice.',
   },
   {
     id: 'streetclimb',
     name: 'One steady prize climb, street fields by rank (?streetclimb)',
     added: '2026-12-28',
     where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
-    try: 'Prizes on every tile and offer rise steadily with rep (about 840 to 87,500) with a small '
-      + 'boost at each rank mark; street fields hold your rank and the one under it.',
-    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before, a run '
-      + 'out of step with a street race, anything different with the switch off.',
+    try: 'Prizes on every tile and offer rise steadily with rep (840 to 87,500), a small boost at '
+      + 'each rank mark; street fields hold your rank and the one under it.',
+    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before.',
   },
   {
     id: 'runrep',
     name: 'Longer highway runs give more rep (?runrep)',
     added: '2026-12-28',
     where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
-    try: 'The offers on the highway card: a run of 7 km or more shows 3 rep, 11 km or more 4; '
-      + 'a short one shows what it did. Finish one: the results and the REP in the corner match.',
-    wrong: 'A long run that shows one rep and pays another, a short run giving less than before, '
-      + 'the first run changed, the pay changed, anything different with the switch off.',
+    try: 'Highway offers: a run of 7 km or more shows 3 rep, 11 km or more 4; the results match.',
+    wrong: 'A long run showing one rep and paying another, a short run giving less, the pay changed.',
   },
   {
     id: 'streetraces',
