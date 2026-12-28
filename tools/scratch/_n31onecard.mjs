@@ -14,7 +14,7 @@ const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').
   .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend']
   .filter((name, index, list) => list.indexOf(name) === index);
 for (const name of SW) process.env[name.toUpperCase()] = '1';
-const CAR = 'coarsa-c', CARDS = (process.env.ONLY || 'circuit,street,hw,trackday').split(',');
+const CAR = 'coarsa-c', CARDS = (process.env.ONLY || 'circuit,street,hw,trackday').split(',').filter((each) => each !== 'none');
 const { stockLevels } = await import('../../src/carlevels.ts');
 const E = await import('../../src/story/events.ts');
 const circuit = E.EVENTS.find((each) => each.id === 'bumper-to-bumper');
