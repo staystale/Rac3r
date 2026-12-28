@@ -21,6 +21,15 @@ const BASE = '/?pc=1&guide=0&menu=0&noaudio=1&loadscreen=0&story=1&storyhub=1&ho
 async function visit(levelId, extra, steps) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: Number(process.env.DSF || 2) });
+  // (every frame's own cost: the rAF callback, sim and draw)
+  await context.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    window.__work = [];
+    window.requestAnimationFrame = (frame) => raf((now) => {
+      const began = performance.now();
+      try { frame(now); } finally { window.__work.push(performance.now() - began); }
+    });
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${levelId}: ${err}`));
