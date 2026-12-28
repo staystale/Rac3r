@@ -1451,12 +1451,12 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   // the house number is the race number: the words follow it, one source
   const RN = await import('../src/game/racenumber.ts');
   const caps = (num) => HM.LADDER.map((home) => HM.captionOf(home, num));
-  check('homebuy: the caravan reads PLOT and the race number, the others NUMBER', caps(43)[0]
-    === 'STATIC CARAVAN · PLOT 43' && caps(43)[1] === 'FLAT · NUMBER 43' && caps(7)[6]
-    === 'THE CARSTLE · NUMBER 7');
+  check('homebuy: the caravan reads PLOT and the race number, the others the number', caps(43)[0]
+    === 'STATIC CARAVAN · PLOT 43' && caps(43)[1] === 'FLAT · 43' && caps(7)[6]
+    === 'THE CARSTLE · 7');
   check('homebuy: 1, 2 and 3 digits all read whole and change at once with the number',
-    caps(7)[1] === 'FLAT · NUMBER 7' && caps(43)[1] === 'FLAT · NUMBER 43' && caps(123)[1]
-    === 'FLAT · NUMBER 123' && caps(7)[1] !== caps(43)[1]);
+    caps(7)[1] === 'FLAT · 7' && caps(43)[1] === 'FLAT · 43' && caps(123)[1]
+    === 'FLAT · 123' && caps(7)[1] !== caps(43)[1]);
   check('homebuy: no number picked or dealt yet: the plain name, and nothing is dealt for it',
     caps(0).every((words, index) => words === HM.LADDER[index].name)
     && RN.houseNumberOf({}) === 0);

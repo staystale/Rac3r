@@ -119,7 +119,7 @@ export const houseNumberNow = (): number => houseNumber();
 export function captionOf(home: Home, raceNumber: number): string {
   if (!FIX.homebuy) return home.caption;
   if (!(raceNumber > 0)) return home.name;
-  return home.name + ' · ' + (home.id === 'caravan' ? 'PLOT ' : 'NUMBER ') + raceNumber;
+  return home.name + ' · ' + (home.id === 'caravan' ? 'PLOT ' : '') + raceNumber;
 }
 
 /**

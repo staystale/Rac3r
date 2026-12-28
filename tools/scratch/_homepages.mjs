@@ -52,7 +52,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
   const shot = async (name) => {
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(Number(process.env.SHOTWAIT || 2500));
     await page.screenshot({ path: `${OUT}${name}-${width}x${height}.png` });
     console.log('shot', name, width);
   };
@@ -73,6 +73,10 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
     await page.waitForFunction("window.__game.level.id === 'storyhub' && document.querySelector('.pane')",
       null, { timeout: 120000 });
     await page.waitForTimeout(800);
+  }
+  if (HOME === 'none') {
+    await context.close();
+    continue;
   }
   await open(HOME);
   await shot('2-view');
