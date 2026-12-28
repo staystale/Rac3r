@@ -48,7 +48,7 @@ export interface HomeScene {
   hedge: () => Point[];
   /** your house: its middle and size, m (the tap over it opens the trophy room) */
   house: { x: number; y: number; w: number; h: number };
-  /** where its number plate stands (?houseplate; none: too small to read at that frame), dotM a digit dot (m, 0.3) */
+  /** where its number plate stands (?houseplate; none: unreadable at that frame), dotM a dot (m) */
   plate?: { x: number; y: number; dotM?: number };
   /** where the player's vehicle stands: its nose end (x) and its middle line (y) */
   stand: { noseX: number; y: number };
