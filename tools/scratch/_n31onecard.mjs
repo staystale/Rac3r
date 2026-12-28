@@ -269,7 +269,7 @@ if (process.env.WALK) {
     && stockLevels(model));
   const other = ROSTER.find((row) => row.cls === 'road' && stockLevels(row.id) && row.id !== id
     && !E.fitsEvent(hatch, row.id, stockLevels(row.id)))?.id;
-  await freshPage({ ...first, rep: 3000, pick: other, owned: [{ id: 'c1', carId: id,
+  await freshPage({ ...first, rep: 3000, money: 900000, pick: other, owned: [{ id: 'c1', carId: id,
     condition: 'good', levels: stockLevels(id) }, { id: 'c2', carId: other, condition: 'good',
     levels: stockLevels(other) }] });
   await toEvents(390, 844);
