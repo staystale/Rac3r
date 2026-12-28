@@ -183,7 +183,7 @@ function showTrackLock(menu: Menu, home: Home, ways: ViewWays, key: CarstleTrack
   const full = homeBuyWhy(save, home), mortgage = homeMortgageWhy(save, home);
   addButton(menu, box, 'LOCK IT IN · PAY ' + pounds(home.price), done(buyHome), 'go big', !!full,
     full ?? '');
-  addButton(menu, box, 'LOCK IT IN · MORTGAGE ' + pounds(home.deposit) + ' NOW',
+  addButton(menu, box, 'LOCK IT IN · MORTGAGE ' + pounds(home.deposit),
     done(buyHomeOnMortgage), 'go big', !!mortgage, mortgage ?? '');
   addButton(menu, box, '◀ BACK', back, 'big');
 }
