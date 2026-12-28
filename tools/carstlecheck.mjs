@@ -116,6 +116,21 @@ for (const key of KEYS) for (const driven of [false, true]) {
     + (badStuff.length ? ': ' + badStuff.length + ' too near' : ''));
   const gantry = (level.props || []).find((prop) => prop.kind === 'gantry');
   report(!!gantry && (level.subtrack.curvedKerbs || []).length > 0, tag + 'a start gantry and ' + (level.subtrack.curvedKerbs || []).length + ' kerbs');
+  // the chequered line lies ACROSS the road, square to it (its rot is the road's heading, as the
+  // Test Track's), and the FINISH board stands clear of the gantry's feet
+  const chequered = (level.paint || []).find((mark) => mark.kind === 'chequered');
+  const near = chequered && points.reduce((best, point) => (Math.hypot(point.x - chequered.x,
+    point.y - chequered.y) < Math.hypot(best.x - chequered.x, best.y - chequered.y) ? point : best));
+  const turnGap = chequered ? Math.abs(Math.sin(chequered.rot - near.heading)) : 1;
+  report(!!chequered && turnGap < 0.1 && chequered.wid >= level.subtrack.width,
+    tag + 'the chequered line lies across the full road width (its direction is the road\'s: '
+    + (chequered ? turnGap.toFixed(3) : 'none') + ' off)');
+  const post = (level.props || []).find((prop) => prop.kind === 'gantry');
+  const finish = (level.boards || []).find((board) => board.label === 'FINISH');
+  const feet = post ? [-1, 1].map((side) => [post.x + side * post.wid / 2 * Math.cos(post.rot),
+    post.y + side * post.wid / 2 * Math.sin(post.rot)]) : [];
+  report(!finish || feet.every(([fx, fy]) => Math.hypot(finish.x - fx, finish.y - fy) > 5),
+    tag + 'the FINISH board stands 5 m clear of the gantry\'s feet');
   // the grid
   const spawn = level.spawn;
   const spawnGap = Math.min(...points.map((point) => Math.hypot(point.x - spawn.x, point.y - spawn.y)));
