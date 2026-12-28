@@ -5,6 +5,7 @@ import { STICKER_SPOTS } from '../src/stickers.ts';
 import * as D from '../src/story/dealdata.ts';
 import * as O from '../src/story/dealoffers.ts';
 import * as S from '../src/story/dealsign.ts';
+import * as L from '../src/story/dealloyalty.ts';
 import { toDeals } from '../src/story/dealsave.ts';
 import { ROSTER } from '../src/cars.ts';
 import { stockLevels, STAT_NAMES } from '../src/carlevels.ts';
@@ -218,6 +219,49 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   console.log('money loop: ' + tests + ' cases, best sale minus paid on a discount = ' + Math.round(worst) + ' (must be 0 or less); without the rule ' + uncapped + ' car cases would profit');
   check(uncapped > 0, 'the loop never saw a profit to stop');
   check(paidField({ paid: { car: 5, engine3: 4, 'bad key': 3 } }).paid.car === 5 && !paidField({ paid: { 'bad key': 3 } }).paid, 'paid field checker');
+}
+
+
+// 8. LOYALTY: points, steps, best grade, how often, past the window, the save
+{
+  const state = O.newDeals();
+  check(L.stepOf(state, 'spum').word === 'NEW', 'a new sponsor is not NEW');
+  for (const [place, own, want] of [[4, false, 1], [2, false, 2], [3, false, 2], [1, false, 4], [1, true, 8], [4, true, 2]]) {
+    check(L.runPoints(place, own) === want, 'run points place ' + place + ' own ' + own + ' = ' + L.runPoints(place, own));
+  }
+  const word = (n) => { const st = O.newDeals(); L.addLoyalty(st, 'spum', n); return L.stepOf(st, 'spum').word; };
+  check([0, 14, 15, 39, 40, 79, 80].map(word).join() === 'NEW,NEW,REGULAR,REGULAR,TRUSTED,TRUSTED,FAVOURITE', 'steps ' + [0, 14, 15, 39, 40, 79, 80].map(word));
+  const low = O.newDeals(); L.creditBroken(low, 'spum');
+  check(L.pointsOf(low, 'spum') === 0, 'points went below 0');
+  const grades = [0, 15, 40, 80].map((n) => { const st = O.newDeals(); L.addLoyalty(st, 'x', n); return L.bestGrade(st, 'x', 6, 10); });
+  check(grades.join() === '4,5,6,7', 'best grade by step ' + grades);
+  const capped = [0, 15, 40, 80].map((n) => { const st = O.newDeals(); L.addLoyalty(st, 'x', n); return L.bestGrade(st, 'x', 6, 3.5); });
+  check(capped.join() === '1,1,2,3', 'best grade is held by the level ' + capped);
+  const row = D.rowOf('hiyundai');
+  const weights = [0, 15, 40, 80].map((n) => { const st = O.newDeals(); L.addLoyalty(st, row.brand, n); return O.weightOf(row, 100, st); });
+  check(Math.abs(weights[1] / weights[0] - 1.5) < 1e-9 && Math.abs(weights[2] / weights[0] - 2) < 1e-9 && Math.abs(weights[3] / weights[0] - 3) < 1e-9, 'offer weights by step ' + weights);
+  const old = D.rowOf('fyat');
+  const pastWindow = [0, 40].map((n) => { const st = O.newDeals(); L.addLoyalty(st, old.brand, n); return O.weightOf(old, 900, st) > 0; });
+  check(!pastWindow[0] && pastWindow[1], 'TRUSTED renews past the window ' + pastWindow);
+  // grades an offer gets never pass the cap, over many draws
+  for (const n of [0, 15, 40, 80]) {
+    const st = O.newDeals(); L.addLoyalty(st, 'hiyundai', n);
+    const cap = L.bestGrade(st, 'hiyundai', 2, 6);
+    for (let i = 0; i < 60; i += 1) check(O.buildOffer(seededRandom(i + 1), D.rowOf('hiyundai'), 'M1', st, 20000, 600).grade <= cap, 'grade over cap at ' + n);
+  }
+  // the save: broken -10, a run's points, an old save with no field, the checker keeps it
+  const live = O.newDeals(); const sv = { stickers: [] };
+  L.addLoyalty(live, 'spum', 20);
+  live.live.push({ id: 'o1', brand: 'spum', kind: 'tyre', code: 'S3', param: '', grade: 2, variant: '', value: 2, second: 0, left: 1, length: 1, signedDay: 0, spot: '', car: '', km: 0, strikes: 0, bonusDue: 0, earned: 0 });
+  L.creditRun(live, 1, 'spum');
+  check(L.pointsOf(live, 'spum') === 26, 'a win in its own event gave ' + (L.pointsOf(live, 'spum') - 20));
+  S.endDeal(live, live.live[0], 1, true);
+  check(L.pointsOf(live, 'spum') === 16, 'a broken deal did not take 10: ' + L.pointsOf(live, 'spum'));
+  const back = toDeals(JSON.parse(JSON.stringify(live)));
+  check(L.pointsOf(back, 'spum') === 16, 'loyalty did not survive the save');
+  const oldSave = JSON.parse(JSON.stringify(live)); delete oldSave.loyalty;
+  check(toDeals(oldSave).loyalty.length === 0, 'an old save with no loyalty did not load');
+  check(toDeals({ loyalty: [{ brand: 'nope', points: 5 }, { brand: 'spum', points: 5e9 }] }).loyalty.length === 1, 'save checker keeps a bad loyalty row');
 }
 
 // 5. where the windows look wrong on the longer rep scale (report, not a failure)

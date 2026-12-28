@@ -15,6 +15,7 @@ import type { StorySave } from '../story/save.ts';
 import { DEAL_MIN_REP, DEAL_TYPES } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
+import { stepOf } from '../story/dealloyalty.ts';
 import { planSign, seenBefore, signDeal } from '../story/dealsign.ts';
 import { BONUS_AGAIN_SHARE, signingBonus } from '../story/dealvalue.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
@@ -87,7 +88,7 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
  * @param spec the brand, the grey line, the figure and what a tap does
  */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
-  figure: string; open: () => void; isNew?: boolean }): HTMLButtonElement {
+  figure: string; step: string; open: () => void; isNew?: boolean }): HTMLButtonElement {
   const button = addButton(menu, panel, '', spec.open, 'cat');
   const grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;'
@@ -102,7 +103,7 @@ function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note:
     thumb.style.cssText = 'width:44px;height:32px;image-rendering:pixelated;grid-row:1 / 3';
     grid.appendChild(thumb);
   }
-  const name = addElement(grid, 'span', nameOf(spec.brand), 'nm');
+  const name = addElement(grid, 'span', nameOf(spec.brand) + ' · ' + spec.step, 'nm');
   name.style.cssText = 'grid-column:2;white-space:normal';
   const figure = addElement(grid, 'span', spec.figure, 'tag');
   figure.style.cssText = 'grid-column:3;color:' + MENU_COL.gold + ';text-align:right';
@@ -161,6 +162,7 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   for (const offer of state.offers) {
     const words = wordsOf(offer, rep), isNew = !state.seen.includes(offer.id);
     const row = addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
+      step: stepOf(state, offer.brand).word,
       note: words.doing + ' · ' + daysLeft(offer, today), isNew,
       open: () => showOffer(menu, save, offer.id, again) });
     if (isNew) addNewRibbon(row, 1, true);
@@ -169,6 +171,7 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   for (const deal of state.live) {
     const words = wordsOf(deal, rep), progress = progressOf(deal);
     addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
+      step: stepOf(state, deal.brand).word,
       note: progress.label + ' ' + progress.figure, open: () => showLive(menu, save, deal.id,
         again) });
   }
@@ -245,10 +248,11 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   addSign(panel, offer.brand);
   // (on a screen on its side the deal's name moves over the facts: the height is short)
   const isSide = isCompactMenu();
-  if (!isSide) addElement(panel, 'div', words.name, 'sub');
+  const stepWord = ' · ' + stepOf(state, offer.brand).word;
+  if (!isSide) addElement(panel, 'div', words.name + stepWord, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
-  if (isSide) addElement(right, 'div', words.name, 'sub');
+  if (isSide) addElement(right, 'div', words.name + stepWord, 'sub');
   const lift = addCarView(menu, left, carId);
   shrinkLift(left);
   const box = addElement(right, 'div', '', 'picker');
@@ -333,7 +337,7 @@ export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back
   if (!deal || !carId) { back(); return; }
   const words = wordsOf(deal, save.rep), panel = pane(menu, true);
   addSign(panel, deal.brand);
-  addElement(panel, 'div', words.name, 'sub');
+  addElement(panel, 'div', words.name + ' · ' + stepOf(dealsOf(save), deal.brand).word, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
   addCarView(menu, left, carId).show({ ...(storyDress(menu, carId) ?? {}), num: 0 });

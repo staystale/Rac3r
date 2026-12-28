@@ -8,6 +8,7 @@
 // line and is not part of a prize. No DOM.
 import { moveMoney } from './bank.ts';
 import { DEAL_TYPES, TYRE_SPONSOR, rowOf } from './dealdata.ts';
+import { creditCompleted, creditRun } from './dealloyalty.ts';
 import { endDeal } from './dealsign.ts';
 import { eventRoll, newDeals } from './dealoffers.ts';
 import type { DealsState, LiveDeal } from './dealoffers.ts';
@@ -33,6 +34,7 @@ export interface FinishedRun {
   repairs: number;   // the run's repair bill, pounds
   hurt: number[];   // how hurt each part got, 0 to 1: engine, body, suspension, quality
   worn: string[];   // the sponsors whose sticker the car wears (a brand once, whatever the spots)
+  eventBrand?: string;   // the sponsor of the event, when it has one (story/eventsponsors.ts)
 }
 
 // an engine hurt past this share is a failure (PROPOSED), a clean finish is under this damage (the
@@ -198,6 +200,7 @@ export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { 
     return { lines: [], bonuses: 0 };
   }
   const { lines, bonuses } = sponsorLines(save, run);
+  creditRun(state, run.place, run.eventBrand ?? '');
   for (const line of lines) {
     moveMoney(save, brandShort(line.brand) + (line.isBonus ? ' signing bonus' : ' sponsor'),
       line.amount);
@@ -215,7 +218,10 @@ export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { 
       deal.km += countsKm(deal, run) ? run.km : 0;
       deal.left -= payments;
     } else deal.left -= 1;
-    if (deal.left <= 0) endDeal(state, deal, day, false);
+    if (deal.left <= 0) {
+      endDeal(state, deal, day, false);
+      creditCompleted(state, deal.brand);
+    }
     else judge(state, deal, run, day);
   }
   state.results = [...state.results, 'ok' as const].slice(-10);

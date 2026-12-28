@@ -5,6 +5,7 @@
 // deal down: the signing bonus, the pay, the discounts and the breaking come next. No DOM.
 import { DEAL_TYPES, rowOf } from './dealdata.ts';
 import type { DealsState, LiveDeal, Offer } from './dealoffers.ts';
+import { creditBroken } from './dealloyalty.ts';
 import { grantSticker } from './stickerdeals.ts';
 import { STICKER_SPOTS } from '../stickers.ts';
 import type { CarStickers } from '../stickers.ts';
@@ -82,7 +83,10 @@ export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: 
   state.live = state.live.filter((each) => each !== deal);
   state.ended = [...state.ended, { brand: deal.brand, day, grade: deal.grade,
     isBroken: broken }].slice(-60);
-  if (broken) state.results = [...state.results, 'broken' as const].slice(-10);
+  if (broken) {
+    state.results = [...state.results, 'broken' as const].slice(-10);
+    creditBroken(state, deal.brand);
+  }
 }
 
 /**

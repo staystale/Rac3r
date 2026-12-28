@@ -7,6 +7,7 @@ import { DEAL_DRAW, DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_ROWS, DEA
   DEAL_WINDOW_READING, DISTANCE_STEPS, HIGHER_PAY_FACTOR, WIRED_CODES, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
+import { bestGrade, stepOf } from './dealloyalty.ts';
 import { careerPoint } from './repscale.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
@@ -75,6 +76,7 @@ export interface DealsState {
   counter: number;   // offers made (their ids)
   seen: string[];   // the offers whose page was opened (the ribbon is gone for them)
   news: { brand: string; why: string }[];   // deals that ended, told once on SPONSORS
+  loyalty: { brand: string; points: number }[];   // trust points a sponsor (story/dealloyalty.ts)
 }
 
 // the most offers waiting, the days an offer waits, the share after a finished event, the offers
@@ -96,7 +98,7 @@ export const STARTER = 'spum';
 
 /** @returns a fresh, empty deals state */
 export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], ended: [],
-  results: [], form: [], day: -1, rolls: 0, counter: 0, seen: [], news: [] });
+  results: [], form: [], day: -1, rolls: 0, counter: 0, seen: [], news: [], loyalty: [] });
 
 /**
  * Where on the rank line a rep puts the career.
@@ -115,8 +117,9 @@ export const windowRep = (rep: number): number => (DEAL_WINDOW_READING === 'poin
   ? careerPoint(rep) : rep);
 
 /** @returns the row offers new deals at this rep (inside its window) */
-export const isInWindow = (row: DealRow, rep: number): boolean => row.kind !== 'place'
-  && row.deals.length > 0 && windowRep(rep) >= row.from && windowRep(rep) <= row.until;
+export const isInWindow = (row: DealRow, rep: number, state?: DealsState): boolean =>
+  row.kind !== 'place' && row.deals.length > 0 && windowRep(rep) >= row.from
+  && (windowRep(rep) <= row.until || (!!state && stepOf(state, row.brand).pastWindow));
 
 /** @returns the Story days left before the brand may offer again (0 = it may) */
 function coolLeft(state: DealsState, brand: string, day: number): number {
@@ -154,7 +157,7 @@ export function boostOf(row: DealRow, state: DealsState): number {
   for (const result of state.results.slice(-RESULTS_KEPT)) {
     boost *= result === 'ok' ? KEPT_BOOST : BROKEN_BOOST;
   }
-  return Math.min(BOOST_CAP, boost);
+  return Math.min(BOOST_CAP, boost) * stepOf(state, row.brand).offerFactor;
 }
 
 /**
@@ -165,7 +168,7 @@ export function boostOf(row: DealRow, state: DealsState): number {
  * @returns the weight (0 outside the window)
  */
 export function weightOf(row: DealRow, rep: number, state: DealsState): number {
-  if (!isInWindow(row, rep)) return 0;
+  if (!isInWindow(row, rep, state)) return 0;
   const gap = row.rank - repRankOf(windowRep(rep));
   return Math.exp(-(gap * gap) / (2 * SIGMA * SIGMA)) * boostOf(row, state);
 }
@@ -197,17 +200,18 @@ function roundFigure(value: number, reward: string): number {
  * @param random the seeded source
  * @param row the sponsor's row
  * @param entry the deal entry ('P1:engine')
- * @param state the deals state (the grade never starts above rank for a brand's first deal)
+ * @param state the deals state (its loyalty caps the grade)
  * @param day the Story day
+ * @param rep the player's rep (its level caps the grade; default: no cap)
  * @returns the offer
  */
 export function buildOffer(random: () => number, row: DealRow, entry: string, state: DealsState,
-  day: number): Offer {
+  day: number, rep = REP_FOR_TOP): Offer {
   const { code, param } = splitDeal(entry);
   const type = DEAL_TYPES[code];
   const roll = [-1, 0, 0, 1][Math.floor(random() * 4)];
-  const capped = doneOf(state, row.brand) === 0 ? Math.min(0, roll) : roll;
-  const grade = Math.min(10, Math.max(1, row.rank + capped));
+  const best = bestGrade(state, row.brand, row.rank, repRankOf(windowRep(rep)));
+  const grade = Math.min(best, Math.max(1, row.rank + roll));
   const isDistance = code === 'K1' || code === 'F2';
   const variant = isDistance ? (random() < 0.5 ? 'low' : 'high') : '';
   const perEvent = numberAtGrade(type, grade, row.scale ?? 1);
@@ -282,7 +286,8 @@ export function rollOffer(random: () => number, rep: number, state: DealsState,
   if (!row) return null;
   // (the starter's first offer is its sticker deal until its tyre deals are wired into the shops)
   const entries = isFirst ? ['S3'] : allowedEntries(row, state);
-  return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day);
+  return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day,
+    rep);
 }
 
 /** Drops the offers whose days are past. */
