@@ -26,6 +26,11 @@ export const TEST_LIST: TestEntry[] = [
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
+  { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
+    where: 'Any link + &pembank=1: Pembreezy circuit, the bend at about 400 m of the lap',
+    try: 'Drive the lap. The grass bank with its catch fence beside the inside of that bend is '
+      + 'back from the road; no ridge across the line.',
+    wrong: 'A hump or a fence still on the road, a bank floating, a gap in the fence.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '

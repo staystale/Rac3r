@@ -260,9 +260,8 @@ export const FIX = {
   elusive: atLoad('elusive'),
   // ?worldweather=1 (needs ?story=1; owner 12-24, "one consistent time / weather that changes and
   // progresses"): the UK weather is one function of the game clock (world/worldweather.ts: spells
-  // of six game hours dealt from the season's odds, easing in); a Story event at home starts in it
-  // and follows it as the clock runs. Abroad venues and Test mode keep their own; off, nothing
-  // changes
+  // of six game hours from the season's odds); a Story event at home starts in it and follows it.
+  // Abroad venues and Test mode keep their own; off, nothing changes
   worldweather: atLoad('worldweather') && atLoad('story'),
   // ?finerweather=1 (needs ?worldweather=1): the world's weather moves every game hour on a
   // ladder (superhot, hot, dry, drizzle, rain, heavy; winter's snow: dry, flurry, snow) a step at
@@ -278,10 +277,8 @@ export const FIX = {
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
   // difficulty's (traits.paceCeil, set by the ramp only) has its speed plan held to a share of
   // what a car reaches on the open road (ai/driverPedals.ts roadPaceCap), so a beginner field is
-  // visibly slower. With it the Story street races also get the CAREER RAMP (story/careerramp.ts:
-  // rivals from a beginner floor to the chosen difficulty by rep/1000, the field's words on the
-  // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
-  // changes
+  // visibly slower. With it the Story street races also get the CAREER RAMP (story/careerramp.ts)
+  // and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing changes
   careerramp: atLoad('careerramp'),
   // ?eventmix=1 (needs ?careerramp; owner 12-24, driver behaviour set per event): each driver of a
   // Story event's field gets a KIND from the event's mix (AMATEURS, LOCALS, AGGRESSIVE, DIRTY, ...:
@@ -291,8 +288,7 @@ export const FIX = {
   // ?frontrunners=1 (needs ?careerramp; Story EVENTS only; owner 12-26 "the start of the story you
   // should struggle to win"): about 1 in 5 of an event's field are FRONT RUNNERS from rep 0 - the
   // quicker models of the pool at the event's ENGINE and BODY limit, driven at the chosen
-  // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
-  // the difficulty at rep 100); off, nothing changes
+  // difficulty in full (story/frontrunners.ts); the rest ride a quicker ramp; off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
   // ?runrep=1 (needs ?storymoney): a longer highway run gives more rep (story/highwayrun.ts)
   runrep: atLoad('runrep') && atLoad('storymoney'),
@@ -797,4 +793,7 @@ export const FIX = {
   // track day) pauses the game as the || button does, so it waits on the pause menu
   // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
   awaypause: atLoad('awaypause'),
+  // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road at 396-417 m, a 2.2 m
+  // ridge across the racing line; it is set back so its foot is clear of the edge; off, as before
+  pembank: atLoad('pembank'),
 };
