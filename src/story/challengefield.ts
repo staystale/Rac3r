@@ -67,7 +67,7 @@ export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   const rule: AiFront = { slots: [], quick: [], pick: [], engine, body, restEngine: engine,
     restBody: body, bands, ground };
   const kept = mates.filter((entry) => (carRangeOf(rule, entry)?.[0] ?? 0) <= figure * OVER_FIGURE);
-  // (one model for the whole field, steady for the challenge: the card shows the car the race deals)
+  // (one model for the whole field, steady for the challenge: the card shows the car dealt)
   const choice = (kept.length ? kept : mates)[seed % (kept.length || mates.length)];
   const pool = [choice];
   const kinds = Array.from({ length: rivals }, (unused, place): KindDials => ({
