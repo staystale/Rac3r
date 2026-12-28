@@ -48,6 +48,9 @@ for (const key of KEYS) {
       game.renderer.snap(car);
     }, [x, y]);
     await page.waitForTimeout(2500);
+    console.log(key, label, 'cones in the level', await page.evaluate(() => JSON.stringify({
+      level: (window.__game.level.cones || []).length, field: window.__game.cones.list.length,
+      boards: (window.__game.level.boards || []).length })));
     await page.screenshot({ path: `${OUT}${key}-${label}.png` });
     console.log('shot', key, label);
   }
