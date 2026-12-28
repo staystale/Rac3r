@@ -99,6 +99,7 @@ const chosen = ROUNDS[round] || ROUNDS['3'];
 const PACERS = {
   'today (pacing.ts)': () => createFramePacer(),
   'P4b hybrid (reference)': () => hybrid(24, 0.15, 0.08, 6),
+  'SRC createFramePacer(true)': () => createFramePacer(true),
   ['P6 ' + JSON.stringify(chosen).replace(/"/g, '')]: () => p6(chosen),
 };
 
