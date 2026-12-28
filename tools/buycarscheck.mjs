@@ -10,7 +10,7 @@ import * as M from '../src/story/market.ts';
 import * as Save from '../src/story/save.ts';
 import * as SaveCode from '../src/story/savecode.ts';
 import { SITES, SITE_LIST, NEW_PRICES } from '../src/story/sitedata.ts';
-import { CAR_VALUES } from '../src/carvalues.ts';
+import { carValueOf } from '../src/upgradeprice.ts';
 import { CAR_CLASSES } from '../src/carclass.ts';
 import { ROSTER } from '../src/cars.ts';
 import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
@@ -72,7 +72,7 @@ for (const site of SITE_LIST) {
   const sold = new Set(M.poolOfSite(site.id));
   for (const market of MARKETS) for (const time of TIMES) {
     for (const each of M.listingsAt(site.id, market, time)) {
-      const used = CAR_VALUES[each.carId].used, type = typeOf(each.carId).type;
+      const used = carValueOf(each.carId).used, type = typeOf(each.carId).type;
       if (!sold.has(each.carId) || type === 'Bus' || type === 'Truck') tidy = false;
       const shown = M.shownOf(each);
       const [low, high] = [M.CONDITION_SPEC[shown.condition].price[0],
@@ -106,6 +106,20 @@ check('every main dealer has cars, no car up twice as used', DEALERS.every((site
   const used = M.listingsAt(site.id, MARKETS[0], NOW).filter((each) => !each.isNew);
   return used.length > 0 && new Set(used.map((each) => each.carId)).size === used.length;
 }));
+// A CAR THAT IS SOLD NEW NEVER SELLS FOR MORE THAN IT COSTS NEW (owner 12-28: road versions were priced as their rally cars)
+// seven-420r: used value 35,000 against 45,000 new, so a tidy one with the markup asks 48,100: a VALUE
+// question for the owner, not the road-version fault (no value is changed here)
+const OPEN_QUESTION = new Set(['seven-420r']);
+let overNew = [];
+for (const site of SITE_LIST) for (const market of MARKETS) for (const time of TIMES) {
+  for (const each of M.listingsAt(site.id, market, time)) {
+    if (NEW_PRICES[each.carId] !== undefined && each.price > NEW_PRICES[each.carId]
+      && !OPEN_QUESTION.has(each.carId)) {
+      overNew.push(each.carId + ' at ' + site.id + ' £' + each.price + ' > new £' + NEW_PRICES[each.carId]);
+    }
+  }
+}
+check('no car that is sold new is advertised for more than its new price (' + [...new Set(overNew)].slice(0, 6).join('; ') + ')', overNew.length === 0);
 check('prices inside the place\'s own range (condition, markup, parts fitted)', priced);
 check('only a fibbing place fibs, and every fib claims a better condition', honest);
 let fibs = 0, total = 0;
@@ -132,7 +146,7 @@ const nowhere = ROSTER.filter((row) => !where.has(row.id)).map((row) => row.id);
 const allowed = nowhere.every((id) => ['Bus', 'Truck'].includes(typeOf(id).type));
 check('every roster car is sold somewhere, buses and lorries apart (nowhere: '
   + nowhere.join(' ') + ')', allowed);
-const hasStock = (carId) => stockLevels(carId) && CAR_VALUES[carId];
+const hasStock = (carId) => stockLevels(carId) && carValueOf(carId);
 check('every car has stock levels and a value', ROSTER.every((row) => hasStock(row.id)));
 
 // BUYING: owned once, the advert gone, a new one in its slot, the line, the key in the save
@@ -211,7 +225,7 @@ for (const step of [0, 1, 2]) {
           time, career))) sameOk = false;
         for (const each of list) {
           const role = roleOf(slots, Number(each.key.split('~')[1].split('.')[0]), step);
-          const used = CAR_VALUES[each.carId].used, litres = engineLitresOf(each.carId);
+          const used = carValueOf(each.carId).used, litres = engineLitresOf(each.carId);
           if (role !== 'plain' && lean.litres && litres > lean.litres) litresOk = false;
           if (role === 'plain' && !lean.stray && used > lean.ceiling) ceilingOk = false;
           if (role === 'plain' && !lean.stray && lean.litres && litres > lean.litres) {

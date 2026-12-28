@@ -36,7 +36,7 @@ import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
-import { CAR_VALUES } from '../src/carvalues.ts';
+import { carValueOf } from '../src/upgradeprice.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 import * as T from '../src/stickers.ts';
 import * as D from '../src/story/stickerdeals.ts';
@@ -253,7 +253,7 @@ for (let step = 0; step < 400; step++) {
     if (!(l.startS <= at && at < l.endS)) rangeOk = false;
     const hours = (l.endS - l.startS) / 3600;
     if (hours < 0 || hours > life[1] + 0.001) lifeOk = false;
-    const used = CAR_VALUES[l.carId].used, spec = M.CONDITION_SPEC[l.condition];
+    const used = carValueOf(l.carId).used, spec = M.CONDITION_SPEC[l.condition];
     if (l.price < used * spec.price[0] - 100 || l.price > used * (spec.price[1] + 0.3) + 100) {
       levelOk = false;
     }
@@ -271,9 +271,9 @@ check('market: listingByKey finds the same advert', JSON.stringify(M.listingByKe
   first[3].key)) === JSON.stringify(first[3]) && M.listingByKey('flogger', market, '99.1') === null);
 const odd = [];
 for (let seed = 1; seed < 40; seed++) for (const l of M.listingsAt('flogger', { seed, bought: [],
-  saved: [] }, NOW)) if (l.condition === 'tired' && CAR_VALUES[l.carId].used > 12000) odd.push(l.carId);
+  saved: [] }, NOW)) if (l.condition === 'tired' && carValueOf(l.carId).used > 12000) odd.push(l.carId);
 check('market: the odd tired race car turns up (' + [...new Set(odd)].join(' ') + ')', odd.length > 0
-  && odd.every((id) => CAR_VALUES[id].used <= 20000));
+  && odd.every((id) => carValueOf(id).used <= 20000));
 
 // buying
 const buyer = S.newSave('real');
