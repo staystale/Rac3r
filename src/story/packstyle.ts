@@ -206,9 +206,9 @@ export const CHALLENGE_STYLES: Record<string, PackStyle[]> = {
 
 /**
  * The styles of an event or a challenge; none with the switch off.
- * @param id the event's or the challenge's id
+ * @param key the event or challenge id
  * @returns the styles
  */
-export function stylesOf(id: string): readonly PackStyle[] {
-  return FIX.packstyle ? EVENT_STYLES[id] ?? CHALLENGE_STYLES[id] ?? [] : [];
+export function stylesOf(key: string): readonly PackStyle[] {
+  return FIX.packstyle ? EVENT_STYLES[key] ?? CHALLENGE_STYLES[key] ?? [] : [];
 }
