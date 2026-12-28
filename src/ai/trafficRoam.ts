@@ -486,7 +486,7 @@ function farthestNode(graph: RoadGraph, draw: () => number, placed: { x: number;
 export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_MID): void {
   ctx.roam = undefined;
   const data = level.learners;
-  if (!data || share <= 0) return;
+  if (!data || share <= 0 || data.off) return;
   // (the slider: its middle is the level's own numbers, the top twice as many)
   const scale = share / TRAFFIC_SHARE_MID;
   // (above the middle the busy site's numbers: ai/roamBusy.ts)

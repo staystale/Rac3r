@@ -69,6 +69,11 @@ for (const type of TYPES.filter((t) => t.events.length)) {
 }
 check('some type was checked', worst > 0);
 
+// the card refuses a car over the limits it shows: read from the card's own source, as the card needs
+// a page (the class alone let any upgrade in)
+const cardSource = (await import('node:fs')).readFileSync(new URL('../src/menu/challengecard.ts', import.meta.url), 'utf8');
+check('the card asks the limit of the event it shows', /limitReasonOf\(eventOf\(type, def, car\)/.test(cardSource));
+
 // the prize follows the challenge, never the player's rep
 const early = newSave(), late = newSave();
 late.rep = 1300;

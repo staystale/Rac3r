@@ -139,6 +139,20 @@ for (const card of CARDS) {
     await open(card);
     await page.waitForTimeout(600);
     await record(TAG + '-' + card + '-' + label);
+    // UPG=1: the card's UPGRADES screen and one part's own screen in place of MORE INFO
+    if (process.env.UPG) {
+      await tap(/^UPGRADES/, 1500);
+      await record(TAG + '-' + card + '-upgrades-' + label);
+      console.log('part', await page.evaluate(() => {
+        const hit = [...document.querySelectorAll('#menu .upgr button')].find((el) => el.offsetParent
+          && /UPGRADE/.test(el.textContent));
+        hit?.click();
+        return hit?.textContent;
+      }));
+      await page.waitForTimeout(1500);
+      await record(TAG + '-' + card + '-part-' + label);
+      continue;
+    }
     await tap(/MORE INFO/, 900);
     await record(TAG + '-' + card + '-more-' + label, true);
   }

@@ -90,12 +90,30 @@ export function darkenCovers(pools: PoolPainter, darkFill: string): void {
       halfWidth: prop.h! / 2 })) count++;
   }
   if (!count) return;
+  putDarkBack(ctx, darkFill);
+}
+
+/**
+ * Puts the night's dark back over the path just traced, with no seam along its edge: the path is
+ * cleared, then the dark is ADDED ('lighter') where the path covers. A pixel the path covers by a
+ * share c is left with (1 - c) of the old dark plus c of the new, a straight blend, so the dark
+ * reads the same value on both sides of the edge. (Clearing and then filling with source-over
+ * left c * (1 - c) of the dark short on the pixels half in the path: a light dashed line along
+ * the walls of every tunnel and the edge of every deck, roof and canopy showed through the ground
+ * at night. Chrome's 'copy' under a clip does the same two steps and has the same seam.)
+ * Leaves the blend at source-over, alpha 1.
+ * @param ctx the light map's context (identity transform), the path traced
+ * @param darkFill the night's dark this frame
+ */
+export function putDarkBack(ctx: CanvasRenderingContext2D, darkFill: string): void {
+  ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
   ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'lighter';
   ctx.fillStyle = darkFill;
   ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 /** Which cars a pass lights: every car, those on the ground (or in a tunnel), those on a deck. */
@@ -142,13 +160,7 @@ export function paintUnderground(pools: PoolPainter, darkFill: string, game: Ren
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.beginPath();
-  if (traceUnderground(ctx, pools)) {
-    ctx.fillStyle = '#000';
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = darkFill;
-    ctx.fill();
-  }
+  if (traceUnderground(ctx, pools)) putDarkBack(ctx, darkFill);
   ctx.globalCompositeOperation = 'source-over';
   ctx.save();
   ctx.beginPath();

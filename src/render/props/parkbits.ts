@@ -6,7 +6,7 @@ import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
 /** The painter every bit shares: a filled rectangle in metres. */
-type Paint = (x: number, y: number, width: number, height: number, col: string) => void;
+export type Paint = (x: number, y: number, width: number, height: number, col: string) => void;
 
 /**
  * The painter of a prop: rectangles in metres from the prop's middle.
@@ -14,7 +14,7 @@ type Paint = (x: number, y: number, width: number, height: number, col: string) 
  * @param ppm pixels per metre
  * @returns the painter
  */
-function painterOf(propCtx: PropCtx, ppm: number): Paint {
+export function painterOf(propCtx: PropCtx, ppm: number): Paint {
   const ctx = propCtx.view.ctx;
   return (x, y, width, height, col) => {
     ctx.fillStyle = col;

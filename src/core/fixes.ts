@@ -2,12 +2,22 @@
 // owner's OK a fix becomes the default, its flag here and the old path are deleted (one system).
 // The switches that passed are listed in docs/fixes-history.md. The readers of ?name=1 and ?name=5
 // are in core/atload.ts.
-import { atLoad, decimalAtLoad, numberAtLoad } from './atload.ts';
+import { atLoad, decimalAtLoad, numberAtLoad, wordAtLoad } from './atload.ts';
 
 export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?evenpace=1 (owner 12-28, the highway judder at night in rain): a phone that cannot hold 60
+  // shows at 19-21 ms a frame, off the refresh grid; the game clock then follows the real frame
+  // time (game/pacing.ts); on the grid it is exactly the old pacer
+  evenpace: atLoad('evenpace'),
+  // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
+  // near it (world/zones.ts), the same answer as asking them all
+  wheelcache: atLoad('wheelcache'),
+  // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
+  // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
+  halflight: atLoad('halflight'),
   // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
   // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
   // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
@@ -284,6 +294,15 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?runrep=1 (needs ?storymoney; owner 12-28 "longer runs can offer more rep"): a highway run of
+  // 7 km or more gives at least 3 rep, 11 km or more at least 4 (story/highwayrun.ts
+  // RUN_REP_BY_KM), never less than now; the pay and the first run are as before; off, as before
+  runrep: atLoad('runrep') && atLoad('storymoney'),
+  // ?streetclimb=1 (needs ?streetraces, ?careerramp, ?allblend; owner 12-28 "yes"): Story street
+  // races climb with the player's rank - the field a range of ranks round the events' middle, the
+  // prize a smooth climb from 720 to 87,500 at rank EXPERT (story/streetclimb.ts); off, as before
+  streetclimb: atLoad('streetclimb') && atLoad('streetraces') && atLoad('careerramp')
+    && atLoad('allblend'),
   // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player
   // would be refused in (a rally car in a hatch cup): story/legalbuild.ts; off, nothing changes
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
@@ -521,6 +540,22 @@ export const FIX = {
   // (5 % by day, 8-12 % at night); on a road with a hard shoulder a weave may also cross its line
   // by about a metre; off, as it was
   drunk2: atLoad('drunk2'),
+  // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
+  // docs/specs/home-scenes.md): STORY shows that home's outside - plot, buildings, car park or
+  // yard, tyre rack, lorry bay - in place of the caravan park, to look at; buying and moving
+  // home are not built. Off (or any other word), the caravan park
+  homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
+  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
+  // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
+  homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
+  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road - a tired
+  // hatch at the flat, an estate on the terrace street, a family car at the semi, a newer saloon at
+  // the detached - the game's own roaming traffic (ai/trafficRoam.ts) with one car on the home's
+  // road; fewer at night. Off, the road is empty
+  homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
+  // ?houseplate=1 (needs ?homebuy=1; PICTURES ONLY, owner to say yes): a small number plate beside
+  // each home's door or gate, your race number in the cars' own digits
+  houseplate: atLoad('houseplate') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event

@@ -7,7 +7,8 @@ import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
-import { HOMES, nextHome } from '../story/homes.ts';
+import { HOMES, LADDER, holdsText, nextHome } from '../story/homes.ts';
+import { homeOfSave } from '../story/homebuy.ts';
 import { addStrip, pounds } from './storystrip.ts';
 import { showAccoladeGrid } from './accoladegrid.ts';
 import { showSettings } from './settings.ts';
@@ -28,6 +29,8 @@ const TEST_CENTRE = 'testcentre';
 
 /** What the screens need of the home: where BACK goes and the MORE items. */
 export interface HomeWays {
+  /** ?homebuy: looks at a home (its scene and card), given its id */
+  view?: (id: string) => void;
   home: () => void;
   code: () => void;
   restart: () => void;
@@ -275,8 +278,37 @@ function addNextHomeBar(panel: HTMLElement, rep: number): void {
   addElement(row, 'span', 'REP ' + rep + (next.home ? '/' + next.home.rep : ''));
 }
 
+/**
+ * ?homebuy: the HOMES page: each home's row says YOURS, its rep or its price, and what it holds
+ * (story/homes.ts, the one table); a tap looks at it (VIEW).
+ * @param menu the menu context
+ * @param ways where the rows and BACK go
+ */
+function showHomesBuy(menu: Menu, ways: HomeWays): void {
+  const panel = pane(menu), save = storyStore().save!, rep = save.rep;
+  const mine = homeOfSave(save), mineAt = LADDER.indexOf(mine);
+  addElement(panel, 'h2', 'HOMES');
+  addElement(panel, 'div', 'TAP A HOME TO LOOK AT IT. A HOME HOLDS THE CARS AND TYRE SETS SHOWN.',
+    'sub');
+  addNextHomeBar(panel, rep);
+  LADDER.forEach((home, index) => {
+    // (YOURS in the row's own blue, a price in gold as every figure, REP n as a locked row's tag)
+    const kind = home === mine ? 'mine' : index < mineAt || rep < home.rep ? '' : 'gold';
+    const tag = home === mine ? 'YOURS' : index < mineAt ? 'MOVED ON' : rep < home.rep
+      ? 'REP ' + home.rep : pounds(home.price);
+    const row = rowButton(menu, panel, home.name, holdsText(home), () => ways.view?.(home.id),
+      'cat' + (home === mine ? ' passed' : ''));
+    row.insertAdjacentHTML('beforeend', '<span class="tag ' + kind + '">' + tag + '</span>');
+  });
+  addButton(menu, panel, '◀ BACK', () => showMore(menu, ways));
+}
+
 /** HOMES: each home, the rep it opens at and the cars it holds (story/homes.ts). */
-function showHomes(menu: Menu, ways: HomeWays): void {
+export function showHomes(menu: Menu, ways: HomeWays): void {
+  if (FIX.homebuy) {
+    showHomesBuy(menu, ways);
+    return;
+  }
   const panel = pane(menu);
   addElement(panel, 'h2', 'HOMES');
   addElement(panel, 'div', 'YOUR HOME GROWS WITH YOUR REP. EACH ONE IS A NEW HUB SCENE, WITH ROOM '

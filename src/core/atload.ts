@@ -27,6 +27,18 @@ export function numberAtLoad(name: string): number {
 }
 
 /**
+ * A word read as the page loads (?name=flat, or NAME=flat for the node tools), '' when absent.
+ * @param name the parameter
+ * @returns the word, lower case
+ */
+export function wordAtLoad(name: string): string {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const text = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  return /^[a-z]{1,12}$/i.test(text ?? '') ? String(text).toLowerCase() : '';
+}
+
+/**
  * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
  * @param name the parameter
  * @param fallback the value when it is absent or not a number

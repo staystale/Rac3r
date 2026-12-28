@@ -30,6 +30,7 @@ import { prepBumps, clearNaturalCache } from "./world/terrain.ts";
 import { prepBarriersOf, solidsFromProps } from "./world/barriers.ts";
 import { onTrack } from "./world/tyrewall.ts";
 import { zoneSurfaceAt, pruneWear } from "./world/wear.ts";
+import { zonesChanged } from "./world/zones.ts";
 import { seedFieldBlocks } from "./world/levelmud.ts";
 import { HW_PRESETS, roadPick, sceneryCfg, STEP, AHEAD, BEHIND, SPAWN_S,
   UP_HEADING, rng } from "./highway/presets.ts";
@@ -166,6 +167,7 @@ export function resetHighway(level: HwLevel) {
   level.solids.length = 0;
   level.lanes.length = 0;
   level.zones.length = 0;
+  zonesChanged();
   level.lamps.length = 0;
   resetHedges(level);
   resetStreamed(level);
