@@ -12,7 +12,7 @@
 //   --part menus   the Story home, its screens and the fly to it (GPU=1: real graphics)
 //   --dump         prints each picture as "PNG <name> <base64>" (JPEG bytes)
 // The parts exit 1 on a failure.
-import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
+import { startServer, launchBrowser } from './lib/browser.mjs';
 import { installDeterminism } from './lib/determinism.mjs';
 
 const partAt = process.argv.indexOf('--part');
@@ -142,8 +142,27 @@ const dump = (name, url) => {
 
 const server = await startServer();
 
+// (pages are opened one after another, and one that does not come up is opened again: several
+// loading at once on a busy machine now and then never finished)
+let opening = Promise.resolve();
+const OPEN_TRIES = 3;
+function openAway(...args) {
+  const opened = opening.then(async () => {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await openOnce(...args);
+      } catch (error) {
+        console.log(`     (a page did not load, try ${tries}: ${String(error).slice(0, 80)})`);
+        if (tries >= OPEN_TRIES) throw error;
+      }
+    }
+  });
+  opening = opened.catch(() => {});
+  return opened;
+}
+
 /** Opens a page with the leaving kit, its errors counted. */
-async function openAway(browser, view, query, options = {}) {
+async function openOnce(browser, view, query, options = {}) {
   const context = await browser.newContext({ viewport: view, deviceScaleFactor: 3, isMobile: true,
     hasTouch: true });
   const page = await context.newPage();
@@ -152,8 +171,13 @@ async function openAway(browser, view, query, options = {}) {
   if (options.isSeeded) await page.addInitScript(installDeterminism);
   if (options.save) await page.addInitScript((save) => localStorage.setItem('carsim.story.v1',
     JSON.stringify({ v: 1, backedOut: true, save })), options.save);
-  await gotoGame(page, `${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}`,
-    options.isSeeded ? 'window.__rt' : 'true');
+  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}`);
+  try {
+    await page.waitForFunction(() => !!window.__game, null, { polling: 50, timeout: 90000 });
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
   await page.waitForTimeout(300);
   return page;
 }
