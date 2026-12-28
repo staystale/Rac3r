@@ -36,6 +36,7 @@ if (!off('NOWEAR')) car.tyreWear = [...row.tyre.wear];
 console.log('variant:', ['NOLEVELS', 'NOTYRE', 'NOWEAR', 'NOTEMP'].filter(off).join(',') || 'his conditions', 'tyre', car.spec.tyre && car.spec.tyre.id, 'wear', JSON.stringify(car.tyreWear));
 if (process.env.WM) globalThis.__WIDE_MARGIN = +process.env.WM;
 if (process.env.WNO) globalThis.__WNOLINE = 1;
+if (process.env.NOKERB) globalThis.__NOKERB = 1;
 if (process.env.AIK) globalThis.__AI_K = +process.env.AIK;
 if (process.env.AIKB) globalThis.__AI_KB = +process.env.AIKB;
 const p0 = L.onTrack(st, st.totalDist - 30, 0, {});
