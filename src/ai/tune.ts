@@ -15,6 +15,7 @@ export interface RowDials { pace: number; lineQ: number; wander: number; mistake
 /** One driver's own offsets on the field's dials (?eventmix; story/eventmix.ts): its KIND. */
 export interface KindDials { skill?: number; risk?: number; aggression?: number;
   defence?: number; mistakes?: number;
+  pace?: number;   // ?packstyle: moves the PACE dial (the speed plan's grip, paceOf)
   ceiling?: number;   // ?frontrunners: rides the chosen difficulty's own dials (0), or that share
   // of the way to the next one's (ai/traits.ts climbTune), not the ramp's
   own?: AiTune;   // ?fieldblend: rides these dials, not the field's (story/fieldblend.ts)

@@ -111,6 +111,9 @@ function wideBrakeShare(skill: number, aggression: number): number {
 
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
+// the dials a driver's kind moves (ownDials)
+const SHIFT_DIALS = ['skill', 'risk', 'aggression', 'defence', 'mistakes', 'pace'] as const;
+
 /**
  * The dials a share of the way from a difficulty to the next one (the hardest has no next).
  * Only the driving dials move: skill, pace, risk, aggression, mistakes and the row's.
@@ -144,14 +147,14 @@ function ownDials(field: AiTune, i: number, diff: number): AiTune {
   const kind = field.kinds?.[i];
   if (!kind) return field;
   // (a FRONT RUNNER: the chosen difficulty at full strength, never above it)
-  const isShifted = kind.skill !== undefined || kind.risk !== undefined
-    || kind.aggression !== undefined || kind.defence !== undefined || kind.mistakes !== undefined;
+  const isShifted = SHIFT_DIALS.some((dial) => kind[dial] !== undefined);
   if (kind.ceiling !== undefined && !isShifted) return climbTune(diff, kind.ceiling);
   const base = kind.ceiling !== undefined ? climbTune(diff, kind.ceiling) : kind.own ?? field;
   const moved = (value: number, shift = 0) => unit(value + shift);
   return { ...base, skill: moved(base.skill, kind.skill), risk: moved(base.risk, kind.risk),
     aggression: moved(base.aggression, kind.aggression),
-    defence: moved(base.defence, kind.defence), mistakes: moved(base.mistakes, kind.mistakes) };
+    defence: moved(base.defence, kind.defence), mistakes: moved(base.mistakes, kind.mistakes),
+    ...(kind.pace === undefined ? {} : { pace: moved(base.pace ?? 0.5, kind.pace) }) };
 }
 
 /**

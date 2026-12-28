@@ -21,8 +21,14 @@ const DMG = !!process.env.DMG;
 // RANKMIX=0,0.85,1.85: driver i rides the career ramp's dials at that place on the climb (story/careerramp.ts), cycled
 const RANKMIX = process.env.RANKMIX ? process.env.RANKMIX.split(',').map(Number) : null;
 const { climbDials } = await import('../src/story/careerramp.ts');
+// PSTYLE=DIRTY:2,QUICK:1 (?packstyle): that style on every driver, as the game deals it (story/packstyle.ts); QPACE=0.02: QUICK's pace step
+const PSTYLE = process.env.PSTYLE ? process.env.PSTYLE.split(',').map((each) => { const [name, level] = each.split(':'); return [name, +level]; }) : null;
+const { styleDials } = await import('../src/story/packstyle.ts');
+const { tuneOf } = await import('../src/ai/tune.ts');
+const tuneOfRun = (diff, index) => { const base = RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
+  return PSTYLE ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, () => styleDials(PSTYLE)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_SCALE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
@@ -42,7 +48,7 @@ for (let i = 0; i < N; i++) {
   const d0 = NEW ? L.querySubtrack(sub, sp.x, sp.y).trackDist : total - 15;
   if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * bk - sh * side, sp.y - sh * bk + ch * side, sp.heading); }
   else { const p = L.onTrack(sub, ((d0 - bk) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
-  field.push({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, i, N, seed, RANKMIX ? climbDials(+d, RANKMIX[i % RANKMIX.length]) : undefined)); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
+  field.push({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, i, N, seed, tuneOfRun(+d, i))); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
 }
 // PUT-BACKS as the game's (game/ai.ts aiReset, behind): RESET_BACK m behind where the car was last
 // on the road, out of any stretch under the track, on the road's edge on its side, nose turned back

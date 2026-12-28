@@ -8,6 +8,7 @@
 // pace). No dial makes a driver brake less for a car ahead or an emergency. Every number is the
 // owner's to scale: STEP is one strength step, +3 is the character of the race.
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
 import type { KindDials } from '../ai/tune.ts';
 import type { DriverKind } from './events.ts';
 
@@ -39,6 +40,8 @@ export const STEP: Record<StyleName, KindDials> = {
   QUICK: { risk: 0.08, mistakes: 0.01 },
 };
 const STRONGEST = 3;
+// QUICK's step on the PACE dial: none until the owner picks one (tools set __QPACE to measure it)
+const quickPaceStep = (): number => (debugValue('QPACE') as number | undefined) ?? 0;
 const NAMES = Object.keys(STEP) as StyleName[];
 
 // styles that go together on one event (a pack is never CLEAN and rough at once)
@@ -81,6 +84,8 @@ export function styleDials(styles: readonly PackStyle[]): KindDials {
     const [low, high] = reachOf(dial);
     if (sum) out[dial] = Math.max(low, Math.min(high, sum));
   }
+  const quick = styles.find(([name]) => name === 'QUICK');
+  if (quick && quickPaceStep()) out.pace = quickPaceStep() * quick[1];
   return out;
 }
 
@@ -106,6 +111,7 @@ export function withStyle(kinds: (KindDials | null)[], count: number,
   return Array.from({ length: Math.max(count, kinds.length) }, (unused, place) => {
     const own = kinds[place] ?? {}, out: KindDials = { ...own };
     for (const dial of DIALS) if (shift[dial]) out[dial] = (own[dial] ?? 0) + shift[dial]!;
+    if (shift.pace) out.pace = (own.pace ?? 0) + shift.pace;
     return out;
   });
 }
@@ -114,43 +120,36 @@ export function withStyle(kinds: (KindDials | null)[], count: number,
 export const EVENT_STYLES: Record<string, PackStyle[]> = {
   'mud-monday': [['DIRTY', 1]],
   'banger-bash': [['DIRTY', 2]],
-  'squalls-sprint': [['NERVOUS', 1]],
   'deputy-head-dash': [['NERVOUS', 1]],
+  'dog-guard-derby': [['NERVOUS', 1]],
+  'white-van-manure': [['NERVOUS', 1]],
+  'cabbage-patch-cup': [['NERVOUS', 1]],
+  'squalls-sprint': [['NERVOUS', 1]],
   'lamb-chop-cup': [['NERVOUS', 1]],
   'folk-friday': [['DIRTY', 1]],
-  'folk-sunday-cup': [['DIRTY', 2]],
-  'dirt-cheap': [['DIRTY', 2]],
-  'cheap-hatch-cup': [['NERVOUS', 2]],
-  'little-litre-league': [['CLEAN', 1]],
-  'school-run-series': [['DIRTY', 1]],
-  'chelsea-tractor-cup': [['DIRTY', 2]],
-  'beige-box-championship': [['DIRTY', 1]],
-  'sheepdog-trials': [['DIRTY', 1]],
   'bumper-to-bumper': [['DIRTY', 1]],
-  'dog-guard-derby': [['DIRTY', 1]],
-  'white-van-manure': [['DIRTY', 1]],
   'spoiler-alert': [['DIRTY', 2]],
   'crumple-zone-cup': [['DIRTY', 1]],
   'two-tonne-tussle': [['DIRTY', 1]],
-  'cabbage-patch-cup': [['DIRTY', 1]],
+  'cheap-hatch-cup': [['NERVOUS', 2]],
+  'van-cup': [['NERVOUS', 1]],
+  'folk-sunday-cup': [['DIRTY', 2]],
+  'dirt-cheap': [['DIRTY', 2]],
   'saloon-series': [['DIRTY', 2]],
-  'big-boot-bash': [['DIRTY', 1]],
   'wobbly-wallop': [['DIRTY', 3]],
   'big-hatch-challenge': [['DIRTY', 2], ['QUICK', 1]],
   'badge-sports-cup': [['QUICK', 2]],
-  'pocket-rocket-cup': [['QUICK', 2]],
   'half-and-half': [['DIRTY', 2], ['QUICK', 1]],
-  'cheese-and-brakes': [['QUICK', 2]],
   'sixteen-valve-scrum': [['DIRTY', 3]],
   'five-to-survive': [['CLEAN', 2]],
   'rally-replica-rumble': [['DIRTY', 2], ['QUICK', 2]],
-  'torque-and-tears-trophy': [['DIRTY', 2], ['QUICK', 1]],
-  'stadium-slide': [['DIRTY', 3]],
   'nerd-run': [['DIRTY', 1], ['QUICK', 3]],
+  'stadium-slide': [['DIRTY', 3]],
   'sand-in-your-sandwiches': [['QUICK', 3]],
   'featherweight-frenzy': [['QUICK', 3]],
   'second-mortgage-series': [['CLEAN', 1], ['QUICK', 2]],
   'third-mortgage-world-tour': [['CLEAN', 2], ['QUICK', 2]],
+  'cheese-and-brakes': [['QUICK', 2]],
 };
 
 // the challenges' styles by challenge id (story/challenge.ts), the challenger's manner
