@@ -62,7 +62,9 @@ const setup = await page.evaluate(async () => {
   let delta = game.car.heading - before;
   while (delta > Math.PI) delta -= 2 * Math.PI;
   while (delta < -Math.PI) delta += 2 * Math.PI;
-  window.__real.sign = delta > 0 ? 1 : -1;
+  // (no turn seen: the car did not move in the probe, and the way a car turns is what every other
+  // run found: a positive steer turns it clockwise)
+  window.__real.sign = delta < 0 ? -1 : 1;
   window.__real.mode = 'drive';
   game.restart();
   return { probeDelta: +delta.toFixed(2) };
