@@ -65,6 +65,17 @@ function levelTops(event: StoryEvent): Partial<AiFront> {
 }
 
 /**
+ * How far a folk race's rivals take the parts it does not limit (?statlimits).
+ * @param event the event
+ * @returns their top SUSPENSION and DRIVETRAIN (the switch is off: none)
+ */
+function folkParts(event: StoryEvent): Partial<AiFront> {
+  if (!FIX.statlimits) return {};
+  const { suspension, drivetrain } = classTops(poolOf(event), event.rep);
+  return { suspension, drivetrain };
+}
+
+/**
  * The front runners of an event's season.
  * @param event the event
  * @param season the season
@@ -93,13 +104,10 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));
   const more = moreAtRep !== undefined;
   const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
-  const tops = folk && FIX.statlimits ? classTops(poolOf(event), event.rep) : null;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
-    // (?statlimits: and may have the parts it does not limit, as you may)
-    ...(folk ? { bandHigh: bandOfClass(folk).high, ...(tops
-      ? { suspension: tops.suspension, drivetrain: tops.drivetrain } : {}) } : {}),
+    ...(folk ? { bandHigh: bandOfClass(folk).high, ...folkParts(event) } : {}),
     ...levelTops(event) };
 }

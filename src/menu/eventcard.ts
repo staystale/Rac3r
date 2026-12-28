@@ -207,6 +207,18 @@ Record<string, unknown> {
 }
 
 /**
+ * Where the rivals of a round line up: the better the driver, the further back (a stage's cars
+ * leave as drawn).
+ * @param event the event
+ * @param seed the round's seed
+ * @param blend the drivers (null: none)
+ * @returns launch options to add
+ */
+const lineOfRound = (event: StoryEvent, seed: number, blend: BlendDriver[] | null):
+{ aiLine?: number[] } => (FIX.statlimits && FIX.repgrid && blend && event.kind !== 'hill'
+  && event.kind !== 'rally' ? { aiLine: rivalLine(blend.map(({ point }) => point), seed) } : {});
+
+/**
  * Who lines up against you in the next round: the front runners, and in a blended event
  * (?fieldblend) every driver's level.
  * @param event the event
@@ -322,9 +334,7 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
-    // (the better the rival, the further back; a stage's cars leave as drawn)
-    ...(FIX.statlimits && FIX.repgrid && blend && event.kind !== 'hill' && event.kind !== 'rally'
-      ? { aiLine: rivalLine(blend.map(({ point }) => point), seed) } : {}),
+    ...lineOfRound(event, seed, blend),
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front, blend),
     ...(front ? { aiFront: front } : {}),
     ...(FIX.rivallooks ? { aiTypes: typesOfRound(event, record.dealt, seed, front, blend) } : {}),

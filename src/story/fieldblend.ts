@@ -559,8 +559,8 @@ export function blendStreet(race: { key: number; rivals: number; rampRep: number
     ...(FIX.statlimits ? classTops(mates, race.rampRep) : {}) };
   let aims = along.map((part) => low * (1 + (share - 1) * part));
   if (FIX.statlimits) {
-    const most = middleOf(mates.map((entry) => carRangeOf(front, entry)?.[1] ?? 0));
-    aims = buildParts(race.rampRep, along).map((part) => low * Math.max(1, most / low) ** part);
+    const best = middleOf(mates.map((entry) => carRangeOf(front, entry)?.[1] ?? 0));
+    aims = buildParts(race.rampRep, along).map((part) => low * Math.max(1, best / low) ** part);
   }
   const pool = slowEnough(mates, front, Math.max(low, ...aims));
   return { tune: { ...tune, kinds }, front: { ...front, pool, aims } };
