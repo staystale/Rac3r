@@ -27,7 +27,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
   { id: 'cornerpace', added: '2026-12-28', name: 'Quicker rivals on dry circuits (?cornerpace=1)',
-    where: 'Story link + &cornerpace=1: a dry circuit event with SEMI-PRO or better rivals; Pembreezy',
+    where: 'Story link + &cornerpace=1: a dry circuit event with SEMI-PRO or better rivals, '
+      + 'and Pembreezy',
     try: 'Race a dry circuit event at 400+ rep. The rivals of higher rank take corners and '
       + 'brakings faster, EXPERT most; rain, gravel and grass drive as before. Pembreezy: the '
       + 'crowd bank beside the road at about 400 m is set back; nobody runs wide there.',
