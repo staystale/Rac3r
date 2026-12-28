@@ -59,6 +59,8 @@ function drive({ track, id, raised }) {
   const car = makeCar(id);
   car.spec = { ...car.spec, id: id + '#1' };
   Object.assign(car.mods, levelMods(id, levels), faultMods({ ...levels, quality: 10 })); Object.assign(car.spec, steerLockOf(id, levels));
+  // (a driver plans for the grip its SUSPENSION gives, as game/aiupgrades.ts sets it for a rival)
+  if (raised > 1) car.spec.planGrip = car.mods.gripLat;
   applyTyre(car.spec, fittedTyre(ROSTER.find((each) => each.id === id)).id);
   const traits = aiTraits(DIFF, 0, 1, SEED, { ...climbDials(DIFF, 1), spread: 0, mistakes: 0 });
   conditionTyreFitter()(car.spec, car.mods, traits.skill, SEED);
