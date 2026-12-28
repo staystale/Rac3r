@@ -52,6 +52,10 @@ if (MODE !== 'boxes') for (const size of SIZES) {
   for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) {
     if (WANT && !WANT.includes(type.split(' ')[0] + '-' + rep + '-' + size[0])) continue;
     await page.evaluate(async (at) => { const { storyStore } = await import('/src/story/store.ts'); storyStore().save.rep = at; }, rep);
+    for (let n = 0; n < 6 && (await title(page)) !== 'EVENTS'; n++) {
+      await page.evaluate(() => { [...document.querySelectorAll('#menu button')].find((b) => b.innerText.includes('BACK'))?.click(); });
+      await page.waitForTimeout(1200);
+    }
     await typeButton(page, type); await page.waitForTimeout(700);
     const base = `${OUT}${type.split(' ')[0].toLowerCase()}-rep${rep}-${size.join('x')}`;
     for (let n = 0; n < 7; n++) {
