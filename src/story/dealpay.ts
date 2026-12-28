@@ -1,7 +1,7 @@
 // story/dealpay.ts - WHAT A FINISHED RUN DOES TO THE LIVE DEALS (?deals): the ONE place every Story
 // run reports to (story/runcosts.ts: championship rounds, challenges, street races, highway runs,
 // track days all end in acceptRun). Pure lines first (sponsorLines: what each deal pays, the +60 %
-// cap, the signing fee after the first raced event), then applyRun, which pays them through
+// cap, the signing bonus after the first raced event), then applyRun, which pays them through
 // bank.ts moveMoney, counts the km and the events, breaks a deal that broke its condition (warned
 // at 2 in a row, ended at 3) and says why an ended deal ended. A loan's and a mortgage's share is
 // taken from the PRIZE only (bank.ts sharesOfPrize, unchanged): a sponsor's money is its own bank
@@ -44,7 +44,7 @@ const WARN_AT = 2, END_AT = 3;
 export const sponsorOfTyre = (tyreBrand: string): string => TYRE_SPONSOR[tyreBrand] ?? tyreBrand;
 
 /** One line the results show and the bank gets. */
-export interface SponsorLine { brand: string; what: string; amount: number; isFee: boolean }
+export interface SponsorLine { brand: string; what: string; amount: number; isBonus: boolean }
 
 // the condition each paying deal asks of a finished run
 const MET: Record<string, (run: FinishedRun, deal: LiveDeal, isPodium: boolean) => boolean> = {
@@ -100,19 +100,19 @@ function paymentsOf(deal: LiveDeal, run: FinishedRun): number {
  * What the live deals pay for a run, and what the +60 % cap takes off.
  * @param save the save (its deals and rep)
  * @param run the finished run
- * @returns the lines, the sum the cap cut off, and the signing fees among the lines
+ * @returns the lines, the sum the cap cut off, and the signing bonuss among the lines
  */
 export function sponsorLines(save: StorySave, run: FinishedRun): { lines: SponsorLine[];
-  cut: number; fees: number } {
+  cut: number; bonuses: number } {
   const state = save.deals;
-  if (!state || !run.isFinished) return { lines: [], cut: 0, fees: 0 };
+  if (!state || !run.isFinished) return { lines: [], cut: 0, bonuses: 0 };
   const win = winBaseAt(run.rep), lines: SponsorLine[] = [];
   for (const deal of state.live) {
     const type = DEAL_TYPES[deal.code];
     const pounds = type.reward === 'perkm' ? paymentsOf(deal, run) * win * deal.value / 100
       * (Number(deal.param) || 10) : payOf(deal, run, win);
     if (pounds > 0) lines.push({ brand: deal.brand, what: type.name, amount: Math.round(pounds),
-      isFee: false });
+      isBonus: false });
   }
   const total = lines.reduce((sum, line) => sum + line.amount, 0), room = BONUS_CAP * win;
   let cut = 0;
@@ -122,10 +122,10 @@ export function sponsorLines(save: StorySave, run: FinishedRun): { lines: Sponso
     for (const line of lines) line.amount = Math.round(line.amount * share);
   }
   retiredLines(state, run, win, lines);
-  const fees = state.live.reduce((sum, deal) => sum + deal.feeDue, 0);
-  for (const deal of state.live) if (deal.feeDue > 0) lines.push({ brand: deal.brand,
-    what: 'SIGNING FEE', amount: deal.feeDue, isFee: true });
-  return { lines, cut, fees };
+  const bonuses = state.live.reduce((sum, deal) => sum + deal.bonusDue, 0);
+  for (const deal of state.live) if (deal.bonusDue > 0) lines.push({ brand: deal.brand,
+    what: 'SIGNING BONUS', amount: deal.bonusDue, isBonus: true });
+  return { lines, cut, bonuses };
 }
 
 // an old sticker (its deal over, not broken) pays this share of what the deal's sticker paid
@@ -139,7 +139,7 @@ function retiredLines(state: DealsState, run: FinishedRun, win: number,
     const last = state.ended.filter((each) => each.brand === brand).pop();
     if (!last || last.isBroken) continue;
     const percent = RETIRED_SHARE * (2 + 3 * (last.grade - 1) / 9);
-    lines.push({ brand, what: 'STICKER', amount: Math.round(win * percent / 100), isFee: false });
+    lines.push({ brand, what: 'STICKER', amount: Math.round(win * percent / 100), isBonus: false });
   }
 }
 
@@ -147,8 +147,19 @@ function retiredLines(state: DealsState, run: FinishedRun, win: number,
 export function endWithNews(state: DealsState, deal: LiveDeal, day: number, why: string,
   isBroken = true): void {
   endDeal(state, deal, day, isBroken);
-  state.news = [...state.news, { brand: deal.brand, why }].slice(-8);
+  tellNews(state, deal.brand, why);
 }
+
+/** Says something about a sponsor: only the newest message of a brand stands. */
+function tellNews(state: DealsState, brand: string, why: string): void {
+  state.news = [...state.news.filter((item) => item.brand !== brand), { brand, why }].slice(-8);
+}
+
+// the words of a broken deal: what to do before it ends, and why it ended
+const WARN_WORDS: Record<string, string> = { M1: 'DRIVE THEIRS NEXT OR IT ENDS',
+  P4: 'FINISH CLEAN NEXT OR IT ENDS', S2: 'FINISH HIGHER NEXT OR IT ENDS' };
+const END_WORDS: Record<string, string> = { M1: 'ENDED, 3 EVENTS IN OTHER MAKES',
+  P4: 'ENDED, 3 DIRTY FINISHES IN A ROW', S2: 'ENDED, 5 FINISHES IN THE BOTTOM HALF' };
 
 /** Counts a breakable deal's strikes for this run: ends it at 3, says so at 2. */
 function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number): void {
@@ -160,11 +171,9 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
   else return;
   deal.strikes = isBroken ? deal.strikes + 1 : 0;
   const limit = deal.code === 'S2' ? 5 : END_AT;
-  if (deal.strikes >= limit) endWithNews(state, deal, day, DEAL_TYPES[deal.code].ends.replace(
-    /\s*\(warned.*\)/, '').toUpperCase() || 'CONDITION BROKEN');
+  if (deal.strikes >= limit) endWithNews(state, deal, day, END_WORDS[deal.code] ?? 'ENDED');
   else if (isBroken && deal.strikes === (deal.code === 'S2' ? 3 : WARN_AT)) {
-    state.news = [...state.news, { brand: deal.brand, why: 'WARNING: ONE MORE AND IT ENDS' }]
-      .slice(-8);
+    tellNews(state, deal.brand, WARN_WORDS[deal.code] ?? 'ONE MORE AND IT ENDS');
   }
 }
 
@@ -174,30 +183,30 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
  * @param save the Story save, changed in place
  * @param run the run
  * @param today the Story day (its seed rolls the offer after the run)
- * @returns the lines paid and the signing fees among them (pounds)
+ * @returns the lines paid and the signing bonuss among them (pounds)
  */
 export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { lines:
-  SponsorLine[]; fees: number } {
+  SponsorLine[]; bonuses: number } {
   const state = save.deals ?? (save.deals = newDeals()), day = today.day;
   if (run.isFinished) eventRoll(state, run.rep, today);
   if (state.live.length === 0 || !run.isFinished) {
     if (run.isBusted) {
       for (const deal of [...state.live].filter((each) => each.code === 'D1')) {
-        endWithNews(state, deal, day, 'A POLICE BUST');
+        endWithNews(state, deal, day, 'ENDED, A POLICE BUST');
       }
     }
-    return { lines: [], fees: 0 };
+    return { lines: [], bonuses: 0 };
   }
-  const { lines, fees } = sponsorLines(save, run);
+  const { lines, bonuses } = sponsorLines(save, run);
   for (const line of lines) {
-    moveMoney(save, brandShort(line.brand) + (line.isFee ? ' signing fee' : ' sponsor'),
+    moveMoney(save, brandShort(line.brand) + (line.isBonus ? ' signing bonus' : ' sponsor'),
       line.amount);
   }
   for (const deal of [...state.live]) {
     const paid = lines.filter((line) => line.brand === deal.brand).reduce((sum, line) => sum
       + line.amount, 0);
     deal.earned += paid;
-    deal.feeDue = 0;
+    deal.bonusDue = 0;
     const entry = state.done.find((each) => each.brand === deal.brand);
     if (entry) entry.count += 1;
     else state.done.push({ brand: deal.brand, count: 1 });
@@ -210,5 +219,5 @@ export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { 
     else judge(state, deal, run, day);
   }
   state.results = [...state.results, 'ok' as const].slice(-10);
-  return { lines, fees };
+  return { lines, bonuses };
 }

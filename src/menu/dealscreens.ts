@@ -15,7 +15,8 @@ import type { StorySave } from '../story/save.ts';
 import { DEAL_MIN_REP, DEAL_TYPES } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
-import { planSign, signDeal } from '../story/dealsign.ts';
+import { planSign, seenBefore, signDeal } from '../story/dealsign.ts';
+import { BONUS_AGAIN_SHARE, signingBonus } from '../story/dealvalue.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
 import { cleanStickers } from '../stickers.ts';
@@ -120,7 +121,7 @@ function addGroup(panel: HTMLElement, words: string): void {
 /** @returns the days an offer has left, in words */
 function daysLeft(offer: Offer, today: number): string {
   const days = offer.expires - today;
-  return days <= 0 ? 'LAST DAY' : days + (days === 1 ? ' DAY LEFT' : ' DAYS LEFT');
+  return days <= 0 ? 'LAST DAY' : days + '\u00a0' + (days === 1 ? 'DAY\u00a0LEFT' : 'DAYS\u00a0LEFT');
 }
 
 /** Tells, once, the deals that ended since the player last looked, and in a few words why. */
@@ -207,14 +208,13 @@ interface OfferView { spot: StickerSpot | ''; refresh: () => void }
 function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: CarStickers,
   view: OfferView): HTMLButtonElement[] {
   const row = addElement(right, 'div', '');
-  row.style.cssText = 'display:grid;grid-template-columns:repeat(' + (isCompactMenu() ? 3 : 2)
-    + ',1fr);gap:4px;margin:4px 0';
+  row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0';
   return spotsOnCar(carId).map((spot) => {
     const held = worn[spot.id] ? brandShort(worn[spot.id]!) : '';
     // (on a short screen a free spot is one line: the car shows what is free)
     const second = held ? '<br><span style="font-size:9px;color:#9fdc8a;display:block;'
       + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + held + '</span>'
-      : isCompactMenu() ? '' : '<br><span style="font-size:9px;color:#9fdc8a">FREE</span>';
+      : '';
     const button = addButton(menu, row, spot.name + second, () => {
       view.spot = spot.id;
       view.refresh();
@@ -255,6 +255,9 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   addFigure(box, 'YOU GET', words.getting);
   addFigure(box, 'LASTS', words.lasts);
   addFigure(box, 'ENDS', words.ends, MENU_COL.good);
+  const bonus = Math.round(signingBonus(save.rep, offer.grade, offer.brand)
+    * (seenBefore(state, offer.brand) ? BONUS_AGAIN_SHARE : 1));
+  addFigure(box, 'SIGNING BONUS', '£' + bonus.toLocaleString('en-GB') + ' AFTER YOUR 1ST RACE');
   const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
   const buttons = words.needsSpot ? addSpotButtons(menu, left, carId, worn, view) : [];
   const note = addElement(right, 'div', '', 'sub');

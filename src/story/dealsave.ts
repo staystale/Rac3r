@@ -58,7 +58,7 @@ function toLive(list: unknown): LiveDeal[] {
       length: whole(data.length, 1, 1000),
       signedDay: whole(data.signedDay), spot,
       car: spot ? String(data.car ?? '').slice(0, 40).replace(/[^a-z0-9-]/g, '') : '',
-      km: whole(data.km), strikes: whole(data.strikes, 0, 9), feeDue: whole(data.feeDue),
+      km: whole(data.km), strikes: whole(data.strikes, 0, 9), bonusDue: whole(data.bonusDue),
       earned: whole(data.earned) });
   }
   return out;

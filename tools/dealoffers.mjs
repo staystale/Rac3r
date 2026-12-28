@@ -31,7 +31,7 @@ function words(offer) {
   return `${offer.code}${offer.param ? ':' + offer.param : ''}${offer.variant ? ' ' + offer.variant : ''} g${offer.grade} ${unit}, ${offer.length} ${type.reward === 'perkm' ? 'payments' : 'events'}`;
 }
 
-console.log(`SPONSOR OFFERS (windows read by ${D.DEAL_WINDOW_READING}, sponsor drawn by ${D.DEAL_DRAW}, fee ${(V.signingFee(1000, 1, 'x') / V.winBaseAt(1000) * 100).toFixed(0)}% a grade; ladder ${process.env.REPLADDER === '1' ? 'on' : 'OFF (rep = point)'})`);
+console.log(`SPONSOR OFFERS (windows read by ${D.DEAL_WINDOW_READING}, sponsor drawn by ${D.DEAL_DRAW}, bonus ${(V.signingBonus(1000, 1, 'x') / V.winBaseAt(1000) * 100).toFixed(0)}% a grade; ladder ${process.env.REPLADDER === '1' ? 'on' : 'OFF (rep = point)'})`);
 console.log('Pounds are per event where the deal\'s condition is met. Discounts are valued at ASSUMED spend of '
   + V.SPEND_SHARE * 100 + '% of a win base per event, mileage at ASSUMED ' + V.KM_PER_EVENT + ' km an event.');
 for (const rep of REPS) {
@@ -44,7 +44,7 @@ for (const rep of REPS) {
   console.log(`waiting after 3 days, nothing signed: ${state.offers.length}`);
   for (const offer of state.offers) {
     const value = V.eventValue(offer, rep);
-    console.log(`  ${named(offer).padEnd(26)} ${words(offer).padEnd(52)} ${value.how === 'once' || value.how === 'sets' || value.how === 'terms' ? 'once/terms ' + (value.once ? pound(value.once) : '') : pound(value.pounds) + ' = ' + percent(value.pounds / win) + ' of a win'}  fee ${pound(V.signingFee(rep, offer.grade, offer.brand))}`);
+    console.log(`  ${named(offer).padEnd(26)} ${words(offer).padEnd(52)} ${value.how === 'once' || value.how === 'sets' || value.how === 'terms' ? 'once/terms ' + (value.once ? pound(value.once) : '') : pound(value.pounds) + ' = ' + percent(value.pounds / win) + ' of a win'}  bonus ${pound(V.signingBonus(rep, offer.grade, offer.brand))}`);
   }
   // B. 600 rolls (the starter off): the spread of what is offered
   const random = seededRandom(rep * 7 + 1);
@@ -86,7 +86,7 @@ for (const rep of REPS) {
     const save = { stickers: [], money: 0, payments: [] }, stickers = {};
     const career = O.newDeals();
     save.deals = career;
-    let fees = 0, signed = 0;
+    let bonuses = 0, signed = 0;
     for (let day = 0; day < 120; day += 1) {
       const today = storyDay((20000 + day) * 86400000 + 43200000);
       O.dailyRoll(career, scale, today);
@@ -94,10 +94,10 @@ for (const rep of REPS) {
         const spot = D.DEAL_TYPES[offer.code].stickerSpot ? (S.freeSpots(stickers)[0] ?? STICKER_SPOTS[day % 5].id) : '';
         if (S.signDeal(save, career, offer.id, stickers, spot, today.day, rep)) signed += 1;
       }
-      if (races) fees += Pay.applyRun(save, { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], worn: [], rep: rep }, today).fees;
+      if (races) bonuses += Pay.applyRun(save, { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], worn: [], rep: rep }, today).bonuses;
       O.eventRoll(career, scale, today);
     }
-    console.log(`SIGN EVERYTHING, ${races ? 'RACE ONE EVENT A DAY' : 'NEVER RACE'}, 120 days: ${signed} signed, fees paid ${pound(fees)} = ${pound(fees / 120)} a day = ${percent(fees / 120 / win)} of the day's win base`);
+    console.log(`SIGN EVERYTHING, ${races ? 'RACE ONE EVENT A DAY' : 'NEVER RACE'}, 120 days: ${signed} signed, bonuses paid ${pound(bonuses)} = ${pound(bonuses / 120)} a day = ${percent(bonuses / 120 / win)} of the day's win base`);
   }
 }
 

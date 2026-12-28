@@ -56,7 +56,7 @@ export interface LiveDeal {
   car: string;   // the owned car wearing that sticker ('' for none)
   km: number;   // km driven under a distance deal so far (whole km)
   strikes: number;   // events in a row that broke its condition (a breakable deal)
-  feeDue: number;   // the signing fee still to pay (paid after the first event raced)
+  bonusDue: number;   // the signing bonus still to pay (paid after the first event raced)
   earned: number;   // pounds the deal has paid so far
 }
 

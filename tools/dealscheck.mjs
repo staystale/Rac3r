@@ -144,30 +144,30 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
 }
 
 
-// 6. THE FEE: paid after the first event raced under the deal, never for signing alone
+// 6. THE BONUS: paid after the first event raced under the deal, never for signing alone
 {
   const state = O.newDeals(); const save = { money: 1000, payments: [], stickers: [] };
   const today = storyDay(20000 * 86400000);
   O.dailyRoll(state, 100, today);
   const offer = state.offers[0];
   const deal = S.signDeal(save, state, offer.id, {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day, 100);
-  check(deal.feeDue > 0 && save.money === 1000, 'the fee was paid for signing alone');
-  const fee = deal.feeDue;
+  check(deal.bonusDue > 0 && save.money === 1000, 'the bonus was paid for signing alone');
+  const bonus = deal.bonusDue;
   save.deals = state;
   const quiet = { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], worn: [], rep: 100 };
   const before = save.money;
-  check(Pay.applyRun(save, quiet, today).fees === fee && save.money >= before + fee, 'the fee is not paid after the first event');
-  check(Pay.applyRun(save, quiet, today).fees === 0, 'the fee was paid twice');
+  check(Pay.applyRun(save, quiet, today).bonuses === bonus && save.money >= before + bonus, 'the bonus is not paid after the first event');
+  check(Pay.applyRun(save, quiet, today).bonuses === 0, 'the bonus was paid twice');
   S.endDeal(state, state.live[0] ?? deal, today.day, false);
   state.offers.push({ ...offer, id: 'o99', expires: today.day + 3 });
   const again = S.signDeal(save, state, 'o99', {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day + 8, 100);
-  check(Math.abs(again.feeDue - fee * 0.25) <= 1, 'the same brand again does not pay a quarter: ' + again.feeDue + ' vs ' + fee);
+  check(Math.abs(again.bonusDue - bonus * 0.25) <= 1, 'the same brand again does not pay a quarter: ' + again.bonusDue + ' vs ' + bonus);
 }
 
 // 7. THE TWO MONEY RULES, a loop over every deal pair, car, condition and part: nothing bought on a
 // sponsor's discount ever sells for more than was paid, sale bonuses included
 {
-  const mk = (code, param, value, brand) => ({ id: 'x', brand, kind: 'tyre', code, param, grade: 10, variant: '', value, second: 0, left: 5, signedDay: 0, spot: '', feeDue: 0, earned: 0 });
+  const mk = (code, param, value, brand) => ({ id: 'x', brand, kind: 'tyre', code, param, grade: 10, variant: '', value, second: 0, left: 5, signedDay: 0, spot: '', bonusDue: 0, earned: 0 });
   const discounts = [['T1', '', 50], ['M2', '', 15], ['D5', '', 15], ['M3', 'all', 50], ['P1', 'all', 50], ['P1', 'engine', 50], ['P2', 'body', 50], ['T6', '', 50]].map(([code, param, value], index) => mk(code, param, value, 'b' + index));
   let tests = 0, worst = -1e9, uncapped = 0;
   // the best counts, never a sum

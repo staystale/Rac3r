@@ -98,7 +98,7 @@ make('S1', 'SHOW DEAL', [SHOW], 'show', [0.5, 3], [8, 8], 'draft',
 make('S2', 'PODIUM DEAL', [PODIUM], 'bonus', [3, 25], [6, 10], 'draft',
   { ends: '5 finishes in a row in the bottom half (warned at 3)', breakableFromRep: 800 });
 // (the sticker's pay: 2 to 5 % of a win an event, by grade; the spot lowers it: SPOT_SHARE)
-make('S3', 'SPOT FEE', [STICKER], 'flat', [2, 5], [8, 12], 'owner', { stickerSpot: true });
+make('S3', 'SPOT BONUS', [STICKER], 'flat', [2, 5], [8, 12], 'owner', { stickerSpot: true });
 // MONEY
 make('D1', 'STREET PAY', [STREET], 'bonus', [5, 30], [6, 10], 'draft',
   { ends: 'a police bust (warned first)', breakableFromRep: 1 });

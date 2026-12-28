@@ -5,6 +5,7 @@
 // the event's own pool, the laps from story/events.ts, the field dealt from event + season +
 // round. Nothing is drawn while driving.
 import { addButton, addElement } from './widgets.ts';
+import { addEventSponsor } from './eventsponsor.ts';
 import { hideMenu } from '../menu.ts';
 import { askSwapCar } from './swapcar.ts';
 import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
@@ -499,6 +500,7 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
   const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
   const panel = pane(menu, true);
   addElement(panel, 'h2', event.name);
+  if (FIX.deals) addEventSponsor(panel, event.id);
   addElement(panel, 'div', event.mood, 'sub');
   if (!save) {
     addButton(menu, panel, '◀ BACK', back);
@@ -562,6 +564,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   }
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', event.name);
+  if (FIX.deals) addEventSponsor(left, event.id);
   const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
   const isNewSeason = !!old && old.season < record.season;
   const { car, isLocked, change } = cardCar(menu, { event,
