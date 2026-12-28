@@ -27,6 +27,8 @@ if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
 L.setLevel(lv); L.clearWear();
+// WET=0.8 (drizzle 0.45, rain 0.8, heavy 1): the ground as wet as that, the rain on
+if (process.env.WET) { const wx = await import('../src/world/weather.ts'); wx.setRain(+process.env.WET > 0.3 ? 1 : 0.3); wx.setWetness(+process.env.WET); }
 const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
 const LENT = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',').map((level, i) => [STAT_NAMES[i], +level])) : null;
 const field = [];
