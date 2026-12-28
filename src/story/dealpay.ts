@@ -32,6 +32,7 @@ export interface FinishedRun {
   rep: number;   // the rep the run was paid at
   repairs: number;   // the run's repair bill, pounds
   hurt: number[];   // how hurt each part got, 0 to 1: engine, body, suspension, quality
+  worn: string[];   // the sponsors whose sticker the car wears (a brand once, whatever the spots)
 }
 
 // an engine hurt past this share is a failure (PROPOSED), a clean finish is under this damage (the
@@ -120,15 +121,32 @@ export function sponsorLines(save: StorySave, run: FinishedRun): { lines: Sponso
     const share = room / total;
     for (const line of lines) line.amount = Math.round(line.amount * share);
   }
+  retiredLines(state, run, win, lines);
   const fees = state.live.reduce((sum, deal) => sum + deal.feeDue, 0);
   for (const deal of state.live) if (deal.feeDue > 0) lines.push({ brand: deal.brand,
     what: 'SIGNING FEE', amount: deal.feeDue, isFee: true });
   return { lines, cut, fees };
 }
 
+// an old sticker (its deal over, not broken) pays this share of what the deal's sticker paid
+const RETIRED_SHARE = 0.1;
+
+/** Adds the small default an old sticker earns (S4): one a brand, none after a broken deal. */
+function retiredLines(state: DealsState, run: FinishedRun, win: number,
+  lines: SponsorLine[]): void {
+  for (const brand of new Set(run.worn)) {
+    if (state.live.some((deal) => deal.brand === brand)) continue;
+    const last = state.ended.filter((each) => each.brand === brand).pop();
+    if (!last || last.isBroken) continue;
+    const percent = RETIRED_SHARE * (2 + 3 * (last.grade - 1) / 9);
+    lines.push({ brand, what: 'STICKER', amount: Math.round(win * percent / 100), isFee: false });
+  }
+}
+
 /** Tells the player a deal ended (SPONSORS shows it once) and ends it. */
-export function endWithNews(state: DealsState, deal: LiveDeal, day: number, why: string): void {
-  endDeal(state, deal, day, true);
+export function endWithNews(state: DealsState, deal: LiveDeal, day: number, why: string,
+  isBroken = true): void {
+  endDeal(state, deal, day, isBroken);
   state.news = [...state.news, { brand: deal.brand, why }].slice(-8);
 }
 

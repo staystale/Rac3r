@@ -12,7 +12,7 @@ import { paintOfOwned, paintedCarOf, storyDress } from './storycars.ts';
 import { autoSave } from '../story/store.ts';
 import { homeModel } from '../story/save.ts';
 import type { StorySave } from '../story/save.ts';
-import { DEAL_TYPES } from '../story/dealdata.ts';
+import { DEAL_MIN_REP, DEAL_TYPES } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
 import { planSign, signDeal } from '../story/dealsign.ts';
@@ -134,7 +134,7 @@ function addNews(panel: HTMLElement, state: DealsState): void {
 
 /** @returns the offers not yet opened, and news not yet told: what the ribbon counts */
 export function unseenCountOf(save: StorySave | null): number {
-  const state = save ? dealsOf(save) : undefined;
+  const state = save && save.rep >= DEAL_MIN_REP ? dealsOf(save) : undefined;
   return state ? state.offers.filter((offer) => !state.seen.includes(offer.id)).length
     + state.news.length : 0;
 }

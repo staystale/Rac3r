@@ -80,7 +80,8 @@ const seenBefore = (state: DealsState, brand: string): boolean => state.ended.so
  */
 export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: boolean): void {
   state.live = state.live.filter((each) => each !== deal);
-  state.ended = [...state.ended, { brand: deal.brand, day }].slice(-60);
+  state.ended = [...state.ended, { brand: deal.brand, day, grade: deal.grade,
+    isBroken: broken }].slice(-60);
   if (broken) state.results = [...state.results, 'broken' as const].slice(-10);
 }
 

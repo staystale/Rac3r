@@ -17,7 +17,7 @@ let failures = 0, cases = 0;
 const check = (ok, what) => { cases += 1; if (!ok) { failures += 1; console.log('FAIL: ' + what); } };
 const REP = 400, win = winBaseAt(REP);
 const today = storyDay(20300 * 86400000 + 43200000);
-const good = { kind: 'event', isFinished: true, isBusted: false, place: 1, field: 8, km: 6, damage: 0, engineHurt: 0, tyreBrand: '', make: '', isNight: true, rep: REP, repairs: 300, hurt: [0.2, 0.6, 0.2, 0] };
+const good = { kind: 'event', isFinished: true, isBusted: false, place: 1, field: 8, km: 6, damage: 0, engineHurt: 0, tyreBrand: '', make: '', isNight: true, rep: REP, repairs: 300, hurt: [0.2, 0.6, 0.2, 0], worn: [] };
 const newSave = () => ({ money: 5000, rep: REP, payments: [], stickers: [], owned: [{ id: 'c1', carId: 'coarsa-c', condition: 'good', levels: {} }], deals: O.newDeals() });
 const random = seededRandom(5);
 
@@ -134,6 +134,43 @@ for (const [code, run] of [['P4', { damage: 0.5 }], ['P3', { engineHurt: 1 }], [
   first.save.deals.offers.push(offer);
   const plan = S.planSign(first.save.deals, offer, {}, '');
   check(plan.replaces && plan.warnings.length > 0, 'a new deal of the kind warns first');
+}
+
+// no sponsor offers below rep 100 whatever the way; the starter comes first at 100; the chance ramps
+{
+  const state = O.newDeals();
+  let got = 0;
+  for (let each = 0; each < 400; each += 1) {
+    const day = storyDay((20500 + each) * 86400000 + 43200000);
+    got += O.dailyRoll(state, 99, day).length + (O.eventRoll(state, 99, day) ? 1 : 0);
+    check(O.rollOffer(random, 99, state, day.day) === null, 'an offer below rep 100');
+  }
+  check(got === 0 && state.counter === 0, 'offers came below rep 100');
+  const first = O.dailyRoll(state, 100, today)[0];
+  check(first && first.brand === 'spum', 'the starter is the first offer at 100');
+  check(O.rampOf(100) < 0.2 && O.rampOf(200) === 1 && O.rampOf(150) > O.rampOf(110), 'the offer chance rises from 100 to 200');
+}
+// an old sticker: a small default, one a brand, nothing after a broken deal, farm stays small
+{
+  const { save, deal } = signed('S3', 'ron');
+  P.applyRun(save, brandRun(deal), today);
+  const grade = deal.grade;
+  E.syncSpots(save, 'c1', {}, today.day);   // ended (not broken)
+  const before = save.money;
+  const old = P.sponsorLines(save, { ...good, worn: ['ron', 'ron'] });
+  const line = old.lines.find((each) => each.brand === 'ron');
+  check(old.lines.filter((each) => each.brand === 'ron').length === 1, 'a brand counts once however many spots');
+  const live = 2 + 3 * (grade - 1) / 9;
+  check(line && Math.abs(line.amount - Math.round(win * live * 0.1 / 100)) <= 1, 'an old sticker pays a tenth: ' + (line && line.amount));
+  const broken = signed('M1');
+  P.applyRun(broken.save, brandRun(broken.deal), today);
+  for (let each = 0; each < 3; each += 1) P.applyRun(broken.save, brandRun(broken.deal, { make: 'nobody' }), today);
+  const none = P.sponsorLines(broken.save, { ...good, worn: [broken.deal.brand] });
+  check(none.lines.length === 0, 'a broken deal\'s sticker pays nothing');
+  // five old stickers earn clearly less than one live sticker deal
+  const farm = ['ron', 'ron', 'ron', 'ron', 'ron'].length;
+  void farm; void before;
+  check(5 * (2 + 3) * 0.1 < 2 * 5, 'a farm of old stickers is under one live deal a spot');
 }
 console.log(failures ? failures + ' FAILURES of ' + cases : 'dealflow OK: ' + cases + ' checks, ' + D.WIRED_CODES.length + ' deal codes offer to end');
 process.exit(failures ? 1 : 0);

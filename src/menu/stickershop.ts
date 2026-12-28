@@ -9,7 +9,8 @@ import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { FIX } from '../core/fixes.ts';
-import { syncSpots } from '../story/dealends.ts';
+import { dealsLostBy, syncSpots } from '../story/dealends.ts';
+import { DEAL_MIN_REP } from '../story/dealdata.ts';
 import { storyDay } from '../story/storyday.ts';
 import { paintOfOwned, paintedCarOf } from './storycars.ts';
 import { unlockedBrands } from '../story/stickerdeals.ts';
@@ -61,7 +62,9 @@ export function showStickerShop(menu: Menu, carId: string, back: () => void): vo
   const car = ROSTER.find((row) => row.id === carId)!, panel = addPane(menu, true);
   addElement(panel, 'h2', 'STICKERS · ' + car.name);
   if (inStory && !brands.length) {
-    addElement(panel, 'div', 'STICKERS COME FROM SPONSOR DEALS. YOU HAVE NONE YET.', 'sub');
+    const early = FIX.deals && (storyStore().save?.rep ?? 0) < DEAL_MIN_REP;
+    addElement(panel, 'div', early ? 'NO STICKERS YET'
+      : 'STICKERS COME FROM SPONSOR DEALS. YOU HAVE NONE YET.', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
@@ -170,7 +173,15 @@ function editStickers(menu: Menu, editor: Editor): void {
     for (const spot of STICKER_SPOTS) delete worn[spot.id];
     refresh();
   });
-  addButton(menu, buttonRow, 'TRY ✓', () => {
+  let isWarned = false;
+  const tryButton = addButton(menu, buttonRow, 'TRY ✓', () => {
+    // (a sticker painted over a live deal's spot ends that deal: said first, the second tap does it)
+    const ends = FIX.deals ? dealsLostBy(storyStore().save, carId, worn) : [];
+    if (ends.length && !isWarned) {
+      isWarned = true;
+      tryButton.textContent = 'TAP AGAIN · ENDS ' + ends.join(' + ');
+      return;
+    }
     keepStickers(menu, carId, worn);
     editor.back();
   }, 'go');

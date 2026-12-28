@@ -22,11 +22,14 @@ function walk(playerName, policy, withDeals, seed) {
   const random = seededRandom(seed), [win, podium] = PLAYERS[playerName];
   const save = { money: 0, rep: 0, payments: [], stickers: [], owned: [{ id: 'c1', carId: 'coarsa-c', condition: 'good', levels: {} }], deals: O.newDeals() };
   const stickers = {}, taken = new Set(), out = BANDS.map(() => ({ events: 0, prize: 0, sponsor: 0, deals: 0, cut: 0, firstDeal: null }));
-  let day = 20400, events = 0;
+  let day = 20400, events = 0, reached = -1;
+  const early = [];
   while (save.rep < 1350 && events < 4000) {
     const today = storyDay(day * 86400000 + 43200000);
     if (withDeals) {
+      const known = save.deals.offers.length + save.deals.counter;
       O.dailyRoll(save.deals, save.rep, today);
+      for (const offer of save.deals.offers.slice(-(save.deals.counter - known))) if (save.rep < 250) early.push({ at: events, rep: save.rep, brand: offer.brand, code: offer.code });
       for (const offer of [...save.deals.offers]) {
         const brandRepeat = taken.has(offer.brand);
         if (policy === 'few' && !brandRepeat && taken.size >= 3) continue;
@@ -45,7 +48,7 @@ function walk(playerName, policy, withDeals, seed) {
       row.prize += prize; row.events += 1;
       if (withDeals) {
         const kind = random() < 0.2 ? 'street' : 'event', makeDeal = save.deals.live.find((deal) => deal.code === 'M1');
-        const run = { kind, isFinished: true, isBusted: false, place, field: 8, km: kmAt(save.rep), damage: random() < 0.6 ? 0.05 : 0.3, engineHurt: random() < 0.9 ? 0.1 : 0.9, tyreBrand: '', make: makeDeal && random() < 0.7 ? makeDeal.brand : '', isNight: random() < 0.25, rep: save.rep, repairs: 200, hurt: [0.1, 0.2, 0.1, 0] };
+        const run = { kind, isFinished: true, isBusted: false, place, field: 8, km: kmAt(save.rep), damage: random() < 0.6 ? 0.05 : 0.3, engineHurt: random() < 0.9 ? 0.1 : 0.9, tyreBrand: '', make: makeDeal && random() < 0.7 ? makeDeal.brand : '', isNight: random() < 0.25, rep: save.rep, repairs: 200, hurt: [0.1, 0.2, 0.1, 0], worn: [] };
         const { cut } = P.sponsorLines(save, run);
         const paid = P.applyRun(save, run, today);
         const sum = paid.lines.reduce((total, line) => total + line.amount, 0);
@@ -53,17 +56,19 @@ function walk(playerName, policy, withDeals, seed) {
         if (sum > 0 && row.firstDeal === null) row.firstDeal = events;
       }
       save.rep += place === 1 ? 4 : place <= 3 ? 2 : 1;
+      if (reached < 0 && save.rep >= 100) reached = events + 1;
       events += 1;
     }
     day += 1;
   }
-  return { out, events, rep: save.rep, days: day - 20400, money: save.money };
+  return { out, events, rep: save.rep, days: day - 20400, money: save.money, reached, early };
 }
 
 console.log('Rep climb ASSUMED: +4 a win, +2 a podium, +1 else; 3 events a Story day. Prize = the game\'s payout ladder for an 8-car field.');
 for (const playerName of Object.keys(PLAYERS)) {
   for (const [label, policy, deals] of [['no deals', 'any', false], ['takes anything', 'any', true], ['sticks to a few', 'few', true]]) {
     const result = walk(playerName, policy, deals, 99);
+    if (deals) console.log(`\n${playerName.toUpperCase()} reaches rep 100 after ${result.reached} races; offers from rep 100 to 250 (race number, rep, sponsor, deal): ` + (result.early.map((offer) => `#${offer.at} r${offer.rep} ${offer.brand} ${offer.code}`).join(', ') || 'none'));
     console.log(`\n${playerName.toUpperCase()}, ${label}: ${result.events} events, ${result.days} Story days to rep ${result.rep}`);
     console.log('rep band       events   prize money   sponsor money   sponsor share of income   avg deals held   cap cut');
     result.out.forEach((row, index) => {

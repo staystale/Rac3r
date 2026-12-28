@@ -17,6 +17,7 @@ import { addCarstleTrackRow } from './carstletrack.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
+import { DEAL_MIN_REP } from '../story/dealdata.ts';
 import { showSponsors, sponsorsNote, unseenCountOf } from './dealscreens.ts';
 import { addNewRibbon } from './newribbon.ts';
 import { showArdsList } from './ardssheet.ts';
@@ -266,7 +267,8 @@ export function showMore(menu: Menu, ways: HomeWays): void {
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
   if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
   const dealSave = FIX.deals ? storyStore().save : null;
-  if (dealSave) {
+  const showDeals = !!dealSave && (dealSave.rep >= DEAL_MIN_REP || !!dealSave.deals?.live.length);
+  if (dealSave && showDeals) {
     const sponsorsRow = rowButton(menu, panel, 'SPONSORS', sponsorsNote(dealSave),
       () => showSponsors(menu, dealSave, () => showMore(menu, ways)));
     const unseen = unseenCountOf(dealSave);

@@ -3,7 +3,7 @@
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS, WIRED_CODES,
+import { DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS, WIRED_CODES,
   HIGHER_PAY_FACTOR, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
@@ -65,7 +65,9 @@ export interface DealsState {
   live: LiveDeal[];
   offers: Offer[];
   done: { brand: string; count: number }[];   // events paid under each brand's deals
-  ended: { brand: string; day: number }[];   // deals that ended or were cancelled, newest last
+  // deals that ended or were cancelled, newest last: its grade, and whether the player broke it
+  // (a broken deal's sticker is kept but earns nothing)
+  ended: { brand: string; day: number; grade: number; isBroken: boolean }[];
   results: ('ok' | 'broken')[];   // the last sponsored results
   form: FormRow[];
   day: number;   // the Story day of the last daily roll
@@ -103,6 +105,10 @@ export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], end
  */
 export const repRankOf = (rep: number): number => 1 + 9 * Math.min(Math.max(rep, 0),
   REP_FOR_TOP) / REP_FOR_TOP;
+
+/** @returns how often an offer comes at this true rep: low at the least rep, normal from 200 */
+export const rampOf = (rep: number): number => Math.min(1, DEAL_RAMP_START + (1 - DEAL_RAMP_START)
+  * Math.max(0, rep - DEAL_MIN_REP) / (DEAL_FULL_REP - DEAL_MIN_REP));
 
 /** @returns the rep as the windows and the rank line read it (the data's choice) */
 export const windowRep = (rep: number): number => (DEAL_WINDOW_READING === 'point'
@@ -265,6 +271,7 @@ function pickRow(random: () => number, pool: DealRow[], rep: number, state: Deal
  */
 export function rollOffer(random: () => number, rep: number, state: DealsState,
   day: number, draw: 'brand' | 'kind' = DEAL_DRAW): Offer | null {
+  if (rep < DEAL_MIN_REP) return null;
   const blocked = blockedBrands(state, day);
   const isFirst = !state.done.length && !state.live.length && !state.offers.length
     && !state.ended.length && state.counter === 0;
@@ -273,8 +280,8 @@ export function rollOffer(random: () => number, rep: number, state: DealsState,
     : DEAL_ROWS.filter((each) => !blocked.has(each.brand) && allowedEntries(each, state).length);
   const row = pickRow(random, pool, rep, state, draw);
   if (!row) return null;
-  // (the starter's first offer is its tyre deal: you already run SPUM's tyres)
-  const entries = isFirst ? ['T1'] : allowedEntries(row, state);
+  // (the starter's first offer is its sticker deal until its tyre deals are wired into the shops)
+  const entries = isFirst ? ['S3'] : allowedEntries(row, state);
   return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day);
 }
 
@@ -303,6 +310,8 @@ export function dailyRoll(state: DealsState, rep: number, today: StoryDay): Offe
   const random = seededRandom(mixSeed(today.seed, 0));
   for (let slot = 0; slot < (rep > BUSY_REP ? 2 : 1); slot += 1) {
     if (state.offers.length >= DAILY_BELOW) break;
+    // (the very first offer, the starter's, always comes; the others thin out while rep is low)
+    if (state.counter > 0 && random() >= rampOf(rep)) continue;
     const offer = rollOffer(random, rep, state, today.day);
     if (!offer) break;
     state.offers.push(offer);
@@ -322,7 +331,7 @@ export function dailyRoll(state: DealsState, rep: number, today: StoryDay): Offe
 export function eventRoll(state: DealsState, rep: number, today: StoryDay): Offer | null {
   state.rolls += 1;
   const random = seededRandom(mixSeed(today.seed, state.rolls));
-  if (random() >= EVENT_CHANCE || state.offers.length >= MAX_OPEN) return null;
+  if (random() >= EVENT_CHANCE * rampOf(rep) || state.offers.length >= MAX_OPEN) return null;
   const offer = rollOffer(random, rep, state, today.day);
   if (offer) state.offers.push(offer);
   return offer;

@@ -155,6 +155,13 @@ export interface DealRow {
   note?: string;
 }
 
+// the true rep below which NO sponsor offers anything (owner 12-28: "let them get some races
+// happening first"); not the career point. A deal already signed is not taken away below it.
+export const DEAL_MIN_REP = 100;
+// how often an offer comes rises with rep from this share at DEAL_MIN_REP to the normal chance at
+// DEAL_FULL_REP (the owner: unlikely to get many while low in rep; PROPOSED)
+export const DEAL_FULL_REP = 200, DEAL_RAMP_START = 0.15;
+
 // how an offer's sponsor is drawn: 'brand' = every brand by its weight (the makers, 67 of 105
 // brands, are most of what is offered); 'kind' = a KIND of sponsor among those that can offer, then
 // a brand of it by the weights. THE OWNER'S TO CHANGE.
@@ -198,7 +205,7 @@ export const DEAL_ROWS: DealRow[] = [
   row('cash4clunkers', 'scrap', 1, 0, 300, 'D2'),
   row('wanlee', 'tyre', 1, 0, 300, 'T1 K1:10', { kmEvent: 2.2 }),
   row('avan', 'tyre', 1, 0, 300, 'K1:10', { kmEvent: 2.2 }),
-  row('spum', 'tyre', 2, 0, 400, 'T1 T2 T6'),
+  row('spum', 'tyre', 2, 0, 400, 'T1 T2 T6 S3'),
   row('ron', 'dealer', 2, 0, 350, 'D5 S3'),
   row('arthurdally', 'dealer', 2, 20, 400, 'D5 P2:body'),
   row('slippypistons', 'parts', 2, 20, 400, 'P1:drivetrain P3'),

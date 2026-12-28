@@ -98,7 +98,7 @@ export function toDeals(value: unknown): DealsState | undefined {
     (item): item is 'ok' | 'broken' => item === 'ok' || item === 'broken');
   return { live: toLive(data.live), offers: toOffers(data.offers),
     done: toPairs(data.done, 'count') as DealsState['done'],
-    ended: toPairs(data.ended, 'day') as DealsState['ended'], results, form: toForm(data.form),
+    ended: toEnded(data.ended), results, form: toForm(data.form),
     day: typeof data.day === 'number' && data.day >= -1 ? Math.floor(data.day) : -1,
     rolls: whole(data.rolls), counter: whole(data.counter), seen: toSeen(data.seen),
     news: toNews(data.news) };
@@ -131,4 +131,14 @@ function toNews(list: unknown): { brand: string; why: string }[] {
     === 'object' && !!rowOf(String((item as Record<string, unknown>).brand))).map((item) => ({
     brand: String((item as Record<string, unknown>).brand),
     why: String((item as Record<string, unknown>).why ?? '').slice(0, 60).toUpperCase() }));
+}
+
+/** @returns the ended deals from anything */
+function toEnded(list: unknown): DealsState['ended'] {
+  return (Array.isArray(list) ? list : []).slice(-60).filter((item) => item && typeof item
+    === 'object' && !!rowOf(String((item as Record<string, unknown>).brand))).map((item) => {
+    const data = item as Record<string, unknown>;
+    return { brand: String(data.brand), day: whole(data.day),
+      grade: Math.min(10, Math.max(1, whole(data.grade, 1))), isBroken: data.isBroken === true };
+  });
 }

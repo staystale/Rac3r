@@ -13,7 +13,7 @@ import { careerPoint, repAtPoint } from '../src/story/repscale.ts';
 import { seededRandom, storyDay } from '../src/story/storyday.ts';
 import { brandOf } from '../src/stickers.ts';
 
-const REPS = [5, 100, 250, 500, 750, 1000, 1350];
+const REPS = [100, 250, 500, 750, 1000, 1350];
 const scaleOf = (rep) => rep;   // (the windows are read by the data's choice: DEAL_WINDOW_READING)
 const pound = (value) => '£' + Math.round(value).toLocaleString('en-GB');
 const percent = (value) => (value * 100).toFixed(1) + '%';
@@ -94,7 +94,7 @@ for (const rep of REPS) {
         const spot = D.DEAL_TYPES[offer.code].stickerSpot ? (S.freeSpots(stickers)[0] ?? STICKER_SPOTS[day % 5].id) : '';
         if (S.signDeal(save, career, offer.id, stickers, spot, today.day, rep)) signed += 1;
       }
-      if (races) fees += Pay.applyRun(save, { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], rep: rep }, today).fees;
+      if (races) fees += Pay.applyRun(save, { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], worn: [], rep: rep }, today).fees;
       O.eventRoll(career, scale, today);
     }
     console.log(`SIGN EVERYTHING, ${races ? 'RACE ONE EVENT A DAY' : 'NEVER RACE'}, 120 days: ${signed} signed, fees paid ${pound(fees)} = ${pound(fees / 120)} a day = ${percent(fees / 120 / win)} of the day's win base`);

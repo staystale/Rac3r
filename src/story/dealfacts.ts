@@ -12,6 +12,7 @@ import type { FinishedRun } from './dealpay.ts';
 import type { HighwayVersion } from './highwayrun.ts';
 import type { RunLedger } from './runcosts.ts';
 import type { OwnedCar } from './save.ts';
+import { cleanStickers } from '../stickers.ts';
 
 // an engine's index in a ledger's hurt list (engine, body, suspension, quality)
 const ENGINE_AT = 0;
@@ -37,5 +38,5 @@ export function factsOfRun(version: HighwayVersion, ledger: RunLedger, ended: st
     damage: Math.max(0, ...ledger.hurt), engineHurt: ledger.hurt[ENGINE_AT] ?? 0,
     tyreBrand: car ? sponsorOfTyre(tyreOf(setOnCar(car).tyre).brand) : '',
     make: row?.maker ?? '', isNight: !!version.isNight, rep, repairs: ledger.repairs,
-    hurt: [...ledger.hurt] };
+    hurt: [...ledger.hurt], worn: [...new Set(Object.values(cleanStickers(car?.paint?.stickers)))] };
 }
