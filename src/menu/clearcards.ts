@@ -306,7 +306,7 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   if (info.change) {
     const change = addButton(menu, box, info.change.words, info.change.run,
       info.change.isLit ? 'go' : '');
-    change.style.cssText += ';padding:8px 10px;font-size:14px';
+    change.style.cssText += ';padding:8px 10px;font-size:14px;min-height:44px';
   }
   if (standing) addFact(box, 'STANDING', standing);
   if (info.rows || !event) {
