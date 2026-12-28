@@ -319,6 +319,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'run at the same pace. Elsewhere nothing should look different.',
     wrong: 'A lurch or a stutter that is worse than without it, the clock running fast or slow, '
       + 'anything different on a phone that holds 60.' },
+  { id: 'halflight', added: '2026-12-28', name: 'The night light at half the size (?halflight=1)',
+    where: 'Test link + &halflight=1: a night race, the highway at night, a tunnel, in rain',
+    try: 'The same night: beams, lamp pools, tail glows, tunnels and canopies in the same places '
+      + 'and strength. On a busy night highway the frame rate may be a little higher.',
+    wrong: 'A beam or pool that shimmers, swims or crawls as the car moves or turns, a glow that '
+      + 'is the wrong size or strength, a dark edge or seam, the light missing after leaving the '
+      + 'app and coming back, anything different without the switch.' },
+  { id: 'wheelcache', added: '2026-12-28', name: 'Less repeat ground lookups (?wheelcache=1)',
+    where: 'Test link + &wheelcache=1: the highway, any weather',
+    try: 'Drive the highway as usual. Nothing should look or drive differently; the frame time '
+      + 'on a busy highway may be a little lower.',
+    wrong: 'Any change in how the ground grips, looks or sounds, a stutter, a page error.' },
   { id: 'flyjoin', added: '2026-12-28',
     name: 'No change of shade at the fly-in join (?flyjoin=1)',
     where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '

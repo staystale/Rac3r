@@ -6,6 +6,7 @@ import { addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { carToDrive, runForecast, runRow } from './storyhwrun.ts';
 import { rowButton } from './storyscreens.ts';
+import { markNoCar } from './rowmark.ts';
 import { carCanvas, roundLaps, venueTitle } from './clearcards.ts';
 import { showOneCard } from './onecard.ts';
 import type { OneRow } from './onecard.ts';
@@ -24,7 +25,9 @@ import {
 import { challengeField } from '../story/challengefield.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
-import { bracketWords, limitReasonOf, lockReasonOf, poolOf } from '../story/events.ts';
+import {
+  OVER_LIMIT_WORDS, bracketWords, limitReasonOf, lockReasonOf, poolOf,
+} from '../story/events.ts';
 import { bandKeyOf } from '../story/eventladder.ts';
 import { dealSeedOf, eventVersionOf, gridSlotOf } from '../story/eventrun.ts';
 import { groundOf } from '../story/carpace.ts';
@@ -103,8 +106,12 @@ function addRow(menu: Menu, panel: HTMLElement,
     : state === 'tomorrow' ? 'BACK TOMORROW' : carReason(type, def, car);
   const lines = [(state === 'beaten' ? 'BEATEN · REMATCH · ' : 'VS ') + fieldWords(def),
     'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
-  rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
-    () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go', reason);
+  // (over the limits: the row opens, so the card shows them and offers another car)
+  const isOver = reason === OVER_LIMIT_WORDS;
+  const row = rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
+    () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go',
+    isOver ? '' : reason);
+  if (isOver) markNoCar(row, reason);
 }
 
 /**

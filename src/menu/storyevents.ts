@@ -4,7 +4,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { MENU_COL } from './palette.ts';
+import { markNoCar } from './rowmark.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isNewEvent, markOpened, newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
@@ -108,16 +108,6 @@ const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolea
  */
 const rowReasonOf = (event: StoryEvent, save: StorySave | null | undefined): string =>
   shutReasonOf(event, save, carToDrive());
-
-/**
- * The mark of an event none of your cars suits, on a row.
- * @param row the row
- */
-function markNoCar(row: HTMLElement): void {
-  const mark = addElement(row.querySelector<HTMLElement>('.tx') ?? row, 'span', 'NO SUITABLE CAR');
-  mark.style.cssText = `align-self:flex-start;margin-top:4px;padding:3px 8px;font-size:13px;`
-    + `background:${MENU_COL.black};color:${MENU_COL.gold};text-shadow:none`;
-}
 
 /**
  * The rep an event can first be entered at: its own, or the ARDS licence's when it needs one.

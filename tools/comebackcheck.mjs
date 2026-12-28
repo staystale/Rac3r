@@ -12,7 +12,7 @@
 //   --part menus   the Story home, its screens and the fly to it (GPU=1: real graphics)
 //   --dump         prints each picture as "PNG <name> <base64>" (JPEG bytes)
 // The parts exit 1 on a failure.
-import { startServer, launchBrowser } from './lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from './lib/browser.mjs';
 import { installDeterminism } from './lib/determinism.mjs';
 
 const partAt = process.argv.indexOf('--part');
@@ -32,6 +32,8 @@ const CPU_ARGS = ['--mute-audio', '--disable-gpu', '--disable-accelerated-2d-can
 const DRIVEN_S = 11, AT_ONCE = 2;
 // WAYS=2d,gl: only those ways
 const WAYS = process.env.WAYS?.split(',');
+// SCENE=sideways: only that scene of the race part (upright or sideways)
+const SCENE = process.env.SCENE;
 let failed = 0;
 const ok = (isGood, text) => {
   if (!isGood) failed++;
@@ -172,7 +174,7 @@ async function openOnce(args, view, query, options = {}) {
   if (options.isSeeded) await page.addInitScript(installDeterminism);
   if (options.save) await page.addInitScript((save) => localStorage.setItem('carsim.story.v1',
     JSON.stringify({ v: 1, backedOut: true, save })), options.save);
-  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}`);
+  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}${extraQuery()}`);
   try {
     await page.waitForFunction(() => !!window.__game, null, { polling: 50, timeout: 90000 });
   } catch (error) {
@@ -254,7 +256,7 @@ async function racePart() {
   ];
   const browser = await launchBrowser({ args: CPU_ARGS });
   const judge = await (await browser.newContext()).newPage();
-  for (const scene of scenes) {
+  for (const scene of scenes.filter((one) => !SCENE || one.name === SCENE)) {
     const ways = [null, ...scene.ways.filter((way) => !WAYS || WAYS.includes(way))], runs = [];
     for (let at = 0; at < ways.length; at += AT_ONCE) {
       runs.push(...await Promise.all(ways.slice(at, at + AT_ONCE)

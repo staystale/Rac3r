@@ -16,8 +16,6 @@ import type { BarPace } from './loadbar.ts';
 import { shared, game } from './state.ts';
 import { prerollFraction, prerollLeft, prerollSlice } from './rollpreroll.ts';
 import { laidReadyFraction, laidReadyOn, laidReadySlice, resetLaidReady } from './laidready.ts';
-import { warmCars } from '../render/warmcars.ts';
-import { FIX } from '../core/fixes.ts';
 import type { LoadScreen } from '../menu/loadscreen.ts';
 import type { RenderGame } from '../render/types.ts';
 
@@ -187,8 +185,6 @@ export function readyStages(): LoadStage[] {
       const plan = left();
       return state.planned && plan.total ? 1 - plan.unuploaded / plan.total : 0;
     } },
-    ...(FIX.warmcars ? [{ key: 'cars', weight: 0.03,
-      work: () => void warmCars(game as unknown as Parameters<typeof warmCars>[0]) }] : []),
     { key: 'firstframe', weight: 0.03, work: () => warmFrame?.() },
   ];
 }
