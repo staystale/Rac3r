@@ -6,6 +6,7 @@ const runs = process.argv.slice(2).map((arg) => ({ label: arg.split('=')[0],
   data: JSON.parse(fs.readFileSync(arg.split('=')[1], 'utf8')) }));
 const mean = (list) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 const secPast = (prof) => {
+  if (!prof) return NaN;
   let sum = 0;
   for (let i = 1; i < prof.n; i++) if (prof.edge[i] > 0.5) sum += prof.t[i] - prof.t[i - 1];
   return sum;
