@@ -81,7 +81,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
     null, { timeout: 120000 });
   await page.locator('#menu button', { hasText: /^BUY/ }).first().click();
   await page.locator('#menu .hmenu button').nth(pick).click();
-  if (pick === 0) await shot(name('lock'));
+  await shot(name('lock'));
   await page.locator('#menu button', { hasText: process.env.MORTGAGE === '1' ? /MORTGAGE/ : /PAY/ })
     .first().click();
   // the level right after the purchase (before anything is waited for)
