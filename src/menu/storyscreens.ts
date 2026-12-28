@@ -17,7 +17,8 @@ import { addCarstleTrackRow } from './carstletrack.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
-import { showSponsors, sponsorsNote } from './dealscreens.ts';
+import { showSponsors, sponsorsNote, unseenCountOf } from './dealscreens.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { showArdsList } from './ardssheet.ts';
 import { showAdvancedList } from './advancedsheet.ts';
 import { advancedLockedReason, advancedPassed } from '../story/advanced.ts';
@@ -266,8 +267,10 @@ export function showMore(menu: Menu, ways: HomeWays): void {
   if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
   const dealSave = FIX.deals ? storyStore().save : null;
   if (dealSave) {
-    rowButton(menu, panel, 'SPONSORS', sponsorsNote(dealSave), () => showSponsors(menu, dealSave,
-      () => showMore(menu, ways)));
+    const sponsorsRow = rowButton(menu, panel, 'SPONSORS', sponsorsNote(dealSave),
+      () => showSponsors(menu, dealSave, () => showMore(menu, ways)));
+    const unseen = unseenCountOf(dealSave);
+    if (unseen) addNewRibbon(sponsorsRow, unseen);
   }
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
   rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);

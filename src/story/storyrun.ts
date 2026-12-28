@@ -202,7 +202,7 @@ export const storyEndOf = (why: string | undefined, place: number): RunEnd => en
 export function storySettlement(): Settlement | null {
   const save = storyStore().save;
   return FIX.storycosts && current?.ended && save
-    ? settlementOf(save, current.version, current.ledger, current.ended) : null;
+    ? settlementOf(save, current.version, current.ledger, current.ended, carOut()) : null;
 }
 
 /**

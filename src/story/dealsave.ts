@@ -56,7 +56,7 @@ function toLive(list: unknown): LiveDeal[] {
     const spot = SPOTS.includes(String(data.spot)) ? String(data.spot) : '';
     out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000),
       length: whole(data.length, 1, 1000),
-      signedDay: whole(data.signedDay), spot, km: whole(data.km), feeDue: whole(data.feeDue),
+      signedDay: whole(data.signedDay), spot, km: whole(data.km), strikes: whole(data.strikes, 0, 9), feeDue: whole(data.feeDue),
       earned: whole(data.earned) });
   }
   return out;
@@ -98,7 +98,8 @@ export function toDeals(value: unknown): DealsState | undefined {
     done: toPairs(data.done, 'count') as DealsState['done'],
     ended: toPairs(data.ended, 'day') as DealsState['ended'], results, form: toForm(data.form),
     day: typeof data.day === 'number' && data.day >= -1 ? Math.floor(data.day) : -1,
-    rolls: whole(data.rolls), counter: whole(data.counter) };
+    rolls: whole(data.rolls), counter: whole(data.counter), seen: toSeen(data.seen),
+    news: toNews(data.news) };
 }
 
 /**
@@ -114,4 +115,18 @@ export function paidField(data: Record<string, unknown>): { paid?: Record<string
     if (/^(car|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
   }
   return Object.keys(paid).length ? { paid } : {};
+}
+
+/** @returns the ids of opened offers from anything */
+function toSeen(list: unknown): string[] {
+  return (Array.isArray(list) ? list : []).filter((item): item is string => typeof item === 'string'
+    && /^o[0-9]{1,9}$/.test(item)).slice(-MAX_ENTRIES);
+}
+
+/** @returns the news of ended deals from anything */
+function toNews(list: unknown): { brand: string; why: string }[] {
+  return (Array.isArray(list) ? list : []).slice(-8).filter((item) => item && typeof item
+    === 'object' && !!rowOf(String((item as Record<string, unknown>).brand))).map((item) => ({
+    brand: String((item as Record<string, unknown>).brand),
+    why: String((item as Record<string, unknown>).why ?? '').slice(0, 60).toUpperCase() }));
 }

@@ -108,7 +108,7 @@ export function signDeal(save: StorySave, state: DealsState, offerId: string,
   const deal: LiveDeal = { id: offer.id, brand: offer.brand, kind: row.kind, code: offer.code,
     param: offer.param, grade: offer.grade, variant: offer.variant, value: offer.value,
     second: offer.second, left: offer.length, length: offer.length, signedDay: day,
-    spot: plan.needsSpot ? spot : '', km: 0,
+    spot: plan.needsSpot ? spot : '', km: 0, strikes: 0,
     feeDue: Math.round(signingFee(rep, offer.grade, offer.brand) * (seenBefore(state, offer.brand)
       ? FEE_AGAIN_SHARE : 1)), earned: 0 };
   state.offers = state.offers.filter((each) => each.id !== offerId);

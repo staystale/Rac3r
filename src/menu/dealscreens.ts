@@ -22,6 +22,7 @@ import { cleanStickers } from '../stickers.ts';
 import type { CarStickers, StickerSpot } from '../stickers.ts';
 import { spotsOnCar } from '../liverypicks.ts';
 import { sponsorImage } from '../sponsors.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { isCompactMenu } from './panelrow.ts';
 import type { Menu } from '../menu.ts';
 
@@ -85,7 +86,7 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
  * @param spec the brand, the grey line, the figure and what a tap does
  */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
-  figure: string; open: () => void }): void {
+  figure: string; open: () => void }): HTMLButtonElement {
   const button = addButton(menu, panel, '', spec.open, 'cat');
   const grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;'
@@ -105,6 +106,7 @@ function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note:
   const note = addElement(grid, 'span', spec.note, 'k');
   note.style.cssText = 'grid-column:2 / 4;white-space:normal';
   button.insertBefore(grid, button.firstChild);
+  return button;
 }
 
 /** @returns a heading of a group in the list */
@@ -119,6 +121,24 @@ function daysLeft(offer: Offer, today: number): string {
   return days <= 0 ? 'LAST DAY' : days + (days === 1 ? ' DAY LEFT' : ' DAYS LEFT');
 }
 
+/** Tells, once, the deals that ended since the player last looked, and in a few words why. */
+function addNews(panel: HTMLElement, state: DealsState): void {
+  if (!state.news.length) return;
+  for (const item of state.news) {
+    const line = addElement(panel, 'div', brandShort(item.brand) + ' · ' + item.why, 'sub');
+    line.style.color = MENU_COL.bad;
+  }
+  state.news = [];
+  autoSave();
+}
+
+/** @returns the offers not yet opened, and news not yet told: what the ribbon counts */
+export function unseenCountOf(save: StorySave | null): number {
+  const state = save ? dealsOf(save) : undefined;
+  return state ? state.offers.filter((offer) => !state.seen.includes(offer.id)).length
+    + state.news.length : 0;
+}
+
 /**
  * SPONSORS: the offers waiting (when there are any), then your deals.
  * @param menu the menu context
@@ -129,15 +149,17 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   const state = dealsOf(save), panel = pane(menu), today = storyDay().day;
   const again = (): void => showSponsors(menu, save, back);
   addElement(panel, 'h2', 'SPONSORS');
+  addNews(panel, state);
   addElement(panel, 'div', state.offers.length ? 'ONE DEAL FOR EACH KIND OF SPONSOR'
     : 'NO OFFERS NOW · NEW ONES COME EACH DAY', 'sub');
   const rep = save.rep;
   if (state.offers.length) addGroup(panel, 'OFFERS');
   for (const offer of state.offers) {
     const words = wordsOf(offer, rep);
-    addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
+    const row = addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
       note: words.doing + ' · ' + daysLeft(offer, today), open: () => showOffer(menu, save,
         offer.id, again) });
+    if (!state.seen.includes(offer.id)) addNewRibbon(row);
   }
   if (state.live.length) addGroup(panel, 'YOUR DEALS');
   for (const deal of state.live) {
@@ -210,6 +232,10 @@ function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: Car
  */
 export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Back): void {
   const state = dealsOf(save), offer = state.offers.find((each) => each.id === offerId);
+  if (offer && !state.seen.includes(offer.id)) {
+    state.seen = [...state.seen, offer.id].slice(-60);
+    autoSave();
+  }
   const carId = homeModel(save);
   if (!offer || !carId) { back(); return; }
   const words = wordsOf(offer, save.rep), panel = pane(menu, true);

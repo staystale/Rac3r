@@ -153,8 +153,11 @@ for (const rep of [5, 100, 250, 500, 750, 1000, 1350]) {
   const deal = S.signDeal(save, state, offer.id, {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day, 100);
   check(deal.feeDue > 0 && save.money === 1000, 'the fee was paid for signing alone');
   const fee = deal.feeDue;
-  check(Pay.eventRaced(save, state, today.day) === fee && save.money === 1000 + fee, 'the fee is not paid after the first event');
-  check(Pay.eventRaced(save, state, today.day) === 0, 'the fee was paid twice');
+  save.deals = state;
+  const quiet = { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, rep: 100 };
+  const before = save.money;
+  check(Pay.applyRun(save, quiet, today).fees === fee && save.money >= before + fee, 'the fee is not paid after the first event');
+  check(Pay.applyRun(save, quiet, today).fees === 0, 'the fee was paid twice');
   S.endDeal(state, state.live[0] ?? deal, today.day, false);
   state.offers.push({ ...offer, id: 'o99', expires: today.day + 3 });
   const again = S.signDeal(save, state, 'o99', {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day + 8, 100);

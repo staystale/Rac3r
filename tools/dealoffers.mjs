@@ -85,6 +85,7 @@ for (const rep of REPS) {
   for (const races of [false, true]) {
     const save = { stickers: [], money: 0, payments: [] }, stickers = {};
     const career = O.newDeals();
+    save.deals = career;
     let fees = 0, signed = 0;
     for (let day = 0; day < 120; day += 1) {
       const today = storyDay((20000 + day) * 86400000 + 43200000);
@@ -93,7 +94,7 @@ for (const rep of REPS) {
         const spot = D.DEAL_TYPES[offer.code].stickerSpot ? (S.freeSpots(stickers)[0] ?? STICKER_SPOTS[day % 5].id) : '';
         if (S.signDeal(save, career, offer.id, stickers, spot, today.day, rep)) signed += 1;
       }
-      if (races) fees += Pay.eventRaced(save, career, today.day);
+      if (races) fees += Pay.applyRun(save, { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, rep: rep }, today).fees;
       O.eventRoll(career, scale, today);
     }
     console.log(`SIGN EVERYTHING, ${races ? 'RACE ONE EVENT A DAY' : 'NEVER RACE'}, 120 days: ${signed} signed, fees paid ${pound(fees)} = ${pound(fees / 120)} a day = ${percent(fees / 120 / win)} of the day's win base`);

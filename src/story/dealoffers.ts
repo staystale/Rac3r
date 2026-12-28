@@ -3,7 +3,7 @@
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS,
+import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS, WIRED_CODES,
   HIGHER_PAY_FACTOR, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
@@ -54,6 +54,7 @@ export interface LiveDeal {
   signedDay: number;
   spot: string;   // the sticker spot it holds ('' for none)
   km: number;   // km driven under a distance deal so far (whole km)
+  strikes: number;   // events in a row that broke its condition (a breakable deal)
   feeDue: number;   // the signing fee still to pay (paid after the first event raced)
   earned: number;   // pounds the deal has paid so far
 }
@@ -69,6 +70,8 @@ export interface DealsState {
   day: number;   // the Story day of the last daily roll
   rolls: number;   // event rolls made (seeds the next)
   counter: number;   // offers made (their ids)
+  seen: string[];   // the offers whose page was opened (the ribbon is gone for them)
+  news: { brand: string; why: string }[];   // deals that ended, told once on SPONSORS
 }
 
 // the most offers waiting, the days an offer waits, the share after a finished event, the offers
@@ -90,7 +93,7 @@ export const STARTER = 'spum';
 
 /** @returns a fresh, empty deals state */
 export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], ended: [],
-  results: [], form: [], day: -1, rolls: 0, counter: 0 });
+  results: [], form: [], day: -1, rolls: 0, counter: 0, seen: [], news: [] });
 
 /**
  * Where on the rank line a rep puts the career.
@@ -162,8 +165,8 @@ export function weightOf(row: DealRow, rep: number, state: DealsState): number {
 
 /** @returns the deal entries of a row that the state allows now (a distance deal always) */
 function allowedEntries(row: DealRow, state: DealsState): string[] {
-  return row.deals.filter((entry) => splitDeal(entry).code !== 'M2' || doneOf(state, row.brand)
-    >= 4);
+  return row.deals.filter((entry) => WIRED_CODES.includes(splitDeal(entry).code)
+    && (splitDeal(entry).code !== 'M2' || doneOf(state, row.brand) >= 4));
 }
 
 /** @returns the brands that may not offer now: waiting, live or cooling */

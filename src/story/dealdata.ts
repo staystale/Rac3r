@@ -97,7 +97,8 @@ make('S1', 'SHOW DEAL', [SHOW], 'show', [0.5, 3], [8, 8], 'draft',
   { ends: '3 events in a row with no show points (warned at 2)', breakableFromRep: 300 });
 make('S2', 'PODIUM DEAL', [PODIUM], 'bonus', [3, 25], [6, 10], 'draft',
   { ends: '5 finishes in a row in the bottom half (warned at 3)', breakableFromRep: 800 });
-make('S3', 'SPOT FEE', [STICKER], 'flat', [0.3, 2], [8, 12], 'proposed', { stickerSpot: true });
+// (the sticker's pay: 2 to 5 % of a win an event, by grade; the spot lowers it: SPOT_SHARE)
+make('S3', 'SPOT FEE', [STICKER], 'flat', [2, 5], [8, 12], 'owner', { stickerSpot: true });
 // MONEY
 make('D1', 'STREET PAY', [STREET], 'bonus', [5, 30], [6, 10], 'draft',
   { ends: 'a police bust (warned first)', breakableFromRep: 1 });
@@ -126,9 +127,18 @@ export const HIGHER_PAY_FACTOR = 2.5;
 export const HIGHER_CONDITION: Partial<Record<DealKind, string>> = {
   tyre: FIT, oil: NOFAIL, fuel: CLEAN };
 
-// the share of the sticker spot's flat pay by spot (the draft's)
+// how much of the way from the grade's 2 % up to its figure a spot pays (the bonnet all of it)
 export const SPOT_SHARE: Record<string, number> = {
-  bonnet: 1, boot: 0.6, doorL: 0.6, doorR: 0.6, windscreen: 0.3 };
+  bonnet: 1, boot: 0.8, doorL: 0.8, doorR: 0.8, windscreen: 0.6 };
+
+// the deal codes the game can pay and end end to end now: only these are offered (the others wait
+// for a counter or a shop the game does not have yet: show points, classic cars, the surface of
+// an event). Grows as the deals are wired.
+export const WIRED_CODES: string[] = ['M1', 'T3', 'P3', 'P4', 'P5', 'D1', 'S2', 'S3', 'F1', 'F2',
+  'K1'];
+
+// the tyre brand ids the shop uses where the sponsor list has another id (one id, owner 12-24)
+export const TYRE_SPONSOR: Record<string, string> = { tomson: 'mickytomson' };
 
 /** One sponsor brand's row: its kind, rank, rep window and the deals it can offer. */
 export interface DealRow {
@@ -202,17 +212,17 @@ export const DEAL_ROWS: DealRow[] = [
   row('autograss', 'repair', 4, 120, 600, 'P2:body P4'),
   row('kum', 'tyre', 4, 120, 600, 'T1 T4:tarmac T5'),
   row('goodwrench', 'tyre', 4, 120, 600, 'T1 D1 T5'),
-  row('gocompared', 'broker', 5, 200, 700, 'P4'),
+  row('gocompared', 'broker', 5, 200, 700, 'P4 S3'),
   row('wreckaro', 'parts', 5, 260, 800, 'P1:body P4'),
-  row('osrum', 'lights', 5, 240, 750, 'P5'),
+  row('osrum', 'lights', 5, 240, 750, 'P5 S3'),
   row('goodyeah', 'tyre', 5, 240, 750, 'T1 C1'),
   row('mickytomson', 'tyre', 5, 240, 750, 'T1 T4:oval'),
   row('totalled', 'fuel', 6, 330, 850, 'F1 F2:25', { kmEvent: 9.8 }),
   row('essno', 'fuel', 6, 330, 850, 'F1 F2:50', { kmEvent: 9.8 }),
   row('botch', 'parts', 6, 330, 850, 'P1:engine P3'),
   row('dunflop', 'tyre', 6, 330, 850, 'T1 T4:loose T5'),
-  row('moanster', 'show', 7, 400, OPEN, 'S1'),
-  row('rockscar', 'show', 7, 400, OPEN, 'S1'),
+  row('moanster', 'show', 7, 400, OPEN, 'S1 S3'),
+  row('rockscar', 'show', 7, 400, OPEN, 'S1 S3'),
   row('shelled', 'fuel', 7, 420, OPEN, 'F1 F2:50', { kmEvent: 9.8 }),
   row('brembro', 'parts', 7, 420, OPEN, 'P1:suspension'),
   row('yokohammer', 'tyre', 7, 420, OPEN, 'T1 S1'),
@@ -220,8 +230,8 @@ export const DEAL_ROWS: DealRow[] = [
   row('mishlin', 'tyre', 8, 520, OPEN, 'T1 K1:100 T5', { kmEvent: 9.8 }),
   row('pirrelly', 'tyre', 9, 650, OPEN, 'T1 T3'),
   row('gulp', 'fuel', 9, 650, OPEN, 'F1 F2:100 P2:engine C1', { kmEvent: 9.8 }),
-  row('marteeny', 'lifestyle', 9, 650, OPEN, 'S2 C1'),
-  row('redbullock', 'show', 10, 800, OPEN, 'S2'),
+  row('marteeny', 'lifestyle', 9, 650, OPEN, 'S2 C1 S3'),
+  row('redbullock', 'show', 10, 800, OPEN, 'S2 S3'),
   ...makerRows(),
   ...['flogger', 'clunk', 'evens', 'pointless', 'scar', 'pistons'].map((brandId) =>
     row(brandId, 'place', 1, 0, OPEN, '', { note: 'a place to buy a car, not a sponsor' })),
