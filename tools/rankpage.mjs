@@ -30,6 +30,7 @@ async function tap(page, text) {
 async function toSetup(page) {
   await page.waitForTimeout(1200);
   await tap(page, 'TEST MODE');
+  await page.waitForTimeout(1200);
   const names = await page.locator('#menu button:visible').allInnerTexts();
   console.log('buttons:', names.join(' | ').slice(0, 600));
   await tap(page, TRACK);
