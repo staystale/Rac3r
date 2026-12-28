@@ -372,11 +372,12 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Street races climb with your rank (?streetclimb)',
     added: '2026-12-28',
     where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: STREET RACES',
-    try: 'Open street offers at rep 100, 400, 534, 700 and 900: the field (RANKS line) holds mostly '
-      + 'your rank and the one under it, a few of the one above, never more than the events at that '
-      + 'rep; the win climbs steadily (about 730 / 1,200 / 2,600 / 4,400 / 9,600).',
-    wrong: 'A field of one rank only, rivals quicker than the events at the same rep, a prize that '
-      + 'jumps between two reps, an event prize that changed, anything different with the switch off.',
+    try: 'Open street offers at rep 100, 400, 534, 700 and 900: the field (RANKS line) holds '
+      + 'mostly your rank and the one under it, a few of the one above, never more than the '
+      + 'events at that rep; the win climbs steadily (about 730 / 1,200 / 2,600 / 4,400 / 9,600).',
+    wrong: 'A field of one rank only, rivals quicker than the events at the same rep, a prize '
+      + 'that jumps between two reps, an event prize that changed, anything different with the '
+      + 'switch off.',
   },
   {
     id: 'streetraces',
