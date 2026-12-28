@@ -1,6 +1,7 @@
 // menu/dealscreens.ts - THE SPONSORS SCREENS (?deals; owner 12-28): the list of offers and live
 // deals in MORE, one offer (what you do, what you get, how long, what ends it, where the sticker
-// goes, SIGN) and one live deal with its progress. Built from the menu's own parts (pane, rowButton,
+// goes, SIGN) and one live deal with its progress. Built from the menu's own parts (pane,
+// rowButton,
 // the picker box, the lift with the player's car, the home bar); the words come from
 // story/dealwords.ts. Nothing here pays: signing unlocks the sticker and writes the deal down.
 import { addButton, addElement } from './widgets.ts';

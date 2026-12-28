@@ -229,9 +229,9 @@ export const DEAL_ROWS: DealRow[] = [
  * @returns the code and the parameter ('' for none)
  */
 export function splitDeal(entry: string): { code: string; param: string } {
-  const at = entry.indexOf(':');
-  return at < 0 ? { code: entry, param: '' } : { code: entry.slice(0, at),
-    param: entry.slice(at + 1) };
+  const colon = entry.indexOf(':');
+  return colon < 0 ? { code: entry, param: '' } : { code: entry.slice(0, colon),
+    param: entry.slice(colon + 1) };
 }
 
 /**

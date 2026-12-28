@@ -1,5 +1,5 @@
 // story/dealvalue.ts - WHAT A DEAL IS WORTH (?deals): the pounds a deal pays or saves, its
-// signing fee and the cap on all the bonuses together, at a rep. Pure; the tool tools/dealoffers.mjs
+// signing fee and the cap on all the bonuses together, at a rep. Pure; tools/dealoffers.mjs
 // prints it, and the pay step will use the same functions. The ASSUMPTIONS below are only for
 // valuing a discount or a mileage in pounds: the pay itself never reads them. Every number is a
 // PROPOSAL for the owner. No DOM.

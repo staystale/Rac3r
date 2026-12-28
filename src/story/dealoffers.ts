@@ -3,7 +3,8 @@
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_DRAW, DEAL_ROWS, DEAL_WINDOW_READING, DEAL_TYPES, DISTANCE_STEPS, HIGHER_PAY_FACTOR, numberAtGrade,
+import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS,
+  HIGHER_PAY_FACTOR, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
 import { careerPoint } from './repscale.ts';
@@ -237,7 +238,8 @@ function pickRow(random: () => number, pool: DealRow[], rep: number, state: Deal
   draw: 'brand' | 'kind'): DealRow | null {
   const weights = pool.map((each) => weightOf(each, rep, state));
   if (draw === 'brand') return pool[indexByWeight(random, weights)] ?? null;
-  const kinds = [...new Set(pool.filter((each, index) => weights[index] > 0).map((each) => each.kind))];
+  const kinds = [...new Set(pool.filter((each, index) => weights[index] > 0)
+    .map((each) => each.kind))];
   const kindWeights = kinds.map((kind) => Math.max(1, ...pool.filter((each) => each.kind === kind)
     .map((each) => boostOf(each, state))));
   const kind = kinds[indexByWeight(random, kindWeights)];
