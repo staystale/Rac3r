@@ -78,17 +78,26 @@ for (const [width, height, label] of [[440, 746, '440x746'], [844, 390, '844x390
     const reopened = await open(width, height, state);
     await toSetup(reopened.page);
     await tap(reopened.page, 'VS AI');
+    await reopened.page.waitForTimeout(1500);
     results.afterReload = await sliderState(reopened.page);
+    await reopened.page.screenshot({ path: join(shotDir, 'setup-after-reload.png') });
     // launch the race at EXPERT, see what the game says it dealt
     await tap(reopened.page, 'LAUNCH');
     await reopened.page.waitForFunction(() => window.__game.mode === 'session', null,
       { polling: 500, timeout: 120000 });
     await reopened.page.waitForTimeout(3000);
     results.launched = await reopened.page.evaluate(() => {
-      const game = window.__game, out = { keys: Object.keys(game).slice(0, 60) };
-      const shared = game.shared || game.session || {};
-      out.aiTune = shared.aiTune ? { along: shared.aiTune.along, skill: shared.aiTune.skill,
-        pace: shared.aiTune.pace, hasRow: !!shared.aiTune.row } : null;
+      // (the rivals' own settings, found wherever the game holds its cars)
+      const seen = new Set(), found = new Set(), walk = (value, depth) => {
+        if (!value || typeof value !== 'object' || seen.has(value) || depth > 4) return;
+        seen.add(value);
+        if (value._traits) found.add(value._traits);
+        for (const key of Object.keys(value).slice(0, 200)) {
+          try { walk(value[key], depth + 1); } catch { /* a getter not ready */ }
+        }
+      };
+      walk(window.__game, 0);
+      const out = [...found].map(({ skill, pace, cornerGain }) => ({ skill, pace, cornerGain }));
       return out;
     });
     await reopened.ctx.close();
