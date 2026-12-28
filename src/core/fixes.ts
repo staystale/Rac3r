@@ -297,6 +297,10 @@ export const FIX = {
   // ?streetclimb=1 (needs ?streetraces, ?careerramp, ?allblend; owner 12-28 "yes"): Story street
   // races climb with the player's rank - the field a range of ranks round the events' middle, the
   // prize a smooth climb from 720 to 87,500 at rank EXPERT (story/streetclimb.ts); off, as before
+  // ?runrep=1 (needs ?storymoney; owner 12-28 "longer runs can offer more rep"): a highway run of
+  // 7 km or more gives at least 3 rep, 11 km or more at least 4 (story/highwayrun.ts RUN_REP_BY_KM),
+  // never less than now; the pay and the first run are as before; off, nothing changes
+  runrep: atLoad('runrep') && atLoad('storymoney'),
   streetclimb: atLoad('streetclimb') && atLoad('streetraces') && atLoad('careerramp')
     && atLoad('allblend'),
   // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player

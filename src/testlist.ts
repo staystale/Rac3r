@@ -380,6 +380,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'switch off.',
   },
   {
+    id: 'runrep',
+    name: 'Longer highway runs give more rep (?runrep)',
+    added: '2026-12-28',
+    where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
+    try: 'The offers on the highway card: a run of 7 km or more shows 3 rep, 11 km or more 4; '
+      + 'a short one shows what it did. Finish one: the results and the REP in the corner match.',
+    wrong: 'A long run that shows one rep and pays another, a short run giving less than before, '
+      + 'the first run changed, the pay changed, anything different with the switch off.',
+  },
+  {
     id: 'streetraces',
     name: 'Story street races (?streetraces)',
     added: '2026-12-23',
