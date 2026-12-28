@@ -140,13 +140,15 @@ async function circuitDrive(page) {
   await page.waitForFunction(() => window.__game.mode === 'session'
     && !document.querySelector('#menu')?.innerText, null, { timeout: 300000 }).catch(() => {});
   await page.waitForTimeout(4000);
-  await page.evaluate(async () => {
+  await page.evaluate(async (hold) => {
     const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
     const { aiTraits } = await import('/src/ai/traits.ts');
     const driver = createAIDriver(game.level, aiTraits(2, 0, 6, 99));
     let still = 0, sim = 0;
     game.input.update = (dt) => {
       const rivals = (game.ai ?? []).map((rival) => rival.car);
+      // (HOLD=1: the rivals stand still, so the proof can finish first and see a win paid)
+      if (hold) rivals.forEach((car) => { car.vx = 0; car.vy = 0; });
       sim += dt;
       still = Math.hypot(game.car.vx, game.car.vy) < 1.5 && sim > 12 ? still + dt : 0;
       if (still > 5) { still = 0; game.reset(); }
@@ -154,18 +156,19 @@ async function circuitDrive(page) {
         Math.max(dt, 1 / 120), { cars: rivals, hold: false }), reverse: 0, shiftUp: false,
       shiftDown: false };
     };
-  });
+  }, !!process.env.HOLD);
 }
 
 async function streetDrive(page) {
   await page.waitForFunction("window.__game.flow && window.__game.level && "
     + "window.__game.level.id === 'highway'", null, { timeout: 300000 });
   await page.waitForTimeout(3000);
-  await page.evaluate(async () => {
+  await page.evaluate(async (hold) => {
     const road = await import('/src/highway.ts'), game = window.__game;
     const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
     const state = { sign: 1, locked: false, lastS: null, off0: null, mark: 0, markErr: 0 };
     game.input.update = () => {
+      if (hold) (game.ai ?? []).forEach((rival) => { rival.car.vx = 0; rival.car.vy = 0; });
       const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, state.lastS);
       const speed = Math.hypot(car.vx, car.vy), now = performance.now();
       if (!frame) return { steer: 0, throttle: 0.5, brake: 0, handbrake: 0, reverse: 0 };
@@ -183,5 +186,5 @@ async function streetDrive(page) {
       return { steer, throttle: speed < 70 ? 1 : 0, brake: 0, handbrake: 0,
         reverse: 0 };
     };
-  });
+  }, !!process.env.HOLD);
 }
