@@ -140,12 +140,70 @@ export function loanCut(save: StorySave, prize: number): number {
  * @returns what the player keeps of it
  */
 export function payFromPrize(save: StorySave, prize: number): number {
+  if (!(prize > 0)) return Math.max(0, prize || 0);
+  return prize - payLoanShare(save, prize) - payMortgageShare(save, prize);
+}
+
+/**
+ * Takes the loan's share of a prize (the loan's own part of payFromPrize).
+ * @param save the save, changed in place
+ * @param prize pounds won
+ * @returns what it took
+ */
+function payLoanShare(save: StorySave, prize: number): number {
   const loan = save.loan;
-  if (!loan || !(prize > 0)) return Math.max(0, prize || 0);
+  if (!loan) return 0;
   const paid = loanCut(save, prize);
   loan.owed -= paid;
   loan.left = Math.max(0, loan.left - 1);
   if (paid > 0) addPayment(save, 'Loan share of prize', -paid);
   if (loan.owed <= 0) delete save.loan;
-  return prize - paid;
+  return paid;
+}
+
+// THE MORTGAGE on a home (?homebuy; PROPOSALS, the owner has not decided): what is not paid as a
+// deposit is repaid with this much more on top, by this share of every prize, over about this many
+// events (the share is the same however it is spent; a prize smaller than the rest is all it takes)
+export const MORTGAGE = { repay: 1.2, sharePercent: 25, events: 24 };
+
+/**
+ * What a mortgage would take from a prize (nothing changes).
+ * @param save the save
+ * @param prize pounds won
+ * @returns pounds
+ */
+export function mortgageCut(save: StorySave, prize: number): number {
+  const held = save.mortgage;
+  return held && prize > 0 ? Math.min(held.owed, Math.floor(prize * held.share / 100)) : 0;
+}
+
+/**
+ * Takes the mortgage's share of a prize (a BARCLUNKS line; one event of its term used; paid in
+ * full it goes away).
+ * @param save the save, changed in place
+ * @param prize pounds won
+ * @returns what it took
+ */
+export function payMortgageShare(save: StorySave, prize: number): number {
+  const held = save.mortgage;
+  if (!held) return 0;
+  const paid = mortgageCut(save, prize);
+  held.owed -= paid;
+  held.left = Math.max(0, held.left - 1);
+  if (paid > 0) addPayment(save, 'Mortgage share of prize', -paid);
+  if (held.owed <= 0) delete save.mortgage;
+  return paid;
+}
+
+/**
+ * Starts a mortgage on a home: the deposit goes now, the rest is owed with its extra.
+ * @param save the save, changed in place
+ * @param price the home's price, pounds
+ * @param deposit the deposit paid now, pounds
+ * @param name the home's name for the payment line
+ */
+export function takeMortgage(save: StorySave, price: number, deposit: number, name: string): void {
+  moveMoney(save, 'Home deposit - ' + name, -deposit);
+  save.mortgage = { owed: Math.round((price - deposit) * MORTGAGE.repay),
+    share: MORTGAGE.sharePercent, left: MORTGAGE.events };
 }

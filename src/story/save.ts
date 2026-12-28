@@ -44,6 +44,9 @@ export interface StoryLoan {
   term: TermId; borrowed: number; owed: number; share: number; left: number;
 }
 
+/** A mortgage: what is still owed, the share of each prize it takes and the events it has left. */
+export interface StoryMortgage { owed: number; share: number; left: number }
+
 /** One line of the bank's payments list: words and pounds (minus is money out). */
 export interface Payment { what: string; amount: number }
 
@@ -107,6 +110,7 @@ export interface StorySave {
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   home?: string;   // ?homebuy: the id of the home you bought (story/homes.ts; none: the caravan)
+  mortgage?: StoryMortgage;   // ?homebuy: the mortgage held on it, if any (story/bank.ts)
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
   // the car brought forward of a model you own more than once: car ids, at most one a model
   front?: string[];
@@ -192,6 +196,14 @@ export const cleanWords = (words: string): string =>
  * @param value the parsed value
  * @returns the loan, or undefined when it is not one
  */
+function toMortgage(value: unknown): StoryMortgage | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const owed = toCount(data.owed), share = toCount(data.share);
+  if (owed < 1 || share < 1 || share > 100) return undefined;
+  return { owed, share, left: Math.min(99, toCount(data.left)) };
+}
+
 function toLoan(value: unknown): StoryLoan | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const data = value as Record<string, unknown>;
@@ -526,6 +538,7 @@ export function sanitise(raw: unknown): StorySave | null {
   const done = toIds(data.done).filter((one) => !one.startsWith('ards')
     || ARDS_PARTS.includes(one) || one === ARDS_FEE_MARK);
   const home = HOMES.slice(1).find((entry) => entry.id === data.home)?.id;
+  const mortgage = home ? toMortgage(data.mortgage) : undefined;
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: readRep(data.rep, toCount),
@@ -533,7 +546,7 @@ export function sanitise(raw: unknown): StorySave | null {
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
-    ...(home ? { home } : {}),
+    ...(home ? { home } : {}), ...(mortgage ? { mortgage } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
     ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
     ...laterFields(data, owned) };

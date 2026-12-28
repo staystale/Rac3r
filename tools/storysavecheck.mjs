@@ -1448,6 +1448,29 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   const junk2 = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'the moon' });
   check('homebuy: a home that is not one of the homes is dropped (the Carstle is not for a save yet)',
     !junk.home && !junk2.home);
+  // the mortgage: its own commit
+  const owe = S.newSave('game');
+  owe.rep = 534;
+  owe.money = flat.deposit;
+  check('homebuy: the deposit is enough for a mortgage, not for paying in full',
+    HB.homeMortgageWhy(owe, flat) === null && HB.homeBuyWhy(owe, flat) !== null);
+  check('homebuy: the mortgage is taken', HB.buyHomeOnMortgage(owe, flat) === null
+    && owe.home === 'flat' && owe.money === 0 && owe.mortgage.owed === Math.round((flat.price
+      - flat.deposit) * B.MORTGAGE.repay) && owe.payments[0].what === 'Home deposit - FLAT');
+  const owed = owe.mortgage.owed;
+  owe.loan = { term: 'long', borrowed: 1000, owed: 1000, share: 15, left: 10 };
+  const kept = B.payFromPrize(owe, 2000);
+  check('homebuy: a prize pays the loan share and the mortgage share, each a BARCLUNKS line, and a '
+    + 'loan beside it is no bar', kept === 2000 - 300 - 500 && owe.mortgage.owed === owed - 500
+    && owe.mortgage.left === 23 && owe.loan.owed === 700);
+  const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
+  check('homebuy: the mortgage survives the save code', 'save' in coded2
+    && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
+  check('homebuy: a second mortgage is refused', HB.homeMortgageWhy({ ...owe, home: undefined,
+    money: 1e6 }, flat) === 'A MORTGAGE IS HELD');
+  owe.mortgage.owed = 100;
+  B.payFromPrize(owe, 1000);
+  check('homebuy: the last of it is paid and the mortgage goes', !owe.mortgage);
   ST.setSave(null);
 }
 

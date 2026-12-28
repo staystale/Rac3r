@@ -8,7 +8,8 @@ import { addElement, addButton } from './widgets.ts';
 import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
 import { holdsText } from '../story/homes.ts';
-import { buyHome, homeBuyWhy } from '../story/homebuy.ts';
+import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
+import { MORTGAGE } from '../story/bank.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import type { Home } from '../story/homes.ts';
 import type { Menu } from '../menu.ts';
@@ -105,13 +106,20 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
  */
 function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, box = startCard(menu, home);
+  const rest = Math.round((home.price - home.deposit) * MORTGAGE.repay);
   addInfo(box, 'BUY THE ' + home.name, [['PRICE', pounds(home.price)],
-    ['YOU HAVE', pounds(save.money)], ['AFTER', pounds(save.money - home.price)],
+    ['YOU HAVE', pounds(save.money)], ['AFTER PAYING', pounds(save.money - home.price)],
     [holdsText(home), '']]);
-  addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', () => {
-    if (buyHome(storyStore().save!, home)) return;
+  const done = (buy: (target: typeof save, bought: typeof home) => string | null) => () => {
+    if (buy(storyStore().save!, home)) return;
     autoSave();
     ways.bought();
-  }, 'go big');
+  };
+  addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', done(buyHome), 'go big');
+  addInfo(box, 'OR A MORTGAGE', [['DEPOSIT NOW', pounds(home.deposit)],
+    ['THEN', MORTGAGE.sharePercent + '% OF EACH PRIZE'], ['OWED IN ALL', pounds(rest)]]);
+  const why = homeMortgageWhy(save, home);
+  addButton(menu, box, 'MORTGAGE · PAY ' + pounds(home.deposit) + ' NOW', done(buyHomeOnMortgage),
+    'go big', !!why, why ?? '');
   addButton(menu, box, '◀ BACK', () => showHomeView(menu, home, ways), 'big');
 }

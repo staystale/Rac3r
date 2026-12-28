@@ -3,7 +3,7 @@
 // PROPOSAL in story/homes.ts. Moving is up the ladder only (a smaller home is never offered).
 import { HOMES, isBuyable } from './homes.ts';
 import type { Home } from './homes.ts';
-import { moveMoney } from './bank.ts';
+import { moveMoney, takeMortgage } from './bank.ts';
 import type { StorySave } from './save.ts';
 
 /** @returns the home the save holds (the caravan when none was bought) */
@@ -24,6 +24,36 @@ export function homeBuyWhy(save: StorySave, home: Home): string | null {
   if (!isBuyable(home)) return 'NOT FOR SALE YET';
   if (save.money < home.price) return 'NEEDS £' + (home.price - save.money).toLocaleString('en-GB')
     + ' MORE';
+  return null;
+}
+
+/**
+ * Why a home cannot be bought on a mortgage now (the deposit is what is needed, and one mortgage at
+ * a time), else why it cannot be bought at all.
+ * @param save the save
+ * @param home the home
+ * @returns the reason, or null when the mortgage can be taken
+ */
+export function homeMortgageWhy(save: StorySave, home: Home): string | null {
+  const why = homeBuyWhy({ ...save, money: Math.max(save.money, home.price) }, home);
+  if (why) return why;
+  if (save.mortgage) return 'A MORTGAGE IS HELD';
+  if (save.money < home.deposit) return 'NEEDS £' + (home.deposit - save.money)
+    .toLocaleString('en-GB') + ' MORE';
+  return null;
+}
+
+/**
+ * Buys a home with a mortgage: the deposit now, the rest owed and taken from prizes.
+ * @param save the save, changed in place
+ * @param home the home
+ * @returns the reason it was not bought, or null when it was
+ */
+export function buyHomeOnMortgage(save: StorySave, home: Home): string | null {
+  const why = homeMortgageWhy(save, home);
+  if (why) return why;
+  takeMortgage(save, home.price, home.deposit, home.name);
+  save.home = home.id;
   return null;
 }
 
