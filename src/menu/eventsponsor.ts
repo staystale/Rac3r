@@ -6,6 +6,8 @@ import { MENU_COL } from './palette.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { sponsorOfEvent } from '../story/eventsponsors.ts';
 import { brandShort } from '../story/dealwords.ts';
+import { storyStore } from '../story/store.ts';
+import { OWN_PODIUM_TIMES, OWN_WIN_TIMES } from '../story/dealpay.ts';
 
 /**
  * Adds "SPONSORED BY NAME" with the sponsor's logo under an event's name.
@@ -27,4 +29,11 @@ export function addEventSponsor(panel: HTMLElement, eventId: string): void {
   }
   const words = addElement(row, 'span', 'SPONSORED BY ' + brandShort(sponsor.brand));
   words.style.color = MENU_COL.gold;
+  // (one short line, only for a player whose sticker deal with this sponsor is live)
+  const live = storyStore().save?.deals?.live ?? [];
+  if (live.some((deal) => deal.code === 'S3' && deal.brand === sponsor.brand)) {
+    const pays = addElement(panel, 'div', 'YOUR STICKER PAYS X' + OWN_WIN_TIMES + ' FOR A WIN, X'
+      + OWN_PODIUM_TIMES + ' FOR 2ND OR 3RD', 'sub');
+    pays.style.color = MENU_COL.gold;
+  }
 }

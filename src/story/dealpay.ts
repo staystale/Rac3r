@@ -10,7 +10,7 @@ import { moveMoney } from './bank.ts';
 import { DEAL_TYPES, TYRE_SPONSOR, rowOf } from './dealdata.ts';
 import { creditCompleted, creditRun } from './dealloyalty.ts';
 import { endDeal } from './dealsign.ts';
-import { eventRoll, newDeals } from './dealoffers.ts';
+import { eventBrandOffer, eventRoll, newDeals } from './dealoffers.ts';
 import type { DealsState, LiveDeal } from './dealoffers.ts';
 import type { StoryDay } from './storyday.ts';
 import { BONUS_CAP, spotShare, winBaseAt } from './dealvalue.ts';
@@ -74,9 +74,22 @@ function groundMatches(ground: FinishedRun['ground'], wanted: string): boolean {
   return wanted === 'tarmac' ? ground === 'tarmac' : ground !== 'tarmac';
 }
 
+/**
+ * What a sticker pays in an event its own sponsor sponsors, under its deal: three times for a win,
+ * twice for 2nd or 3rd (the +60 % cap on all the lines together still stands).
+ * @returns the multiple (1 for any other line or event)
+ */
+export function ownEventTimes(deal: LiveDeal, run: FinishedRun): number {
+  if (deal.code !== 'S3' || run.eventBrand !== deal.brand) return 1;
+  return run.place === 1 ? OWN_WIN_TIMES : run.place >= 2 && run.place <= PODIUM_PLACES
+    ? OWN_PODIUM_TIMES : 1;
+}
+
 // the share of the usual flat pay a flat line keeps below the podium ('top'), and the floor of
 // the by-prize way ('prize')
 const BELOW_PODIUM_SHARE = 0.6, PRIZE_FLOOR = 0.25;
+// a sticker in its own sponsor's event: times the pay for a win, and for 2nd or 3rd (owner 12-28)
+export const OWN_WIN_TIMES = 3, OWN_PODIUM_TIMES = 2;
 
 /** @returns how much of the usual pay a flat line (a sticker, a fuel card) pays this run */
 function flatMultiple(run: FinishedRun, isPodium: boolean, win: number): number {
@@ -93,7 +106,8 @@ function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
   if (!MET[deal.code]?.(run, deal, isPodium)) return 0;
   const percent = deal.code === 'S3' ? spotShare(deal) : deal.value / 100;
   const kind = DEAL_TYPES[deal.code].reward === 'flat' ? flatMultiple(run, isPodium, win) : 1;
-  return win * percent * kind * (deal.code === 'M1' && isPodium ? WORKS_PODIUM_EXTRA : 1);
+  const works = deal.code === 'M1' && isPodium ? WORKS_PODIUM_EXTRA : 1;
+  return win * percent * kind * ownEventTimes(deal, run) * works;
 }
 
 // the part a repair discount names, as its place in a ledger's hurt list
@@ -218,7 +232,14 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
 export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { lines:
   SponsorLine[]; bonuses: number } {
   const state = save.deals ?? (save.deals = newDeals()), day = today.day;
-  if (run.isFinished) eventRoll(state, run.rep, today);
+  if (run.isFinished) {
+    eventRoll(state, run.rep, today);
+    const brand = run.eventBrand ?? '';
+    const isTopThree = run.place >= 1 && run.place <= PODIUM_PLACES;
+    if (brand && isTopThree && !state.live.some((deal) => deal.brand === brand)) {
+      eventBrandOffer(state, run.rep, today, brand);
+    }
+  }
   if (state.live.length === 0 || !run.isFinished) {
     if (run.isBusted) {
       for (const deal of [...state.live].filter((each) => each.code === 'D1')) {

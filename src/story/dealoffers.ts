@@ -5,7 +5,7 @@
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
 import { DEAL_DRAW, DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_ROWS, DEAL_TYPES,
   DEAL_WINDOW_READING, DISTANCE_STEPS, HIGHER_PAY_FACTOR, WIRED_CODES, numberAtGrade,
-  splitDeal } from './dealdata.ts';
+  rowOf, splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
 import { bestGrade, stepOf } from './dealloyalty.ts';
 import { careerPoint } from './repscale.ts';
@@ -326,6 +326,32 @@ export function dailyRoll(state: DealsState, rep: number, today: StoryDay): Offe
     added.push(offer);
   }
   return added;
+}
+
+// the chance a top three in a sponsored event, with no deal from that sponsor, brings an offer
+// from it (PROPOSED)
+export const EVENT_BRAND_CHANCE = 0.5;
+
+/**
+ * The sponsor of an event you placed in the top three of, without a deal of theirs, may make an
+ * offer (one at a time, never above the most waiting).
+ * @param state the deals state, changed in place
+ * @param rep the player's rep
+ * @param today the Story day
+ * @param brand the event's sponsor
+ * @returns the offer added, or null
+ */
+export function eventBrandOffer(state: DealsState, rep: number, today: StoryDay, brand: string):
+  Offer | null {
+  const row = rowOf(brand), random = seededRandom(mixSeed(today.seed, state.rolls + 5000));
+  const entries = row ? allowedEntries(row, state) : [];
+  if (!row || !entries.length || rep < DEAL_MIN_REP || state.offers.length >= MAX_OPEN) return null;
+  if (!isInWindow(row, rep, state) || blockedBrands(state, today.day).has(brand)) return null;
+  if (random() >= EVENT_BRAND_CHANCE) return null;
+  const offer = buildOffer(random, row, entries[Math.floor(random() * entries.length)], state,
+    today.day, rep);
+  state.offers.push(offer);
+  return offer;
 }
 
 /**
