@@ -14,6 +14,7 @@ import { setValue, setPrice } from '../src/story/tyrebuy.ts';
 import { todaysStock } from '../src/story/spum.ts';
 import { offerFor } from '../src/story/sell.ts';
 import { TYRES } from '../src/cars.ts';
+import { restartSave } from '../src/story/save.ts';
 import { toDeals } from '../src/story/dealsave.ts';
 import { ROSTER } from '../src/cars.ts';
 import { stockLevels, STAT_NAMES } from '../src/carlevels.ts';
@@ -363,6 +364,10 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   check(held.deals.live.length === 0 && held.money > before - 1e9 && held.payments.some((p) => p.what === 'Clear-it bonus' && p.amount > 0), 'a held loan did not earn the bonus once');
   const prize = bankSave(); Bank.takeLoan(prize, 'short'); prize.loan.owed = 50; Bank.payFromPrize(prize, 5000);
   check(!prize.loan && prize.deals.live.length === 0 && prize.payments.some((p) => p.what === 'Clear-it bonus'), 'a loan cleared by a prize did not earn the bonus');
+  // RESTART STORY: a fresh save holds no deals, no loyalty and no unlocked stickers
+  const old = bankSave(); old.licences = ['driving']; old.tried = true; old.stickers = ['spum']; L.addLoyalty(old.deals, 'spum', 50);
+  const fresh = restartSave(old, 'game');
+  check(!fresh.deals && !(fresh.stickers ?? []).length && fresh.licences.includes('driving'), 'RESTART STORY kept deals or stickers');
   // the starter and the wired codes
   for (const code of ['T1', 'T2', 'T4', 'T5', 'T6', 'M2', 'M4', 'D2', 'D3', 'D4', 'D5']) check(D.WIRED_CODES.includes(code), 'not wired ' + code);
 }
