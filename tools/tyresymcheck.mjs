@@ -18,7 +18,7 @@ for (const row of ROSTER) {
   widths.add(tyreBox(spec, true).wid);
 }
 import { readFileSync } from 'node:fs';
-const painter = readFileSync(new URL('../src/render/cars.ts', import.meta.url), 'utf8');
+const painter = readFileSync(new URL('../src/render/liftcar.ts', import.meta.url), 'utf8');
 const fails = [];
 if (!painter.includes('liftTyreY(')) fails.push('the garage lift no longer places its tyres by liftTyreY');
 let tested = 0;
