@@ -49,6 +49,8 @@ const startsNow = (state: { goT?: number; t: number; heldT?: number }, speed: nu
 // corner 30-90 % -> 60-100 %; and sat behind
 // a car it PUSHES HARDER, up to HARDER faster the longer it is held.
 const HARDER = 0.03, HARDER_T = 4;
+// ?firstcorner: the backing off over which a driver starts no attack (ai/firstcorner.ts)
+const NO_DIVE_BACK = 0.3;
 
 /** Finds the car place on its path (and counts laps) from where it was last time. */
 export function advance(drv: Drv, car: AiCar) {
@@ -302,7 +304,8 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   const nxt = attack.scanCorners(lead, nearIdx, dt);
   const { cur, nextCorner, nextDist } = nxt;
   attack.endAttack(car, nearIdx, cur);
-  attack.startAttack(lead, nxt, speed, lineOff, latLim);
+  // (?firstcorner: no dive for a gap while backing off - ai/firstcorner.ts)
+  if ((state.fcBack ?? 0) <= NO_DIVE_BACK) attack.startAttack(lead, nxt, speed, lineOff, latLim);
   moves.towPass(car, lead, nxt, lineOff, latLim,
       pts[idx(nearIdx + Math.round(80 / path.sp))].turn);
   vMul = moves.yieldRoom(side, nxt, vMul);

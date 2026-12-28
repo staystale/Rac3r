@@ -48,6 +48,8 @@ export interface Traits {
   brakeShare?: number;
   paceCeil?: number;   // ?careerramp: the ceiling difficulty's base pace (ai/driverPedals.ts)
   paceK?: number;    // its speed plan's corner and braking grip x this (ai/tune.ts PACE)
+  careAware?: number;   // ?firstcorner: how far it looks and how soon it reacts, 0..1
+  careBack?: number;   // ?firstcorner: how far it backs off at the first corner, 0..1
   cornerGain?: number;   // ?cornerpace: the plan's grip x this on a dry circuit (cornerpace.ts)
   power?: number;    // its engine power share (a weak driver gives a little away)
 }
@@ -397,6 +399,9 @@ export interface CircuitState extends DriveOutState {
   behindT: number;
   goT?: number;   // drive: the time the car first moved off
   gridLat?: number;   // drive: set with goT, its offset from the line when it set off
+  // ?firstcorner (ai/firstcorner.ts): the opening's care and what it reads
+  fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
+  fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;
   wide?: number;   // drive: the width allowed while going round a car outside the usual edge
   wideUntil?: number;   // drive: set with wide
   // ai/stopDodge.ts: the stopped car in my way judged last, and how far off that judgement is

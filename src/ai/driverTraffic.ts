@@ -32,6 +32,11 @@ import type { SeenCar } from "./gapPick.ts";
 const WIDE = +(debugValue("WIDE") ?? 0.8), WIDE_SLOW = 2.5;
 // m more room alongside a car while easing from the grid lane onto the line
 const START_GAP = 1.3;
+// ?firstcorner at full backing off (ai/firstcorner.ts): m more room beside, m more room across that
+// counts a car as in my way, and the share more gap kept behind a car
+const CARE_SIDE_M = 0.5, CARE_CLEAR_M = 0.4, CARE_GAP = 0.5;
+// ?firstcorner: the share more of the way ahead that is read, at full awareness
+const CARE_LOOK = 0.4;
 // m/s under the leading car's speed a car giving way to it drops to (alongsideCar)
 const YIELD_V = 0.5;
 
@@ -188,7 +193,8 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   const { latT, startK, myLat } = env;
   if (fwd > -2.5) acc.side = acc.side || Math.sign(otherLat - myLat);
   acc.alg.push(otherLat);
-  const gapA = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits);
+  const gapA = SIDE_GAP + START_GAP * Math.max(startK, drv.state.fcBack ?? 0)
+    + passRoomOf(drv.traits) + CARE_SIDE_M * (drv.state.fcBack ?? 0);
   // who OWNS THE LINE (passed 11-04; owner: "if a car has the lead (half a car) over another car
   // they have the priority on racing line and the car behind even if it's side by side still
   // yields to it")
@@ -509,8 +515,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   const { traits, state } = drv;
   // (an open track driver passes with more room: ai/headway.ts)
   const wider = passRoomOf(traits);
-  const clear = 2.3 - 0.4 * traits.aggression + wider, gapF = (
-      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
+  const back = state.fcBack ?? 0;
+  const clear = 2.3 - 0.4 * traits.aggression + wider + CARE_CLEAR_M * back, gapF = (
+      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec) * (1 + CARE_GAP * back)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
     car, path, nearIdx, idx, speed, prec, prof, lineOff, latT, startK, latLim, myLat, clear, gapF
@@ -518,7 +525,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   const byRoad = !!state.roadRead && !!car._hwf;
   // the s ahead it reads the cars in, by skill (was 1.1 for everyone; ai/dodge.ts)
   // (the gap spotter's reading, the highway driver's 2.6 .. 3.8 s - ai/gapPick.ts)
-  const look = gapLook(traits.skill);
+  const look = gapLook(traits.skill) * (1 + CARE_LOOK * (state.fcAware ?? 0));
   const acc: CarsAcc = {
     dodgeT: 0, followCap: Infinity, conflict: false, lead: null, threat: null, side: 0, alg: []
   };

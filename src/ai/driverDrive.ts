@@ -23,6 +23,8 @@ import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
+import { FIX } from "../core/fixes.ts";
+import { careStep, paceCut } from "./firstcorner.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -304,7 +306,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
     : Math.max(0, Math.min(path.n - 1, pos)));
   let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
   const others = ctx.cars || [];
-  const push = battleStep(drv, car, others);
+  // (?firstcorner: the opening's care - ai/firstcorner.ts - no push while backing off)
+  const care = FIX.firstcorner ? careStep(drv, car, others, prof, dt) : null;
+  const push = care && care.back > 0 ? 1 + (battleStep(drv, car, others) - 1)
+    * Math.max(0, 1 - 2 * care.back) : battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
   // speeder's most)
   // ---- PIT STOPS (?pitstops): decide at the branch, the limiter, the stop in its box
@@ -317,6 +322,8 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
   let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill)
+  if (care && care.back > 0) vMul *= 1 - paceCut() * care.back;
+  if (care && care.cold < 1) vMul *= care.cold;
   const thrForce = mistakes.thrForce;
 
   // ---- the line and the start lane

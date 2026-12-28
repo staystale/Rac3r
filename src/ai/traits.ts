@@ -2,6 +2,7 @@
 import type { Difficulty, Traits } from "./types.ts";
 import { K_BRAKE } from "./line.ts";
 import { rankTraits } from "./cornerpace.ts";
+import { careTraits } from "./firstcorner.ts";
 import { FIX } from "../core/fixes.ts";
 import { debugValue } from "../core/debug.ts";
 import { SKILL_CENTRE, tuneOf, paceOf } from "./tune.ts";
@@ -212,6 +213,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune):
     paceK: paceOf(tune.pace ?? 0.5),
     ...(FIX.careerramp && tune.ceilPace ? { paceCeil: tune.ceilPace } : {}),
     ...rankTraits(tune.row ? tune.along : undefined),
+    ...careTraits(tune.row ? tune.along : undefined),
     seed: rngState,
   };
 }

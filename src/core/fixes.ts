@@ -758,8 +758,7 @@ export const FIX = {
   // ?topthree=1 (owner 12-27; with ?trophyset): only a podium finish lights and counts a trophy
   topthree: atLoad('topthree'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
-  // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
-  // classes and the tow table are as before
+  // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, as before
   cars26: atLoad('cars26'),
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
@@ -768,26 +767,24 @@ export const FIX = {
   // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
   // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
   // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
-  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
-  // home shuts every event
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed, a damaged car shuts all
   damagelook: atLoad('damagelook'),
-  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
-  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
-  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
-  // no place, and the results' REP line says what was really lost; off, as before
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, ?trophyhome): the last 10 fines of a Story career
+  // are kept as police tickets (story/tickets.ts), counted on the trophy wall and listed by a tap
+  // (menu/ticketlist.ts); a run the police ended shows no place; off, as before
   ticketlog: atLoad('ticketlog'),
-  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0; a warning on
-  // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
-  // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
+  // ?repfloor=1 (owner 12-26; with ?storycosts, ?storyhub): rep can fall below 0, warned at each
+  // drop and at -9, where a loss ends the career and START AGAIN keeps the licences
+  // (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0
   repfloor: atLoad('repfloor'),
   // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
   // never lifts onto two wheels by its grip alone (physics/tip.ts); ramps and slides still roll it
   lowstay: atLoad('lowstay'),
-  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
-  // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  // ?fairtouch=1 (12-27): on an ARDS lap a touch the other car made does not fail you
+  // (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
-  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
-  // track day) pauses the game as the || button does (game/comeback.ts); off, it goes on as before
+  // ?awaypause=1 (owner 12-27): the page left during a drive pauses the game as the || button
+  // does (game/comeback.ts); off, it goes on as before
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
@@ -797,4 +794,7 @@ export const FIX = {
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
   // a mix of ranks from rookies to experts, dealt as the career does (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
+  // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take the first corner
+  // with care by rank, pack and cold tyres (ai/firstcorner.ts); off, as before
+  firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
 };

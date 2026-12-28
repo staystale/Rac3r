@@ -17,6 +17,8 @@ import type { Solid } from '../world/types.ts';
 const BLINDS = new Set(['wall', 'pitwall', 'building', 'rock', 'woodfence']);
 // s: the reaction time - a top driver's, a weak one's
 const REACT_TOP = 0.25, REACT_WEAK = 0.6;
+// ?firstcorner: the share of the reaction time an aware driver saves at the first corner
+const AWARE_REACT = 0.35;
 // m: always known within this (beside, in the mirror)
 const NEAR_M = 10;
 // s: a pair's sight line is tested again after this (its answer kept between)
@@ -167,7 +169,8 @@ export function knownCars(state: { t: number; sights?: WeakMap<object, SightOf> 
  * @param other the other car
  * @returns it knows of it
  */
-export function knowsOf(state: { t: number; sights?: WeakMap<object, SightOf> }, skill: number,
+export function knowsOf(state: { t: number; fcAware?: number; sights?: WeakMap<object, SightOf> },
+  skill: number,
   car: AiCar, other: AiCar): boolean {
   if (Math.hypot(other.x - car.x, other.y - car.y) < NEAR_M) return true;
   const sights = (state.sights ??= new WeakMap());
@@ -183,5 +186,5 @@ export function knowsOf(state: { t: number; sights?: WeakMap<object, SightOf> },
     else if (sight.since === Infinity) sight.since = state.t;
   }
   const react = REACT_WEAK + (REACT_TOP - REACT_WEAK) * Math.max(0, Math.min(1, skill));
-  return sight.clear && state.t - sight.since >= react;
+  return sight.clear && state.t - sight.since >= react * (1 - AWARE_REACT * (state.fcAware ?? 0));
 }
