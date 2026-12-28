@@ -144,6 +144,7 @@ function rankOf(pairs) {
 const { carRangeOf } = await import('../../src/game/aiupgrades.ts');
 const { paceFigure, partsWorth } = await import('../../src/story/carpace.ts');
 const { specAt } = await import('../../src/seriesspec.ts');
+const isHurtNow = (car) => Object.values(hurtOf(car)).flat().reduce((sum, each) => sum + (+each || 0), 0) > 0.001;
 /** Each car's race: its place at a third, two thirds and the flag, its build as a share of the way to the limit, the seconds it spent close behind another car (and behind one of a lower rank), its tries (nose level with the car ahead) and passes, places lost, put backs and near stops. */
 function carsOf(track, all, order, front, laps) {
   const placeAt = (row, i) => !row ? null : 1 + row.filter((each) => each[0] > row[i][0]).length, level = (i) => (all[i].role === 'me' ? null : all[i].point);
@@ -161,7 +162,7 @@ function carsOf(track, all, order, front, laps) {
       near = close;
       const isSlow = t > 6 && row[i][1] < 4; if (isSlow && !wasSlow) stops++; wasSlow = isSlow;
     });
-    return { grid: f.grid, rank: f.rank, id, ups: f.levels ? [f.levels.engine, f.levels.body, f.levels.suspension, f.levels.drivetrain].join('/') : '', figure: figure && +figure.toFixed(2), stock: range && +range[0].toFixed(2), top: range && +range[1].toFixed(2), place: order.indexOf(f) + 1, third: placeAt(track[Math.floor(track.length / 3)], i), two: placeAt(track[Math.floor(track.length * 2 / 3)], i), best: f.laps.length ? +Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)).toFixed(2) : null, mean: f.laps.length ? +(f.laps.reduce((sum, lap) => sum + lap, 0) / f.laps.length).toFixed(2) : null, held, slower, tries, made, lost, fin: f.fin && +f.fin.toFixed(1), resets: f.resets, stops, hard: f.big, laps };
+    return { grid: f.grid, rank: f.rank, id, ups: f.levels ? [f.levels.engine, f.levels.body, f.levels.suspension, f.levels.drivetrain].join('/') : '', figure: figure && +figure.toFixed(2), stock: range && +range[0].toFixed(2), top: range && +range[1].toFixed(2), place: order.indexOf(f) + 1, third: placeAt(track[Math.floor(track.length / 3)], i), two: placeAt(track[Math.floor(track.length * 2 / 3)], i), best: f.laps.length ? +Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)).toFixed(2) : null, mean: f.laps.length ? +(f.laps.reduce((sum, lap) => sum + lap, 0) / f.laps.length).toFixed(2) : null, held, slower, tries, made, lost, fin: f.fin && +f.fin.toFixed(1), hurt: f.hurt || isHurtNow(f.car), resets: f.resets, stops, hard: f.big, laps };
   });
 }
 const RANK_ORDER = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
@@ -184,6 +185,8 @@ function causesOf(hits, track, all) {
 }
 // (FRONT=.87: ?statlimits' early fields with their front there on the climb, the slowest where he was)
 if (process.env.FRONT) { const { RANKED_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of RANKED_BY_REP.slice(0, 3)) { const at = +process.env.FRONT; row.slowest = Math.min(1, row.slowest / at); row.front = at; } }
+// (NORANKCARS=1: the better drivers' cars as before story/rankcars.ts, to compare)
+if (process.env.NORANKCARS) { const { RANK_CARS } = await import('../../src/story/rankcars.ts'); for (const rank of Object.keys(RANK_CARS)) delete RANK_CARS[rank]; }
 // (BUILDTOP=1: the front's cars built all the way to the limit; MORELAPS=1.6: so many times the laps)
 if (process.env.BUILDTOP) { const { BUILD_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of BUILD_BY_REP) row.front = +process.env.BUILDTOP; }
 function race(job) {
@@ -239,6 +242,7 @@ function race(job) {
     if (!isMe) tyresOut.push((role === 'front' ? '*' : '') + (car.spec.tyre?.id ?? 'pre-spun'));
     all.push({ touches: 0, touch20: 0, big20: 0, slow20: false, rank: isMe ? 'YOU' : blend?.[i].rank ?? named[i], role, point: isMe ? null : blend?.[i].point, grid: grid + 1, kind: isMe ? 'YOU' : role === 'front' ? 'FRONT' : named[i], car, drv, id: isMe ? myId : ids[i], levels, prog: null, lastQ: 0, laps: [], tl: 0, stuck: 0, resets: 0, big: 0, bill: 0, fin: null });
   }
+  const isHurt = isHurtNow;
   const bill = (f) => { if (f.role === 'me') f.bill += repairCost(f.id, f.levels, hurtOf(f.car)); };
   const putBack = (f, field) => {
     const c = f.car, rec = f.lastOn || { dist: 0, off: 1 }, side = Math.sign(rec.off) || 1;
@@ -246,7 +250,7 @@ function race(job) {
     const others = field.filter((o) => o !== f).map((o) => o.car);
     if (!isStage) dist = firstFree(dist, (at) => { const p = L.onTrack(sub, at, side * sub.width / 2, {}); return { x: p.x, y: p.y, heading: p.rot - side * RESET_ANG }; }, lapStepBack(sub), 0, { spec: c.spec, others });
     const p = L.onTrack(sub, dist, side * sub.width / 2, {});
-    bill(f); repair(c); reset(c, p.x, p.y, p.rot - side * RESET_ANG); f.drv.relocate(); f.stuck = 0; f.resets++;
+    bill(f); f.hurt ||= isHurt(c); repair(c); reset(c, p.x, p.y, p.rot - side * RESET_ANG); f.drv.relocate(); f.stuck = 0; f.resets++;
     f.lastOn = { dist, off: side * (sub.width / 2 - 0.5) };
   };
   // (every touch, and each second every car's way along and speed: what the touches come from)

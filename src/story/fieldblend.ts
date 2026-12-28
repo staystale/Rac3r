@@ -29,6 +29,7 @@ import { carRangeOf } from '../game/aiupgrades.ts';
 import { groundOf, paceFigure } from './carpace.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import type { Ground } from './carpace.ts';
+import { withRankCars } from './rankcars.ts';
 import { heatOf } from './rivalmix2.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import type { DriverKind, StoryEvent } from './events.ts';
@@ -434,9 +435,10 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
   const ranked = cars.map((entry) => ({ entry, reach: reachOf(entry) }))
     .sort((one, two) => two.reach - one.reach);
   const near = ranked.filter(({ reach }) => reach >= ranked[0].reach * (1 - NEAR_FIGURE)).length;
-  return { ...graded, pool: cars,
+  const dealt = { ...graded, pool: cars,
     quick: ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry),
     pick: slots.map((unused, order) => front.pick[0] + order), aims };
+  return graded.suspension === undefined ? dealt : withRankCars(dealt, field, pool);
 }
 
 /**
