@@ -52,15 +52,15 @@ const cost = (page) => page.evaluate((seconds) => new Promise((done) => {
   }, seconds * 1000);
 }), SECONDS);
 
-/** Throws the car at the lane out's gate position at 15 m/s and reports where it ends. */
+/** Throws the car at the lane out's gate position at 12 m/s from 4 m and reports where it ends. */
 const gateTest = (page, gateX, laneY) => page.evaluate(([gx, ly]) => new Promise((done) => {
   const game = window.__game, car = game.car;
   game.input.update = () => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0,
     shiftUp: false, shiftDown: false });
-  car.x = gx - 14;
+  car.x = gx - 4;
   car.y = ly;
   car.heading = 0;
-  car.vx = 15;
+  car.vx = 12;
   car.vy = 0;
   car.yawRate = 0;
   game.renderer.snap(car);
