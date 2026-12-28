@@ -59,6 +59,19 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
     .save.home), 'money', await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
     .save.money));
   await shot('4-moved-in');
+  // a reload: the home is the flat again, with its room for cars and sets
+  await page.reload();
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForTimeout(2000);
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await page.waitForFunction(`window.__game.level && window.__game.level.id === 'storyhub-${HOME}' && document.querySelector('.hmenu')`,
+    null, { timeout: 120000 });
+  console.log('after a reload', await page.evaluate(async () => {
+    const homes = await import('/src/story/homes.ts');
+    return JSON.stringify({ level: window.__game.level.id, home: homes.startHome().id,
+      cars: homes.startHome().cars, rack: homes.startHome().rack, own: homes.isOwnHome() });
+  }));
+  await shot('5-after-reload');
   await context.close();
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
