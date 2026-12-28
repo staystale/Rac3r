@@ -163,7 +163,7 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
         const most = { ...front, aims: field.map(() => Infinity) };
         const levels = stock && frontLevelsFor(most, entry, 1, at);
         if (levels && !fitsEvent(event, carId, levels)) {
-          say(outside++, event.id + ' ' + carId + ' at its most ' + Object.values(levels).join('/'));
+          say(outside++, event.id + ' ' + carId + ' at ' + Object.values(levels).join('/'));
         }
       }
       const pool = (front.pool ?? poolOf(event)).filter(canBeRival);
