@@ -4,7 +4,7 @@
 // purchase (story/homebuy.ts), so backing out or closing the game before it buys nothing.
 import { addElement, addButton } from './widgets.ts';
 import { pounds } from './storystrip.ts';
-import { startCard, addInfo } from './homeview.ts';
+import { startCard, addInfo, saleRows } from './homeview.ts';
 import type { ViewWays } from './homeview.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -177,6 +177,8 @@ function showTrackLock(menu: Menu, home: Home, ways: ViewWays, key: CarstleTrack
   canvas.height = 460;
   important(canvas, [['width', '100%'], ['height', 'auto']]);
   drawOutline(canvas, key);
+  const sale = saleRows(save);
+  if (sale.length) addInfo(box, 'MOVING HOME', sale);
   addInfo(box, "THIS CAN'T BE CHANGED", []);
   const done = (buy: (target: typeof save, bought: Home, track: string) => string | null) => () => {
     if (buy(storyStore().save!, home, key)) return;

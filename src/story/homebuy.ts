@@ -7,8 +7,45 @@ import { moveMoney, takeMortgage } from './bank.ts';
 import type { StorySave } from './save.ts';
 
 /** @returns the home the save holds (the caravan when none was bought) */
-export const homeOfSave = (save: StorySave): Home => HOMES.find((home) => home.id === save.home)
+export const homeOfSave = (save: StorySave): Home => LADDER.find((home) => home.id === save.home)
   ?? HOMES[0];
+
+/** What moving out of a home does with the one you leave. */
+export interface Sale {
+  /** the home sold (the caravan is worth nothing: none sold) */
+  home: Home;
+  /** pounds it sells for: its price in the table */
+  sellsFor: number;
+  /** pounds still owed on its mortgage, paid out of the sale */
+  owed: number;
+  /** pounds you get: the sale less what was owed */
+  youGet: number;
+}
+
+/**
+ * The sale of the home you live in when you buy a higher one: it sells at its price, what is still
+ * owed on its mortgage comes out of that, the rest is yours.
+ * @param save the save (not changed)
+ * @returns the sale (zeros when the home is worth nothing: the caravan)
+ */
+export function saleOf(save: StorySave): Sale {
+  const home = homeOfSave(save), sellsFor = home.price;
+  const owed = sellsFor > 0 ? Math.min(save.mortgage?.owed ?? 0, sellsFor) : 0;
+  return { home, sellsFor, owed, youGet: sellsFor - owed };
+}
+
+/**
+ * Does the sale in one go: the home is sold (a BARCLUNKS line), its mortgage paid off (another),
+ * the mortgage goes. Nothing is written for the caravan.
+ * @param save the save, changed in place
+ */
+function sellOldHome(save: StorySave): void {
+  const sale = saleOf(save);
+  if (!(sale.sellsFor > 0)) return;
+  moveMoney(save, 'Home sold - ' + sale.home.name, sale.sellsFor);
+  if (sale.owed > 0) moveMoney(save, 'Mortgage paid off', -sale.owed);
+  delete save.mortgage;
+}
 
 /**
  * Why a home cannot be bought now, in the words of the button.
@@ -22,24 +59,24 @@ export function homeBuyWhy(save: StorySave, home: Home): string | null {
   if (LADDER.indexOf(home) < LADDER.indexOf(mine)) return 'SMALLER THAN YOUR HOME';
   if (save.rep < home.rep) return 'REP ' + home.rep;
   if (!isBuyable(home)) return 'COMING';
-  if (save.mortgage) return 'PAY OFF YOUR MORTGAGE FIRST';
-  if (save.money < home.price) return 'NEED £' + (home.price - save.money).toLocaleString('en-GB');
+  const short = home.price - save.money - saleOf(save).youGet;
+  if (short > 0) return 'NEED £' + short.toLocaleString('en-GB');
   return null;
 }
 
 /**
- * Why a home cannot be bought on a mortgage now (the deposit is what is needed, and one mortgage at
- * a time), else why it cannot be bought at all.
+ * Why a home cannot be bought on a mortgage now (the deposit is what is needed; what the sale of
+ * your home brings counts), else why it cannot be bought at all.
  * @param save the save
  * @param home the home
  * @returns the reason, or null when the mortgage can be taken
  */
 export function homeMortgageWhy(save: StorySave, home: Home): string | null {
-  const why = homeBuyWhy({ ...save, money: Math.max(save.money, home.price) }, home);
+  const sale = saleOf(save).youGet;
+  const why = homeBuyWhy({ ...save, money: Math.max(save.money, home.price - sale) }, home);
   if (why) return why;
-  if (save.money < home.deposit) return 'NEED £' + (home.deposit - save.money)
-    .toLocaleString('en-GB');
-  return null;
+  const short = home.deposit - save.money - sale;
+  return short > 0 ? 'NEED £' + short.toLocaleString('en-GB') : null;
 }
 
 /**
@@ -51,6 +88,7 @@ export function homeMortgageWhy(save: StorySave, home: Home): string | null {
 export function buyHomeOnMortgage(save: StorySave, home: Home, track?: string): string | null {
   const why = homeMortgageWhy(save, home) ?? trackWhy(home, track);
   if (why) return why;
+  sellOldHome(save);
   takeMortgage(save, home.price, home.deposit, home.name);
   save.home = home.id;
   if (track) save.carstleTrack = track;
@@ -66,6 +104,7 @@ export function buyHomeOnMortgage(save: StorySave, home: Home, track?: string): 
 export function buyHome(save: StorySave, home: Home, track?: string): string | null {
   const why = homeBuyWhy(save, home) ?? trackWhy(home, track);
   if (why) return why;
+  sellOldHome(save);
   moveMoney(save, 'Home bought - ' + home.name, -home.price);
   save.home = home.id;
   if (track) save.carstleTrack = track;

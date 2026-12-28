@@ -1403,6 +1403,7 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
 
 // ?homebuy (only with HOMEBUY=1 STORYHUB=1 STORY=1): buying the flat in full, what it lifts (the home's
 // car room and rack), and that it survives a reload (the store) and the save code; the refusals
+const CASTLE_TOO = process.env.CARSTLE === '1';
 if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
   const HB = await import('../src/story/homebuy.ts');
   const HM = await import('../src/story/homes.ts');
@@ -1496,10 +1497,62 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
   check('homebuy: the mortgage survives the save code', 'save' in coded2
     && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
-  check('homebuy: a second home (in full or on a mortgage) needs the first mortgage paid off, '
-    + 'and says so', HB.homeBuyWhy({ ...owe, rep: 800, money: 1e6 }, HM.HOMES[3])
-    === 'PAY OFF YOUR MORTGAGE FIRST' && HB.homeMortgageWhy({ ...owe, rep: 800, money: 1e6 },
-    HM.HOMES[3]) === 'PAY OFF YOUR MORTGAGE FIRST');
+  // MOVING SELLS THE OLD HOME (the owner's): every home to every higher one, no / part / full
+  // mortgage on the old one, with a loan beside, in full and on the new mortgage, and short by 1
+  const MOVE = (CASTLE_TOO ? [...HM.HOMES, HM.CARSTLE] : HM.HOMES);
+  const trouble = [];
+  let moves = 0;
+  const movedSave = (oldHome, owedShare, loan) => {
+    const made = S.newSave('game');
+    made.rep = 1e5;
+    if (oldHome.price > 0) made.home = oldHome.id;
+    if (oldHome.price > 0 && owedShare > 0) {
+      made.mortgage = { owed: Math.round((oldHome.price - oldHome.deposit) * B.MORTGAGE.repay
+        * owedShare), share: 25, left: 20 };
+    }
+    if (loan) made.loan = { term: 'long', borrowed: 1000, owed: 700, share: 15, left: 10 };
+    return made;
+  };
+  for (const oldHome of HM.HOMES) for (const newHome of MOVE) {
+    if (MOVE.indexOf(newHome) <= MOVE.indexOf(oldHome)) continue;
+    for (const owedShare of [0, 0.4, 1]) for (const loan of [false, true]) {
+      if (oldHome.price === 0 && owedShare > 0) continue;
+      const track = newHome.id === 'carstle' ? 'a' : undefined, probe = movedSave(oldHome, owedShare, loan);
+      const sale = HB.saleOf(probe), tag = oldHome.id + '>' + newHome.id + ' m' + owedShare + (loan ? ' loan' : '');
+      for (const onMortgage of [false, true]) {
+        const need = (onMortgage ? newHome.deposit : newHome.price) - sale.youGet;
+        const act = (save) => (onMortgage ? HB.buyHomeOnMortgage : HB.buyHome)(save, newHome, track);
+        const short = movedSave(oldHome, owedShare, loan);
+        short.money = need - 1;
+        const before = JSON.stringify(short), refused = act(short);
+        moves++;
+        if (refused !== 'NEED £1' || JSON.stringify(short) !== before) trouble.push(tag + ' short: ' + refused);
+        const enough = movedSave(oldHome, owedShare, loan);
+        enough.money = need;
+        const loanBefore = JSON.stringify(enough.loan), result = act(enough);
+        const sold = enough.payments.filter((pay) => pay.what.startsWith('Home sold')).length;
+        const paidOff = enough.payments.filter((pay) => pay.what === 'Mortgage paid off').length;
+        const owedNew = onMortgage ? Math.round((newHome.price - newHome.deposit) * B.MORTGAGE.repay) : undefined;
+        const ok = result === null && enough.money === 0 && enough.home === newHome.id
+          && sold === (oldHome.price > 0 ? 1 : 0) && paidOff === (sale.owed > 0 ? 1 : 0)
+          && JSON.stringify(enough.loan) === loanBefore && enough.mortgage?.owed === owedNew
+          && HB.buyHome(enough, newHome, track) === 'YOURS'
+          && enough.payments.filter((pay) => pay.what.startsWith('Home sold')).length === sold;
+        if (!ok) trouble.push(tag + (onMortgage ? ' on a mortgage' : ' in full') + ' bought: ' + result);
+        const coded = S.decodeSave(S.encodeSave(enough, { name: 'Ann', raceNum: 7 }));
+        if (!('save' in coded) || coded.save.home !== newHome.id
+          || coded.save.mortgage?.owed !== owedNew) trouble.push(tag + ' code');
+      }
+    }
+  }
+  check('homebuy: moving sells the old home at its price, its mortgage comes out of that, the rest '
+    + 'is yours, then the new one is paid (full or deposit): ' + moves + ' moves, short by one '
+    + 'refused with nothing changed, the loan untouched, sold once, the save code keeps it'
+    + (trouble.length ? ' - ' + trouble.slice(0, 4).join(' | ') : ''), trouble.length === 0);
+  check('homebuy: the caravan sells for nothing (no sale line), the sale rows of a flat with '
+    + 'a mortgage are what it sells for, what is owed, what you get', HB.saleOf(movedSave(HM.HOMES[0], 0, false)).sellsFor === 0
+    && HB.saleOf(movedSave(HM.HOMES[1], 0.4, false)).youGet === 9500 - HB.saleOf(movedSave(HM.HOMES[1],
+      0.4, false)).owed);
   let greedy = 0;
   for (const prize of [1, 7, 40, 99, 100, 333, 1000, 5000, 123456]) {
     for (const share of [15, 25, 40]) {
