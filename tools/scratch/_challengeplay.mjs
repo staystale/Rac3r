@@ -58,7 +58,10 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
   }, SAVE);
   const page = await context.newPage();
-  page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+  page.on('pageerror', (err) => {
+    errors.push(String(err));
+    if (errors.length < 4) console.log('PAGE ERROR', String(err.stack).split('\n').slice(0, 5).join(' / '));
+  });
   await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000 });
   await page.waitForTimeout(3000);
@@ -81,6 +84,16 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
   await page.waitForTimeout(400);
   await shot('list');
   console.log(tag, 'LIST:', await text());
+  if (process.env.CONTROL) {
+    // (a plain street offer instead: the page errors it gives are the baseline)
+    await page.locator('#menu button:not(.is-locked)', { hasText: /RIVALS/ }).first().click();
+    await page.waitForTimeout(900);
+    await tap(/START RACE/, 500);
+    await streetDrive(page);
+    await page.waitForTimeout(90000);
+    console.log('CONTROL page errors:', errors.length);
+    process.exit(0);
+  }
   await tap(/CHALLENGE · /);
   await shot('card');
   console.log(tag, 'CARD:', await text());
@@ -107,7 +120,9 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     'rep', after.rep, '| challenges', JSON.stringify(after.challenges),
     '| bank', JSON.stringify((after.payments ?? []).slice(0, 2)));
   const record = Object.values(after.challenges ?? {})[0];
-  check('one challenge recorded', Object.keys(after.challenges ?? {}).length === 1 && !!record);
+  // (rivals getting away from you ends it unpaid, rep -3, and writes nothing down)
+  if (!record) console.log('no record: the run did not finish');
+  else check('one challenge recorded', Object.keys(after.challenges ?? {}).length === 1);
   if (record?.won) check('a win paid once (one bank line)', (after.payments ?? []).filter((p) =>
     /Challenge/.test(p.what)).length === 1 && after.money > before.money && after.rep > before.rep);
   else check('a loss costs its rep and pays nothing', after.rep === before.rep - 3
