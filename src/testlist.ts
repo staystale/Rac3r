@@ -43,6 +43,20 @@ export const TEST_LIST: TestEntry[] = [
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
+  { id: 'cornerpace', added: '2026-12-28', name: 'Quicker rivals, dry circuits (?cornerpace=1)',
+    where: 'Story link + &cornerpace=1: a dry circuit event, SEMI-PRO or better rivals',
+    try: 'Race at 400+ rep. Higher ranks brake and corner faster, EXPERT most; rain, gravel, '
+      + 'grass drive as before.',
+    wrong: 'Rivals off the road or spinning more than before; rookies or amateurs different.' },
+  { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
+    where: 'Any link + &pembank=1: Pembreezy, the bend at about 400 m of the lap',
+    try: 'Drive the lap: the grass bank and its fence beside that bend are back from the road.',
+    wrong: 'A hump or fence still on the road, a floating bank, a gap in the fence.' },
+  { id: 'rankslider', added: '2026-12-28', name: 'Rivals rank slider in Test (?rankslider=1)',
+    where: 'Story link + &rankslider=1&cornerpace=1: TEST MODE, a track, VS AI',
+    try: 'Under VS AI a RIVALS slider, the rank in big letters, ROOKIE to EXPERT; it stays after '
+      + 'a reload. Race at each: EXPERT drives as the career EXPERT.',
+    wrong: 'The slider with SOLO, rank not kept, no difference between ranks, other rows moved.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
