@@ -1,5 +1,6 @@
 // menu/racername.ts - how a racer is named on the results (?names): an AI racer its number and
-// driver name (the surname alone, cut with an ellipsis, on a phone-portrait screen), the player
+// driver name (the surname alone, cut with an ellipsis, on a phone-portrait screen; the name
+// alone when its car wears no number), the player
 // the name set in SETTINGS (YOU when none). Off: #number and YOU, as before; with ?racenum a
 // number is written bare (14, 7 LOBE: in the pixel font #14 reads like a price).
 import type { ResultRow } from './menutypes.ts';
@@ -62,5 +63,7 @@ function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boole
   if (racer.player) return narrow ? cutName(own, room) : own;
   if (!full) return numText(racer.num);
   if (podium) return cutName(full.split(' ').pop()!, room);
-  return numText(racer.num) + ' ' + (narrow ? cutName(full.split(' ').pop()!, room) : full);
+  const name = narrow ? cutName(full.split(' ').pop()!, room) : full;
+  // (a rival whose car wears no number, in a street race, is listed without one)
+  return racer.car.spec.num ? numText(racer.num) + ' ' + name : name;
 }
