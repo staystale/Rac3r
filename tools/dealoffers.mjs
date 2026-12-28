@@ -7,8 +7,9 @@ import { STICKER_SPOTS } from '../src/stickers.ts';
 import * as D from '../src/story/dealdata.ts';
 import * as O from '../src/story/dealoffers.ts';
 import * as S from '../src/story/dealsign.ts';
+import * as Pay from '../src/story/dealpay.ts';
 import * as V from '../src/story/dealvalue.ts';
-import { careerPoint } from '../src/story/repscale.ts';
+import { careerPoint, repAtPoint } from '../src/story/repscale.ts';
 import { seededRandom, storyDay } from '../src/story/storyday.ts';
 import { brandOf } from '../src/stickers.ts';
 
@@ -80,27 +81,51 @@ for (const rep of REPS) {
   }
   const capped = V.capBonus(lines, rep);
   console.log(`ALL KINDS AT ONCE, best deal of each kind (grade rank+1), every condition met in one win:\n  ${lines.length} pay lines = ${pound(capped.sum)} (${percent(capped.sum / win)} of a win); cap ${percent(V.BONUS_CAP)} = ${pound(V.BONUS_CAP * win)}; kept ${pound(capped.kept)}, cut by the cap ${pound(capped.cut)}; plus discounts worth about ${pound(savings.reduce((a, b) => a + b, 0))} an event`);
-  // D. the faucet: sign everything offered, never race: fees a day and live deals
-  const save = { stickers: [] }, stickers = {};
-  const career = O.newDeals();
-  let fees = 0, signed = 0;
-  for (let day = 0; day < 120; day += 1) {
-    const today = storyDay((20000 + day) * 86400000 + 43200000);
-    O.dailyRoll(career, scale, today); O.eventRoll(career, scale, today);
-    for (const offer of [...career.offers]) {
-      const spot = D.DEAL_TYPES[offer.code].stickerSpot ? (S.freeSpots(stickers)[0] ?? STICKER_SPOTS[day % 5].id) : '';
-      if (S.signDeal(save, career, offer.id, stickers, spot, today.day)) { fees += V.signingFee(rep, offer.grade, offer.brand); signed += 1; }
+  // D. the faucet: sign everything offered, (1) never race, (2) race one event a day (a win each day)
+  for (const races of [false, true]) {
+    const save = { stickers: [], money: 0, payments: [] }, stickers = {};
+    const career = O.newDeals();
+    let fees = 0, signed = 0;
+    for (let day = 0; day < 120; day += 1) {
+      const today = storyDay((20000 + day) * 86400000 + 43200000);
+      O.dailyRoll(career, scale, today);
+      for (const offer of [...career.offers]) {
+        const spot = D.DEAL_TYPES[offer.code].stickerSpot ? (S.freeSpots(stickers)[0] ?? STICKER_SPOTS[day % 5].id) : '';
+        if (S.signDeal(save, career, offer.id, stickers, spot, today.day, rep)) signed += 1;
+      }
+      if (races) fees += Pay.eventRaced(save, career, today.day);
+      O.eventRoll(career, scale, today);
     }
+    console.log(`SIGN EVERYTHING, ${races ? 'RACE ONE EVENT A DAY' : 'NEVER RACE'}, 120 days: ${signed} signed, fees paid ${pound(fees)} = ${pound(fees / 120)} a day = ${percent(fees / 120 / win)} of the day's win base`);
   }
-  console.log(`SIGN-EVERYTHING, no racing, 120 days: ${signed} signed, signing fees ${pound(fees)} = ${pound(fees / 120)} a day = ${percent(fees / 120 / win)} of a win a day`);
 }
-console.log('\nMONEY LOOPS (arithmetic on the game\'s own shares):');
-console.log(' tyres: bought at up to -50%, a used set sells for 3% of its new price (tyrebuy TYRE_SELL_SHARE): no gain.');
-console.log(' parts: sell-back is 50% of the price (carworth SELL_BACK_SHARE). One parts discount up to -50% breaks even; a parts');
-console.log('   brand (P1, kind PARTS) AND a maker (M3, kind MAKER) are different kinds, so both can be live: -50% and -50% pay 25%,');
-console.log('   sell back 50%: +25% of the list price for free. PROPOSED fix: all discounts on one purchase together never over 45%.');
-console.log(' cars: sells for 60-80% of worth (carworth SELL_SHARE). CASH 4 CLUNKERS/D2 up to +20% on a sale: 0.8 x 1.2 = 96% of worth.');
-console.log('   Buy under 96% of worth (a dealer D5 or maker M2 discount of 4% or more) and the round trip makes money. PROPOSED fix: a car bought');
-console.log('   with a discount sells without the sale bonus, or the sale bonus is capped so the sale never beats the price paid.');
-console.log(' signing fee: see SIGN-EVERYTHING above; PROPOSED: the fee is paid after the first event raced under the deal, and a brand that');
-console.log('   you ended stays away ' + O.COOLDOWN_DAYS + ' days (built: ended list); signing the same brand again pays a quarter of the fee.');
+
+// THE DRAW: brand by weight (makers are 67 of 105 brands) against kind first, 600 rolls a rep
+console.log('\nTHE DRAW: share of offers by kind, brand-first (now) | kind-first');
+for (const rep of REPS) {
+  const share = {};
+  for (const draw of ['brand', 'kind']) {
+    const random = seededRandom(rep * 13 + 5), pool = settled(), counts = {};
+    for (let each = 0; each < 600; each += 1) {
+      const offer = O.rollOffer(random, scaleOf(rep), pool, 20000, draw);
+      if (!offer) break;
+      const kind = D.rowOf(offer.brand).kind; counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    share[draw] = counts;
+  }
+  const kinds = [...new Set([...Object.keys(share.brand), ...Object.keys(share.kind)])];
+  console.log('rep ' + String(rep).padEnd(5) + kinds.map((kind) => kind + ' ' + Math.round((share.brand[kind] ?? 0) / 6) + '|' + Math.round((share.kind[kind] ?? 0) / 6)).join('  '));
+}
+
+// THE WINDOWS READ AS PLACES IN THE CAREER (career points): when each kind opens and closes in rep
+console.log('\nWINDOWS AS CAREER POINTS, by kind: first open - last close, in points, and the rep that point comes at (repAtPoint)');
+for (const kind of D.DEAL_KINDS.filter((entry) => entry.id !== 'place')) {
+  const rows = D.DEAL_ROWS.filter((row) => row.kind === kind.id);
+  const from = Math.min(...rows.map((row) => row.from)), to = Math.max(...rows.map((row) => row.to));
+  const gaps = [];
+  const sorted = [...rows].sort((left, right) => left.from - right.from);
+  let reach = sorted[0].to;
+  for (const row of sorted) { if (row.from > reach) gaps.push(reach + '-' + row.from); reach = Math.max(reach, row.to); }
+  console.log(kind.name.padEnd(13) + ' point ' + from + ' - ' + (to === Infinity ? 'open' : to) + '  = rep ' + repAtPoint(from) + ' - ' + (to === Infinity ? 'open' : repAtPoint(to)) + (gaps.length ? '  GAP in points ' + gaps.join(',') : ''));
+}
+console.log('\nMONEY LOOPS: see tools/dealscheck.mjs (a loop over every deal pair, car and part; the best discount counts and a discounted buy never sells for more than paid).');

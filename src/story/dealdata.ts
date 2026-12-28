@@ -141,6 +141,11 @@ export interface DealRow {
   note?: string;
 }
 
+// how an offer's sponsor is drawn: 'brand' = every brand by its weight (the makers, 67 of 105
+// brands, are most of what is offered); 'kind' = a KIND of sponsor among those that can offer, then
+// a brand of it by the weights. THE OWNER'S TO CHANGE.
+export const DEAL_DRAW: 'brand' | 'kind' = 'brand';
+
 const OPEN = Infinity;
 const row = (brand: string, kind: DealKind, rank: number, from: number, to: number,
   deals: string, extra: Partial<DealRow> = {}): DealRow => ({ brand, kind, rank, from, to,

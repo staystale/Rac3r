@@ -8,6 +8,7 @@ import type { DealsState, LiveDeal, Offer } from './dealoffers.ts';
 import { grantSticker } from './stickerdeals.ts';
 import { STICKER_SPOTS, brandOf } from '../stickers.ts';
 import type { CarStickers } from '../stickers.ts';
+import { FEE_AGAIN_SHARE, signingFee } from './dealvalue.ts';
 import type { StorySave } from './save.ts';
 
 /** What signing an offer would do, said before it is done. */
@@ -65,6 +66,10 @@ export function planSign(state: DealsState, offer: Offer, stickers: CarStickers,
   return plan;
 }
 
+/** @returns the brand has had a deal before (it ended, or events were raced under it) */
+const seenBefore = (state: DealsState, brand: string): boolean => state.ended.some(
+  (each) => each.brand === brand) || state.done.some((each) => each.brand === brand);
+
 /**
  * Ends a live deal (it is written to the ended list: its sponsor stays away for a while).
  * @param state the deals state, changed in place
@@ -75,7 +80,7 @@ export function planSign(state: DealsState, offer: Offer, stickers: CarStickers,
 export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: boolean): void {
   state.live = state.live.filter((each) => each !== deal);
   state.ended = [...state.ended, { brand: deal.brand, day }].slice(-60);
-  if (broken) state.results = [...state.results, 'broken'].slice(-10);
+  if (broken) state.results = [...state.results, 'broken' as const].slice(-10);
 }
 
 /**
@@ -87,10 +92,11 @@ export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: 
  * @param stickers the car's stickers, changed in place (the spot)
  * @param spot the spot ('' for none)
  * @param day the Story day
+ * @param rep the player's rep (the signing fee is of its win base)
  * @returns the live deal, or null (the plan said no)
  */
 export function signDeal(save: StorySave, state: DealsState, offerId: string,
-  stickers: CarStickers, spot: string, day: number): LiveDeal | null {
+  stickers: CarStickers, spot: string, day: number, rep: number): LiveDeal | null {
   const offer = state.offers.find((each) => each.id === offerId);
   if (!offer) return null;
   const plan = planSign(state, offer, stickers, spot);
@@ -100,7 +106,9 @@ export function signDeal(save: StorySave, state: DealsState, offerId: string,
   if (plan.endsDeal && plan.endsDeal !== plan.replaces) endDeal(state, plan.endsDeal, day, false);
   const deal: LiveDeal = { id: offer.id, brand: offer.brand, kind: row.kind, code: offer.code,
     param: offer.param, grade: offer.grade, variant: offer.variant, value: offer.value,
-    second: offer.second, left: offer.length, signedDay: day, spot: plan.needsSpot ? spot : '' };
+    second: offer.second, left: offer.length, signedDay: day, spot: plan.needsSpot ? spot : '',
+    feeDue: Math.round(signingFee(rep, offer.grade, offer.brand) * (seenBefore(state, offer.brand)
+      ? FEE_AGAIN_SHARE : 1)), earned: 0 };
   state.offers = state.offers.filter((each) => each.id !== offerId);
   state.live.push(deal);
   grantSticker(save, offer.brand);

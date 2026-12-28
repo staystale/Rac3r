@@ -4,7 +4,7 @@
 // storage key is its own, apart from the Test mode profile. docs/specs/story-stage1.md.
 import { FIX } from '../core/fixes.ts';
 import { cleanStickers } from '../stickers.ts';
-import { toDeals } from './dealsave.ts';
+import { paidField, toDeals } from './dealsave.ts';
 import type { DealsState } from './dealoffers.ts';
 import type { CarStickers } from '../stickers.ts';
 import { STAT_NAMES, stockLevels } from '../carlevels.ts';
@@ -80,6 +80,9 @@ export interface OwnedCar {
   /** ?storypaint: its own paint (menu/storycars.ts storyDress): none saved yet = not taken from
    * the profile yet, {} = the car's own colours */
   paint?: OwnedPaint;
+  /** ?deals: pounds paid where a sponsor's discount was used - 'car' for the car, 'engine3' for a
+   * level of a part: nothing bought on a discount ever sells for more (story/carworth.ts) */
+  paid?: Record<string, number>;
 }
 
 /** The colours of one owned car: body, second, third, rims (empty = stock) and the spokes. */
@@ -430,7 +433,7 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
     used.add(carUid);
     cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data),
       ...setField(data.set), ...owedField(data), ...usesField(data),
-      ...paintField(data) });
+      ...paintField(data), ...paidField(data) });
   }
   return cars;
 }

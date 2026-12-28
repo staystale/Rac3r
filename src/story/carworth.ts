@@ -58,6 +58,9 @@ function cameTotal(carId: string, came: CarLevels): number {
 export function partPay(car: OwnedCar, stat: StatName, level: number): number {
   const came = cameWith(car), price = stepPrice(car.carId, stat, level);
   let pay = price * SELL_BACK_SHARE;
+  // (a part bought on a sponsor's discount never sells back for more than was paid)
+  const paid = car.paid?.[stat + level];
+  if (paid !== undefined) pay = Math.min(pay, paid);
   if (came && level <= came[stat]) {
     pay = Math.min(pay, wholeOffer(car, came) * STRIP_PAY * price / cameTotal(car.carId, came));
   }
@@ -95,5 +98,26 @@ export function repairedOffer(car: OwnedCar): number {
  */
 export function standingOffer(car: OwnedCar): number {
   const repaired = repairedOffer(car);
-  return Math.max(repaired * SCRAP_SHARE, repaired - (car.owed ?? 0));
+  return Math.min(saleCap(car), Math.max(repaired * SCRAP_SHARE, repaired - (car.owed ?? 0)));
+}
+
+/**
+ * The most a car bought on a sponsor's discount may ever sell for: what was paid for it, and for
+ * the parts bought since (the price paid where it was discounted, else the list price). A car or
+ * part bought at full price has no record and no limit here.
+ * @param car the car
+ * @returns pounds (Infinity: the car was not bought on a discount)
+ */
+export function saleCap(car: OwnedCar): number {
+  const carPaid = car.paid?.car;
+  if (carPaid === undefined) return Infinity;
+  const came = cameWith(car);
+  let total = carPaid;
+  for (const stat of STAT_NAMES) {
+    for (let level = (came ? came[stat] : car.levels[stat]) + 1; level <= car.levels[stat];
+      level++) {
+      total += car.paid?.[stat + level] ?? stepPrice(car.carId, stat, level);
+    }
+  }
+  return total;
 }

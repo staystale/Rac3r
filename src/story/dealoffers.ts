@@ -3,8 +3,8 @@
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_ROWS, DEAL_TYPES, DISTANCE_STEPS, HIGHER_PAY_FACTOR, numberAtGrade, splitDeal }
-  from './dealdata.ts';
+import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DISTANCE_STEPS, HIGHER_PAY_FACTOR, numberAtGrade,
+  splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
@@ -50,6 +50,8 @@ export interface LiveDeal {
   left: number;   // events (or payments) left
   signedDay: number;
   spot: string;   // the sticker spot it holds ('' for none)
+  feeDue: number;   // the signing fee still to pay: paid after the first event raced under it
+  earned: number;   // pounds the deal has paid so far
 }
 
 /** All the deals' state in the save (every field optional on load: old saves have none). */
@@ -201,29 +203,61 @@ export function buildOffer(random: () => number, row: DealRow, entry: string, st
     value: roundFigure(raw, type.reward), second, length, expires: day + OFFER_DAYS };
 }
 
+/** @returns the index a share of a list of weights falls on (-1 when they are all nothing) */
+function indexByWeight(random: () => number, weights: number[]): number {
+  const total = weights.reduce((sum, each) => sum + each, 0);
+  if (!(total > 0)) return -1;
+  let pick = random() * total;
+  let index = 0;
+  while (index < weights.length - 1 && pick >= weights[index]) {
+    pick -= weights[index];
+    index += 1;
+  }
+  return index;
+}
+
+/**
+ * The row that offers: by its weight among all, or (draw 'kind') a kind of sponsor first, every
+ * kind that can offer alike but for the boost of the one you use most, then a row of it.
+ * @param random the seeded source
+ * @param pool the rows that may offer
+ * @param rep the player's rep
+ * @param state the deals state
+ * @param draw how to draw
+ * @returns the row, or null
+ */
+function pickRow(random: () => number, pool: DealRow[], rep: number, state: DealsState,
+  draw: 'brand' | 'kind'): DealRow | null {
+  const weights = pool.map((each) => weightOf(each, rep, state));
+  if (draw === 'brand') return pool[indexByWeight(random, weights)] ?? null;
+  const kinds = [...new Set(pool.filter((each, at) => weights[at] > 0).map((each) => each.kind))];
+  const kindWeights = kinds.map((kind) => Math.max(1, ...pool.filter((each) => each.kind === kind)
+    .map((each) => boostOf(each, state))));
+  const kind = kinds[indexByWeight(random, kindWeights)];
+  if (!kind) return null;
+  const inKind = pool.map((each, at) => (each.kind === kind ? weights[at] : 0));
+  return pool[indexByWeight(random, inKind)] ?? null;
+}
+
 /**
  * Picks one new offer for the player (nothing is added: see addOffer).
  * @param random the seeded source
  * @param rep the player's rep
  * @param state the deals state
  * @param day the Story day
+ * @param draw how the sponsor is drawn (the data's choice by default)
  * @returns the offer, or null (nobody can offer)
  */
 export function rollOffer(random: () => number, rep: number, state: DealsState,
-  day: number): Offer | null {
+  day: number, draw: 'brand' | 'kind' = DEAL_DRAW): Offer | null {
   const blocked = blockedBrands(state, day);
   const isFirst = !state.done.length && !state.live.length && !state.offers.length
     && !state.ended.length && state.counter === 0;
   const starter = DEAL_ROWS.find((each) => each.brand === STARTER);
   const pool = isFirst && starter && isInWindow(starter, rep) ? [starter]
     : DEAL_ROWS.filter((each) => !blocked.has(each.brand) && allowedEntries(each, state).length);
-  const weights = pool.map((each) => weightOf(each, rep, state));
-  const total = weights.reduce((sum, each) => sum + each, 0);
-  if (!(total > 0)) return null;
-  let pick = random() * total;
-  let index = 0;
-  while (index < pool.length - 1 && pick >= weights[index]) { pick -= weights[index]; index += 1; }
-  const row = pool[index];
+  const row = pickRow(random, pool, rep, state, draw);
+  if (!row) return null;
   // (the starter's first offer is its tyre deal: you already run SPUM's tyres)
   const entries = isFirst ? ['T1'] : allowedEntries(row, state);
   return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day);

@@ -54,7 +54,8 @@ function toLive(list: unknown): LiveDeal[] {
     const data = item as Record<string, unknown>;
     const spot = SPOTS.includes(String(data.spot)) ? String(data.spot) : '';
     out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000),
-      signedDay: whole(data.signedDay), spot });
+      signedDay: whole(data.signedDay), spot, feeDue: whole(data.feeDue),
+      earned: whole(data.earned) });
   }
   return out;
 }
@@ -96,4 +97,19 @@ export function toDeals(value: unknown): DealsState | undefined {
     ended: toPairs(data.ended, 'day') as DealsState['ended'], results, form: toForm(data.form),
     day: typeof data.day === 'number' && data.day >= -1 ? Math.floor(data.day) : -1,
     rolls: whole(data.rolls), counter: whole(data.counter) };
+}
+
+/**
+ * An owned car's record of pounds paid on a sponsor's discount, from anything.
+ * @param data the car's parsed entry
+ * @returns the field when it holds any record
+ */
+export function paidField(data: Record<string, unknown>): { paid?: Record<string, number> } {
+  const raw = data.paid;
+  if (!raw || typeof raw !== 'object') return {};
+  const paid: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>).slice(0, 40)) {
+    if (/^(car|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
+  }
+  return Object.keys(paid).length ? { paid } : {};
 }

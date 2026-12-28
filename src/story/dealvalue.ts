@@ -19,6 +19,8 @@ const SHOW_CAP_PERCENT = 15;
 // the "big signing fee" sponsors (PROPOSED)
 const FEE_SHARE_PER_GRADE = 0.05;
 export const BIG_FEE_BRANDS = ['gulp', 'marteeny'];
+// signing the same brand again pays this share of the fee (PROPOSED; foreman 12-28)
+export const FEE_AGAIN_SHARE = 0.25;
 // the field the win base is read at: the middle of the field sizes (8 cars)
 const FIELD = 8;
 
