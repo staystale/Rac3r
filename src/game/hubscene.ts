@@ -1,16 +1,17 @@
 // game/hubscene.ts - THE STORY HUB'S VIEW (?storyhub; docs/specs/story-hub.md): the camera is held
 // on your pitch, zoomed out, in the part of the screen the menu does not cover; GARAGE eases in on
-// your vehicle and back. The hub level is the game's own level (world/levels/storyhub.ts), run in
+// your vehicle and back. The hub level is the game's own level (levels/homes/build.ts), run in
 // the menu mode with no driver: the vehicle stands, held (game/sim.ts), engine off. Nothing here
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
+import { homeScene, homeRackSpots } from '../world/levels/homes/scene.ts';
 import { wearLook } from '../hurtwear.ts';
-import { myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
 import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
+import { LEVEL } from '../world/state.ts';
 import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
 import { canFlyFields, dropFields, flyInFields, flyOutFields, settleFlyTail } from './flyfields.ts';
@@ -21,11 +22,9 @@ export interface Free { x: number; y: number; w: number; h: number }
 /** A held view: its centre (m) and zoom. */
 interface Scene { x: number; y: number; zoom: number }
 
-// m: how much of the park the view wants to show across and down at least (the pitch and some
-// neighbours); the zoom the garage eases in to; s the ease takes
-// m: the view sits this far east of the pitch (west: your neighbour's static shows beside yours)
-const LOOK_EAST_M = -4;
-const WANT_M = { w: 56, h: 40 }, GARAGE_ZOOM = 1.15, EASE_S = 0.7;
+// the zoom the garage eases in to; s the ease takes (the view's centre and the ground it wants
+// to show are the home scene's: world/levels/homes)
+const GARAGE_ZOOM = 1.15, EASE_S = 0.7;
 // where a hub with no vehicle keeps the (hidden) player car: on the public road, out of view
 const HIDDEN = { x: 190, y: 70 };
 
@@ -46,8 +45,8 @@ let easing = 0;
 // the view is held close in on the vehicle (the purchase's landing): holdPitch leaves it be
 let isCloseUp = false;
 
-/** @returns the pitch's middle, m: the point the view centres on */
-const pitchMiddle = () => ({ x: myPitch().pad.x + LOOK_EAST_M, y: myPitch().pad.y });
+/** @returns the home's view centre, m: the point the view centres on */
+const pitchMiddle = () => ({ x: homeScene().view.x, y: homeScene().view.y });
 
 /**
  * The view that puts a world point in the middle of a free rectangle at a zoom.
@@ -68,8 +67,8 @@ function viewAt(spot: { x: number; y: number }, zoom: number, area: Free): Scene
  * @returns the zoom
  */
 function fitZoom(area: Free): number {
-  const ppm = basePpm();
-  return Math.max(ZOOM_MIN, Math.min(1, area.w / (ppm * WANT_M.w), area.h / (ppm * WANT_M.h)));
+  const ppm = basePpm(), { wantW, wantH, minZoom } = homeScene().view;
+  return Math.max(minZoom ?? ZOOM_MIN, Math.min(1, area.w / (ppm * wantW), area.h / (ppm * wantH)));
 }
 
 /**
@@ -200,7 +199,7 @@ const RACK_PAD_M = 2, RACK_ZOOM_MAX = 2;
  * @param cars the corners of the parked cars, m
  */
 export function frameRack(sets: number, area: Free, cars: { x: number; y: number }[]): void {
-  const points = [...rackSpots(Math.max(1, sets)).map((spot) => ({ x: spot[0], y: spot[1] })),
+  const points = [...homeRackSpots(Math.max(1, sets)).map((spot) => ({ x: spot[0], y: spot[1] })),
     ...cars], ppm = basePpm();
   const columns = points.map((spot) => spot.x), rows = points.map((spot) => spot.y);
   const west = Math.min(...columns) - RACK_PAD_M, east = Math.max(...columns) + RACK_PAD_M;
@@ -230,6 +229,36 @@ export function zoomBack(): void {
 }
 
 /**
+ * After a change of scene (?homebuy VIEW and the way back): keeps the picture blurred and dimmed,
+ * as the fly does, until the ground in the held view is painted (the fly's own tile preparation),
+ * so nobody sees unpainted ground; then lets go and calls on.
+ * @param done called when the ground is ready
+ */
+export function readyView(done: () => void): void {
+  const view = current, prep = shared.renderer.flyPrep;
+  if (!view || !prep) {
+    done();
+    return;
+  }
+  shared.canvas.style.filter = filterAt(1);
+  readyViews([{ x: view.x, y: view.y, zoom: view.zoom }], PREP_CAP_MS, () => undefined, () => {
+    prep.end();
+    shared.canvas.style.filter = '';
+    done();
+  });
+}
+
+/**
+ * ?houseplate: puts the house number on the plate of the scene on show (the plate is part of the
+ * level from the start, with no digits: the number is the menu's, known when the home is shown).
+ * @param number your race number, 0 for none
+ */
+export function setHousePlate(number: number): void {
+  const plate = LEVEL.props?.find((prop) => prop.kind === 'houseplate');
+  if (plate) plate.label = number > 0 ? String(number) : '';
+}
+
+/**
  * The hub is left (a launch, the main menu): the view follows the car again and the vehicle's
  * engine is let go.
  */
@@ -251,7 +280,7 @@ export function endHub(): void {
  */
 export function standVehicle(shown: boolean,
   reset: (x: number, y: number, heading: number) => void): void {
-  const mine = myPitch();
+  const mine = homeScene().stand;
   if (shown) {
     // (a rig's trailer lies behind it, west)
     reset(mine.noseX - game.car.spec.len / 2, mine.y, 0);

@@ -6,6 +6,7 @@ import { addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { carToDrive, runForecast, runRow } from './storyhwrun.ts';
 import { rowButton } from './storyscreens.ts';
+import { markNoCar } from './rowmark.ts';
 import { carCanvas, roundLaps, venueTitle } from './clearcards.ts';
 import { showOneCard } from './onecard.ts';
 import type { OneRow } from './onecard.ts';
@@ -24,7 +25,9 @@ import {
 import { challengeField } from '../story/challengefield.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
-import { bracketWords, lockReasonOf, poolOf } from '../story/events.ts';
+import {
+  OVER_LIMIT_WORDS, bracketWords, limitReasonOf, lockReasonOf, poolOf,
+} from '../story/events.ts';
 import { bandKeyOf } from '../story/eventladder.ts';
 import { dealSeedOf, eventVersionOf, gridSlotOf } from '../story/eventrun.ts';
 import { groundOf } from '../story/carpace.ts';
@@ -57,7 +60,7 @@ const STREET_LEVEL = 'highway';
 
 /**
  * Why a challenge cannot be entered by this car (the type's own licence, a car that owes nothing,
- * a car that fits).
+ * a car of the class, no part over the limits the card shows).
  * @param type the type
  * @param def the challenge
  * @param car your car
@@ -75,7 +78,7 @@ function carReason(type: ChallengeType, def: ChallengeDef, car: OwnedCar | undef
   if (owes) return owes;
   const fits = type.events.length ? !!challengeEvent(def, type.events, car)
     : !!racingClassOf(car.carId, car.levels);
-  return fits ? '' : 'NO SUITABLE CAR';
+  return fits ? limitReasonOf(eventOf(type, def, car), car.carId, car.levels) : 'NO SUITABLE CAR';
 }
 
 /**
@@ -103,8 +106,12 @@ function addRow(menu: Menu, panel: HTMLElement,
     : state === 'tomorrow' ? 'BACK TOMORROW' : carReason(type, def, car);
   const lines = [(state === 'beaten' ? 'BEATEN · REMATCH · ' : 'VS ') + fieldWords(def),
     'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
-  rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
-    () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go', reason);
+  // (over the limits: the row opens, so the card shows them and offers another car)
+  const isOver = reason === OVER_LIMIT_WORDS;
+  const row = rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
+    () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go',
+    isOver ? '' : reason);
+  if (isOver) markNoCar(row, reason);
 }
 
 /**
@@ -158,10 +165,11 @@ function addRivalCar(menu: Menu, panel: HTMLElement, car: OwnedCar, whose: strin
 function eventOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar): StoryEvent {
   const made = type.events.length ? challengeEvent(def, type.events, car) : null;
   if (made) return made;
-  const own = racingClassOf(car.carId, car.levels);
-  return { id: def.id, name: 'CHALLENGE', mood: '', kind: 'circuit', venues: [STREET_LEVEL],
-    bands: own ? [bandKeyOf(own)] : [], rivals: def.rivals, mix: { base: lookOfRank(def.rank),
-      extra: [] }, licence: 'driving', rep: def.openRep };
+  const own = racingClassOf(car.carId, car.levels), key = own ? bandKeyOf(own) : '';
+  // (the class in the id: an event's limits are kept by it, and each class has its own)
+  return { id: def.id + '~' + key, name: 'CHALLENGE', mood: '', kind: 'circuit',
+    venues: [STREET_LEVEL], bands: own ? [key] : [], rivals: def.rivals,
+    mix: { base: lookOfRank(def.rank), extra: [] }, licence: 'driving', rep: def.openRep };
 }
 
 /**

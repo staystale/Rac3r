@@ -4,7 +4,7 @@
 // Story run (the version the launch carries). Pure functions on the save; the model is
 // story/streetrace.ts (fee, ladder, loan share through story/bank.ts, rep). No DOM: node tests it
 // (tools/storysavecheck.mjs).
-import { addPayment, moveMoney, payFromPrize } from './bank.ts';
+import { addPayment, moveMoney, payFromPrize, sharesOfPrize } from './bank.ts';
 import { FIX } from '../core/fixes.ts';
 import { diamondKeyOf, earnsDiamond, isDiamondRound, noFacts } from './diamond.ts';
 import type { RoundFacts } from './diamond.ts';
@@ -204,8 +204,8 @@ function keepDiamond(save: StorySave, paid: EventRecord, event: StoryEvent): voi
 }
 
 /** What a paid round gave: the pay is in `paid` (less a loan's share). */
-export interface EventPay { paid: number; loanShare: number; rep: number; bonus: number;
-  points: number }
+export interface EventPay { paid: number; loanShare: number; mortgageShare?: number; rep: number;
+  bonus: number; points: number }
 
 /**
  * Pays an ACCEPTED round: the prize and the bonus (less a loan's share) as BANK lines, the rep
@@ -229,6 +229,7 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   }
   const plan = planRound(save, event, round, place);
   const field = event.rivals + 1, total = plan.prize + plan.bonus;
+  const shares = sharesOfPrize(save, total);
   const kept = payFromPrize(save, total);
   if (plan.prize > 0) addPayment(save, `Event - ${event.name} R${round + 1}`, plan.prize);
   if (plan.bonus > 0) addPayment(save, `Series bonus - ${event.name}`, plan.bonus);
@@ -256,8 +257,8 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   if (finished && !save.done.includes(event.id) && save.done.length < DONE_KEPT) {
     save.done.push(event.id);
   }
-  return { paid: kept, loanShare: total - kept, rep: plan.rep, bonus: plan.bonus,
-    points: plan.points };
+  return { paid: kept, loanShare: shares.loan, mortgageShare: shares.mortgage, rep: plan.rep,
+    bonus: plan.bonus, points: plan.points };
 }
 
 /**

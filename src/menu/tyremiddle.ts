@@ -6,7 +6,7 @@
 // save is never touched.
 import { FIX } from '../core/fixes.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { rackSpots } from '../world/levels/storyhubmap.ts';
+import { homeRackSpots } from '../world/levels/homes/scene.ts';
 import { homeCarCorners } from '../game/hubcars.ts';
 import { liftStack, showSets } from '../game/hubrack.ts';
 import { addCarTaps, addStackTaps, followView, placeCarTaps, placeStackTaps } from
@@ -71,7 +71,7 @@ export function carOutline(menu: Menu, index: number): () => FlickerShape {
 export function stackRing(menu: Menu, place: { index: number; count: number }):
   () => FlickerShape {
   return () => {
-    const spot = rackSpots(Math.max(1, place.count))[place.index], hub = menu.api.hub!;
+    const spot = homeRackSpots(Math.max(1, place.count))[place.index], hub = menu.api.hub!;
     if (!spot) return null;
     const here = hub.screenAt(spot[0], spot[1]), unit = hub.screenAt(spot[0] + 1, spot[1]);
     return { ring: here, radius: (unit.x - here.x) * TYRE_DIA_M / 2 };
@@ -103,7 +103,7 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
   const hub = menu.api.hub!;
   let carZones: HTMLElement[] = [], stackZones: HTMLElement[] = [], stackCount = 0;
   let isOver = false;
-  const spots = () => rackSpots(Math.max(1, stackCount));
+  const spots = () => homeRackSpots(Math.max(1, stackCount));
   const place = () => {
     if (isOver) return;
     placeCarTaps(menu, carZones, bands.top);

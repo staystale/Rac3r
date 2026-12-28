@@ -4,7 +4,7 @@
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { STATIC, myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
+import { homeRackSpots, homeScene } from '../world/levels/homes/scene.ts';
 import type { Menu } from '../menu.ts';
 import type { FlickerShape } from './tyreflicker.ts';
 
@@ -123,7 +123,7 @@ const GROUP_TOUCH_PX = 44;
 export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): void {
   zone.hidden = count <= 0;
   if (count <= 0) return;
-  const hub = menu.api.hub!, spots = rackSpots(count).map(([x, y]) => hub.screenAt(x, y));
+  const hub = menu.api.hub!, spots = homeRackSpots(count).map(([x, y]) => hub.screenAt(x, y));
   const radius = (hub.screenAt(1, 0).x - hub.screenAt(0, 0).x) * TYRE_DIA_M / 2;
   const left = Math.min(...spots.map((spot) => spot.x)) - radius;
   const right = Math.max(...spots.map((spot) => spot.x)) + radius;
@@ -151,9 +151,9 @@ export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
  * @returns gives the box of the house's footprint
  */
 export const houseOutline = (menu: Menu) => (): FlickerShape => {
-  const hub = menu.api.hub!, home = myPitch().caravan, box = hub.screenAt(home.x, home.y);
+  const hub = menu.api.hub!, home = homeScene().house, box = hub.screenAt(home.x, home.y);
   const metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
-  return { box, half: { x: STATIC.long * metre / 2, y: STATIC.wide * metre / 2 } };
+  return { box, half: { x: home.w * metre / 2, y: home.h * metre / 2 } };
 };
 
 /**
@@ -162,8 +162,8 @@ export const houseOutline = (menu: Menu) => (): FlickerShape => {
  * @param house the zone
  */
 export function placeHouseTap(menu: Menu, house: HTMLElement): void {
-  const hub = menu.api.hub!, home = myPitch().caravan;
+  const hub = menu.api.hub!, home = homeScene().house;
   const spot = hub.screenAt(home.x, home.y), metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
-  placeTap(house, spot, { w: Math.max(TOUCH_PX, STATIC.long * metre),
-    h: Math.max(TOUCH_PX, STATIC.wide * metre) });
+  placeTap(house, spot, { w: Math.max(TOUCH_PX, home.w * metre),
+    h: Math.max(TOUCH_PX, home.h * metre) });
 }

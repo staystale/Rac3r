@@ -8,7 +8,7 @@ import { FIX } from '../core/fixes.ts';
 import { careerPoint } from './repscale.ts';
 import { moveRep, repAfter } from './repfloor.ts';
 import { noteFirstTried } from './loanopen.ts';
-import { loanCut, moveMoney } from './bank.ts';
+import { sharesOfPrize, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
@@ -162,7 +162,7 @@ export function noteFine(ledger: RunLedger, fine: Fine): void {
 
 /** What the results show and ACCEPT does: every figure in pounds. */
 export interface Settlement {
-  end: RunEnd; pay: number; loanShare: number; rep: number;
+  end: RunEnd; pay: number; loanShare: number; mortgageShare: number; rep: number;
   // ?hwbonus: the time bonus (already inside pay), the finish time and the target; 0 when none
   bonus: number; timeS: number; targetS: number;
   repairs: number; fines: Fine[];
@@ -225,7 +225,8 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const prize = street ? street.ladder[ledger.place - 1] ?? 0 : version.pay;
   const timing = timingOf(version, ledger, end, prize);
   const bonus = timing.bonus;
-  const pay = end === 'finish' ? prize + bonus : 0, loanShare = loanCut(save, pay);
+  const pay = end === 'finish' ? prize + bonus : 0;
+  const { loan: loanShare, mortgage: mortgageShare } = sharesOfPrize(save, pay);
   const winRep = street ? street.repLadder[Math.min(street.repLadder.length, ledger.place) - 1]
     ?? 0 : version.rep;
   // (a street race the rivals got away from you in is a last place: no pay, the last place's rep)
@@ -233,9 +234,9 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const rep = end === 'finish' ? winRep : end === 'busted'
     ? -BUST_REP[Math.min(3, Math.max(1, ledger.stars)) - 1] : lastRep;
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
-  const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
-  const owed = cost > money ? cost : 0;
-  return { end, pay, loanShare, rep: repMoved(save, rep), ...timing,
+  const money = save.money + pay - loanShare - mortgageShare;
+  const cost = ledger.repairs + fineTotal, owed = cost > money ? cost : 0;
+  return { end, pay, loanShare, mortgageShare, rep: repMoved(save, rep), ...timing,
     repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
 }
@@ -269,12 +270,13 @@ function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedg
   const plan = live ? challengePlan(save, live.def, ledger.place)
     : event ? planRound(save, event, version.round, ledger.place) : null;
   const pay = end === 'finish' && plan ? plan.prize + plan.bonus : 0;
-  const loanShare = loanCut(save, pay);
+  const { loan: loanShare, mortgage: mortgageShare } = sharesOfPrize(save, pay);
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
-  const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
-  const owed = cost > money ? cost : 0;
+  const money = save.money + pay - loanShare - mortgageShare;
+  const cost = ledger.repairs + fineTotal, owed = cost > money ? cost : 0;
   const series = event && plan && !live ? seriesLines(save, event, version, ledger) : undefined;
-  return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
+  const rep = end === 'finish' && plan ? plan.rep : 0;
+  return { end, pay, loanShare, mortgageShare, rep, bonus: 0,
     timeS: 0, targetS: 0, repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines,
     fineTotal, owed, after: owed ? money : money - cost, series };
 }

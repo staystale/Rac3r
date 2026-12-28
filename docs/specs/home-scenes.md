@@ -1,4 +1,44 @@
-# HOME SCENES - a hub scene for every Story home, and THE CARSTLE (PLAN, nothing built)
+# HOME SCENES - a hub scene for every Story home, and THE CARSTLE (AS BUILT: S0 and the outsides)
+
+AS BUILT (12-26): the shared builder and the six outsides exist, seen by ?homeshow=<id> (flat,
+terrace, semi, detached, mansion, carstle; needs ?story and ?storyhub; off = the caravan park).
+Buying and moving home, prices, the drive-out and the Carstle's track as a race are not built.
+- src/world/levels/homes/scene.ts: the HomeScene type (road loop, exit, zones, paint, props,
+  barriers, lamps, neighbours' bays, hedge, where the vehicle stands, the view the hub holds, the
+  yard, the rack) and the accessors the hub reads (homeScene, homeRackSpots, homeYard).
+  build.ts: the one builder (buildHomeLevel). parts.ts: the shared parts (rounded road loop, rows
+  of painted bays and the yard that parks cars in them, grid rack and its mesh cage, lorry bay,
+  lamps, trees, hedges). caravan.ts, flat.ts, terrace.ts, semi.ts, detached.ts, mansion.ts,
+  carstle.ts: one scene each, as data.
+- Level ids: 'storyhub' (caravan), 'storyhub-<home id>'; story/homes.ts isHomeLevel(id),
+  homeLevelId(), startHome() (the home shown); CARSTLE is a Home outside HOMES (rep 1500, 100 cars,
+  150 sets: PROPOSALS) so the HOMES screen and the NEXT HOME bar do not change.
+- Painters: render/props/homeroofs.ts (flats, house, shed), estate.ts (binstore, trampoline,
+  fountain, water, greenhouse, pillar, portico, flowerbed, trolley, sofa, keep, roundtower,
+  stonewall, drawbridge).
+- Parking: story/yardpark.ts parks cars in a yard; a yard with slotM (painted bays) gives each
+  car whole bays and calms its wonkiness. A rig at home stands in the scene's own lorry bay
+  (isRigInRow false) and takes no place in the rows.
+- Check: node tools/homecheck.mjs (capacity with mixed fleets, no overlaps, rack inside its cage).
+
+AS BUILT (12-28): ?homebuy (HOMES page, VIEW, BUY in full or on a mortgage, story/homebuy.ts) and
+?carstle (needs ?homebuy). With ?carstle the Carstle is on sale (rep 1500, 400,000 / 200,000
+deposit, 100 cars, 150 sets) and buying it picks one of three tracks (menu/carstlepick.ts: PICK
+YOUR TRACK, then the track's name, its outline, THIS CANNOT BE CHANGED and LOCK IT IN which pays),
+written with the purchase as save.carstleTrack ('a', 'b' or 'c': story/save.ts homeFields drops a
+Carstle without a valid track, and a track without the Carstle). The tracks are data in
+world/levels/homes/carstletracks.ts (control points, start, gaps in the curtain wall) and become
+the Carstle scene's road: kerb lines, the start line, plank decks over the moat where the road
+crosses it, gaps in the wall (THROUGH THE CASTLE), trees and props off the road, floor sized to the
+road. Level ids: 'storyhub-carstle' (before the pick: the grounds with the three tracks as faint
+lines and no road), 'storyhub-carstle-a|b|c' (the home), and the same with '-track' (driven from
+EVENTS, THE CARSTLE TRACK: the same scene with the lane out's gate shut and the car on the grid
+behind the lap line; free laps, a test drive's rules: nothing is kept). Checks:
+node tools/carstlecheck.mjs (road, solids, bridges, gate, grid, the card figures), the lap driver
+on each '-track' level. The tracks' lap and corner figures are measured by
+tools/scratch/_carstlelayouts.mjs measure(); TRACK_FACTS must equal them.
+
+# HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
 Worker GHS, branch worker/homescenes, step 1 of N: read and propose. src/ is untouched. Sources:
 NOTES.md OWNER 12-21 HOMES, OWNER 12-21 STORY HUB (+ MOCKUP), OWNER 12-24 CARS AT HOME;

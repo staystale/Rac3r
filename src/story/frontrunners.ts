@@ -8,7 +8,7 @@
 // The same drivers for the whole season: places and models are drawn from the event and season.
 import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
-import { bandClassesOf, poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { bandClassesOf, classTops, poolOf, kwPerTonneOf, specOf } from './events.ts';
 import { bandOfClass } from '../carclass.ts';
 import { frontStepsAt } from './rivalmix2.ts';
 import type { StoryEvent } from './events.ts';
@@ -65,6 +65,17 @@ function levelTops(event: StoryEvent): Partial<AiFront> {
 }
 
 /**
+ * How far a folk race's rivals take the parts it does not limit (?statlimits).
+ * @param event the event
+ * @returns their top SUSPENSION and DRIVETRAIN (the switch is off: none)
+ */
+function folkParts(event: StoryEvent): Partial<AiFront> {
+  if (!FIX.statlimits) return {};
+  const { suspension, drivetrain } = classTops(poolOf(event), event.rep);
+  return { suspension, drivetrain };
+}
+
+/**
  * The front runners of an event's season.
  * @param event the event
  * @param season the season
@@ -97,6 +108,6 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
-    ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
+    ...(folk ? { bandHigh: bandOfClass(folk).high, ...folkParts(event) } : {}),
     ...levelTops(event) };
 }

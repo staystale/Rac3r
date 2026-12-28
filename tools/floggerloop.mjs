@@ -8,7 +8,7 @@ import { partPay } from '../src/story/carworth.ts';
 import { addOwnedCar } from '../src/story/save.ts';
 import { careerOf } from '../src/story/careerlean.ts';
 import { STAT_NAMES, LEVEL_MIN } from '../src/carlevels.ts';
-import { winBaseAt } from '../src/story/dealvalue.ts';
+import { winBaseOf as winBaseAt } from '../src/story/payout.ts';
 
 const REPS = [0, 100, 250, 500, 750, 1000];
 const DAYS = 30, STEP_H = 3, SEEDS = [4242, 99, 31337];

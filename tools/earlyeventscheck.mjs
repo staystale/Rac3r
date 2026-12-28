@@ -35,7 +35,7 @@ const { addStageLevels } = await import('../src/stagegen.ts');
 const { CAR_CLASSES, classLabel, canBeRival } = await import('../src/carclass.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
 const { stockLevels } = await import('../src/carlevels.ts');
-const { CAR_VALUES } = await import('../src/carvalues.ts');
+const { carValueOf } = await import('../src/upgradeprice.ts');
 addStageLevels();
 
 let failed = 0;
@@ -99,7 +99,7 @@ const want = ['Hatch 1.7-1.9 L', 'Hatch 2.0 L', 'Saloon 2.0 L', 'Saloon over 2.0
 check('the classes that had none have one at the start', want.every((label) => [...covered].some(
   (carClass) => classLabel(carClass) === label)));
 const none = CAR_CLASSES.filter((carClass) => carClass.family === 'road'
-  && carClass.cars.some((id) => stockLevels(id) && (CAR_VALUES[id]?.used ?? 1e9) <= 12000)
+  && carClass.cars.some((id) => stockLevels(id) && (carValueOf(id)?.used ?? 1e9) <= 12000)
   && !E.EVENTS.some((each) => each.rivals && !E.lockReasonOf(each, ['driving'], 100)
     && E.bandClassesOf(each).includes(carClass)));
 console.log('     still none at rep 100 (driving licence): ' + none.map(classLabel).join(', '));

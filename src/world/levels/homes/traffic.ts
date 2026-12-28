@@ -1,0 +1,77 @@
+// world/levels/homes/traffic.ts - WHO PASSES A HOME (?homepass; docs/specs/home-scenes.md): the
+// game's own roaming traffic (ai/trafficRoam.ts) with one car on the home's road, drawn from a
+// list of everyday models that suit the street: the road is a loop, so the car comes round to
+// pass the frame once a lap, about every 20 to 30 s at 20 to 30 mph, and is off screen the rest.
+// A list names a roster car once for each time in the street it should come (the traffic draws
+// from it evenly). The car tables' used values (src/carvalues.ts) set what is worth what.
+import { CLOCK, calendarAt } from '../../clock.ts';
+import type { Learners } from '../../learners.ts';
+
+/** Who passes one home. */
+export interface HomeTraffic {
+  /** roster ids, one entry for each share of the passing */
+  carIds: string[];
+  /** m a car keeps left of the road's middle (unset: the road width's own) */
+  keepLeftM?: number;
+  /** m/s the least and the most a car goes at (unset: 20 to 30 mph) */
+  paceMps?: [number, number];
+}
+
+// m/s: 20 and 30 mph, the pace a street is driven at (a cul-de-sac's is slower: PASSERS)
+const PACE_MPS: [number, number] = [8.9, 13.4];
+// the night, game hours: the traffic is thin then (a car comes about every other visit)
+const NIGHT_FROM_H = 21, NIGHT_TO_H = 5;
+// the paint a van always wears
+const WHITE = '#e8e8e4';
+// every van in the lists is white
+const WHITE_VANS = ['fjord-connectt', 'transfit-van', 'transfit-custom', 'sprintah-w906',
+  'vaxhaul-vivarro'];
+
+// THE LISTS (the car tables' used values, pounds, in brackets). The caravan park and the flat: old
+// small hatches, tired saloons, a white van and, now and then, a bus. The terrace: older hatches,
+// estates, vans, a bus. The semi: family hatches, newer small cars, an estate, an SUV, a delivery
+// van. The detached: newer saloons, SUVs, a sports car now and then.
+export const PASSERS: Record<string, HomeTraffic> = {
+  caravan: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11',
+    'nissun-mikra13', 'pugoat-106', 'renolt-twingo1', 'vaxhaul-vectrah', 'renolt-lagoona',
+    'fjord-mondayo', 'fjord-connectt', 'routemonster'] },
+  flat: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11', 'nissun-mikra13',
+    'pugoat-106', 'renolt-twingo1', 'citrone-zx16v', 'vaxhaul-vectrah', 'renolt-lagoona',
+    'fjord-mondayo', 'fjord-connectt', 'routemonster'] },
+  terrace: { carIds: ['fyat-uno11', 'pugoat-106', 'fjord-fokuss', 'madza-free', 'pugoat-306est',
+    'pugoat-406est', 'fjord-mondayoest', 'folks-passatt20', 'volvoh-240folk', 'citrone-berlingoh',
+    'fjord-connectt', 'vaxhaul-vivarro', 'routemonster'], keepLeftM: 0 },
+  semi: { carIds: ['renolt-cleo5', 'coarsa-f', 'fjord-fokuss', 'kiya-seed', 'gulf-mk2',
+    'pollo-gti6c', 'novice-gte', 'hiyundai-velostar', 'octayevia-mk3', 'civvic-tourer',
+    'fyat-tiposw', 'estate-4x4', 'cashcow-j11', 'sportsage-ql', 'citrone-berlingoh',
+    'transfit-custom'], paceMps: [6.7, 8.9] },
+  detached: { carIds: ['bmv-g20', 'bmv-em5', 'mershady-aye', 'tesla-m3', 'levvorg-gt',
+    'toyoter-chasah', 'octayevia-mk3', 'lend-discoverer', 'strange-l322', 'sportsage-ql',
+    'cashcow-j11', 'toyoter-gt86', 'nissun-350zed'] },
+};
+
+/**
+ * Whether the street is in its quiet hours (the game's clock is on and it is night).
+ * @returns true at night
+ */
+export function isQuietHour(): boolean {
+  if (!CLOCK.isOn) return false;
+  const hour = calendarAt(CLOCK.globalS).hour;
+  return hour >= NIGHT_FROM_H || hour < NIGHT_TO_H;
+}
+
+/**
+ * The roaming traffic's data for a home: one car on the move, never parking, at street pace; at
+ * night the traffic starts only about every other visit (read as it starts).
+ * @param traffic who passes
+ * @returns the level's learner traffic
+ */
+export function homeLearners(traffic: HomeTraffic): Learners {
+  return {
+    carIds: traffic.carIds, plateShare: 0, paceMps: traffic.paceMps ?? PACE_MPS,
+    moving: [1, 1], parkShare: 0,
+    waitS: [600, 900], selfWakeShare: 0, wakeAfterS: [600, 900], keepLeftM: traffic.keepLeftM,
+    paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
+    get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
+  };
+}

@@ -85,9 +85,10 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
     + 'column-gap:24px;row-gap:4px';
   // (the sponsors' lines are inside pay: PAID is the prize alone, the lines follow, all add up)
   const sponsorSum = (settled.sponsors ?? []).reduce((total, line) => total + line.amount, 0);
-  const kept = settled.pay - settled.loanShare - sponsorSum;
+  const kept = settled.pay - settled.loanShare - settled.mortgageShare - sponsorSum;
   addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
     + pounds(settled.loanShare) + ')' : ''), true);
+  if (settled.mortgageShare) addCostLine(box, 'MORTGAGE TOOK', pounds(settled.mortgageShare), true);
   if (settled.targetS) addTimeLines(box, settled);
   for (const line of settled.sponsors ?? []) {
     addCostLine(box, line.brand, '+' + pounds(line.amount), true);

@@ -4,7 +4,7 @@
 // road. Rows of pitches lie north and south of it and on its island; YOUR pitch is the south
 // row's east end, sized from the longest vehicle you can buy (story/homes.ts).
 import { pitchRoomM } from '../../story/homes.ts';
-import { arcPoints, lineSteps } from './tcgeo.ts';
+import { roundedLoop } from './homes/parts.ts';
 import type { KeepOut, Yard } from '../../story/yardpark.ts';
 import type { Point, Rect } from '../types.ts';
 
@@ -32,16 +32,7 @@ export const PITCH_GAP_M = 18;   // the neighbours' pitch spacing along a row (1
 /** The site road's centre line, clockwise, a point every SITE.stepM (not closed: its last point
  * is not its first). */
 export function siteRoad(): Point[] {
-  const { x0, x1, y0, y1, cornerM: rad, stepM } = SITE;
-  const side = (from: Point, end: Point) => lineSteps(from, end, stepM).slice(0, -1);
-  const corner = (centre: Point, fromDeg: number) =>
-    arcPoints(centre, rad, fromDeg, fromDeg + 90, 6).slice(0, -1);
-  return [
-    ...side([x0 + rad, y0], [x1 - rad, y0]), ...corner([x1 - rad, y0 + rad], 270),
-    ...side([x1, y0 + rad], [x1, y1 - rad]), ...corner([x1 - rad, y1 - rad], 0),
-    ...side([x1 - rad, y1], [x0 + rad, y1]), ...corner([x0 + rad, y1 - rad], 90),
-    ...side([x0, y1 - rad], [x0, y0 + rad]), ...corner([x0 + rad, y0 + rad], 180),
-  ];
+  return roundedLoop(SITE, SITE.cornerM, SITE.stepM);
 }
 
 /** The vehicle's pitch: where the static stands, the hardstanding box and the car's spawn. */

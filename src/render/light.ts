@@ -5,6 +5,7 @@
 // then the glows' colour is laid in as a tint; then it is laid over the screen canvas once, under
 // the HUD. The cost is one extra full-screen image a frame.
 import { lampTypeOf } from './lamptypes.ts';
+import { MAP_BORDER, MAP_SCALE, mapPx } from './lightscale.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { darkNow, stepLightning } from './lightning.ts';
 import { activeLamps, lampsLit } from '../world/lamps.ts';
@@ -12,7 +13,7 @@ import { drawPools, paintPool, paintPoolTint } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
 import { hazardsOn, indicatorBlinkOn, lampLevel } from './cars.ts';
 import { rigOf } from './riglamps.ts';
-import { darkenCovers, isOnLevel, paintUnderground, rubCoverLamps }
+import { darkenCovers, isOnLevel, paintUnderground, putDarkBack, rubCoverLamps }
   from './lightdecks.ts';
 import type { CarLevel } from './lightdecks.ts';
 import { drawEventGlows } from './eventglows.ts';
@@ -52,7 +53,7 @@ const HEAD_GLOW_M = 1.1;
 // the light map reaches this many art px past every edge of the screen: it is laid at the
 // frame's sub-pixel shift (up to an art px either way), which left an undarkened strip along one
 // edge that jumped from side to side as the camera moved (owner: "light edges dancing")
-const MAP_MARGIN = 2;
+const MAP_MARGIN = MAP_BORDER;
 // map px past its edge a street light head glow is still drawn: rounding only
 const HEAD_CULL_PX = 2;
 // the side of the beam and pool pictures, px
@@ -580,12 +581,7 @@ function darkenCanopies(pools: PoolPainter, darkFill: string,
     CANOPY_STATS.onMap = cut.onMap;
   }
   if (!traced) return;
-  lightCtx.globalCompositeOperation = 'destination-out';
-  lightCtx.fillStyle = '#000';
-  lightCtx.fill();
-  lightCtx.globalCompositeOperation = 'source-over';
-  lightCtx.fillStyle = darkFill;
-  lightCtx.fill();
+  putDarkBack(lightCtx, darkFill);
 }
 
 /** What the decks' order paints with (createNight's parts). */
@@ -615,12 +611,7 @@ function paintUnderDecks(painter: DeckPainter, game: RenderGame) {
   // (traced again: the sparks' streaks above are paths of their own)
   lightCtx.beginPath();
   traceOverheads(lightCtx, pools);
-  lightCtx.globalAlpha = 1;
-  lightCtx.fillStyle = '#000';
-  lightCtx.fill();
-  lightCtx.globalCompositeOperation = 'source-over';
-  lightCtx.fillStyle = painter.darkFill;
-  lightCtx.fill();
+  putDarkBack(lightCtx, painter.darkFill);
   lightCtx.globalCompositeOperation = 'destination-out';
   painter.lamps.rub(game);
   // (a car up on a deck lights the deck it is on, and on past its edges)
@@ -722,9 +713,9 @@ export function createNight(parts: NightParts) {
   const tint = makePicture(paintPoolTint);
   let darkFill = '', darkFor = -1, rgbFor = '';
   // art px per metre and a world point in art px
-  const artPerMetre = () => parts.PPMz() * parts.view.dpr;
-  const artX = (worldX: number) => parts.toScreenX(worldX) * parts.view.dpr + MAP_MARGIN;
-  const artY = (worldY: number) => parts.toScreenY(worldY) * parts.view.dpr + MAP_MARGIN;
+  const artPerMetre = () => parts.PPMz() * parts.view.dpr * MAP_SCALE;
+  const artX = (x: number) => parts.toScreenX(x) * parts.view.dpr * MAP_SCALE + MAP_MARGIN;
+  const artY = (y: number) => parts.toScreenY(y) * parts.view.dpr * MAP_SCALE + MAP_MARGIN;
   const isNear = (x: number, y: number, reach: number) =>
     x > -reach && y > -reach && x < canvas.width + reach && y < canvas.height + reach;
 
@@ -740,10 +731,10 @@ export function createNight(parts: NightParts) {
 
   function paintLightMap(game: RenderGame) {
     const { pcanvas } = parts;
-    if (canvas.width !== pcanvas.width + 2 * MAP_MARGIN
-      || canvas.height !== pcanvas.height + 2 * MAP_MARGIN) {
-      canvas.width = pcanvas.width + 2 * MAP_MARGIN;
-      canvas.height = pcanvas.height + 2 * MAP_MARGIN;
+    const wide = mapPx(pcanvas.width), high = mapPx(pcanvas.height);
+    if (canvas.width !== wide || canvas.height !== high) {
+      canvas.width = wide;
+      canvas.height = high;
     }
     if (darkFor !== darkNow() || rgbFor !== DAYLIGHT.rgb) {
       darkFor = darkNow();
@@ -788,9 +779,9 @@ export function createNight(parts: NightParts) {
     // staircase that crawled as the car turned and the camera zoomed)
     mainCtx.imageSmoothingEnabled = true;
     mainCtx.imageSmoothingQuality = 'low';
-    const margin = MAP_MARGIN * state.blockPx;
+    const margin = MAP_MARGIN / MAP_SCALE * state.blockPx;
     mainCtx.drawImage(canvas, lock.subX - margin, lock.subY - margin,
-      canvas.width * state.blockPx, canvas.height * state.blockPx);
+      canvas.width / MAP_SCALE * state.blockPx, canvas.height / MAP_SCALE * state.blockPx);
     mainCtx.restore();
   };
   return { draw, paintStill: lamps.paintStill };

@@ -123,6 +123,92 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
   followOldSeasons(() => false);
 }
 
+// every rival is inside the player's own limits on all four stats, and the better drivers are in
+// the event's better cars, no model twice while another is left (story/rankcars.ts)
+{
+  const { frontOf } = await import('../src/story/frontrunners.ts');
+  const { blendOfField, isBlended, withGradedCars } = await import('../src/story/fieldblend.ts');
+  const { carRangeOf, frontLevelsFor } = await import('../src/game/aiupgrades.ts');
+  const { poolOf } = await import('../src/story/events.ts');
+  const { canBeRival } = await import('../src/carclass.ts');
+  const { RANK_CARS } = await import('../src/story/rankcars.ts');
+  let over = 0, outside = 0, twice = 0, poor = 0, better = 0, places = 0;
+  const say = (kind, what) => { if (kind < 6) console.log('  BAD ' + what); };
+  for (const event of events) {
+    if (!isBlended(event) || !event.rivals) continue;
+    for (const [season, rep] of [[1, event.rep], [2, event.rep + 200], [3, 900]]) {
+      const start = frontOf(event, season, 0, rep);
+      const field = blendOfField(event, rep, season * 77, start.slots);
+      const front = withGradedCars(event, start, field, rep), limit = limitOf(event);
+      const cars = front.slots.map((slot, order) => front.quick[front.pick[order]]);
+      const list = front.quick, share = (order) => RANK_CARS[field[front.slots[order]].rank];
+      const roads = cars.map(roadIdOf);
+      const many = Math.max(1, list.length - 1);
+      if (roads.length <= many && new Set(roads).size < roads.length) say(twice++, event.id);
+      cars.forEach((entry, order) => {
+        const carId = roadIdOf(entry), stock = stockLevels(carId);
+        const levels = frontLevelsFor(front, entry, 1, front.slots[order]);
+        if (!stock || !levels) return;
+        better++;
+        const high = LIMIT_STATS.filter((stat) => levels[stat] > Math.max(limit[stat] ?? LEVEL_MAX,
+          stock[stat]));
+        if (high.length) say(over++, event.id + ' ' + carId + ' over on ' + high.join());
+        if (!fitsEvent(event, carId, levels)) say(outside++, event.id + ' ' + carId + ' shut out');
+        const upto = Math.max(Math.ceil(share(order) * many), order + 1);
+        if (list.indexOf(entry) >= upto) say(poor++, event.id + ' ' + carId);
+      });
+      // (each of the event's cars at the most it may be built to: the same class all the way)
+      for (const entry of front.slots.length ? list : []) {
+        const carId = roadIdOf(entry), stock = stockLevels(carId), at = front.slots[0];
+        const most = { ...front, aims: field.map(() => Infinity) };
+        const levels = stock && frontLevelsFor(most, entry, 1, at);
+        if (levels && !fitsEvent(event, carId, levels)) {
+          say(outside++, event.id + ' ' + carId + ' at ' + Object.values(levels).join('/'));
+        }
+      }
+      const pool = (front.pool ?? poolOf(event)).filter(canBeRival);
+      field.forEach((unused, place) => {
+        const entry = pool[place % pool.length], carId = roadIdOf(entry);
+        const stock = stockLevels(carId), levels = frontLevelsFor(front, entry, 1, place);
+        if (!stock || !levels || front.slots.includes(place) || !carRangeOf(front, entry)) return;
+        places++;
+        if (LIMIT_STATS.some((stat) => levels[stat] > Math.max(limit[stat] ?? LEVEL_MAX,
+          stock[stat]))) say(over++, event.id + ' ' + carId + ' over');
+        if (!fitsEvent(event, carId, levels)) say(outside++, event.id + ' ' + carId + ' shut out');
+      });
+    }
+  }
+  check('no rival is over the player\'s limit on any of the four stats', better && !over
+    && !outside,
+  better + ' better drivers, ' + places + ' others, ' + over + ' over, ' + outside + ' shut out');
+  check('the better drivers have the event\'s better cars, none twice while one is left', !twice
+    && !poor, twice + ' twice, ' + poor + ' poor');
+}
+
+// the better rivals tend to the back of the line (story/gridplace.ts), each at most half of it off
+// its own place
+{
+  const { rivalLine } = await import('../src/story/gridplace.ts');
+  let far = 0, broken = 0, same = 0, best = 0, races = 0;
+  for (let nth = 1; nth <= 300; nth++) {
+    const many = 1 + nth % 20, points = Array.from({ length: many }, (unused, i) => (i * 23 % many)
+      / many), line = rivalLine(points, nth);
+    if (line.slice().sort((one, two) => one - two).join() !== points.map((unused, i) => i).join()
+      || line.join() !== rivalLine(points, nth).join()) broken++;
+    const own = points.map((point) => points.filter((other) => other < point).length);
+    far = Math.max(far, ...line.map((place, i) => Math.abs(place - own[i])
+      / Math.max(2, many / 2)));
+    if (many > 4) {
+      races++;
+      best += line[own.indexOf(many - 1)] / (many - 1);
+    }
+    if (many > 4 && line.join() === own.join()) same++;
+  }
+  check('the better rivals tend to the back, a retry alike, not the same ladder', !broken
+    && far <= 1 && best / races > 0.75 && same < 150, 'the best starts at '
+    + (best / races).toFixed(2) + ' of the line on average, ' + same + ' of 300 in order');
+}
+
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
   env: { ...process.env, STATLIMITSOFF: '1', STATLIMITS: '' } });
 process.stdout.write(off.stdout + off.stderr);

@@ -5,9 +5,13 @@ import { CLOCK, DAY_S } from '../world/clock.ts';
 import { emptyStore, gateOf, readStore, recordMissionPass, writeStore } from './save.ts';
 import { earnArds } from './ards.ts';
 import { earnAdvanced } from './advanced.ts';
+import { bindOwnedHome, bindOwnedTrack } from './homes.ts';
 import type { Gate, LicenceCard, StorySave, StoryStore } from './save.ts';
 
 let held: StoryStore | null = null;
+// (the homes table reads your home from the save through here)
+bindOwnedHome(() => held?.save?.home);
+bindOwnedTrack(() => held?.save?.carstleTrack);
 
 const device = (): Storage | null => {
   try {

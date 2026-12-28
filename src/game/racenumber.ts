@@ -8,6 +8,15 @@ import { isOrganised } from '../world/levels/category.ts';
 const NUM_MAX = 99;
 
 /**
+ * The player's race number as the house number reads it: the one picked, else the one dealt,
+ * none when neither is there yet (nothing is dealt for it).
+ * @param profile the profile, or undefined before there is one
+ * @returns 1-99, or 0 for none
+ */
+export const houseNumberOf = (profile: { raceNum?: number; dealtNum?: number } | undefined):
+  number => profile?.raceNum || profile?.dealtNum || 0;
+
+/**
  * The race number the player's car wears on a level.
  * @param profile the profile (raceNum, dealtNum: changed when one is dealt), or undefined
  *   before there is one

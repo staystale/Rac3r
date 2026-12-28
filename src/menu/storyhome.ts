@@ -26,7 +26,7 @@ import type { FlickerShape } from './tyreflicker.ts';
 import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar,
   storyDress, switchHomeCar } from './storycars.ts';
 import { showLicenceSub } from './licencehub.ts';
-import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
+import { eventsNext, rowButton, showEvents, showHomes, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { showBetweenRounds } from './betweenrounds.ts';
 import { activeSeries } from '../story/eventbail.ts';
@@ -34,7 +34,11 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { startHome } from '../story/homes.ts';
+import { LADDER, bindHouseNumber, captionOf, ownedHome, setViewedHome, startHome }
+  from '../story/homes.ts';
+import { houseNumberOf } from '../game/racenumber.ts';
+import { showHomeView } from './homeview.ts';
+import type { ViewWays } from './homeview.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
@@ -57,7 +61,7 @@ let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
   const mine = held!;
-  return { home: () => {
+  return { view: (homeId) => viewHome(menu, homeId), home: () => {
     renderHome(menu);
     tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };
@@ -138,6 +142,7 @@ function tellNews(menu: Menu): void {
  */
 function comeHome(menu: Menu, then: () => void, flies = true): void {
   const hub = menu.api.hub!, car = homeCar();
+  bindHouseNumber(() => houseNumberOf(menu.profile));
   bindStoryCars(menu);
   if (hub.up() && shownCar() === car) {
     standCars(menu);
@@ -152,6 +157,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
     hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
       setShownCar(car);
       standCars(menu);
+      hub.plate?.(houseNumberOf(menu.profile));
       menu.root.className = '';
       then();
       if (!fromOutside) return;
@@ -165,6 +171,84 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
   } else enter();
 }
 
+/**
+ * ?homebuy: puts the hub on the home that is now `startHome()` (the one on view, or yours again
+ * after BACK or a purchase): the scene, the cars and the rack follow it; then shows a screen.
+ * Nothing is saved.
+ * @param menu the menu context
+ * @param then shows the screen
+ */
+function changeScene(menu: Menu, then: () => void): void {
+  const hub = menu.api.hub!, car = homeCar();
+  bindHouseNumber(() => houseNumberOf(menu.profile));
+  bindStoryCars(menu);
+  menu.root.innerHTML = '';
+  const livery = car ? storyDress(menu, car) : null;
+  hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
+    setShownCar(car);
+    standCars(menu);
+    hub.plate?.(houseNumberOf(menu.profile));
+    menu.root.className = '';
+    then();
+  });
+}
+
+/**
+ * ?homebuy: after a card is up on a changed scene: the scene is veiled until its ground is painted
+ * (two frames on: the card's layout has set the held view by then).
+ * @param menu the menu context
+ */
+function veilUntilPainted(menu: Menu): void {
+  const hub = menu.api.hub!;
+  requestAnimationFrame(() => requestAnimationFrame(() => hub.ready?.(() => undefined)));
+}
+
+/**
+ * ?homebuy VIEW: looks at a home's scene with its card (BUY, BACK). Looking is in memory only: a
+ * reload or leaving the app is your own home again.
+ * @param menu the menu context
+ * @param homeId the HOMES id
+ */
+function viewHome(menu: Menu, homeId: string): void {
+  const home = LADDER.find((each) => each.id === homeId)!, way = ways(menu);
+  const ownId = ownedHome().id;
+  const view: ViewWays = {
+    back: () => {
+      setViewedHome(null);
+      if (startHome().id === homeId) showHomes(menu, way);
+      else {
+        changeScene(menu, () => {
+          showHomes(menu, way);
+          veilUntilPainted(menu);
+        });
+      }
+    },
+    bought: () => {
+      setViewedHome(null);
+      // (the Carstle on view had no road: the home you now own is the one with your track, a
+      // level of its own, so the scene changes; every other home on view is the one you own)
+      if (homeId === 'carstle') {
+        changeScene(menu, () => {
+          renderHome(menu);
+          veilUntilPainted(menu);
+        });
+        return;
+      }
+      standCars(menu);
+      renderHome(menu);
+    },
+  };
+  if (homeId === ownId) {
+    showHomeView(menu, home, view);
+    return;
+  }
+  setViewedHome(homeId);
+  changeScene(menu, () => {
+    showHomeView(menu, home, view);
+    veilUntilPainted(menu);
+  });
+}
+
 /** ?homecars: stands every car you own outside the home (the one at home in its place). */
 function standCars(menu: Menu): void {
   if (!FIX.homecars) return;
@@ -175,7 +259,7 @@ function standCars(menu: Menu): void {
 /** The caption under the scene: the home. */
 function addCaption(menu: Menu): HTMLElement {
   const cap = addElement(menu.root, 'div', '', 'hcap');
-  addElement(cap, 'div', startHome().caption);
+  addElement(cap, 'div', captionOf(startHome(), houseNumberOf(menu.profile)));
   return cap;
 }
 
@@ -308,6 +392,7 @@ function renderHome(menu: Menu): void {
     return;
   }
   const hub = menu.api.hub!, mine = held!;
+  hub.plate?.(houseNumberOf(menu.profile));
   menu.root.innerHTML = '';
   menu.root.classList.add('hub');
   menu.openedAt = performance.now();

@@ -20,6 +20,25 @@ export const TEST_LIST: TestEntry[] = [
       + 'and how long, pick a spot, SIGN: its sticker is yours. A reload shows the same offers.',
     wrong: 'Two deals of one kind live, a sticker over a race number, money moving (not yet), '
       + 'anything about sponsors on screen while driving.' },
+  { id: 'carstle', added: '2026-12-28', name: 'Buy the Carstle, pick its track (?carstle=1)',
+    where: 'Story link + &homebuy=1&carstle=1: MORE, HOMES, THE CARSTLE, BUY (rep 1500, £400,000)',
+    try: 'BUY shows PICK YOUR TRACK: three outlines with length, corners and a rough lap. Tap one: '
+      + 'its name, the big outline, THIS CANNOT BE CHANGED, LOCK IT IN (in full or the mortgage). '
+      + 'Back out or close the game before it: nothing bought. After it: the Carstle with your '
+      + 'track round the castle; EVENTS, THE CARSTLE TRACK, drives it as free laps in your car '
+      + '(lap time only, nothing kept); HOME in the pause menu comes back.',
+    wrong: 'A purchase with no track or a track with no purchase, a track after a reload or a '
+      + 'save code that is not the one locked, a wall, tree, tower or moat on the road, a car '
+      + 'stuck at the gate or the start, a page error, or the look-only Carstle changed without '
+      + 'the switch.' },
+  { id: 'homeshow', added: '2026-12-26', name: 'Homes from outside (?homeshow=flat)',
+    where: 'Story link + &homeshow=flat (or terrace, semi, detached, mansion, carstle): STORY',
+    try: 'Your home is shown as that house from above: its plot, parking for your cars, the '
+      + 'tyre rack in its cage, the lorry bay, the road. Each should look bigger and grander than '
+      + 'the one before. GARAGE and TYRE RACK still work; night, rain and snow.',
+    wrong: 'A roof that does not read as that home, cars or stacks on top of a building, bin or '
+      + 'lamp, the menu covering the cars, a page error, or the caravan park changed without '
+      + 'the switch.' },
   { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
@@ -309,6 +328,26 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'evenpace', added: '2026-12-28',
+    name: 'Even motion when the phone cannot hold 60 (?evenpace=1)',
+    where: 'Test link + &evenpace=1: a highway at night in rain, on a phone that struggles there',
+    try: 'Drive the highway at night in heavy rain, once without and once with the switch. The '
+      + 'ground should slide past evenly, not lurch every few frames, and the race clock should '
+      + 'run at the same pace. Elsewhere nothing should look different.',
+    wrong: 'A lurch or a stutter that is worse than without it, the clock running fast or slow, '
+      + 'anything different on a phone that holds 60.' },
+  { id: 'halflight', added: '2026-12-28', name: 'The night light at half the size (?halflight=1)',
+    where: 'Test link + &halflight=1: a night race, the highway at night, a tunnel, in rain',
+    try: 'The same night: beams, lamp pools, tail glows, tunnels and canopies in the same places '
+      + 'and strength. On a busy night highway the frame rate may be a little higher.',
+    wrong: 'A beam or pool that shimmers, swims or crawls as the car moves or turns, a glow that '
+      + 'is the wrong size or strength, a dark edge or seam, the light missing after leaving the '
+      + 'app and coming back, anything different without the switch.' },
+  { id: 'wheelcache', added: '2026-12-28', name: 'Less repeat ground lookups (?wheelcache=1)',
+    where: 'Test link + &wheelcache=1: the highway, any weather',
+    try: 'Drive the highway as usual. Nothing should look or drive differently; the frame time '
+      + 'on a busy highway may be a little lower.',
+    wrong: 'Any change in how the ground grips, looks or sounds, a stutter, a page error.' },
   { id: 'flyjoin', added: '2026-12-28',
     name: 'No change of shade at the fly-in join (?flyjoin=1)',
     where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '
@@ -364,6 +403,26 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
       + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
       + 'anything different with the switch off.',
+  },
+  {
+    id: 'streetclimb',
+    name: 'One steady prize climb, street fields by rank (?streetclimb)',
+    added: '2026-12-28',
+    where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
+    try: 'Prizes on every tile and offer rise steadily with rep (about 840 to 87,500) with a small '
+      + 'boost at each rank mark; street fields hold your rank and the one under it.',
+    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before, a run '
+      + 'out of step with a street race, anything different with the switch off.',
+  },
+  {
+    id: 'runrep',
+    name: 'Longer highway runs give more rep (?runrep)',
+    added: '2026-12-28',
+    where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
+    try: 'The offers on the highway card: a run of 7 km or more shows 3 rep, 11 km or more 4; '
+      + 'a short one shows what it did. Finish one: the results and the REP in the corner match.',
+    wrong: 'A long run that shows one rep and pays another, a short run giving less than before, '
+      + 'the first run changed, the pay changed, anything different with the switch off.',
   },
   {
     id: 'streetraces',
