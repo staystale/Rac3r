@@ -75,9 +75,9 @@ function floodBox() {
   if (flatFor === LEVEL) return flatBox;
   flatFor = LEVEL;
   const pts = LEVEL?.subtrack?.pts || [];
-  const xs = pts.map((point) => point.x), ys = pts.map((point) => point.y);
-  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys),
-    Math.max(...ys)];
+  const allX = pts.map((point) => point.x), allY = pts.map((point) => point.y);
+  const [minX, maxX, minY, maxY] = [Math.min(...allX), Math.max(...allX), Math.min(...allY),
+    Math.max(...allY)];
   flatBox = { x: (minX + maxX) / 2, y: (minY + maxY) / 2,
     halfX: (maxX - minX) / 2 + FLAT_MARGIN_M, halfY: (maxY - minY) / 2 + FLAT_MARGIN_M };
   return flatBox;
