@@ -69,7 +69,7 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
 export const TRACK_FACTS: Record<CarstleTrackKey, { lengthM: number; corners: number;
   lapS: number; words: string }> = {
   a: { lengthM: 1330, corners: 8, lapS: 59, words: 'FAST AND FLOWING' },
-  b: { lengthM: 1060, corners: 7, lapS: 46, words: 'ROUND THE KEEP' },
+  b: { lengthM: 1060, corners: 7, lapS: 47, words: 'ROUND THE KEEP' },
   c: { lengthM: 930, corners: 11, lapS: 49, words: 'TIGHT, TWO HAIRPINS' },
 };
 
