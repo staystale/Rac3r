@@ -62,8 +62,9 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
  * @returns the prop (none when off)
  */
 function plateOf(scene: HomeScene): Prop[] {
-  return FIX.houseplate ? [{ kind: 'houseplate', x: scene.plate.x, y: scene.plate.y,
-    label: String(houseNumberNow() || ''), s: scene.plate.dotM ?? 0.3 }] : [];
+  const { plate } = scene;
+  return FIX.houseplate && plate ? [{ kind: 'houseplate', x: plate.x, y: plate.y,
+    label: String(houseNumberNow() || ''), s: plate.dotM ?? 0.3 }] : [];
 }
 
 /**
