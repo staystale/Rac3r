@@ -86,7 +86,7 @@ for (const [width, height, label] of [[440, 746, '440x746'], [844, 390, '844x390
     await reopened.page.waitForFunction(() => window.__game.mode === 'session', null,
       { polling: 500, timeout: 120000 });
     await reopened.page.waitForTimeout(3000);
-    results.launched = await reopened.page.evaluate(() => {
+    results.launched = await reopened.page.evaluate(async () => {
       // (the rivals' own settings, found wherever the game holds its cars)
       const seen = new Set(), found = new Set(), walk = (value, depth) => {
         if (!value || typeof value !== 'object' || seen.has(value) || depth > 4) return;
@@ -96,7 +96,7 @@ for (const [width, height, label] of [[440, 746, '440x746'], [844, 390, '844x390
           try { walk(value[key], depth + 1); } catch { /* a getter not ready */ }
         }
       };
-      walk(window.__game, 0);
+      walk((await import('/src/game/state.ts')).shared, 0);
       const out = [...found].map(({ skill, pace, cornerGain }) => ({ skill, pace, cornerGain }));
       return out;
     });
