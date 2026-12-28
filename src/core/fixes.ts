@@ -255,8 +255,7 @@ export const FIX = {
   streetraces: atLoad('streetraces') && atLoad('storymoney') && atLoad('storycosts'),
   // ?elusive=1 (needs ?streetraces; owner 12-25): MIDNIGHT MEETUP is on every game night from
   // 23:45 to 00:15 and always has a place in the list; higher pay, tougher rivals; races with
-  // hours of their own pay more the shorter those are (story/elusive.ts); off, it is dealt like
-  // any other race, inside its hours
+  // hours of their own pay more the shorter those are (story/elusive.ts); off, dealt as any race
   elusive: atLoad('elusive'),
   // ?worldweather=1 (needs ?story=1; owner 12-24, "one consistent time / weather that changes and
   // progresses"): the UK weather is one function of the game clock (world/worldweather.ts: spells
@@ -265,13 +264,12 @@ export const FIX = {
   worldweather: atLoad('worldweather') && atLoad('story'),
   // ?finerweather=1 (needs ?worldweather=1): the world's weather moves every game hour on a
   // ladder (superhot, hot, dry, drizzle, rain, heavy; winter's snow: dry, flurry, snow) a step at
-  // a time, always through a light rain or snow on the way to wet, with the seasons' shares
-  // unchanged (world/finerweather.ts); off, the spells of six game hours as before
+  // a time, through a light rain or snow on the way to wet (world/finerweather.ts); off, the
+  // spells of six game hours as before
   finerweather: atLoad('finerweather') && atLoad('worldweather') && atLoad('story'),
   // ?eventforecast=1 (needs ?worldweather=1 and ?storyevents=1): each round of an event card and
-  // the between-rounds card says the chance of rain or snow (and how heavy) when it would start,
-  // and one line says what the rounds ahead look like; honest (story/forecast.ts: a signal that
-  // tells the truth with a share that falls the further ahead it looks); off, nothing changes
+  // the between-rounds card says the chance of rain or snow when it would start, and one line what
+  // the rounds ahead look like; honest (story/forecast.ts); off, nothing changes
   eventforecast: atLoad('eventforecast') && atLoad('worldweather') && atLoad('storyevents')
     && atLoad('story'),
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
@@ -282,13 +280,14 @@ export const FIX = {
   careerramp: atLoad('careerramp'),
   // ?eventmix=1 (needs ?careerramp; owner 12-24, driver behaviour set per event): each driver of a
   // Story event's field gets a KIND from the event's mix (AMATEURS, LOCALS, AGGRESSIVE, DIRTY, ...:
-  // small offsets on the ramp's dials, story/eventmix.ts), drawn from the event, season and round;
-  // off, the mix is only the words on the card
+  // small offsets on the ramp's dials, story/eventmix.ts); off, the mix is only the card's words
   eventmix: atLoad('eventmix') && atLoad('careerramp'),
   // ?frontrunners=1 (needs ?careerramp; Story EVENTS only; owner 12-26 "the start of the story you
   // should struggle to win"): about 1 in 5 of an event's field are FRONT RUNNERS from rep 0 - the
   // quicker models of the pool at the event's ENGINE and BODY limit, at the chosen difficulty in
   // full (story/frontrunners.ts); the rest ride a quicker ramp; off, nothing changes
+  // quicker models of the pool at the event's ENGINE and BODY limit, driven at the chosen
+  // difficulty in full (story/frontrunners.ts); the rest ride a quicker ramp; off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
   // ?runrep=1 (needs ?storymoney): a longer highway run gives more rep (story/highwayrun.ts)
   runrep: atLoad('runrep') && atLoad('storymoney'),
@@ -796,4 +795,7 @@ export const FIX = {
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
   cornerpace: atLoad('cornerpace'),
+  // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road at 396-417 m (a 2.2 m
+  // ridge across the line); set back off it; off, as before
+  pembank: atLoad('pembank'),
 };
