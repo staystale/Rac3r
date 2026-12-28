@@ -19,7 +19,7 @@ const WOOD_RUMBLE = false;
 const KNOCK_K = 0.0045, KNOCK_CAP = 0.08, KNOCK_GAIN = 7;
 // each variant's level at 50 and at 100 km/h, a multiplier on the knock (the owner's pick: both as
 // loud as the louder, matched by the knock alone: tools/scratch/_woodsound.mjs), between by speed
-const VARIANT_GAIN = [[1.45, 1.74], [1.26, 1.26]];
+const VARIANT_GAIN = [[1.65, 1.57], [1.26, 1.26]];
 const GAIN_FROM_MPS = 13.9, GAIN_TO_MPS = 27.8;
 // the playback rate range, and the time constant of the level, s
 const RATE_FROM = 0.3, RATE_TO = 2.4, GLIDE_S = 0.05;
