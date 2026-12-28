@@ -116,12 +116,12 @@ export function noteRaceHit(car: object, kind: string | null): void {
  * @param car the car
  * @param scene the watch's scene
  * @param event the event to fill
- * @param id the driver
+ * @param driver the driver (0 is you)
  */
-function placeEvent(car: WatchedCar, scene: Scene, event: RaceEvent, id: number): void {
+function placeEvent(car: WatchedCar, scene: Scene, event: RaceEvent, driver: number): void {
   const prog = car._prog ?? 0, length = scene.lapLength || 1;
   event.t = round(scene.now);
-  event.id = id;
+  event.id = driver;
   event.place = scene.placeOf(car);
   event.lap = Math.floor(prog / length) + 1;
   event.frac = round((((prog % length) + length) % length) / length, 1000);

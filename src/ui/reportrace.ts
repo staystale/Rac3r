@@ -55,16 +55,16 @@ const SCENE: Scene = { now: 0, lapLength: 1, placeOf };
 /**
  * A driver's facts for the report.
  * @param car the car
- * @param id 0 for you, then the rivals in the order dealt
+ * @param driver 0 for you, then the rivals in the order dealt
  * @returns the facts
  */
-function describe(car: GameCar, id: number): DriverInfo {
+function describe(car: GameCar, driver: number): DriverInfo {
   const spec = car.spec as { id?: string; name?: string };
   const entry = game.ai.find((each) => each.car === car);
   const traits = entry?.drv.traits as { skill: number; pace: number; cornerGain?: number }
     | undefined;
-  const levels = id === 0 ? game.car.levels : BUILDS.get(car);
-  return { id, name: id === 0 ? 'YOU' : car.driverName ?? null,
+  const levels = driver === 0 ? game.car.levels : BUILDS.get(car);
+  return { id: driver, name: driver === 0 ? 'YOU' : car.driverName ?? null,
     car: spec.id ? spec.id.split('#')[0] : null, carName: spec.name ?? null,
     rank: traits ? rankAt(climbOfSkill(shared.aiDiff, traits.skill)) : null,
     skill: traits ? round(traits.skill) : null, pace: traits ? round(traits.pace) : null,
