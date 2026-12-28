@@ -108,7 +108,7 @@ function addTrackCard(menu: Menu, box: HTMLElement, key: CarstleTrackKey, pick: 
   const button = addButton(menu, box, '', pick, 'hcap hnext hview big');
   // (important: the menu's own button rules would stack the pieces)
   important(button, [['display', 'flex'], ['flex-direction', 'row'], ['align-items', 'center'],
-    ['gap', '10px'], ['padding', '6px'], ['text-align', 'left']]);
+    ['gap', '10px'], ['padding', '6px'], ['text-align', 'left'], ['pointer-events', 'auto']]);
   const canvas = addElement(button, 'canvas', '') as HTMLCanvasElement;
   canvas.width = 400;
   canvas.height = 236;
