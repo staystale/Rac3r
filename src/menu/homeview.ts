@@ -7,12 +7,12 @@
 import { addElement, addButton } from './widgets.ts';
 import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
-import { captionOf, holdsText } from '../story/homes.ts';
+import { captionOf, holdsText, homeOfSave } from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy, saleOf }
   from '../story/homebuy.ts';
 import type { StorySave } from '../story/save.ts';
-import { MORTGAGE } from '../story/bank.ts';
+import { askMortgage } from './moneyterms.ts';
 import { showTrackPick } from './carstlepick.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import type { Home } from '../story/homes.ts';
@@ -115,7 +115,10 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
   // (the deposit opens the sheet: its mortgage is for a buyer who has not got the whole price)
   const save = storyStore().save!, why = homeMortgageWhy(save, home);
   const box = startCard(menu, home);
-  addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep], [holdsText(home), '']]);
+  addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep],
+    ...(home.deposit > 0 && home.id !== homeOfSave(save).id
+      ? [['OR A MORTGAGE', pounds(home.deposit) + ' NOW', true] as [string, string, boolean]] : []),
+    [holdsText(home), '']]);
   const buy = () => (home.id === 'carstle' ? showTrackPick(menu, home, ways,
     () => showHomeView(menu, home, ways)) : showBuySheet(menu, home, ways));
   addButton(menu, box, 'BUY', buy, 'go big', !!why, why ?? '');
@@ -130,7 +133,6 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
  */
 function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, box = startCard(menu, home);
-  const rest = Math.round((home.price - home.deposit) * MORTGAGE.repay);
   const fullWhy = homeBuyWhy(save, home), left = save.money + saleOf(save).youGet - home.price;
   addInfo(box, 'BUY THE ' + home.name, [...saleRows(save), ['PRICE', pounds(home.price)],
     ['YOU HAVE', pounds(save.money)],
@@ -143,10 +145,8 @@ function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   };
   addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', done(buyHome), 'go big',
     !!fullWhy, fullWhy ?? '');
-  addInfo(box, 'OR A MORTGAGE', [['DEPOSIT NOW', pounds(home.deposit)],
-    ['THEN', MORTGAGE.sharePercent + '% OF EACH PRIZE'], ['OWED IN ALL', pounds(rest)]]);
   const why = homeMortgageWhy(save, home);
-  addButton(menu, box, 'MORTGAGE · PAY ' + pounds(home.deposit) + ' NOW', done(buyHomeOnMortgage),
-    'go big', !!why, why ?? '');
+  addButton(menu, box, 'MORTGAGE · PAY ' + pounds(home.deposit) + ' NOW',
+    () => askMortgage(menu, save, home, done(buyHomeOnMortgage)), 'go big', !!why, why ?? '');
   addButton(menu, box, '◀ BACK', () => showHomeView(menu, home, ways), 'big');
 }

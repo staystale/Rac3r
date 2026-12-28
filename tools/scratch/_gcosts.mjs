@@ -373,7 +373,7 @@ async function loan(page) {
   await page.waitForTimeout(800);
   await press(page, /SHORT/);
   await page.waitForTimeout(800);
-  await press(page, /TAKE THIS LOAN/);
+  await press(page, /TAKE THE LOAN/);
   await page.waitForTimeout(800);
   await press(page, /HOME/);
   await page.waitForTimeout(1500);

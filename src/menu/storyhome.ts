@@ -414,7 +414,8 @@ function renderHome(menu: Menu): void {
     : showNext(menu, 'BUY & SELL', 'FLOGGER AND THE DEALERS', way));
   rowButton(menu, menuBox, FIX.buycars ? 'BUY CARS' : 'BUY & SELL', FIX.buycars
     ? 'FLOGGER · DEALERS · SELL YOURS' : 'FLOGGER', shop);
-  rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
+  const bankWords = FIX.homebuy ? 'LOANS · MORTGAGES' : 'LOANS';
+  rowButton(menu, menuBox, 'BANK', bankWords, () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   const moreRow = rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
   addDealsRibbon(moreRow);
