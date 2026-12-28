@@ -28,12 +28,15 @@ for (const lane of L.LEVEL.lanes || []) console.log('  lane', lane.name || '', '
 
 // the car and the driver as _n37ai.mjs
 const car = makeCar(row.car), version = row.build || row.car, levels = levelsOf(row.car, row.levels);
-applyTyre(car.spec, row.tyre.id);
-Object.assign(car.mods, levelMods(version, levels)); Object.assign(car.spec, levelSpecOf(version, levels));
-car.tyreWear = [...row.tyre.wear]; car.tyreT = [...row.tyre.tempC];
+// (NOLEVELS=1 NOTYRE=1 NOWEAR=1 NOTEMP=1: take one of his conditions away, to find which one the excursion needs)
+const off = (name) => !!process.env[name];
+if (!off('NOTYRE')) applyTyre(car.spec, row.tyre.id);
+if (!off('NOLEVELS')) { Object.assign(car.mods, levelMods(version, levels)); Object.assign(car.spec, levelSpecOf(version, levels)); }
+if (!off('NOWEAR')) car.tyreWear = [...row.tyre.wear];
+console.log('variant:', ['NOLEVELS', 'NOTYRE', 'NOWEAR', 'NOTEMP'].filter(off).join(',') || 'his conditions', 'tyre', car.spec.tyre && car.spec.tyre.id, 'wear', JSON.stringify(car.tyreWear));
 const p0 = L.onTrack(st, st.totalDist - 30, 0, {});
 reset(car, p0.x, p0.y, p0.rot);
-car.tyreT = [...row.tyre.tempC];
+if (!off('NOTEMP')) car.tyreT = [...row.tyre.tempC];
 const traits = aiTraits(2, 0, 6, 1, climbDials(2, +alongArg));
 car.mods.power *= traits.power ?? 1;
 const drv = createAIDriver(L.LEVEL, traits);
