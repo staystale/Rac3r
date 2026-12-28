@@ -629,7 +629,7 @@ function goWords(menu: Menu, info: GoInfo, back: () => void): GoWords {
   const money = cardMoneyOf(save, event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const short = !money.paid && save.money < money.fee
-    ? 'NEED ' + pounds(money.fee - save.money) : '';
+    ? 'NEED' + (FIX.onecard ? '\u00a0' : ' ') + pounds(money.fee - save.money) : '';
   // (only the wrong car stands in the way: a tap offers the right one)
   const swap = locked || short || info.isLocked ? undefined : swapFor(event, car, save.owned);
   const blocked = locked || startReason(event, car, save.owned) || short;

@@ -156,11 +156,14 @@ function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | nu
  * @param box the bars' box
  * @param rivals the rivals' levels
  */
-function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>): void {
+function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>,
+  isSame = false): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  addElement(row, 'div', 'RIVALS UP TO', 'sub').style.flex = 'none';
-  const words = addElement(row, 'div', LIMIT_STATS.filter((stat) => rivals[stat] !== undefined)
+  // (?statlimits: the rivals' limits are yours: one row says so, the list only where it differs)
+  addElement(row, 'div', isSame ? 'RIVALS' : 'RIVALS UP TO', 'sub').style.flex = 'none';
+  const words = addElement(row, 'div', isSame ? 'SAME LIMITS' : LIMIT_STATS
+    .filter((stat) => rivals[stat] !== undefined)
     .map((stat) => stat.toUpperCase() + ' ' + rivals[stat]).join(' · '));
   words.style.cssText = 'font-size:14px;text-align:right';
 }
@@ -246,6 +249,8 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
   const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
     .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
   addStatBars(box, car.levels, limits, rivals);
-  addRivalsLine(box, rivals);
+  const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
+    || rule[stat]!.top === rule[stat]!.aiTop);
+  addRivalsLine(box, rivals, isSame);
   return true;
 }

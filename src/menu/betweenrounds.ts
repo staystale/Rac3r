@@ -155,7 +155,11 @@ function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     addRepairMain(menu, grid, { save, car, again: ways.again });
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
-  if (ways.more) addButton(menu, grid, ways.more.words, ways.more.run);
+  if (ways.more) {
+    // (two across on a phone: the words must fit on one line)
+    const moreButton = addButton(menu, grid, ways.more.words, ways.more.run);
+    moreButton.style.cssText += ';padding:12px 8px;font-size:14px';
+  }
   const isAlone = isMended || !(car && isLocked(car));
   if (isAlone && columns === 2 && !ways.more) bail.style.gridColumn = '1 / -1';
 }
