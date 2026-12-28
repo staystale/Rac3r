@@ -73,6 +73,20 @@ function viewOf(limits: CarLimits | null, stat: StatName): StatView {
 }
 
 /**
+ * What a part's row says on the right; ?onecard names the limit too ("LIMIT 5 · 2 MORE").
+ * @param view the part's limit, or none
+ * @param top the highest level allowed (0: none)
+ * @returns the words
+ */
+function sayingWords(view: StatView, top: number): string {
+  const { words } = view.saying;
+  if (!FIX.onecard || !top) return words;
+  if (words === 'AT THE LIMIT') return 'LIMIT ' + top + ' · AT IT';
+  return words.endsWith('MORE ALLOWED') ? 'LIMIT ' + top + ' · ' + words.replace(' ALLOWED', '')
+    : words;
+}
+
+/**
  * One block of a part's bar: yours in the garage's colours, an allowed level outlined in gold, a
  * blocked one crossed, a red mark under the one the rivals usually stop at.
  * @param bar the bar
@@ -109,9 +123,8 @@ function addStatBar(box: HTMLElement, view: StatView,
   const head = addElement(block, 'div', '');
   head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
   const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0;
-  addElement(head, 'div', stat.toUpperCase() + ' ' + level + (FIX.onecard && top ? ' · LIMIT '
-    + top : '')).style.fontSize = '15px';
-  addElement(head, 'div', view.saying.words).style.cssText = `font-size:14px;color:${
+  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '15px';
+  addElement(head, 'div', sayingWords(view, top)).style.cssText = `font-size:14px;color:${
     view.saying.colour}`;
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
