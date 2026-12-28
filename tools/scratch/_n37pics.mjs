@@ -7,6 +7,8 @@ import { L, prepLevel, cornersOf } from './_n37lib.mjs';
 import { querySubtrack } from '../../src/world/tyrewall.ts';
 
 const [ownerFile, aiFile, outDir, filter, cornerList, rankName = 'EXPERT'] = process.argv.slice(2);
+// (env AI2: a second AI json, drawn green - the same drivers with the change on)
+const ai2 = process.env.AI2 ? JSON.parse(fs.readFileSync(process.env.AI2, 'utf8')) : null;
 const owner = JSON.parse(fs.readFileSync(ownerFile, 'utf8')), ai = JSON.parse(fs.readFileSync(aiFile, 'utf8'));
 const keyOf = (r) => [r.level, r.car, r.build, JSON.stringify(r.levels), r.tyre.id, r.weather.kind, r.aids.abs, r.aids.tcs].join('|');
 fs.mkdirSync(outDir, { recursive: true });
@@ -36,6 +38,7 @@ for (const context of ai) {
   if (!laps.length) continue;
   const best = laps.find((lap) => lap.flying) || laps[0];
   const rank = context.ranks.find((r) => r.rank === rankName);
+  const rank2 = ai2?.find((c) => c.key === context.key)?.ranks.find((r) => r.rank === rankName);
   const lv = prepLevel(context.level);
   const st = lv.st, corners = cornersOf(lv), half = lv.width / 2;
   // the side the normal points to, found by asking the game
@@ -88,9 +91,10 @@ for (const context of ai) {
     for (const lap of laps) if (lap !== best) trace(lap.prof, [120, 170, 255], 1, 0.45);
     trace(best.prof, [40, 110, 255], 2.4, 1);
     if (rank && rank.prof) trace(rank.prof, [255, 150, 30], 2.4, 1);
+    if (rank2 && rank2.prof) trace(rank2.prof, [60, 230, 90], 2.4, 1);
     // the apex mark
     const apex = toPx(world(c.apex, 0)); dot(apex[0], apex[1], 3, [255, 255, 255]);
-    const name = `${outDir}/${context.level}_${context.car}_corner${number}.png`;
+    const name = `${outDir}/${context.level}_${context.car}_corner${number}${ai2 ? '_oldnew' : ''}.png`;
     fs.writeFileSync(name, encodePng(W, H, Buffer.from(px.buffer ? px : px)));
     console.log('wrote', name, `corner ${number} R${c.minR}`, 'blue = his best', best.time, ', orange = our', rankName);
   }
