@@ -1,0 +1,171 @@
+// _challengeplay.mjs - ONE CHALLENGE RACED FOR REAL on each kind of path (?challenges): street (the
+// highway, a proof driver), laps (a circuit AI driver) or a stage (hill climb). From the type's own list:
+// the CHALLENGE row, the card, SHOW THEM, the race, the results, ACCEPT; prints the save before and
+// after (money, rep, the challenge record, the bank line) and pictures of the lists, the card and
+// the result at 390x844 and 844x390 go to PICS_DIR.
+// CHECK_PORT=8191 PICS_DIR=dir node tools/scratch/_challengeplay.mjs street|laps|stage [EVENTID]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+const mode = process.argv[2] || 'laps';
+const OUT = (process.env.PICS_DIR || 'tools/scratch/challengeplay') + '/';
+mkdirSync(OUT, { recursive: true });
+const E = await import('../../src/story/events.ts');
+const { addStageLevels } = await import('../../src/stagegen.ts');
+addStageLevels();
+const eventId = process.argv[3] || (mode === 'stage' ? 'hill-climb-1' : 'mud-monday');
+const event = mode === 'street' ? null : E.EVENTS.find((each) => each.id === eventId)
+  ?? E.EVENTS.find((each) => each.kind === (mode === 'stage' ? 'hill' : 'grass'));
+const GROUP = mode === 'street' ? 'STREET RACES' : { grass: 'GRASS TRACK', hill: 'HILL CLIMBS',
+  rally: 'RALLIES', circuit: 'CIRCUIT RACING', stock: 'STOCK CARS' }[event.kind];
+const car = mode === 'street' ? { carId: 'coarsa-c', levels: { engine: 1, body: 1, suspension: 1,
+  drivetrain: 1, quality: 3 } } : null;
+async function pickCar() {
+  const { ROSTER } = await import('../../src/cars.ts');
+  const ids = [...(event.roadCars ?? []), ...E.poolOf(event)].filter((id) => !id.includes(':')
+    && ROSTER.some((row) => row.id === id));
+  for (const carId of ids) for (let engine = 1; engine <= 10; engine++) {
+    for (let body = 1; body <= 10; body++) {
+      const levels = { engine, body, suspension: 3, drivetrain: 3, quality: 8 };
+      if (E.fitsEvent(event, carId, levels)) return { carId, levels };
+    }
+  }
+  throw new Error('no fitting car');
+}
+const chosen = car ?? await pickCar();
+console.log('MODE', mode, 'GROUP', GROUP, 'CAR', JSON.stringify(chosen));
+const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
+  + 'storypaint hwbonus homeclock worldweather eventforecast challenges clearcards ranks rivallooks')
+  .split(' ').map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0';
+const errors = [];
+setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const SAVE = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(259,
+  event?.rep ?? 0), licences: ['driving'], owned: [{ id: 'c1', carId: chosen.carId,
+  condition: 'good', levels: chosen.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
+market: { seed: 4242, bought: [], saved: [] } };
+let bad = 0;
+const check = (name, ok, extra = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + name, extra); if (!ok) bad++; };
+
+for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+  const tag = size.width + 'x' + size.height, isMain = size.width === 390;
+  const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2 });
+  await context.addInitScript((arg) => {
+    if (localStorage.getItem('carsim.story.v1')) return;
+    localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
+    localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
+  }, SAVE);
+  const page = await context.newPage();
+  page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+  await page.goto(`${server.url}/?touch=1${LINK}`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000 });
+  await page.waitForTimeout(3000);
+  const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
+    .replace(/\s+/g, ' ').slice(0, 1200));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1')).save);
+  const shot = (name) => page.screenshot({ path: OUT + mode + '-' + tag + '-' + name + '.png' });
+  const tap = async (words, wait = 1200) => {
+    await page.locator('#menu button:visible', { hasText: words }).first().click(
+      { timeout: 60000, noWaitAfter: true });
+    await page.waitForTimeout(wait);
+  };
+  await tap(/^STORY$/);
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
+  await page.waitForTimeout(3500);
+  await tap(/^EVENTS/);
+  await tap(new RegExp(GROUP));
+  await page.locator('#menu button', { hasText: 'CHALLENGE' }).first().evaluate((el) =>
+    el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(400);
+  await shot('list');
+  console.log(tag, 'LIST:', await text());
+  await tap(/CHALLENGE · /);
+  await shot('card');
+  console.log(tag, 'CARD:', await text());
+  if (!isMain) {
+    await context.close();
+    continue;
+  }
+  const before = await saved();
+  await tap(/SHOW THEM/, 500);
+  if (mode === 'street') await streetDrive(page);
+  else await circuitDrive(page);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 900000 && !/ACCEPT/.test(await text())) await page.waitForTimeout(4000);
+  await page.waitForTimeout(800);
+  await shot('result');
+  const result = await text();
+  console.log('RESULT:', result);
+  const mid = await saved();
+  check('nothing moved before ACCEPT', mid.money === before.money && mid.rep === before.rep
+    && !mid.challenges);
+  await tap(/ACCEPT/, 3000);
+  const after = await saved();
+  console.log('SAVE before: money', before.money, 'rep', before.rep, '| after: money', after.money,
+    'rep', after.rep, '| challenges', JSON.stringify(after.challenges),
+    '| bank', JSON.stringify((after.payments ?? []).slice(0, 2)));
+  const record = Object.values(after.challenges ?? {})[0];
+  check('one challenge recorded', Object.keys(after.challenges ?? {}).length === 1 && !!record);
+  if (record?.won) check('a win paid once (one bank line)', (after.payments ?? []).filter((p) =>
+    /Challenge/.test(p.what)).length === 1 && after.money > before.money && after.rep > before.rep);
+  else check('a loss costs its rep and pays nothing', after.rep === before.rep - 3
+    && after.money === before.money, `rep ${after.rep - before.rep}`);
+  await shot('after');
+  console.log('AFTER ACCEPT:', await text());
+  await context.close();
+}
+console.log(bad ? bad + ' FAILED' : 'all ok', 'page errors:', errors.length);
+await browser.close();
+server.stop();
+process.exit(bad || errors.length ? 1 : 0);
+
+async function circuitDrive(page) {
+  await page.waitForFunction(() => window.__game.mode === 'session'
+    && !document.querySelector('#menu')?.innerText, null, { timeout: 300000 }).catch(() => {});
+  await page.waitForTimeout(4000);
+  await page.evaluate(async () => {
+    const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
+    const { aiTraits } = await import('/src/ai/traits.ts');
+    const driver = createAIDriver(game.level, aiTraits(2, 0, 6, 99));
+    let still = 0, sim = 0;
+    game.input.update = (dt) => {
+      const rivals = (game.ai ?? []).map((rival) => rival.car);
+      sim += dt;
+      still = Math.hypot(game.car.vx, game.car.vy) < 1.5 && sim > 12 ? still + dt : 0;
+      if (still > 5) { still = 0; game.reset(); }
+      return { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...driver.drive(game.car,
+        Math.max(dt, 1 / 120), { cars: rivals, hold: false }), reverse: 0, shiftUp: false,
+      shiftDown: false };
+    };
+  });
+}
+
+async function streetDrive(page) {
+  await page.waitForFunction("window.__game.flow && window.__game.level && "
+    + "window.__game.level.id === 'highway'", null, { timeout: 300000 });
+  await page.waitForTimeout(3000);
+  await page.evaluate(async () => {
+    const road = await import('/src/highway.ts'), game = window.__game;
+    const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+    const state = { sign: 1, locked: false, lastS: null, off0: null, mark: 0, markErr: 0 };
+    game.input.update = () => {
+      const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, state.lastS);
+      const speed = Math.hypot(car.vx, car.vy), now = performance.now();
+      if (!frame) return { steer: 0, throttle: 0.5, brake: 0, handbrake: 0, reverse: 0 };
+      state.lastS = frame.s;
+      if (state.off0 === null) state.off0 = frame.off;
+      const lateral = state.off0 - frame.off, err = Math.abs(lateral);
+      const heading = wrap(Math.atan2(frame.dy, frame.dx) - car.heading);
+      if (now - state.mark > 1500) {
+        if (!state.locked && err > 2 && err > state.markErr + 0.7) state.sign = -state.sign;
+        if (err < 1.5 && speed > 20) state.locked = true;
+        state.mark = now;
+        state.markErr = err;
+      }
+      const steer = Math.max(-1, Math.min(1, state.sign * (1.5 * heading + 0.15 * lateral)));
+      return { steer, throttle: speed < 33 ? 0.8 : 0, brake: speed > 36 ? 0.5 : 0, handbrake: 0,
+        reverse: 0 };
+    };
+  });
+}
