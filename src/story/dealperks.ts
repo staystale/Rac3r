@@ -28,12 +28,15 @@ function discountOf(deal: LiveDeal, target: PerkTarget, part: string): number {
  * @param deals the live deals
  * @param target what is bought
  * @param part the part's name for a part or repair ('engine', 'body' ...)
+ * @param who the maker (cars, parts) or tyre brand the price is of, when the deal is a brand's own
  * @returns the percent and the brand giving it (0 and '' for none)
  */
-export function bestDiscount(deals: LiveDeal[], target: PerkTarget, part = ''):
+export function bestDiscount(deals: LiveDeal[], target: PerkTarget, part = '', who = ''):
   { percent: number; brand: string } {
   let best = { percent: 0, brand: '' };
   for (const deal of deals) {
+    // (a make's parts and cars, a brand's tyres: only the sponsor's own; who '' = any)
+    if (who && ['M2', 'M3', 'T1'].includes(deal.code) && deal.brand !== who) continue;
     const percent = discountOf(deal, target, part);
     if (percent > best.percent) best = { percent, brand: deal.brand };
   }

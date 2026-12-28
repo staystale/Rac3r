@@ -8,6 +8,9 @@ import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
 import { autoSave, storyStore } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
+import { syncSpots } from '../story/dealends.ts';
+import { storyDay } from '../story/storyday.ts';
 import { paintOfOwned, paintedCarOf } from './storycars.ts';
 import { unlockedBrands } from '../story/stickerdeals.ts';
 import { ROSTER } from '../cars.ts';
@@ -80,6 +83,7 @@ function keepStickers(menu: Menu, carId: string, worn: CarStickers): void {
   const owned = menu.storyCar ? paintedCarOf(carId) : undefined;
   if (owned) {
     owned.paint = { ...paintOfOwned(menu, owned), stickers: { ...worn } };
+    if (FIX.deals) syncSpots(storyStore().save!, owned.id, worn, storyDay().day);
     autoSave();
     return;
   }

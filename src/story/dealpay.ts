@@ -30,6 +30,8 @@ export interface FinishedRun {
   make: string;   // the maker id of the car driven
   isNight: boolean;
   rep: number;   // the rep the run was paid at
+  repairs: number;   // the run's repair bill, pounds
+  hurt: number[];   // how hurt each part got, 0 to 1: engine, body, suspension, quality
 }
 
 // an engine hurt past this share is a failure (PROPOSED), a clean finish is under this damage (the
@@ -63,8 +65,20 @@ function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
     case 'S2': return podium ? win * percent : 0;
     case 'S3': return win * spotPercent(deal) / 100;
     case 'F1': return win * percent;
+    case 'P2': return repairCredit(deal, run);
     default: return 0;
   }
+}
+
+ // the part a repair discount names, as its place in a ledger's hurt list
+const HURT_AT: Record<string, number> = { engine: 0, body: 1, suspension: 2 };
+
+/** @returns the pounds a repair discount takes off the bill's lines of its part */
+function repairCredit(deal: LiveDeal, run: FinishedRun): number {
+  const total = run.hurt.reduce((sum, each) => sum + each, 0);
+  const at = HURT_AT[deal.param];
+  if (!(total > 0) || at === undefined) return 0;
+  return run.repairs * (run.hurt[at] / total) * deal.value / 100;
 }
 
 /** @returns whether the km of this run count for a distance deal (a higher deal asks more) */
@@ -115,7 +129,7 @@ export function sponsorLines(save: StorySave, run: FinishedRun): { lines: Sponso
 }
 
 /** Tells the player a deal ended (SPONSORS shows it once) and ends it. */
-function endWithNews(state: DealsState, deal: LiveDeal, day: number, why: string): void {
+export function endWithNews(state: DealsState, deal: LiveDeal, day: number, why: string): void {
   endDeal(state, deal, day, true);
   state.news = [...state.news, { brand: deal.brand, why }].slice(-8);
 }

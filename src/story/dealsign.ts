@@ -94,10 +94,11 @@ export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: 
  * @param spot the spot ('' for none)
  * @param day the Story day
  * @param rep the player's rep (the signing fee is of its win base)
+ * @param carUid the owned car that wears the sticker (when the deal asks for one)
  * @returns the live deal, or null (the plan said no)
  */
 export function signDeal(save: StorySave, state: DealsState, offerId: string,
-  stickers: CarStickers, spot: string, day: number, rep: number): LiveDeal | null {
+  stickers: CarStickers, spot: string, day: number, rep: number, carUid = ''): LiveDeal | null {
   const offer = state.offers.find((each) => each.id === offerId);
   if (!offer) return null;
   const plan = planSign(state, offer, stickers, spot);
@@ -108,7 +109,7 @@ export function signDeal(save: StorySave, state: DealsState, offerId: string,
   const deal: LiveDeal = { id: offer.id, brand: offer.brand, kind: row.kind, code: offer.code,
     param: offer.param, grade: offer.grade, variant: offer.variant, value: offer.value,
     second: offer.second, left: offer.length, length: offer.length, signedDay: day,
-    spot: plan.needsSpot ? spot : '', km: 0, strikes: 0,
+    spot: plan.needsSpot ? spot : '', car: plan.needsSpot ? carUid : '', km: 0, strikes: 0,
     feeDue: Math.round(signingFee(rep, offer.grade, offer.brand) * (seenBefore(state, offer.brand)
       ? FEE_AGAIN_SHARE : 1)), earned: 0 };
   state.offers = state.offers.filter((each) => each.id !== offerId);

@@ -36,5 +36,6 @@ export function factsOfRun(version: HighwayVersion, ledger: RunLedger, ended: st
     place: kind === 'event' || kind === 'street' ? ledger.place : 0, field, km: version.km ?? 0,
     damage: Math.max(0, ...ledger.hurt), engineHurt: ledger.hurt[ENGINE_AT] ?? 0,
     tyreBrand: car ? sponsorOfTyre(tyreOf(setOnCar(car).tyre).brand) : '',
-    make: row?.maker ?? '', isNight: !!version.isNight, rep };
+    make: row?.maker ?? '', isNight: !!version.isNight, rep, repairs: ledger.repairs,
+    hurt: [...ledger.hurt] };
 }

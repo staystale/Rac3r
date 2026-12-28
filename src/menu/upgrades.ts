@@ -23,6 +23,7 @@ import { FIX } from '../core/fixes.ts';
 import { sfx } from '../audiosfx.ts';
 import { levelsStoreOf, setLevelsOf } from './storycars.ts';
 import { fitPart, ownedOfModel, partQuote } from '../story/upgradebuy.ts';
+import { brandShort } from '../story/dealwords.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -64,10 +65,13 @@ function priceMarkup(carId: string, stat: StatName, fitted: number, chosen: numb
  */
 function moneyMarkup(quote: PartQuote, money: number): string {
   const colour = quote.kind === 'sell' ? MENU_COL.good : MENU_COL.gold;
-  const price = quote.kind === 'none' ? '' : ` · <span style="color:${colour}">`
+  const cutLine = quote.cut ? ` · <s>${pounds(quote.cut.list)}</s>` : '';
+  const price = quote.kind === 'none' ? '' : cutLine + ` · <span style="color:${colour}">`
     + `${quote.kind === 'sell' ? '+' : ''}${pounds(quote.pounds)}</span>`
     + (quote.kind === 'sell' ? ' SELL BACK' : '');
-  return price + ` · MONEY ${pounds(money)}`;
+  const green = quote.cut ? `<br><span style="color:#9fdc8a">SPONSORED DISCOUNT -${quote.cut.percent}%`
+    + ` · ${brandShort(quote.cut.brand)}</span>` : '';
+  return price + ` · MONEY ${pounds(money)}` + green;
 }
 
 /**
@@ -241,7 +245,8 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   // (?storymoney in a Story garage: the part is bought or sold on the owned car)
   const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
   const mine = save ? ownedOfModel(save, carId) : undefined;
-  const quoteNow = (): PartQuote => (mine ? partQuote(mine, stat, chosen)
+  const quoteNow = (): PartQuote => (mine ? partQuote(mine, stat, chosen,
+    FIX.deals ? save?.deals?.live : undefined)
     : { kind: 'none', pounds: 0 });
   // (a sale asks twice: the first tap warns what goes and what it pays, the second sells)
   let isArmed = false;

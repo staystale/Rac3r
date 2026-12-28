@@ -154,7 +154,7 @@ for (const rep of [5, 100, 250, 500, 750, 1000, 1350]) {
   check(deal.feeDue > 0 && save.money === 1000, 'the fee was paid for signing alone');
   const fee = deal.feeDue;
   save.deals = state;
-  const quiet = { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, rep: 100 };
+  const quiet = { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], rep: 100 };
   const before = save.money;
   check(Pay.applyRun(save, quiet, today).fees === fee && save.money >= before + fee, 'the fee is not paid after the first event');
   check(Pay.applyRun(save, quiet, today).fees === 0, 'the fee was paid twice');

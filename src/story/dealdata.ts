@@ -135,7 +135,7 @@ export const SPOT_SHARE: Record<string, number> = {
 // for a counter or a shop the game does not have yet: show points, classic cars, the surface of
 // an event). Grows as the deals are wired.
 export const WIRED_CODES: string[] = ['M1', 'T3', 'P3', 'P4', 'P5', 'D1', 'S2', 'S3', 'F1', 'F2',
-  'K1'];
+  'K1', 'P1', 'P2', 'M3'];
 
 // the tyre brand ids the shop uses where the sponsor list has another id (one id, owner 12-24)
 export const TYRE_SPONSOR: Record<string, string> = { tomson: 'mickytomson' };

@@ -296,9 +296,10 @@ function signOffer(menu: Menu, save: StorySave, offer: Offer, spot: StickerSpot 
   const state = dealsOf(save), carId = homeModel(save);
   if (!carId) return;
   const stickers = wornOf(menu, carId);
-  const deal = signDeal(save, state, offer.id, stickers, spot, storyDay().day, save.rep);
-  if (!deal) return;
   const owned = paintedCarOf(carId);
+  const deal = signDeal(save, state, offer.id, stickers, spot, storyDay().day, save.rep,
+    owned?.id ?? '');
+  if (!deal) return;
   if (owned) owned.paint = { ...paintOfOwned(menu, owned), stickers };
   autoSave();
   showLive(menu, save, deal.id, back);
