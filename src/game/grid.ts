@@ -592,8 +592,9 @@ const rivalTypeOf = (i: number, count: number, seed: number): RivalLook => {
  * @returns the livery by slot (none with the switch off)
  */
 const liveriesOfField = (ids: string[], names: string[], seed: number): RivalLivery[] =>
-  shared.aiFront?.liveries ?? (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId, name: names[i],
-    type: rivalTypeOf(i, ids.length, seed),
+  // (?challenges: the looks the card showed)
+  shared.aiFront?.liveries ?? (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId,
+    name: names[i], type: rivalTypeOf(i, ids.length, seed),
     scene: shared.openTrack && !FIX.ranklooks ? 'street' : sceneOf(LEVEL) })),
     String(game.car.spec.paint)) : []);
 
