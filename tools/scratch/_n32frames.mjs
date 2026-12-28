@@ -11,7 +11,7 @@ const [viewW, viewH] = (env.VIEW || '440x746').split('x').map(Number);
 
 /** Page side, before the game loads: counts the big 2D blends a frame (screens of pixels). */
 function installCounters() {
-  const stat = window.__big = { px: 0, calls: 0, images: 0, fills: 0, alpha: 0 };
+  const stat = window.__big = { px: 0, calls: 0, images: 0, fills: 0, alpha: 0, keys: {}, frames: 0 };
   const proto = CanvasRenderingContext2D.prototype;
   const wrap = (name, area) => {
     const real = proto[name];
@@ -21,6 +21,11 @@ function installCounters() {
         stat.px += px / screen; stat.calls++;
         if (name === 'drawImage') stat.images++; else stat.fills++;
         if (this.globalAlpha < 1) stat.alpha++;
+        const from = (new Error().stack.split('\n')[2] || '').replace(/^.*at (\S+).*$/, '$1');
+        const key = name + ' ' + this.globalCompositeOperation + ' a' + this.globalAlpha.toFixed(2)
+          + ' into ' + this.canvas.width + 'x' + this.canvas.height + ' ' + (px / screen).toFixed(2)
+          + ' by ' + from;
+        stat.keys[key] = (stat.keys[key] || 0) + 1;
       }
       return real.apply(this, args);
     };
@@ -100,6 +105,10 @@ try {
       + `heap +${growth(list)} KB/frame | big blends: ${avg(list, 8)} calls, ${avg(list, 7)} screens `
       + `of pixels, ${avg(list, 9)} images, ${avg(list, 10)} translucent`);
   }
+  const keys = await page.evaluate(() => window.__big.keys);
+  console.log('  big 2D blends a frame over the whole drive (op, composite, alpha, target, share of target, caller):');
+  Object.entries(keys).sort((one, two) => two[1] - one[1]).slice(0, 14)
+    .forEach(([key, count]) => console.log('    ' + (count / (N + 10)).toFixed(2) + ' x ' + key));
   const drops = rows.filter((row) => row[6] < -500000).length;
   console.log(`  heap: drops over 0.5 MB (collections) ${drops} in ${(dts.reduce((a, b) => a + b, 0) / 1000)
     .toFixed(0)} s; of the bad frames ${bad.filter((row) => row[6] < -500000).length} had one`);
@@ -111,7 +120,9 @@ try {
   const { profile } = await cdp.send('Profiler.stop');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
-  const self = new Map(), parts = new Map();
+  const parents = new Map();
+  for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
+  const callers = new Map(), self = new Map(), parts = new Map();
   let total = 0;
   profile.samples.forEach((id, at) => {
     const took = (profile.timeDeltas[at] || 0) / 1000, { callFrame: frame } = nodes.get(id);
@@ -119,6 +130,15 @@ try {
     const file = (frame.url || '').replace(/^.*\/src\//, ''), name = frame.functionName || '(anon)';
     const key = `${name} ${file}:${frame.lineNumber + 1}`;
     self.set(key, (self.get(key) || 0) + took);
+    if (!file || name === 'drawImage') {
+      let up = parents.get(id), shown = '';
+      for (; up && !shown; up = parents.get(up)) {
+        const one = nodes.get(up).callFrame, from = (one.url || '').replace(/^.*\/src\//, '');
+        if (from && one.functionName) shown = one.functionName + ' ' + from + ':' + (one.lineNumber + 1);
+      }
+      const label = name + ' < ' + shown;
+      callers.set(label, (callers.get(label) || 0) + took);
+    }
     const part = !file ? name : file.split('/').slice(0, 2).join('/').replace(/\.ts.*/, '');
     parts.set(part, (parts.get(part) || 0) + took);
   });
@@ -128,6 +148,8 @@ try {
   top(parts, 14).forEach((line) => console.log('    ' + line));
   console.log('  profile: top functions by own time');
   top(self, 26).forEach((line) => console.log('    ' + line));
+  console.log('  profile: who calls the native time (program, drawImage...)');
+  top(callers, 14).forEach((line) => console.log('    ' + line));
   console.log('  errors', errors.length ? errors.slice(0, 3).join(' || ') : 'none');
   await ctx.close();
 } finally {
