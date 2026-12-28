@@ -65,7 +65,9 @@ function arm() {
 
 /** PROFILE=1: what ran in the longest task after the level change: the time under each function. */
 function printLongest(profile, origin, tasks, swapAt) {
-  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0];
+  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0]
+    ?? [0, 0];
+  if (!long) return console.log('  no task after the mark');
   const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
   for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
   const under = new Map(), own = new Map(), chains = new Map();
