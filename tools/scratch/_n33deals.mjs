@@ -127,18 +127,18 @@ for (const [label, width, height] of SIZES) {
   await record(TAG + '-c-live-km-' + label);
   // the results with the sponsors' lines (the real lines function, a demo settlement)
   await page.evaluate(async (rep) => {
-    const { pane } = await import('/src/menu/storyscreens.ts');
     const { addCostLines } = await import('/src/menu/storyresults.ts');
     const { payoutOf } = await import('/src/story/payout.ts');
     const { eventValue, winBaseAt } = await import('/src/story/dealvalue.ts');
     const { storyStore } = await import('/src/story/store.ts');
     const { addElement } = await import('/src/menu/widgets.ts');
-    const menu = window.__game.menu, deals = storyStore().save.deals;
+    const deals = storyStore().save.deals;
     const base = payoutOf(rep, 8).ladder[0];
     const lines = deals.live.filter((deal) => deal.code === 'D1').map((deal) => ({
       brand: 'DODGY DAVE', what: '+' + deal.value + '% OF THE WIN', amount: Math.round(eventValue(deal, rep).pounds) }));
     const sum = lines.reduce((total, line) => total + line.amount, 0);
-    const panel = pane(menu);
+    const panel = document.querySelector('#menu .pane');
+    panel.innerHTML = '';
     addElement(panel, 'h2', 'RESULTS · P1');
     addCostLines(panel, { end: 'finished', pay: base + sum, loanShare: 0, rep: 8, bonus: 0, timeS: 0,
       targetS: 0, repairs: 120, fines: [], mends: [120], fineTotal: 0, owed: 0,
