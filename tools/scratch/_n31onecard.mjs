@@ -28,7 +28,7 @@ const first = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving'
   market: { seed: 4242, bought: [], saved: [] } };
 let page;
 /** A fresh page: its own storage, the save and the clock as the case wants them. */
-async function freshPage() {
+async function freshPage(save = first) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 },
     isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
@@ -36,7 +36,7 @@ async function freshPage() {
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 16 * 3600));
     localStorage.setItem('carsim.profile.v1', JSON.stringify({ name: 'G' }));
-  }, first);
+  }, save);
   page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 }
@@ -156,6 +156,39 @@ if (process.env.START) {
       money: (await import('/src/story/store.ts')).storyStore().save.money }));
     console.log('START', card, 'mode', state.mode, 'money', before, '->', state.money, 'fee',
       before - state.money);
+  }
+}
+if (process.env.CARS) {
+  // two cars: the one at home does not fit the event, the other does (CHANGE CAR lit); then a
+  // season under way in the first car with the other at home (the car is locked)
+  const { ROSTER } = await import('../../src/cars.ts');
+  const wrong = ROSTER.find((row) => row.cls === 'road' && stockLevels(row.id)
+    && !E.fitsEvent(circuit, row.id, stockLevels(row.id)))?.id;
+  const two = (extra) => ({ ...first, ...extra, owned: [{ id: 'c1', carId: CAR, condition: 'good',
+    levels: stockLevels(CAR) }, { id: 'c2', carId: wrong, condition: 'good',
+    levels: stockLevels(wrong) }] });
+  for (const [label, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+    await freshPage(two({ pick: wrong }));
+    await toEvents(width, height);
+    await open('circuit');
+    await record(TAG + '-lit-' + label);
+    await tap(/CHANGE CAR/, 900);
+    await record(TAG + '-carlist-' + label);
+    await freshPage(two({ pick: wrong, events: { [circuit.id]: { season: 1, paid: true, dealt: 30,
+      places: [2], pts: [12], best: [], bonus: false, rv: [8, 9, 10], top: 0, last: 0,
+      carUid: 'c1' } } }));
+    await page.setViewportSize({ width, height });
+    await page.goto(`${server.url}/?touch=1${LINK}`);
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+    await page.waitForTimeout(2500);
+    await tap(/^STORY$/, 1000);
+    await page.waitForFunction("document.querySelector('#menu')?.innerText.includes('START ROUND 2')",
+      null, { timeout: 120000 });
+    await page.waitForTimeout(1500);
+    const text = await page.evaluate(() => document.querySelector('#menu').innerText);
+    console.log('LOCKED', label, /CHANGE CAR|USE YOUR/.test(text) ? 'A CAR BUTTON IS SHOWN'
+      : 'no car button', /COARSA/.test(text) ? 'shows the Coarsa' : 'DOES NOT SHOW THE COARSA');
+    await record(TAG + '-locked-' + label);
   }
 }
 if (process.env.ENDS) {
