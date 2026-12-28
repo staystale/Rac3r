@@ -220,6 +220,16 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
 }
 
 /**
+ * The column the car and facts box goes in: on a short wide screen the left one under the rounds,
+ * or (?onecard, so the grid box fits above it) the right one above the buttons.
+ * @param left the left column (the pane itself on an upright screen)
+ * @param right the right column
+ * @returns the column
+ */
+const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement =>
+  (isCompactMenu() && !FIX.onecard ? left : right);
+
+/**
  * The grid and the rivals of a circuit event under its rounds (?onecard): the cars on the grid and
  * who they are; no rivals, nothing.
  * @param panel the card's column
@@ -531,7 +541,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
   const today = car ? carWords(event, car, save.owned) : 'NO CAR';
   const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;
-  addFactsBox(menu, isCompactMenu() ? left : right, { save, event, car, standing, old, isMore,
+  addFactsBox(menu, factsColumn(left, right), { save, event, car, standing, old, isMore,
     words: notes ? notes.red : today, tip: notes?.tip, change });
   if (FIX.clearlimits) noteCardOpened(event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));

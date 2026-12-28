@@ -106,7 +106,7 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   const isSingle = card.rows.length === 1;
   addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
   addFieldBox(left, card.grid);
-  addFactsBox(menu, isCompactMenu() ? left : right, { save, car, words: card.words, tip: card.tip,
+  addFactsBox(menu, right, { save, car, words: card.words, tip: card.tip,
     isMore, standing: '', old: undefined, rows: card.money, change: card.change });
   addForecastStopper(right, card.forecast, car);
   const isTyres = !!car && card.canTyre && FIX.tyrescreens && !!menu.api.hub;
