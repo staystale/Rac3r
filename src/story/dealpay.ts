@@ -35,6 +35,10 @@ export interface FinishedRun {
   hurt: number[];   // how hurt each part got, 0 to 1: engine, body, suspension, quality
   worn: string[];   // the sponsors whose sticker the car wears (a brand once, whatever the spots)
   ground?: 'tarmac' | 'mixed' | 'loose';   // an event's ground (story/carpace.ts); none for a run
+  // a way to pay the flat lines other than the game's (tools/dealwalk.mjs measures them; the game
+  // sets none): 'top' = full for a top three and 60 % below, 'prize' = by the prize really won
+  // (prize pounds) with a floor
+  flat?: { rule: 'top' | 'prize'; prize: number };
   eventBrand?: string;   // the sponsor of the event, when it has one (story/eventsponsors.ts)
 }
 
@@ -70,6 +74,17 @@ function groundMatches(ground: FinishedRun['ground'], wanted: string): boolean {
   return wanted === 'tarmac' ? ground === 'tarmac' : ground !== 'tarmac';
 }
 
+// the share of the usual flat pay a flat line keeps below the podium ('top'), and the floor of
+// the by-prize way ('prize')
+const BELOW_PODIUM_SHARE = 0.6, PRIZE_FLOOR = 0.25;
+
+/** @returns how much of the usual pay a flat line (a sticker, a fuel card) pays this run */
+function flatMultiple(run: FinishedRun, isPodium: boolean, win: number): number {
+  if (!run.flat) return 1;
+  if (run.flat.rule === 'top') return isPodium ? 1 : BELOW_PODIUM_SHARE;
+  return Math.min(1, Math.max(PRIZE_FLOOR, run.flat.prize / win));
+}
+
 /** @returns the pounds a deal pays for this run (0 when its condition is not met) */
 function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
   if (!run.isFinished) return 0;
@@ -77,7 +92,8 @@ function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
   const isPodium = run.place >= 1 && run.place <= PODIUM_PLACES;
   if (!MET[deal.code]?.(run, deal, isPodium)) return 0;
   const percent = deal.code === 'S3' ? spotShare(deal) : deal.value / 100;
-  return win * percent * (deal.code === 'M1' && isPodium ? WORKS_PODIUM_EXTRA : 1);
+  const kind = DEAL_TYPES[deal.code].reward === 'flat' ? flatMultiple(run, isPodium, win) : 1;
+  return win * percent * kind * (deal.code === 'M1' && isPodium ? WORKS_PODIUM_EXTRA : 1);
 }
 
 // the part a repair discount names, as its place in a ledger's hurt list
