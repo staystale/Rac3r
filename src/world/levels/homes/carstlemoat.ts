@@ -23,11 +23,13 @@ export interface Crossing {
 export const RING = { halfX: 45, north: -63.5, south: 4.7 };
 // m: the floor's half width, the lip's half width (the bank), the depth (the steepest the system
 // carries cleanly; tools/scratch tests set it), the water's half width on the floor
-export const DITCH = { floorM: 1.6, lipM: 3.4, depthM: 1.5, waterHalfM: 2.6 };
+export const DITCH = { floorM: 1.6, lipM: 3.4, depthM: 1.5, waterHalfM: 2.0 };
 // the water's cover
 const WATER_COVER = 'wet';
 // the stone bank: its colour and line width (m)
-const BANK_INK = '#8d8a80', BANK_LW = 0.55;
+// (a stone FACING: it lies over the whole wall from the water to the lip, the terrain's own slope
+// shading on it, so the wall reads as steep stone)
+const BANK_INK = '#8d8a80', BANK_LW = 1.5;
 
 // the ways OUT: at each of these places the ditch's floor rises to the ground over EASE_M m each
 // way (the walls elsewhere are too steep for a car to climb; RESET also works). One in each stretch
@@ -112,7 +114,7 @@ export function moatCovers(crossings: Crossing[]): Cover[] {
  */
 export function bankPaint(crossings: Crossing[]): Paint[] {
   const outer: Point[] = [];
-  const reach = DITCH.lipM, corner = (centre: Point, from: number) =>
+  const reach = (DITCH.waterHalfM + DITCH.lipM) / 2, corner = (centre: Point, from: number) =>
     outer.push(...arcPoints(centre, reach, from, from + 90, 10));
   corner([RING.halfX, RING.north], 270);
   corner([RING.halfX, RING.south], 0);
@@ -193,7 +195,7 @@ export function deckSectors(line: Point[], crossings: Crossing[]): Sector[] {
     sectors.push({ startDist: along[inside[0]], endDist: along[inside[inside.length - 1] + 1],
       surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
   }
-  return sectors.sort((one, two) => one.startDist - two.startDist);   // sectorAt wants them in order
+  return sectors.sort((one, two) => one.startDist - two.startDist);   // (sectorAt reads in order)
 }
 
 /**

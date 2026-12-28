@@ -261,7 +261,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     pts: edgeLine(line, side * roadHalf) });
   const paint = (): Paint[] => [...lorryBayPaint(), { kind: 'chequered', x: line[startAt][0],
     y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn, tone: 1 }];
-  const crossings = crossingsOf(line);
+  const crossings = crossingsOf(line), sectors = deckSectors(line, crossings);
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
@@ -273,8 +273,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
-      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt),
-      sectors: deckSectors(line, crossings) } };
+      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt, sectors), sectors } };
 }
 
 /**
