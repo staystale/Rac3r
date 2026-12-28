@@ -94,6 +94,7 @@ const resetTest = (page) => page.evaluate(() => new Promise((done) => {
 }));
 
 for (const key of KEYS) {
+  let gateAt = null;
   const id = `storyhub-carstle-${key}-track`;
   for (const [mode, extra] of [['day', '&night=0'], ['night', '&night=1'], ['rain', '&night=0&rain=1']]) {
     await visit(id, extra, async (page) => {
@@ -104,17 +105,18 @@ for (const key of KEYS) {
         return window.__game.renderer.thumbnail(1280).toDataURL();
       });
       writeFileSync(`${OUT}${key}-above.png`, Buffer.from(data.split(',')[1], 'base64'));
-      const gate = await page.evaluate(() => (window.__game.level.barriers || [])
-        .find((barrier) => barrier.kind === 'fence')?.pts[0]);
+      const fence = await page.evaluate(() => (window.__game.level.barriers || [])
+        .find((barrier) => barrier.kind === 'fence')?.pts);
+      if (fence) gateAt = [fence[0][0], (fence[0][1] + fence[1][1]) / 2];
+      const gate = gateAt;
       console.log(id, 'reset', JSON.stringify(await resetTest(page)));
-      console.log(id, 'gate', gate ? JSON.stringify(await gateTest(page, gate[0], 22)) : 'none');
+      console.log(id, 'gate', gate ? JSON.stringify(await gateTest(page, gate[0], gate[1])) : 'none');
       if (process.env.FRAMES === '1') console.log(id, 'frame', JSON.stringify(await cost(page)));
     });
   }
   await visit(`storyhub-carstle-${key}`, '&night=0', async (page) => {
-    const lane = await page.evaluate(() => window.__game.level.lanes[0].pts[0][0]);
-    console.log(`storyhub-carstle-${key}`, 'open lane: gate would stand at', lane + 14, JSON.stringify(
-      await gateTest(page, lane + 14, 22)));
+    console.log(`storyhub-carstle-${key}`, 'open lane: where the gate stands when shut', gateAt,
+      JSON.stringify(gateAt ? await gateTest(page, gateAt[0], gateAt[1]) : null));
   });
   console.log('shots', key);
 }
