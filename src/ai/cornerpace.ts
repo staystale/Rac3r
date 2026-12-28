@@ -80,7 +80,7 @@ export function foldedTraits(level: Level, traits: Traits): Traits {
  * @returns the list (empty: none)
  */
 export function cutsOf(level: Level, traits: Pick<Traits, 'cuts'>): CutCorner[] {
-  if (!FIX.cornerpace || !traits.cuts || !level.id) return [];
+  if (!FIX.cornerpace || !traits.cuts || !level.id || debugValue('CP_NOCUT')) return [];
   return CUT_CORNERS.filter((cut) => cut.level.includes(level.id));
 }
 
