@@ -67,7 +67,7 @@ function gettingOf(deal: DealFigures, rep: number): { full: string; short: strin
       const step = Number(deal.param) || 10;
       const each = money(value.pounds / KM_PER_EVENT * step
         / (deal.variant === 'high' ? 0.5 : 1));
-      return { full: each + ' EVERY ' + step + ' KM', short: each };
+      return { full: each + ' EVERY ' + step + ' KM', short: each + ' / ' + step + ' KM' };
     }
     case 'show': return { full: money(value.pounds / 2) + ' PER 100 SHOW POINTS',
       short: money(value.pounds / 2) };

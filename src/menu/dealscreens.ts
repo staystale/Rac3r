@@ -103,7 +103,8 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   for (const deal of state.live) {
     const words = wordsOf(deal, rep);
     addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
-      note: words.name + ' · ' + deal.left + ' LEFT', open: () => showLive(menu, save, deal.id,
+      note: words.name + ' · ' + deal.left + (DEAL_TYPES[deal.code].reward === 'perkm'
+        ? ' PAYMENTS LEFT' : ' LEFT'), open: () => showLive(menu, save, deal.id,
         again) });
   }
   for (const offer of state.offers) {
@@ -192,7 +193,8 @@ function refreshOffer(menu: Menu, parts: OfferParts): void {
   const needs = DEAL_TYPES[offer.code].stickerSpot;
   const plan = planSign(state, offer, worn, view.spot);
   note.textContent = needs && !view.spot ? 'PICK A SPOT FOR THE STICKER'
-    : plan.warnings.join(' ');
+    : plan.warnings.join(' ').toUpperCase();
+  note.style.color = MENU_COL.bad;
   sign.classList.toggle('is-locked', !plan.ok);
   const stickers: CarStickers = { ...worn };
   if (needs && view.spot) stickers[view.spot] = offer.brand;
