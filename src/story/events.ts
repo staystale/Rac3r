@@ -257,24 +257,58 @@ export function fitsBracket(event: StoryEvent, carId: string, levels: CarLevels)
     meetsSeriesSpec(carId, levels, each));
 }
 
+/** The stats an event may limit (QUALITY never is: it is wear and faults, not pace). */
+export type LimitStat = 'engine' | 'body' | 'suspension' | 'drivetrain';
+
+/** An event's limits: the highest level of each stat (?statlimits: all four; else the first two). */
+export type EventLimit = Record<'engine' | 'body', number> & Partial<Record<LimitStat, number>>;
+
+/** The stats that have a limit now, in the garage's order. */
+export const LIMIT_STATS: readonly LimitStat[] = FIX.statlimits
+  ? ['engine', 'body', 'suspension', 'drivetrain'] : ['engine', 'body'];
+
 // the limits of ?eventlimit, worked out once per event
-const LIMITS = new Map<string, Record<'engine' | 'body', number> | null>();
+const LIMITS = new Map<string, EventLimit | null>();
+
+// ?statlimits: HOW FAR OVER THE CLASS'S BEST STOCK CAR AN EVENT LETS A CAR GO, by the rep it opens
+// at (owner 12-27: early on "stock cars are more suitable", late "you have to buy quicker cars and
+// then have them upgraded as well"): the same number of levels for each of the four stats; straight
+// steps between the rows, to the nearest level, flat past the last. An UPGRADED event has its
+// boost on top
+const LEVELS_OVER_STOCK: { rep: number; over: number }[] = [{ rep: 50, over: 2 },
+  { rep: 190, over: 3 }, { rep: 350, over: 3 }, { rep: 600, over: 4 }];
+// an event that opens at this rep or later has no limit below the top level
+const OPEN_REP = 750;
 
 /**
- * An event's limit on the player's ENGINE and BODY (?eventlimit): specOf's top, never under the
+ * The levels an event allows over its class's best stock car (?statlimits).
+ * @param event the event
+ * @returns whole levels
+ */
+function levelsOver(event: StoryEvent): number {
+  if (event.rep >= OPEN_REP) return STAT_LEVEL_MAX;
+  const rows = LEVELS_OVER_STOCK, next = rows.findIndex((row) => event.rep <= row.rep);
+  const high = rows[next < 0 ? rows.length - 1 : next], low = rows[next - 1] ?? high;
+  const along = high.rep > low.rep ? (event.rep - low.rep) / (high.rep - low.rep) : 1;
+  return Math.round(low.over + (high.over - low.over) * along) + (event.boost ?? 0);
+}
+
+/**
+ * An event's level limits (?eventlimit; ?statlimits: for the player and every rival): the top, never under the
  * strongest STOCK car of the whole bracket (the spread rule can leave a strong car out of the
  * pool, and it must never be shut out of its own event).
  * @param event the event
  * @returns the highest level each stat may be at, or null for an event with no such rule
  */
-export function limitOf(event: StoryEvent): Record<'engine' | 'body', number> | null {
+export function limitOf(event: StoryEvent): EventLimit | null {
   if (LIMITS.has(event.id)) return LIMITS.get(event.id) ?? null;
-  const rule = specOf(event);
+  const rule = ruleOf(event);
   const stocks = rawPoolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
     .filter((levels) => !!levels);
-  const top = (stat: 'engine' | 'body'): number => Math.max(rule ? rule[stat].top : 0,
+  const top = (stat: LimitStat): number => Math.max(rule?.[stat]?.top ?? 0,
     ...stocks.map((levels) => levels![stat]));
-  const limit = rule ? { engine: top('engine'), body: top('body') } : null;
+  const limit = rule ? { engine: top('engine'), body: top('body'), ...(FIX.statlimits
+    ? { suspension: top('suspension'), drivetrain: top('drivetrain') } : {}) } : null;
   LIMITS.set(event.id, limit);
   return limit;
 }
@@ -287,11 +321,11 @@ export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
  * @param event the event
  * @param carId the car's model
  * @param levels its levels
- * @returns OVER_LIMIT_WORDS when its ENGINE or BODY is above the limit, else ''
+ * @returns OVER_LIMIT_WORDS when a stat is above its limit, else ''
  */
 export function limitReasonOf(event: StoryEvent, carId: string, levels: CarLevels): string {
   const limit = FIX.eventlimit ? limitOf(event) : null;
-  return limit && (levels.engine > limit.engine || levels.body > limit.body)
+  return limit && LIMIT_STATS.some((stat) => levels[stat] > (limit[stat] ?? STAT_LEVEL_MAX))
     ? OVER_LIMIT_WORDS : '';
 }
 
@@ -424,28 +458,51 @@ export const mixWords = (driverMix: DriverMix): string => [driverMix.base,
 /** One limited stat's levels: the player's top, and the top the rivals usually stop at. */
 export interface StatTop { top: number; aiTop: number }
 
-// PLAYER HEADROOM (owner 12-24): the player may go this many levels above the rivals' usual top
-// and still fit the class; the rivals draw up to aiTop, and only this share of them (rarely) draw
-// up into the player's two levels
+// PLAYER HEADROOM (owner 12-24; not with ?statlimits: one limit for all): the player may go this
+// many levels above the rivals' usual top and still fit the class; the rivals draw up to aiTop, and
+// only this share of them (rarely) draw up into the player's two levels
 export const PLAYER_EXTRA_LEVELS = 2, AI_TOP_CHANCE = 0.1;
 // the rivals' usual top is this many levels over the strongest stock car of the pool
 const AI_ABOVE_STOCK = 1;
 const STAT_LEVEL_MAX = 10;
 
+/** An event's level rule: ENGINE and BODY always, the other two with ?statlimits. */
+type LevelRule = Record<'engine' | 'body', StatTop> & Partial<Record<LimitStat, StatTop>>;
+
 /**
- * An event's level rule for ENGINE and BODY: per stat the player's top and the rivals' usual top.
+ * An event's level rule for ENGINE and BODY (?statlimits: and SUSPENSION and DRIVETRAIN): per stat
+ * the player's top and the rivals' usual top (?statlimits: both the event's one limit).
  * Not for a road-car field (folk race): its class spec sets the upgrade.
  * @param event the event
  * @returns the rule, or null for an event with no field or a road-car field
  */
-export function specOf(event: StoryEvent): Record<'engine' | 'body', StatTop> | null {
+export function specOf(event: StoryEvent): LevelRule | null {
+  if (!FIX.statlimits) return ruleOf(event);
+  const limit = limitOf(event);
+  if (!limit) return null;
+  const rule = (stat: LimitStat): StatTop => ({ top: limit[stat]!, aiTop: limit[stat]! });
+  return { engine: rule('engine'), body: rule('body'), suspension: rule('suspension'),
+    drivetrain: rule('drivetrain') };
+}
+
+/**
+ * The level rule from the pool's stock cars alone (specOf; limitOf widens it to the whole bracket).
+ * @param event the event
+ * @returns the rule, or null for an event with no field or a road-car field
+ */
+function ruleOf(event: StoryEvent): LevelRule | null {
   if (!event.rivals || event.roadCars) return null;
   const stocks = poolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
     .filter((levels) => !!levels);
-  const rule = (stat: 'engine' | 'body'): StatTop => {
-    const aiTop = Math.min(STAT_LEVEL_MAX, Math.max(...stocks.map((levels) => levels![stat]))
-      + AI_ABOVE_STOCK + (event.boost ?? 0));
+  const rule = (stat: LimitStat): StatTop => {
+    const best = Math.max(...stocks.map((levels) => levels![stat]));
+    if (FIX.statlimits) {
+      const top = Math.min(STAT_LEVEL_MAX, best + levelsOver(event));
+      return { top, aiTop: top };
+    }
+    const aiTop = Math.min(STAT_LEVEL_MAX, best + AI_ABOVE_STOCK + (event.boost ?? 0));
     return { top: Math.min(STAT_LEVEL_MAX, aiTop + PLAYER_EXTRA_LEVELS), aiTop };
   };
-  return { engine: rule('engine'), body: rule('body') };
+  return { engine: rule('engine'), body: rule('body'), ...(FIX.statlimits
+    ? { suspension: rule('suspension'), drivetrain: rule('drivetrain') } : {}) };
 }

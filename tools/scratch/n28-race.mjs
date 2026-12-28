@@ -125,10 +125,11 @@ function deal(event, mine, seed, front) {
   const field = uniqueModels(dealt, pool, front.slots);
   return front.aims ? carsByDriver(field, front) : field;
 }
-function build(id, levels, name) {
+// (plans: its driver uses the grip its SUSPENSION gives, as a player does and, with ?statlimits, a rival)
+function build(id, levels, name, plans) {
   const car = makeCar(roadIdOf(id));
   car.spec = { ...car.spec, id: roadIdOf(id) + '#' + name };
-  if (levels) { Object.assign(car.mods, levelMods(roadIdOf(id), levels), faultMods(levels)); Object.assign(car.spec, steerLockOf(roadIdOf(id), levels)); }
+  if (levels) { Object.assign(car.mods, levelMods(roadIdOf(id), levels), faultMods(levels)); Object.assign(car.spec, steerLockOf(roadIdOf(id), levels)); if (plans && car.mods.gripLat !== 1) car.spec.planGrip = car.mods.gripLat; }
   return car;
 }
 /** Spearman's rank correlation of pairs. */
@@ -163,7 +164,7 @@ function race(job) {
   for (let grid = 0; grid <= event.rivals; grid++) {
     const isMe = grid === slot, i = grid < slot ? grid : grid - 1;
     if (process.env.SOLO && !isMe || process.env.FRONTS && (isMe || i >= front.quick.length)) continue;
-    const levels = isMe ? myLevels : frontLevelsFor(front, ids[i], seed, i), car = build(isMe ? myId : ids[i], levels, grid + 1);
+    const levels = isMe ? myLevels : frontLevelsFor(front, ids[i], seed, i), car = build(isMe ? myId : ids[i], levels, grid + 1, isMe || front.suspension !== undefined);
     const traits = isMe ? aiTraits(WHO[job.who], 0, 1, PERSONA_SEED, tuneOf(WHO[job.who])) : aiTraits(DIFF, process.env.FRONTS ? front.slots[0] : i, event.rivals, seed, process.env.FRONTS ? { ...tune, kinds: tune.kinds.map(() => ({ ceiling: 0 })) } : tune);
     const stock = fittedTyre(ROSTER.find((each) => each.id === String(car.spec.id).split('#')[0])).id;
     applyTyre(car.spec, isMe ? job.tyre : stock);

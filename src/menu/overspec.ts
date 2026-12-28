@@ -5,7 +5,7 @@
 // back (half price, as the garage does today) or the series is bailed out.
 import { FIX } from '../core/fixes.ts';
 import { storyStore } from '../story/store.ts';
-import { fitsEvent, lockReasonOf } from '../story/events.ts';
+import { LIMIT_STATS, fitsEvent, lockReasonOf } from '../story/events.ts';
 import { gateRepOf } from '../story/eventladder.ts';
 import { lastCardEvent, isWaved, limitsOf, markWaved } from '../story/carlimits.ts';
 import { suitableCars, takeName } from '../story/eventcar.ts';
@@ -84,7 +84,7 @@ function isAskedAbout(save: StorySave, event: StoryEvent, car: OwnedCar, next: C
  */
 function overWords(event: StoryEvent, car: OwnedCar, next: CarLevels): string {
   const limits = limitsOf(event, car.carId, next);
-  const stat = (['engine', 'body'] as const).find((each) => limits?.take[each] != null
+  const stat = LIMIT_STATS.find((each) => limits?.take[each] != null
     && next[each] !== car.levels[each]);
   const name = event.name.toUpperCase();
   return stat ? stat.toUpperCase() + ' ' + next[stat] + ' IS TOO FAST FOR ' + name

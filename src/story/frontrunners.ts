@@ -85,5 +85,6 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
     ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
     ...(spec ? { engine: spec.engine.top, body: spec.body.top, restEngine: spec.engine.aiTop,
-      restBody: spec.body.aiTop } : {}) };
+      restBody: spec.body.aiTop, suspension: spec.suspension?.top,
+      drivetrain: spec.drivetrain?.top } : {}) };
 }
