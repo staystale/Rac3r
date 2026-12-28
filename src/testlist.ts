@@ -119,12 +119,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'In a championship it waits: finish or bail out, and all of it is told at home.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
       + 'was open before, text under the ribbon, a card while driving.' },
-  { id: 'challenges', added: '2026-12-27', name: 'The CHALLENGE card (?challenges=1)',
-    where: 'Story link + &challenges=1: EVENTS, the CHALLENGE row under STREET RACES',
-    try: 'The row names the rank above yours and the win. The card says BEAT A (rank), your car '
-      + 'and a rival car of your class, the track, class, win and rep in gold. SHOW THEM does '
-      + 'nothing yet (display only).',
-    wrong: 'Cut or crowded text, a rival car of another class. No row at EXPERT is right.' },
+  { id: 'challenges', added: '2026-12-28', name: 'Challenges in each type (?challenges=1)',
+    where: 'Story link + &challenges=1: STREET RACES, GRASS TRACK, STOCK CARS, HILL CLIMBS, RALLIES, '
+      + 'RALLYCROSS, FOLK RACE, CIRCUIT RACING: the CHALLENGE rows at the top of each list',
+    try: 'A row a rank (ROOKIE from rep 5 up to EXPERT from 1100), the open ones and one locked with '
+      + 'its REP. The card: the locals call you out, the race row with weather, rivals of that rank '
+      + 'in a car as quick as yours, WIN and REP in gold, SHOW THEM. Win: paid once, rep +30, the row '
+      + 'says BEATEN, a rematch pays half and comes back next game day. Lose: rep -3.',
+    wrong: 'Rivals clearly quicker in the car than you, a prize paid twice, a row before the type '
+      + 'opens, cut or crowded text.' },
   { id: 'ranks', added: '2026-12-27', name: 'Your rank beside your REP (?ranks=1)',
     where: 'Story link + &ranks=1: the strip at the top of every Story screen',
     try: 'NOBODY to 150 rep, ROOKIE to 400, AMATEUR to 700, SEMI-PRO to 900, PRO to 1100, '

@@ -81,7 +81,11 @@ check('the record round-trips', parsed[def.id].won === true);
 check('junk is dropped', CS.toChallenges({ 'bad id': { won: true }, 'chal-x': 7, 'chal-ok': { won: 'yes', best: -4, day: 1.5 } })['chal-ok'].won === false);
 check('an old save has no field', CS.toChallenges(undefined) === undefined);
 const re = C.moneyOfChallenge(paySave, def);
-check('a rematch is half pay and half rep', re.isRematch && re.prize === Math.round(won.prize * 0.5 / 5) * 5 && re.rep === 15, JSON.stringify(re));
+// (the rep moved up by the win: the full prize at the rep now, from a save that never won)
+const fresh = newSave();
+fresh.rep = paySave.rep;
+const full = C.moneyOfChallenge(fresh, def);
+check('a rematch is half pay and half rep', re.isRematch && re.prize === Math.round(full.prize * 0.5 / 5) * 5 && re.rep === 15, JSON.stringify(re) + ' full ' + full.prize);
 const money = paySave.money, rep = paySave.rep;
 C.payChallenge(paySave, def, 3);
 check('a loss costs its rep and no money', paySave.money === money && paySave.rep === rep - 3 && paySave.challenges[def.id].won, `${paySave.rep - rep}`);
