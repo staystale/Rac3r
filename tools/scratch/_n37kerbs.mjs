@@ -14,7 +14,7 @@ const mode = process.argv[2];
 const fx = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '-');
 
 if (mode === 'under') {
-  const [, , ownerFile, filter, list] = process.argv;
+  const [, , , ownerFile, filter, list] = process.argv;
   const owner = JSON.parse(fs.readFileSync(ownerFile, 'utf8'));
   const dir = '';
   for (const number of list.split(',').map(Number)) {
