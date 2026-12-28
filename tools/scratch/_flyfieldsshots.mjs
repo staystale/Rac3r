@@ -161,6 +161,33 @@ function arm() {
   requestAnimationFrame(watch);
 }
 
+/** PROF=1: the time under each function over the frames' gaps that were longest (a fly's worst frames). */
+function printWorst(profile, origin, rows, count) {
+  const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
+  for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
+  const gaps = rows.slice(1).map((row, at) => [row[0] - rows[at][0], rows[at][0], row[0], row[1]])
+    .sort((one, two) => two[0] - one[0]).slice(0, count);
+  for (const [gap, from, to, phase] of gaps) {
+    const own = new Map(), chains = new Map();
+    let now = 0;
+    profile.samples.forEach((id, index) => {
+      now += profile.timeDeltas[index] / 1000;
+      const at = origin + now;
+      if (at < from || at > to) return;
+      const took = profile.timeDeltas[index] / 1000, path = [];
+      for (let each = id; each && path.length < 8; each = parents.get(each)) {
+        path.push(nodes.get(each).callFrame.functionName || '?');
+      }
+      own.set(path[0], (own.get(path[0]) || 0) + took);
+      const key = path.join(' < ');
+      chains.set(key, (chains.get(key) || 0) + took);
+    });
+    const top = (map, many) => [...map].sort((one, two) => two[1] - one[1]).slice(0, many)
+      .map(([name, ms]) => name + ' ' + Math.round(ms)).join(' | ');
+    console.log(`  worst gap ${Math.round(gap)} ms into ${phase}: own ${top(own, 6)}\n    by callers ${top(chains, 6)}`);
+  }
+}
+
 /** Opens the game with a Story save on the menu race. */
 async function open(size, seed, query) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
@@ -441,9 +468,22 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     const { page, context } = await open(size, seed, '');
     const track = (await stats(page)).level;
     console.log(label, track);
+    const client = env.PROF ? await context.newCDPSession(page) : null;
     for (const way of [1, -1]) {
+      let origin = 0;
+      if (client) {
+        await client.send('Profiler.enable');
+        await client.send('Profiler.setSamplingInterval', { interval: 250 });
+        await client.send('Profiler.start');
+        origin = await page.evaluate(() => performance.now());
+      }
       await tap(page, way);
       await over(page);
+      if (client) {
+        const { profile } = await client.send('Profiler.stop');
+        const rows = await page.evaluate(() => window.__kept.rows);
+        printWorst(profile, origin, rows, 4);
+      }
       await report(page, `${label}-${track}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(2500);
     }
