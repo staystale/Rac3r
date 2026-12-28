@@ -49,6 +49,7 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   pool?: string[];   // ?allblend: the cars the field is dealt from
   bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
+  names?: string[];   // ?challenges: the field's driver names, by place, as the card told them
 }
 
 // the stats an even build raises together

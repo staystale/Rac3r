@@ -62,8 +62,10 @@ function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boole
   const room = podium ? cap : narrowCap(cap);
   if (racer.player) return narrow ? cutName(own, room) : own;
   if (!full) return numText(racer.num);
-  if (podium) return cutName(full.split(' ').pop()!, room);
-  const name = narrow ? cutName(full.split(' ').pop()!, room) : full;
+  // (a challenge's rival is known by the whole name the card told: cut to fit, not its last word)
+  const word = racer.car.nameWhole ? full : full.split(' ').pop()!;
+  if (podium) return cutName(word, room);
+  const name = narrow ? cutName(word, room) : full;
   // (a rival whose car wears no number, in a street race, is listed without one)
   return racer.car.spec.num ? numText(racer.num) + ' ' + name : name;
 }
