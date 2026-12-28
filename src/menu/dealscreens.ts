@@ -16,11 +16,12 @@ import { DEAL_KINDS, DEAL_TYPES, rowOf } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
 import { planSign, signDeal } from '../story/dealsign.ts';
-import { wordsOf } from '../story/dealwords.ts';
+import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
-import { brandOf, cleanStickers } from '../stickers.ts';
+import { cleanStickers } from '../stickers.ts';
 import type { CarStickers, StickerSpot } from '../stickers.ts';
 import { spotsOnCar } from '../liverypicks.ts';
+import { sponsorImage } from '../sponsors.ts';
 import { isCompactMenu } from './panelrow.ts';
 import type { Menu } from '../menu.ts';
 
@@ -28,7 +29,7 @@ import type { Menu } from '../menu.ts';
 type Back = () => void;
 
 /** @returns the brand's name in the menus' capitals */
-const nameOf = (brandId: string): string => brandOf(brandId)?.name ?? brandId.toUpperCase();
+const nameOf = (brandId: string): string => brandShort(brandId);
 
 /** @returns the kind's name ('TYRES') */
 const kindName = (brandId: string): string => DEAL_KINDS.find((kind) => kind.id
@@ -80,41 +81,87 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
   addElement(row, 'span', figure);
 }
 
-/** @returns a row of the list: a brand, its deal, the figure in gold on the right */
+/** @returns the brand's small sticker picture for a row (none when it is not loaded) */
+function addThumb(button: HTMLElement, brandId: string): void {
+  const image = sponsorImage(brandId, 'sticker');
+  if (!image) return;
+  const thumb = document.createElement('img');
+  thumb.src = image.src;
+  thumb.alt = '';
+  thumb.style.cssText = 'width:44px;height:32px;image-rendering:pixelated;margin-right:10px;'
+    + 'flex:none;align-self:center';
+  button.insertBefore(thumb, button.firstChild);
+}
+
+/** @returns a row of the list: a brand's sticker, its name, a grey line, the figure in gold */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
   figure: string; open: () => void }): void {
   const button = rowButton(menu, panel, nameOf(spec.brand), spec.note, spec.open);
   const tag = addElement(button, 'span', spec.figure, 'tag');
   tag.style.color = MENU_COL.gold;
+  addThumb(button, spec.brand);
+}
+
+/** @returns a heading of a group in the list */
+function addGroup(panel: HTMLElement, words: string): void {
+  const heading = addElement(panel, 'div', words, 'sub');
+  heading.style.cssText = 'color:' + MENU_COL.accent + ';margin-top:4px';
+}
+
+/** @returns the days an offer has left, in words */
+function daysLeft(offer: Offer, today: number): string {
+  const days = offer.expires - today;
+  return days <= 0 ? 'LAST DAY' : days + (days === 1 ? ' DAY LEFT' : ' DAYS LEFT');
 }
 
 /**
- * SPONSORS: your deals, then the offers waiting.
+ * SPONSORS: the offers waiting (when there are any), then your deals.
  * @param menu the menu context
  * @param save the Story save
  * @param back where BACK goes
  */
 export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
-  const state = dealsOf(save), panel = pane(menu);
+  const state = dealsOf(save), panel = pane(menu), today = storyDay().day;
   const again = (): void => showSponsors(menu, save, back);
   addElement(panel, 'h2', 'SPONSORS');
   addElement(panel, 'div', state.offers.length ? 'ONE DEAL FOR EACH KIND OF SPONSOR'
     : 'NO OFFERS NOW · NEW ONES COME EACH DAY', 'sub');
   const rep = save.rep;
-  for (const deal of state.live) {
-    const words = wordsOf(deal, rep);
-    addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
-      note: words.name + ' · ' + deal.left + (DEAL_TYPES[deal.code].reward === 'perkm'
-        ? ' PAYMENTS LEFT' : ' LEFT'), open: () => showLive(menu, save, deal.id,
-        again) });
-  }
+  if (state.offers.length) addGroup(panel, 'OFFERS');
   for (const offer of state.offers) {
     const words = wordsOf(offer, rep);
     addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
-      note: kindName(offer.brand) + ' · ' + words.name, open: () => showOffer(menu, save,
+      note: words.doing + ' · ' + daysLeft(offer, today), open: () => showOffer(menu, save,
         offer.id, again) });
   }
+  if (state.live.length) addGroup(panel, 'YOUR DEALS');
+  for (const deal of state.live) {
+    const words = wordsOf(deal, rep), progress = progressOf(deal);
+    addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
+      note: progress.label + ' ' + progress.figure, open: () => showLive(menu, save, deal.id,
+        again) });
+  }
   addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * The sponsor's own sign (its approved board) as the page's header; the written name when the
+ * picture is not there.
+ * @param panel the pane
+ * @param brandId the brand
+ */
+function addSign(panel: HTMLElement, brandId: string): void {
+  const image = sponsorImage(brandId, 'board');
+  if (!image) {
+    addElement(panel, 'h2', nameOf(brandId));
+    return;
+  }
+  const sign = document.createElement('img');
+  sign.src = image.src;
+  sign.alt = nameOf(brandId);
+  sign.style.cssText = 'display:block;width:100%;max-width:312px;image-rendering:pixelated;'
+    + 'margin:0 0 4px';
+  panel.appendChild(sign);
 }
 
 /** @returns the car's own stickers from the save (clean) and the car's id */
@@ -133,10 +180,10 @@ function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: Car
   row.style.cssText = 'display:grid;grid-template-columns:repeat(' + (isCompactMenu() ? 3 : 2)
     + ',1fr);gap:4px;margin:4px 0';
   return spotsOnCar(carId).map((spot) => {
-    const held = brandOf(worn[spot.id] ?? '');
+    const held = worn[spot.id] ? brandShort(worn[spot.id]!) : '';
     // (on a short screen a free spot is one line: the car shows what is free)
     const second = held ? '<br><span style="font-size:9px;color:#9fdc8a;display:block;'
-      + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + held.name + '</span>'
+      + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + held + '</span>'
       : isCompactMenu() ? '' : '<br><span style="font-size:9px;color:#9fdc8a">FREE</span>';
     const button = addButton(menu, row, spot.name + second, () => {
       view.spot = spot.id;
@@ -160,7 +207,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   const carId = homeModel(save);
   if (!offer || !carId) { back(); return; }
   const words = wordsOf(offer, save.rep), panel = pane(menu, true);
-  addElement(panel, 'h2', nameOf(offer.brand));
+  addSign(panel, offer.brand);
   // (on a screen on its side the deal's name moves over the facts: the height is short)
   const isSide = isCompactMenu();
   if (!isSide) addElement(panel, 'div', words.name, 'sub');
@@ -168,6 +215,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   body.classList.add('stk');
   if (isSide) addElement(right, 'div', words.name, 'sub');
   const lift = addCarView(menu, left, carId);
+  if (isSide) shrinkLift(left);
   const box = addElement(right, 'div', '', 'picker');
   addFigure(box, 'YOU DO', words.doing, MENU_COL.good);
   addFigure(box, 'YOU GET', words.getting);
@@ -245,7 +293,7 @@ export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back
   const deal = dealsOf(save).live.find((each) => each.id === dealId), carId = homeModel(save);
   if (!deal || !carId) { back(); return; }
   const words = wordsOf(deal, save.rep), panel = pane(menu, true);
-  addElement(panel, 'h2', nameOf(deal.brand));
+  addSign(panel, deal.brand);
   addElement(panel, 'div', words.name, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
@@ -264,3 +312,10 @@ export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back
 /** @returns the spot's words ('BONNET') */
 const spotName = (carId: string, spot: string): string => spotsOnCar(carId).find(
   (each) => each.id === spot)?.name ?? spot.toUpperCase();
+
+/** Makes the lift's picture lower, for a screen on its side where the height is short. */
+function shrinkLift(column: HTMLElement): void {
+  const canvas = column.querySelector('canvas.lift') as HTMLElement | null;
+  if (canvas) canvas.style.cssText += ';max-height:96px;width:auto;max-width:100%;margin:0 auto;'
+    + 'display:block';
+}

@@ -4,7 +4,8 @@
 import { DEAL_TYPES, HIGHER_CONDITION, rowOf } from './dealdata.ts';
 import type { DealKind } from './dealdata.ts';
 import type { LiveDeal, Offer } from './dealoffers.ts';
-import { KM_PER_EVENT, eventValue } from './dealvalue.ts';
+import { eventValue, winBaseAt } from './dealvalue.ts';
+import { brandOf } from '../stickers.ts';
 
 /** What a deal's numbers are, as the words need them (an offer or a live deal). */
 export type DealFigures = Pick<Offer, 'brand' | 'code' | 'param' | 'variant' | 'value' | 'second'
@@ -27,6 +28,18 @@ export interface DealWords {
   ends: string;
   needsSpot: boolean;
 }
+
+// the long brand names, said short where there is no room
+const SHORT_NAMES: Record<string, string> = { dodgydave: 'DODGY DAVE', ron: 'HONEST RON',
+  arthurdally: 'ARTHUR DALLY' };
+
+/**
+ * A brand's name for a place with little room.
+ * @param brandId the brand
+ * @returns its short name, else its name
+ */
+export const brandShort = (brandId: string): string => SHORT_NAMES[brandId]
+  ?? brandOf(brandId)?.name ?? brandId.toUpperCase();
 
 /** @returns pounds in the menus' words */
 const money = (pounds: number): string => '£' + Math.round(pounds).toLocaleString('en-GB');
@@ -53,29 +66,39 @@ function discountWords(deal: DealFigures): string {
   return percent + (named[deal.code] ?? ' OFF');
 }
 
+// what a bonus is a share of, for the short figure ('+8% STREET PAY'): by deal code; any other bonus
+// is a share of the prize ('+2.5% PRIZE')
+const BONUS_OF: Record<string, string> = { D1: 'STREET PAY' };
+// what a discount is off, for the short figure ('5% OFF TYRES'), by deal code
+const OFF_OF: Record<string, string> = { T1: 'TYRES', T6: 'PART-WORNS', M2: 'CARS', D5: 'CARS',
+  M3: 'PARTS', P1: 'UPGRADES', P2: 'REPAIRS' };
+
 /** @returns the reward words of a deal and the short figure for a row, capitals */
 function gettingOf(deal: DealFigures, rep: number): { full: string; short: string } {
   const type = DEAL_TYPES[deal.code], value = eventValue(deal, rep);
   const percent = '+' + deal.value + '%';
   switch (type.reward) {
-    case 'discount': return { full: discountWords(deal), short: deal.value + '% OFF' };
+    case 'discount': return { full: discountWords(deal),
+      short: deal.value + '% OFF ' + (OFF_OF[deal.code] ?? '') };
     case 'sellup': return { full: deal.value + '% MORE WHEN YOU SELL ' + (deal.code === 'T2'
-      ? 'USED SETS' : 'THEM A CAR'), short: percent + ' SALES' };
-    case 'bonus': return { full: percent + ' OF THE WIN', short: percent };
-    case 'flat': return { full: money(value.pounds) + ' EVERY EVENT', short: money(value.pounds) };
+      ? 'USED SETS' : 'THEM A CAR'), short: percent + (deal.code === 'T2' ? ' TYRE SALES'
+      : ' CAR SALES') };
+    case 'bonus': return { full: percent + ' OF THE WIN',
+      short: percent + ' ' + (BONUS_OF[deal.code] ?? 'PRIZE') };
+    case 'flat': return { full: money(value.pounds) + ' EVERY EVENT',
+      short: money(value.pounds) + ' AN EVENT' };
     case 'perkm': {
       const step = Number(deal.param) || 10;
-      const each = money(value.pounds / KM_PER_EVENT * step
-        / (deal.variant === 'high' ? 0.5 : 1));
+      const each = money(winBaseAt(rep) * deal.value / 100 * step);
       return { full: each + ' EVERY ' + step + ' KM', short: each + ' / ' + step + ' KM' };
     }
     case 'show': return { full: money(value.pounds / 2) + ' PER 100 SHOW POINTS',
-      short: money(value.pounds / 2) };
-    case 'once': return { full: money(value.once) + ' ONCE', short: money(value.once) };
+      short: money(value.pounds / 2) + ' / 100 PTS' };
+    case 'once': return { full: money(value.once) + ' ONCE', short: money(value.once) + ' ONCE' };
     case 'sets': return { full: Math.round(deal.value) + ' FREE NEW SETS',
-      short: Math.round(deal.value) + ' SETS' };
+      short: Math.round(deal.value) + ' FREE SETS' };
     default: return { full: deal.value + '% LESS LOAN INTEREST · LIMIT +' + deal.second + '%',
-      short: '-' + deal.value + '% LOAN' };
+      short: deal.value + '% LESS INTEREST' };
   }
 }
 

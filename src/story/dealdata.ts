@@ -89,7 +89,9 @@ make('P5', 'NIGHT AND RAIN', [NIGHT], 'bonus', [3, 12], [6, 10], 'draft');
 // FUEL: the card is flat pay per event, % of the win base (the draft gives no number)
 make('F1', 'FUEL CARD', [STICKER], 'flat', [0.5, 3], [8, 12], 'proposed', { stickerSpot: true });
 // the fuel brands' mileage (owner 12-24: the long event bonus became a mileage reward)
-make('F2', 'MILEAGE', ['drive km'], 'perkm', [0.02, 0.08], [0, 0], 'proposed');
+// (a distance deal's numbers are the percent of a win an EVENT's km is worth, grade 1 to 10; the
+// offer divides by the sponsor's km an event: DealRow.kmEvent)
+make('F2', 'MILEAGE', ['drive km'], 'perkm', [1.3, 3.6], [0, 0], 'proposed');
 // SHOW AND LIFESTYLE
 make('S1', 'SHOW DEAL', [SHOW], 'show', [0.5, 3], [8, 8], 'draft',
   { ends: '3 events in a row with no show points (warned at 2)', breakableFromRep: 300 });
@@ -110,7 +112,7 @@ add({ code: 'C1', name: 'CLASSIC BONUS', approved: false, conditions: [CLASSIC],
   lo: 4, hi: 15, events: [6, 8], stickerSpot: false, ends: NEVER, breakableFromRep: 0,
   source: 'draft' });
 add({ code: 'K1', name: 'DISTANCE', approved: false, conditions: ['drive km'], reward: 'perkm',
-  lo: 0.02, hi: 0.08, events: [0, 0], stickerSpot: false, ends: NEVER, breakableFromRep: 0,
+  lo: 1.3, hi: 3.6, events: [0, 0], stickerSpot: false, ends: NEVER, breakableFromRep: 0,
   source: 'proposed' });
 
 // the km steps a distance deal pays at (owner 12-24: 10, 25, 50, 100), and how many payments a
@@ -119,7 +121,7 @@ export const DISTANCE_STEPS: Record<number, [number, number]> = {
   10: [2, 3], 25: [2, 3], 50: [2, 3], 100: [2, 3] };
 // the HIGHER (harder) distance deal pays this many times the easy one's pay a km, and only km
 // driven under its condition count (PROPOSED)
-export const HIGHER_PAY_FACTOR = 1.6;
+export const HIGHER_PAY_FACTOR = 2.5;
 // the condition of a HIGHER distance deal by the sponsor's kind (PROPOSED)
 export const HIGHER_CONDITION: Partial<Record<DealKind, string>> = {
   tyre: FIT, oil: NOFAIL, fuel: CLEAN };
@@ -137,6 +139,8 @@ export interface DealRow {
   until: number;   // the rep it stops offering NEW deals (Infinity: never); a live deal runs on
   // the deals it can offer: a code, or 'code:parameter' (a part, a surface, a km step)
   deals: string[];
+  // a distance deal's km an event at the rep the sponsor opens (MEASURED: tools/dealeventlen.mjs)
+  kmEvent?: number;
   scale?: number;   // its top numbers are this share of the type's (a small steady deal)
   note?: string;
 }
@@ -182,8 +186,8 @@ const makerRows = (): DealRow[] => MAKERS.flatMap(([rank, from, until, brandIds]
 export const DEAL_ROWS: DealRow[] = [
   row('dodgydave', 'dealer', 1, 0, 300, 'D1 D5'),
   row('cash4clunkers', 'scrap', 1, 0, 300, 'D2'),
-  row('wanlee', 'tyre', 1, 0, 300, 'T1 K1:10'),
-  row('avan', 'tyre', 1, 0, 300, 'K1:10'),
+  row('wanlee', 'tyre', 1, 0, 300, 'T1 K1:10', { kmEvent: 2.2 }),
+  row('avan', 'tyre', 1, 0, 300, 'K1:10', { kmEvent: 2.2 }),
   row('spum', 'tyre', 2, 0, 400, 'T1 T2 T6'),
   row('ron', 'dealer', 2, 0, 350, 'D5 S3'),
   row('arthurdally', 'dealer', 2, 20, 400, 'D5 P2:body'),
@@ -191,9 +195,9 @@ export const DEAL_ROWS: DealRow[] = [
   row('muddybank', 'bank', 3, 60, 450, 'D3 D4'),
   row('halfwords', 'parts', 3, 40, 500, 'P1:all', { scale: 0.4 }),
   row('firestoned', 'tyre', 3, 60, 500, 'T1 T4:loose T5'),
-  row('hankuk', 'tyre', 3, 60, 500, 'T1 T4:snow K1:25'),
+  row('hankuk', 'tyre', 3, 60, 500, 'T1 T4:snow K1:25', { kmEvent: 4.8 }),
   row('coopa', 'tyre', 3, 60, 500, 'T1 T4:loose'),
-  row('creemoil', 'oil', 4, 120, 600, 'P2:engine P3 K1:25'),
+  row('creemoil', 'oil', 4, 120, 600, 'P2:engine P3 K1:25', { kmEvent: 7.2 }),
   row('kwikfib', 'repair', 4, 120, 600, 'P2:suspension'),
   row('autograss', 'repair', 4, 120, 600, 'P2:body P4'),
   row('kum', 'tyre', 4, 120, 600, 'T1 T4:tarmac T5'),
@@ -203,19 +207,19 @@ export const DEAL_ROWS: DealRow[] = [
   row('osrum', 'lights', 5, 240, 750, 'P5'),
   row('goodyeah', 'tyre', 5, 240, 750, 'T1 C1'),
   row('mickytomson', 'tyre', 5, 240, 750, 'T1 T4:oval'),
-  row('totalled', 'fuel', 6, 330, 850, 'F1 F2:25'),
-  row('essno', 'fuel', 6, 330, 850, 'F1 F2:50'),
+  row('totalled', 'fuel', 6, 330, 850, 'F1 F2:25', { kmEvent: 9.8 }),
+  row('essno', 'fuel', 6, 330, 850, 'F1 F2:50', { kmEvent: 9.8 }),
   row('botch', 'parts', 6, 330, 850, 'P1:engine P3'),
   row('dunflop', 'tyre', 6, 330, 850, 'T1 T4:loose T5'),
   row('moanster', 'show', 7, 400, OPEN, 'S1'),
   row('rockscar', 'show', 7, 400, OPEN, 'S1'),
-  row('shelled', 'fuel', 7, 420, OPEN, 'F1 F2:50'),
+  row('shelled', 'fuel', 7, 420, OPEN, 'F1 F2:50', { kmEvent: 9.8 }),
   row('brembro', 'parts', 7, 420, OPEN, 'P1:suspension'),
   row('yokohammer', 'tyre', 7, 420, OPEN, 'T1 S1'),
   row('castrait', 'oil', 8, 520, OPEN, 'P2:engine P3'),
-  row('mishlin', 'tyre', 8, 520, OPEN, 'T1 K1:100 T5'),
+  row('mishlin', 'tyre', 8, 520, OPEN, 'T1 K1:100 T5', { kmEvent: 9.8 }),
   row('pirrelly', 'tyre', 9, 650, OPEN, 'T1 T3'),
-  row('gulp', 'fuel', 9, 650, OPEN, 'F1 F2:100 P2:engine C1'),
+  row('gulp', 'fuel', 9, 650, OPEN, 'F1 F2:100 P2:engine C1', { kmEvent: 9.8 }),
   row('marteeny', 'lifestyle', 9, 650, OPEN, 'S2 C1'),
   row('redbullock', 'show', 10, 800, OPEN, 'S2'),
   ...makerRows(),

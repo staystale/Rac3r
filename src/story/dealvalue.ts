@@ -3,7 +3,7 @@
 // prints it, and the pay step will use the same functions. The ASSUMPTIONS below are only for
 // valuing a discount or a mileage in pounds: the pay itself never reads them. Every number is a
 // PROPOSAL for the owner. No DOM.
-import { DEAL_TYPES } from './dealdata.ts';
+import { DEAL_TYPES, rowOf } from './dealdata.ts';
 import type { Offer } from './dealoffers.ts';
 import { payoutOf } from './payout.ts';
 
@@ -40,7 +40,7 @@ export const winBaseAt = (rep: number): number => payoutOf(rep, FIELD).winBase;
  * @param rep the player's rep
  * @returns the value
  */
-export function eventValue(deal: Pick<Offer, 'code' | 'value' | 'variant' | 'second'>,
+export function eventValue(deal: Pick<Offer, 'brand' | 'code' | 'value' | 'variant' | 'second'>,
   rep: number): EventValue {
   const win = winBaseAt(rep);
   const percent = deal.value / 100;
@@ -50,8 +50,8 @@ export function eventValue(deal: Pick<Offer, 'code' | 'value' | 'variant' | 'sec
     case 'discount': case 'sellup': return { ...none, pounds: percent * SPEND_SHARE * win,
       how: 'saving' };
     case 'flat': return { ...none, pounds: percent * win, how: 'flat' };
-    case 'perkm': return { ...none, pounds: percent * win * KM_PER_EVENT
-      * (deal.variant === 'high' ? HIGHER_KM_SHARE : 1), how: 'distance' };
+    case 'perkm': return { ...none, pounds: percent * win * (rowOf(deal.brand)?.kmEvent
+      ?? KM_PER_EVENT) * (deal.variant === 'high' ? HIGHER_KM_SHARE : 1), how: 'distance' };
     case 'show': return { ...none, pounds: Math.min(SHOW_CAP_PERCENT, deal.value * SHOW_POINTS
       / 100) / 100 * win, how: 'bonus' };
     case 'once': return { pounds: 0, once: deal.value * win, how: 'once' };

@@ -200,8 +200,10 @@ export function buildOffer(random: () => number, row: DealRow, entry: string, st
   const grade = Math.min(10, Math.max(1, row.rank + capped));
   const isDistance = code === 'K1' || code === 'F2';
   const variant = isDistance ? (random() < 0.5 ? 'low' : 'high') : '';
-  const raw = numberAtGrade(type, grade, row.scale ?? 1) * (variant === 'high'
-    ? HIGHER_PAY_FACTOR : 1);
+  const perEvent = numberAtGrade(type, grade, row.scale ?? 1);
+  // (a distance deal's number is a percent of a win an event's km is worth: here per km)
+  const raw = isDistance ? perEvent / (row.kmEvent ?? 6) * (variant === 'high'
+    ? HIGHER_PAY_FACTOR : 1) : perEvent;
   const payments = DISTANCE_STEPS[Number(param)] ?? type.events;
   const span = isDistance ? payments : type.events;
   const length = span[0] + Math.floor(random() * (span[1] - span[0] + 1));

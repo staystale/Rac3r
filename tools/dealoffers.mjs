@@ -70,8 +70,9 @@ for (const rep of REPS) {
       for (const entry of row.deals) {
         const { code, param } = D.splitDeal(entry);
         const type = D.DEAL_TYPES[code];
-        const figure = D.numberAtGrade(type, Math.min(10, row.rank + 1), row.scale ?? 1) * (code === 'K1' || code === 'F2' ? D.HIGHER_PAY_FACTOR : 1);
-        const value = V.eventValue({ code, value: figure, variant: code === 'K1' || code === 'F2' ? 'high' : '', second: 0 }, rep);
+        const isKm = code === 'K1' || code === 'F2';
+        const figure = D.numberAtGrade(type, Math.min(10, row.rank + 1), row.scale ?? 1) / (isKm ? row.kmEvent : 1) * (isKm ? D.HIGHER_PAY_FACTOR : 1);
+        const value = V.eventValue({ brand: row.brand, code, value: figure, variant: code === 'K1' || code === 'F2' ? 'high' : '', second: 0 }, rep);
         if (value.how === 'saving') bestSave = Math.max(bestSave, value.pounds); else bestPay = Math.max(bestPay, value.pounds);
       }
     }

@@ -6,9 +6,10 @@
 import { DEAL_TYPES, rowOf } from './dealdata.ts';
 import type { DealsState, LiveDeal, Offer } from './dealoffers.ts';
 import { grantSticker } from './stickerdeals.ts';
-import { STICKER_SPOTS, brandOf } from '../stickers.ts';
+import { STICKER_SPOTS } from '../stickers.ts';
 import type { CarStickers } from '../stickers.ts';
 import { FEE_AGAIN_SHARE, signingFee } from './dealvalue.ts';
+import { brandShort } from './dealwords.ts';
 import type { StorySave } from './save.ts';
 
 /** What signing an offer would do, said before it is done. */
@@ -23,7 +24,7 @@ export interface SignPlan {
 }
 
 /** @returns the words for a brand (its name, or its id) */
-const nameOfBrand = (brandId: string): string => brandOf(brandId)?.name ?? brandId.toUpperCase();
+const nameOfBrand = (brandId: string): string => brandShort(brandId);
 
 /** @returns the spots a car has free now */
 export const freeSpots = (stickers: CarStickers): string[] =>

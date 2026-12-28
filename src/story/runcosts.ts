@@ -171,7 +171,8 @@ export interface Settlement {
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
   series?: Series;   // a championship round: the series' own lines
-  // ?deals: what the sponsors' deals added (inside pay) and what the cap took off
+  // ?deals: what the sponsors' deals added (pay includes them; PAID shows the prize without) and
+  // what the cap took off
   sponsors?: { brand: string; amount: number }[];
   sponsorCut?: number;
 }

@@ -15,26 +15,34 @@ const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').
   .map((each) => each.split('=')[0]), 'deals', 'stickers', 'storypaint', 'repladder']
   .filter((name, index, list) => list.indexOf(name) === index);
 for (const name of SW) process.env[name.toUpperCase()] = '1';
-const CAR = 'coarsa-c', REP = Number(process.env.REP || 259);
+const CAR = 'coarsa-c', REP = Number(process.env.REP || 430);
 const { stockLevels } = await import('../../src/carlevels.ts');
 const O = await import('../../src/story/dealoffers.ts');
-const { storyDay } = await import('../../src/story/storyday.ts');
+const D = await import('../../src/story/dealdata.ts');
+const V = await import('../../src/story/dealvalue.ts');
+const { storyDay, seededRandom } = await import('../../src/story/storyday.ts');
 
-// the state a player at this rep would have: the offers of the last days, two live deals
+// the state a player at this rep would have, built by the game's own offer code: offers of the
+// kinds the owner should see (a tyre deal with a sticker, a car maker's with none, a clean-finish
+// one) and two live deals, their sample figures from the same functions
 const state = O.newDeals();
-const now = Date.now();
-for (let back = 2; back >= 0; back -= 1) {
-  const today = storyDay(now - back * 86400000);
-  O.dailyRoll(state, REP, today);
-}
-state.day = storyDay(now).day;
-const live = (brand, kind, code, param, grade, value, left, length, extra) => ({ id: brand === 'wanlee' ? 'o902' : 'o901',
-  brand, kind, code, param, grade, variant: '', value, second: 0, left, length, signedDay: state.day - 4,
-  spot: '', km: 0, feeDue: 0, earned: 0, ...extra });
-state.live = [live('dodgydave', 'dealer', 'D1', '', 2, 8, 5, 8, { earned: 96 }),
-  live('wanlee', 'tyre', 'K1', '10', 1, 0.03, 2, 3, { variant: 'low', km: 14, earned: 41 })];
+const day = storyDay(Date.now()).day, random = seededRandom(7);
+state.day = day;
+const make = (brand, entry) => O.buildOffer(random, D.rowOf(brand), entry, state, day);
+const live = (offer, extra) => ({ ...offer, kind: D.rowOf(offer.brand).kind, left: offer.length,
+  length: offer.length, signedDay: day - 4, spot: '', km: 0, feeDue: 0, earned: 0, ...extra });
+const street = make('dodgydave', 'D1'), wanlee = make('wanlee', 'K1:10');
+wanlee.variant = 'low';
+wanlee.value = Math.round(D.numberAtGrade(D.DEAL_TYPES.K1, wanlee.grade) / D.rowOf('wanlee').kmEvent * 100) / 100;
+const fee = (offer) => V.signingFee(REP, offer.grade, offer.brand);
+const payment = V.winBaseAt(REP) * wanlee.value / 100 * 10;
+state.live = [live(street, { left: street.length - 3, earned: fee(street) + Math.round(V.eventValue(street, REP).pounds) }),
+  live(wanlee, { left: wanlee.length - 1, km: 14, earned: fee(wanlee) + Math.round(payment) })];
+state.offers = [make('spum', 'T1'), make('vaxhaul', 'M1'), make('autograss', 'P4')];
+state.offers[1].expires = day + 1;
+state.offers[2].expires = day;
 console.log('OFFERS', state.offers.map((offer) => offer.brand + ' ' + offer.code + ' g' + offer.grade).join(', '));
-const spum = state.offers.find((offer) => offer.brand === 'spum') ?? state.offers[0];
+const spum = state.offers[0];
 const first = { v: 1, diff: 'game', money: 20000, rep: REP, licences: ['driving', 'ards'],
   owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: stockLevels(CAR),
     paint: { stickers: { doorL: 'dodgydave' } } }],
@@ -115,6 +123,12 @@ for (const [label, width, height] of SIZES) {
   await tap(/SPONSORS/, 1200);
   await record(TAG + '-a-list-' + label);
   await record(TAG + '-a-list-end-' + label, true);
+  await tap(/VAXHAUL/, 1200);
+  await record(TAG + '-e-maker-offer-' + label);
+  await tap(/BACK/, 1000);
+  await tap(/AUTOGRASS/, 1200);
+  await record(TAG + '-f-clean-offer-' + label);
+  await tap(/BACK/, 1000);
   await tap(/WANLEE/, 1200);
   await record(TAG + '-c-live-km-' + label);
   await tap(/BACK/, 1000);
