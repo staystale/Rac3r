@@ -98,6 +98,16 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
   await tap(/^CHALLENGE/);
   await shot('card');
   console.log(tag, 'CARD:', await text());
+  // MORE INFO: the class and the five stats, both ways
+  await tap(/MORE INFO/, 700);
+  await shot('more');
+  await page.evaluate(() => document.querySelectorAll('#menu *').forEach((el) => {
+    if (el.scrollHeight > el.clientHeight + 4) el.scrollTop = el.scrollHeight;
+  }));
+  await page.waitForTimeout(300);
+  await shot('more2');
+  console.log(tag, 'MORE:', await text());
+  await tap(/LESS INFO/, 500);
   if (!isMain) {
     await context.close();
     continue;
