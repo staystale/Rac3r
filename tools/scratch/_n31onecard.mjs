@@ -12,6 +12,7 @@ mkdirSync(OUT, { recursive: true });
 // the owner's full link (tools/scratch/_n31link.txt: name=1,name=1,...) and ?clearcards=1 ?onecard=1
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
   .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend']
+  .concat(['statlimits', 'awaypause', 'flyjoin'])
   .filter((name, index, list) => list.indexOf(name) === index);
 for (const name of SW) process.env[name.toUpperCase()] = '1';
 const CAR = 'coarsa-c', CARDS = (process.env.ONLY || 'circuit,street,hw,trackday').split(',').filter((each) => each !== 'none');
@@ -200,7 +201,7 @@ if (process.env.ALLEV) {
   await freshPage();
   await toEvents(390, 844);
   const out = await page.evaluate(async () => {
-    const { EVENTS, bracketWords } = await import('/src/story/events.ts');
+    const { EVENTS, bracketWords, limitOf } = await import('/src/story/events.ts');
     const { addSpecBlock } = await import('/src/menu/clearmore.ts');
     const { STAT_NAMES } = await import('/src/carlevels.ts');
     const { storyStore } = await import('/src/story/store.ts');
@@ -214,6 +215,18 @@ if (process.env.ALLEV) {
       if (!bracketWords(event)) bad.push(event.id + ' no CARS words');
       if (missing.length) bad.push(event.id + ' lacks ' + missing.join('/'));
       if (event.roadCars && !text.includes('NEEDS')) bad.push(event.id + ' lacks NEEDS');
+      // (a part the event limits by a number must not say NO LIMIT)
+      const limit = limitOf(event);
+      STAT_NAMES.forEach((stat, index) => {
+        const from = text.indexOf(stat.toUpperCase() + ' ' + car.levels[stat]);
+        const next = STAT_NAMES.map((each) => text.indexOf(each.toUpperCase() + ' ', from + 1))
+          .filter((spot) => spot > from);
+        const row = from < 0 ? '' : text.slice(from, next.length ? Math.min(...next) : undefined);
+        if (limit && limit[stat] !== undefined && row.includes('NO LIMIT')) {
+          bad.push(event.id + ' ' + stat + ' says NO LIMIT but limitOf gives ' + limit[stat]);
+        }
+        void index;
+      });
     }
     return { count: EVENTS.length, bad };
   });
@@ -241,6 +254,50 @@ if (process.env.TYPES) {
     await tap(/MORE INFO/, 900);
     await record(TAG + '-type-more-' + label, true);
   }
+}
+if (process.env.WALK) {
+  // the Cheap Hatch card: MORE INFO, CHANGE CAR, UPGRADES and BACK, then START: the race runs
+  const { ROSTER } = await import('../../src/cars.ts');
+  const hatch = E.EVENTS.find((each) => /CHEAP HATCH/.test(each.name));
+  const id = E.poolOf(hatch).find((model) => ROSTER.some((row) => row.id === model)
+    && stockLevels(model));
+  const other = ROSTER.find((row) => row.cls === 'road' && stockLevels(row.id) && row.id !== id
+    && !E.fitsEvent(hatch, row.id, stockLevels(row.id)))?.id;
+  await freshPage({ ...first, rep: 3000, pick: other, owned: [{ id: 'c1', carId: id,
+    condition: 'good', levels: stockLevels(id) }, { id: 'c2', carId: other, condition: 'good',
+    levels: stockLevels(other) }] });
+  await toEvents(390, 844);
+  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+    { hasText: GROUP[hatch.kind] }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.waitForTimeout(1200);
+  await tap(new RegExp(hatch.name));
+  const said = () => page.evaluate(() => document.querySelector('#menu')?.innerText ?? '');
+  console.log('WALK card', hatch.name, id, 'wrong car at home', other,
+    /TAKE YOUR|CHANGE CAR/.test(await said()) ? 'offers the right car' : 'NO OFFER');
+  await record(TAG + '-walk-1-card');
+  await tap(/MORE INFO/, 900);
+  await record(TAG + '-walk-2-more', true);
+  await tap(/LESS INFO/, 700);
+  await tap(/CHANGE CAR/, 900);
+  await record(TAG + '-walk-3-list');
+  await page.locator('#menu button:visible', { hasText: /FITS/ }).first().evaluate((el) => el.click());
+  await page.waitForTimeout(900);
+  console.log('WALK after the pick', /✓|FITS/.test(await said()) || !/NOT FOR THIS/.test(await said())
+    ? 'the card shows the picked car fits' : 'STILL RED');
+  await tap(/UPGRADES/, 900);
+  console.log('WALK upgrades screen', /UPGRADE/.test(await said()) ? 'open' : 'NOT OPEN');
+  await record(TAG + '-walk-4-upgrades');
+  await tap(/BACK TO THE CARD/, 900);
+  console.log('WALK back on the card', /START ROUND 1/.test(await said()) ? 'yes' : 'NO');
+  const before = await page.evaluate(async () => (await import('/src/story/store.ts')).storyStore()
+    .save.money);
+  await tap(/START ROUND 1/, 500);
+  await page.waitForFunction(() => window.__game.mode === 'session' && !document.querySelector(
+    '#menu')?.innerText, null, { timeout: 180000 }).catch(() => {});
+  await page.waitForTimeout(3000);
+  const state = await page.evaluate(async () => ({ mode: window.__game.mode,
+    money: (await import('/src/story/store.ts')).storyStore().save.money }));
+  console.log('WALK start', state.mode, 'fee', before - state.money);
 }
 if (process.env.ENDS) {
   // an offer ends while its card is open: the clock jumps a day, the card must say so (or show the

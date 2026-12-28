@@ -10,7 +10,7 @@ import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
-import { specOf } from '../story/events.ts';
+import { LIMIT_STATS, specOf } from '../story/events.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { OwnedCar } from '../story/save.ts';
 
@@ -154,12 +154,13 @@ function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | nu
  * @param box the bars' box
  * @param rivals the rivals' levels
  */
-function addRivalsLine(box: HTMLElement, rivals: { engine: number; body: number }): void {
+function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>): void {
   const row = addElement(box, 'div', '');
-  row.style.cssText = 'display:flex;justify-content:space-between';
-  addElement(row, 'div', 'RIVALS UP TO', 'sub');
-  addElement(row, 'div', 'ENGINE ' + rivals.engine + ' · BODY ' + rivals.body)
-    .style.fontSize = '14px';
+  row.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
+  addElement(row, 'div', 'RIVALS UP TO', 'sub').style.flex = 'none';
+  const words = addElement(row, 'div', LIMIT_STATS.filter((stat) => rivals[stat] !== undefined)
+    .map((stat) => stat.toUpperCase() + ' ' + rivals[stat]).join(' · '));
+  words.style.cssText = 'font-size:14px;text-align:right';
 }
 
 /**
@@ -170,7 +171,7 @@ function addRivalsLine(box: HTMLElement, rivals: { engine: number; body: number 
  * @param rivals the rivals' ENGINE and BODY (none: no rivals, no marks)
  */
 export function addRivalBars(panel: HTMLElement, levels: CarLevels,
-  rivals: { engine: number; body: number } | null): void {
+  rivals: Partial<Record<StatName, number>> | null): void {
   const box = addElement(panel, 'div', '');
   addStatBars(box, levels, null, rivals ?? {});
   if (rivals) addRivalsLine(box, rivals);
@@ -213,8 +214,9 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
 export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): boolean {
   const limits = limitsOf(event, car.carId, car.levels), rule = specOf(event);
   if (!limits || !rule) return false;
-  const box = addElement(panel, 'div', ''), rivals = { engine: rule.engine.aiTop,
-    body: rule.body.aiTop };
+  const box = addElement(panel, 'div', '');
+  const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
+    .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
   addStatBars(box, car.levels, limits, rivals);
   addRivalsLine(box, rivals);
   return true;

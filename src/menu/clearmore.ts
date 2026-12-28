@@ -17,7 +17,9 @@ import { specAt } from '../seriesspec.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
-import { bandClassesOf, bracketWords, limitOf, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
+import { bandClassesOf, bracketWords, LIMIT_STATS, limitOf, OVER_LIMIT_WORDS, specOf,
+} from '../story/events.ts';
+import type { LimitStat } from '../story/events.ts';
 import { cardMoneyOf } from '../story/eventrun.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
@@ -43,7 +45,8 @@ const RACK_LINES = 5;
 export function paceOf(event: StoryEvent, levels: CarLevels): number | null {
   const rule = specOf(event);
   if (!rule) return null;
-  const gap = levels.engine - rule.engine.aiTop + levels.body - rule.body.aiTop;
+  const gap = LIMIT_STATS.reduce((sum, stat) => sum
+    + (rule[stat] ? levels[stat] - rule[stat]!.aiTop : 0), 0);
   return Math.sign(gap);
 }
 
@@ -92,7 +95,9 @@ function addLevelBar(row: HTMLElement, level: number,
 function addPartBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): void {
   const rule = specOf(event), limit = FIX.eventlimit ? limitOf(event) : null;
   if (!rule) return;
-  addBarsAgainst(panel, car.levels, { engine: rule.engine.aiTop, body: rule.body.aiTop }, limit);
+  const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
+    .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<LimitStat, number>>;
+  addBarsAgainst(panel, car.levels, rivals, limit);
 }
 
 /**
@@ -105,19 +110,21 @@ function addPartBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): void
  * @param limit the event's limit (none: the rule is not by level)
  */
 export function addBarsAgainst(panel: HTMLElement, levels: CarLevels,
-  rivals: Record<'engine' | 'body', number>, limit: Record<'engine' | 'body', number> | null):
+  rivals: Partial<Record<LimitStat, number>>, limit: Partial<Record<LimitStat, number>> | null):
   void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
   let isOver = false;
-  for (const stat of ['engine', 'body'] as const) {
+  const drawn = LIMIT_STATS.filter((stat) => rivals[stat] !== undefined);
+  for (const stat of drawn) {
     const row = addElement(box, 'div', '');
     row.style.cssText = 'display:flex;align-items:center;gap:10px';
-    addElement(row, 'div', stat.toUpperCase(), 'sub').style.width = '64px';
-    addLevelBar(row, levels[stat], { limit: limit ? limit[stat] : null, rivals: rivals[stat] });
-    isOver = isOver || (!!limit && levels[stat] > limit[stat]);
+    addElement(row, 'div', stat.toUpperCase(), 'sub').style.width = '88px';
+    const top = limit?.[stat] ?? null;
+    addLevelBar(row, levels[stat], { limit: top, rivals: rivals[stat]! });
+    isOver = isOver || (top !== null && levels[stat] > top);
   }
-  addNoLimitRows(box, levels, ['engine', 'body']);
+  addNoLimitRows(box, levels, drawn);
   addLegend(box, !!limit);
   if (isOver) {
     addElement(box, 'div', OVER_LIMIT_WORDS).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
