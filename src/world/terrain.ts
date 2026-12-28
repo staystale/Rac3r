@@ -99,7 +99,8 @@ Object.assign(bumpKind, {
 // flat floor r0 either side of the outline and a sin^2 wall up to the ground at R (as the bowl's,
 // flat into the floor and into the lip), h deep. len x wid is the OUTLINE's size, rot 0. cuts are
 // flat strips where a crossing lies: the ditch rises to ground level over RING_CUT_EASE_M (or a
-// cut's own 5th number, a ramp) before each, so a deck laid over it is level and a car coming up to it is not thrown.
+// cut's own 5th number, a ramp) before each, so a deck laid over it is level and a car coming
+// up to it is not thrown.
 const RING_CUT_EASE_M = 2.5;
 Object.assign(bumpKind, {
   ring: (bump: Shape, along: number, lateral: number): number => {

@@ -10,11 +10,13 @@ const KEYS = (process.argv[3] || 'a,b,c').split(',');
 mkdirSync(OUT, { recursive: true });
 // [label, x, y, heading, kmh, lets the car move (else held still)]
 const PLACES = [
-  ['corner-nw', -58, -75, Math.PI / 4, 0],
+  ['corner-nw', -50, -68, Math.PI / 4, 0],
   ['ditch-west', -45, -45, -Math.PI / 2, 18],
   ['gate', 0, 20, -Math.PI / 2, 0],
-  ['gate-bridge', 0, 6, -Math.PI / 2, 0],
-  ['north-deck', -24.3, -60, Math.PI / 2, 0],
+  ['gate-bridge', 0, 11, -Math.PI / 2, 0],
+  ['gate-bridge-in', 0, -3, Math.PI / 2, 0],
+  ['north-deck', -24.3, -73, Math.PI / 2, 0],
+  ['north-deck-in', -24.3, -54, -Math.PI / 2, 0],
   ['west-deck', -45, -11.3, Math.PI, 0],
   ['ramp-east', 45, -12, -Math.PI / 2, 0],
 ];
@@ -52,6 +54,31 @@ for (const key of KEYS) {
     console.log('shot', key, WEATHER, label);
   }
   await context.close();
+}
+const ref = await (await browser.newContext({ viewport: { width: 440, height: 746 },
+  deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+ref.setDefaultTimeout(240000);
+await ref.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0&night=0&level=killder`);
+await ref.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
+await ref.mouse.click(220, 370);
+await ref.waitForTimeout(2500);
+if (WEATHER !== 'dry') {
+  await ref.evaluate(([mode]) => window.__game.launch('killder', 'hatch-rwd', { ai: 0,
+    weather: { mode, season: mode === 'snow' ? 3 : 2 }, time: 12 }), [WEATHER]);
+  await ref.waitForTimeout(4000);
+}
+for (const [label, x, y, heading, kmh] of [['ford-reference', 60, 205, 0, 18]]) {
+  await ref.evaluate(([px, py, head, speed]) => {
+    const game = window.__game, car = game.car;
+    game.input.update = () => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0,
+      shiftUp: false, shiftDown: false });
+    car.x = px; car.y = py; car.heading = head; car.yawRate = 0;
+    car.vx = Math.cos(head) * speed / 3.6; car.vy = Math.sin(head) * speed / 3.6;
+    game.renderer.snap(car);
+  }, [x, y, heading, kmh]);
+  await ref.waitForTimeout(1500);
+  await ref.screenshot({ path: `${OUT}killder-${WEATHER}-${label}.png` });
+  console.log('shot killder', WEATHER, label);
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
 await browser.close();
