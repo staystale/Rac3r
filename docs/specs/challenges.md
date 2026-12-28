@@ -1,52 +1,77 @@
-# Challenges (?challenges): plan
+# Challenges (?challenges)
 
-A bonus 1 on 1 against the next rank up (owner 12-27: CHALLENGE, PROVE YOURSELF. / SHOW THEM.).
-Built so far: the EVENTS row and the card, display only (menu/challengecard.ts, story/challenge.ts).
-The sections from "Not built" on are a PLAN for the owner's yes.
+The locals call you out. In each type of event (owner 12-28) the type's own list starts with its
+challenges: one a rank, against that rank, a one-round race of the type, free to enter, good pay and
+rep. Built behind `?challenges` (needs `?streetraces`; the event types need `?storyevents`).
 
-## What exists and is reused
+## What is where
 
-- The card is the circuit event's clear card: name, race row with WEATHER (addRoundRows), GRID SIZE and
-  the rivals' rank, your car and the rival's, ENTRY and WIN in gold, START / BACK / MORE INFO, with
-  class, limits and the ENGINE / BODY bars under MORE INFO (addSpecBlock). A challenge is held as one
-  StoryEvent-shaped value (circuit, one round, 1 rival, your class's band) so those pieces take it as
-  they take any event. When worker/n31-onecard's shared pieces are merged, the build uses them.
-- Rival, car, track: the rank is the next one in story/ranks.ts RANKS; its dials are the rival ranks'
-  (RIVAL_RANKS, fieldblend.ts blendOfField / blendDials with one driver of that rank); its car is a
-  class mate of yours (carclass.ts classMates, not your model; story/eventcar.ts pool rules); the track
-  is the first venue of the first Story event your car fits (events.ts fitsEvent); launch is
-  menu.api.launch as startRound in eventcard.ts does it (ai: 1, aiTune, aiCars 'class', aiFront).
-- Power vs skill: the rival's car is the same class as yours, so hardness comes only from the rank's
-  skill dials; nothing else added.
-- Pay and rep: payoutOf (payout.ts) and repAt (streetrace.ts), see figures.
+- `story/challenge.ts`: the ladder, the money table (`CHALLENGE_TABLE`, the one place the figures
+  live), the state of a challenge, the event built from a type's own event, paying a result.
+- `story/challengefield.ts`: the rivals: dials from the rank's place on the climb (ranks.ts
+  RIVAL_RANKS, careerramp.ts climbDials), cars from your class built up to YOUR car's figure
+  (carpace.ts paceFigure, aiupgrades.ts) and never past your own ENGINE and BODY levels or out of the
+  event's class: the same limits for both sides, harder by skill only.
+- `story/challengestreet.ts`: the street challenge as a street race (the street path as it is).
+- `story/challengesave.ts`: `save.challenges` (id: best place, won, day of the last win). Additive:
+  an old save has none; junk is dropped on load and on a pasted code.
+- `menu/challengecard.ts`: the rows (top of each type's list, `showEventGroup` in storyevents.ts and
+  `showStreetOffers` in storystreet.ts call it) and the card in the circuit card's order.
+- Settlement: `story/runcosts.ts` (a challenge round settles as a round but pays by
+  `payChallenge`; a street challenge is paid by `payStreet` and written down after it).
 
-## Figures (PROPOSED)
+## How it runs
 
-- WIN = 2 x the first prize of a street race of two cars at your rep: payoutOf(rep, 2).ladder[0] x 2,
-  rounded to 5. Reason: a 1 on 1 is a short race; double a street race's top prize reads as "good
-  money" without passing a championship round.
-- REP = 2 x repAt(1, 2, 1) = +30 (the hardest street win gives 15; with ?repladder a street win gives
-  half). Between ranks is 250 to 450 rep: about 9 to 15 challenges' worth, so rank still needs events.
-- ENTRY: FREE (street races charge 10 to 15 % of the prize).
-- At 259 rep (ROOKIE, Coarsa): vs AMATEUR, WIN 4,100, REP +30. At 1100 rep (VETERAN): vs EXPERT,
-  WIN 125,000, REP +30 (the pay curve is steep at the top; this follows the street pay, so ask).
+- The street: a street race on the highway, 3 to 8 km by rank, `StreetVersion.challenge` set,
+  one paid place, no fee.
+- Laps (grass, stock, rallycross, folk, circuit): the event path with one round: a copy of the first
+  event of the type that takes your car, in one of the type's venues open at that rep, at most 3
+  laps, the bracket narrowed to your own class.
+- Stage (hill climb, rally): the same event path (one run, a start slot dealt from the id), as those
+  events run their rivals today.
+- Not offered: TRACK DAY (no rivals, no prize), DRIFT / PARKING (score events: later, with their own
+  rule), HIGHWAY RUN (solo: a challenge means a rival).
 
-## Not built: how it would work
+## The ladder (type x rank)
 
-- Saves: `save.challenges: Rank[]` (ranks beaten) and the day of the last try; saved on finish only.
-- Street offers by rank: a beaten rank opens street offers whose front runners include that rank. The
-  offer's dealing rep is lifted to that rank's rep (ranks.ts RANKS) when the field is blended
-  (fieldblend.ts blendStreet); an offer already dealt keeps its field (rampRepOf).
-- A loss: no entry fee, so nothing to lose but the try; rep -3 (street last place is -1) and the
-  challenge stays. Damage and fines as any race.
-- How often: first win per rank is the one that opens the street races. After that a rematch pays half
-  and comes back each game day. Never more than one challenge on the row (your next rank).
-- Top rank: no row.
+Open from the rep of the rank below, never before the type's own first event; the open ones and ONE
+locked one with its REP are shown, beaten ones stay (a rematch). Rivals are the rank's drivers.
+
+| Rank | Opens at rep | Rivals | Win at that rep (4 cars max) |
+|---|---|---|---|
+| ROOKIE | 5 (or the type's first event) | 1 | about 1,300 |
+| AMATEUR | 150 | 1 | about 2,500 |
+| SEMI-PRO | 400 | 2 | about 7,900 |
+| PRO | 700 | 1 | about 31,400 |
+| VETERAN | 900 | 2 | about 78,800 |
+| EXPERT | 1100 | 3 | about 125,000 |
+
+First event of each type opens at: GRASS TRACK, HILL CLIMBS, RALLIES, RALLYCROSS rep 5 (ROOKIE
+challenge from 5; hill and rally also need the ARDS licence); STREET RACES, STOCK CARS, FOLK RACE,
+CIRCUIT RACING rep 20 (their ROOKIE challenge from 20). Six ranks x eight types = 48 challenges.
+
+## Figures (PROPOSALS, one table: CHALLENGE_TABLE)
+
+- WIN: `payoutOf(rep, rivals + 1).ladder[0]` x 2 (the existing pay rule's first prize for that field
+  at your rep, or at the rep the challenge opens at), rounded to 5.
+- REP: +30 for the first win; a rematch (once a game day, after a win) pays and gives half.
+- ENTRY: free. LOSS: -3 rep, nothing else (damage and fines as any race).
+- Win once, paid once: ACCEPT pays; a retry or a restart pays nothing.
+
+## What is not built
+
+- Street offers opened by a beaten rank (`ranksBeaten(save)` already lists them).
+- A face and a car look per place: the names are dealt per challenge (so a place keeps its
+  faces) and shown on the card; the race uses the rank's look (rivallooks), not a unique one.
+- DRIFT and the ladder types (touring, GT, world rally, F1) have no challenges yet.
+- With the game clock off (night forced) the game day stays 0, so a rematch has no daily limit.
 
 ## The owner's choices
 
-1. The figures: WIN, REP, ENTRY free, the loss of rep (-3).
-2. Whether a won rank's rematch exists, its half pay and its daily return.
-3. Whether the rival's track is the first fitting event's venue or one of a short list for challenges.
-4. The row's words and the start button's: SHOW THEM, and which lines sit where.
-5. Whether a 1100 rep player meeting EXPERT is paid 125,000 (street pay's own curve) or capped.
+1. The figures: pay x2, rep +30, the loss -3, the rematch half and daily.
+2. Whether rep 5 is right for ROOKIE (one over the first events' own rep 5 to 20).
+3. Whether the top ranks' prizes should follow the pay curve (125,000 at EXPERT) or be capped.
+4. Drift challenges, and the ladder types when they are built.
+5. How a beaten rank opens street offers (the plan: the offer's dealing rep is lifted to that
+   rank's rep in `fieldblend.ts blendStreet`).
+6. When the shared card pieces of worker/n31-onecard are merged, the card moves onto them.
