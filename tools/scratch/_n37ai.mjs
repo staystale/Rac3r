@@ -18,6 +18,7 @@ import { WEATHER, setRain, setWetness, KINDS } from '../../src/world/weather.ts'
 import { L, prepLevel, profileOf, STEP_M } from './_n37lib.mjs';
 import { querySubtrack } from '../../src/world/tyrewall.ts';
 
+if (process.env.CPGAIN) globalThis.__CP_GAIN = +process.env.CPGAIN;
 const [ownerFile, out, filterArg = '-', lapsArg = '3'] = process.argv.slice(2);
 const filter = filterArg === '-' ? '' : filterArg;
 const FLYING = +lapsArg, DIFF = 2, SEEDS = +(process.env.SEEDS || 1);

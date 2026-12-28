@@ -4,6 +4,7 @@
 // few listed corners by a wheel's width. The car's grip and power stay as they are: only how
 // near its limit the driver plans.
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
 import { WEATHER } from '../world/weather.ts';
 import { isLoose } from './lineLimits.ts';
 import type { Level } from '../world/types.ts';
@@ -54,7 +55,8 @@ export function rankShare(along: number | undefined): number {
  */
 export function rankTraits(along: number | undefined): Partial<Traits> {
   const share = rankShare(along);
-  return share > 0 ? { cornerGain: Math.round((1 + CORNER_GAIN * share) * 100) / 100, cuts: true }
+  const gain = (debugValue('CP_GAIN') as number | undefined) ?? CORNER_GAIN;
+  return share > 0 ? { cornerGain: Math.round((1 + gain * share) * 100) / 100, cuts: true }
     : {};
 }
 
