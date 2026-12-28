@@ -140,6 +140,29 @@ function rankOf(pairs) {
   const one = ranks(0), two = ranks(1), n = pairs.length;
   return n > 2 ? +(1 - 6 * one.reduce((sum, rank, i) => sum + (rank - two[i]) ** 2, 0) / (n * (n * n - 1))).toFixed(2) : null;
 }
+const { carRangeOf } = await import('../../src/game/aiupgrades.ts');
+const { paceFigure, partsWorth } = await import('../../src/story/carpace.ts');
+const { specAt } = await import('../../src/seriesspec.ts');
+/** Each car's race: its place at a third, two thirds and the flag, its build as a share of the way to the limit, the seconds it spent close behind another car (and behind one of a lower rank), its tries (nose level with the car ahead) and passes, places lost, put backs and near stops. */
+function carsOf(track, all, order, front, laps) {
+  const placeAt = (row, i) => 1 + row.filter((each) => each[0] > row[i][0]).length, level = (i) => (all[i].role === 'me' ? null : all[i].point);
+  return all.map((f, i) => {
+    const id = roadIdOf(f.id), ground = front.ground ?? 'tarmac', range = f.role === 'me' ? null : carRangeOf(front, f.id), figure = f.levels ? paceFigure(id, specAt(id, f.levels)?.kwPerTonne ?? 0, ground) * partsWorth(id, f.levels, ground) : null;
+    let held = 0, slower = 0, tries = 0, made = 0, lost = 0, near = null, stops = 0, wasSlow = false;
+    track.forEach((row, t) => {
+      if (t < 3) return;
+      const mine = row[i][0], ahead = row.map((each, j) => [each[0] - mine, j]).filter(([gap, j]) => j !== i && gap > 0).sort((x, y) => x[0] - y[0])[0];
+      if (ahead && ahead[0] < 14) { held++; if (level(ahead[1]) !== null && f.point !== null && level(ahead[1]) < f.point - 0.02) slower++; }
+      const before = track[t - 1];
+      row.forEach((each, j) => { if (j === i) return; const was = before[j][0] > before[i][0], is = each[0] > mine; if (was && !is) made++; if (!was && is) lost++; });
+      const close = ahead && ahead[0] < 4 ? ahead[1] : null;
+      if (close !== null && close !== near) tries++;
+      near = close;
+      const isSlow = t > 6 && row[i][1] < 4; if (isSlow && !wasSlow) stops++; wasSlow = isSlow;
+    });
+    return { grid: f.grid, rank: f.rank, id, ups: f.levels ? [f.levels.engine, f.levels.body, f.levels.suspension, f.levels.drivetrain].join('/') : '', figure: figure && +figure.toFixed(2), stock: range && +range[0].toFixed(2), top: range && +range[1].toFixed(2), place: order.indexOf(f) + 1, third: placeAt(track[Math.floor(track.length / 3)], i), two: placeAt(track[Math.floor(track.length * 2 / 3)], i), best: f.laps.length ? +Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)).toFixed(2) : null, mean: f.laps.length ? +(f.laps.reduce((sum, lap) => sum + lap, 0) / f.laps.length).toFixed(2) : null, held, slower, tries, made, lost, resets: f.resets, stops, hard: f.big, laps };
+  });
+}
 const RANK_ORDER = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
 /** What the touches after the first 20 s come from: a knot (one of the two nearly stopped), a pass (the two change places within 5 s), and by the better driver or not; the rest is running side by side or nose to tail. And the first jam: how many cars nearly stopped, second by second. */
 function causesOf(hits, track, all) {
@@ -288,6 +311,7 @@ function race(job) {
   const start = { touch20: all.reduce((sum, f) => sum + f.touch20, 0) / all.length, big20: all.reduce((sum, f) => sum + f.big20, 0) / all.length, slow20: all.filter((f) => f.slow20).length, touches: all.reduce((sum, f) => sum + f.touches, 0) / all.length, bigs: all.reduce((sum, f) => sum + f.big, 0) / all.length,
     ranks: order.map((f, at) => f.rank + ' ' + f.grid + '>' + (at + 1)).join(', ') };
   start.causes = causesOf(hitsLog, track, all);
+  start.cars = carsOf(track, all, order, front, LAPS);
   const place = 1 + others.filter((f) => f.fin !== null && (me.fin === null || f.fin < me.fin)).length;
   const firstOther = Math.min(...others.map((f) => f.fin ?? Infinity)), bestOf = (list) => { const best = list.flatMap((f) => isStage ? (f.fin ? [f.fin] : []) : f.laps.length ? [Math.min(...f.laps.slice(LAPS > 2 ? 0 : 0))] : []).sort((x, y) => x - y); return best.length ? best : [null]; };
   const mid = (list) => list[Math.floor(list.length / 2)];
