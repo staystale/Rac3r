@@ -157,6 +157,15 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
         const upto = Math.max(Math.ceil(share(order) * many), order + 1);
         if (list.indexOf(entry) >= upto) say(poor++, event.id + ' ' + carId);
       });
+      // (each of the event's cars at the most it may be built to: the same class all the way)
+      for (const entry of front.slots.length ? list : []) {
+        const carId = roadIdOf(entry), stock = stockLevels(carId), at = front.slots[0];
+        const most = { ...front, aims: field.map(() => Infinity) };
+        const levels = stock && frontLevelsFor(most, entry, 1, at);
+        if (levels && !fitsEvent(event, carId, levels)) {
+          say(outside++, event.id + ' ' + carId + ' at its most ' + Object.values(levels).join('/'));
+        }
+      }
       const pool = (front.pool ?? poolOf(event)).filter(canBeRival);
       field.forEach((unused, place) => {
         const entry = pool[place % pool.length], carId = roadIdOf(entry);

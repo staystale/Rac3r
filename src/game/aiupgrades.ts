@@ -19,6 +19,7 @@ import { specAt } from '../seriesspec.ts';
 import { roadIdOf } from '../raceversions.ts';
 import { heldToBands, strongestBuild } from '../story/legalbuild.ts';
 import type { Build } from '../story/legalbuild.ts';
+import { bandKeyOf } from '../story/eventladder.ts';
 import type { LimitStat } from '../story/events.ts';
 import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
@@ -238,7 +239,7 @@ function drivetrainTop(carId: string, stock: CarLevels, limit: number): number {
 
 /** One step from stock to an event's limit: the levels all four stats are at, what the last two
  * are worth and the figure of the strongest build of the event's classes inside them. */
-interface EvenStep { tops: CarLevels; worth: number; figure: number }
+interface EvenStep { tops: CarLevels; worth: number; figure: number; isIn: boolean }
 // each car's steps for an event's limits (a figure costs a few ms on a phone, so they are kept)
 const EVEN_STEPS = new Map<string, EvenStep[]>();
 
@@ -263,11 +264,25 @@ const buildWithin = (front: AiFront, carId: string, stock: CarLevels, tops: CarL
 };
 
 /**
+ * Whether a car at its levels is still one of a field's classes: at high SUSPENSION and DRIVETRAIN
+ * levels a road car is its rally version, and the player would be refused in it.
+ * @param front the field
+ * @param carId the roster id
+ * @param levels the levels
+ * @returns true when it is (always in a road-car field, which goes by its band)
+ */
+function isOfClass(front: AiFront, carId: string, levels: CarLevels): boolean {
+  if (front.bandHigh !== undefined || !front.bands?.length) return true;
+  const own = racingClassOf(carId, levels);
+  return !!own && front.bands.includes(bandKeyOf(own));
+}
+
+/**
  * A car's steps from stock to an event's limit, all four stats the same part of their way.
  * @param front the field
  * @param carId the roster id
  * @param stock its stock levels
- * @returns the steps, stock first
+ * @returns the steps, stock first, as far as the car stays in the field's classes
  */
 function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
   const { suspension = 0, drivetrain = 0, ground = 'tarmac', bandHigh } = front;
@@ -285,12 +300,16 @@ function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] 
     const tops = { ...stock };
     for (const stat of LIMIT_STATS) tops[stat] += Math.round(roomOf(stat) * step / many);
     const worth = partsWorth(carId, tops, ground);
-    const kwPerTonne = buildWithin(front, carId, stock, tops, Infinity)?.kwPerTonne
-      ?? specAt(carId, stock)?.kwPerTonne ?? 0;
-    return { tops, worth, figure: paceFigure(carId, kwPerTonne, ground) * worth };
+    const build = buildWithin(front, carId, stock, tops, Infinity);
+    const kwPerTonne = build?.kwPerTonne ?? specAt(carId, stock)?.kwPerTonne ?? 0;
+    return { tops, worth, figure: paceFigure(carId, kwPerTonne, ground) * worth,
+      isIn: isOfClass(front, carId, { ...build?.levels ?? stock, suspension: tops.suspension,
+        drivetrain: tops.drivetrain }) };
   });
-  EVEN_STEPS.set(key, steps);
-  return steps;
+  const out = steps.findIndex(({ isIn }, step) => step > 0 && !isIn);
+  const inside = out < 0 ? steps : steps.slice(0, out);
+  EVEN_STEPS.set(key, inside);
+  return inside;
 }
 
 /**
@@ -311,7 +330,10 @@ function evenBuild(front: AiFront, carId: string, stock: CarLevels, aim: number)
   const met = buildWithin(front, carId, stock, past.tops,
     kwAtFigure(carId, aim / worth, front.ground ?? 'tarmac'))
     ?? buildWithin(front, carId, stock, tops, Infinity);
-  return { ...met?.levels ?? stock, suspension: tops.suspension, drivetrain: tops.drivetrain };
+  const built = (build: Build | null) => ({ ...build?.levels ?? stock,
+    suspension: tops.suspension, drivetrain: tops.drivetrain });
+  return isOfClass(front, carId, built(met)) ? built(met)
+    : built(buildWithin(front, carId, stock, tops, Infinity));
 }
 
 /**
