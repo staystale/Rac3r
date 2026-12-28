@@ -91,6 +91,7 @@ export function darkenCovers(pools: PoolPainter, darkFill: string): void {
   }
   if (!count) return;
   putDarkBack(ctx, darkFill);
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 /**

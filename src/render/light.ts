@@ -580,12 +580,8 @@ function darkenCanopies(pools: PoolPainter, darkFill: string,
     CANOPY_STATS.onMap = cut.onMap;
   }
   if (!traced) return;
-  lightCtx.globalCompositeOperation = 'destination-out';
-  lightCtx.fillStyle = '#000';
-  lightCtx.fill();
+  putDarkBack(lightCtx, darkFill);
   lightCtx.globalCompositeOperation = 'source-over';
-  lightCtx.fillStyle = darkFill;
-  lightCtx.fill();
 }
 
 /** What the decks' order paints with (createNight's parts). */
