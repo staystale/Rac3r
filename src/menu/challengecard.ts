@@ -24,7 +24,7 @@ import {
 import { challengeField } from '../story/challengefield.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
-import { bracketWords, lockReasonOf, poolOf } from '../story/events.ts';
+import { bracketWords, limitReasonOf, lockReasonOf, poolOf } from '../story/events.ts';
 import { bandKeyOf } from '../story/eventladder.ts';
 import { dealSeedOf, eventVersionOf, gridSlotOf } from '../story/eventrun.ts';
 import { groundOf } from '../story/carpace.ts';
@@ -57,7 +57,7 @@ const STREET_LEVEL = 'highway';
 
 /**
  * Why a challenge cannot be entered by this car (the type's own licence, a car that owes nothing,
- * a car that fits).
+ * a car of the class, no part over the limits the card shows).
  * @param type the type
  * @param def the challenge
  * @param car your car
@@ -75,7 +75,7 @@ function carReason(type: ChallengeType, def: ChallengeDef, car: OwnedCar | undef
   if (owes) return owes;
   const fits = type.events.length ? !!challengeEvent(def, type.events, car)
     : !!racingClassOf(car.carId, car.levels);
-  return fits ? '' : 'NO SUITABLE CAR';
+  return fits ? limitReasonOf(eventOf(type, def, car), car.carId, car.levels) : 'NO SUITABLE CAR';
 }
 
 /**
@@ -158,10 +158,11 @@ function addRivalCar(menu: Menu, panel: HTMLElement, car: OwnedCar, whose: strin
 function eventOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar): StoryEvent {
   const made = type.events.length ? challengeEvent(def, type.events, car) : null;
   if (made) return made;
-  const own = racingClassOf(car.carId, car.levels);
-  return { id: def.id, name: 'CHALLENGE', mood: '', kind: 'circuit', venues: [STREET_LEVEL],
-    bands: own ? [bandKeyOf(own)] : [], rivals: def.rivals, mix: { base: lookOfRank(def.rank),
-      extra: [] }, licence: 'driving', rep: def.openRep };
+  const own = racingClassOf(car.carId, car.levels), key = own ? bandKeyOf(own) : '';
+  // (the class in the id: an event's limits are kept by it, and each class has its own)
+  return { id: def.id + '~' + key, name: 'CHALLENGE', mood: '', kind: 'circuit',
+    venues: [STREET_LEVEL], bands: own ? [key] : [], rivals: def.rivals,
+    mix: { base: lookOfRank(def.rank), extra: [] }, licence: 'driving', rep: def.openRep };
 }
 
 /**
