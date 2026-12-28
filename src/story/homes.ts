@@ -52,9 +52,9 @@ export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE
 /** Every home from the bottom of the ladder to the top, the Carstle last. */
 export const LADDER: Home[] = [...HOMES, CARSTLE];
 
-// the homes that can be bought now: those whose scene is finished and approved (the terrace says
-// COMING until its new outside is; the Carstle is for looking at)
-const BUYABLE = ['flat', 'semi', 'detached', 'mansion'];
+// the homes that can be bought now: those whose scene is finished and approved (the Carstle is
+// for looking at until ?carstle)
+const BUYABLE = ['flat', 'terrace', 'semi', 'detached', 'mansion'];
 
 /** @returns whether a home can be bought now (?homebuy) */
 export const isBuyable = (home: Home): boolean => BUYABLE.includes(home.id);

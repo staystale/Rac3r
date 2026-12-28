@@ -1419,9 +1419,11 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   own.money = flat.price - 1;
   check('homebuy: a pound short is refused', /^NEED £1$/.test(HB.homeBuyWhy(own, flat)));
   own.money = 1e6;
-  check('homebuy: the terrace says COMING and does not block the semi up the ladder',
-    HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'COMING'
-    && HB.homeBuyWhy({ ...own, rep: 800, money: 1e6 }, HM.HOMES[3]) === null);
+  check('homebuy: the terrace is on sale at its rep, 24 cars and 40 sets, on a mortgage too',
+    HB.homeBuyWhy({ ...own, rep: terrace.rep - 1 }, terrace) === 'REP ' + terrace.rep
+    && HB.homeBuyWhy({ ...own, rep: terrace.rep }, terrace) === null && terrace.cars === 24
+    && terrace.rack === 40 && terrace.price === 18000 && terrace.deposit === 9000
+    && HB.homeMortgageWhy({ ...own, rep: terrace.rep, money: terrace.deposit }, terrace) === null);
   check('homebuy: the Carstle is for looking at (COMING at its rep)',
     HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE) === 'COMING');
   const before = own.money;
