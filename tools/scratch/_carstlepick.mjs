@@ -43,7 +43,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
     + '&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&repladder=1&trophyhome=1'
     + '&trophyset=1&homebuy=1' + (process.env.EXTRA || ''));
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(6000);
   await page.locator('#menu button', { hasText: /^STORY/ }).first().click({ timeout: 30000 }).catch(async (err) => {
     console.log('buttons', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.textContent.slice(0, 30)))), String(errors));
     throw err;
