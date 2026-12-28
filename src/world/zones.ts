@@ -6,6 +6,7 @@ import { LEVEL } from "./state.ts";
 import { SURFACES } from "./surfaces.ts";
 import type { Lane, Point, Subtrack, SubtrackHit, Surface, Zone } from "./types.ts";
 import { querySubtrackInto } from "./tyrewall.ts";
+import { FIX } from "../core/fixes.ts";
 
 // ---------------------------------------------------------------------------------------------
 // ZONES — every patch of surface on the floor, as ONE mechanism. A zone is a centred rectangle with
@@ -271,12 +272,91 @@ export function zoneAt(x: number, y: number): Surface {
   if (laneSurface) return laneSurface;
 
   // 2. Dedicated proving ground test pads (Wet, Ice, Snow, Mud, Gravel)
-  const z = LEVEL.zones;
+  return (FIX.wheelcache ? zonesNear(LEVEL.zones, x, y) : scanZones(LEVEL.zones, x, y))
+    ?? LEVEL.base!;   // every level sets base
+}
+/**
+ * The first zone's surface at a point, every zone in turn (the old lookup, kept as the reference).
+ * @param z the level's zones
+ * @param x world x
+ * @param y world y
+ * @returns the surface, or null off every zone
+ */
+export function scanZones(z: Zone[], x: number, y: number): Surface | null {
   for (let i = 0; i < z.length; i++) {
     const zoneSurface = zoneSurfaceAt(z[i], x, y);
     if (zoneSurface) return zoneSurface;
   }
-  return LEVEL.base!;   // every level sets base
+  return null;
+}
+
+// ?wheelcache: the highway lays ~80 rotated fields in its window and every wheel off the road
+// tested them all. The zones are filed by grid cell over their reach (a bounding box no point of
+// the zone can be outside), a cell's list in the zones' own order, built when the cell is first
+// asked: the same zone answers first, so the answer is the scan's, bit for bit.
+const ZONE_CELL_M = 16, MOST_ZONE_CELLS = 5000, REACH_HAIR = 1e-6;
+/** The level's zones filed by cell, with the box each cell range was made from. */
+interface ZoneIndex { list: Zone[]; length: number; first?: Zone; middle?: Zone; last?: Zone;
+  reach: Float64Array; cells: Map<number, Zone[]> }
+let zoneIndex: ZoneIndex | null = null;
+
+/**
+ * The half sizes (m) of a box round a zone's centre that holds every point it can answer for.
+ * @param zone the zone
+ * @returns half width and half height
+ */
+function zoneReach(zone: Zone): [number, number] {
+  if (zone.poly) return [zone.w / 2, zone.h / 2];
+  if (zone.rounded) return [zone.w / 2 + PAD_APRON, zone.h / 2 + PAD_APRON];
+  if (zone.rot) { const radius = Math.hypot(zone.w, zone.h) / 2; return [radius, radius]; }
+  return [zone.w / 2, zone.h / 2];
+}
+
+/** @returns the index of these zones, made again when the list is not the one it was made from */
+function indexOfZones(list: Zone[]): ZoneIndex {
+  const length = list.length, middle = list[length >> 1], last = list[length - 1];
+  const old = zoneIndex;
+  if (old && old.list === list && old.length === length && old.first === list[0]
+    && old.middle === middle && old.last === last) return old;
+  const reach = new Float64Array(length * 4);
+  for (let i = 0; i < length; i++) {
+    const zone = list[i], [halfW, halfH] = zoneReach(zone);
+    // (a hair wider than the box, so a point on its very edge is never left out by rounding)
+    reach[i * 4] = zone.x - halfW - REACH_HAIR; reach[i * 4 + 1] = zone.y - halfH - REACH_HAIR;
+    reach[i * 4 + 2] = zone.x + halfW + REACH_HAIR; reach[i * 4 + 3] = zone.y + halfH + REACH_HAIR;
+  }
+  zoneIndex = { list, length, first: list[0], middle, last, reach, cells: new Map() };
+  return zoneIndex;
+}
+
+/**
+ * The first zone's surface at a point, by the cell's own short list.
+ * @param list the level's zones
+ * @param x world x
+ * @param y world y
+ * @returns the surface, or null off every zone (scanZones' answer)
+ */
+function zonesNear(list: Zone[], x: number, y: number): Surface | null {
+  // (a place that is not a number, or far past anything filed, is asked of every zone as before)
+  if (!Number.isFinite(x + y) || Math.abs(x) > 5e6 || Math.abs(y) > 5e6) {
+    return scanZones(list, x, y);
+  }
+  const index = indexOfZones(list);
+  const col = Math.floor(x / ZONE_CELL_M), row = Math.floor(y / ZONE_CELL_M);
+  const key = gridKey(col, row);
+  let near = index.cells.get(key);
+  if (!near) {
+    if (index.cells.size > MOST_ZONE_CELLS) index.cells.clear();
+    near = [];
+    const west = col * ZONE_CELL_M, north = row * ZONE_CELL_M;
+    for (let i = 0; i < index.length; i++) {
+      const box = index.reach;
+      if (box[i * 4] <= west + ZONE_CELL_M && box[i * 4 + 2] >= west
+        && box[i * 4 + 1] <= north + ZONE_CELL_M && box[i * 4 + 3] >= north) near.push(list[i]);
+    }
+    index.cells.set(key, near);
+  }
+  return scanZones(near, x, y);
 }
 // the surface a zone gives at a point, or null outside it (the countryside's fields:
 // world/countryground.ts)
