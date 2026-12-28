@@ -27,63 +27,64 @@ const GROUNDS = { x0: -50, x1: 50, y0: -68, y1: 49 };
  * @param key the track
  */
 export function drawOutline(canvas: HTMLCanvasElement, key: CarstleTrackKey): void {
-  const g = canvas.getContext('2d');
-  if (!g) return;
+  const pen = canvas.getContext('2d');
+  if (!pen) return;
   const layout = TRACKS[key], line = trackLine(layout.points);
-  const xs = [GROUNDS.x0, GROUNDS.x1, ...line.map((point) => point[0])];
-  const ys = [GROUNDS.y0, GROUNDS.y1, ...line.map((point) => point[1])];
-  const x0 = Math.min(...xs) - 12, y0 = Math.min(...ys) - 12;
-  const wide = Math.max(...xs) + 12 - x0, high = Math.max(...ys) + 12 - y0;
+  const allX = [GROUNDS.x0, GROUNDS.x1, ...line.map((point) => point[0])];
+  const allY = [GROUNDS.y0, GROUNDS.y1, ...line.map((point) => point[1])];
+  const west = Math.min(...allX) - 12, north = Math.min(...allY) - 12;
+  const wide = Math.max(...allX) + 12 - west, high = Math.max(...allY) + 12 - north;
   const scale = Math.min(canvas.width / wide, canvas.height / high);
   const left = (canvas.width - wide * scale) / 2, top = (canvas.height - high * scale) / 2;
-  const at = (x: number, y: number): [number, number] => [(x - x0) * scale + left,
-    (y - y0) * scale + top];
-  g.fillStyle = PARK;
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  const block = (x: number, y: number, w: number, h: number, colour: string) => {
-    g.fillStyle = colour;
-    g.fillRect(...at(x - w / 2, y - h / 2), w * scale, h * scale);
+  const toCanvas = (x: number, y: number): [number, number] => [(x - west) * scale + left,
+    (y - north) * scale + top];
+  pen.fillStyle = PARK;
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  const block = (x: number, y: number, wideM: number, highM: number, colour: string) => {
+    pen.fillStyle = colour;
+    pen.fillRect(...toCanvas(x - wideM / 2, y - highM / 2), wideM * scale, highM * scale);
   };
   block(0, -30.5, 100, 75, MOAT);
   block(0, -27, 70, 54, CASTLE);
   block(0, 31.5, 69.6, 35, YARD);
-  g.lineJoin = 'round';
-  g.lineCap = 'round';
-  g.beginPath();
-  line.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...at(x, y)));
-  g.closePath();
+  pen.lineJoin = 'round';
+  pen.lineCap = 'round';
+  pen.beginPath();
+  line.forEach(([x, y], i) => pen[i ? 'lineTo' : 'moveTo'](...toCanvas(x, y)));
+  pen.closePath();
   const unit = canvas.width / 200;
   for (const [colour, width] of [[ROAD_RIM, 5.5 * unit], [ROAD, 3 * unit]] as const) {
-    g.strokeStyle = colour;
-    g.lineWidth = width;
-    g.stroke();
+    pen.strokeStyle = colour;
+    pen.lineWidth = width;
+    pen.stroke();
   }
-  drawStartBar(g, line, layout.start, at, unit);
+  drawStartBar(pen, line, layout.start, toCanvas, unit);
 }
 
 /**
  * The start line's white bar across the road.
- * @param g the canvas context
+ * @param pen the canvas context
  * @param line the road's centre line
  * @param start where the line is, m
- * @param at world to canvas
+ * @param toCanvas world to canvas
  * @param unit the line width unit, px
  */
-function drawStartBar(g: CanvasRenderingContext2D, line: Point[], start: Point,
-  at: (x: number, y: number) => [number, number], unit: number): void {
+function drawStartBar(pen: CanvasRenderingContext2D, line: Point[], start: Point,
+  toCanvas: (x: number, y: number) => [number, number], unit: number): void {
   let nearest = 0, gap = Infinity;
   line.forEach(([x, y], i) => {
     const away = Math.hypot(x - start[0], y - start[1]);
     if (away < gap) [nearest, gap] = [i, away];
   });
-  const [ax, ay] = line[nearest], [bx, by] = line[(nearest + 3) % line.length];
-  const across = Math.atan2(by - ay, bx - ax) + Math.PI / 2, [px, py] = at(ax, ay);
-  g.strokeStyle = START_BAR;
-  g.lineWidth = 2.5 * unit;
-  g.beginPath();
-  g.moveTo(px - Math.cos(across) * 6 * unit, py - Math.sin(across) * 6 * unit);
-  g.lineTo(px + Math.cos(across) * 6 * unit, py + Math.sin(across) * 6 * unit);
-  g.stroke();
+  const [fromX, fromY] = line[nearest], [toX, toY] = line[(nearest + 3) % line.length];
+  const across = Math.atan2(toY - fromY, toX - fromX) + Math.PI / 2;
+  const [barX, barY] = toCanvas(fromX, fromY);
+  pen.strokeStyle = START_BAR;
+  pen.lineWidth = 2.5 * unit;
+  pen.beginPath();
+  pen.moveTo(barX - Math.cos(across) * 6 * unit, barY - Math.sin(across) * 6 * unit);
+  pen.lineTo(barX + Math.cos(across) * 6 * unit, barY + Math.sin(across) * 6 * unit);
+  pen.stroke();
 }
 
 /**

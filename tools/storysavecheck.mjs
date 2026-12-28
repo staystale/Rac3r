@@ -1424,8 +1424,9 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
     && HB.homeBuyWhy({ ...own, rep: terrace.rep }, terrace) === null && terrace.cars === 24
     && terrace.rack === 40 && terrace.price === 18000 && terrace.deposit === 9000
     && HB.homeMortgageWhy({ ...own, rep: terrace.rep, money: terrace.deposit }, terrace) === null);
-  check('homebuy: the Carstle is for looking at (COMING at its rep)',
-    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE) === 'COMING');
+  check('homebuy: the Carstle is for looking at (COMING at its rep) unless ?carstle',
+    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE)
+    === (process.env.CARSTLE === '1' ? null : 'COMING'));
   const before = own.money;
   check('homebuy: the flat is bought', HB.buyHome(own, flat) === null && own.home === 'flat'
     && own.money === before - flat.price);

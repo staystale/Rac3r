@@ -91,7 +91,12 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const gates = (level.barriers || []).filter((barrier) => barrier.kind === 'fence');
   report(driven ? gates.length === 1 : gates.length === 0, tag + (driven ? 'the lane has its gate shut' : 'the lane is open (no gate)'));
   if (driven && gates.length && lane) {
-    const [gx, gy] = gates[0].pts[0], onLane = lane.pts.some(([lx, ly]) => Math.hypot(lx - gx, ly - gy) < lane.width);
+    const [gx, gy] = gates[0].pts[0], onLane = lane.pts.some(([lx, ly], i) => {
+      const next = lane.pts[i + 1];
+      if (!next) return false;
+      const along = Math.max(0, Math.min(1, ((gx - lx) * (next[0] - lx) + (gy - ly) * (next[1] - ly)) / ((next[0] - lx) ** 2 + (next[1] - ly) ** 2 || 1)));
+      return Math.hypot(lx + (next[0] - lx) * along - gx, ly + (next[1] - ly) * along - gy) < lane.width;
+    });
     const roadGap = Math.min(...points.map((point) => Math.hypot(point.x - gx, point.y - gy)));
     report(onLane && roadGap > ROAD_HALF_M + 3, tag + 'the gate stands on the lane, ' + roadGap.toFixed(1) + ' m off the road');
   }
