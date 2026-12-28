@@ -43,7 +43,7 @@ const setup = await page.evaluate(async () => {
     const toPost = real.post ? Math.hypot(real.post[0] - car.x, real.post[1] - car.y) : 1e9;
     const ahead = real.post && Math.cos(car.heading) * (real.post[0] - car.x)
       + Math.sin(car.heading) * (real.post[1] - car.y) > 0;
-    if (real.post && game.lap.lap === 1 && game.lap.lapTime > 30 && toPost < 16 && toPost > 2.5 && ahead
+    if (real.post && game.lap.lap === 2 && game.lap.lapTime > 30 && toPost < 16 && toPost > 2.5 && ahead
       && (car.dmgHits ?? 0) === (real.hitsAtStart ??= (car.dmgHits ?? 0))) {
       const want = Math.atan2(real.post[1] - car.y, real.post[0] - car.x);
       let error = want - car.heading;
@@ -83,12 +83,12 @@ for (;;) {
   tick++;
   // (lap 1 hit something and the driver cannot reverse: a reset gets it going, and marks the lap
   // unclean, which it is already)
-  if (now.lap === 1 && now.hits > 0 && now.speed < 0.3) {
+  if (now.lap === 2 && now.hits > 0 && now.speed < 0.3) {
     stillFor++;
     if (stillFor >= 5) {
       await page.evaluate(() => window.__game.reset());
       stillFor = 0;
-      console.log('lap 1: stuck after the hit, RESET', JSON.stringify(now));
+      console.log('lap 2: stuck after the hit, RESET', JSON.stringify(now));
     }
   } else stillFor = 0;
   if (tick % 12 === 0) console.log('t', Math.round((Date.now() - began) / 1000), JSON.stringify(now));
@@ -105,7 +105,7 @@ for (;;) {
       window.__real.post = [gantry.x + across[0] * half, gantry.y + across[1] * half];
       return window.__real.post;
     });
-    console.log('lap 1 will steer at the gantry post', JSON.stringify(post));
+    console.log('lap 2 will steer at the gantry post', JSON.stringify(post));
   }
   if (now.lap === 2) {
     if (!global.__logged) {
