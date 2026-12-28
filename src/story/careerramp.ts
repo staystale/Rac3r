@@ -54,6 +54,20 @@ export function climbDials(diff: number, along: number): AiTune {
 }
 
 /**
+ * Where on the climb a skill sits (the inverse of climbDials' and climbTune's skill): a driver's
+ * rank is read from it where no rank was dealt (?ranklooks).
+ * @param diff the difficulty, 0..4
+ * @param skill the driver's skill, 0..1
+ * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
+ */
+export function climbOfSkill(diff: number, skill: number): number {
+  const row = Math.max(0, Math.min(4, diff | 0)), floor = FLOOR_SKILL + FLOOR_SKILL_STEP * row;
+  const ceiling = tuneOf(row).skill, next = tuneOf(Math.min(4, row + 1)).skill;
+  if (skill <= ceiling) return Math.max(0, (skill - floor) / Math.max(1e-6, ceiling - floor));
+  return next > ceiling ? Math.min(2, 1 + (skill - ceiling) / (next - ceiling)) : 1;
+}
+
+/**
  * The field a street race or event at this rep is dealt.
  * @param diff the owner's difficulty, 0 (mobile) .. 4 (real): the ceiling
  * @param rep the rep the event was set up at

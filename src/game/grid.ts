@@ -44,7 +44,9 @@ import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './dri
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
 import { dealLooks, uniqueModels } from './gridlook.ts';
 import { liveriesOf, sceneOf, typeOfSkill } from '../rivallooks.ts';
-import type { RivalLivery, RivalType } from '../rivallooks.ts';
+import type { RivalLivery, RivalLook } from '../rivallooks.ts';
+import { climbOfSkill } from '../story/careerramp.ts';
+import { rankAt } from '../story/ranks.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -566,9 +568,18 @@ const looksOfField = (ids: string[]): number[] => FIX.moreevents
  * @param seed the deal's seed
  * @returns the type
  */
-const rivalTypeOf = (i: number, count: number, seed: number): RivalType => shared.aiTypes?.[i]
-  ?? typeOfSkill(aiTraits(shared.aiDiff, i, count, seed,
+const rivalTypeOf = (i: number, count: number, seed: number): RivalLook => {
+  const dealt = shared.aiTypes?.[i];
+  if (FIX.ranklooks) {
+    // (?ranklooks: a rank; where none was dealt, the one its skill stands at on the climb)
+    if (dealt) return dealt === 'rookie' ? 'ROOKIE' : dealt === 'amateur' ? 'AMATEUR'
+      : dealt === 'pro' ? 'PRO' : dealt;
+    return rankAt(climbOfSkill(shared.aiDiff, aiTraits(shared.aiDiff, i, count, seed,
+      shared.aiTune || tuneOf(shared.aiDiff)).skill));
+  }
+  return dealt ?? typeOfSkill(aiTraits(shared.aiDiff, i, count, seed,
     shared.aiTune || tuneOf(shared.aiDiff)).skill);
+};
 
 /**
  * The rivals' liveries (?rivallooks): for each driver, how good it is and where it races. A track
@@ -581,7 +592,8 @@ const rivalTypeOf = (i: number, count: number, seed: number): RivalType => share
 const liveriesOfField = (ids: string[], names: string[], seed: number): RivalLivery[] =>
   (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId, name: names[i],
     type: rivalTypeOf(i, ids.length, seed),
-    scene: shared.openTrack ? 'street' : sceneOf(LEVEL) })), String(game.car.spec.paint)) : []);
+    scene: shared.openTrack && !FIX.ranklooks ? 'street' : sceneOf(LEVEL) })),
+    String(game.car.spec.paint)) : []);
 
 /**
  * Deals a field again from a seed (the open track's swap: a fresh car and driver of the class).
