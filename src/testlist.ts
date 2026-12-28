@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
+    where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
+    try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
+      + 'RESUME goes on from the same spot and time. Do it at the start lights too. Also with '
+      + 'Story home or a menu open.',
+    wrong: 'Small buttons in the corner, a missing piece of road, a blank car or picture, kerbs '
+      + 'sliding on the ground, time gone by, a pedal still held, sound while away.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
     try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '

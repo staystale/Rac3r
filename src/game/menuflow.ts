@@ -561,9 +561,9 @@ function leaveTrackDay(): boolean {
   shared.menu!.costs(storyCostsOf()!);
   return true;
 }
-export function openPause() {
-  // (the pause button's tap; its RESUME and the other buttons sound as menu buttons)
-  sfx('menu-tap');
+export function openPause(isTapped = true) {
+  // (the pause button's tap, not the pause of a page left: ?awaypause)
+  if (isTapped) sfx('menu-tap');
   saveRecords();
   shared.paused = true;
   shared.audio.setPaused(true);   // every game sound goes quiet (the menu's own still play)

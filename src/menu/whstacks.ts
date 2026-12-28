@@ -4,6 +4,7 @@
 // here is the same pixel art as the one on your rack; a stack that fits none of your cars is
 // greyed (drawn once, the colour taken out, kept) with a red cross; one that fits any car of yours
 // wears no mark.
+import { trackCanvas } from '../core/memorybudget.ts';
 import { tyreOf } from '../cars.ts';
 import { stackLook, HOME_STACK_TYRES } from '../game/hubrack.ts';
 import { drawRackStack } from '../render/rackstack.ts';
@@ -28,7 +29,7 @@ const make: MakeSprite = (key, size, paint) => {
   const name = key + '|' + size;
   let sprite = sprites.get(name);
   if (!sprite) {
-    const canvas = document.createElement('canvas');
+    const canvas = trackCanvas(document.createElement('canvas'));
     canvas.width = canvas.height = size;
     paint(canvas.getContext('2d')!, size);
     sprite = { c: canvas, size };
@@ -68,7 +69,7 @@ function coneOf(look: StackLook): RenderCone {
 function drawAt(ctx: CanvasRenderingContext2D, place: { x: number; y: number }, scale: StackScale,
   look: StackLook): void {
   if (!gridCanvas) {
-    gridCanvas = document.createElement('canvas');
+    gridCanvas = trackCanvas(document.createElement('canvas'));
     gridCanvas.width = gridCanvas.height = GRID_SIDE;
   }
   const grid = gridCanvas.getContext('2d')!;
@@ -92,7 +93,7 @@ function greyOf(look: StackLook, scale: StackScale): HTMLCanvasElement {
   const key = look.tyre + '|' + Math.round(look.wear * 4) + '|' + side;
   let grey = greys.get(key);
   if (grey) return grey;
-  grey = document.createElement('canvas');
+  grey = trackCanvas(document.createElement('canvas'));
   grey.width = grey.height = side;
   const ctx = grey.getContext('2d')!;
   drawAt(ctx, { x: side / 2, y: side / 2 }, scale, { ...look, liftAt: undefined });
