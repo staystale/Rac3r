@@ -221,7 +221,7 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
   }
 }
 
-/** The offers a finished run may bring: the usual roll, and the event sponsor's after a top three. */
+/** The offers a finished run may bring: the usual roll, then the event sponsor's after a top three. */
 function rollOffersAfter(state: DealsState, run: FinishedRun, today: StoryDay): void {
   eventRoll(state, run.rep, today);
   const brand = run.eventBrand ?? '';
