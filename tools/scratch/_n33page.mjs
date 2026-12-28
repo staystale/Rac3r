@@ -81,6 +81,14 @@ try {
     await page.waitForTimeout(500);
     await tap(/SIGN/, 1200);
     await shot('pg-5-signed-' + label);
+    await tap(/BACK/, 900);
+    await tap(/VAXHAUL/, 900);
+    await tap(/SIGN/, 1000);
+    await tap(/BACK/, 900);
+    await tap(/SLIPPY/, 900);
+    await page.locator('#menu button[data-spot="boot"]').evaluate((el) => el.click());
+    await page.waitForTimeout(500);
+    await tap(/SIGN/, 1000);
     const before = await saved();
     notes.push(label + ' signed ' + JSON.stringify(before));
     // a real run's settlement and ACCEPT (the game's own acceptRun), then results and reload
@@ -124,6 +132,18 @@ try {
     await tap(/SPONSORS/, 1200);
     await shot('pg-7-ended-' + label);
     notes.push(label + ' after seeing the news ' + JSON.stringify(await saved()));
+    // the parts shop with the sponsor's cut, and the car with its stickers on the lift
+    try {
+      await tap(/BACK/, 900);
+      await tap(/BACK/, 900);
+      await tap(/^GARAGE/, 2500);
+      await shot('pg-8-garage-' + label);
+      const opened = await page.evaluate(() => { const button = [...document.querySelectorAll('#menu button')].find((el) => el.offsetParent && /UPGRADE/.test(el.innerText) && /DRIVETRAIN/i.test(el.closest('div')?.parentElement?.innerText ?? '')); if (button) button.click(); return !!button; });
+      notes.push(label + ' drivetrain upgrade button ' + opened);
+      await page.waitForTimeout(1500);
+      await shot('pg-9-parts-' + label);
+      notes.push(label + ' parts shop says: ' + (await page.evaluate(() => document.querySelector('#menu').innerText)).replace(/\s+/g, ' ').slice(0, 300));
+    } catch (err) { notes.push(label + ' garage walk failed: ' + String(err).slice(0, 120)); }
   }
 } finally {
   console.log(notes.join('\n'));
