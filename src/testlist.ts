@@ -405,7 +405,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &challenges=1&chaltalk=1: a type\'s list, then a challenge race',
     try: 'Challenges stand among the events in the order they open; start one: its name and a line '
       + 'show in the teacher\'s box once the race is away.',
-    wrong: 'Challenges bunched on top, the box over the lights or the controls, the same line twice.',
+    wrong: 'Challenges bunched on top, the box over the lights or the controls, one line twice.',
   },
   {
     id: 'streetclimb',
@@ -422,7 +422,7 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-28',
     where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
     try: 'Highway offers: a run of 7 km or more shows 3 rep, 11 km or more 4; the results match.',
-    wrong: 'A long run showing one rep and paying another, a short run giving less, the pay changed.',
+    wrong: 'A long run showing one rep and paying another, a short run giving less, pay changed.',
   },
   {
     id: 'streetraces',
