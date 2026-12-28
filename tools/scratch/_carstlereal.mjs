@@ -43,7 +43,7 @@ const setup = await page.evaluate(async () => {
     const toPost = real.post ? Math.hypot(real.post[0] - car.x, real.post[1] - car.y) : 1e9;
     const ahead = real.post && Math.cos(car.heading) * (real.post[0] - car.x)
       + Math.sin(car.heading) * (real.post[1] - car.y) > 0;
-    if (real.post && game.lap.lap === 1 && toPost < 45 && toPost > 2.5 && ahead) {
+    if (real.post && game.lap.lap === 1 && game.lap.lapTime > 30 && toPost < 45 && toPost > 2.5 && ahead) {
       const want = Math.atan2(real.post[1] - car.y, real.post[0] - car.x);
       let error = want - car.heading;
       while (error > Math.PI) error -= 2 * Math.PI;
