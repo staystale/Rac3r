@@ -28,9 +28,9 @@ export interface Unlock { key: string; kind: UnlockKind; name: string }
 const LICENCE_NAMES: Record<string, string> = { driving: 'DRIVING LICENCE',
   advanced: 'ADVANCED LICENCE', ards: 'ARDS RACE LICENCE' };
 const OPENED_MAX = 200;
-// a new home is told only once moving house exists (the HOMES screen does nothing yet): when this
-// is true a home is an unlock like any other
-const HOMES_TOLD = false;
+// a new home is told only once moving house exists (?homebuy: the HOMES screen looks and buys):
+// when this is true a home is an unlock like any other
+const HOMES_TOLD = FIX.homebuy;
 
 /**
  * Whether an event is unlocked by the licences and the rep (a car in the garage is no part of it).

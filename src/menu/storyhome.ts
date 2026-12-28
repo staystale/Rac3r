@@ -26,7 +26,7 @@ import type { FlickerShape } from './tyreflicker.ts';
 import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar,
   storyDress, switchHomeCar } from './storycars.ts';
 import { showLicenceSub } from './licencehub.ts';
-import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
+import { eventsNext, rowButton, showEvents, showHomes, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { showBetweenRounds } from './betweenrounds.ts';
 import { activeSeries } from '../story/eventbail.ts';
@@ -34,7 +34,9 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { startHome } from '../story/homes.ts';
+import { HOMES, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
+import { showHomeView } from './homeview.ts';
+import type { ViewWays } from './homeview.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
@@ -57,7 +59,7 @@ let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
   const mine = held!;
-  return { home: () => {
+  return { view: (id) => viewHome(menu, id), home: () => {
     renderHome(menu);
     tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };
@@ -163,6 +165,56 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
     fallAway(menu.root, hub.flySlow);
     hub.flyOut(1, enter);
   } else enter();
+}
+
+/**
+ * ?homebuy: puts the hub on the home that is now `startHome()` (the one on view, or yours again
+ * after BACK or a purchase): the scene, the cars and the rack follow it; then shows a screen.
+ * Nothing is saved.
+ * @param menu the menu context
+ * @param then shows the screen
+ */
+function changeScene(menu: Menu, then: () => void): void {
+  const hub = menu.api.hub!, car = homeCar();
+  bindStoryCars(menu);
+  menu.root.innerHTML = '';
+  const livery = car ? storyDress(menu, car) : null;
+  hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
+    setShownCar(car);
+    standCars(menu);
+    menu.root.className = '';
+    then();
+  });
+}
+
+/**
+ * ?homebuy VIEW: looks at a home's scene with its card (BUY, BACK). Looking is in memory only: a
+ * reload or leaving the app is your own home again.
+ * @param menu the menu context
+ * @param id the HOMES id
+ */
+function viewHome(menu: Menu, id: string): void {
+  const home = HOMES.find((each) => each.id === id)!, way = ways(menu);
+  const ownId = ownedHome().id;
+  const view: ViewWays = {
+    back: () => {
+      setViewedHome(null);
+      if (startHome().id === id) showHomes(menu, way);
+      else changeScene(menu, () => showHomes(menu, way));
+    },
+    bought: () => {
+      // (the scene on view is the one you now own: it stays, the home screen opens on it)
+      setViewedHome(null);
+      standCars(menu);
+      renderHome(menu);
+    },
+  };
+  if (id === ownId) {
+    showHomeView(menu, home, view);
+    return;
+  }
+  setViewedHome(id);
+  changeScene(menu, () => showHomeView(menu, home, view));
 }
 
 /** ?homecars: stands every car you own outside the home (the one at home in its place). */

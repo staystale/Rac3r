@@ -15,44 +15,97 @@ export interface Home {
   rep: number;       // the rep it opens at (0: the start home)
   cars: number;      // the cars it holds outside (?homecars; PROPOSALS: the owner may change)
   rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
+  price: number;     // pounds to buy it (?homebuy; PROPOSAL: not decided, tools/homeprices.mjs)
+  deposit: number;   // pounds paid now when a mortgage covers the rest (PROPOSAL)
 }
 
 // the rep each home opens at, the flat first: the owner's; with ?repladder at the same points of
 // the slower career
 const HOME_REPS = FIX.repladder ? [500, 700, 800, 900, 1000] : [200, 400, 600, 800, 1000];
 
+// PROPOSAL (price, deposit): about ten of a mid-table finisher's pays at the rep the home opens at
+// (tools/homeprices.mjs), half paid now, half by a mortgage; nothing is decided.
 // PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
 // caravan: one row of ten along the hardstanding's north edge, clear of the caravan's decking;
 // flat 16 street bays; terrace 24; semi 36 on the drive and the front; detached 60 and mansion
 // 100 on a court). The rack sizes are as agreed.
 export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
-    rep: 0, cars: 10, rack: 20 },
+    rep: 0, cars: 10, rack: 20, price: 0, deposit: 0 },
   { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
-    rep: HOME_REPS[0], cars: 16, rack: 30 },
+    rep: HOME_REPS[0], cars: 16, rack: 30, price: 9500, deposit: 4750 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
-    rep: HOME_REPS[1], cars: 24, rack: 40 },
+    rep: HOME_REPS[1], cars: 24, rack: 40, price: 18000, deposit: 9000 },
   { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE',
-    rep: HOME_REPS[2], cars: 36, rack: 50 },
+    rep: HOME_REPS[2], cars: 36, rack: 50, price: 45000, deposit: 22500 },
   { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE',
-    rep: HOME_REPS[3], cars: 60, rack: 75 },
+    rep: HOME_REPS[3], cars: 60, rack: 75, price: 65000, deposit: 32500 },
   { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES',
-    rep: HOME_REPS[4], cars: 100, rack: 100 },
+    rep: HOME_REPS[4], cars: 100, rack: 100, price: 165000, deposit: 82500 },
 ];
 
 // THE CARSTLE (the top of the ladder, not in HOMES: it is only shown, ?homeshow=carstle): the
 // proposals of docs/specs/home-scenes.md
 export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
-  rep: 1500, cars: 100, rack: 150 };
+  rep: 1500, cars: 100, rack: 150, price: 400000, deposit: 200000 };
+
+// the homes that can be bought now: those whose scene is finished and approved
+const BUYABLE = ['flat'];
+
+/** @returns whether a home can be bought now (?homebuy) */
+export const isBuyable = (home: Home): boolean => BUYABLE.includes(home.id);
+
+// the id of the home the save holds (set by story/store.ts: this file does not read the store) and
+// the home being looked at (in memory only: nothing is written, a reload is home again)
+let ownedHomeId: () => string | undefined = () => undefined;
+let viewedId: string | null = null;
 
 /**
- * The home the player lives in: the best one their rep opens, or the start one when no move was
- * made (stage 1 of the hub: always the caravan; moving is the player's choice, later).
- * ?homeshow=<id> shows another home, to look at it.
- * @returns the start home
+ * Tells this file where the save keeps your home (story/store.ts, once).
+ * @param read gives the save's home id, or undefined
+ */
+export function bindOwnedHome(read: () => string | undefined): void {
+  ownedHomeId = read;
+}
+
+/**
+ * Looks at a home (the hub shows its scene) or stops looking (none).
+ * @param id the HOMES id, or null
+ */
+export function setViewedHome(id: string | null): void {
+  viewedId = id;
+}
+
+/** @returns the id of the home being looked at, or null */
+export const viewedHome = (): string | null => (FIX.homebuy ? viewedId : null);
+
+/** @returns the home the save holds (?homebuy; the caravan when none was bought) */
+export const ownedHome = (): Home => (FIX.homebuy ? HOMES.find((home) => home.id
+  === ownedHomeId()) ?? HOMES[0] : HOMES[0]);
+
+/**
+ * The home the hub shows and every home number follows: ?homeshow's (for looking at the scenes),
+ * else the one being looked at (?homebuy VIEW: nothing is saved), else the one you bought, else the
+ * caravan. Its scene, cars, rack and room come from this one reader.
+ * @returns the home
  */
 export const startHome = (): Home => [...HOMES, CARSTLE].find((home) => home.id
-  === FIX.homeshow) ?? HOMES[0];
+  === (FIX.homeshow || viewedHome() || ownedHome().id)) ?? HOMES[0];
+
+/**
+ * What a home holds, in the words of its row and its card.
+ * @param home the home
+ * @returns the words
+ */
+export const holdsText = (home: Home): string => 'HOLDS ' + home.cars + ' CARS · ' + home.rack
+  + ' TYRE SETS';
+
+/**
+ * Whether the home being shown is the one you own (a VIEW of another home is not yours: its
+ * rack, garage and car taps are shut).
+ * @returns true at your own home
+ */
+export const isOwnHome = (): boolean => startHome().id === ownedHome().id;
 
 /**
  * The level id of a home's scene: the caravan park keeps 'storyhub', every other home is

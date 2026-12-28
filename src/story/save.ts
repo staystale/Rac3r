@@ -14,6 +14,7 @@ import type { EventRecord } from './eventsave.ts';
 import { dentsField } from './hurtlook.ts';
 import { ticketsField } from './tickets.ts';
 import { readRep } from './repfloor.ts';
+import { HOMES } from './homes.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -105,6 +106,7 @@ export interface StorySave {
   started: boolean;   // the start (difficulty, name, number) was finished
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
+  home?: string;   // ?homebuy: the id of the home you bought (story/homes.ts; none: the caravan)
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
   // the car brought forward of a model you own more than once: car ids, at most one a model
   front?: string[];
@@ -523,6 +525,7 @@ export function sanitise(raw: unknown): StorySave | null {
   const licences = held.includes('driving') ? held : held.filter((one) => one !== 'ards');
   const done = toIds(data.done).filter((one) => !one.startsWith('ards')
     || ARDS_PARTS.includes(one) || one === ARDS_FEE_MARK);
+  const home = HOMES.slice(1).find((entry) => entry.id === data.home)?.id;
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: readRep(data.rep, toCount),
@@ -530,6 +533,7 @@ export function sanitise(raw: unknown): StorySave | null {
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
+    ...(home ? { home } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
     ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
     ...laterFields(data, owned) };

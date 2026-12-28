@@ -536,6 +536,9 @@ export const FIX = {
   // yard, tyre rack, lorry bay - in place of the caravan park, to look at; buying and moving
   // home are not built. Off (or any other word), the caravan park
   homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
+  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
+  // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
+  homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road - a tired
   // hatch at the flat, an estate on the terrace street, a family car at the semi, a newer saloon at
   // the detached - the game's own roaming traffic (ai/trafficRoam.ts) with one car on the home's
