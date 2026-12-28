@@ -55,7 +55,7 @@ function askTerms(menu: Menu, terms: Terms): void {
  * @returns the warning, none when there is no other debt
  */
 const bothWarning = (mine: number, other: number, name: string): string[] => (other > 0
-  ? ['WITH YOUR ' + name + ', THE BANK TAKES ' + (mine + other) + '% OF EACH PRIZE.'] : []);
+  ? ['WITH YOUR ' + name + ': ' + (mine + other) + '% OF EACH PRIZE.'] : []);
 
 /**
  * Asks before a mortgage is taken.
@@ -68,7 +68,7 @@ export function askMortgage(menu: Menu, save: StorySave, home: Home, onYes: () =
   const rest = home.price - home.deposit, owed = Math.round(rest * MORTGAGE.repay);
   askTerms(menu, { title: home.name + ' MORTGAGE',
     sums: [['YOU PAY NOW', pounds(home.deposit)], ['THEN YOU OWE', pounds(owed)],
-      ['THE BANK TAKES', MORTGAGE.sharePercent + '% OF EACH PRIZE']],
+      ['BANK TAKES', MORTGAGE.sharePercent + '% OF EACH PRIZE']],
     warnings: ['COSTS ' + pounds(owed - rest) + ' MORE THAN PAYING IN FULL.',
       ...bothWarning(MORTGAGE.sharePercent, save.loan?.share ?? 0, 'LOAN')],
     yes: 'TAKE THE MORTGAGE', onYes });
@@ -85,7 +85,7 @@ export function askLoan(menu: Menu, save: StorySave, offer: Offer, onYes: () => 
   const { term, borrowed, total } = offer;
   askTerms(menu, { title: term.name + ' LOAN',
     sums: [['YOU GET NOW', pounds(borrowed)], ['YOU PAY BACK', pounds(total)],
-      ['THE BANK TAKES', term.share + '% OF EACH PRIZE']],
+      ['BANK TAKES', term.share + '% OF EACH PRIZE']],
     warnings: ['COSTS ' + pounds(total - borrowed) + ' MORE THAN YOU BORROW.',
       ...bothWarning(term.share, save.mortgage?.share ?? 0, 'MORTGAGE')],
     yes: 'TAKE THE LOAN', onYes });
