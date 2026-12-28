@@ -221,6 +221,36 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
   }
 }
 
+/** The offers a finished run may bring: the usual roll, and the event sponsor's after a top three. */
+function rollOffersAfter(state: DealsState, run: FinishedRun, today: StoryDay): void {
+  eventRoll(state, run.rep, today);
+  const brand = run.eventBrand ?? '';
+  const isTopThree = run.place >= 1 && run.place <= PODIUM_PLACES;
+  if (brand && isTopThree && !state.live.some((deal) => deal.brand === brand)) {
+    eventBrandOffer(state, run.rep, today, brand);
+  }
+}
+
+/** Counts one live deal for a finished run: what it earned, its events or km, its end. */
+function countDeal(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number,
+  lines: SponsorLine[]): void {
+  deal.earned += lines.filter((line) => line.brand === deal.brand).reduce((sum, line) => sum
+    + line.amount, 0);
+  deal.bonusDue = 0;
+  const entry = state.done.find((each) => each.brand === deal.brand);
+  if (entry) entry.count += 1;
+  else state.done.push({ brand: deal.brand, count: 1 });
+  if (DEAL_TYPES[deal.code].reward === 'perkm') {
+    const payments = paymentsOf(deal, run);
+    deal.km += countsKm(deal, run) ? run.km : 0;
+    deal.left -= payments;
+  } else deal.left -= 1;
+  if (deal.left <= 0) {
+    endDeal(state, deal, day, false);
+    creditCompleted(state, deal.brand);
+  } else judge(state, deal, run, day);
+}
+
 /**
  * Applies a finished run to the live deals: pays the lines through the bank, counts the km and the
  * events, judges the breakable deals, ends what ran out or broke.
@@ -232,14 +262,7 @@ function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number)
 export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { lines:
   SponsorLine[]; bonuses: number } {
   const state = save.deals ?? (save.deals = newDeals()), day = today.day;
-  if (run.isFinished) {
-    eventRoll(state, run.rep, today);
-    const brand = run.eventBrand ?? '';
-    const isTopThree = run.place >= 1 && run.place <= PODIUM_PLACES;
-    if (brand && isTopThree && !state.live.some((deal) => deal.brand === brand)) {
-      eventBrandOffer(state, run.rep, today, brand);
-    }
-  }
+  if (run.isFinished) rollOffersAfter(state, run, today);
   if (state.live.length === 0 || !run.isFinished) {
     if (run.isBusted) {
       for (const deal of [...state.live].filter((each) => each.code === 'D1')) {
@@ -254,25 +277,7 @@ export function applyRun(save: StorySave, run: FinishedRun, today: StoryDay): { 
     moveMoney(save, brandShort(line.brand) + (line.isBonus ? ' signing bonus' : ' sponsor'),
       line.amount);
   }
-  for (const deal of [...state.live]) {
-    const paid = lines.filter((line) => line.brand === deal.brand).reduce((sum, line) => sum
-      + line.amount, 0);
-    deal.earned += paid;
-    deal.bonusDue = 0;
-    const entry = state.done.find((each) => each.brand === deal.brand);
-    if (entry) entry.count += 1;
-    else state.done.push({ brand: deal.brand, count: 1 });
-    if (DEAL_TYPES[deal.code].reward === 'perkm') {
-      const payments = paymentsOf(deal, run);
-      deal.km += countsKm(deal, run) ? run.km : 0;
-      deal.left -= payments;
-    } else deal.left -= 1;
-    if (deal.left <= 0) {
-      endDeal(state, deal, day, false);
-      creditCompleted(state, deal.brand);
-    }
-    else judge(state, deal, run, day);
-  }
+  for (const deal of [...state.live]) countDeal(state, deal, run, day, lines);
   state.results = [...state.results, 'ok' as const].slice(-10);
   return { lines, bonuses };
 }

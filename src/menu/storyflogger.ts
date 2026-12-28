@@ -213,7 +213,8 @@ function keepFresh(card: HTMLElement, left: HTMLElement, listing: Listing, redra
 
 /** A saved advert's row words: the price, the condition and the time left or what became of it. */
 const savedNote = (listing: Listing, nowS: number): string =>
-  pounds(quoteOf(listing).price) + ' · ' + conditionWord(listing) + ' · ' + timeLeftText(listing, nowS);
+  pounds(quoteOf(listing).price) + ' · ' + conditionWord(listing) + ' · '
+  + timeLeftText(listing, nowS);
 
 /**
  * SAVED: the adverts you saved, each a row (one that has ended says SOLD or TAKEN DOWN).
