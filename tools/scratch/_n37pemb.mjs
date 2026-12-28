@@ -97,5 +97,5 @@ for (const lane of L.LEVEL.lanes || []) for (const pt of lane.pts) { const q = t
 for (let i = 0; i < row.samples.x.length; i += 2) { const q = to(row.samples.x[i], row.samples.y[i]); dot(q[0], q[1], 1.3, [60, 120, 255]); }
 for (const p of laps[0].pts) { const q = to(p.x, p.y); dot(q[0], q[1], 1.3, [255, 150, 30]); }
 for (const p of laps[0].pts) if (p.d - half > 2) { const q = to(p.x, p.y); dot(q[0], q[1], 3, [255, 40, 40]); }
-fs.writeFileSync(outPng, encodePng(W, H, px));
+fs.writeFileSync(outPng, encodePng(W, H, Buffer.from(px.buffer)));
 console.log('wrote', outPng, 'blue: his best lap', row.time, 'orange: our AI lap 1', laps[0].time.toFixed(2), 'red: more than 2 m past the edge');
