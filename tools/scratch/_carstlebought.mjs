@@ -71,6 +71,11 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await page.locator('#menu button', { hasText: /^HOMES/ }).first().click();
   await page.waitForTimeout(1500);
   if (pick === 0) await shot('homes-page');
+  if (pick === 0) {
+    await page.evaluate(() => document.querySelectorAll('#menu .pane, #menu .hmenu, #menu div')
+      .forEach((node) => { node.scrollTop = 1e6; }));
+    await shot('homes-page-bottom');
+  }
   await page.locator('#menu button', { hasText: /^(THE )?CARSTLE/i }).first().click();
   await page.waitForFunction("window.__game.level.id === 'storyhub-carstle' && document.querySelector('.hmenu')",
     null, { timeout: 120000 });
