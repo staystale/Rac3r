@@ -6,7 +6,6 @@
 // -off x (1 - lineQ) off that line, driverLane.ts laneStep), and its habit through each corner
 // (cornerLine.ts habitNudge: the same seed, skill and car) - and the INCIDENTS a live run has.
 import { looseBandOf, racingLine } from './line.ts';
-import { cutsOf } from './cornerpace.ts';
 import { habitNudge } from './cornerLine.ts';
 import type { Level } from '../world/types.ts';
 import type { AiCar, RacingLine, Traits } from './types.ts';
@@ -52,8 +51,8 @@ const HOLD_M = [0.1, 0.25];
 export function laidLeanOf(level: Level, plain: RacingLine, traits: Traits,
   car: AiCar): (index: number) => number {
   // (the line its live driver drives: circuit.ts)
-  const band = looseBandOf(level, traits.skill), cuts = cutsOf(level, traits),
-    line = band == null && !cuts.length ? plain : racingLine(level, band, cuts);
+  const band = looseBandOf(level, traits.skill), line = band == null ? plain
+    : racingLine(level, band);
   const nudge = habitNudge(line, traits, car), share = 1 - traits.lineQ;
   const sigma = HOLD_M[0] + (HOLD_M[1] - HOLD_M[0]) * paceShare(traits.pace);
   const hold = Math.max(-2, Math.min(2, streamOf(traits.seed, 2246822519).normal())) * sigma;

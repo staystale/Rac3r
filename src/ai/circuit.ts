@@ -18,7 +18,7 @@ import { parkMiller } from "../core/random.ts";
 import { spreadLap } from "./driverJoker.ts";
 import { plannedStopLap } from "./driverPits.ts";
 import { aiTraits } from "./traits.ts";
-import { cutsOf, foldedTraits } from "./cornerpace.ts";
+import { foldedTraits } from "./cornerpace.ts";
 import { branchesOf, looseBandOf, racingLine } from "./line.ts";
 import { createAttackSteps, createRaceMoves } from "./racecraft.ts";
 import { createHandbrakeStep, createSlideStep } from "./driverSteps.ts";
@@ -43,8 +43,7 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   // has just made the branches)
   const highway = level.endless ? level as unknown as HighwayLevel : null;
   // (its own line on loose ground by its skill - ai/line.ts looseBandOf)
-  const line = highway ? roadLine(highway)
-    : racingLine(level, looseBandOf(level, traits.skill), cutsOf(level, traits)),
+  const line = highway ? roadLine(highway) : racingLine(level, looseBandOf(level, traits.skill)),
     main = line;
   const branches = highway ? {} : branchesOf(level, line), count = line.n;
   const rnd = parkMiller(traits.seed || 4242);

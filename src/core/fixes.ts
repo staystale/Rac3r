@@ -794,7 +794,7 @@ export const FIX = {
   // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
-  // braking nearer its car's limit, by rank, cuts a few listed corners (ai/cornerpace.ts), and
-  // Pembreezy's crowd bank is moved off the road; off, as before
+  // braking nearer its car's limit, by rank (ai/cornerpace.ts), and Pembreezy's crowd bank is
+  // moved off the road; off, as before
   cornerpace: atLoad('cornerpace'),
 };
