@@ -1,4 +1,4 @@
-// world/levels/homes/carstledress.ts - THE DRESSING OF THE CARSTLE'S TRACKS (?carstle), what a small
+// carstledress.ts - THE DRESSING OF THE CARSTLE'S TRACKS (?carstle): what a small
 // circuit has and the game already draws: curved kerbs on the inside of the bends, tyre stacks on
 // the outside of the tight ones, distance boards before them, a FINISH board and a start gantry
 // over the line. All of it is found from the road's own line, kept off the road and its run-off
@@ -15,9 +15,9 @@ const BEND_RADIUS_M = 45, BEND_TURN_RAD = 0.35;
 const TIGHT_RADIUS_M = 28;
 // only a hairpin this tight gets boards before it, m
 const HAIRPIN_RADIUS_M = 20;
-// m: the boards stand this far before a tight bend; a stack stands this far outside the road's centre
+// m: boards stand this far before a hairpin; a stack and a board this far off the road's centre
 const BOARD_BEFORE_M = [100, 50], STACK_OUT_M = 9.5, BOARD_OUT_M = 8.5;
-// m: the kerb runs this far either side of the bend; its width (m) and height (m) as the Test Track's
+// m: a kerb runs this far either side of its bend; its width and height (m) as the Test Track's
 const KERB_PAD_M = 8, KERB_WIDE_M = 2.4, KERB_HIGH_M = 0.11;
 
 /** The dressing of one track. */
