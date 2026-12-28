@@ -135,6 +135,7 @@ try {
     stop: +stopArg, query: SKIP };
   facts.errors = errors;
   fs.writeFileSync(out, JSON.stringify(facts));
+  console.log('RESULT ' + JSON.stringify(facts));
   const rolled = facts.events.filter((one) => one.outcome === 'rolled').length;
   console.log(`${level} ${playerCar} seed ${seedArg}: ${facts.t.toFixed(0)} s, done ${done},`
     + ` events ${facts.events.length}, rolled ${rolled}, errors ${errors.length}`);
