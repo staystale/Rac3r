@@ -3,7 +3,6 @@
 // numbers (price, unlock, the heats, which rivals have one) and the pure rules on a save: the
 // state, the buy, the heat set, which heat suits a tyre. No DOM, no game state: node tests it
 // (tools/storysavecheck.mjs). The prices, the rep and the shares are PROPOSALS for the owner.
-import { FIX } from '../core/fixes.ts';
 import { tyreGrip } from '../vehicle.ts';
 import { moveMoney } from './bank.ts';
 import { repOfKind } from './repbykind.ts';
@@ -124,7 +123,7 @@ export function suitingHeat(spec: Pick<Spec, 'tyreOpt' | 'tyrePeak' | 'tyreColdG
  * @returns true at the PRO rank's rep and more
  */
 export const eventGivesWarmers = (eventRep: number): boolean =>
-  FIX.tyrewarmer && eventRep >= WARMER.eventRep;
+  eventRep >= WARMER.eventRep;
 
 /**
  * Whether the rivals of an event may have warmers: a tarmac circuit or rallycross field of an
@@ -134,7 +133,7 @@ export const eventGivesWarmers = (eventRep: number): boolean =>
  * @returns true when its rivals are dealt warmers by rank
  */
 export const rivalsMayWarm = (kind: EventKind, eventRep: number): boolean =>
-  FIX.tyrewarmer && WARMED_KINDS.includes(kind) && eventRep >= WARMER.rivalFromRep;
+  WARMED_KINDS.includes(kind) && eventRep >= WARMER.rivalFromRep;
 
 /**
  * Whether a rival has a warmer: its rank's share, drawn by the round's seed and its place, so a
