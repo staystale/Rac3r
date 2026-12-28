@@ -123,7 +123,7 @@ function mortgageCard(menu: Menu, parent: HTMLElement, ways: HomeWays): void {
     + '% OF EACH PRIZE GOES TO IT', held.left + (held.left === 1 ? ' EVENT' : ' EVENTS')
     + ' LEFT OF ITS TERM'], 2);
   const affordable = canPayOffMortgage(save);
-  const button = addButton(menu, parent, 'PAY OFF EARLY · ' + pounds(held.owed), () => {
+  const button = addButton(menu, parent, 'PAY OFF MORTGAGE · ' + pounds(held.owed), () => {
     if (payOffMortgage(save)) autoSave();
     showBank(menu, ways);
   }, 'bk-btn o3', !affordable, affordable ? '' : 'NEED ' + pounds(held.owed - save.money));
