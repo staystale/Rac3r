@@ -285,7 +285,9 @@ export function carstleViewScene(): HomeScene {
   const stub: Point[] = trackLine([[-12, 380], [12, 380], [12, 404], [-12, 404]]);
   const faint = (key: CarstleTrackKey): Paint => ({ kind: 'line', x: 0, y: 0, lw: 1.2,
     ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
+  // (the lane out starts beyond the frame: no road ends in the grass there)
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
+    exit: { ...carstleScene.exit, fromX: 150 },
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
     paint: () => [...lorryBayPaint(), ...TRACK_KEYS.map(faint)] };
 }
