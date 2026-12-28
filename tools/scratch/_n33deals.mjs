@@ -25,7 +25,7 @@ for (let back = 2; back >= 0; back -= 1) {
   O.dailyRoll(state, REP, today);
 }
 state.day = storyDay(now).day;
-const live = (brand, kind, code, param, grade, value, left, length, extra) => ({ id: 'l' + brand,
+const live = (brand, kind, code, param, grade, value, left, length, extra) => ({ id: brand === 'wanlee' ? 'o902' : 'o901',
   brand, kind, code, param, grade, variant: '', value, second: 0, left, length, signedDay: state.day - 4,
   spot: '', km: 0, feeDue: 0, earned: 0, ...extra });
 state.live = [live('dodgydave', 'dealer', 'D1', '', 2, 8, 5, 8, { earned: 96 }),

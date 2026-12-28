@@ -64,9 +64,9 @@ export function sponsorsNote(save: StorySave): string {
  */
 function addFigure(box: HTMLElement, name: string, value: string, colour = MENU_COL.gold): void {
   const row = addElement(box, 'div', '', 'prow');
-  addElement(row, 'div', name).style.cssText = 'flex:1;font-size:12px';
+  addElement(row, 'div', name).style.cssText = 'flex:1 0 auto;font-size:12px;white-space:nowrap';
   const words = addElement(row, 'div', value);
-  words.style.cssText = 'font-size:12px;text-align:right;color:' + colour;
+  words.style.cssText = 'font-size:12px;text-align:right;margin-left:12px;color:' + colour;
 }
 
 /** @returns a labelled bar in the home bar's own look: the label, the figure, the fill */
@@ -170,6 +170,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   const sign = addButton(menu, addElement(right, 'div', '', 'row'), 'SIGN ✓', () => {
     signOffer(menu, save, offer, view.spot, back);
   }, 'go');
+  sign.style.flex = '1 1 0';
   view.refresh = () => refreshOffer(menu, { offer, state, carId, worn, view, lift, buttons,
     note, sign });
   addButton(menu, right, '◀ BACK', back);
@@ -214,13 +215,12 @@ function signOffer(menu: Menu, save: StorySave, offer: Offer, spot: StickerSpot 
 
 /** @returns the progress words and share of a live deal: events left, or km to the next payment */
 function progressOf(deal: LiveDeal): { label: string; figure: string; share: number } {
-  const done = deal.length - deal.left;
   if (DEAL_TYPES[deal.code].reward === 'perkm') {
     const step = Number(deal.param) || 10, toGo = step - (deal.km % step);
     return { label: 'NEXT PAYMENT IN', figure: toGo + ' KM', share: 1 - toGo / step };
   }
   return { label: 'EVENTS LEFT', figure: deal.left + ' OF ' + deal.length,
-    share: done / Math.max(1, deal.length) };
+    share: deal.left / Math.max(1, deal.length) };
 }
 
 /**
