@@ -94,10 +94,9 @@ function addRow(menu: Menu, panel: HTMLElement,
   const state = stateOfChallenge(save, def), money = moneyOfChallenge(save, def);
   const reason = state === 'locked' ? 'REP ' + def.openRep
     : state === 'tomorrow' ? 'BACK TOMORROW' : carReason(type, def, car);
-  const lines = [(state === 'beaten' ? 'BEATEN · REMATCH' : 'VS ' + def.names[0]
-    + (def.rivals > 1 ? ' +' + (def.rivals - 1) : '')) + ' · ' + fieldWords(def),
-  'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
-  rowButton(menu, panel, 'CHALLENGE · ' + def.rank, lines.join('\n'),
+  const lines = [(state === 'beaten' ? 'BEATEN · REMATCH · ' : 'VS ') + fieldWords(def),
+    'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
+  rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
     () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go', reason);
 }
 
