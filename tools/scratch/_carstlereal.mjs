@@ -43,12 +43,13 @@ const setup = await page.evaluate(async () => {
     const toPost = real.post ? Math.hypot(real.post[0] - car.x, real.post[1] - car.y) : 1e9;
     const ahead = real.post && Math.cos(car.heading) * (real.post[0] - car.x)
       + Math.sin(car.heading) * (real.post[1] - car.y) > 0;
-    if (real.post && game.lap.lap === 1 && game.lap.lapTime > 30 && toPost < 45 && toPost > 2.5 && ahead) {
+    if (real.post && game.lap.lap === 1 && game.lap.lapTime > 30 && toPost < 16 && toPost > 2.5 && ahead
+      && (car.dmgHits ?? 0) === (real.hitsAtStart ??= (car.dmgHits ?? 0))) {
       const want = Math.atan2(real.post[1] - car.y, real.post[0] - car.x);
       let error = want - car.heading;
       while (error > Math.PI) error -= 2 * Math.PI;
       while (error < -Math.PI) error += 2 * Math.PI;
-      return { ...base, steer: real.sign * Math.max(-1, Math.min(1, 2.5 * error)), throttle: 0.5,
+      return { ...base, steer: real.sign * Math.max(-1, Math.min(1, 2.5 * error)), throttle: 0.35,
         brake: 0, reverse: 0, shiftUp: false, shiftDown: false };
     }
     return { ...base, reverse: 0, shiftUp: false, shiftDown: false };
@@ -71,14 +72,25 @@ const state = () => page.evaluate(() => {
     .getItem('carsim.story.v1')).save;
   return { lap: lap.lap, last: lap.lastTime, best: lap.bestTime, now: +lap.lapTime.toFixed(1),
     hits: game.car.dmgHits ?? 0, touches: game.car.dmgTouches ?? 0,
+    speed: +Math.hypot(game.car.vx, game.car.vy).toFixed(1),
     kept: save.carstleBest ?? null, x: +game.car.x.toFixed(0), y: +game.car.y.toFixed(0) };
 });
 // (1) the moat on the snake: drive until the car is at it, then picture it
-let shotMoat = false, hitSet = false, tick = 0;
+let shotMoat = false, hitSet = false, tick = 0, stillFor = 0;
 const began = Date.now();
 for (;;) {
   const now = await state();
   tick++;
+  // (lap 1 hit something and the driver cannot reverse: a reset gets it going, and marks the lap
+  // unclean, which it is already)
+  if (now.lap === 1 && now.hits > 0 && now.speed < 0.3) {
+    stillFor++;
+    if (stillFor >= 5) {
+      await page.evaluate(() => window.__game.reset());
+      stillFor = 0;
+      console.log('lap 1: stuck after the hit, RESET', JSON.stringify(now));
+    }
+  } else stillFor = 0;
   if (tick % 12 === 0) console.log('t', Math.round((Date.now() - began) / 1000), JSON.stringify(now));
   if (KEY === 'c' && !shotMoat && now.lap === 1 && Math.abs(now.x - 10) < 6 && Math.abs(now.y + 78) < 6) {
     shotMoat = true;
