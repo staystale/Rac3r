@@ -355,8 +355,8 @@ function colourOfRank(name: string, rank: Rank, body: string, scheme: [string, s
   const roll = chanceOf(name, 'colours/' + rank)(), [one, two] = COLOURS_OF_RANK[rank];
   const colours = roll < one ? 1 : roll < one + two ? 2 : 3;
   const trim = colours === 1 ? body : scheme[0], third = colours === 3 ? scheme[1] : trim;
-  const isShiny = chanceOf(name, 'shine/' + rank)() < SHINY_OF_RANK[rank];
-  if (colours === 1 || !isShiny || noAccent) return [trim, third];
+  const wantsShine = chanceOf(name, 'shine/' + rank)() < SHINY_OF_RANK[rank];
+  if (colours === 1 || !wantsShine || noAccent) return [trim, third];
   const metal = pickFrom([GOLD, CHROME], chanceOf(name, 'shiny'));
   const metals = [metal, metal === GOLD ? CHROME : GOLD].filter((each) => apart(each, body));
   if (!metals.length) return [trim, third];
