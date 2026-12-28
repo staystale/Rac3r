@@ -59,7 +59,7 @@ function toLive(list: unknown): LiveDeal[] {
       signedDay: whole(data.signedDay), spot,
       car: spot ? String(data.car ?? '').slice(0, 40).replace(/[^a-z0-9-]/g, '') : '',
       km: whole(data.km), strikes: whole(data.strikes, 0, 9), bonusDue: whole(data.bonusDue),
-      earned: whole(data.earned) });
+      earned: whole(data.earned), taken: whole(data.taken, 0, 99) });
   }
   return out;
 }
@@ -114,7 +114,7 @@ export function paidField(data: Record<string, unknown>): { paid?: Record<string
   if (!raw || typeof raw !== 'object') return {};
   const paid: Record<string, number> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>).slice(0, 40)) {
-    if (/^(car|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
+    if (/^(car|bought|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
   }
   return Object.keys(paid).length ? { paid } : {};
 }

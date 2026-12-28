@@ -3,6 +3,7 @@
 // (championship round, challenge, street race, highway run, track day). No DOM.
 import { ROSTER, tyreOf } from '../cars.ts';
 import { EVENTS } from './events.ts';
+import { groundOf } from './carpace.ts';
 import { isEvent } from './eventrun.ts';
 import { isStreet } from './streetrace.ts';
 import { isTrackDay } from './trackday.ts';
@@ -37,7 +38,14 @@ export function factsOfRun(version: HighwayVersion, ledger: RunLedger, ended: st
     tyreBrand: car ? sponsorOfTyre(tyreOf(setOnCar(car).tyre).brand) : '',
     make: row?.maker ?? '', isNight: !!version.isNight, rep, repairs: ledger.repairs,
     hurt: [...ledger.hurt], worn: wornBrands(car),
-    eventBrand: isEvent(version) ? sponsorOfEvent(version.eventId)?.brand : undefined };
+    eventBrand: isEvent(version) ? sponsorOfEvent(version.eventId)?.brand : undefined,
+    ground: isEvent(version) ? groundOfEvent(version.eventId) : undefined };
+}
+
+/** @returns the ground of a Story event (none for an id that is not one) */
+function groundOfEvent(eventId: string): FinishedRun['ground'] {
+  const event = EVENTS.find((each) => each.id === eventId);
+  return event ? groundOf(event) : undefined;
 }
 
 /** @returns the sponsors whose sticker a car wears, each once */

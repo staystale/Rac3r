@@ -183,6 +183,8 @@ export function showLoans(menu: Menu, ways: HomeWays): void {
     [...(isOpen ? [] : ['LOANS OPEN AFTER YOUR FIRST HIGHWAY RUN.']),
       'SHORTER TERM: A LITTLE MORE.', 'LONGER TERM: LESS.', 'PAY OFF EARLY ANY TIME.']);
   const shut = save.loan ? 'ONE LOAN AT A TIME' : isOpen ? '' : LOANS_SHUT;
-  for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, shut, ways);
+  for (const offer of offersAt(save.rep, save.deals?.live)) {
+    offerButton(menu, right, offer, shut, ways);
+  }
   addButton(menu, panel, '◀ BACK', () => showBank(menu, ways));
 }

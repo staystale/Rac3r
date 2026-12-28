@@ -59,6 +59,7 @@ export interface LiveDeal {
   strikes: number;   // events in a row that broke its condition (a breakable deal)
   bonusDue: number;   // the signing bonus still to pay (paid after the first event raced)
   earned: number;   // pounds the deal has paid so far
+  taken: number;   // free tyre sets given so far (a T5 deal)
 }
 
 /** All the deals' state in the save (every field optional on load: old saves have none). */
@@ -95,6 +96,8 @@ const TYRE_BOOST = 2.5, MAKE_STEP = 0.25, MAKE_TOP = 3.5, KIND_BOOST = 2, BOOST_
 const KEPT_BOOST = 1.1, BROKEN_BOOST = 0.5, CLEAN_DAMAGE = 0.1, FORM_KEPT = 10, RESULTS_KEPT = 5;
 // SPUM, the starter, is the first offer of a new career
 export const STARTER = 'spum';
+// entries whose surface the game cannot tell yet (no weather or oval on a run's facts)
+const UNWIRED_ENTRIES = ['T4:snow', 'T4:oval'];
 
 /** @returns a fresh, empty deals state */
 export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], ended: [],
@@ -176,6 +179,7 @@ export function weightOf(row: DealRow, rep: number, state: DealsState): number {
 /** @returns the deal entries of a row that the state allows now (a distance deal always) */
 function allowedEntries(row: DealRow, state: DealsState): string[] {
   return row.deals.filter((entry) => WIRED_CODES.includes(splitDeal(entry).code)
+    && !UNWIRED_ENTRIES.includes(entry)
     && (splitDeal(entry).code !== 'M2' || doneOf(state, row.brand) >= 4));
 }
 
@@ -284,8 +288,7 @@ export function rollOffer(random: () => number, rep: number, state: DealsState,
     : DEAL_ROWS.filter((each) => !blocked.has(each.brand) && allowedEntries(each, state).length);
   const row = pickRow(random, pool, rep, state, draw);
   if (!row) return null;
-  // (the starter's first offer is its sticker deal until its tyre deals are wired into the shops)
-  const entries = isFirst ? ['S3'] : allowedEntries(row, state);
+  const entries = isFirst && row.brand === STARTER ? ['T1'] : allowedEntries(row, state);
   return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day,
     rep);
 }

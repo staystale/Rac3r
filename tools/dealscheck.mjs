@@ -6,6 +6,14 @@ import * as D from '../src/story/dealdata.ts';
 import * as O from '../src/story/dealoffers.ts';
 import * as S from '../src/story/dealsign.ts';
 import * as L from '../src/story/dealloyalty.ts';
+import * as TD from '../src/story/tyredeal.ts';
+import * as CD from '../src/story/cardeal.ts';
+import * as LD from '../src/story/loandeal.ts';
+import * as Bank from '../src/story/bank.ts';
+import { setValue, setPrice } from '../src/story/tyrebuy.ts';
+import { todaysStock } from '../src/story/spum.ts';
+import { offerFor } from '../src/story/sell.ts';
+import { TYRES } from '../src/cars.ts';
 import { toDeals } from '../src/story/dealsave.ts';
 import { ROSTER } from '../src/cars.ts';
 import { stockLevels, STAT_NAMES } from '../src/carlevels.ts';
@@ -112,7 +120,7 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
 {
   const fresh = O.newDeals();
   const first = O.dailyRoll(fresh, 100, storyDay(20123 * 86400000 + 43200000))[0];
-  check(first?.brand === 'spum' && first.code === 'S3', 'SPUM is not first');
+  check(first?.brand === 'spum' && first.code === 'T1', 'SPUM is not first');
 }
 // a reload the same day rolls nothing new
 {
@@ -262,6 +270,95 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   const oldSave = JSON.parse(JSON.stringify(live)); delete oldSave.loyalty;
   check(toDeals(oldSave).loyalty.length === 0, 'an old save with no loyalty did not load');
   check(toDeals({ loyalty: [{ brand: 'nope', points: 5 }, { brand: 'spum', points: 5e9 }] }).loyalty.length === 1, 'save checker keeps a bad loyalty row');
+}
+
+
+// 9. THE NEW PATHS (tyres, cars, loans): nothing bought on a deal sells for more than was paid
+{
+  const deal = (code, brand, value, extra = {}) => ({ id: 'x', brand, kind: 'tyre', code, param: '', grade: 10, variant: '', value, second: 0, left: 5, taken: 0, signedDay: 0, spot: '', bonusDue: 0, earned: 0, ...extra });
+  let cases = 0, worst = -1e9;
+  // new sets: every tyre, every tyre deal alone, sold back with a 20 % sale bonus at every wear
+  for (const tyre of TYRES) {
+    const list = setPrice(tyre.id);
+    const brand = TD.brandOfSet(tyre.id);
+    for (const deals of [[], [deal('T1', brand, 50)], [deal('T5', brand, 4)], [deal('T1', 'other', 50)]]) {
+      const quote = TD.newSetQuote(deals, tyre.id, list);
+      check(quote.price <= list && quote.price >= 0, 'a set costs more than its list price ' + tyre.id);
+      check(deals.length === 0 ? quote.price === list : true, 'a set with no deal changed price');
+      for (const wear of [0, 0.3, 0.9]) {
+        const set = { tyre: tyre.id, wear: [wear, wear, wear, wear], ...(quote.isFree ? { gift: true } : {}) };
+        const back = setValue(set, 20);
+        cases += 1; worst = Math.max(worst, back - quote.price);
+        if (quote.percent > 0 || quote.isFree) check(back <= quote.price, 'set ' + tyre.id + ' sells for ' + back + ' over paid ' + quote.price);
+      }
+    }
+  }
+  check(TD.newSetQuote([deal('T5', 'spum', 2, { taken: 2 })], 'pre-spun', 30).isFree === false, 'free sets given past the count');
+  // SPUM's part-worns, 300 days of stock, every deal share
+  for (let seed = 1; seed <= 300; seed += 1) for (const offer of todaysStock(seed)) {
+    for (const percent of [5, 25, 50]) {
+      const quote = TD.partWornQuote([deal('T6', 'spum', percent)], offer.price);
+      const back = setValue(offer.set, 20);
+      cases += 1; worst = Math.max(worst, back - quote.price);
+      check(quote.price <= offer.price && back <= quote.price, 'part-worn sells for ' + back + ' over paid ' + quote.price + ' (asked ' + offer.price + ', ' + percent + '%)');
+    }
+  }
+  // cars: every model and condition, adverts at the low end of the price band and above, every deal
+  // share, a part bought on top; sold with the CAR TRADE bonus
+  let carCases = 0, carWorst = -1e9, withoutRule = 0;
+  for (const row of ROSTER) {
+    const stock = stockLevels(row.id);
+    if (!stock) continue;
+    for (const condition of ['tired', 'fair', 'good', 'tidy']) {
+      const mid = valueOfCar(row.id, condition, stock);
+      for (const ratio of [0.8, 0.9, 1, 1.3]) for (const percent of [0, 7, 15]) for (const bonus of [0, 20]) {
+        const advert = { carId: row.id, site: 'dave', price: Math.max(10, Math.round(mid * ratio / 10) * 10) };
+        const deals = percent ? [deal('M2', row.maker, percent)] : [];
+        const quote = CD.carQuote(deals, advert);
+        check(quote.percent <= 15 && quote.price <= advert.price, 'car quote ' + row.id);
+        const car = { id: 'c1', carId: row.id, condition, levels: { ...stock } };
+        CD.noteCarPaid({ deals: O.newDeals() }, car, quote);
+        const sale = offerFor(car, bonus);
+        carCases += 1; carWorst = Math.max(carWorst, sale - quote.price);
+        check(sale <= quote.price, row.id + ' ' + condition + ' sells for ' + sale + ' over paid ' + quote.price + ' (ratio ' + ratio + ', -' + percent + '%, +' + bonus + '%)');
+        const raw = Math.round(standingOffer({ ...car, paid: undefined }) * (1 + bonus / 100));
+        if (raw > quote.price) withoutRule += 1;
+        const plain = { ...car, paid: undefined };
+        check(offerFor(plain, bonus) === offerFor(plain, 0), 'a car with no price on record got a sale bonus');
+      }
+    }
+  }
+  console.log('new paths: ' + cases + ' tyre cases, best sale minus paid ' + Math.round(worst) + '; ' + carCases + ' car cases, best sale minus paid ' + Math.round(carWorst) + ' (must be 0 or less); without the rule ' + withoutRule + ' car cases would profit');
+  check(withoutRule > 0, 'the car loop never saw a profit to stop');
+  // dealers' own site, a maker's own make only
+  check(CD.carQuote([deal('D5', 'ron', 10)], { carId: ROSTER[0].id, site: 'ron', price: 1000 }).price === 900, 'dealer discount at its own site');
+  check(CD.carQuote([deal('D5', 'ron', 10)], { carId: ROSTER[0].id, site: 'dave', price: 1000 }).price === 1000, 'dealer discount at another site');
+  check(CD.carQuote([deal('M2', 'nope', 15)], { carId: ROSTER[0].id, site: 'dave', price: 1000 }).price === 1000, 'make discount on another make');
+  // loans: no deal = today's numbers, with a deal the interest and the limit move, never below the sum borrowed
+  for (const rep of [0, 50, 100, 250, 500, 750, 1000, 1500]) {
+    const offers = Bank.offersAt(rep), limit = Bank.limitOf(rep);
+    for (const offer of offers) {
+      const borrowed = Math.round(limit * offer.term.borrow);
+      check(offer.borrowed === borrowed && offer.total === Math.round(borrowed * offer.term.repay) && !offer.sponsor, 'loan terms with no deal changed at rep ' + rep);
+    }
+    for (const cut of [20, 60]) for (const rise of [10, 40]) {
+      Bank.offersAt(rep, [deal('D3', 'muddybank', cut, { second: rise })]).forEach((offer, index) => {
+        const plain = offers[index];
+        check(offer.total >= offer.borrowed && offer.total - offer.borrowed < plain.total - plain.borrowed + 1 + plain.borrowed * rise / 100 && offer.borrowed > plain.borrowed - 1, 'loan deal sums at rep ' + rep);
+        check(offer.total <= plain.total * (1 + rise / 100) + 2, 'loan deal costs more than the plain loan');
+      });
+    }
+  }
+  // clear-it bonus: nothing for a loan taken and paid at once, once for one held an event
+  const bankSave = () => ({ money: 5000, rep: 300, payments: [], stickers: [], owned: [], deals: Object.assign(O.newDeals(), { live: [deal('D4', 'muddybank', 1, { kind: 'bank' })] }) });
+  const quick = bankSave(); Bank.takeLoan(quick, 'short'); quick.money += 20000; Bank.payOffEarly(quick);
+  check(quick.deals.live.length === 1 && !quick.payments.some((p) => p.what === 'Clear-it bonus'), 'a loan paid back at once earned a bonus');
+  const held = bankSave(); Bank.takeLoan(held, 'short'); held.money += 20000; held.loan.left -= 1; const before = held.money; Bank.payOffEarly(held);
+  check(held.deals.live.length === 0 && held.money > before - 1e9 && held.payments.some((p) => p.what === 'Clear-it bonus' && p.amount > 0), 'a held loan did not earn the bonus once');
+  const prize = bankSave(); Bank.takeLoan(prize, 'short'); prize.loan.owed = 50; Bank.payFromPrize(prize, 5000);
+  check(!prize.loan && prize.deals.live.length === 0 && prize.payments.some((p) => p.what === 'Clear-it bonus'), 'a loan cleared by a prize did not earn the bonus');
+  // the starter and the wired codes
+  for (const code of ['T1', 'T2', 'T4', 'T5', 'T6', 'M2', 'M4', 'D2', 'D3', 'D4', 'D5']) check(D.WIRED_CODES.includes(code), 'not wired ' + code);
 }
 
 // 5. where the windows look wrong on the longer rep scale (report, not a failure)

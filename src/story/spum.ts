@@ -6,6 +6,8 @@
 import { TYRES } from '../cars.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
+import { partWornQuote } from './tyredeal.ts';
+import type { SetQuote } from './tyredeal.ts';
 import { buyForRack, fitNewSet, meanWear, setPrice } from './tyrebuy.ts';
 import type { StorySave, TyreSet } from './save.ts';
 
@@ -45,6 +47,15 @@ export function todaysStock(seed: number): PartWorn[] {
   });
 }
 
+/**
+ * What a part-worn costs this player: SPUM's asking price less a T6 deal's share.
+ * @param save the save
+ * @param offer one of today's sets
+ * @returns the quote
+ */
+export const partWornPay = (save: StorySave, offer: PartWorn): SetQuote =>
+  partWornQuote(save.deals?.live ?? [], offer.price);
+
 /** @returns the places already bought today */
 export const boughtToday = (save: StorySave, today: StoryDay): number[] =>
   save.spum && save.spum.day === today.day ? save.spum.bought : [];
@@ -62,7 +73,7 @@ export function buyPartWorn(save: StorySave, carId: string, today: StoryDay,
   const offer = todaysStock(today.seed)[place];
   if (!offer || boughtToday(save, today).includes(place)) return null;
   const paid = fitNewSet(save, carId, { set: { tyre: offer.set.tyre, wear: [...offer.set.wear] },
-    price: offer.price, words: 'SPUM part-worn' });
+    price: partWornPay(save, offer).price, words: 'SPUM part-worn' });
   if (paid === null) return null;
   save.spum = { day: today.day, bought: [...boughtToday(save, today), place] };
   return paid;
@@ -80,7 +91,7 @@ export function buyPartWornForRack(save: StorySave, today: StoryDay, place: numb
   const offer = todaysStock(today.seed)[place];
   if (!offer || boughtToday(save, today).includes(place)) return null;
   const paid = buyForRack(save, { set: { tyre: offer.set.tyre, wear: [...offer.set.wear] },
-    price: offer.price, words: 'SPUM part-worn for the rack' });
+    price: partWornPay(save, offer).price, words: 'SPUM part-worn for the rack' });
   if (paid === null) return null;
   save.spum = { day: today.day, bought: [...boughtToday(save, today), place] };
   return paid;

@@ -34,6 +34,7 @@ export interface FinishedRun {
   repairs: number;   // the run's repair bill, pounds
   hurt: number[];   // how hurt each part got, 0 to 1: engine, body, suspension, quality
   worn: string[];   // the sponsors whose sticker the car wears (a brand once, whatever the spots)
+  ground?: 'tarmac' | 'mixed' | 'loose';   // an event's ground (story/carpace.ts); none for a run
   eventBrand?: string;   // the sponsor of the event, when it has one (story/eventsponsors.ts)
 }
 
@@ -59,7 +60,15 @@ const MET: Record<string, (run: FinishedRun, deal: LiveDeal, isPodium: boolean) 
   S2: (run, deal, isPodium) => isPodium,
   S3: () => true,
   F1: () => true,
+  T4: (run, deal) => run.tyreBrand === deal.brand && groundMatches(run.ground, deal.param),
+  M4: (run, deal) => run.make === deal.brand && groundMatches(run.ground, 'loose'),
 };
+
+/** @returns whether an event's ground is the kind a deal names ('loose' counts a mixed one) */
+function groundMatches(ground: FinishedRun['ground'], wanted: string): boolean {
+  if (!ground) return false;
+  return wanted === 'tarmac' ? ground === 'tarmac' : ground !== 'tarmac';
+}
 
 /** @returns the pounds a deal pays for this run (0 when its condition is not met) */
 function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
@@ -159,14 +168,17 @@ function tellNews(state: DealsState, brand: string, why: string): void {
 
 // the words of a broken deal: what to do before it ends, and why it ended
 const WARN_WORDS: Record<string, string> = { M1: 'DRIVE THEIRS NEXT OR IT ENDS',
+  T1: 'FIT THEIR TYRES NEXT OR IT ENDS',
   P4: 'FINISH CLEAN NEXT OR IT ENDS', S2: 'FINISH HIGHER NEXT OR IT ENDS' };
 const END_WORDS: Record<string, string> = { M1: 'ENDED, 3 EVENTS IN OTHER MAKES',
+  T1: 'ENDED, 3 EVENTS ON OTHER TYRES',
   P4: 'ENDED, 3 DIRTY FINISHES IN A ROW', S2: 'ENDED, 5 FINISHES IN THE BOTTOM HALF' };
 
 /** Counts a breakable deal's strikes for this run: ends it at 3, says so at 2. */
 function judge(state: DealsState, deal: LiveDeal, run: FinishedRun, day: number): void {
   let isBroken = false;
   if (deal.code === 'M1') isBroken = run.make !== deal.brand;
+  else if (deal.code === 'T1') isBroken = run.tyreBrand !== deal.brand;
   else if (deal.code === 'P4' && run.rep >= DEAL_TYPES.P4.breakableFromRep) {
     isBroken = run.damage >= CLEAN_DAMAGE;
   } else if (deal.code === 'S2' && run.field > 0) isBroken = run.place > run.field / 2;
