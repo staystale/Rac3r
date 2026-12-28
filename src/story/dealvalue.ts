@@ -1,4 +1,4 @@
-// story/dealvalue.ts - WHAT A DEAL IS WORTH (?deals): the pounds a deal pays or saves in an event, its
+// story/dealvalue.ts - WHAT A DEAL IS WORTH (?deals): the pounds a deal pays or saves, its
 // signing fee and the cap on all the bonuses together, at a rep. Pure; the tool tools/dealoffers.mjs
 // prints it, and the pay step will use the same functions. The ASSUMPTIONS below are only for
 // valuing a discount or a mileage in pounds: the pay itself never reads them. Every number is a
@@ -15,9 +15,9 @@ export const BONUS_CAP = 0.6;
 export const SPEND_SHARE = 0.25, KM_PER_EVENT = 6, HIGHER_KM_SHARE = 0.5, SHOW_POINTS = 200;
 // a show deal's top: percent of the win base an event may pay (the draft's cap)
 const SHOW_CAP_PERCENT = 15;
-// the signing fee: this share of the win base for each grade, once (the draft's), twice that for
-// the "big signing fee" sponsors (PROPOSED)
-const FEE_SHARE_PER_GRADE = 0.05;
+// the signing fee: this share of the win base for each grade, once (PROPOSED 1 %; the draft's
+// 5 % made signing worth up to half a win), twice that for the "big signing fee" sponsors
+const FEE_SHARE_PER_GRADE = 0.01;
 export const BIG_FEE_BRANDS = ['gulp', 'marteeny'];
 // signing the same brand again pays this share of the fee (PROPOSED; foreman 12-28)
 export const FEE_AGAIN_SHARE = 0.25;

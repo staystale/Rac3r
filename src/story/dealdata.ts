@@ -114,9 +114,9 @@ add({ code: 'K1', name: 'DISTANCE', approved: false, conditions: ['drive km'], r
   source: 'proposed' });
 
 // the km steps a distance deal pays at (owner 12-24: 10, 25, 50, 100), and how many payments a
-// deal of that step lasts (PROPOSED: a 100 km step must still pay a few times in a career)
+// deal of that step lasts: 2 or 3 (foreman 12-28: the deal ends by km, not by events)
 export const DISTANCE_STEPS: Record<number, [number, number]> = {
-  10: [8, 12], 25: [6, 10], 50: [4, 6], 100: [3, 4] };
+  10: [2, 3], 25: [2, 3], 50: [2, 3], 100: [2, 3] };
 // the HIGHER (harder) distance deal pays this many times the easy one's pay a km, and only km
 // driven under its condition count (PROPOSED)
 export const HIGHER_PAY_FACTOR = 1.6;
@@ -134,7 +134,7 @@ export interface DealRow {
   kind: DealKind;
   rank: number;   // 1 (pennies, early) to 10 (the best, end game)
   from: number;   // the rep it first offers
-  to: number;   // the rep it stops offering NEW deals (Infinity: never); a live deal runs on
+  until: number;   // the rep it stops offering NEW deals (Infinity: never); a live deal runs on
   // the deals it can offer: a code, or 'code:parameter' (a part, a surface, a km step)
   deals: string[];
   scale?: number;   // its top numbers are this share of the type's (a small steady deal)
@@ -144,11 +144,16 @@ export interface DealRow {
 // how an offer's sponsor is drawn: 'brand' = every brand by its weight (the makers, 67 of 105
 // brands, are most of what is offered); 'kind' = a KIND of sponsor among those that can offer, then
 // a brand of it by the weights. THE OWNER'S TO CHANGE.
-export const DEAL_DRAW: 'brand' | 'kind' = 'brand';
+export const DEAL_DRAW: 'brand' | 'kind' = 'kind';
+
+// how the rep windows and the rank line are read: 'point' = as places in the CAREER (the rep's
+// career point, story/repscale.ts, as they were agreed before the rep scale was stretched), 'rep'
+// = the rep itself. THE OWNER'S TO CHANGE.
+export const DEAL_WINDOW_READING: 'point' | 'rep' = 'point';
 
 const OPEN = Infinity;
-const row = (brand: string, kind: DealKind, rank: number, from: number, to: number,
-  deals: string, extra: Partial<DealRow> = {}): DealRow => ({ brand, kind, rank, from, to,
+const row = (brand: string, kind: DealKind, rank: number, from: number, until: number,
+  deals: string, extra: Partial<DealRow> = {}): DealRow => ({ brand, kind, rank, from, until,
   deals: deals ? deals.split(' ') : [], ...extra });
 
 // one row per maker: M1 + M2 always, M3 from rank 3, M4 for the off-road makers
@@ -169,9 +174,9 @@ const MAKERS: [number, number, number, string[]][] = [
   [9, 700, OPEN, ['maclaren']],
   [10, 850, OPEN, ['lamburghini', 'freeari']],
 ];
-const makerRows = (): DealRow[] => MAKERS.flatMap(([rank, from, to, ids]) => ids.map((id) =>
-  row(id, 'maker', rank, from, to, ['M1', 'M2', ...(rank >= 3 ? ['M3'] : []),
-    ...(OFFROAD.includes(id) ? ['M4'] : [])].join(' '))));
+const makerRows = (): DealRow[] => MAKERS.flatMap(([rank, from, until, brandIds]) =>
+  brandIds.map((brandId) => row(brandId, 'maker', rank, from, until, ['M1', 'M2',
+    ...(rank >= 3 ? ['M3'] : []), ...(OFFROAD.includes(brandId) ? ['M4'] : [])].join(' '))));
 
 /** Every brand's row (the 105 sponsors; the six places to buy a car hold none). */
 export const DEAL_ROWS: DealRow[] = [
@@ -214,8 +219,8 @@ export const DEAL_ROWS: DealRow[] = [
   row('marteeny', 'lifestyle', 9, 650, OPEN, 'S2 C1'),
   row('redbullock', 'show', 10, 800, OPEN, 'S2'),
   ...makerRows(),
-  ...['flogger', 'clunk', 'evens', 'pointless', 'scar', 'pistons'].map((id) =>
-    row(id, 'place', 1, 0, OPEN, '', { note: 'a place to buy a car, not a sponsor' })),
+  ...['flogger', 'clunk', 'evens', 'pointless', 'scar', 'pistons'].map((brandId) =>
+    row(brandId, 'place', 1, 0, OPEN, '', { note: 'a place to buy a car, not a sponsor' })),
 ];
 
 /**

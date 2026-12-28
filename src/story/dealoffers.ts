@@ -1,11 +1,12 @@
-// story/dealoffers.ts - WHICH SPONSORS OFFER, WHEN AND HOW GOOD (?deals; docs/specs/sponsor-deals.md
+// story/dealoffers.ts - WHICH SPONSORS OFFER, WHEN AND HOW GOOD (?deals; docs/specs/sponsor-deals
 // section 3, read with the owner's answers: no total limit on live deals, one per KIND of
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DISTANCE_STEPS, HIGHER_PAY_FACTOR, numberAtGrade,
+import { DEAL_DRAW, DEAL_ROWS, DEAL_WINDOW_READING, DEAL_TYPES, DISTANCE_STEPS, HIGHER_PAY_FACTOR, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
+import { careerPoint } from './repscale.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
 
@@ -50,7 +51,8 @@ export interface LiveDeal {
   left: number;   // events (or payments) left
   signedDay: number;
   spot: string;   // the sticker spot it holds ('' for none)
-  feeDue: number;   // the signing fee still to pay: paid after the first event raced under it
+  km: number;   // km driven under a distance deal so far (whole km)
+  feeDue: number;   // the signing fee still to pay (paid after the first event raced)
   earned: number;   // pounds the deal has paid so far
 }
 
@@ -96,9 +98,13 @@ export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], end
 export const repRankOf = (rep: number): number => 1 + 9 * Math.min(Math.max(rep, 0),
   REP_FOR_TOP) / REP_FOR_TOP;
 
+/** @returns the rep as the windows and the rank line read it (the data's choice) */
+export const windowRep = (rep: number): number => (DEAL_WINDOW_READING === 'point'
+  ? careerPoint(rep) : rep);
+
 /** @returns the row offers new deals at this rep (inside its window) */
 export const isInWindow = (row: DealRow, rep: number): boolean => row.kind !== 'place'
-  && row.deals.length > 0 && rep >= row.from && rep <= row.to;
+  && row.deals.length > 0 && windowRep(rep) >= row.from && windowRep(rep) <= row.until;
 
 /** @returns the Story days left before the brand may offer again (0 = it may) */
 function coolLeft(state: DealsState, brand: string, day: number): number {
@@ -148,7 +154,7 @@ export function boostOf(row: DealRow, state: DealsState): number {
  */
 export function weightOf(row: DealRow, rep: number, state: DealsState): number {
   if (!isInWindow(row, rep)) return 0;
-  const gap = row.rank - repRankOf(rep);
+  const gap = row.rank - repRankOf(windowRep(rep));
   return Math.exp(-(gap * gap) / (2 * SIGMA * SIGMA)) * boostOf(row, state);
 }
 
@@ -230,12 +236,12 @@ function pickRow(random: () => number, pool: DealRow[], rep: number, state: Deal
   draw: 'brand' | 'kind'): DealRow | null {
   const weights = pool.map((each) => weightOf(each, rep, state));
   if (draw === 'brand') return pool[indexByWeight(random, weights)] ?? null;
-  const kinds = [...new Set(pool.filter((each, at) => weights[at] > 0).map((each) => each.kind))];
+  const kinds = [...new Set(pool.filter((each, index) => weights[index] > 0).map((each) => each.kind))];
   const kindWeights = kinds.map((kind) => Math.max(1, ...pool.filter((each) => each.kind === kind)
     .map((each) => boostOf(each, state))));
   const kind = kinds[indexByWeight(random, kindWeights)];
   if (!kind) return null;
-  const inKind = pool.map((each, at) => (each.kind === kind ? weights[at] : 0));
+  const inKind = pool.map((each, index) => (each.kind === kind ? weights[index] : 0));
   return pool[indexByWeight(random, inKind)] ?? null;
 }
 

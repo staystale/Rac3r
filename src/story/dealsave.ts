@@ -1,4 +1,4 @@
-// story/dealsave.ts - THE DEALS IN THE SAVE (?deals): the checker that rebuilds the deals state from
+// story/dealsave.ts - THE DEALS IN THE SAVE (?deals): the checker that rebuilds the deals from
 // anything (a pasted code, an old save with none): known brands and deal codes only, numbers
 // clamped, every list capped, so a pasted code cannot grow it or break a rule (a second live deal
 // of a kind). Additive: the save version stays 1. No DOM.
@@ -39,7 +39,8 @@ function toOffers(list: unknown): Offer[] {
   for (const item of (Array.isArray(list) ? list : []).slice(0, MAX_ENTRIES)) {
     const base = dealFields(item);
     const data = item as Record<string, unknown>;
-    if (base) out.push({ ...base, length: whole(data.length, 1, 1000), expires: whole(data.expires) });
+    if (!base) continue;
+    out.push({ ...base, length: whole(data.length, 1, 1000), expires: whole(data.expires) });
   }
   return out;
 }
@@ -54,7 +55,7 @@ function toLive(list: unknown): LiveDeal[] {
     const data = item as Record<string, unknown>;
     const spot = SPOTS.includes(String(data.spot)) ? String(data.spot) : '';
     out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000),
-      signedDay: whole(data.signedDay), spot, feeDue: whole(data.feeDue),
+      signedDay: whole(data.signedDay), spot, km: whole(data.km), feeDue: whole(data.feeDue),
       earned: whole(data.earned) });
   }
   return out;

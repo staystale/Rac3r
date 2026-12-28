@@ -13,9 +13,8 @@ import { careerPoint, repAtPoint } from '../src/story/repscale.ts';
 import { seededRandom, storyDay } from '../src/story/storyday.ts';
 import { brandOf } from '../src/stickers.ts';
 
-const usePoint = process.argv.includes('--point');
 const REPS = [5, 100, 250, 500, 750, 1000, 1350];
-const scaleOf = (rep) => (usePoint ? careerPoint(rep) : rep);
+const scaleOf = (rep) => rep;   // (the windows are read by the data's choice: DEAL_WINDOW_READING)
 const pound = (value) => '£' + Math.round(value).toLocaleString('en-GB');
 const percent = (value) => (value * 100).toFixed(1) + '%';
 const named = (offer) => (brandOf(offer.brand)?.name ?? offer.brand);
@@ -32,7 +31,7 @@ function words(offer) {
   return `${offer.code}${offer.param ? ':' + offer.param : ''}${offer.variant ? ' ' + offer.variant : ''} g${offer.grade} ${unit}, ${offer.length} ${type.reward === 'perkm' ? 'payments' : 'events'}`;
 }
 
-console.log(`SPONSOR OFFERS (${usePoint ? 'windows read off the career point' : 'windows read off the rep'}; ladder ${process.env.REPLADDER === '1' ? 'on' : 'OFF (rep = point)'})`);
+console.log(`SPONSOR OFFERS (windows read by ${D.DEAL_WINDOW_READING}, sponsor drawn by ${D.DEAL_DRAW}, fee ${(V.signingFee(1000, 1, 'x') / V.winBaseAt(1000) * 100).toFixed(0)}% a grade; ladder ${process.env.REPLADDER === '1' ? 'on' : 'OFF (rep = point)'})`);
 console.log('Pounds are per event where the deal\'s condition is met. Discounts are valued at ASSUMED spend of '
   + V.SPEND_SHARE * 100 + '% of a win base per event, mileage at ASSUMED ' + V.KM_PER_EVENT + ' km an event.');
 for (const rep of REPS) {
@@ -121,11 +120,11 @@ for (const rep of REPS) {
 console.log('\nWINDOWS AS CAREER POINTS, by kind: first open - last close, in points, and the rep that point comes at (repAtPoint)');
 for (const kind of D.DEAL_KINDS.filter((entry) => entry.id !== 'place')) {
   const rows = D.DEAL_ROWS.filter((row) => row.kind === kind.id);
-  const from = Math.min(...rows.map((row) => row.from)), to = Math.max(...rows.map((row) => row.to));
+  const from = Math.min(...rows.map((row) => row.from)), to = Math.max(...rows.map((row) => row.until));
   const gaps = [];
   const sorted = [...rows].sort((left, right) => left.from - right.from);
-  let reach = sorted[0].to;
-  for (const row of sorted) { if (row.from > reach) gaps.push(reach + '-' + row.from); reach = Math.max(reach, row.to); }
+  let reach = sorted[0].until;
+  for (const row of sorted) { if (row.from > reach) gaps.push(reach + '-' + row.from); reach = Math.max(reach, row.until); }
   console.log(kind.name.padEnd(13) + ' point ' + from + ' - ' + (to === Infinity ? 'open' : to) + '  = rep ' + repAtPoint(from) + ' - ' + (to === Infinity ? 'open' : repAtPoint(to)) + (gaps.length ? '  GAP in points ' + gaps.join(',') : ''));
 }
 console.log('\nMONEY LOOPS: see tools/dealscheck.mjs (a loop over every deal pair, car and part; the best discount counts and a discounted buy never sells for more than paid).');

@@ -35,7 +35,7 @@ check(sponsors.length === 105, 'sponsors ' + sponsors.length);
 const kinds = new Set(D.DEAL_KINDS.map((kind) => kind.id));
 for (const row of rows) {
   check(Number.isInteger(row.rank) && row.rank >= 1 && row.rank <= 10, 'rank ' + row.brand);
-  check(row.from >= 0 && row.to > row.from, 'window ' + row.brand);
+  check(row.from >= 0 && row.until > row.from, 'window ' + row.brand);
   check(kinds.has(row.kind), 'kind ' + row.brand);
   check((row.kind === 'place') === (row.deals.length === 0), 'deals of ' + row.brand);
 }
@@ -222,7 +222,7 @@ console.log('\nBRANDS OPEN BY REP (windows as written, rep 0 to 1,000) and by th
 console.log('rep  point  open(rep)  open(point)  kinds with no sponsor open (by rep)');
 for (const rep of [0, 50, 100, 150, 250, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1350]) {
   const point = Math.round(careerPoint(rep));
-  const open = (value) => sponsors.filter((row) => value >= row.from && value <= row.to);
+  const open = (value) => sponsors.filter((row) => value >= row.from && value <= row.until);
   const missing = D.DEAL_KINDS.filter((kind) => kind.id !== 'place' && !open(rep).some((row) => row.kind === kind.id)).map((kind) => kind.name);
   console.log(String(rep).padStart(4), String(point).padStart(5), String(open(rep).length).padStart(8), String(open(point).length).padStart(11), '  ', missing.join(', '));
 }

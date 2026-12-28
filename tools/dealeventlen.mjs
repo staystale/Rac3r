@@ -4,7 +4,7 @@
 import { EVENTS, lapsOf } from '../src/story/events.ts';
 import { LAP_METRES } from '../src/world/levels/laplengths.ts';
 import * as D from '../src/story/dealdata.ts';
-import { careerPoint } from '../src/story/repscale.ts';
+import { careerPoint, repAtPoint } from '../src/story/repscale.ts';
 
 const rounds = [];
 for (const event of EVENTS) {
@@ -30,7 +30,7 @@ const rows = D.DEAL_ROWS.filter((row) => row.deals.some((entry) => ['K1', 'F2'].
 for (const row of rows) {
   for (const entry of row.deals.filter((each) => ['K1', 'F2'].includes(D.splitDeal(each).code))) {
     const step = Number(D.splitDeal(entry).param), [low, high] = D.DISTANCE_STEPS[step];
-    const rep = Math.max(row.from, 0);
+    const rep = D.DEAL_WINDOW_READING === 'point' ? repAtPoint(row.from) : row.from;
     const band = [...bands].reverse().find(([from]) => rep >= from)[0];
     const km = perBand[band] ?? perBand[0];
     const cells = [[low, 1], [high, 1], [low, 2], [high, 2]].map(([payments, slow]) => {

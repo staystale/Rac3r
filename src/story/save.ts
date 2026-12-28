@@ -549,7 +549,8 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'deals' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets' | 'opened'
+  Pick<StorySave, 'street' | 'deals' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'
+  | 'opened'
   | 'told' | 'challenges'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
