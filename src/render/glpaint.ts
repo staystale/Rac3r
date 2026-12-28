@@ -448,6 +448,8 @@ export function createGlPaint(webgl: WebGL2RenderingContext,
   }
 
   return {
+    /** The baked surfaces and snapped colours are made again when next drawn. */
+    dropPictures: () => dropBaked(webgl, textures, snapped),
     /**
      * Paints the patches, in order, over what the canvas already holds.
      * @param size the GPU canvas size, device px

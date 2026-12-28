@@ -501,13 +501,13 @@ export function createGlGround(screen: HTMLCanvasElement) {
       parts.painter.paint(state.frame, camera, { patches, count, palette });
       state.painted = true;
     },
-    /** Builds every resource again (the pictures handed to the GPU may have been blank ones). */
-    rebuild() {
-      if (state.lost) return;
+    /** Lets go of all that was made from a 2D canvas (blank ones may have been handed over). */
+    dropPictures() {
       for (const entry of parts.textures.values()) webgl.deleteTexture(entry.tex);
+      parts.textures.clear();
+      parts.painter.dropPictures();
       colours.rgba.clear();
       colours.probe = null;
-      parts = buildParts(webgl, colours, state);
     },
     ...shadeCalls(current, state),
     ...fieldCalls(current, state),

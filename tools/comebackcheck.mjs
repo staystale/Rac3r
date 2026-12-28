@@ -29,7 +29,7 @@ const GPU_ARGS = process.env.GPU
 const CPU_ARGS = ['--mute-audio', '--disable-gpu', '--disable-accelerated-2d-canvas',
   '--disable-gpu-rasterization'];
 // s driven before the page is left (the lights take four), and races run at once
-const DRIVEN_S = 11, AT_ONCE = 3;
+const DRIVEN_S = 11, AT_ONCE = 2;
 // WAYS=2d,gl: only those ways
 const WAYS = process.env.WAYS?.split(',');
 let failed = 0;
@@ -161,12 +161,13 @@ function openAway(...args) {
   return opened;
 }
 
-/** Opens a page with the leaving kit, its errors counted. */
-async function openOnce(browser, view, query, options = {}) {
+/** Opens a page with the leaving kit in a browser of its own, its errors counted. */
+async function openOnce(args, view, query, options = {}) {
+  const browser = await launchBrowser({ args });
   const context = await browser.newContext({ viewport: view, deviceScaleFactor: 3, isMobile: true,
     hasTouch: true });
   const page = await context.newPage();
-  page.on('pageerror', (err) => ok(false, 'page error: ' + err));
+  page.on('pageerror', (err) => ok(false, 'page error: ' + (err.stack ?? err)));
   await page.addInitScript(installAway);
   if (options.isSeeded) await page.addInitScript(installDeterminism);
   if (options.save) await page.addInitScript((save) => localStorage.setItem('carsim.story.v1',
@@ -175,7 +176,7 @@ async function openOnce(browser, view, query, options = {}) {
   try {
     await page.waitForFunction(() => !!window.__game, null, { polling: 50, timeout: 90000 });
   } catch (error) {
-    await context.close();
+    await browser.close();
     throw error;
   }
   await page.waitForTimeout(300);
@@ -183,8 +184,8 @@ async function openOnce(browser, view, query, options = {}) {
 }
 
 /** One seeded race: driven, left and come back to in a way (null: never left), driven on. */
-async function runRace(browser, scene, way) {
-  const page = await openAway(browser, scene.view, '&menu=0&loadscreen=0' + scene.query,
+async function runRace(scene, way) {
+  const page = await openAway(CPU_ARGS, scene.view, '&menu=0&loadscreen=0' + scene.query,
     { isSeeded: true });
   // (a key starts the game: without it the cars stand on the grid for good)
   await page.evaluate(() => {
@@ -200,7 +201,7 @@ async function runRace(browser, scene, way) {
   const shots = {}, spots = [], grab = async (name) => {
     spots.push(await page.evaluate(() => [window.__game.car.x, window.__game.car.y]));
     shots[name] = await page.evaluate(() => window.__away.grab());
-    if (isDump && (way === null || way === '2d')) {
+    if (isDump && (way === null || way === '2d' || way === 'late')) {
       dump(`${scene.name}-${way ?? 'stayed'}-${name}`,
         await page.evaluate(() => window.__away.grab('image/jpeg')));
     }
@@ -240,24 +241,24 @@ async function runRace(browser, scene, way) {
   const stats = await page.evaluate(() => window.__game.comeback ?? null);
   const [spot, stamps] = await page.evaluate(() => [[window.__game.car.x, window.__game.car.y]
     .map((value) => value.toFixed(3)).join(','), window.__game.marks.stamps]);
-  await page.context().close();
+  await page.context().browser().close();
   return { shots, note, stats, spot, stamps, spots };
 }
 
 async function racePart() {
-  const browser = await launchBrowser({ args: CPU_ARGS });
   const scenes = [
     { name: 'upright', view: { width: 390, height: 660 }, level: 'thruston', query: '',
       ways: ['none', '2d', 'gl', 'tile', 'late'] },
     { name: 'sideways', view: { width: 844, height: 390 }, level: 'brands-snatch',
       query: '&night=0.8&rain=0.6', ways: ['2d', 'gl'] },
   ];
+  const browser = await launchBrowser({ args: CPU_ARGS });
   const judge = await (await browser.newContext()).newPage();
   for (const scene of scenes) {
     const ways = [null, ...scene.ways.filter((way) => !WAYS || WAYS.includes(way))], runs = [];
     for (let at = 0; at < ways.length; at += AT_ONCE) {
       runs.push(...await Promise.all(ways.slice(at, at + AT_ONCE)
-        .map((way) => runRace(browser, scene, way))));
+        .map((way) => runRace(scene, way))));
     }
     const [stayed, ...left] = runs;
     // (a race that stands still proves nothing about sliding)
@@ -297,8 +298,7 @@ function readClocks() {
 }
 
 async function pausePart() {
-  const browser = await launchBrowser({ args: GPU_ARGS });
-  const page = await openAway(browser, { width: 390, height: 660 }, '&menu=1&awaypause=1');
+  const page = await openAway(GPU_ARGS, { width: 390, height: 660 }, '&menu=1&awaypause=1');
   const clocks = () => page.evaluate(readClocks);
   const show = (isHidden) => page.evaluate((hidden) => window.__away.show(hidden), isHidden);
   const wait = (ms) => page.waitForTimeout(ms);
@@ -335,6 +335,17 @@ async function pausePart() {
   await wait(300);
   await show(false);
   ok(!(await clocks()).paused, 'the main menu: not paused');
+  const cost = await page.evaluate(() => {
+    const { ctx, dpr } = window.__game.renderer, art = document.createElement('canvas')
+      .getContext('2d'), began = performance.now(), times = 200000;
+    for (let at = 0; at < times; at++) {
+      art.setTransform(dpr, 0, 0, dpr, 0, 0);
+      art.imageSmoothingEnabled = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return (performance.now() - began) / times;
+  });
+  console.log(`     the base state set every frame costs ${cost.toFixed(6)} ms`);
 
   await launch('thruston', { ai: 5 });
   await wait(30);
@@ -364,17 +375,24 @@ async function pausePart() {
   await wait(300);
   ok(!(await clocks()).paused, 'one RESUME drives on');
   await page.keyboard.up('w');
-  await page.evaluate(() => { window.__game.flow.state = 'done'; });
-  await show(true);
-  await show(false);
-  ok(!(await clocks()).paused, 'after the finish: not paused');
+  // (as finished for the moment of leaving only: no frame runs with a result that is not there)
+  const isHeld = await page.evaluate(() => {
+    const { flow } = window.__game, was = flow.state;
+    flow.state = 'done';
+    window.__away.show(true);
+    window.__away.show(false);
+    const { paused } = window.__game;
+    flow.state = was;
+    return paused;
+  });
+  ok(!isHeld, 'after the finish: not paused');
 
   await launch('highway', { ai: 3, traffic: 1.5 });
   await until(() => window.__game.level.id === 'highway' && window.__game.start.green
     && window.__game.traffic.cars.length > 3);
   await wait(3000);
   await awayAndBack('highway with traffic');
-  await browser.close();
+  await page.context().browser().close();
 }
 
 const LEVELS = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
@@ -391,9 +409,10 @@ function readCanvases() {
   return [...document.querySelectorAll('canvas')].filter((each) => each.width && each.height
     && each.id !== 'c' && each.id !== 'glground').map((canvas) => {
     const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    const isOpaque = canvas.getContext('2d').getContextAttributes().alpha === false;
     let shown = 0, sum = 0;
     for (let at = 0; at < data.length; at += 4) {
-      if (data[at + 3] > 0) shown++;
+      if (isOpaque ? data[at] + data[at + 1] + data[at + 2] > 0 : data[at + 3] > 0) shown++;
       sum = (sum * 31 + (data[at] >> 3) + (data[at + 1] >> 3) * 7 + (data[at + 2] >> 3) * 49) | 0;
     }
     return { shown, sum };
@@ -401,10 +420,9 @@ function readCanvases() {
 }
 
 async function menusPart() {
-  const browser = await launchBrowser({ args: GPU_ARGS });
   for (const view of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
     const name = view.width < view.height ? 'upright' : 'sideways';
-    const page = await openAway(browser, view, STORY, { save: SAVE });
+    const page = await openAway(GPU_ARGS, view, STORY, { save: SAVE });
     const picture = async (what) => dump(`${name}-${what}`, 'x,' + (await page.screenshot({
       type: 'jpeg', quality: 70, scale: 'css' })).toString('base64'));
     const press = (words) => page.evaluate((text) => {
@@ -442,9 +460,13 @@ async function menusPart() {
       polling: 30 }).catch(() => console.log('     (the fly was not seen)'));
     console.log('     fly phase ' + await page.evaluate(() =>
       window.__game.renderer.flyView.stats.phase));
+    // (in the cruise the fields' strips are on the page: only there is a wiped one to be seen)
+    await page.waitForFunction(() => window.__game.renderer.flyView.stats.isCovered, null,
+      { timeout: 60000, polling: 30 }).catch(() => ok(false, `${name}: the fields came`));
     await dropAndBack('fly');
-    const isHome = await page.waitForFunction(() => document.querySelector('.hrank')
-      ?.checkVisibility({ visibilityProperty: true }), null, { timeout: 240000 })
+    const isHome = await page.waitForFunction(() => document.querySelector('.hmenu')
+      ?.checkVisibility({ visibilityProperty: true })
+      && !window.__game.renderer.flyView.stats.phase, null, { timeout: 60000 })
       .then(() => true, () => false);
     ok(isHome, `${name}: the fly still arrives home`);
     await page.waitForTimeout(3000);
@@ -456,9 +478,8 @@ async function menusPart() {
       if (!await press('BACK')) await press('HOME');
       await page.waitForTimeout(1500);
     }
-    await page.context().close();
+    await page.context().browser().close();
   }
-  await browser.close();
 }
 
 for (const [name, run] of [['race', racePart], ['pause', pausePart], ['menus', menusPart]]) {

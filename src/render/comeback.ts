@@ -9,7 +9,7 @@ interface ComeBackCtx {
   canvas: HTMLCanvasElement;
   pcanvas: HTMLCanvasElement;
   view: { W: number; H: number };
-  gpu: { rebuild: () => void };
+  gpu: { dropPictures: () => void };
   tiles: Map<string, Tile>;
   tileState: { isRepaintDue: boolean };
   paintPlan: (most: number) => boolean;
@@ -45,10 +45,10 @@ export function comeBackHelpers(ctx: ComeBackCtx, resize: () => void) {
     /**
      * After the pictures were lost: every tile in view is painted in the next frame, and a
      * fly-in's planned ones now.
-     * @param isLate the GPU ground may have been handed wiped pictures since: it is built again
+     * @param isLate the GPU ground may have been handed wiped pictures since: they go too
      */
     repaintGround(isLate: boolean): void {
-      if (isLate) ctx.gpu.rebuild();
+      if (isLate) ctx.gpu.dropPictures();
       ctx.tileState.isRepaintDue = true;
       ctx.paintPlan(Infinity);
     },

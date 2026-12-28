@@ -13,10 +13,13 @@
 //   (onPicturesLost).
 // Two small sentinel canvases (one of each kind the browser makes) tell a loss that comes a moment
 // after the return. With nothing lost, nothing is written to any canvas.
+// A canvas without transparency (the fly's strips) comes back BLACK, not see-through: there a
+// pixel that is not black is the one looked at.
 import { trackedCanvases } from './memorybudget.ts';
 
 // MB of pixels kept while the page is hidden, at most (they are let go soon after the return)
-const KEEP_MOST_MB = 64;
+// (a race: 13 MB; the Story home 31; the fly's strips 70 at 844 x 390, dpr 3)
+const KEEP_MOST_MB = 96;
 // px: the side of the blocks a picture is read in (an empty block is not kept)
 const BLOCK_PX = 256;
 // px: the side of a repainted picture's thumbnail, and thumbnails or probes in a row
@@ -38,6 +41,7 @@ interface Kept {
   blocks: { x: number; y: number; image: ImageData }[];
   /** a pixel that shows, px */
   probe: { x: number; y: number };
+  isOpaque: boolean;
   state: unknown[];
   transform: DOMMatrix;
 }
@@ -90,10 +94,12 @@ export function dropLostPictures(): void {
 /**
  * The first pixel of an image that shows, an opaque one if there is any.
  * @param image the image
+ * @param isOpaque of a canvas without transparency: a pixel that is not black
  * @returns its index, or -1 for an empty image
  */
-function shownPixel(image: ImageData): number {
+function shownPixel(image: ImageData, isOpaque: boolean): number {
   const pixels = new Uint32Array(image.data.buffer);
+  if (isOpaque) return pixels.findIndex((pixel) => (pixel & 0xffffff) !== 0);
   let faint = -1;
   for (let i = 0; i < pixels.length; i++) {
     const alpha = pixels[i] >>> 24;
@@ -111,19 +117,20 @@ function shownPixel(image: ImageData): number {
  */
 function keepPicture(canvas: HTMLCanvasElement, ctx: Ctx2d): Kept | null {
   const { width, height } = canvas, blocks: Kept['blocks'] = [];
+  const isOpaque = ctx.getContextAttributes().alpha === false;
   let probe: Kept['probe'] | null = null;
   for (let y = 0; y < height; y += BLOCK_PX) {
     for (let x = 0; x < width; x += BLOCK_PX) {
       const image = ctx.getImageData(x, y, Math.min(BLOCK_PX, width - x),
         Math.min(BLOCK_PX, height - y));
-      const shown = shownPixel(image);
+      const shown = shownPixel(image, isOpaque);
       if (shown < 0) continue;
       blocks.push({ x, y, image });
       probe ??= { x: x + shown % image.width, y: y + Math.floor(shown / image.width) };
     }
   }
   if (!probe) return null;
-  return { ref: new WeakRef(canvas), width, height, blocks, probe,
+  return { ref: new WeakRef(canvas), width, height, blocks, probe, isOpaque,
     state: STATE_KEYS.map((key) => ctx[key]), transform: ctx.getTransform() };
 }
 
@@ -251,7 +258,10 @@ function wipedPictures(): Kept[] {
       Math.floor(index / PER_ROW), 1, 1);
   });
   const { data } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
-  return kept.filter((picture, index) => data[index * 4 + 3] === 0 && canvasOf(picture));
+  return kept.filter((picture, index) => {
+    const [red, green, blue, alpha] = data.subarray(index * 4, index * 4 + 4);
+    return (!alpha || (picture.isOpaque && !(red + green + blue))) && canvasOf(picture);
+  });
 }
 
 /**
