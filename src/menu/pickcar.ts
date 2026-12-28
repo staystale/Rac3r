@@ -64,5 +64,6 @@ export function changeCarOf(menu: Menu, save: StorySave, car: OwnedCar | undefin
   const other = car && pick.reasonOf(car) ? save.owned.find((each) => each !== car
     && !pick.reasonOf(each)) : undefined;
   // (the START button and the red line say which car fits: nothing said twice)
-  return { words: 'CHANGE CAR', isLit: !!other, run: () => showPickCar(menu, save, pick.reasonOf, pick.again) };
+  return { words: 'CHANGE CAR', isLit: !!other,
+    run: () => showPickCar(menu, save, pick.reasonOf, pick.again) };
 }
