@@ -37,7 +37,7 @@ export const paceFigure = (carId: string, kwPerTonne: number, ground: Ground): n
 
 // WHAT THE OTHER PARTS ARE WORTH, measured as the figure is (tools/scratch/n31-partpace.mjs, the
 // middle car): the grip SUSPENSION gives to this power, and each DRIVETRAIN level over stock
-const GRIP_WORTH: Record<Ground, number> = { tarmac: 4, mixed: 4, loose: 4 };
+const GRIP_WORTH: Record<Ground, number> = { tarmac: 2.9, mixed: 3.1, loose: 3.8 };
 const GEARS_WORTH: Record<Ground, number> = { tarmac: 1.01, mixed: 1.015, loose: 1.005 };
 // the answers, kept (a build's figures cost a few ms on a phone)
 const WORTHS = new Map<string, number>();
