@@ -31,6 +31,7 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import type { Ground } from './carpace.ts';
 import { withRankCars } from './rankcars.ts';
 import { heatOf } from './rivalmix2.ts';
+import { MANNER_KINDS } from './packstyle.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import type { DriverKind, StoryEvent } from './events.ts';
 
@@ -56,7 +57,7 @@ const EXTRA_LEAN: Partial<Record<DriverKind, number>> = { AMATEURS: -15, VETERAN
 export const OWN_SPREAD = 0.25;
 // how far a driver strays from its even place in its level's stretch, as a share of a place
 const STRAY = 0.5;
-const MANNERS: DriverKind[] = ['DIRTY', 'AGGRESSIVE', 'HOTHEADS'];
+const MANNERS: DriverKind[] = MANNER_KINDS;
 
 // the event kind each level's car looks like (rivallooks.ts typesOfField: a plain, faded car to a
 // full race design)

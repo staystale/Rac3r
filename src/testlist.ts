@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'packstyle', added: '2026-12-28', name: 'Pack styles (?packstyle=1)',
+    where: 'Story link + &packstyle=1: EVENTS > a styled event card, a STYLE line under RIVALS',
+    try: 'Read the STYLE line (DIRTY +2, QUICK +1 ...) and race it: DIRTY blocks and leans, '
+      + 'NERVOUS runs wide and locks up, CLEAN leaves room, QUICK brakes later. No STYLE line '
+      + 'on an event without one; the old +1 DIRTY words are gone.',
+    wrong: 'A rival braking less for a car ahead, the style on the wrong event, a word split over '
+      + 'two lines, the style felt as one driver only.' },
   { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
@@ -784,12 +791,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];

@@ -649,8 +649,7 @@ export const FIX = {
   ranks: atLoad('ranks'),
   // ?deals=1 (needs ?stickers; owner 12-28): the player's sponsor deals (story/dealdata.ts)
   deals: atLoad('deals') && atLoad('stickers'),
-  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
-  // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
+  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank
   challenges: atLoad('challenges') && atLoad('streetraces'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
@@ -786,8 +785,7 @@ export const FIX = {
   // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
   // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
-  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
-  // track day) pauses the game as the || button does (game/comeback.ts); off, it goes on as before
+  // ?awaypause=1 (owner 12-27): the page left during a drive pauses the game (game/comeback.ts)
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
@@ -797,4 +795,6 @@ export const FIX = {
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
   // a mix of ranks from rookies to experts, dealt as the career does (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
+  // ?packstyle=1 (owner 12-28): an event's STYLE (NERVOUS, DIRTY, CLEAN, QUICK, +1..+3) on the pack
+  packstyle: atLoad('packstyle'),
 };

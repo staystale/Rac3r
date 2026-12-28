@@ -27,6 +27,7 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
+import { stylesOf, withStyle } from '../story/packstyle.ts';
 import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars,
   withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
@@ -164,7 +165,8 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
   if (!blend || !FIX.allblend) front?.slots.forEach((slot) => {
     kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
   });
-  return kinds.length ? { ...tune, kinds } : tune;
+  const styled = withStyle(kinds, event.rivals, stylesOf(event.id));
+  return styled.length ? { ...tune, kinds: styled } : tune;
 }
 
 /**
