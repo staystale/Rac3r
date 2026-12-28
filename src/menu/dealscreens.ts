@@ -250,6 +250,7 @@ export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back
   addBar(right, progress.label, progress.figure, progress.share);
   const box = addElement(right, 'div', '', 'picker');
   addFigure(box, 'YOU GET', words.getting);
+  if (DEAL_TYPES[deal.code].reward === 'perkm') addFigure(box, 'LASTS', words.lasts);
   addFigure(box, 'EARNED SO FAR', '£' + deal.earned.toLocaleString('en-GB'));
   if (deal.spot) addFigure(box, 'STICKER ON', spotName(carId, deal.spot), MENU_COL.good);
   addFigure(box, 'ENDS', words.ends, MENU_COL.good);
