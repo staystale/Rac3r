@@ -59,6 +59,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await page.locator('#menu button', { hasText: /^MORE/ }).first().click();
   await page.waitForTimeout(800);
   await page.locator('#menu button', { hasText: /^HOMES/ }).first().click();
+  await page.waitForTimeout(1500);
   await page.locator('#menu button', { hasText: /^FLAT/i }).first().click();
   await page.waitForFunction("window.__game.level.id === 'storyhub-flat' && document.querySelector('.hmenu')",
     null, { timeout: 120000 });
