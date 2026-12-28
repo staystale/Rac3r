@@ -42,8 +42,8 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A hump or fence still on the road, a floating bank, a gap in the fence.' },
   { id: 'rankslider', added: '2026-12-28', name: 'Rivals rank slider in Test (?rankslider=1)',
     where: 'Story link + &rankslider=1&cornerpace=1: TEST MODE, a track, VS AI',
-    try: 'Under VS AI a RIVALS slider, the rank in big letters, ROOKIE to EXPERT; it stays after '
-      + 'a reload. Race at each: EXPERT drives as the career EXPERT.',
+    try: 'Under VS AI a RIVALS slider, the field in words over it: rookies and amateurs at one '
+      + 'end, experts and veterans at the other. It stays after a reload. Race at each end.',
     wrong: 'The slider with SOLO, rank not kept, no difference between ranks, other rows moved.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',

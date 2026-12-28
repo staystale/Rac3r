@@ -1,5 +1,5 @@
 // rankpage.mjs - ?rankslider on the REAL page: TEST MODE, a track, the setup with AI off and on, the
-// RIVALS slider at ROOKIE and EXPERT (pictures 440x746 and 844x390), the choice kept over a reload,
+// RIVALS slider at both ends (pictures 440x746 and 844x390), the choice kept over a reload,
 // then a race launched at EXPERT: what the drivers were dealt. Page errors are listed.
 //   CHECK_PORT=8191 node tools/rankpage.mjs <picture folder> [track text]
 import { mkdirSync } from 'node:fs';
@@ -70,7 +70,7 @@ for (const [width, height, label] of [[440, 746, '440x746'], [844, 390, '844x390
   await page.screenshot({ path: join(shotDir, `setup-${label}-ai-on-default.png`) });
   await setRank(page, 0);
   await page.screenshot({ path: join(shotDir, `setup-${label}-rookie.png`) });
-  await setRank(page, 5);
+  await setRank(page, 10);
   results[label + ' expert'] = await sliderState(page);
   await page.screenshot({ path: join(shotDir, `setup-${label}-expert.png`) });
   if (label === '440x746') {
@@ -91,7 +91,7 @@ for (const [width, height, label] of [[440, 746, '440x746'], [844, 390, '844x390
       const seen = new Set(), found = new Set(), walk = (value, depth) => {
         if (!value || typeof value !== 'object' || seen.has(value) || depth > 4) return;
         seen.add(value);
-        if (value._traits) found.add(value._traits);
+        if (value.drv?.traits) found.add(value.drv.traits);
         for (const key of Object.keys(value).slice(0, 200)) {
           try { walk(value[key], depth + 1); } catch { /* a getter not ready */ }
         }

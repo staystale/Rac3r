@@ -246,6 +246,7 @@ function paintSetupOpponents(state: SetupState) {
   wid.bAI.classList.toggle('on', state.opponents > 0);
   wid.nRow.style.display = state.opponents ? '' : 'none';
   if (wid.rRow) wid.rRow.style.display = state.opponents ? '' : 'none';
+  wid.rPaint?.();
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
   wid.dRow.style.display = state.opponents ? '' : 'none';
   wid.dName.style.display = state.opponents ? '' : 'none';
