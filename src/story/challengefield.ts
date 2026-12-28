@@ -96,5 +96,6 @@ export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   const nums = Array.from({ length: rivals }, (unused, place) => 2 + (seed + place * 17) % 97);
   return { tune: { ...streetTune(diff, rep), kinds },
     front: { ...rule, pool, names, ...(liveries ? { liveries } : {}),
-      ...(setup.isNumbered ? { nums } : {}), aims: Array(rivals).fill(figure) }, types, nums };
+      nums, aims: Array(rivals).fill(figure) }, types,
+    nums: setup.isNumbered ? nums : nums.map(() => 0) };
 }

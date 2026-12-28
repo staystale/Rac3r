@@ -32,6 +32,7 @@ import { startSlotByRep } from '../story/gridplace.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { lookOfRank, rankWords } from '../story/ranks.ts';
 import { sceneOf } from '../rivallooks.ts';
+import { isOrganised } from '../world/levels/category.ts';
 import { racingClassOf } from '../carclass.ts';
 import { ROSTER, stockPaint } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -232,7 +233,7 @@ function fieldOf(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedC
     diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)), seed: hashOf(def.id), names: def.names,
     scene: sceneOf(level ?? { id: STREET_LEVEL, endless: true }),
     yours: String(storyDress(menu, car.carId, car.id)?.paint || stockPaint(car.carId).paint),
-    isNumbered: !!type.events.length || !FIX.hwnonum,
+    isNumbered: !(FIX.hwnonum && !isOrganised(level ?? { id: STREET_LEVEL, endless: true })),
     ground: type.events.length ? groundOf(event) : 'tarmac',
     pool: type.events.length ? poolOf(event) : undefined });
 }
