@@ -6,6 +6,7 @@ import { keepOut } from "./cuts.ts";
 import { addFieldHedges, dropFieldHedges } from "./hedges.ts";
 import { FIELD_T, FIELD_SURF, HEDGE_W, pickW } from "./fieldkinds.ts";
 import type { LevelObj } from '../cones/coneTypes.ts';
+import { zonesChanged } from '../world/zones.ts';
 import type { HwPose, KeepRect, HwState, HwLevel } from './hwtypes.ts';
 import type { FieldPlot } from './hedgesquares.ts';
 import type { Point, Surface } from '../world/types.ts';
@@ -66,7 +67,7 @@ export function clearFields(level: HwLevel, rect: KeepRect) {
       list.push(...kept);
     }
   };
-  prune(level.zones); prune(level.barriers); prune(level.props); prune(level.lanes);
+  prune(level.zones); zonesChanged(); prune(level.barriers); prune(level.props); prune(level.lanes);
   prune(level._hw.keep); prune(level.cones || []); prune(level._hw.looseNew || []);
   level.solidsDirty = true;
   dropFieldHedges(level, ids);

@@ -49,17 +49,23 @@ function freeStep(even: Even, now: number, raw: number): number {
     even.clock += raw;
     return raw;
   }
+  // (a window of nothing but long frames has no mean to follow: they are shown as they are)
+  if (!even.few.length) {
+    even.clock += raw;
+    return raw;
+  }
   const mean = even.few.reduce((total, one) => total + one, 0) / even.few.length;
   const wanted = mean + PAY_BACK * (now - even.clock - mean);
   const step = Math.max((1 - REACH) * mean, Math.min((1 + REACH) * mean, wanted));
   even.clock += step;
-  // (a long way from the real clock - a pause, a long stall: take it up)
-  if (Math.abs(now - even.clock) > 2000 / 60) {
+  // (a long way behind the real clock - a long stall: take it up at once; a game clock AHEAD of
+  // the real one is paid back by smaller steps, never by a step below zero)
+  if (now - even.clock > 2000 / 60) {
     const jump = now - even.clock;
     even.clock = now;
     return step + jump;
   }
-  return step;
+  return Math.max(0, step);
 }
 
 /**

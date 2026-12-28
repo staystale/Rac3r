@@ -1,7 +1,11 @@
 // _n32wheelcache.mjs - ?wheelcache proved: the zone lookup with the switch on against the same
 // lookup with it off, at the wheels of every car and at scattered points round the player, over a
 // drive on several levels. Differences must be 0. Also times the lookup both ways.
-// env: LEVELS (comma list) SECONDS (20) AI (5) WEATHER HOUR (highway only)
+// env: LEVELS (comma list) SECONDS (20) AI (5)
+//   WEATHER=<mode> HOUR=<h>  relaunch the level in that weather and hour (the highway is then
+//                            driven by the highway weaver)
+//   MUTATE=1                 the level's zones taken out, put in and changed in play, the index
+//                            told as the writers tell it (zonesChanged), points compared each time
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 
 const env = process.env;
@@ -21,13 +25,30 @@ try {
     await page.waitForTimeout(1500);
     await page.touchscreen.tap(220, 373);
     await page.waitForTimeout(2500);
-    const out = await page.evaluate((seconds) => new Promise(async (done) => {
+    if (env.WEATHER) {
+      await page.evaluate(([lv, ai, mode, hour]) => window.__game.launch(lv, 'pugoat-406est',
+        { ai, diff: 2, traffic: 1, weather: { mode, season: 0 }, time: hour }),
+      [level, AI, env.WEATHER, +(env.HOUR ?? 23)]);
+      await page.waitForTimeout(3500);
+    }
+    const out = await page.evaluate(([seconds, mutate, isHw, drive]) => new Promise(async (done) => {
       const { FIX } = await import('/src/core/fixes.ts');
       const zones = await import('/src/world/zones.ts');
       const wear = await import('/src/world/wear.ts');
       const game = window.__game;
-      const stat = { points: 0, zoneDiff: 0, groundDiff: 0, wheelDiff: 0, onMs: 0, offMs: 0, level: game.level.id,
-        zones: game.level.zones.length, moved: 0, startX: game.car.x, startY: game.car.y, first: '' };
+      if (drive && isHw) {
+        const H = await import('/src/highwayrace.ts');
+        const A = { ...await import('/src/ai/circuit.ts'), ...await import('/src/ai/traits.ts') };
+        const drv = A.createAIDriver(game.level, A.aiTraits(4, 0, 1));
+        game.input.update = () => {
+          const others = [...game.ai.map((one) => one.car), ...(game.traffic ? game.traffic.cars : [])];
+          H.hwFrames(game.level, [game.car, ...others]);
+          return { ...drv.drive(game.car, 1 / 60, { cars: others }), reverse: 0, shiftUp: false, shiftDown: false };
+        };
+      }
+      const stat = { points: 0, zoneDiff: 0, groundDiff: 0, wheelDiff: 0, onMs: 0, offMs: 0,
+        level: game.level.id, zones: game.level.zones.length, moved: 0, startX: game.car.x,
+        startY: game.car.y, first: '', mutations: 0, wet: game.weather ? game.weather.wetness : -1 };
       const ask = (x, y) => {
         FIX.wheelcache = true;
         let t0 = performance.now();
@@ -44,9 +65,26 @@ try {
         if (c !== c2) stat.wheelDiff++;
       };
       const end = performance.now() + seconds * 1000;
-      let seed = 12345;
+      let seed = 12345, tickNo = 0;
       const random = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      /** takes a zone out of the middle, puts a moved copy in, resizes another: lengths kept */
+      const mutate1 = () => {
+        const list = game.level.zones;
+        if (list.length < 3) return;
+        const at = 1 + Math.floor(random() * (list.length - 2)), other = Math.floor(random() * list.length);
+        const copy = { ...list[other], x: list[other].x + (random() - 0.5) * 30, y: list[other].y + (random() - 0.5) * 30 };
+        delete copy._r; delete copy._co; delete copy._si;
+        list.splice(at, 1);
+        list.push(copy);                     // same length, other contents
+        const target = list[Math.floor(random() * list.length)];
+        target.w *= 0.5 + random(); target.h *= 0.5 + random();  // a zone resized in place
+        delete target._r;
+        zones.zonesChanged();
+        stat.mutations++;
+      };
       const tick = () => {
+        tickNo++;
+        if (mutate && tickNo % 10 === 0) mutate1();
         const cars = [game.car, ...game.ai.map((one) => one.car), ...(game.traffic ? game.traffic.cars : [])];
         for (const car of cars) {
           const cos = Math.cos(car.heading), sin = Math.sin(car.heading);
@@ -55,17 +93,16 @@ try {
           }
         }
         for (let n = 0; n < 40; n++) ask(game.car.x + (random() - 0.5) * 120, game.car.y + (random() - 0.5) * 120);
-        // (the edges: 3 m either side of every zone's own centre line near the car)
         const near = game.level.zones.filter((z) => Math.abs(z.x - game.car.x) < 200 && Math.abs(z.y - game.car.y) < 200).slice(0, 6);
         for (const z of near) for (const [dx, dy] of [[z.w / 2, 0], [-z.w / 2, 0], [0, z.h / 2], [0, -z.h / 2]]) ask(z.x + dx, z.y + dy);
         stat.moved = Math.hypot(game.car.x - stat.startX, game.car.y - stat.startY);
-        if (performance.now() < end) setTimeout(tick, 30); else done(stat);
+        if (performance.now() < end) setTimeout(tick, 30); else { stat.zonesEnd = game.level.zones.length; done(stat); }
       };
       tick();
-    }), SEC);
-    console.log(`${out.level}: ${out.zones} zones, car moved ${out.moved.toFixed(0)} m, ${out.points} points: zoneAt differences ${out.zoneDiff}, `
-      + `groundSurfaceAt ${out.groundDiff}, wheelSurfaceAt ${out.wheelDiff} | time on ${out.onMs.toFixed(0)} ms, off ${out.offMs.toFixed(0)} ms ${out.first}`
-      + ` | errors ${errors.length ? errors[0] : 'none'}`);
+    }), [SEC, env.MUTATE === '1', level === 'highway', !!env.WEATHER]);
+    console.log(`${out.level}${env.WEATHER ? ' ' + env.WEATHER : ''}${env.MUTATE === '1' ? ' MUTATED' : ''}: ${out.zones} -> ${out.zonesEnd} zones, car moved ${out.moved.toFixed(0)} m, `
+      + `${out.mutations} zone changes, ${out.points} points: zoneAt differences ${out.zoneDiff}, groundSurfaceAt ${out.groundDiff}, `
+      + `wheelSurfaceAt ${out.wheelDiff} | time on ${out.onMs.toFixed(0)} ms, off ${out.offMs.toFixed(0)} ms ${out.first} | errors ${errors.length ? errors[0] : 'none'}`);
     await ctx.close();
   }
 } finally {

@@ -298,9 +298,17 @@ const ZONE_CELL_M = 16, MOST_ZONE_CELLS = 5000, REACH_HAIR = 1e-6;
 // (a level with this few zones is asked of them all: the index would cost more than it saves)
 const FEWEST_INDEXED = 24;
 /** The level's zones filed by cell, with the box each cell range was made from. */
-interface ZoneIndex { list: Zone[]; length: number; first?: Zone; middle?: Zone; last?: Zone;
-  reach: Float64Array; cells: Map<number, Zone[]> }
+interface ZoneIndex { list: Zone[]; length: number; version: number; first?: Zone; middle?: Zone;
+  last?: Zone; reach: Float64Array; cells: Map<number, Zone[]> }
 let zoneIndex: ZoneIndex | null = null;
+// bumped by whoever takes zones out of the list or changes one in place (the highway's rebuild and
+// the field clearing, which keep the array): a push changes its length, which is seen
+let zoneVersion = 0;
+
+/** Tells the zone index the list was changed other than by adding zones (?wheelcache). */
+export function zonesChanged(): void {
+  zoneVersion++;
+}
 
 /**
  * The half sizes (m) of a box round a zone's centre that holds every point it can answer for.
@@ -318,7 +326,8 @@ function zoneReach(zone: Zone): [number, number] {
 function indexOfZones(list: Zone[]): ZoneIndex {
   const length = list.length, middle = list[length >> 1], last = list[length - 1];
   const old = zoneIndex;
-  if (old && old.list === list && old.length === length && old.first === list[0]
+  if (old && old.list === list && old.length === length && old.version === zoneVersion
+    && old.first === list[0]
     && old.middle === middle && old.last === last) return old;
   const reach = new Float64Array(length * 4);
   for (let i = 0; i < length; i++) {
@@ -327,7 +336,8 @@ function indexOfZones(list: Zone[]): ZoneIndex {
     reach[i * 4] = zone.x - halfW - REACH_HAIR; reach[i * 4 + 1] = zone.y - halfH - REACH_HAIR;
     reach[i * 4 + 2] = zone.x + halfW + REACH_HAIR; reach[i * 4 + 3] = zone.y + halfH + REACH_HAIR;
   }
-  zoneIndex = { list, length, first: list[0], middle, last, reach, cells: new Map() };
+  zoneIndex = { list, length, version: zoneVersion, first: list[0], middle, last, reach,
+    cells: new Map() };
   return zoneIndex;
 }
 
