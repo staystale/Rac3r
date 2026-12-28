@@ -19,7 +19,7 @@ export interface WearTiles {
 // showing until repainted within TILE_BUDGET. Dirty cells are drained at most every WEAR_DRAIN s,
 // which batches a drift that changes many cells into one repaint of the tiles involved.
 const WEAR_DRAIN = 0.15;
-// ?rainpaint: s between two batches of squares of a puddle drying away (one small square each)
+// ?rainpaint: s between two batches of the squares drying away (each is one small square of a puddle)
 const SLOW_DRAIN = 0.75;
 let slowDrainT = 0;
 
