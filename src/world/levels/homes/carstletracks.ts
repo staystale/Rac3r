@@ -70,6 +70,7 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
  * tools/carstlecheck.mjs; the lap (s) is MEASURED by tools/scratch/_carstleai.mjs: the race AI at
  * the EXPERT rank (skill 0.785) in a hatch-rwd, the same car on all three, flying laps in the real
  * game (A 61.8-63.5, B 47.5-49.7, C 50.0-51.7); a few words.
+ */
 export const TRACK_FACTS: Record<CarstleTrackKey, { lengthM: number; corners: number;
   lapS: number; words: string }> = {
   a: { lengthM: 1330, corners: 8, lapS: 62, words: 'FAST AND FLOWING' },
