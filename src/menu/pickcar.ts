@@ -1,5 +1,5 @@
-// menu/pickcar.ts - CHOOSE YOUR CAR (?onecard; owner 12-28): before a one-off race or the first round
-// of a championship you may pick which of your cars goes. CHANGE CAR on a card's car box opens the
+// menu/pickcar.ts - CHOOSE YOUR CAR (?onecard): before a one-off race or the first round of a
+// championship you may pick which of your cars goes. CHANGE CAR on a card's car box opens the
 // list: the cars that fit first with the tick, the others below, dim, with their reason; a pick is
 // the car at home (the garage's own pick, switchHomeCar) and the card is drawn again.
 import { addButton, addElement } from './widgets.ts';
