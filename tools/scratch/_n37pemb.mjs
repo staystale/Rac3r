@@ -73,7 +73,7 @@ while (t < 400 && laps.length < 3) {
   }
   if (isFinite(q.dist)) prev = q.trackDist;
   // (the line the driver follows: where it is on its own planned path, and what state it is in)
-  if (count >= 1 && laps.length === 1 && q.trackDist > 300 && q.trackDist < 450 && stepNo % 40 === 0) {
+  if (count >= 1 && laps.length === 1 && q.trackDist > 395 && q.trackDist < 500 && stepNo % 30 === 0) {
     const pts = (drv.state.path || drv.line || { pts: [] }).pts, i = drv.state.i ?? 0, w = pts[Math.min(pts.length - 1, Math.max(0, i))];
     const lh = querySubtrack(st, w.x, w.y);
     probe.push(`s ${q.trackDist.toFixed(0)} line is ${(lh.dist).toFixed(1)} m from the centre (${lh.side}), car heading ${(car.heading * 57.3).toFixed(0)} deg yaw ${(car.yawRate).toFixed(2)} slip ${(Math.atan2(car.vy, car.vx) * 57.3 - car.heading * 57.3).toFixed(0)}; car (${car.x.toFixed(0)}, ${car.y.toFixed(0)}) ${(Math.hypot(car.vx, car.vy) * 3.6).toFixed(0)} km/h road dist ${q.dist.toFixed(1)} | line idx ${i} of ${pts.length} at (${w.x.toFixed(0)}, ${w.y.toFixed(0)}) R ${w.R.toFixed(0)} | state vT ${(drv.state.vT * 3.6).toFixed(0)} mist ${drv.state.mist ? 'Y' : '-'} dodge ${(drv.state.dodge || 0).toFixed(1)} follow ${drv.state.follow ? 'Y' : '-'} cap ${drv.state.cap} | thr ${input.throttle.toFixed(2)} brk ${input.brake.toFixed(2)} steer ${input.steer.toFixed(2)}`);
