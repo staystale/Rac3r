@@ -131,11 +131,14 @@ function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: Car
   view: OfferView): HTMLButtonElement[] {
   const row = addElement(right, 'div', '');
   row.style.cssText = 'display:grid;grid-template-columns:repeat(' + (isCompactMenu() ? 3 : 2)
-    + ',1fr);gap:4px;margin:6px 0';
+    + ',1fr);gap:4px;margin:4px 0';
   return spotsOnCar(carId).map((spot) => {
     const held = brandOf(worn[spot.id] ?? '');
-    const button = addButton(menu, row, spot.name + '<br><span style="font-size:9px;color:'
-      + '#9fdc8a">' + (held ? held.name : 'FREE') + '</span>', () => {
+    // (on a short screen a free spot is one line: the car shows what is free)
+    const second = held ? '<br><span style="font-size:9px;color:#9fdc8a;display:block;'
+      + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + held.name + '</span>'
+      : isCompactMenu() ? '' : '<br><span style="font-size:9px;color:#9fdc8a">FREE</span>';
+    const button = addButton(menu, row, spot.name + second, () => {
       view.spot = spot.id;
       view.refresh();
     });
@@ -173,13 +176,14 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
   const buttons = words.needsSpot ? addSpotButtons(menu, left, carId, worn, view) : [];
   const note = addElement(right, 'div', '', 'sub');
-  const sign = addButton(menu, addElement(right, 'div', '', 'row'), 'SIGN ✓', () => {
+  const actions = addElement(right, 'div', '', 'row');
+  const sign = addButton(menu, actions, 'SIGN ✓', () => {
     signOffer(menu, save, offer, view.spot, back);
   }, 'go');
   sign.style.flex = '1 1 0';
+  addButton(menu, actions, '◀ BACK', back).style.flex = '1 1 0';
   view.refresh = () => refreshOffer(menu, { offer, state, carId, worn, view, lift, buttons,
     note, sign });
-  addButton(menu, right, '◀ BACK', back);
   view.refresh();
 }
 
