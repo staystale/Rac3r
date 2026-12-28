@@ -14,6 +14,17 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'carstle', added: '2026-12-28', name: 'Buy the Carstle, pick its track (?carstle=1)',
+    where: 'Story link + &homebuy=1&carstle=1: MORE, HOMES, THE CARSTLE, BUY (rep 1500, £400,000)',
+    try: 'BUY shows PICK YOUR TRACK: three outlines with length, corners and a rough lap. Tap one: '
+      + 'its name, the big outline, THIS CAN'T BE CHANGED, LOCK IT IN (in full or the mortgage). '
+      + 'Back out or close the game before it: nothing bought. After it: the Carstle with your '
+      + 'track round the castle; EVENTS, THE CARSTLE TRACK, drives it as free laps in your car '
+      + '(lap time only, nothing kept); HOME in the pause menu comes back.',
+    wrong: 'A purchase with no track or a track with no purchase, a track after a reload or a '
+      + 'save code that is not the one locked, a wall, tree, tower or moat on the road, a car '
+      + 'stuck at the gate or the start, a page error, or the look-only Carstle changed without '
+      + 'the switch.' },
   { id: 'homeshow', added: '2026-12-26', name: 'Homes from outside (?homeshow=flat)',
     where: 'Story link + &homeshow=flat (or terrace, semi, detached, mansion, carstle): STORY',
     try: 'Your home is shown as that house from above: its plot, parking for your cars, the '
