@@ -45,6 +45,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _skillK?: number;   // the skill part of its driven ratio
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)
+  nameWhole?: boolean;   // ?challenges: the name is the challenge's, printed whole (racername.ts)
   // the levels it was launched at (its class by them - carclass.ts classMates)
   levels?: CarLevels | null;
   // ?buildlist: the race version picked (a build key; null: the road car), its class is that, not

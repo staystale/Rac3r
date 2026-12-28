@@ -11,7 +11,9 @@ import { carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { showSeriesUpgrade } from './cardupgrade.ts';
 import { showSeriesTyres } from './seriestyres.ts';
 import { popQuestion } from './milestonecard.ts';
-import { addRounds, addRow, addStanding, carForSeries, startRound } from './eventcard.ts';
+import { addClearMore } from './clearmore.ts';
+import { addGridUp, addRounds, addRow, addStanding, carForSeries, factsColumn, moreDrivers,
+  startRound } from './eventcard.ts';
 import { suitableCars } from '../story/eventcar.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
@@ -24,7 +26,8 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import {
-  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, clearPane, isClear, twoColumns,
+  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, clearPane, isClear, roundLaps,
+  twoColumns,
 } from './clearcards.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
@@ -116,7 +119,7 @@ function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: ()
  * @param ways the card again, and the home
  */
 function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
-  ways: { again: () => void; home: () => void }): void {
+  ways: Ways): void {
   const { event, record } = series, save = storyStore().save!;
   const car = carForSeries(save, record);
   const blocked = blockedBy(event, car);
@@ -140,7 +143,7 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
  * @param more the card again and the home, and whether REPAIR is the main button
  */
 function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
-  more: { ways: { again: () => void; home: () => void }; isMended: boolean }): void {
+  more: { ways: Ways; isMended: boolean }): void {
   const { ways, isMended } = more, save = storyStore().save!;
   const car = carForSeries(save, series.record);
   const grid = addElement(panel, 'div', '');
@@ -152,9 +155,17 @@ function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     addRepairMain(menu, grid, { save, car, again: ways.again });
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
+  if (ways.more) {
+    // (two across on a phone: the words must fit on one line)
+    const moreButton = addButton(menu, grid, ways.more.words, ways.more.run);
+    moreButton.style.cssText += ';padding:12px 8px;font-size:14px';
+  }
   const isAlone = isMended || !(car && isLocked(car));
-  if (isAlone && columns === 2) bail.style.gridColumn = '1 / -1';
+  if (isAlone && columns === 2 && !ways.more) bail.style.gridColumn = '1 / -1';
 }
+
+/** What the card's buttons need: the card again, the home, and (?onecard) MORE INFO. */
+interface Ways { again: () => void; home: () => void; more?: { words: string; run: () => void } }
 
 /**
  * The tyres and UPGRADE buttons: the clear cards say TYRES on one line, as the event card does.
@@ -167,7 +178,8 @@ function addTyresAndUpgrade(menu: Menu, grid: HTMLElement,
   const { car, again } = info;
   if (isClear()) addTyreButton(menu, grid, info);
   else addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, again));
-  addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, again));
+  addButton(menu, grid, FIX.onecard ? 'UPGRADES' : 'UPGRADE',
+    () => showSeriesUpgrade(menu, car, again));
 }
 
 /**
@@ -210,16 +222,19 @@ function addTyreWarning(facts: HTMLElement, event: StoryEvent, record: EventReco
  * @param series the series under way
  * @param home shows the home (free again, after a bail out)
  */
-export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void): void {
+export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void,
+  isMore = false): void {
   const { event, record } = series, panel = pane(menu, true);
   const car = carForSeries(storyStore().save!, record);
   const again = () => {
     const save = storyStore().save, now = save ? activeSeries(save) : null;
-    if (now) showBetweenRounds(menu, now, home);
+    if (now) showBetweenRounds(menu, now, home, isMore);
     else home();
   };
   if (isClear()) {
-    showClearBetween(menu, series, { again, home });
+    const more = FIX.onecard ? { words: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+      run: () => showBetweenRounds(menu, series, home, !isMore) } : undefined;
+    showClearBetween(menu, series, { again, home, more }, isMore);
     return;
   }
   addElement(panel, 'h2', event.name);
@@ -294,21 +309,37 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
  * @param series the series under way
  * @param ways the card again, and the home
  */
-function showClearBetween(menu: Menu, series: ActiveSeries,
-  ways: { again: () => void; home: () => void }): void {
+function showClearBetween(menu: Menu, series: ActiveSeries, ways: Ways, isMore: boolean): void {
   const { event, record } = series, panel = pane(menu, true);
   const car = carForSeries(storyStore().save!, record);
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', event.name);
   addRoundRows(left, event, record);
+  addGridUp(left, event, record);
   const standing = standingOf(record, event), reason = blockedBy(event, car);
-  addFactsBox(menu, isCompactMenu() ? left : right, { save: storyStore().save!, event, car,
+  addFactsBox(menu, factsColumn(left, right), { save: storyStore().save!, event, car,
     old: undefined,
     standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
     words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
   addTyreStopper(right, event, record, car);
   addButtons(menu, right, series, ways);
+  if (isMore) addBetweenMore(panel, series, car);
+}
+
+/**
+ * MORE INFO between rounds (?onecard): the same block as the card before round 1, so the limits
+ * stay in view while you upgrade (the grid and the rivals are on top of the card).
+ * @param panel the pane
+ * @param series the series under way
+ * @param car the car the season is run in
+ */
+function addBetweenMore(panel: HTMLElement, series: ActiveSeries, car: OwnedCar | undefined):
+void {
+  const { event, record } = series;
+  addClearMore(panel, { save: storyStore().save!, event, car, shown: record, seasonWords: '',
+    laps: event.venues.map((unused, index) => roundLaps(event, index)),
+    drivers: moreDrivers(event, record), isFieldUp: true });
 }
 
 /**

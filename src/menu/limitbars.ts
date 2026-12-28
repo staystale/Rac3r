@@ -10,7 +10,7 @@ import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
-import { LIMIT_STATS, specOf } from '../story/events.ts';
+import { LIMIT_STATS, playerLimitOf, specOf } from '../story/events.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { OwnedCar } from '../story/save.ts';
 
@@ -121,11 +121,13 @@ function addStatBar(box: HTMLElement, view: StatView,
   const block = addElement(box, 'div', '');
   block.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 3 : 5) + 'px';
   const head = addElement(block, 'div', '');
-  head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0;
-  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '15px';
-  addElement(head, 'div', sayingWords(view, top)).style.cssText = `font-size:14px;color:${
-    view.saying.colour}`;
+  head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:6px';
+  const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0, isOne = FIX.onecard;
+  // (?onecard: one line each, the part's long names and the limit words side by side)
+  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.cssText = 'white-space:nowrap;'
+    + `font-size:${isOne ? 14 : 15}px`;
+  addElement(head, 'div', sayingWords(view, top)).style.cssText = `font-size:${isOne ? 13 : 14
+  }px;color:${view.saying.colour}` + (isOne ? ';white-space:nowrap' : '');
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
   for (let pip = 1; pip <= LEVEL_MAX; pip++) addPip(bar, view, { pip, level, rival: spec.rival });
@@ -154,11 +156,14 @@ function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | nu
  * @param box the bars' box
  * @param rivals the rivals' levels
  */
-function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>): void {
+function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>,
+  isSame = false): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  addElement(row, 'div', 'RIVALS UP TO', 'sub').style.flex = 'none';
-  const words = addElement(row, 'div', LIMIT_STATS.filter((stat) => rivals[stat] !== undefined)
+  // (?statlimits: the rivals' limits are yours: one row says so, the list only where it differs)
+  addElement(row, 'div', isSame ? 'RIVALS' : 'RIVALS UP TO', 'sub').style.flex = 'none';
+  const words = addElement(row, 'div', isSame ? 'SAME LIMITS' : LIMIT_STATS
+    .filter((stat) => rivals[stat] !== undefined)
     .map((stat) => stat.toUpperCase() + ' ' + rivals[stat]).join(' · '));
   words.style.cssText = 'font-size:14px;text-align:right';
 }
@@ -204,6 +209,29 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
 }
 
 /**
+ * The event's own limits read against a car's levels, for a car no build of which fits the event
+ * (limitsOf has nothing then): each level up to the limit is allowed.
+ * @param event the event
+ * @param levels the car's levels
+ * @returns the limits, or null when the event limits no part
+ */
+function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
+  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
+  if (!limit) return null;
+  const out = { goal: {}, allowed: {}, more: {}, take: {} } as unknown as {
+    goal: Record<string, number>; allowed: Record<string, boolean[]>;
+    more: Record<string, number>; take: Record<string, number | null> };
+  for (const stat of LIMIT_STATS) {
+    const top = limit[stat] ?? LEVEL_MAX;
+    out.goal[stat] = Math.min(levels[stat], top);
+    out.allowed[stat] = Array.from({ length: LEVEL_MAX }, (unused, index) => index < top);
+    out.more[stat] = Math.max(0, top - levels[stat]);
+    out.take[stat] = levels[stat] > top ? top : null;
+  }
+  return out as unknown as CarLimits;
+}
+
+/**
  * The bars of a car against an event with a level rule, and the rivals' usual level under them.
  * @param panel the pane
  * @param event the event
@@ -212,12 +240,17 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
  * however far its levels come off): the caller keeps the class rows only
  */
 export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): boolean {
-  const limits = limitsOf(event, car.carId, car.levels), rule = specOf(event);
+  // (?onecard: a car that cannot fit the event however far it is taken down still shows the
+  // event's own limits)
+  const limits = limitsOf(event, car.carId, car.levels)
+    ?? (FIX.onecard ? plainLimits(event, car.levels) : null), rule = specOf(event);
   if (!limits || !rule) return false;
   const box = addElement(panel, 'div', '');
   const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
     .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
   addStatBars(box, car.levels, limits, rivals);
-  addRivalsLine(box, rivals);
+  const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
+    || rule[stat]!.top === rule[stat]!.aiTop);
+  addRivalsLine(box, rivals, isSame);
   return true;
 }

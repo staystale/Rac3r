@@ -58,7 +58,7 @@ for (const type of TYPES.filter((t) => t.events.length)) {
   const def = C.challengesOf(type.slug, type.name, 0)[1];
   const event = C.challengeEvent(def, type.events, car);
   if (!event) { console.log('note ' + type.name + ': the Coarsa fits none of its events'); continue; }
-  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands, seed: C.hashOf(def.id) });
+  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands, seed: C.hashOf(def.id), names: def.names });
   const figure = paceFigure(roadIdOf(car.carId), specAt(car.carId, car.levels).kwPerTonne, groundOf(event));
   check(type.name + ' field: aims all at your figure, one dial set a rival',
     field.front.aims.every((a) => a === figure) && field.tune.kinds.length === def.rivals);

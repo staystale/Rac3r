@@ -223,7 +223,7 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
 function fieldOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar, event: StoryEvent) {
   const save = storyStore().save!;
   return challengeField(def.rank, def.rivals, car, { rep: save.rep, bands: event.bands,
-    diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)), seed: hashOf(def.id),
+    diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)), seed: hashOf(def.id), names: def.names,
     ground: type.events.length ? groundOf(event) : 'tarmac',
     pool: type.events.length ? poolOf(event) : undefined });
 }
