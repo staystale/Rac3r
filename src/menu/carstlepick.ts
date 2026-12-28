@@ -16,7 +16,7 @@ import type { Menu } from '../menu.ts';
 
 // the outline's colours: the park, the moat, the castle, the car yard, the road and its start bar
 const PARK = '#4d7a3c', MOAT = '#4a7a9e', CASTLE = '#a8a69e', YARD = '#b4a078', ROAD = '#ffc83c';
-const ROAD_RIM = '#14161b', START_BAR = '#ffffff';
+const ROAD_RIM = '#14161b', START_BAR = '#ffffff', GOLD = '#ffc83c';
 // m: the grounds the outline always shows (the moat's outer edges and the car yard below it)
 const GROUNDS = { x0: -50, x1: 50, y0: -68, y1: 49 };
 
@@ -106,22 +106,36 @@ const lapWords = (seconds: number): string => Math.floor(seconds / 60) + ':'
 function addTrackCard(menu: Menu, box: HTMLElement, key: CarstleTrackKey, pick: () => void): void {
   const facts = TRACK_FACTS[key];
   const button = addButton(menu, box, '', pick, 'hcap hnext hview big');
-  button.style.cssText += ';display:flex;gap:10px;align-items:center;padding:6px';
+  // (important: the menu's own button rules would stack the pieces)
+  important(button, [['display', 'flex'], ['flex-direction', 'row'], ['align-items', 'center'],
+    ['gap', '10px'], ['padding', '6px'], ['text-align', 'left']]);
   const canvas = addElement(button, 'canvas', '') as HTMLCanvasElement;
   canvas.width = 400;
   canvas.height = 236;
-  canvas.style.cssText = 'width:200px;height:118px;flex:none';
+  important(canvas, [['width', '200px'], ['height', '118px'], ['flex', 'none']]);
   drawOutline(canvas, key);
   const side = addElement(button, 'div', '');
-  side.style.cssText = 'flex:1;min-width:0;text-align:left';
-  addElement(side, 'div', TRACKS[key].name);
+  important(side, [['flex', '1'], ['min-width', '0'], ['text-align', 'left']]);
+  const name = addElement(side, 'div', TRACKS[key].name);
+  important(name, [['font-size', '11px'], ['letter-spacing', '0'], ['text-align', 'left']]);
   for (const [left, right] of [['LENGTH', facts.lengthM + ' M'], ['CORNERS', String(facts.corners)],
     ['LAP', lapWords(facts.lapS)]]) {
     const row = addElement(side, 'div', '', 'hrow');
-    addElement(row, 'span', left);
-    addElement(row, 'span', right).style.color = '#ffc83c';
+    important(addElement(row, 'span', left), [['font-size', '9px']]);
+    const value = addElement(row, 'span', right);
+    important(value, [['font-size', '9px'], ['color', GOLD]]);
   }
-  addElement(side, 'div', facts.words);
+  const words = addElement(side, 'div', facts.words);
+  important(words, [['font-size', '8px'], ['text-align', 'left']]);
+}
+
+/**
+ * Sets styles that win over the menu's own rules.
+ * @param element the element
+ * @param styles [property, value] pairs
+ */
+function important(element: HTMLElement, styles: string[][]): void {
+  for (const [property, value] of styles) element.style.setProperty(property, value, 'important');
 }
 
 /**
@@ -158,7 +172,7 @@ function showTrackLock(menu: Menu, home: Home, ways: ViewWays, key: CarstleTrack
   const canvas = addElement(picture, 'canvas', '') as HTMLCanvasElement;
   canvas.width = 800;
   canvas.height = 460;
-  canvas.style.cssText = 'width:100%;height:auto';
+  important(canvas, [['width', '100%'], ['height', 'auto']]);
   drawOutline(canvas, key);
   addInfo(box, "THIS CAN'T BE CHANGED", []);
   const done = (buy: (target: typeof save, bought: Home, track: string) => string | null) => () => {
