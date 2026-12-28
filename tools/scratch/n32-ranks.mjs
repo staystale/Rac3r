@@ -36,6 +36,7 @@ function carsOf(front, entries, ranks, seed, ground) {
 const stockShare = (cars) => (mean(cars.map((car) => (car.ups.some((up) => up > 0) ? 0 : 1))) * 100).toFixed(0) + '%';
 const byRank = (cars) => RANKS.map((rank) => { const own = cars.filter((car) => car.rank === rank); return own.length ? rank + ' ' + own.length + ' cars, stock ' + stockShare(own) + ', ' + STATS.map((unused, at) => mean(own.map((car) => car.ups[at])).toFixed(1)).join('/') : ''; }).filter(Boolean).join(' | ');
 const rankCount = (ranks) => RANKS.map((rank) => ranks.filter((each) => each === rank).length).slice(0, 4).join('/') + (ranks.some((rank) => RANKS.indexOf(rank) > 3) ? '+' + ranks.filter((rank) => RANKS.indexOf(rank) > 3).length : '');
+if (process.env.NORANKCARS) { const { RANK_CARS } = await import('../../src/story/rankcars.ts'); for (const rank of Object.keys(RANK_CARS)) delete RANK_CARS[rank]; }
 let over = 0, out = 0, wheels = 0;
 if (!process.env.STREETS) {
   const all = Object.fromEntries(REPS.map((rep) => [rep, []])), odd = Object.fromEntries(REPS.map((rep) => [rep, []])), folk = Object.fromEntries(REPS.map((rep) => [rep, []]));
@@ -59,7 +60,7 @@ if (!process.env.STREETS) {
         for (const car of cars) {
           if (limit && STATS.some((stat) => car.levels[stat] > limit[stat])) over++;
           const own = racingClassOf(car.id, car.levels);
-          if (event.bands.length && !event.roadCars && !(own && event.bands.includes(bandKeyOf(own)))) out++;
+          if (event.bands.length && !event.roadCars && !(own && event.bands.includes(bandKeyOf(own)))) { out++; const base = racingClassOf(car.id, stockLevels(car.id)); console.log('OUT ' + event.id + ' rep ' + rep + ' ' + car.rank + ' ' + car.id + ' ' + STATS.map((stat) => car.levels[stat]).join('/') + ' is ' + (own ? bandKeyOf(own) : 'none') + ', at stock ' + (base ? bandKeyOf(base) : 'none') + ', event ' + event.bands.join('+')); }
           if (car.drive) wheels++;
         }
       }
