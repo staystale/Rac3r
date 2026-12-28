@@ -33,7 +33,7 @@ function signed(code, brandHint) {
   check(!!deal, code + ' signs');
   return { save, deal, row };
 }
-const brandRun = (deal, extra = {}) => ({ ...good, make: deal.brand, tyreBrand: deal.brand, ...extra });
+const brandRun = (deal, extra = {}) => ({ ...good, make: deal.brand, tyreBrand: deal.brand, ground: deal.param === 'tarmac' ? 'tarmac' : 'loose', ...extra });
 
 for (const code of D.WIRED_CODES) {
   const { save, deal } = signed(code);
@@ -49,7 +49,9 @@ for (const code of D.WIRED_CODES) {
   const type = D.DEAL_TYPES[code];
   if (['bonus', 'flat', 'show'].includes(type.reward) || code === 'P2') check(gain > 0, code + ' pays a run that meets its condition: ' + gain);
   if (type.reward === 'perkm') check(deal.km > 0, code + ' counts km');
-  check(save.deals.done.length === 1 && save.deals.done[0].count === 2, code + ' counts events');
+  // (a deal of one event, a free-sets or clear-it deal, ended with the first)
+  const events = deal.length > 1 ? 2 : 1;
+  check(save.deals.done.length === 1 && save.deals.done[0].count === events, code + ' counts events');
   // the pay is under the cap
   const sum = paid.lines.filter((line) => !line.isBonus).reduce((total, line) => total + line.amount, 0);
   check(sum <= win * 0.6 + 1, code + ' under the 60 % cap');
