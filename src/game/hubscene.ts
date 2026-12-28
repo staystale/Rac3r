@@ -230,8 +230,8 @@ export function zoomBack(): void {
 
 /**
  * After a change of scene (?homebuy VIEW and the way back): keeps the picture blurred and dimmed,
- * as the fly does, until the ground in the held view is painted (the fly's own tile preparation), so
- * nobody sees unpainted ground; then lets go and calls on.
+ * as the fly does, until the ground in the held view is painted (the fly's own tile preparation),
+ * so nobody sees unpainted ground; then lets go and calls on.
  * @param done called when the ground is ready
  */
 export function readyView(done: () => void): void {
