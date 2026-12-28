@@ -55,6 +55,16 @@ export function racerLabel(racer: ResultRow, profile: Profile, cap: number,
   return ownLabel(racer, profile, cap, podium);
 }
 
+/**
+ * A challenge rival's whole name, without its tail where there is no room for it: DAVE (NOT THAT
+ * ONE) is DAVE, DEBBIE FROM ACCOUNTS is DEBBIE.
+ * @param full the whole name
+ * @param room the most letters shown
+ * @returns the name, or its first part
+ */
+const shortWhole = (full: string, room: number): string =>
+  (full.length > room ? full.replace(/ (\(|FROM ).*$/, '') : full);
+
 /** The label before your own number goes on the player's row. */
 function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boolean): string {
   const own = profile.name || 'YOU', full = racer.car.driverName;
@@ -63,7 +73,7 @@ function ownLabel(racer: ResultRow, profile: Profile, cap: number, podium: boole
   if (racer.player) return narrow ? cutName(own, room) : own;
   if (!full) return numText(racer.num);
   // (a challenge's rival is known by the whole name the card told: cut to fit, not its last word)
-  const word = racer.car.nameWhole ? full : full.split(' ').pop()!;
+  const word = racer.car.nameWhole ? shortWhole(full, room) : full.split(' ').pop()!;
   if (podium) return cutName(word, room);
   const name = narrow ? cutName(word, room) : full;
   // (a rival whose car wears no number, in a street race, is listed without one)
