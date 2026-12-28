@@ -95,6 +95,20 @@ export const ownedHome = (): Home => (FIX.homebuy ? HOMES.find((home) => home.id
 export const startHome = (): Home => LADDER.find((home) => home.id
   === (FIX.homeshow || viewedHome() || ownedHome().id)) ?? HOMES[0];
 
+// your house number as the scene's plate reads it (set by the menu: the race number)
+let houseNumber: () => number = () => 0;
+
+/**
+ * Tells this file where your house number is (the menu's profile race number).
+ * @param read gives the number, 0 for none
+ */
+export function bindHouseNumber(read: () => number): void {
+  houseNumber = read;
+}
+
+/** @returns your house number now: your race number, 0 for none */
+export const houseNumberNow = (): number => houseNumber();
+
 /**
  * The line under a home: its name and your house number, which is your race number (?homebuy; off,
  * the home's own caption, the caravan's PLOT 14). No number picked or dealt yet: the plain name.

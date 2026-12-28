@@ -6,6 +6,7 @@
 // the caravan's does.
 import { hash2d } from '../../core/random.ts';
 import { painterOf } from './parkbits.ts';
+import { DIGITS } from '../carsprite.ts';
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
@@ -122,6 +123,27 @@ export function drawWater(propCtx: PropCtx, prop: Prop, ppm: number): void {
   ctx.fill();
   for (let pad = 0; pad < 5; pad++) disc(ctx, (draw(pad, 1) - 0.5) * wide * 0.6,
     (draw(pad, 2) - 0.5) * high * 0.6, 0.35, ppm, '#5f9a52');
+}
+
+/**
+ * Draws a HOUSE NUMBER PLATE on its post: a white panel with a dark rim, the race number in the
+ * cars' own 3x5 digits (render/carsprite.ts DIGITS), a post's shadow beside it.
+ * @param propCtx the view and painter helpers
+ * @param prop the prop (label the digits, s one digit dot's size, m)
+ * @param ppm pixels per metre
+ */
+export function drawHousePlate(propCtx: PropCtx, prop: Prop, ppm: number): void {
+  const paint = painterOf(propCtx, ppm), dot = prop.s ?? 0.3, digits = [...(prop.label ?? '')];
+  const wide = (digits.length * 4 - 1 + 2) * dot, high = 7 * dot;
+  paint(-wide / 2 + dot, -high / 2 + dot * 1.5, wide, high, SHADOW);
+  paint(-wide / 2 - dot * 0.5, -high / 2 - dot * 0.5, wide + dot, high + dot, '#14161b');
+  paint(-wide / 2, -high / 2, wide, high, '#f2f2ee');
+  digits.forEach((digit, col) => DIGITS[Number(digit)].forEach((row, rowIndex) => {
+    for (let bit = 0; bit < 3; bit++) {
+      if (row & (4 >> bit)) paint(-wide / 2 + dot * (1 + col * 4 + bit), -high / 2 + dot
+        * (1 + rowIndex), dot, dot, '#14161b');
+    }
+  }));
 }
 
 /**

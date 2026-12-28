@@ -107,6 +107,7 @@ export const semiScene: HomeScene = {
   bays: neighbourBays,
   hedge: () => hedgeRing({ x0: -24, x1: 46, y0: -27.6, y1: -27.6 }, 3.2,
     [{ x0: -19.2, x1: -12.8, y0: -30, y1: -25 }, { x0: -11, x1: -5, y0: -30, y1: -25 }]),
+  plate: { x: -21, y: -25.2 },
   house: { x: -16, y: -31.75, w: 8, h: 8.5 },
   stand: STAND,
   view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },

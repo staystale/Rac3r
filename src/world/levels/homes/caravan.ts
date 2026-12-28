@@ -69,6 +69,7 @@ export const caravanScene: HomeScene = {
   zones, paint, covers: COVERS,
   bumps: () => [{ kind: 'table', x: -20, y: SITE.y1, rot: 0, len: 3, wid: SITE.widthM, h: 0.1 }],
   props: parkProps, barriers: kerbs, lamps: parkLamps, bays: neighbourBays, hedge: hedgeBeds,
+  plate: { x: 25.4, y: 44.6 },
   house: { get x() { return myPitch().caravan.x; }, get y() { return myPitch().caravan.y; },
     w: STATIC.long, h: STATIC.wide },
   stand: { get noseX() { return myPitch().noseX; }, get y() { return myPitch().y; } },

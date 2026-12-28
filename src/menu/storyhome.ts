@@ -34,7 +34,8 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { LADDER, captionOf, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
+import { LADDER, bindHouseNumber, captionOf, ownedHome, setViewedHome, startHome }
+  from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
 import { showHomeView } from './homeview.ts';
 import type { ViewWays } from './homeview.ts';
@@ -141,6 +142,7 @@ function tellNews(menu: Menu): void {
  */
 function comeHome(menu: Menu, then: () => void, flies = true): void {
   const hub = menu.api.hub!, car = homeCar();
+  bindHouseNumber(() => houseNumberOf(menu.profile));
   bindStoryCars(menu);
   if (hub.up() && shownCar() === car) {
     standCars(menu);
@@ -177,6 +179,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
  */
 function changeScene(menu: Menu, then: () => void): void {
   const hub = menu.api.hub!, car = homeCar();
+  bindHouseNumber(() => houseNumberOf(menu.profile));
   bindStoryCars(menu);
   menu.root.innerHTML = '';
   const livery = car ? storyDress(menu, car) : null;

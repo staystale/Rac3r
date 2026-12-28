@@ -41,7 +41,7 @@ import { drawGazebo, drawGrader, drawCabin } from './props/pitbits.ts';
 import { drawParkedCar, drawTunnel, drawVenueBridge } from './props/venueprops.ts';
 import { drawBin, drawGas, drawBench, drawWashLine, drawStatic } from './props/parkbits.ts';
 import { drawFlats, drawHouse, drawShed } from './props/homeroofs.ts';
-import { drawBinStore, drawHedge, drawTrampoline, drawFountain, drawWater, drawGreenhouse,
+import { drawBinStore, drawHedge, drawHousePlate, drawTrampoline, drawFountain, drawWater, drawGreenhouse,
   drawPillar, drawPortico, drawFlowerBed, drawTip, drawKeep, drawRoundTower, drawStoneWall,
   drawDrawbridge } from './props/estate.ts';
 import { drawButte, drawHoodoo, drawArch } from './props/formations.ts';
@@ -119,6 +119,7 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   water: drawWater,
   greenhouse: drawGreenhouse,
   hedge: drawHedge,
+  houseplate: drawHousePlate,
   pillar: drawPillar,
   portico: drawPortico,
   flowerbed: drawFlowerBed,

@@ -125,6 +125,7 @@ export const carstleScene: HomeScene = {
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...moat(), ...castle(), ...parkland(), ...trees()], barriers, lamps,
   bays: () => [], hedge: () => [],
+  plate: { x: -4.6, y: 9.4 },
   house: { x: 0, y: -30, w: 30, h: 30 },
   stand: STAND,
   view: { x: 0, y: -12, wantW: 160, wantH: 114, minZoom: 0.08 },

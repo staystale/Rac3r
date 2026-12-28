@@ -11,7 +11,8 @@ import { fieldHedgeBeds, fieldTrees, fieldZones } from '../storyhubdress.ts';
 import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PUBLIC } from '../storyhubmap.ts';
 import { FIX } from '../../../core/fixes.ts';
 import { homeLearners } from './traffic.ts';
-import type { Level, Lane } from '../../types.ts';
+import { houseNumberNow } from '../../../story/homes.ts';
+import type { Level, Lane, Prop } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 /** The level's name. */
@@ -55,6 +56,17 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
 }
 
 /**
+ * The scene's number plate when ?houseplate is on and a race number is held.
+ * @param scene the home
+ * @returns the prop (none otherwise)
+ */
+function plateOf(scene: HomeScene): Prop[] {
+  const number = houseNumberNow();
+  return FIX.houseplate && number > 0 ? [{ kind: 'houseplate', x: scene.plate.x,
+    y: scene.plate.y, label: String(number), s: 0.3 }] : [];
+}
+
+/**
  * Builds a home's level (on first use: world/load.ts buildLevel).
  * @param scene the home
  * @returns the level
@@ -62,7 +74,7 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
 export function buildHomeLevel(scene: HomeScene): Level {
   const road = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
   road.noLines = true;
-  const props = [...scene.props(), ...(FIX.flyfields ? [] : fieldTrees())];
+  const props = [...scene.props(), ...plateOf(scene), ...(FIX.flyfields ? [] : fieldTrees())];
   return {
     id: scene.levelId, name: HOME_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
