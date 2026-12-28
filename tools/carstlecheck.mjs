@@ -6,6 +6,7 @@
 // STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 node tools/carstlecheck.mjs [a b c]
 import * as L from '../src/lab.ts';
 import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
+import { DITCH, RING } from '../src/world/levels/homes/carstlemoat.ts';
 import { LAYOUTS, measure } from './scratch/_carstlelayouts.mjs';
 
 const KEYS = process.argv.length > 2 ? process.argv.slice(2) : ['a', 'b', 'c'];
@@ -84,7 +85,8 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const ringBump = (level.bumps || []).find((bump) => bump.kind === 'ring');
   const moatWaters = (level.covers || []).filter((cover) => cover.water && cover.cover === 'wet');
   const outline = (px, py) => {
-    const gapX = Math.abs(px) - 45, gapY = Math.abs(py + 28.75) - 34.75;
+    const gapX = Math.abs(px) - RING.halfX, gapY = Math.abs(py - (RING.north + RING.south) / 2)
+      - (RING.south - RING.north) / 2;
     return Math.abs(Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0)) + Math.min(Math.max(gapX, gapY), 0));
   };
   const inCover = (cover, px, py) => cover.shape === 'ellipse'
@@ -93,7 +95,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const decks = (level.props || []).filter((prop) => prop.kind === 'drawbridge');
   const onDeck = (px, py) => decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.w, h: deck.h, rot: deck.rot || 0 }, px, py) === 0);
   const ringPoints = [];
-  const loop = [[-45, -63.5], [45, -63.5], [45, 6], [-45, 6]];
+  const loop = [[-45, RING.north], [45, RING.north], [45, RING.south], [-45, RING.south]];
   loop.forEach(([fx, fy], i) => {
     const [tx, ty] = loop[(i + 1) % 4], steps = Math.round(Math.hypot(tx - fx, ty - fy));
     for (let step = 0; step < steps; step++) ringPoints.push([fx + (tx - fx) * step / steps, fy + (ty - fy) * step / steps]);
@@ -104,10 +106,10 @@ for (const key of KEYS) for (const driven of [false, true]) {
     + (dry.length ? ' (first ' + dry.slice(0, 3).map((point) => point.map(Math.round).join(',')).join(' ') + ')' : ''));
   const reaches = decks.every((deck) => {
     const ends = deck.rot ? [[deck.x - deck.h / 2, deck.y], [deck.x + deck.h / 2, deck.y]] : [[deck.x, deck.y - deck.h / 2], [deck.x, deck.y + deck.h / 2]];
-    return ends.every(([ex, ey]) => outline(ex, ey) >= 4.75);
+    return ends.every(([ex, ey]) => outline(ex, ey) >= DITCH.lipM);
   });
   report(decks.length >= 1 && reaches, tag + 'every deck (' + decks.length + ') reaches past both lips');
-  const wet = points.filter((point) => outline(point.x, point.y) < 4.75 && !onDeck(point.x, point.y));
+  const wet = points.filter((point) => outline(point.x, point.y) < DITCH.lipM && !onDeck(point.x, point.y));
   report(wet.length === 0, tag + 'the road over the ditch is all on a deck (' + wet.length + ' points off one)');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
@@ -129,7 +131,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const badTrees = [];
   for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
     const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
-    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < 7.75;
+    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < DITCH.lipM + 3;
     const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
     const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y) < ROAD_HALF_M + 2);
     if (onStructure || onWater || onZone || onRoad) badTrees.push(Math.round(tree.x) + ',' + Math.round(tree.y));

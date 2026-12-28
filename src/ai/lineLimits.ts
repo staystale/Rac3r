@@ -222,7 +222,7 @@ export function wallLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) 
 }
 
 /**
- * Whether a surface is loose ground for the line (not tarmac, broken tarmac, wood or grass - MEASURED
+ * Whether a surface is loose ground for the line (not tarmac, broken, wood or grass - MEASURED
  * seeded: the grass oval's AI off the road 6 -> 30 times at the middle difficulty with a margin).
  * @param surfaceId the surface's id
  * @returns true when loose

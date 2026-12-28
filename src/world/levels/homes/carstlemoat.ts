@@ -16,12 +16,13 @@ export interface Crossing {
   travel: 'x' | 'y';
 }
 
-// the ring's outline (the water's middle line): x +-45, from y -63.5 to y 6 (the front is a band
-// the gatehouse's bridge crosses, between the wall's foot and the car yard's first row)
-export const RING = { halfX: 45, north: -63.5, south: 6 };
+// the ring's outline (the water's middle line): x +-45, from y -63.5 to y 5.1 (the front is a band
+// the gatehouse's bridge crosses, between the wall's foot, y 1.3, and the car yard's first row,
+// whose noses reach y 9.8: the lip is 3.8 m, so the band runs 1.3 to 8.9)
+export const RING = { halfX: 45, north: -63.5, south: 5.1 };
 // m: the floor's half width, the lip's half width (the bank), the depth (the steepest the system
 // carries cleanly; tools/scratch tests set it), the water's half width on the floor
-export const DITCH = { floorM: 3, lipM: 4.75, depthM: 1.5, waterHalfM: 4 };
+export const DITCH = { floorM: 2, lipM: 3.8, depthM: 1.5, waterHalfM: 3 };
 // the water's cover
 const WATER_COVER = 'wet';
 // the stone bank: its colour and line width (m)
@@ -171,10 +172,10 @@ export function deckZones(crossings: Crossing[]): Zone[] {
 export function deckSectors(line: Point[], stepM: number, crossings: Crossing[]): Sector[] {
   const sectors: Sector[] = [];
   for (const one of crossings) {
-    const on = line.map(([x, y], i) => (Math.abs(x - one.x) <= one.halfX
+    const inside = line.map(([x, y], i) => (Math.abs(x - one.x) <= one.halfX
       && Math.abs(y - one.y) <= one.halfY ? i : -1)).filter((i) => i >= 0);
-    if (!on.length) continue;
-    sectors.push({ startDist: on[0] * stepM, endDist: (on[on.length - 1] + 1) * stepM,
+    if (!inside.length) continue;
+    sectors.push({ startDist: inside[0] * stepM, endDist: (inside[inside.length - 1] + 1) * stepM,
       surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
   }
   return sectors;
