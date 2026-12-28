@@ -146,6 +146,11 @@ try {
     .map(([name, ms]) => `${(100 * ms / total).toFixed(1)}% ${name}`);
   console.log(`  profile ${PROF} s at x${CPU}: by part of the game`);
   top(parts, 14).forEach((line) => console.log('    ' + line));
+  const folders = new Map();
+  for (const [name, ms] of parts) { const folder = name.split('/')[0]; folders.set(folder, (folders.get(folder) || 0) + ms); }
+  console.log('  profile: by folder ' + top(folders, 12).join(' | '));
+  const hudMs = [...parts].filter(([name]) => name.startsWith('hud/')).reduce((sum, [, ms]) => sum + ms, 0);
+  console.log(`  HUDMS ${hudMs.toFixed(1)} of ${total.toFixed(0)} ms profiled (${(100 * hudMs / total).toFixed(2)} %)`);
   console.log('  profile: top functions by own time');
   top(self, 26).forEach((line) => console.log('    ' + line));
   console.log('  profile: who calls the native time (program, drawImage...)');
