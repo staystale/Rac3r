@@ -1,6 +1,7 @@
 // _n37ai.mjs - OUR AI, alone, in the owner's car (build, levels, tyre with its wear and heat,
 // weather, aids), on his track, at each rank's dials: flying laps and their profiles.
-//   node _n37ai.mjs <owner json from _n37owner.mjs> <out json> [filter substring] [laps 3]
+//   node _n37ai.mjs <folder of the owner's lap json, or _n37owner.mjs's json> <out json>
+//     [filter substring] [laps 3]
 // Ranks: where each begins on the climb (story/ranks.ts RIVAL_RANKS) at the owner's difficulty
 // (2, REALISH): the dials are climbDials(2, along). Aiming the same driver for every rank
 // (the dealt field varies a driver's dials by persona; here one driver per rank, i = 0).
@@ -20,7 +21,11 @@ import { querySubtrack } from '../../src/world/tyrewall.ts';
 const [ownerFile, out, filter = '', lapsArg = '3'] = process.argv.slice(2);
 const FLYING = +lapsArg, DIFF = 2;
 const WET = { dry: 0, hot: 0, superhot: 0, drizzle: 0.45, rain: 0.8, heavy: 1, snow: 0.3 };
-const owner = JSON.parse(fs.readFileSync(ownerFile, 'utf8'));
+// (the owner's lap files folder, or _n37owner.mjs's json)
+const owner = fs.statSync(ownerFile).isDirectory()
+  ? fs.readdirSync(ownerFile).filter((name) => name.endsWith('.json')).map((name) =>
+    JSON.parse(fs.readFileSync(`${ownerFile}/${name}`, 'utf8')))
+  : JSON.parse(fs.readFileSync(ownerFile, 'utf8'));
 
 /** One context per level, car, build, levels, tyre, weather: the owner's quickest lap sets the wear. */
 const contexts = new Map();
