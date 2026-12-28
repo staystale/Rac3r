@@ -98,8 +98,8 @@ Object.assign(bumpKind, {
 // A RING DITCH (a moat, a dry ditch round a place): a rectangle's outline dug into the ground, its
 // flat floor r0 either side of the outline and a sin^2 wall up to the ground at R (as the bowl's,
 // flat into the floor and into the lip), h deep. len x wid is the OUTLINE's size, rot 0. cuts are
-// flat strips where a crossing lies: the ditch rises to ground level over RING_CUT_EASE_M before
-// each, so a deck laid over it is level and a car coming up to it is not thrown.
+// flat strips where a crossing lies: the ditch rises to ground level over RING_CUT_EASE_M (or a
+// cut's own 5th number, a ramp) before each, so a deck laid over it is level and a car coming up to it is not thrown.
 const RING_CUT_EASE_M = 2.5;
 Object.assign(bumpKind, {
   ring: (bump: Shape, along: number, lateral: number): number => {
@@ -115,8 +115,9 @@ Object.assign(bumpKind, {
     for (const cut of bump.cuts ?? []) {
       const near = Math.hypot(Math.max(Math.abs(along - cut[0]) - cut[2], 0),
         Math.max(Math.abs(lateral - cut[1]) - cut[3], 0));
-      if (near < RING_CUT_EASE_M) {
-        const cosine = Math.cos((Math.PI / 2) * (near / RING_CUT_EASE_M));
+      const ease = cut[4] ?? RING_CUT_EASE_M;   // a long ease is a RAMP out of the ditch
+      if (near < ease) {
+        const cosine = Math.cos((Math.PI / 2) * (near / ease));
         depth *= 1 - cosine * cosine;
       }
     }

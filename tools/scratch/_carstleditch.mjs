@@ -76,11 +76,30 @@ async function run(label, [x, y], heading, kmh, seconds = 6) {
   console.log(label, kmh, 'km/h', JSON.stringify(result));
   return result;
 }
-// the ditch, west side, y -40: from outside (east-bound) and from inside (west-bound)
+// the ditch from outside: the west side at y -45 (between the orchard's trees), the north side at
+// x 30 and the front from the apron side at x 20, coasting at 30 and 80 km/h
 for (const kmh of [30, 80]) {
-  await run('into the ditch from outside (west side)', [-70, -40], 0, kmh);
-  await run('into the ditch from inside (west side)', [-26, -40], Math.PI, kmh);
+  await run('into the ditch from the west', [-70, -45], 0, kmh);
+  await run('into the ditch from the north', [30, -85], Math.PI / 2, kmh);
+  await run('into the ditch from the front', [20, 14], -Math.PI / 2, kmh);
 }
+// the way out: a car at the bottom with the throttle down - at the wall (no way up expected) and
+// along the ditch to a ramp (the east side's, at y -12)
+async function climb(label, [x, y], heading, seconds) {
+  const result = await page.evaluate(([px, py, head, secs]) => new Promise((done) => {
+    const game = window.__game, car = game.car;
+    game.input.update = () => ({ steer: 0, throttle: 1, brake: 0, handbrake: 0, reverse: 0,
+      shiftUp: false, shiftDown: false });
+    car.x = px; car.y = py; car.heading = head; car.yawRate = 0; car.vx = 0; car.vy = 0;
+    game.renderer.snap(car);
+    setTimeout(() => done({ x: +car.x.toFixed(1), y: +car.y.toFixed(1),
+      speed: +Math.hypot(car.vx, car.vy).toFixed(1) }), secs * 1000);
+  }), [x, y, heading, seconds]);
+  console.log(label, JSON.stringify(result));
+}
+await climb('throttle down at the west wall from the floor (east, up)', [-46.5, -45], 0, 8);
+await climb('along the east side to the ramp (north, from y 20)', [45, 0], -Math.PI / 2, 10);
+await climb('along the east side to the ramp (north), floor start y -35, south', [45, -35], Math.PI / 2, 10);
 // the decks (b): along the road over each at three speeds
 for (const kmh of [30, 80, 140]) {
   await run('over the north deck', [-24.3, -90], Math.PI / 2, kmh, 4);
