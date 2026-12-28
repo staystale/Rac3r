@@ -183,6 +183,8 @@ function causesOf(hits, track, all) {
 }
 // (FRONT=.87: ?statlimits' early fields with their front there on the climb, the slowest where he was)
 if (process.env.FRONT) { const { RANKED_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of RANKED_BY_REP.slice(0, 3)) { const at = +process.env.FRONT; row.slowest = Math.min(1, row.slowest / at); row.front = at; } }
+// (BUILDTOP=1: the front's cars built all the way to the limit; MORELAPS=1.6: so many times the laps)
+if (process.env.BUILDTOP) { const { BUILD_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of BUILD_BY_REP) row.front = +process.env.BUILDTOP; }
 function race(job) {
   const event = EVENTS.find((each) => each.id === job.event);
   const rounds = event.venues.length, season = 1 + Math.floor(job.nth / rounds), round = job.nth % rounds, venue = job.at && job.at !== '-' ? job.at : event.venues[round];
@@ -190,7 +192,7 @@ function race(job) {
   state = (seed % 2147483646) + 1;
   L.setLevel(venue); L.clearWear();
   const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
-  const LAPS = process.env.SOLO ? 3 : lapsOf(event, venue), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
+  const LAPS = process.env.SOLO ? 3 : Math.round(lapsOf(event, venue) * +(process.env.MORELAPS || 1)), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
   const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : process.env.SLOT ? Math.round(+process.env.SLOT * event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
   let front = frontOf(event, season, slot, job.rep);
   const blend = process.env.BLEND && job.set !== 'today' ? blendOfField(event, job.rep, seed, front.slots) : null,
