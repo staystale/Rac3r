@@ -37,6 +37,10 @@ try {
     };
   });
   await page.waitForTimeout(SEC * 1000);
+  // (the last batch goes when the page is left)
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await page.waitForTimeout(1500);
+  console.log('frames drawn:', await page.evaluate(() => window.__game.renderer.groundRenders), 'level', await page.evaluate(() => window.__game.level.id));
   const withFrames = posts.filter((one) => Array.isArray(one.frames) && one.frames.length);
   const first = withFrames[0];
   const fields = first && first.stat && first.stat.fields;
