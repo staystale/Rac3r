@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
+    where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
+    try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
+      + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
+    wrong: 'Two deals of one kind, money paid twice, a part that sells for more than it cost, a '
+      + 'sticker over a race number, anything about sponsors on screen while driving.' },
   { id: 'carstle', added: '2026-12-28', name: 'Buy the Carstle, pick its track (?carstle=1)',
     where: 'Story link + &homebuy=1&carstle=1: MORE, HOMES, THE CARSTLE, BUY (rep 1500, £400,000)',
     try: 'BUY shows PICK YOUR TRACK: three outlines with length, corners and a rough lap. Tap one: '
@@ -25,25 +31,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'save code that is not the one locked, a wall, tree, tower or moat on the road, a car '
       + 'stuck at the gate or the start, a page error, or the look-only Carstle changed without '
       + 'the switch.' },
-  { id: 'homeshow', added: '2026-12-26', name: 'Homes from outside (?homeshow=flat)',
-    where: 'Story link + &homeshow=flat (or terrace, semi, detached, mansion, carstle): STORY',
-    try: 'Your home is shown as that house from above: its plot, parking for your cars, the '
-      + 'tyre rack in its cage, the lorry bay, the road. Each should look bigger and grander than '
-      + 'the one before. GARAGE and TYRE RACK still work; night, rain and snow.',
-    wrong: 'A roof that does not read as that home, cars or stacks on top of a building, bin or '
-      + 'lamp, the menu covering the cars, a page error, or the caravan park changed without '
-      + 'the switch.' },
-  { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
-    where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
-    try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
-    wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
-  { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
-    where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
-    try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
-      + 'RESUME goes on from the same spot and time. Do it at the start lights too. Also with '
-      + 'Story home or a menu open.',
-    wrong: 'Small buttons in the corner, a missing piece of road, a blank car or picture, kerbs '
-      + 'sliding on the ground, time gone by, a pedal still held, sound while away.' },
+  { id: 'cornerpace', added: '2026-12-28', name: 'Quicker rivals, dry circuits (?cornerpace=1)',
+    where: 'Story link + &cornerpace=1: a dry circuit event, SEMI-PRO or better rivals',
+    try: 'Race at 400+ rep. Higher ranks brake and corner faster, EXPERT most; rain, gravel, '
+      + 'grass drive as before.',
+    wrong: 'Rivals off the road or spinning more than before; rookies or amateurs different.' },
+  { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
+    where: 'Any link + &pembank=1: Pembreezy, the bend at about 400 m of the lap',
+    try: 'Drive the lap: the grass bank and its fence beside that bend are back from the road.',
+    wrong: 'A hump or fence still on the road, a floating bank, a gap in the fence.' },
+  { id: 'rankslider', added: '2026-12-28', name: 'Rivals rank slider in Test (?rankslider=1)',
+    where: 'Story link + &rankslider=1&cornerpace=1: TEST MODE, a track, VS AI',
+    try: 'Under VS AI a RIVALS slider, the field in words over it: rookies and amateurs at one '
+      + 'end, experts and veterans at the other. It stays after a reload. Race at each end.',
+    wrong: 'The slider with SOLO, rank not kept, no difference between ranks, other rows moved.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
     try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '

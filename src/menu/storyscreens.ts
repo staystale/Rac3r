@@ -17,6 +17,9 @@ import { addCarstleTrackRow } from './carstletrack.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
+import { DEAL_MIN_REP } from '../story/dealdata.ts';
+import { showSponsors, sponsorsNote, unseenCountOf } from './dealscreens.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { showArdsList } from './ardssheet.ts';
 import { showAdvancedList } from './advancedsheet.ts';
 import { advancedLockedReason, advancedPassed } from '../story/advanced.ts';
@@ -263,6 +266,14 @@ export function showMore(menu: Menu, ways: HomeWays): void {
   addElement(panel, 'h2', 'MORE');
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
   if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
+  const dealSave = FIX.deals ? storyStore().save : null;
+  const showDeals = !!dealSave && (dealSave.rep >= DEAL_MIN_REP || !!dealSave.deals?.live.length);
+  if (dealSave && showDeals) {
+    const sponsorsRow = rowButton(menu, panel, 'SPONSORS', sponsorsNote(dealSave),
+      () => showSponsors(menu, dealSave, () => showMore(menu, ways)));
+    const unseen = unseenCountOf(dealSave);
+    if (unseen) addNewRibbon(sponsorsRow, unseen);
+  }
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
   rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);
   addButton(menu, panel, '◀ BACK', ways.home);
@@ -284,9 +295,10 @@ function addNextHomeBar(panel: HTMLElement, rep: number): void {
  * ?homebuy: the HOMES page: each home's row says YOURS, its rep or its price, and what it holds
  * (story/homes.ts, the one table); a tap looks at it (VIEW).
  * @param menu the menu context
- * @param ways where the rows and BACK go
+ * @param ways where the rows go
+ * @param back where BACK goes
  */
-function showHomesBuy(menu: Menu, ways: HomeWays): void {
+function showHomesBuy(menu: Menu, ways: HomeWays, back: () => void): void {
   const panel = pane(menu), save = storyStore().save!, rep = save.rep;
   const mine = homeOfSave(save), mineAt = LADDER.indexOf(mine);
   addElement(panel, 'h2', 'HOMES');
@@ -302,13 +314,14 @@ function showHomesBuy(menu: Menu, ways: HomeWays): void {
       'cat' + (home === mine ? ' passed' : ''));
     row.insertAdjacentHTML('beforeend', '<span class="tag ' + kind + '">' + tag + '</span>');
   });
-  addButton(menu, panel, '◀ BACK', () => showMore(menu, ways));
+  addButton(menu, panel, '◀ BACK', back);
 }
 
 /** HOMES: each home, the rep it opens at and the cars it holds (story/homes.ts). */
-export function showHomes(menu: Menu, ways: HomeWays): void {
+export function showHomes(menu: Menu, ways: HomeWays,
+  back = () => showMore(menu, ways)): void {
   if (FIX.homebuy) {
-    showHomesBuy(menu, ways);
+    showHomesBuy(menu, ways, back);
     return;
   }
   const panel = pane(menu);

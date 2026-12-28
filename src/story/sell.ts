@@ -3,6 +3,8 @@
 // numbers). No DOM, no clock: node tests it (tools/storysavecheck.mjs).
 import { moveMoney } from './bank.ts';
 import { standingOffer } from './carworth.ts';
+import { carSold } from './dealends.ts';
+import { storyDay } from './storyday.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
 /** Rounds an offer to the nearest £10 (£50 from £3,000, £100 from £10,000). */
@@ -32,6 +34,7 @@ export function sellCar(save: StorySave, carInstanceId: string, carName: string)
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   moveMoney(save, 'Flogger sale - ' + carName.split(' ').slice(0, 2).join(' '), offer);
   save.owned = save.owned.filter((each) => each.id !== car.id);
+  if (save.deals) carSold(save, car.id, storyDay().day);
   if (save.front) save.front = save.front.filter((each) => each !== car.id);
   return offer;
 }

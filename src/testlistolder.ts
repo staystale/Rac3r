@@ -3,6 +3,25 @@
 import type { TestEntry } from './testlist.ts';
 
 export const OLDER_TESTS: TestEntry[] = [
+  { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
+    where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
+    try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
+      + 'RESUME goes on from the same spot and time. Do it at the start lights too. Also with '
+      + 'Story home or a menu open.',
+    wrong: 'Small buttons in the corner, a missing piece of road, a blank car or picture, kerbs '
+      + 'sliding on the ground, time gone by, a pedal still held, sound while away.' },
+  { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
+    where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
+    try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
+    wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
+  { id: 'homeshow', added: '2026-12-26', name: 'Homes from outside (?homeshow=flat)',
+    where: 'Story link + &homeshow=flat (or terrace, semi, detached, mansion, carstle): STORY',
+    try: 'Your home is shown as that house from above: its plot, parking for your cars, the '
+      + 'tyre rack in its cage, the lorry bay, the road. Each should look bigger and grander than '
+      + 'the one before. GARAGE and TYRE RACK still work; night, rain and snow.',
+    wrong: 'A roof that does not read as that home, cars or stacks on top of a building, bin or '
+      + 'lamp, the menu covering the cars, a page error, or the caravan park changed without '
+      + 'the switch.' },
   { id: 'ailongcall', added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
     where: 'Test mode: open the link with ?ailongcall=1 on the end (needs the part clips in '

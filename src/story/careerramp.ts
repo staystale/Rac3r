@@ -41,12 +41,12 @@ const EVENT_VARY = 0.05;
  * @returns the dials, with the row they ride on and the ceiling's pace
  */
 export function climbDials(diff: number, along: number): AiTune {
-  if (along > 1) return climbTune(diff, along - 1);
+  if (along > 1) return { ...climbTune(diff, along - 1), along };
   const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
   const lerp = (floor: number, goal: number) => floor + (goal - floor) * along;
   const row = Object.fromEntries((Object.keys(FLOOR_ROW) as (keyof RowDials)[]).map((name) => [
     name, lerp(FLOOR_ROW[name], top[name])])) as unknown as RowDials;
-  return { ...ceiling, row, ceilPace: top.pace, custom: true,
+  return { ...ceiling, row, ceilPace: top.pace, custom: true, along,
     skill: lerp(FLOOR_SKILL + FLOOR_SKILL_STEP * diff, ceiling.skill),
     pace: lerp(FLOOR_PACE, ceiling.pace ?? 0.5),
     mistakes: lerp(FLOOR_MISTAKES, ceiling.mistakes),

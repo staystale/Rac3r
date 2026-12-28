@@ -1,6 +1,7 @@
 // ai/traits.js — the 5 difficulties, the personalities and aiTraits (from aidriver.js).
 import type { Difficulty, Traits } from "./types.ts";
 import { K_BRAKE } from "./line.ts";
+import { rankTraits } from "./cornerpace.ts";
 import { FIX } from "../core/fixes.ts";
 import { debugValue } from "../core/debug.ts";
 import { SKILL_CENTRE, tuneOf, paceOf } from "./tune.ts";
@@ -120,10 +121,10 @@ const unit = (value: number) => Math.max(0, Math.min(1, value));
 export function climbTune(diff: number, share: number): AiTune {
   const here = tuneOf(diff), next = tuneOf(Math.min(4, diff + 1));
   const along = Math.max(0, Math.min(1, share));
-  if (along === 0) return here;
+  if (along === 0) return { ...here, along: 1 };
   const mix = (low: number, high: number) => low + (high - low) * along;
   const rowHere = DIFFICULTIES[diff], rowNext = DIFFICULTIES[Math.min(4, diff + 1)];
-  return { ...here, custom: true, skill: mix(here.skill, next.skill),
+  return { ...here, custom: true, along: 1 + along, skill: mix(here.skill, next.skill),
     risk: mix(here.risk, next.risk),
     aggression: mix(here.aggression, next.aggression), mistakes: mix(here.mistakes, next.mistakes),
     pace: mix(here.pace ?? 0.5, next.pace ?? 0.5),
@@ -210,6 +211,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune):
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),
     ...(FIX.careerramp && tune.ceilPace ? { paceCeil: tune.ceilPace } : {}),
+    ...rankTraits(tune.row ? tune.along : undefined),
     seed: rngState,
   };
 }
