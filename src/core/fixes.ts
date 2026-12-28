@@ -264,8 +264,7 @@ export const FIX = {
   worldweather: atLoad('worldweather') && atLoad('story'),
   // ?finerweather=1 (needs ?worldweather=1): the world's weather moves every game hour on a
   // ladder (superhot, hot, dry, drizzle, rain, heavy; winter's snow: dry, flurry, snow) a step at
-  // a time, through a light rain or snow on the way to wet (world/finerweather.ts); off, the
-  // spells of six game hours as before
+  // a time, through a light rain or snow on the way to wet (world/finerweather.ts); off, as before
   finerweather: atLoad('finerweather') && atLoad('worldweather') && atLoad('story'),
   // ?eventforecast=1 (needs ?worldweather=1 and ?storyevents=1): each round of an event card and
   // the between-rounds card says the chance of rain or snow when it would start, and one line what
