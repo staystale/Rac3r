@@ -54,13 +54,18 @@ for (const rep of [400, 534, 700, 900, 1100, 1350]) {
     mostly >= 70 && above <= 20, JSON.stringify(m));
 }
 const win = (rep) => C.streetWinAt(rep);
-check('the prize starts at 720 and ends at 87,500', Math.round(win(5)) === 720 && Math.round(win(1350)) === 87500);
-let rising = true, smooth = true, prev = 0, prevSlope = 0;
-for (let rep = 5; rep < 1350; rep += 5) {
-  const w = win(rep); if (w < prev) rising = false; prev = w;
-  const slope = Math.log(win(rep + 5) / w); if (slope < prevSlope - 1e-9) smooth = false; prevSlope = slope;
+const TODAY = [[5, 720], [100, 790], [250, 985], [400, 1225], [534, 1825], [700, 5125]];   // the median street win now
+check('the prize is never less than the street win today, below rep 700',
+  TODAY.every(([rep, now]) => win(rep) >= now), TODAY.map(([rep]) => Math.round(win(rep))).join(' '));
+check('the prize reaches 87,500 at rank EXPERT (the last mark\'s boost on top)',
+  Math.round(win(1350)) === Math.round(C.STREET_WIN.top * (1 + C.STREET_WIN.boost)));
+let neverFalls = true, smallSteps = true;
+for (let rep = 0; rep < 1500; rep++) {
+  if (win(rep + 1) < win(rep)) neverFalls = false;
+  if (rep > 0 && win(rep + 1) / win(rep) > 1.1) smallSteps = false;
 }
-check('the prize only rises, and its steps only ever grow in proportion (no kink)', rising && smooth);
-check('the prize past rank EXPERT stays at the top', win(2000) === win(1350));
+check('the prize never falls as rep rises, at every rep 0..1500', neverFalls);
+check('no rep makes it jump by more than 10 % (the boosts are 4 %)', smallSteps);
+check('past rank EXPERT the prize stays where it is', win(2000) === win(1350));
 console.log(failed ? 'FAILED ' + failed : 'ALL OK');
 process.exit(failed ? 1 : 0);

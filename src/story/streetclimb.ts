@@ -50,10 +50,13 @@ export function streetRangeAt(rep: number, step: EventStep): StreetRange {
   return { centre: Math.min(top, middle), least, most: Math.min(step.front, most) };
 }
 
-// what a street win pays, on a smooth curve: pounds at the start and at the top (the end of the
-// ranks), and how fast the climb steepens (the curve's log is a straight rise plus a bend)
-const WIN_START = 720, WIN_TOP = 87500, WIN_FROM_REP = 5, WIN_TOP_REP = 1350;
-const WIN_EARLY_RISE = 0.0016;
+// WHAT A STREET WIN PAYS (owner 12-28: "prize money jumps ... it should ramp throughout, maybe with
+// tiny boosts at rep point markers"): one small table. The win is its start plus the climb to the
+// top by a power of the share of the way to the top rank (a slow rise early, the steeper part late),
+// times a boost that begins at each rank's mark and fades to nothing by the next one. The last mark's
+// boost stays (the pay never falls as rep rises).
+export const STREET_WIN = { start: 790, top: 87500, topRep: 1350, power: 3.5,
+  boost: 0.04, marks: [150, 400, 700, 900, 1100, 1350] };
 
 /**
  * What a street win pays at a rep, before the race's length, field and mood.
@@ -61,8 +64,11 @@ const WIN_EARLY_RISE = 0.0016;
  * @returns pounds
  */
 export function streetWinAt(rep: number): number {
-  const along = Math.min(WIN_TOP_REP, Math.max(WIN_FROM_REP, rep)) - WIN_FROM_REP;
-  const span = WIN_TOP_REP - WIN_FROM_REP, whole = Math.log(WIN_TOP / WIN_START);
-  const bend = (whole - WIN_EARLY_RISE * span) / (span * span);
-  return WIN_START * Math.exp(WIN_EARLY_RISE * along + bend * along * along);
+  const { start, top, topRep, power, boost, marks } = STREET_WIN;
+  const base = start + (top - start) * (Math.min(topRep, Math.max(0, rep)) / topRep) ** power;
+  const index = marks.filter((mark) => rep >= mark).length - 1;
+  if (index < 0) return base;
+  const next = marks[index + 1];
+  const fade = next === undefined ? 1 : 1 - (rep - marks[index]) / (next - marks[index]);
+  return base * (1 + boost * fade);
 }
