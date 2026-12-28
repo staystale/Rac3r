@@ -43,15 +43,18 @@ for (const event of events) {
   const limit = limitOf(event), before = old.limits[event.id], stocks = rawPoolOf(event).map((entry) => stockLevels(roadIdOf(entry))).filter(Boolean);
   const best = STATS.map((stat) => Math.max(...stocks.map((each) => each[stat])));
   const raised = [], steps = [], aims = [], fields = [];
-  let over = 0, outOfClass = 0, build = '';
+  let over = 0, outOfClass = 0, build = '', took = 0;
   for (let nth = 0; nth < 4; nth++) {
     const seed = dealSeedOf(event.id, 1 + nth, nth % event.venues.length);
     let front = frontOf(event, 1 + nth, undefined, event.rep);
+    const began = performance.now();
     front = withGradedCars(event, front, blendOfField(event, event.rep, seed, front.slots), event.rep);
     const whole = front.pool ?? poolOf(event), pool = whole.filter(canBeRival).length ? whole.filter(canBeRival) : whole, quick = front.quick.filter(canBeRival), dealt = deal(pool, event.rivals, seed);
     front.slots.forEach((slot, order) => { if (quick.length && slot < event.rivals) dealt[slot] = quick[front.pick[order] % quick.length]; });
     const ids = carsByDriver(uniqueModels(dealt, pool, front.slots), front);
     if (!nth && front.aims && limit) { const tops = whole.map((entry) => carRangeOf(front, entry)).filter(Boolean), low = middle(tops.map((each) => each[0])), top = middle(tops.map((each) => each[1])); build = 'stock middle ' + low.toFixed(0) + ', limit x' + (top / low).toFixed(2) + ', front x' + (Math.max(...front.aims) / low).toFixed(2) + ', last x' + (Math.min(...front.aims) / low).toFixed(2); }
+    ids.forEach((entry, i) => frontLevelsFor(front, roadIdOf(entry), seed, i));
+    if (!nth) took = performance.now() - began;
     ids.forEach((entry, i) => {
       const id = roadIdOf(entry), stock = stockLevels(id), levels = frontLevelsFor(front, id, seed, i) ?? stock;
       if (!stock) return;
@@ -65,7 +68,7 @@ for (const event of events) {
   }
   overAll += over;
   if (limit) (byRep[event.rep] ||= []).push({ raised, steps, room: STATS.map((stat, at) => limit[stat] - middle(stocks.map((each) => each[stat]))) });
-  console.log(['EVENT ' + String(event.rep).padStart(4), event.kind, event.id, 'best stock ' + best.join('/'), limit ? 'LIMIT ' + STATS.map((stat, at) => SHORT[at] + limit[stat]).join(' ') : 'no level limit', before ? 'before E' + before.engine + ' B' + before.body : '-', event.boost ? 'UPGRADED +' + event.boost : '', 'over ' + over + ' out of class ' + outOfClass, 'upgraded ' + (mean(raised) * 100).toFixed(0) + '% by ' + STATS.map((stat, at) => mean(steps.map((each) => each[at])).toFixed(1)).join('/'), build].join(' | '));
+  console.log(['EVENT ' + String(event.rep).padStart(4), event.kind, event.id, 'best stock ' + best.join('/'), limit ? 'LIMIT ' + STATS.map((stat, at) => SHORT[at] + limit[stat]).join(' ') : 'no level limit', before ? 'before E' + before.engine + ' B' + before.body : '-', event.boost ? 'UPGRADED +' + event.boost : '', 'over ' + over + ' out of class ' + outOfClass, 'upgraded ' + (mean(raised) * 100).toFixed(0) + '% by ' + STATS.map((stat, at) => mean(steps.map((each) => each[at])).toFixed(1)).join('/'), build, 'dealt in ' + took.toFixed(0) + ' ms'].join(' | '));
 }
 for (const [rep, rows] of Object.entries(byRep).sort(([one], [two]) => one - two)) {
   const steps = rows.flatMap((row) => row.steps), totals = steps.map((each) => each.reduce((sum, one) => sum + one, 0)), room = mean(rows.map((row) => row.room.reduce((sum, one) => sum + one, 0)));

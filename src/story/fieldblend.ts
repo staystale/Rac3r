@@ -141,13 +141,14 @@ interface BuildStep { rep: number; front: number; last: number; bow: number }
 // suitable, but there's probably still people in your class with more upgraded cars", late "you
 // have to have them upgraded as well to keep up"); straight lines between the rows. front: how far
 // from stock to the event's limit the front cars are built (1: all the way, on all four stats).
-// last: the slowest driver's car, as a part of that. bow: 1 spreads the rest evenly between the
+// last: the slowest driver's car, as a part of that (below 0: slower than the middle stock car,
+// so a weak one as it left the shop). bow: 1 spreads the rest evenly between the
 // two; more keeps most of the field near the last car, with a few well upgraded ones
 export const BUILD_BY_REP: BuildStep[] = [
-  { rep: 0, front: 0.7, last: 0, bow: 2.5 },
-  { rep: 150, front: 0.7, last: 0.1, bow: 2 },
-  { rep: 400, front: 0.8, last: 0.35, bow: 1.4 },
-  { rep: 700, front: 0.9, last: 0.6, bow: 1 },
+  { rep: 0, front: 0.45, last: -0.5, bow: 2 },
+  { rep: 150, front: 0.5, last: -0.3, bow: 1.6 },
+  { rep: 400, front: 0.65, last: 0.3, bow: 1.2 },
+  { rep: 700, front: 0.85, last: 0.6, bow: 1 },
   { rep: 900, front: 0.95, last: 0.7, bow: 1 },
 ];
 

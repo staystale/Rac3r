@@ -260,7 +260,7 @@ export function fitsBracket(event: StoryEvent, carId: string, levels: CarLevels)
 /** The stats an event may limit (QUALITY never is: it is wear and faults, not pace). */
 export type LimitStat = 'engine' | 'body' | 'suspension' | 'drivetrain';
 
-/** An event's limits: the highest level of each stat (?statlimits: all four; else the first two). */
+/** An event's limits: the highest level of each stat (?statlimits: all four; else two). */
 export type EventLimit = Record<'engine' | 'body', number> & Partial<Record<LimitStat, number>>;
 
 /** The stats that have a limit now, in the garage's order. */
@@ -294,9 +294,9 @@ function levelsOver(event: StoryEvent): number {
 }
 
 /**
- * An event's level limits (?eventlimit; ?statlimits: for the player and every rival): the top, never under the
- * strongest STOCK car of the whole bracket (the spread rule can leave a strong car out of the
- * pool, and it must never be shut out of its own event).
+ * An event's level limits (?eventlimit; ?statlimits: for the player and every rival): the level
+ * rule's top, never under the strongest STOCK car of the whole bracket (the spread rule can leave a
+ * strong car out of the pool, and it must never be shut out of its own event).
  * @param event the event
  * @returns the highest level each stat may be at, or null for an event with no such rule
  */

@@ -2,8 +2,8 @@
 // of the car that fits (levels taken off, never below stock), which of the ten levels of ENGINE
 // and BODY (?statlimits: and SUSPENSION and DRIVETRAIN) are allowed, and how many more levels in a
 // row are. An event has one limit per stat, but a part can also make the car another class, so a
-// level can be shut inside the limit, and the stats affect each other. Every answer comes from fitsEvent (story/events.ts); no
-// rule is copied here. No DOM: node tests it (tools/carlimitscheck.mjs).
+// level can be shut inside the limit, and the stats affect each other. Every answer comes from
+// fitsEvent (story/events.ts); no rule is copied here. No DOM: node tests it (tools/carlimitscheck.mjs).
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import { buildKeysOf, raceVersionOf, roadIdOf } from '../raceversions.ts';
 import { LIMIT_STATS, fitsEvent, limitOf, specOf } from './events.ts';
@@ -45,8 +45,8 @@ const drivetrainsOf = (carId: string, top: number, least: number): number[] => [
     .filter((level) => level < top && level >= least)];
 
 /**
- * The nearest build of a car that fits an event, taking levels off only. The event's own limits come
- * off first; only what they leave is searched, for a car a part has put in another class.
+ * The nearest build of a car that fits an event, taking levels off only. What is over the event's
+ * own limits comes off first; only the rest is searched, for a car a part has put in another class.
  * @param event the event
  * @param carId the car's model
  * @param levels its levels

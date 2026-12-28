@@ -3,7 +3,7 @@
 // when none does, the level to take it down to). The numbers come from story/carlimits.ts.
 import { MENU_COL } from './palette.ts';
 import { limitsOf } from '../story/carlimits.ts';
-import type { LimitStat } from '../story/carlimits.ts';
+import type { CarLimits, LimitStat } from '../story/carlimits.ts';
 import { swapFor, takeName } from '../story/eventcar.ts';
 import { LIMIT_STATS, fitsEvent } from '../story/events.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -16,6 +16,23 @@ const MOST_NAMED = 2;
 export interface LimitNotes {
   red: string;
   tip?: { words: string; colour: string };
+}
+
+/**
+ * The red line: which parts are too high.
+ * @param over the parts over the limit
+ * @param car the car
+ * @param limits its limits, to say the most each may be (none: not said)
+ * @returns the words
+ */
+function redOf(over: LimitStat[], car: OwnedCar, limits?: CarLimits): string {
+  if (over.length > MOST_NAMED) return over.length + ' PARTS TOO HIGH';
+  const max = (stat: LimitStat) => (limits ? ', MAX ' + limits.take[stat] : '');
+  if (over.length === 1) {
+    return over[0].toUpperCase() + ' TOO HIGH: ' + car.levels[over[0]] + max(over[0]);
+  }
+  return 'TOO HIGH: ' + over.map((stat) => stat.toUpperCase() + ' ' + car.levels[stat]
+    + max(stat)).join(limits ? ' · ' : ', ');
 }
 
 /**
@@ -38,17 +55,8 @@ export function limitNotesOf(event: StoryEvent, car: OwnedCar, owned: readonly O
   if (!limits) return good ? { red: today, tip: good } : null;
   const over = LIMIT_STATS.filter((stat) => limits.take[stat] !== null);
   if (!over.length) return good ? { red: today, tip: good } : null;
-  const one = (stat: LimitStat) => stat.toUpperCase() + ' ' + car.levels[stat];
-  const max = (stat: LimitStat) => ', MAX ' + limits.take[stat];
-  const many = over.length > MOST_NAMED ? over.length + ' PARTS TOO HIGH' : '';
   const down = over.length === 1 ? 'TAKE IT DOWN TO ' + limits.take[over[0]]
     : 'TAKE ' + over.map((stat) => stat.toUpperCase() + ' TO ' + limits.take[stat]).join(', ');
-  if (good) {
-    return { red: many || (over.length === 1 ? over[0].toUpperCase() + ' TOO HIGH: '
-      + car.levels[over[0]] + max(over[0])
-      : 'TOO HIGH: ' + over.map((stat) => one(stat) + max(stat)).join(' · ')), tip: good };
-  }
-  return { red: many || (over.length === 1
-    ? over[0].toUpperCase() + ' TOO HIGH: ' + car.levels[over[0]]
-    : 'TOO HIGH: ' + over.map(one).join(', ')), tip: { words: down, colour: MENU_COL.gold } };
+  if (good) return { red: redOf(over, car, limits), tip: good };
+  return { red: redOf(over, car), tip: { words: down, colour: MENU_COL.gold } };
 }

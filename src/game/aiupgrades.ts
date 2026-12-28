@@ -209,8 +209,8 @@ const blendBuild = (front: AiFront, carId: string, stock: CarLevels, most: numbe
     body: front.body ?? 0, most })
     ?? { levels: stock, kwPerTonne: specAt(carId, stock)?.kwPerTonne ?? 0 };
 
-// how many steps past the even part ENGINE and BODY may go to make up the last of a figure
-const PAST_EVEN = 2;
+// how many levels past the even part ENGINE and BODY may go to make up the last of a figure
+const PAST_EVEN = 1;
 
 /**
  * The highest DRIVETRAIN level a rival may have: the event's limit, held under the one at which the
@@ -227,6 +227,53 @@ function drivetrainTop(carId: string, stock: CarLevels, limit: number): number {
   return top;
 }
 
+/** One step from stock to an event's limit: the levels all four stats are at, what the last two
+ * are worth and the figure of the strongest build of the event's classes inside them. */
+interface EvenStep { tops: CarLevels; worth: number; figure: number }
+// each car's steps for an event's limits (a figure costs a few ms on a phone, so they are kept)
+const EVEN_STEPS = new Map<string, EvenStep[]>();
+
+/**
+ * A car's strongest build with ENGINE and BODY no higher than a step's levels.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param tops the step's levels
+ * @param most kW per tonne at most
+ * @returns the build, or null when none is one of the event's classes
+ */
+const buildWithin = (front: AiFront, carId: string, stock: CarLevels, tops: CarLevels,
+  most: number): Build | null => strongestBuild(carId, stock, { bands: front.bands ?? [],
+  engine: tops.engine, body: tops.body, most });
+
+/**
+ * A car's steps from stock to an event's limit, all four stats the same part of their way.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @returns the steps, stock first
+ */
+function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
+  const { engine = 0, body = 0, suspension = 0, drivetrain = 0, ground = 'tarmac' } = front;
+  const key = [carId, engine, body, suspension, drivetrain, ground, ...front.bands ?? []].join();
+  const kept = EVEN_STEPS.get(key);
+  if (kept) return kept;
+  const limit: CarLevels = { ...stock, engine, body, suspension,
+    drivetrain: drivetrainTop(carId, stock, drivetrain) };
+  const roomOf = (stat: LimitStat) => Math.max(0, limit[stat] - stock[stat]);
+  const many = Math.max(1, ...LIMIT_STATS.map(roomOf));
+  const steps = Array.from({ length: many + 1 }, (unused, step): EvenStep => {
+    const tops = { ...stock };
+    for (const stat of LIMIT_STATS) tops[stat] += Math.round(roomOf(stat) * step / many);
+    const worth = partsWorth(carId, tops, ground);
+    const kwPerTonne = buildWithin(front, carId, stock, tops, Infinity)?.kwPerTonne
+      ?? specAt(carId, stock)?.kwPerTonne ?? 0;
+    return { tops, worth, figure: paceFigure(carId, kwPerTonne, ground) * worth };
+  });
+  EVEN_STEPS.set(key, steps);
+  return steps;
+}
+
 /**
  * A graded field's build of a car with all four limited stats (?statlimits): all of them the same
  * part of the way from stock to the event's limit, as far as the figure allows, ENGINE and BODY a
@@ -234,32 +281,18 @@ function drivetrainTop(carId: string, stock: CarLevels, limit: number): number {
  * @param front the field
  * @param carId the roster id
  * @param stock its stock levels
- * @param aim the figure to meet (Infinity: the strongest build)
- * @returns the build and its figure
+ * @param aim the figure to meet
+ * @returns the levels
  */
-function evenBuild(front: AiFront, carId: string, stock: CarLevels, aim: number):
-  { levels: CarLevels; figure: number } {
-  const ground = front.ground ?? 'tarmac';
-  const tops = { engine: front.engine ?? 0, body: front.body ?? 0,
-    suspension: front.suspension ?? 0,
-    drivetrain: drivetrainTop(carId, stock, front.drivetrain ?? 0) };
-  const rooms = LIMIT_STATS.map((stat) => Math.max(0, tops[stat] - stock[stat]));
-  const steps = Math.max(1, ...rooms);
-  const levelAt = (stat: LimitStat, step: number) => stock[stat]
-    + Math.round(Math.max(0, tops[stat] - stock[stat]) * Math.min(1, step / steps));
-  const engineAndBody = (step: number, most: number) => strongestBuild(carId, stock, {
-    bands: front.bands ?? [], engine: levelAt('engine', step), body: levelAt('body', step), most });
-  for (let step = steps; step >= 0; step--) {
-    const suspension = levelAt('suspension', step), drivetrain = levelAt('drivetrain', step);
-    const worth = partsWorth(carId, { ...stock, suspension, drivetrain }, ground);
-    const figureOf = (build: Build) => paceFigure(carId, build.kwPerTonne, ground) * worth;
-    const even = engineAndBody(step, Infinity);
-    if (step && even && figureOf(even) > aim) continue;
-    const met = engineAndBody(step + PAST_EVEN, kwAtFigure(carId, aim / worth, ground)) ?? even
-      ?? { levels: stock, kwPerTonne: specAt(carId, stock)?.kwPerTonne ?? 0 };
-    return { levels: { ...met.levels, suspension, drivetrain }, figure: figureOf(met) };
-  }
-  return { levels: stock, figure: 0 };
+function evenBuild(front: AiFront, carId: string, stock: CarLevels, aim: number): CarLevels {
+  const steps = evenSteps(front, carId, stock);
+  let nth = steps.length - 1;
+  while (nth > 0 && steps[nth].figure > aim) nth--;
+  const { tops, worth } = steps[nth], past = steps[Math.min(steps.length - 1, nth + PAST_EVEN)];
+  const met = buildWithin(front, carId, stock, past.tops,
+    kwAtFigure(carId, aim / worth, front.ground ?? 'tarmac'))
+    ?? buildWithin(front, carId, stock, tops, Infinity);
+  return { ...met?.levels ?? stock, suspension: tops.suspension, drivetrain: tops.drivetrain };
 }
 
 /**
@@ -278,7 +311,9 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   if (front.bandHigh !== undefined) return roadLevelsFor(front, carId, stock, index);
   if (front.engine === undefined || front.restEngine === undefined) return null;
   if (front.aims && front.bands) {
-    if (front.suspension !== undefined) return evenBuild(front, carId, stock, front.aims[index]).levels;
+    if (front.suspension !== undefined) {
+      return evenBuild(front, carId, stock, front.aims[index]);
+    }
     const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);
     return blendBuild(front, carId, from, kwOf(front, carId, front.aims[index])).levels;
   }
@@ -307,7 +342,8 @@ export function carRangeOf(front: AiFront, entry: string): [number, number] | nu
     return [figureAt(leastRoad(stock)), paceFigure(carId, front.bandHigh, ground)];
   }
   if (front.suspension !== undefined) {
-    return [figureAt(stock), evenBuild(front, carId, stock, Infinity).figure];
+    const steps = evenSteps(front, carId, stock);
+    return [figureAt(stock), steps[steps.length - 1].figure];
   }
   return [figureAt(stock),
     paceFigure(carId, blendBuild(front, carId, stock, Infinity).kwPerTonne, ground)];
