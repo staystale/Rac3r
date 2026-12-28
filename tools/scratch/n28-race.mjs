@@ -203,6 +203,11 @@ function race(job) {
   const tried = job.set?.[0] === 'x' ? { share: +job.set.slice(1) } : job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
   const isGraded = blend && process.env.ALL && !tried?.front && !tried?.rest;
   if (blend) front = isGraded ? withGradedCars(event, front, blend, job.rep, tried?.share) : withBlendCars(event, front, blend, tried);
+  // (PROAIM=.8: the front's cars are dealt from the class's best fifth and built to that figure, inside the same limits)
+  if (process.env.PROAIM && isGraded) {
+    const tops = poolOf(event).filter(canBeRival).map((entry) => [entry, carRangeOf(front, entry)?.[1] ?? 0]).sort((one, two) => one[1] - two[1]), aim = tops[Math.floor(+process.env.PROAIM * (tops.length - 1))][1];
+    front = { ...front, aims: front.aims.map((each, i) => (front.slots.includes(i) ? aim : each)), quick: tops.filter(([, top]) => top >= aim).map(([entry]) => entry), pick: front.slots.map((unused, order) => front.pick[0] + order) };
+  }
   if (!isGraded) front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
   const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];
