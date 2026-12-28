@@ -59,7 +59,7 @@ async function tap(words, wait = 900) {
   await page.waitForTimeout(wait);
 }
 const ribbons = () => page.evaluate(() => [...document.querySelectorAll('#menu .nribbon')].map((el) => el.parentElement.innerText.split('\n')[0].slice(0, 14) + ':' + el.innerText));
-const saved = () => page.evaluate(async () => { const { storyStore } = await import('/src/story/store.ts'); const save = storyStore().save; return { money: save.money, live: save.deals.live.map((d) => d.brand + ':' + d.left + ':' + d.earned + ':' + d.feeDue), offers: save.deals.offers.length, seen: save.deals.seen.length, news: save.deals.news.length, payments: save.payments.slice(0, 4).map((p) => p.what + ' ' + p.amount) }; });
+const saved = () => page.evaluate(async () => { const { storyStore } = await import('/src/story/store.ts'); const save = storyStore().save; return { money: save.money, live: save.deals.live.map((d) => d.brand + ':' + d.left + ':' + d.earned + ':' + d.feeDue), offers: save.deals.offers.length, seen: save.deals.seen.length, news: save.deals.news.length, payments: (save.payments ?? []).slice(0, 4).map((p) => p.what + ' ' + p.amount) }; });
 async function shot(name) { await page.screenshot({ path: OUT + '/' + name + '.png' }); console.log('shot', name); }
 
 try {
