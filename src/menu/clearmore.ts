@@ -8,6 +8,7 @@ import { addLimitBars, addNoLimitRows, addRivalBars } from './limitbars.ts';
 import { addCashFact, fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
+import { styleWords, stylesOf } from '../story/packstyle.ts';
 import { PIP_COLOURS } from './statsections.ts';
 import { pounds } from './storystrip.ts';
 import { fmtTime } from '../hud/widgets.ts';
@@ -286,6 +287,9 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   addLapRows(facts, event, info.laps);
   if (event.rivals && !info.isFieldUp) {
     addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
+    if (stylesOf(event.id).length) {
+      addFact(facts, 'STYLE', styleWords(stylesOf(event.id))).style.color = MENU_COL.style;
+    }
   }
   const money = cardMoneyOf(save, event);
   addCashFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));

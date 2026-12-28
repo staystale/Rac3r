@@ -111,7 +111,47 @@ export function withStyle(kinds: (KindDials | null)[], count: number,
 }
 
 // the events' styles by event id (one line an event; none listed: no style)
-export const EVENT_STYLES: Record<string, PackStyle[]> = {};
+export const EVENT_STYLES: Record<string, PackStyle[]> = {
+  'mud-monday': [['DIRTY', 1]],
+  'banger-bash': [['DIRTY', 2]],
+  'squalls-sprint': [['NERVOUS', 1]],
+  'deputy-head-dash': [['NERVOUS', 1]],
+  'lamb-chop-cup': [['NERVOUS', 1]],
+  'folk-friday': [['DIRTY', 1]],
+  'folk-sunday-cup': [['DIRTY', 2]],
+  'dirt-cheap': [['DIRTY', 2]],
+  'cheap-hatch-cup': [['NERVOUS', 2]],
+  'little-litre-league': [['CLEAN', 1]],
+  'school-run-series': [['DIRTY', 1]],
+  'chelsea-tractor-cup': [['DIRTY', 2]],
+  'beige-box-championship': [['DIRTY', 1]],
+  'sheepdog-trials': [['DIRTY', 1]],
+  'bumper-to-bumper': [['DIRTY', 1]],
+  'dog-guard-derby': [['DIRTY', 1]],
+  'white-van-manure': [['DIRTY', 1]],
+  'spoiler-alert': [['DIRTY', 2]],
+  'crumple-zone-cup': [['DIRTY', 1]],
+  'two-tonne-tussle': [['DIRTY', 1]],
+  'cabbage-patch-cup': [['DIRTY', 1]],
+  'saloon-series': [['DIRTY', 2]],
+  'big-boot-bash': [['DIRTY', 1]],
+  'wobbly-wallop': [['DIRTY', 3]],
+  'big-hatch-challenge': [['DIRTY', 2], ['QUICK', 1]],
+  'badge-sports-cup': [['QUICK', 2]],
+  'pocket-rocket-cup': [['QUICK', 2]],
+  'half-and-half': [['DIRTY', 2], ['QUICK', 1]],
+  'cheese-and-brakes': [['QUICK', 2]],
+  'sixteen-valve-scrum': [['DIRTY', 3]],
+  'five-to-survive': [['CLEAN', 2]],
+  'rally-replica-rumble': [['DIRTY', 2], ['QUICK', 2]],
+  'torque-and-tears-trophy': [['DIRTY', 2], ['QUICK', 1]],
+  'stadium-slide': [['DIRTY', 3]],
+  'nerd-run': [['DIRTY', 1], ['QUICK', 3]],
+  'sand-in-your-sandwiches': [['QUICK', 3]],
+  'featherweight-frenzy': [['QUICK', 3]],
+  'second-mortgage-series': [['CLEAN', 1], ['QUICK', 2]],
+  'third-mortgage-world-tour': [['CLEAN', 2], ['QUICK', 2]],
+};
 
 // the challenges' styles by challenge id (story/challenge.ts), the challenger's manner
 export const CHALLENGE_STYLES: Record<string, PackStyle[]> = {};

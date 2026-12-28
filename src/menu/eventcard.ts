@@ -27,7 +27,7 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { stylesOf, withStyle } from '../story/packstyle.ts';
+import { styleWords, stylesOf, withStyle } from '../story/packstyle.ts';
 import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars,
   withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
@@ -274,7 +274,8 @@ export const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement 
 export function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   if (!FIX.onecard) return;
   const grid: GridInfo = { entry: bracketWords(event), ...(event.rivals
-    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record) } : {}) };
+    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record),
+      ...(stylesOf(event.id).length ? { style: styleWords(stylesOf(event.id)) } : {}) } : {}) };
   addFieldBox(panel, grid);
 }
 
