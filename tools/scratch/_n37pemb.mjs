@@ -5,6 +5,7 @@
 // the lap's own time against the rest; draws the whole lap in plan with the owner's best lap.
 //   node _n37pemb.mjs <folder of owner lap json> <out png> [rank along] [filter]
 import fs from 'node:fs';
+import { profileOf, planBrakeOf, carGrip } from '../../src/ai/line.ts';
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../../src/vehicle.ts';
 import { createAIDriver } from '../../src/ai/circuit.ts';
 import { aiTraits } from '../../src/ai/traits.ts';
@@ -45,6 +46,14 @@ if (!off('NOTEMP')) car.tyreT = [...row.tyre.tempC];
 const traits = aiTraits(2, 0, 6, 1, climbDials(2, +alongArg));
 car.mods.power *= traits.power ?? 1;
 const drv = createAIDriver(L.LEVEL, traits);
+if (process.env.PLAN) {
+  const path = drv.main, plan = profileOf(path, car.spec, path, planBrakeOf(path, traits), traits.paceK);
+  for (let i = 250; i < 305; i += 2) {
+    const pt = path.pts[i];
+    console.log(`PLAN idx ${i} s ${(pt.dist ?? i * path.sp).toFixed(0)} off ${(pt.off ?? 0).toFixed(1)} R ${pt.R.toFixed(0)} mu ${pt.mu.toFixed(2)} edge ${pt.edge ?? '-'} muPlan ${path.muPlan ? path.muPlan[i].toFixed(2) : '-'} plan ${(plan[i] * 3.6).toFixed(0)} km/h`);
+  }
+  console.log('PLAN car grip', JSON.stringify(carGrip(car.spec)), 'sp', path.sp);
+}
 
 /** the distance to the nearest track segment OTHER than the one the measure picked (a doubled-back part) */
 function otherPart(x, y, mainSeg) {
