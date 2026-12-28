@@ -59,8 +59,12 @@ export const COMEBACK_STATS = { kept: 0, keptMb: 0, notKeptMb: 0, keepMs: 0, los
 /**
  * Marks a canvas that is drawn afresh every frame.
  * @param canvas the canvas
+ * @returns the same canvas
  */
-export function noteRedrawn(canvas: HTMLCanvasElement): void { REDRAWN.add(canvas); }
+export function noteRedrawn(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  REDRAWN.add(canvas);
+  return canvas;
+}
 
 /**
  * Marks a canvas whose owner paints it again after a loss (it is looked at, not kept).

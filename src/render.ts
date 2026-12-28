@@ -746,8 +746,8 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get ctx() { return mainCtx; },
     get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
-    ...comeBackHelpers(ctx, () => resizeRenderer(ctx)), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
-    setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
+    ...comeBackHelpers(ctx, () => resizeRenderer(ctx)), setHudKeepout: ctx.setHudKeepout,
+    setScene: ctx.setScene, setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
     flyView: flyViewHelpers(ctx, (game: RenderGame) => drawFrame(ctx, game, 0,
       performance.now() / 1000)),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>

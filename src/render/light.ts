@@ -716,8 +716,7 @@ function makeLampLights(pools: PoolPainter, mapGlows: ReturnType<typeof makeMapG
  *   paintStill: the still lights into a fly-in picture
  */
 export function createNight(parts: NightParts) {
-  const canvas = trackCanvas(document.createElement('canvas'));
-  noteRedrawn(canvas);
+  const canvas = noteRedrawn(trackCanvas(document.createElement('canvas')));
   const lightCtx = canvas.getContext('2d')!;
   const beam = makePicture(paintBeam), pool = makePicture(paintPool);
   const tint = makePicture(paintPoolTint);
