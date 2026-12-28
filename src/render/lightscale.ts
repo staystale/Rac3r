@@ -8,3 +8,10 @@ import { FIX } from '../core/fixes.ts';
 export const MAP_SCALE = FIX.halflight ? 0.5 : 1;
 /** The border round the light map, map px (2 at full size, 1 at half: the same 2 art px). */
 export const MAP_BORDER = FIX.halflight ? 1 : 2;
+
+/**
+ * The light map's side for an art buffer's side.
+ * @param artPx the art buffer's width or height, px
+ * @returns the map's, with its border
+ */
+export const mapPx = (artPx: number): number => Math.round(artPx * MAP_SCALE) + 2 * MAP_BORDER;

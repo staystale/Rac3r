@@ -5,7 +5,7 @@
 // then the glows' colour is laid in as a tint; then it is laid over the screen canvas once, under
 // the HUD. The cost is one extra full-screen image a frame.
 import { lampTypeOf } from './lamptypes.ts';
-import { MAP_BORDER, MAP_SCALE } from './lightscale.ts';
+import { MAP_BORDER, MAP_SCALE, mapPx } from './lightscale.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { darkNow, stepLightning } from './lightning.ts';
 import { activeLamps, lampsLit } from '../world/lamps.ts';
@@ -741,8 +741,7 @@ export function createNight(parts: NightParts) {
 
   function paintLightMap(game: RenderGame) {
     const { pcanvas } = parts;
-    const wide = Math.round(pcanvas.width * MAP_SCALE) + 2 * MAP_MARGIN;
-    const high = Math.round(pcanvas.height * MAP_SCALE) + 2 * MAP_MARGIN;
+    const wide = mapPx(pcanvas.width), high = mapPx(pcanvas.height);
     if (canvas.width !== wide || canvas.height !== high) {
       canvas.width = wide;
       canvas.height = high;
