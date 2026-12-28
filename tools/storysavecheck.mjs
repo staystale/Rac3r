@@ -1401,6 +1401,56 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
     + ' (the rack starts 44.3)', overlaps === 0 && unplaced === 0 && deepest < 44.3);
 }
 
+// ?homebuy (only with HOMEBUY=1 STORYHUB=1 STORY=1): buying the flat in full, what it lifts (the home's
+// car room and rack), and that it survives a reload (the store) and the save code; the refusals
+if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
+  const HB = await import('../src/story/homebuy.ts');
+  const HM = await import('../src/story/homes.ts');
+  const ST = await import('../src/story/store.ts');
+  const flat = HM.HOMES.find((home) => home.id === 'flat'), terrace = HM.HOMES[2];
+  const own = S.newSave('game');
+  ST.setSave(own);
+  check('homebuy: a new save lives in the caravan: room for 10 cars, 20 sets',
+    HM.startHome().id === 'caravan' && HM.startHome().cars === 10 && HM.startHome().rack === 20);
+  own.rep = flat.rep - 1;
+  own.money = 1e6;
+  check('homebuy: one rep short is refused with its rep', HB.homeBuyWhy(own, flat) === 'REP ' + flat.rep);
+  own.rep = 534;
+  own.money = flat.price - 1;
+  check('homebuy: a pound short is refused', /^NEEDS £1 MORE$/.test(HB.homeBuyWhy(own, flat)));
+  own.money = 1e6;
+  check('homebuy: a home that is not for sale yet is refused (the terrace)',
+    HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'NOT FOR SALE YET');
+  const before = own.money;
+  check('homebuy: the flat is bought', HB.buyHome(own, flat) === null && own.home === 'flat'
+    && own.money === before - flat.price);
+  check('homebuy: a BARCLUNKS line says it', own.payments[0].what === 'Home bought - FLAT'
+    && own.payments[0].amount === -flat.price);
+  check('homebuy: the home now holds 16 cars and 30 sets (the Flogger, the garage and the rack all '
+    + 'read startHome)', HM.startHome().id === 'flat' && HM.startHome().cars === 16
+    && HM.startHome().rack === 30);
+  check('homebuy: it cannot be bought twice, nor a smaller home', HB.homeBuyWhy(own, flat) === 'YOURS'
+    && HB.homeBuyWhy(own, HM.HOMES[0]) === 'SMALLER THAN YOUR HOME');
+  HM.setViewedHome('terrace');
+  check('homebuy: looking at the terrace shows its numbers and saves nothing',
+    HM.startHome().id === 'terrace' && own.home === 'flat' && HM.isOwnHome() === false);
+  HM.setViewedHome(null);
+  const coded = S.decodeSave(S.encodeSave(own, { name: 'Ann', raceNum: 7 }));
+  check('homebuy: the save code keeps the home', 'save' in coded && coded.save.home === 'flat');
+  ST.setSave(coded.save);
+  check('homebuy: after a reload from the code the home is the flat with room for 16 and 30',
+    HM.startHome().id === 'flat' && HM.startHome().cars === 16 && HM.startHome().rack === 30);
+  const old = { ...JSON.parse(JSON.stringify(own)) };
+  delete old.home;
+  ST.setSave(S.sanitise(old));
+  check('homebuy: an old save (no home) is the caravan', HM.startHome().id === 'caravan');
+  const junk = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'carstle' });
+  const junk2 = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'the moon' });
+  check('homebuy: a home that is not one of the homes is dropped (the Carstle is not for a save yet)',
+    !junk.home && !junk2.home);
+  ST.setSave(null);
+}
+
 // ?storypaint (only with STORYPAINT=1 STORYHUB=1 STORY=1, as the switch needs them): a Story car's
 // paint and stickers are its own, apart from Test mode's profile.livery, both ways
 if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
