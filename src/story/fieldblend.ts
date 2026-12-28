@@ -438,7 +438,8 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
   const dealt = { ...graded, pool: cars,
     quick: ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry),
     pick: slots.map((unused, order) => front.pick[0] + order), aims };
-  return graded.suspension === undefined ? dealt : withRankCars(dealt, field, pool);
+  return graded.suspension === undefined ? dealt : withRankCars(dealt, field,
+    { pool, low, rep: Math.max(rep, event.rep) });
 }
 
 /**

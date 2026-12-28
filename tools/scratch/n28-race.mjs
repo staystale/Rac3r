@@ -23,7 +23,8 @@ if (process.env.STATLIMITS) process.env.CLEARCARDS = process.env.CLEARLIMITS = '
 const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrain: 5, quality: 6 }],
   // (the cars at an event's middling build and at its limit: id@engine/body/suspension/drivetrain/quality)
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
-const WHO = { weak: 1, middling: 2, strong: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
+// (your stand-in: middling drives as a PRO, expert as an EXPERT, strong as the hardest difficulty; quick is strong with OWNGRIP more tyre grip, a human quicker than any rival alone: a measuring aid, no part of the game)
+const OWNGRIP = +(process.env.OWNGRIP || 1.08), WHO = { weak: 1, middling: 2, expert: 3, strong: 4, quick: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
 const [events, cars, reps, whos = 'weak,middling,strong', seeds = '5', tyres = 'pre-spun'] = process.argv.slice(2);
 // SETS=today,now,83/-,... (today: ?fieldblend off, now: the event's own row): each race once per setting of the blended cars, front/rest in kW per tonne
 const SETS = (process.env.SETS || 'now').split(',');
@@ -185,6 +186,8 @@ function causesOf(hits, track, all) {
 }
 // (FRONT=.87: ?statlimits' early fields with their front there on the climb, the slowest where he was)
 if (process.env.FRONT) { const { RANKED_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of RANKED_BY_REP.slice(0, 3)) { const at = +process.env.FRONT; row.slowest = Math.min(1, row.slowest / at); row.front = at; } }
+// (RANKSHARE=.6: their cars built that part of the way at every rep)
+if (process.env.RANKSHARE) { const { RANK_BUILD } = await import('../../src/story/rankcars.ts'); for (const row of RANK_BUILD) row.share = +process.env.RANKSHARE; }
 // (NORANKCARS=1: the better drivers' cars as before story/rankcars.ts, to compare)
 if (process.env.NORANKCARS) { const { RANK_CARS } = await import('../../src/story/rankcars.ts'); for (const rank of Object.keys(RANK_CARS)) delete RANK_CARS[rank]; }
 // (BUILDTOP=1: the front's cars built all the way to the limit; MORELAPS=1.6: so many times the laps)
@@ -217,8 +220,6 @@ function race(job) {
   // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)
   if (process.env.FRONTS) front.slots = front.quick.map((unused, i) => i);
   const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
-  // (RANKBUILD=.6: the better drivers' cars built that part of the way from stock to the limit, not all of it)
-  if (process.env.RANKBUILD && front.aims) front.slots.forEach((place) => { const range = carRangeOf(front, ids[place]); if (range) front.aims[place] = range[0] * (range[1] / range[0]) ** +process.env.RANKBUILD; });
   // (SLOT=0..1: your start place, 0 pole, 1 last)
   // (RANKGRID=1: the rivals line up slowest first, as menu/eventcard.ts asks)
   // (STRAY=.5: the same rule, each rival up to that share of the line from its own place, to compare)
@@ -234,6 +235,7 @@ function race(job) {
     applyTyre(car.spec, isMe ? job.tyre : stock);
     if (!isMe) { fit(car.spec, car.mods, traits.skill, seed + (process.env.FRONTS ? 0 : i)); }
     if (isMe && process.env.WEAR) car.tyreWear = process.env.WEAR.split(',').map(Number);
+    if (isMe && job.who === 'quick') { car.mods.gripLat *= OWNGRIP; car.mods.gripLong *= OWNGRIP; car.spec.planGrip = car.mods.gripLat; }
     const drv = createAIDriver(L.LEVEL, traits);
     if (!isMe) car.mods.power *= drv.traits.power ?? 1;
     const lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8)), at = isStage ? 0 : grid, side = isStage ? 0 : at % 2 ? lat : -lat, back = at * 7;
