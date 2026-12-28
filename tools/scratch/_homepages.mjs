@@ -20,7 +20,8 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: MONEY,
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-for (const [width, height] of [[440, 746], [844, 390]]) {
+for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(',')
+  .map((size) => size.split('x').map(Number))) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
     isMobile: true, hasTouch: true });
   // (the start save goes in once: a reload must find the save the game wrote)
