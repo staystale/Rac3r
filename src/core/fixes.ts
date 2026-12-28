@@ -795,6 +795,6 @@ export const FIX = {
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RANK slider under VS AI,
-  // ROOKIE to EXPERT, every rival dealt that rank as the career does (menu/rankrow.ts); off, as before
+  // ROOKIE to EXPERT, every rival dealt that rank as the career does (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
 };
