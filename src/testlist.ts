@@ -271,6 +271,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'flyjoin', added: '2026-12-28',
+    name: 'No change of shade at the fly-in join (?flyjoin=1)',
+    where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '
+      + 'snow and fine',
+    try: 'The weather now changes to your home\'s earlier in the trip. Watch the moment the '
+      + 'picture '
+      + 'of the fields takes over from the live ground (about two thirds of the way up): the '
+      + 'ground should not change shade or colour there.',
+    wrong: 'A flash or step of lighter or darker ground at that moment, the weather changing '
+      + 'late or twice, a longer trip, anything different without the switch.' },
   { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
     where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
     try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
