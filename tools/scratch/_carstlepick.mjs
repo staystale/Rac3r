@@ -158,8 +158,11 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
       headline('PICK YOUR TRACK');
       for (const one of rows) {
         const info = el(box, 'div', '', 'hcap hnext hview big');
-        info.style.cssText += ';display:flex;gap:10px;align-items:center;padding:6px';
-        thumb(info, one, 196, 112);
+        for (const [name, value] of [['display', 'flex'], ['gap', '10px'], ['align-items', 'center'],
+          ['padding', '6px'], ['flex-direction', 'row']]) {
+          info.style.setProperty(name, value, 'important');
+        }
+        thumb(info, one, 200, 118);
         const side = el(info, 'div');
         side.style.cssText = 'flex:1;min-width:0';
         const name = el(side, 'div', one.name);
