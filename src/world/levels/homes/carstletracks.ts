@@ -65,15 +65,16 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
 };
 
 /**
- * What each track is, in the words and figures of its card (measured: tools/carstlecheck.mjs
- * checks them against the line): length (m, to 10), corners (bends tighter than a 60 m radius
- * turning 25 degrees or more), a rough lap (s) in a middling road car, a few words.
- */
+ * What each track is, in the words and figures of its card: length (m, to 10) and corners (bends
+ * tighter than a 60 m radius turning 25 degrees or more), both checked against the line by
+ * tools/carstlecheck.mjs; the lap (s) is MEASURED by tools/scratch/_carstleai.mjs: the race AI at
+ * the EXPERT rank (skill 0.785) in a hatch-rwd, the same car on all three, flying laps in the real
+ * game (A 61.8-63.5, B 47.5-49.7, C 50.0-51.7); a few words.
 export const TRACK_FACTS: Record<CarstleTrackKey, { lengthM: number; corners: number;
   lapS: number; words: string }> = {
-  a: { lengthM: 1330, corners: 8, lapS: 59, words: 'FAST AND FLOWING' },
-  b: { lengthM: 1060, corners: 7, lapS: 47, words: 'ROUND THE KEEP' },
-  c: { lengthM: 930, corners: 11, lapS: 49, words: 'TIGHT, TWO HAIRPINS' },
+  a: { lengthM: 1330, corners: 8, lapS: 62, words: 'FAST AND FLOWING' },
+  b: { lengthM: 1060, corners: 7, lapS: 48, words: 'ROUND THE KEEP' },
+  c: { lengthM: 930, corners: 11, lapS: 50, words: 'TIGHT, TWO HAIRPINS' },
 };
 
 /**
