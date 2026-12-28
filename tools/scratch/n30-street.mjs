@@ -11,7 +11,7 @@ const [id, given] = car.split('@'), [engine, body, suspension, drivetrain, quali
 const names = [...LINK_NAMES, 'inclass', 'earlyevents', 'mixrounds', 'fieldblend', 'allblend', 'clearcards', 'clearlimits', 'statlimits'].map((name) => '&' + name + '=1').join('');
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] }), errors = [], CAP = 420, T0 = Date.now(), MAX_S = +(process.env.MAX_S || 600);
 const rows = [], jobs = [];
-for (let nth = 0; nth < +races; nth++) for (const set of sets.split(',')) jobs.push({ nth, set });
+for (let nth = +(process.env.FROM || 0); nth < +races; nth++) for (const set of sets.split(',')) jobs.push({ nth, set });
 async function one({ nth, set }) {
   const page = await openPage(browser, server.url, 'highway', errors, names + '&skip=world,ground,car&autopilot=1');
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
@@ -22,7 +22,10 @@ async function one({ nth, set }) {
     const key = 1000 + arg.nth * 7, diff = 2, tune = rampTune(diff, arg.rep, key), raced = racingClassOf(arg.id, arg.levels), mates = classMates(arg.id, arg.levels);
     const graded = arg.set === 'today' ? null : blendStreet({ key, rivals: arg.rivals, rampRep: arg.rep, tune }, diff, mates, bandKeyOf(raced));
     // (SETS line: the rivals lined up slowest first, as menu/storystreet.ts asks)
-    const aiLine = arg.set === 'line' ? rivalLine(streetPoints({ key, rivals: arg.rivals, rampRep: arg.rep }), key) : undefined;
+    const points = streetPoints?.({ key, rivals: arg.rivals, rampRep: arg.rep });
+    // (strict: a strict ladder, each up to one place off, to compare with)
+    const strict = async () => { const { seededRandom } = await import('/src/story/storyday.ts'), random = seededRandom(key + 7919), out = []; points.map((point, i) => i).sort((one, two) => points[one] - points[two]).map((rival, place) => ({ rival, at: place + random() * 2 - 1 })).sort((one, two) => one.at - two.at).forEach(({ rival }, place) => { out[rival] = place; }); return out; };
+    const aiLine = arg.set === 'line' ? rivalLine(points, key) : arg.set === 'strict' ? await strict() : undefined;
     window.__game.launch('highway', arg.id, { aiLine, ai: arg.rivals, diff, aiCars: 'class', aiTune: graded?.tune ?? tune, ...(graded ? { aiFront: graded.front, aiPool: graded.front.pool } : {}), road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.2, finish: 'km' + arg.km,
       levels: arg.levels, dealSeed: key, gridSlot: startSlotByRep('street', arg.rep, arg.rivals, key) });
     return { band: bandKeyOf(raced), points: streetPoints?.({ key, rivals: arg.rivals, rampRep: arg.rep }) };

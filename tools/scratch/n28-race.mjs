@@ -168,7 +168,7 @@ function race(job) {
   L.setLevel(venue); L.clearWear();
   const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
   const LAPS = process.env.SOLO ? 3 : lapsOf(event, venue), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
-  const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
+  const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : process.env.SLOT ? Math.round(+process.env.SLOT * event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
   let front = frontOf(event, season, slot, job.rep);
   const blend = process.env.BLEND && job.set !== 'today' ? blendOfField(event, job.rep, seed, front.slots) : null,
     named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
@@ -183,6 +183,7 @@ function race(job) {
   // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)
   if (process.env.FRONTS) front.slots = front.quick.map((unused, i) => i);
   const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
+  // (SLOT=0..1: your start place, 0 pole, 1 last)
   // (RANKGRID=1: the rivals line up slowest first, as menu/eventcard.ts asks)
   const line = process.env.RANKGRID && blend && !isStage ? rivalLine(blend.map(({ point }) => point), seed) : null;
   for (let grid = 0; grid <= event.rivals; grid++) {

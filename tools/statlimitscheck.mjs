@@ -123,21 +123,28 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
   followOldSeasons(() => false);
 }
 
-// the rivals line up slowest first (story/gridplace.ts), each at most two places off its own
+// the better rivals tend to the back of the line (story/gridplace.ts), each at most half of it off
+// its own place
 {
   const { rivalLine } = await import('../src/story/gridplace.ts');
-  let far = 0, broken = 0, same = 0;
+  let far = 0, broken = 0, same = 0, best = 0, races = 0;
   for (let nth = 1; nth <= 300; nth++) {
     const many = 1 + nth % 20, points = Array.from({ length: many }, (unused, i) => (i * 23 % many)
       / many), line = rivalLine(points, nth);
     if (line.slice().sort((one, two) => one - two).join() !== points.map((unused, i) => i).join()
       || line.join() !== rivalLine(points, nth).join()) broken++;
     const own = points.map((point) => points.filter((other) => other < point).length);
-    far = Math.max(far, ...line.map((place, i) => Math.abs(place - own[i])));
+    far = Math.max(far, ...line.map((place, i) => Math.abs(place - own[i])
+      / Math.max(2, many / 2)));
+    if (many > 4) {
+      races++;
+      best += line[own.indexOf(many - 1)] / (many - 1);
+    }
     if (many > 4 && line.join() === own.join()) same++;
   }
-  check('the rivals line up slowest first, a retry alike, not always the same ladder', !broken
-    && far <= 2 && same < 150, 'at most ' + far + ' places off, ' + same + ' of 300 exact');
+  check('the better rivals tend to the back, a retry alike, not the same ladder', !broken
+    && far <= 1 && best / races > 0.75 && same < 150, 'the best starts at '
+    + (best / races).toFixed(2) + ' of the line on average, ' + same + ' of 300 in order');
 }
 
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
