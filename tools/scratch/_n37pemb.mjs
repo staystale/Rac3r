@@ -50,8 +50,9 @@ function printPlan() {
   const path = drv.state.path, plan = profileOf(path, car.spec, path, planBrakeOf(path, traits), traits.paceK);
   for (let i = 250; i < 305; i += 2) {
     const pt = path.pts[i];
-    console.log(`PLAN idx ${i} s ${(pt.dist ?? i * path.sp).toFixed(0)} off ${(pt.off ?? 0).toFixed(1)} R ${pt.R.toFixed(0)} mu ${pt.mu.toFixed(2)} edge ${pt.edge ?? '-'} muPlan ${path.muPlan ? path.muPlan[i].toFixed(2) : '-'} plan ${(plan[i] * 3.6).toFixed(0)} km/h`);
+    console.log(`PLAN idx ${i} s ${(pt.dist ?? i * path.sp).toFixed(0)} off ${(pt.off ?? 0).toFixed(1)} R ${pt.R.toFixed(0)} mu ${pt.mu.toFixed(2)} edge ${pt.edge ?? '-'} muPlan ${path.muPlan ? path.muPlan[i].toFixed(2) : '-'} plan ${(plan[i] * 3.6).toFixed(0)} km/h ground h ${L.groundAt(pt.x, pt.y).h.toFixed(2)}`);
   }
+  console.log('PLAN bumps', (L.LEVEL.bumps || []).length, JSON.stringify((L.LEVEL.bumps || []).filter((b) => Math.hypot(b.x - path.pts[270].x, b.y - path.pts[270].y) < 60)).slice(0, 900));
   console.log('PLAN car grip', JSON.stringify(carGrip(car.spec)), 'sp', path.sp);
 }
 let planned = !process.env.PLAN;
