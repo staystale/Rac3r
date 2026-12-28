@@ -43,8 +43,8 @@ async function typeButton(page, type) {
   }
 }
 
-if (MODE !== 'boxes') const WANT = process.env.CASES ? process.env.CASES.split(',') : null;
-for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) for (const size of SIZES) {
+const WANT = process.env.CASES ? process.env.CASES.split(',') : null;
+if (MODE !== 'boxes') for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) for (const size of SIZES) {
   if (WANT && !WANT.includes(type.split(' ')[0] + '-' + rep + '-' + size[0])) continue;
   const { page, context } = await open(size, rep);
   await typeButton(page, type); await page.waitForTimeout(900);
