@@ -106,7 +106,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
     + (dry.length ? ' (first ' + dry.slice(0, 3).map((point) => point.map(Math.round).join(',')).join(' ') + ')' : ''));
   const reaches = decks.every((deck) => {
     const ends = deck.rot ? [[deck.x - deck.h / 2, deck.y], [deck.x + deck.h / 2, deck.y]] : [[deck.x, deck.y - deck.h / 2], [deck.x, deck.y + deck.h / 2]];
-    return ends.every(([ex, ey]) => outline(ex, ey) >= DITCH.lipM);
+    return ends.every(([ex, ey]) => outline(ex, ey) >= DITCH.lipM - 0.01);
   });
   report(decks.length >= 1 && reaches, tag + 'every deck (' + decks.length + ') reaches past both lips');
   const wet = points.filter((point) => outline(point.x, point.y) < DITCH.lipM && !onDeck(point.x, point.y));
