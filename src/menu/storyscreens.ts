@@ -13,6 +13,7 @@ import { addStrip, pounds } from './storystrip.ts';
 import { showAccoladeGrid } from './accoladegrid.ts';
 import { showSettings } from './settings.ts';
 import { addStreetCard } from './storystreet.ts';
+import { addCarstleTrackRow } from './carstletrack.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
@@ -149,6 +150,7 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
   addElement(panel, 'h2', 'EVENTS');
   addElement(panel, 'div', 'WHAT YOU CAN ENTER. LOCKED ROWS SAY WHAT OPENS THEM.', 'sub');
   addLicencesRow(menu, panel, ways);
+  addCarstleTrackRow(menu, panel);
   const held = !!storyStore().save?.licences.includes('driving');
   if (FIX.storyevents) addTrackDayRow(menu, panel, () => showEvents(menu, ways));
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));

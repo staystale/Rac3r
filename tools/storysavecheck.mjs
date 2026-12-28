@@ -1403,6 +1403,7 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
 
 // ?homebuy (only with HOMEBUY=1 STORYHUB=1 STORY=1): buying the flat in full, what it lifts (the home's
 // car room and rack), and that it survives a reload (the store) and the save code; the refusals
+const CASTLE_TOO = process.env.CARSTLE === '1';
 if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
   const HB = await import('../src/story/homebuy.ts');
   const HM = await import('../src/story/homes.ts');
@@ -1424,8 +1425,9 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
     && HB.homeBuyWhy({ ...own, rep: terrace.rep }, terrace) === null && terrace.cars === 24
     && terrace.rack === 40 && terrace.price === 18000 && terrace.deposit === 9000
     && HB.homeMortgageWhy({ ...own, rep: terrace.rep, money: terrace.deposit }, terrace) === null);
-  check('homebuy: the Carstle is for looking at (COMING at its rep)',
-    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE) === 'COMING');
+  check('homebuy: the Carstle is for looking at (COMING at its rep) unless ?carstle',
+    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE)
+    === (process.env.CARSTLE === '1' ? null : 'COMING'));
   const before = own.money;
   check('homebuy: the flat is bought', HB.buyHome(own, flat) === null && own.home === 'flat'
     && own.money === before - flat.price);
@@ -1495,10 +1497,62 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
   check('homebuy: the mortgage survives the save code', 'save' in coded2
     && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
-  check('homebuy: a second home (in full or on a mortgage) needs the first mortgage paid off, '
-    + 'and says so', HB.homeBuyWhy({ ...owe, rep: 800, money: 1e6 }, HM.HOMES[3])
-    === 'PAY OFF YOUR MORTGAGE FIRST' && HB.homeMortgageWhy({ ...owe, rep: 800, money: 1e6 },
-    HM.HOMES[3]) === 'PAY OFF YOUR MORTGAGE FIRST');
+  // MOVING SELLS THE OLD HOME (the owner's): every home to every higher one, no / part / full
+  // mortgage on the old one, with a loan beside, in full and on the new mortgage, and short by 1
+  const MOVE = (CASTLE_TOO ? [...HM.HOMES, HM.CARSTLE] : HM.HOMES);
+  const trouble = [];
+  let moves = 0;
+  const movedSave = (oldHome, owedShare, loan) => {
+    const made = S.newSave('game');
+    made.rep = 1e5;
+    if (oldHome.price > 0) made.home = oldHome.id;
+    if (oldHome.price > 0 && owedShare > 0) {
+      made.mortgage = { owed: Math.round((oldHome.price - oldHome.deposit) * B.MORTGAGE.repay
+        * owedShare), share: 25, left: 20 };
+    }
+    if (loan) made.loan = { term: 'long', borrowed: 1000, owed: 700, share: 15, left: 10 };
+    return made;
+  };
+  for (const oldHome of HM.HOMES) for (const newHome of MOVE) {
+    if (MOVE.indexOf(newHome) <= MOVE.indexOf(oldHome)) continue;
+    for (const owedShare of [0, 0.4, 1]) for (const loan of [false, true]) {
+      if (oldHome.price === 0 && owedShare > 0) continue;
+      const track = newHome.id === 'carstle' ? 'a' : undefined, probe = movedSave(oldHome, owedShare, loan);
+      const sale = HB.saleOf(probe), tag = oldHome.id + '>' + newHome.id + ' m' + owedShare + (loan ? ' loan' : '');
+      for (const onMortgage of [false, true]) {
+        const need = (onMortgage ? newHome.deposit : newHome.price) - sale.youGet;
+        const act = (save) => (onMortgage ? HB.buyHomeOnMortgage : HB.buyHome)(save, newHome, track);
+        const short = movedSave(oldHome, owedShare, loan);
+        short.money = need - 1;
+        const before = JSON.stringify(short), refused = act(short);
+        moves++;
+        if (refused !== 'NEED £1' || JSON.stringify(short) !== before) trouble.push(tag + ' short: ' + refused);
+        const enough = movedSave(oldHome, owedShare, loan);
+        enough.money = need;
+        const loanBefore = JSON.stringify(enough.loan), result = act(enough);
+        const sold = enough.payments.filter((pay) => pay.what.startsWith('Home sold')).length;
+        const paidOff = enough.payments.filter((pay) => pay.what === 'Mortgage paid off').length;
+        const owedNew = onMortgage ? Math.round((newHome.price - newHome.deposit) * B.MORTGAGE.repay) : undefined;
+        const ok = result === null && enough.money === 0 && enough.home === newHome.id
+          && sold === (oldHome.price > 0 ? 1 : 0) && paidOff === (sale.owed > 0 ? 1 : 0)
+          && JSON.stringify(enough.loan) === loanBefore && enough.mortgage?.owed === owedNew
+          && HB.buyHome(enough, newHome, track) === 'YOURS'
+          && enough.payments.filter((pay) => pay.what.startsWith('Home sold')).length === sold;
+        if (!ok) trouble.push(tag + (onMortgage ? ' on a mortgage' : ' in full') + ' bought: ' + result);
+        const coded = S.decodeSave(S.encodeSave(enough, { name: 'Ann', raceNum: 7 }));
+        if (!('save' in coded) || coded.save.home !== newHome.id
+          || coded.save.mortgage?.owed !== owedNew) trouble.push(tag + ' code');
+      }
+    }
+  }
+  check('homebuy: moving sells the old home at its price, its mortgage comes out of that, the rest '
+    + 'is yours, then the new one is paid (full or deposit): ' + moves + ' moves, short by one '
+    + 'refused with nothing changed, the loan untouched, sold once, the save code keeps it'
+    + (trouble.length ? ' - ' + trouble.slice(0, 4).join(' | ') : ''), trouble.length === 0);
+  check('homebuy: the caravan sells for nothing (no sale line), the sale rows of a flat with '
+    + 'a mortgage are what it sells for, what is owed, what you get', HB.saleOf(movedSave(HM.HOMES[0], 0, false)).sellsFor === 0
+    && HB.saleOf(movedSave(HM.HOMES[1], 0.4, false)).youGet === 9500 - HB.saleOf(movedSave(HM.HOMES[1],
+      0.4, false)).owed);
   let greedy = 0;
   for (const prize of [1, 7, 40, 99, 100, 333, 1000, 5000, 123456]) {
     for (const share of [15, 25, 40]) {
@@ -1519,6 +1573,61 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   owe.mortgage.owed = 100;
   B.payFromPrize(owe, 1000);
   check('homebuy: the last of it is paid and the mortgage goes', !owe.mortgage);
+  ST.setSave(null);
+}
+
+// ?carstle (CARSTLE=1 with the homebuy block's switches): the Carstle is bought together with its
+// track, never one without the other; both survive the save code; junk is cleaned
+if (process.env.CARSTLE === '1' && process.env.HOMEBUY === '1' && process.env.STORYHUB === '1'
+  && process.env.STORY === '1') {
+  const HB = await import('../src/story/homebuy.ts');
+  const HM = await import('../src/story/homes.ts');
+  const ST = await import('../src/story/store.ts');
+  const castle = HM.CARSTLE, rich = S.newSave('game');
+  rich.rep = castle.rep;
+  rich.money = 1e6;
+  ST.setSave(rich);
+  check('carstle: on sale at its rep for 400,000 (deposit 200,000), 100 cars, 150 sets',
+    HB.homeBuyWhy(rich, castle) === null && castle.price === 400000 && castle.deposit === 200000
+    && castle.cars === 100 && castle.rack === 150 && castle.rep === 1500
+    && HB.homeBuyWhy({ ...rich, rep: 1499 }, castle) === 'REP 1500');
+  const before = JSON.stringify(rich);
+  check('carstle: no track, a wrong track, or a track on another home buys nothing and changes '
+    + 'nothing', HB.buyHome(rich, castle) === 'PICK A TRACK'
+    && HB.buyHome(rich, castle, 'x') === 'PICK A TRACK'
+    && HB.buyHomeOnMortgage(rich, castle, 'z') === 'PICK A TRACK'
+    && HB.buyHome(rich, HM.HOMES[1], 'a') === 'NO TRACK AT THIS HOME' && JSON.stringify(rich) === before);
+  check('carstle: before the pick the home is the caravan and the scene has no track',
+    HM.homeLevelId() === 'storyhub' && HM.carstleTrackNow() === undefined);
+  check('carstle: bought with its track in one purchase', HB.buyHome(rich, castle, 'b') === null
+    && rich.home === 'carstle' && rich.carstleTrack === 'b' && rich.money === 1e6 - castle.price);
+  check('carstle: now home is the Carstle with its track b (the level, 100 cars, 150 sets)',
+    HM.startHome().id === 'carstle' && HM.homeLevelId() === 'storyhub-carstle-b'
+    && HM.startHome().cars === 100 && HM.startHome().rack === 150);
+  const coded = S.decodeSave(S.encodeSave(rich, { name: 'Ann', raceNum: 7 }));
+  check('carstle: home and track survive the save code', 'save' in coded
+    && coded.save.home === 'carstle' && coded.save.carstleTrack === 'b');
+  const base = JSON.parse(JSON.stringify(rich));
+  const cleaned = (patch) => {
+    const decoded = S.decodeSave(forge({ ...base, ...patch }));
+    return 'save' in decoded ? decoded.save : null;
+  };
+  const noTrack = cleaned({ carstleTrack: undefined }), badTrack = cleaned({ carstleTrack: 'zz' });
+  const loneTrack = cleaned({ home: 'flat', carstleTrack: 'a' });
+  check('carstle: the Carstle without a valid track is dropped whole (home and mortgage), and a '
+    + 'track on another home is dropped',
+  !!noTrack && !noTrack.home && !noTrack.carstleTrack && !!badTrack && !badTrack.home
+    && !badTrack.carstleTrack && !!loneTrack && loneTrack.home === 'flat'
+    && !loneTrack.carstleTrack);
+  const mort = S.newSave('game');
+  mort.rep = castle.rep;
+  mort.money = castle.deposit;
+  check('carstle: on a mortgage too, the track written with it', HB.buyHomeOnMortgage(mort, castle,
+    'c') === null && mort.carstleTrack === 'c' && mort.home === 'carstle' && !!mort.mortgage
+    && mort.money === 0);
+  const old = S.newSave('game'), oldBack = S.decodeSave(S.encodeSave(old, { name: 'Ann', raceNum: 7 }));
+  check('carstle: an old save (no home) loads unchanged', 'save' in oldBack
+    && JSON.stringify(oldBack.save) === JSON.stringify(S.sanitise(JSON.parse(JSON.stringify(old)))));
   ST.setSave(null);
 }
 

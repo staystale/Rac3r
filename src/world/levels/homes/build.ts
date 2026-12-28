@@ -4,6 +4,7 @@
 // the hub scene (game/hubscene.ts) parks your vehicle on its stand and holds the camera there.
 import { SURFACES } from '../../surfaces.ts';
 import { createSubtrack } from '../../subtrack.ts';
+import { startLapAt } from '../../lapstart.ts';
 import { solidsFromProps } from '../../barriers.ts';
 import { prepBumps } from '../../terrain.ts';
 import { lineSteps } from '../tcgeo.ts';
@@ -68,25 +69,49 @@ function plateOf(scene: HomeScene): Prop[] {
 }
 
 /**
+ * What ?carstle adds to a home whose road is a track: its kerbs on the road, the lap line, the
+ * dressing, and when it is driven the gate across the lane out and the car's grid.
+ * @param scene the home
+ * @param isDriven the driven level
+ * @returns the road and the extra props, barriers, boards, cones and spawn
+ */
+function trackParts(scene: HomeScene, isDriven: boolean) {
+  const { track } = scene;
+  const made = createSubtrack(scene.road.pts(), scene.road.widthM, [], track?.dress.kerbs ?? [],
+    true);
+  const road = track ? startLapAt(made, track.lapLine[0], track.lapLine[1]) : made;
+  road.noLines = true;
+  const shut = isDriven ? track : undefined;
+  return { road, props: [...(shut ? shut.gatePosts : []), ...(track ? [track.dress.gantry] : [])],
+    barriers: shut ? shut.gateBarriers : [], boards: track?.dress.boards ?? [],
+    cones: track?.dress.cones ?? [],
+    spawn: shut ? shut.grid : { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 } };
+}
+
+/**
  * Builds a home's level (on first use: world/load.ts buildLevel).
  * @param scene the home
+ * @param isDriven ?carstle: the level the track is driven on: the lane out shut by its gate, the
+ *   car on the grid behind the lap line (the same scene, drawn the same)
  * @returns the level
  */
-export function buildHomeLevel(scene: HomeScene): Level {
-  const road = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
-  road.noLines = true;
-  const props = [...scene.props(), ...plateOf(scene), ...(FIX.flyfields ? [] : fieldTrees())];
+export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
+  const parts = trackParts(scene, isDriven);
+  const props = [...scene.props(), ...plateOf(scene), ...parts.props,
+    ...(FIX.flyfields ? [] : fieldTrees())];
   return {
-    id: scene.levelId, name: HOME_NAME, base: SURFACES.grassShort, subtrack: road,
+    id: isDriven ? scene.levelId + '-track' : scene.levelId, name: isDriven ? 'THE CARSTLE'
+      : HOME_NAME, base: SURFACES.grassShort, subtrack: parts.road,
     lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
     bumps: prepBumps(scene.bumps()),
-    paint: scene.paint(), boards: [], seams: false, cones: [], props, covers: scene.covers,
+    paint: scene.paint(), boards: parts.boards, seams: false, cones: parts.cones, props,
+    covers: scene.covers,
     solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
       ? { ...prop, kind: 'block' } : prop))),
-    barriers: scene.barriers(), lamps: scene.lamps(), bays: scene.bays(),
+    barriers: [...scene.barriers(), ...parts.barriers], lamps: scene.lamps(), bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
-    spawn: { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
+    spawn: parts.spawn,
     ...ground(scene),
     ...(FIX.homepass && scene.traffic ? { learners: homeLearners(scene.traffic) } : {}),
   };

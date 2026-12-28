@@ -21,6 +21,23 @@ Buying and moving home, prices, the drive-out and the Carstle's track as a race 
   (isRigInRow false) and takes no place in the rows.
 - Check: node tools/homecheck.mjs (capacity with mixed fleets, no overlaps, rack inside its cage).
 
+AS BUILT (12-28): ?homebuy (HOMES page, VIEW, BUY in full or on a mortgage, story/homebuy.ts) and
+?carstle (needs ?homebuy). With ?carstle the Carstle is on sale (rep 1500, 400,000 / 200,000
+deposit, 100 cars, 150 sets) and buying it picks one of three tracks (menu/carstlepick.ts: PICK
+YOUR TRACK, then the track's name, its outline, THIS CANNOT BE CHANGED and LOCK IT IN which pays),
+written with the purchase as save.carstleTrack ('a', 'b' or 'c': story/save.ts homeFields drops a
+Carstle without a valid track, and a track without the Carstle). The tracks are data in
+world/levels/homes/carstletracks.ts (control points, start, gaps in the curtain wall) and become
+the Carstle scene's road: kerb lines, the start line, plank decks over the moat where the road
+crosses it, gaps in the wall (THROUGH THE CASTLE), trees and props off the road, floor sized to the
+road. Level ids: 'storyhub-carstle' (before the pick: the grounds with the three tracks as faint
+lines and no road), 'storyhub-carstle-a|b|c' (the home), and the same with '-track' (driven from
+EVENTS, THE CARSTLE TRACK: the same scene with the lane out's gate shut and the car on the grid
+behind the lap line; free laps, a test drive's rules: nothing is kept). Checks:
+node tools/carstlecheck.mjs (road, solids, bridges, gate, grid, the card figures), the lap driver
+on each '-track' level. The tracks' lap and corner figures are measured by
+tools/scratch/_carstlelayouts.mjs measure(); TRACK_FACTS must equal them.
+
 # HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
 Worker GHS, branch worker/homescenes, step 1 of N: read and propose. src/ is untouched. Sources:

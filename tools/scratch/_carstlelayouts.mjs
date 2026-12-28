@@ -12,42 +12,10 @@ export const OBSTACLES = [
   ['the lake', 60, -38, 17, 11], ['the keep', 0, -27, 30, 30], ['the lane out', 162, 22, 152, 6],
 ];
 export const ROAD_HALF_M = 4.5;
+import { TRACKS, trackLine } from '../../src/world/levels/homes/carstletracks.ts';
 
-/** A closed Catmull-Rom curve through points (m), sampled about every metre. */
-export function spline(points) {
-  const out = [], count = points.length;
-  for (let i = 0; i < count; i++) {
-    const [p0, p1, p2, p3] = [points[(i + count - 1) % count], points[i], points[(i + 1) % count],
-      points[(i + 2) % count]];
-    const steps = Math.max(4, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
-    for (let step = 0; step < steps; step++) {
-      const t = step / steps, t2 = t * t, t3 = t2 * t;
-      out.push([0, 1].map((axis) => 0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t
-        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2
-        + (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * t3)));
-    }
-  }
-  return out;
-}
-
-/** The line resampled every `gap` metres. */
-function resample(line, gap) {
-  const out = [line[0]];
-  let carried = 0;
-  for (let i = 0; i < line.length; i++) {
-    const [ax, ay] = line[i], [bx, by] = line[(i + 1) % line.length];
-    let rest = Math.hypot(bx - ax, by - ay), from = 0;
-    while (carried + rest >= gap) {
-      from += gap - carried;
-      const t = from / Math.hypot(bx - ax, by - ay);
-      out.push([ax + (bx - ax) * t, ay + (by - ay) * t]);
-      rest -= gap - carried;
-      carried = 0;
-    }
-    carried += rest;
-  }
-  return out;
-}
+/** The road's own line (src/world/levels/homes/carstletracks.ts), a point every 2 m. */
+export const spline = trackLine;
 
 /**
  * What is measured on a line: length, corners (a run of bend tighter than 60 m radius turning at
@@ -57,7 +25,7 @@ function resample(line, gap) {
  * @returns the figures
  */
 export function measure(points) {
-  const gap = 2, line = resample(spline(points), gap), count = line.length;
+  const gap = 2, line = trackLine(points), count = line.length;
   const heading = (i) => Math.atan2(line[(i + 1) % count][1] - line[i][1],
     line[(i + 1) % count][0] - line[i][0]);
   const turn = (i, span) => {
@@ -101,32 +69,23 @@ export function measure(points) {
 }
 
 // A: all of it outside the moat, fast and flowing
-export const LAYOUT_A = { key: 'A', name: 'A THE LONG WAY ROUND', start: [-100, 100],
-  points: [[-150, 100], [-70, 100], [-40, 100], [-22, 83], [8, 83], [26, 100],
-    [60, 100], [120, 96], [172, 62], [196, 0], [192, -66], [168, -118], [128, -150], [92, -176],
-    [56, -172], [48, -146], [78, -126], [118, -112], [104, -92], [50, -86], [-40, -92], [-96, -104],
-    [-130, -126], [-160, -104], [-150, -60], [-176, -20], [-190, 38], [-186, 78]],
+export const LAYOUT_A = { key: 'A', name: 'A ' + TRACKS.a.name, start: TRACKS.a.start,
+  points: TRACKS.a.points,
   names: [[172, 62, 'FAST SWEEP RIGHT'], [92, -176, 'HAIRPIN'], [118, -112, 'ESSE ONE'],
     [-130, -126, 'ESSE TWO'], [-176, -20, 'LONG LEFT'], [-7, 83, 'CHICANE BY THE GATE']],
   notes: ['THE LINE NEVER CROSSES THE MOAT; THE CAR YARD IS INSIDE IT'] };
 
 // B: through the castle: in by a north bridge, round the west of the keep, out by a west bridge,
 // with an esse of A's on the outer north side
-export const LAYOUT_B = { key: 'B', name: 'B THROUGH THE CASTLE', start: [0, 100],
-  points: [[-110, 100], [-30, 100], [60, 100], [128, 90], [172, 46], [182, -26], [158, -96],
-    [120, -124], [96, -142], [62, -122], [28, -142], [2, -120], [-6, -94], [-16, -68], [-27, -50],
-    [-29, -30], [-34, -10], [-64, -6], [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]],
+export const LAYOUT_B = { key: 'B', name: 'B ' + TRACKS.b.name, start: TRACKS.b.start,
+  points: TRACKS.b.points,
   names: [[172, 46, 'FAST SWEEP'], [96, -142, 'NORTH ESSE'], [-6, -94, 'NORTH BRIDGE'],
     [-29, -30, 'ROUND THE KEEP'], [-64, -6, 'WEST BRIDGE'], [-192, 22, 'HAIRPIN']],
   notes: ['THE DRAWBRIDGE AND GATEHOUSE STAY FOR CARS ONLY'] };
 
 // C: short and tight, close round the moat, no crossing
-export const LAYOUT_C = { key: 'C', name: 'C THE SNAKE', start: [78, 10],
-  points: [[78, 40], [82, 10], [78, -20], [80, -45], [72, -66], [50, -78], [10, -78], [-25, -78],
-    [-52, -79], [-70, -86], [-72, -100], [-56, -107], [-25, -106], [10, -104], [36, -108],
-    [52, -114], [52, -126], [36, -134], [10, -134], [-30, -132], [-62, -130], [-88, -116],
-    [-92, -82], [-86, -50], [-96, -20], [-92, 14], [-96, 44], [-82, 62], [-56, 70], [-30, 60],
-    [-4, 70], [24, 62], [50, 70], [72, 60]],
+export const LAYOUT_C = { key: 'C', name: 'C ' + TRACKS.c.name, start: TRACKS.c.start,
+  points: TRACKS.c.points,
   names: [[72, -66, 'TIGHT RIGHT BY THE MOAT'], [-10, -78, 'ALONG THE MOAT'], [-72, -100, 'HAIRPIN ONE'],
     [52, -120, 'HAIRPIN TWO'], [-88, -116, 'BACK AROUND'], [-30, 60, 'SOUTH ESSE']],
   notes: ['NO CROSSING: AN OVERPASS NEEDS ABOUT 100 M OF STRAIGHT, THE GROUNDS ARE TOO SMALL'] };

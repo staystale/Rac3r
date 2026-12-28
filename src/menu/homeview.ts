@@ -9,8 +9,11 @@ import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
 import { captionOf, holdsText } from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
-import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
+import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy, saleOf }
+  from '../story/homebuy.ts';
+import type { StorySave } from '../story/save.ts';
 import { MORTGAGE } from '../story/bank.ts';
+import { showTrackPick } from './carstlepick.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import type { Home } from '../story/homes.ts';
 import type { Menu } from '../menu.ts';
@@ -51,7 +54,7 @@ function fit(menu: Menu, menuBox: HTMLElement, cap: HTMLElement): void {
  * @param home the home on view (its caption goes under the scene)
  * @returns the menu box
  */
-function startCard(menu: Menu, home: Home): HTMLElement {
+export function startCard(menu: Menu, home: Home): HTMLElement {
   ensureHubStyle();
   menu.root.innerHTML = '';
   menu.root.classList.add('hub');
@@ -73,16 +76,33 @@ function startCard(menu: Menu, home: Home): HTMLElement {
  * An info panel across the card: a line of big words, then lines of two small ones each side.
  * @param box the card
  * @param title the big words
- * @param rows the small lines: [left, right]
+ * @param rows the small lines: [left, right, true when the right is a gold figure]
  */
-function addInfo(box: HTMLElement, title: string, rows: [string, string][]): void {
+export function addInfo(box: HTMLElement, title: string, rows: [string, string, boolean?][]): void {
   const info = addElement(box, 'div', '', 'hcap hnext hview big');
   addElement(info, 'div', title);
-  for (const [left, right] of rows) {
+  for (const [left, right, isGold] of rows) {
     const row = addElement(info, 'div', '', 'hrow');
     addElement(row, 'span', left);
-    addElement(row, 'span', right);
+    const figure = addElement(row, 'span', right);
+    if (isGold) figure.style.color = '#ffc83c';
   }
+}
+
+/**
+ * The sale of the home you leave, as the rows the buy sheet tells it in (only those that apply:
+ * the caravan sells for nothing, a home with no mortgage has no payoff line).
+ * @param save the save
+ * @returns the rows, the figures gold
+ */
+export function saleRows(save: StorySave): [string, string, boolean][] {
+  const sale = saleOf(save);
+  if (!(sale.sellsFor > 0)) return [];
+  const rows: [string, string, boolean][] = [['YOUR ' + sale.home.name + ' SELLS',
+    pounds(sale.sellsFor), true]];
+  if (sale.owed > 0) rows.push(['MORTGAGE PAID OFF', pounds(sale.owed), true],
+    ['YOU GET', pounds(sale.youGet), true]);
+  return rows;
 }
 
 /**
@@ -95,7 +115,9 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, why = homeBuyWhy(save, home);
   const box = startCard(menu, home);
   addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep], [holdsText(home), '']]);
-  addButton(menu, box, 'BUY', () => showBuySheet(menu, home, ways), 'go big', !!why, why ?? '');
+  const buy = () => (home.id === 'carstle' ? showTrackPick(menu, home, ways,
+    () => showHomeView(menu, home, ways)) : showBuySheet(menu, home, ways));
+  addButton(menu, box, 'BUY', buy, 'go big', !!why, why ?? '');
   addButton(menu, box, '◀ BACK', ways.back, 'big');
 }
 
@@ -108,8 +130,9 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
 function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, box = startCard(menu, home);
   const rest = Math.round((home.price - home.deposit) * MORTGAGE.repay);
-  addInfo(box, 'BUY THE ' + home.name, [['PRICE', pounds(home.price)],
-    ['YOU HAVE', pounds(save.money)], ['AFTER PAYING', pounds(save.money - home.price)],
+  addInfo(box, 'BUY THE ' + home.name, [...saleRows(save), ['PRICE', pounds(home.price)],
+    ['YOU HAVE', pounds(save.money)],
+    ['AFTER PAYING', pounds(save.money + saleOf(save).youGet - home.price)],
     [holdsText(home), '']]);
   const done = (buy: (target: typeof save, bought: typeof home) => string | null) => () => {
     if (buy(storyStore().save!, home)) return;

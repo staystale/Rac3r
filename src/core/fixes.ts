@@ -536,21 +536,21 @@ export const FIX = {
   // by about a metre; off, as it was
   drunk2: atLoad('drunk2'),
   // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
-  // docs/specs/home-scenes.md): STORY shows that home's outside - plot, buildings, car park or
-  // yard, tyre rack, lorry bay - in place of the caravan park, to look at; buying and moving
-  // home are not built. Off (or any other word), the caravan park
+  // docs/specs/home-scenes.md): STORY shows that home's outside in place of the caravan park, to
+  // look at. Off (or any other word), the caravan park
   homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
   // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
   // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
-  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road - a tired
-  // hatch at the flat, an estate on the terrace street, a family car at the semi, a newer saloon at
-  // the detached - the game's own roaming traffic (ai/trafficRoam.ts) with one car on the home's
-  // road; fewer at night. Off, the road is empty
+  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road (the game's
+  // own roaming traffic, ai/trafficRoam.ts, one car on the home's road; fewer at night); off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
   // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
   // mansion's or the Carstle's), your race number in the cars' own digits
   houseplate: atLoad('houseplate') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
+  // ?carstle=1 (needs ?homebuy=1): the Carstle is on sale; buying it picks one of three tracks
+  // round the castle (kept in the save), driven from home as free laps (home-scenes.md)
+  carstle: atLoad('carstle') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event
