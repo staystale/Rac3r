@@ -95,7 +95,8 @@ export function cutsOf(level: Level, traits: Pick<Traits, 'cuts'>): CutCorner[] 
 export function cutLimits(cuts: CutCorner[], centre: { dist: number }[], halfWidth: number,
   low: Float64Array, high: Float64Array) {
   for (const cut of cuts) {
-    const reach = halfWidth + cut.over - CAR_HALF_M;
+    const reach = halfWidth + ((debugValue('CP_OVER') as number | undefined) ?? cut.over)
+      - CAR_HALF_M;
     for (let i = 0; i < centre.length; i++) {
       if (centre[i].dist < cut.from || centre[i].dist > cut.to) continue;
       if (cut.side === 'left') high[i] = Math.max(high[i], reach);
