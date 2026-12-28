@@ -36,9 +36,10 @@ const title = (page) => page.evaluate(() => (document.querySelector('#menu h2')?
 async function typeButton(page, type) {
   const words = type.split(' ')[0];
   for (let tryN = 0; tryN < 12; tryN++) {
+    // (the tile whose first line is the type's name: no other tile's note may be hit)
     const now = await title(page);
     if (now.includes(words)) return;
-    if (now === 'EVENTS') await page.evaluate((word) => { const hit = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.toUpperCase().includes(word) && !b.innerText.startsWith('◀')); hit?.scrollIntoView({ block: 'center' }); hit?.click(); }, words);
+    if (now === 'EVENTS') await page.evaluate((full) => { const hit = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.trim().toUpperCase().startsWith(full)); hit?.scrollIntoView({ block: 'center' }); hit?.click(); }, type);
     else await page.evaluate(() => { [...document.querySelectorAll('#menu button')].find((b) => b.innerText.includes('BACK'))?.click(); });
     await page.waitForTimeout(1500);
   }
@@ -60,8 +61,9 @@ if (MODE !== 'boxes') for (const size of SIZES) {
     const base = `${OUT}${type.split(' ')[0].toLowerCase()}-rep${rep}-${size.join('x')}`;
     for (let n = 0; n < 7; n++) {
       await page.screenshot({ path: `${base}-${n}.png` });
-      const moved = await page.evaluate(() => { const pane = document.querySelector('#menu .tpn') || document.querySelector('#menu'); const before = pane.scrollTop; pane.scrollBy(0, pane.clientHeight - 70); return pane.scrollTop - before; });
-      if (moved < 5) break;
+      // (the next tile below the picture is scrolled to the top: whatever pane scrolls)
+      const moved = await page.evaluate(() => { const next = [...document.querySelectorAll('#menu button')].find((b) => b.getBoundingClientRect().top > innerHeight - 30 && b.getBoundingClientRect().height > 20); if (!next) return 0; next.scrollIntoView({ block: 'start' }); return 1; });
+      if (!moved) break;
       await page.waitForTimeout(250);
     }
     console.log(base, 'rows', await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 34)).join(' | ')));
