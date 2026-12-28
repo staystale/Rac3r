@@ -3,7 +3,7 @@
 // `results.race` block (a partial post, from a race left early, holds it with partial: true).
 // Prints, per race, a short table: one line per driver (rank, car, levels, skill / pace / corner
 // gain, laps, touches, spins, road leavings, rolls) and the rolls one by one with their cause.
-// node tools/racereport.mjs <report.jsonl> [--all]   (the last race of each session; --all: every one)
+// node tools/racereport.mjs <report.jsonl> [--all]   (the last race of a session; --all: each)
 import { readFileSync } from 'node:fs';
 
 const file = process.argv[2];

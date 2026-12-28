@@ -1,4 +1,4 @@
-// ui/racerecord.ts - THE RACE REPORT'S NOTEBOOK (?racereport, with ?report=1): what happened to each
+// ui/racerecord.ts - THE RACE REPORT'S NOTEBOOK (?racereport, with ?report=1): what happens to each
 // driver in a race, kept as it happens and posted once with the results (ui/reportrace.ts). Per
 // driver: touches, spins, leavings of the road, rolls; every roll with where, how fast, how
 // sideways and why. Nothing is drawn and nothing is asked of the player. It reads cars, it never
@@ -14,7 +14,8 @@ const TOUCH_GAP_S = 0.5;
 const KNOCK_WINDOW_S = 1;
 // m/s below which a car is not said to spin
 const SPIN_MIN_SPEED = 5;
-// cosine of the angle between heading and travel: a spin starts below the first, ends above the second
+// cosine of the angle between heading and travel: a spin starts below the first, ends above
+// the second
 const SPIN_START_COS = 0.35, SPIN_END_COS = 0.8;
 const GRAVITY = 9.81;
 
@@ -97,8 +98,8 @@ export function recOf(car: object, describe: () => DriverInfo): DriverRec {
 }
 
 /**
- * Notes that a car was struck or scraped (damage.ts): a new touch when the last was over TOUCH_GAP_S
- * ago, and what it hit, for the roll's cause. Cars not in the race are not kept.
+ * Notes that a car was struck or scraped (damage.ts): a new touch when the last was over
+ * TOUCH_GAP_S ago, and what it hit, for the roll's cause. Cars not in the race are not kept.
  * @param car the car
  * @param kind what it hit ('car', a wall's kind, ...) or null
  */
