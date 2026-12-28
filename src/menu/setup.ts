@@ -27,6 +27,7 @@ import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
+import { addRankRow, launchTune, rankAfterPanel, shownTune } from './rankrow.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -50,7 +51,7 @@ export const DIFF = [['MOBILE', 'Mobile game'], ['GAME', 'Game'], ['REALISH', 'R
  * @param fmt value -> label text
  * @param set called with the new value on every input
  */
-function addSetupSlider(menu: Menu, panel: HTMLElement, label: string, min: number, max: number,
+export function addSetupSlider(menu: Menu, panel: HTMLElement, label: string, min: number, max: number,
   stepV: number, val: number, fmt: (value: number) => string, set: (value: number) => void) {
   const row = addElement(panel, 'div', '', 'row');
   row.style.alignItems = 'center';
@@ -183,6 +184,7 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
     state.ghost = undefined;
     state.paint();
   });
+  addRankRow(menu, panel, state, addSetupSlider);
   state.ui.nRow = addElement(panel, 'div', '', 'row');
   // the count is a ticker, 1 .. MAX_AI (owner 11-03; was a button per count)
   const nudge = (delta: number) => {
@@ -242,6 +244,7 @@ function paintSetupOpponents(state: SetupState) {
   wid.bSolo.classList.toggle('on', state.opponents === 0);
   wid.bAI.classList.toggle('on', state.opponents > 0);
   wid.nRow.style.display = state.opponents ? '' : 'none';
+  if (wid.rRow) wid.rRow.style.display = state.opponents ? '' : 'none';
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
   wid.dRow.style.display = state.opponents ? '' : 'none';
   wid.dName.style.display = state.opponents ? '' : 'none';
@@ -406,7 +409,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
     menu.api.launch(level.id, profile.active,
       { rx: state.rxRace, ai: state.opponents, diff: state.diff, road: state.road,
         scenery: state.scenery ?? null,
-        aiCars: state.aiCars, aiTune: aiPanel(menu) ? state.aiTune || null : null,
+        aiCars: state.aiCars, aiTune: launchTune(state, aiPanel(menu)),
         ...(state.weather ? { weather: state.weather } : {}),
         ...(state.time !== undefined ? { time: state.time } : {}),
         ...learnerOpts(menu, level, state),
@@ -479,9 +482,9 @@ const isStage = (level: Level): boolean => !!level.stage || !!level.gen;
  */
 function setupChoices(state: SetupState): Partial<SetupState> {
   const { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
-    rxRace, laps, time, aiTune, finish, ghost, pits } = state;
+    rxRace, laps, time, aiTune, finish, ghost, pits, rank } = state;
   return { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
-    rxRace, laps, time, aiTune, finish, ghost, pits };
+    rxRace, laps, time, aiTune, finish, ghost, pits, rank };
 }
 
 /**
@@ -497,13 +500,14 @@ function addAiDriversRow(menu: Menu, panel: HTMLElement, level: Level, state: Se
   state.ui.tRow = addElement(panel, 'div', '', 'row');
   const button = addButton(menu, state.ui.tRow, 'AI DRIVERS ▸', () => {
     const choices = setupChoices(state);
-    showAiDrivers(menu, { diff: state.diff, tune: state.aiTune || null, count: state.aiN },
+    showAiDrivers(menu, { diff: state.diff, tune: shownTune(state), count: state.aiN },
       (diff, tune) => {
         try {
           localStorage.setItem('carsim.aidiff', String(diff));
         } catch { /* fine */ }
         storeTune(tune);
-        showSetup(menu, level, { ...choices, diff, aiTune: tune });
+        showSetup(menu, level, { ...choices, diff, aiTune: tune,
+          rank: rankAfterPanel(state, diff, tune) });
       });
   });
   button.style.flex = '1';

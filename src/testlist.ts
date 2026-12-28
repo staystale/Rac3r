@@ -37,6 +37,12 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive the lap. The grass bank with its catch fence beside the inside of that bend is '
       + 'back from the road; no ridge across the line.',
     wrong: 'A hump or a fence still on the road, a bank floating, a gap in the fence.' },
+  { id: 'rankslider', added: '2026-12-28', name: 'Rivals rank slider in Test (?rankslider=1)',
+    where: 'Story link + &rankslider=1&cornerpace=1: TEST MODE, a track, VS AI',
+    try: 'Under SOLO / VS AI a slider RIVALS with the rank in big letters: ROOKIE to EXPERT. Race at '
+      + 'each; EXPERT is the career EXPERT, corner gain too. It stays after a reload.',
+    wrong: 'The slider showing with SOLO, the rank not kept, no difference between ranks, another '
+      + 'row moved or changed.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '

@@ -267,8 +267,8 @@ export const FIX = {
   // a time, through a light rain or snow on the way to wet (world/finerweather.ts); off, as before
   finerweather: atLoad('finerweather') && atLoad('worldweather') && atLoad('story'),
   // ?eventforecast=1 (needs ?worldweather=1 and ?storyevents=1): each round of an event card and
-  // the between-rounds card says the chance of rain or snow when it would start, and one line what
-  // the rounds ahead look like; honest (story/forecast.ts); off, nothing changes
+  // the between-rounds card says the chance of rain or snow when it would start, and what the
+  // rounds ahead look like (story/forecast.ts); off, nothing changes
   eventforecast: atLoad('eventforecast') && atLoad('worldweather') && atLoad('storyevents')
     && atLoad('story'),
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
@@ -781,20 +781,20 @@ export const FIX = {
   // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
   repfloor: atLoad('repfloor'),
   // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
-  // never lifts onto two wheels by its grip alone (physics/tip.ts); kicks, landings, ramps and
-  // slides on loose ground or a kerb still roll it; off, as before
+  // never lifts onto two wheels by its grip alone (physics/tip.ts); ramps and slides still roll it
   lowstay: atLoad('lowstay'),
   // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
   // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
   // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
-  // track day) pauses the game as the || button does, so it waits on the pause menu
-  // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
+  // track day) pauses the game as the || button does (game/comeback.ts); off, it goes on as before
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
   cornerpace: atLoad('cornerpace'),
-  // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road at 396-417 m (a 2.2 m
-  // ridge across the line); set back off it; off, as before
+  // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
+  // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RANK slider under VS AI,
+  // ROOKIE to EXPERT, every rival dealt that rank as the career does (menu/rankrow.ts); off, as before
+  rankslider: atLoad('rankslider') && atLoad('careerramp'),
 };

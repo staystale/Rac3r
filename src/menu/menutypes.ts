@@ -72,6 +72,7 @@ export interface SetupUi {
   dRow?: HTMLElement; dBtns?: HTMLButtonElement[]; dName?: HTMLElement;
   aRow?: HTMLElement; bCls?: HTMLButtonElement; bSame?: HTMLButtonElement;
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
+  rRow?: HTMLElement;   // ?rankslider: the RANK slider
 }
 
 /** The setup screen's choices (menu/setup.ts showSetup). */
@@ -93,6 +94,7 @@ export interface SetupState {
   weather?: { mode: string; season: number };
   time?: number | null;   // the hour the event starts at (null: live; the clock on)
   aiTune?: AiTune | null;   // the AI DRIVERS dials (null: the difficulty's preset)
+  rank?: number | null;   // ?rankslider: the rivals' rank, 0..5 (null: CUSTOM dials)
   ghost?: boolean;   // the GHOST switch as picked (unset: on solo, off VS AI)
   pits?: boolean;   // ?pitstops: the PIT STOPS switch as picked (unset: by the rules)
 }
