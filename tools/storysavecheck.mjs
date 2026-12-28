@@ -1419,8 +1419,11 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   own.money = flat.price - 1;
   check('homebuy: a pound short is refused', /^NEED £1$/.test(HB.homeBuyWhy(own, flat)));
   own.money = 1e6;
-  check('homebuy: a home that is not for sale yet is refused (the terrace)',
-    HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'NOT FOR SALE YET');
+  check('homebuy: the terrace says COMING and does not block the semi up the ladder',
+    HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'COMING'
+    && HB.homeBuyWhy({ ...own, rep: 800, money: 1e6 }, HM.HOMES[3]) === null);
+  check('homebuy: the Carstle is for looking at (COMING at its rep)',
+    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE) === 'COMING');
   const before = own.money;
   check('homebuy: the flat is bought', HB.buyHome(own, flat) === null && own.home === 'flat'
     && own.money === before - flat.price);
@@ -1480,8 +1483,27 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
   check('homebuy: the mortgage survives the save code', 'save' in coded2
     && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
-  check('homebuy: a second mortgage is refused', HB.homeMortgageWhy({ ...owe, home: undefined,
-    money: 1e6 }, flat) === 'A MORTGAGE IS HELD');
+  check('homebuy: a second home (in full or on a mortgage) needs the first mortgage paid off, '
+    + 'and says so', HB.homeBuyWhy({ ...owe, rep: 800, money: 1e6 }, HM.HOMES[3])
+    === 'PAY OFF YOUR MORTGAGE FIRST' && HB.homeMortgageWhy({ ...owe, rep: 800, money: 1e6 },
+    HM.HOMES[3]) === 'PAY OFF YOUR MORTGAGE FIRST');
+  let greedy = 0;
+  for (const prize of [1, 7, 40, 99, 100, 333, 1000, 5000, 123456]) {
+    for (const share of [15, 25, 40]) {
+      const both = { ...JSON.parse(JSON.stringify(owe)), loan: { term: 'x', borrowed: 1, owed: 9e9,
+        share, left: 5 }, mortgage: { owed: 9e9, share: 25, left: 5 } };
+      const keep = B.payFromPrize(both, prize);
+      if (keep < 0 || keep > prize || prize - keep > prize) greedy++;
+    }
+  }
+  check('homebuy: a loan and a mortgage together never take more than the prize (' + greedy
+    + ' over)', greedy === 0);
+  const small = { ...JSON.parse(JSON.stringify(owe)), money: 0 };
+  check('homebuy: the mortgage cannot be paid off without the money, then can',
+    !B.payOffMortgage(small) && (small.money = 1e6, B.payOffMortgage(small) && !small.mortgage
+    && small.payments[0].what === 'Mortgage paid off'));
+  const fresh = S.restartSave({ ...JSON.parse(JSON.stringify(owe)), home: 'flat' }, 'game');
+  check('homebuy: a restarted career has no home and no mortgage', !fresh.home && !fresh.mortgage);
   owe.mortgage.owed = 100;
   B.payFromPrize(owe, 1000);
   check('homebuy: the last of it is paid and the mortgage goes', !owe.mortgage);

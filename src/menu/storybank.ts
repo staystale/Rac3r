@@ -8,7 +8,9 @@ import { MENU_COL } from './palette.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { canPayOff, limitOf, offersAt, paymentsOf, payOffEarly, takeLoan } from '../story/bank.ts';
+import { canPayOff, canPayOffMortgage, limitOf, offersAt, paymentsOf, payOffEarly, payOffMortgage,
+  takeLoan } from '../story/bank.ts';
+import { FIX } from '../core/fixes.ts';
 import { LOANS_SHUT, isLoanOpen } from '../story/loanopen.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
@@ -113,6 +115,21 @@ function loanCard(menu: Menu, parent: HTMLElement, ways: HomeWays): void {
   button.style.flex = 'none';
 }
 
+/** ?homebuy: the mortgage held: what is owed, its share of each prize, with PAY OFF EARLY. */
+function mortgageCard(menu: Menu, parent: HTMLElement, ways: HomeWays): void {
+  const save = saveOf(), held = save.mortgage;
+  if (!held) return;
+  card(parent, 'YOUR MORTGAGE · YOU OWE', pounds(held.owed), [held.share
+    + '% OF EACH PRIZE GOES TO IT', held.left + (held.left === 1 ? ' EVENT' : ' EVENTS')
+    + ' LEFT OF ITS TERM'], 2);
+  const affordable = canPayOffMortgage(save);
+  const button = addButton(menu, parent, 'PAY OFF EARLY · ' + pounds(held.owed), () => {
+    if (payOffMortgage(save)) autoSave();
+    showBank(menu, ways);
+  }, 'bk-btn o3', !affordable, affordable ? '' : 'NEED ' + pounds(held.owed - save.money));
+  button.style.flex = 'none';
+}
+
 /**
  * BARCLUNKS main: YOUR PAYMENTS. The balance, the loan held, a LOANS button, then the payments.
  * @param menu the menu context
@@ -124,6 +141,7 @@ export function showBank(menu: Menu, ways: HomeWays): void {
   card(left, 'RACING CURRENT ACCOUNT', pounds(save.money),
     ['AVAILABLE TO SPEND', 'SORT ' + SORT_CODE + ' · ACC ' + ACCOUNT_NO]);
   loanCard(menu, right, ways);
+  if (FIX.homebuy) mortgageCard(menu, right, ways);
   addButton(menu, left, 'LOANS ▶', () => showLoans(menu, ways), 'bk-btn o4');
   addElement(right, 'div', 'YOUR PAYMENTS', 'sub o5');
   const list = addElement(right, 'div', '', 'blist o5');

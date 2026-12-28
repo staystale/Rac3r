@@ -15,16 +15,16 @@ export interface Home {
   rep: number;       // the rep it opens at (0: the start home)
   cars: number;      // the cars it holds outside (?homecars; PROPOSALS: the owner may change)
   rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
-  price: number;     // pounds to buy it (?homebuy; PROPOSAL: not decided, tools/homeprices.mjs)
-  deposit: number;   // pounds paid now when a mortgage covers the rest (PROPOSAL)
+  price: number;     // pounds to buy it (?homebuy; the owner's, tools/homeprices.mjs)
+  deposit: number;   // pounds paid now when a mortgage covers the rest
 }
 
 // the rep each home opens at, the flat first: the owner's; with ?repladder at the same points of
 // the slower career
 const HOME_REPS = FIX.repladder ? [500, 700, 800, 900, 1000] : [200, 400, 600, 800, 1000];
 
-// PROPOSAL (price, deposit): about ten of a mid-table finisher's pays at the rep the home opens at
-// (tools/homeprices.mjs), half paid now, half by a mortgage; nothing is decided.
+// PRICE AND DEPOSIT (the owner's): about ten of a mid-table finisher's pays at the rep the home
+// opens at (tools/homeprices.mjs), half paid now, half by a mortgage (story/bank.ts MORTGAGE).
 // PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
 // caravan: one row of ten along the hardstanding's north edge, clear of the caravan's decking;
 // flat 16 street bays; terrace 24; semi 36 on the drive and the front; detached 60 and mansion
@@ -52,8 +52,9 @@ export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE
 /** Every home from the bottom of the ladder to the top, the Carstle last. */
 export const LADDER: Home[] = [...HOMES, CARSTLE];
 
-// the homes that can be bought now: those whose scene is finished and approved
-const BUYABLE = ['flat'];
+// the homes that can be bought now: those whose scene is finished and approved (the terrace says
+// COMING until its new outside is; the Carstle is for looking at)
+const BUYABLE = ['flat', 'semi', 'detached', 'mansion'];
 
 /** @returns whether a home can be bought now (?homebuy) */
 export const isBuyable = (home: Home): boolean => BUYABLE.includes(home.id);

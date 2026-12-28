@@ -21,7 +21,8 @@ export function homeBuyWhy(save: StorySave, home: Home): string | null {
   if (home.id === mine.id) return 'YOURS';
   if (LADDER.indexOf(home) < LADDER.indexOf(mine)) return 'SMALLER THAN YOUR HOME';
   if (save.rep < home.rep) return 'REP ' + home.rep;
-  if (!isBuyable(home)) return 'NOT FOR SALE YET';
+  if (!isBuyable(home)) return 'COMING';
+  if (save.mortgage) return 'PAY OFF YOUR MORTGAGE FIRST';
   if (save.money < home.price) return 'NEED £' + (home.price - save.money).toLocaleString('en-GB');
   return null;
 }
@@ -36,7 +37,6 @@ export function homeBuyWhy(save: StorySave, home: Home): string | null {
 export function homeMortgageWhy(save: StorySave, home: Home): string | null {
   const why = homeBuyWhy({ ...save, money: Math.max(save.money, home.price) }, home);
   if (why) return why;
-  if (save.mortgage) return 'A MORTGAGE IS HELD';
   if (save.money < home.deposit) return 'NEED £' + (home.deposit - save.money)
     .toLocaleString('en-GB');
   return null;

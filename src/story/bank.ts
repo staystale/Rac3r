@@ -141,7 +141,24 @@ export function loanCut(save: StorySave, prize: number): number {
  */
 export function payFromPrize(save: StorySave, prize: number): number {
   if (!(prize > 0)) return Math.max(0, prize || 0);
-  return prize - payLoanShare(save, prize) - payMortgageShare(save, prize);
+  const loanPaid = payLoanShare(save, prize);
+  return prize - loanPaid - payMortgageShare(save, prize, prize - loanPaid);
+}
+
+/** @returns the mortgage can be paid off now (one is held and the money covers it) */
+export const canPayOffMortgage = (save: StorySave): boolean => !!save.mortgage
+  && save.money >= save.mortgage.owed;
+
+/**
+ * Pays the mortgage off early, in full.
+ * @param save the save, changed in place
+ * @returns it was paid
+ */
+export function payOffMortgage(save: StorySave): boolean {
+  if (!save.mortgage || !canPayOffMortgage(save)) return false;
+  moveMoney(save, 'Mortgage paid off', -save.mortgage.owed);
+  delete save.mortgage;
+  return true;
 }
 
 /**
@@ -161,20 +178,22 @@ function payLoanShare(save: StorySave, prize: number): number {
   return paid;
 }
 
-// THE MORTGAGE on a home (?homebuy; PROPOSALS, the owner has not decided): what is not paid as a
-// deposit is repaid with this much more on top, by this share of every prize, over about this many
-// events (the share is the same however it is spent; a prize smaller than the rest is all it takes)
+// THE MORTGAGE on a home (?homebuy; the owner's): what is not paid as a deposit is repaid with this
+// much more on top, by this share of every prize, over about this many events; it is apart from
+// the one loan, and the two together never take more than the prize
 export const MORTGAGE = { repay: 1.2, sharePercent: 25, events: 24 };
 
 /**
  * What a mortgage would take from a prize (nothing changes).
  * @param save the save
  * @param prize pounds won
+ * @param room the most it may take (what the loan leaves of the prize)
  * @returns pounds
  */
-export function mortgageCut(save: StorySave, prize: number): number {
+export function mortgageCut(save: StorySave, prize: number, room = prize): number {
   const held = save.mortgage;
-  return held && prize > 0 ? Math.min(held.owed, Math.floor(prize * held.share / 100)) : 0;
+  return held && prize > 0 ? Math.min(held.owed, Math.floor(prize * held.share / 100),
+    Math.max(0, room)) : 0;
 }
 
 /**
@@ -182,12 +201,13 @@ export function mortgageCut(save: StorySave, prize: number): number {
  * full it goes away).
  * @param save the save, changed in place
  * @param prize pounds won
+ * @param room the most it may take (what the loan leaves of the prize)
  * @returns what it took
  */
-export function payMortgageShare(save: StorySave, prize: number): number {
+export function payMortgageShare(save: StorySave, prize: number, room = prize): number {
   const held = save.mortgage;
   if (!held) return 0;
-  const paid = mortgageCut(save, prize);
+  const paid = mortgageCut(save, prize, room);
   held.owed -= paid;
   held.left = Math.max(0, held.left - 1);
   if (paid > 0) addPayment(save, 'Mortgage share of prize', -paid);
