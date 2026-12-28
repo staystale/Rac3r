@@ -82,7 +82,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await shot('2-view');
   await page.locator('#menu button', { hasText: /^BUY/ }).first().click();
   await shot('3-buy');
-  await page.locator('#menu button', { hasText: /PAY/ }).first().click();
+  await page.locator('#menu button:not(:disabled)', { hasText: /PAY/ }).first().click();
   await page.waitForTimeout(1500);
   console.log('saved home', await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
     .save.home), 'money', await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))

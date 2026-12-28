@@ -112,7 +112,8 @@ export function saleRows(save: StorySave): [string, string, boolean][] {
  * @param ways where BACK and a purchase go
  */
 export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
-  const save = storyStore().save!, why = homeBuyWhy(save, home);
+  // (the deposit opens the sheet: its mortgage is for a buyer who has not got the whole price)
+  const save = storyStore().save!, why = homeMortgageWhy(save, home);
   const box = startCard(menu, home);
   addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep], [holdsText(home), '']]);
   const buy = () => (home.id === 'carstle' ? showTrackPick(menu, home, ways,
@@ -122,7 +123,7 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
 }
 
 /**
- * The BUY sheet: the sum, then PAY IN FULL.
+ * The BUY sheet: the sum, then PAY IN FULL (shut while the money is short) or the mortgage.
  * @param menu the menu context
  * @param home the home
  * @param ways where BACK and a purchase go
@@ -130,16 +131,18 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
 function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, box = startCard(menu, home);
   const rest = Math.round((home.price - home.deposit) * MORTGAGE.repay);
+  const fullWhy = homeBuyWhy(save, home), left = save.money + saleOf(save).youGet - home.price;
   addInfo(box, 'BUY THE ' + home.name, [...saleRows(save), ['PRICE', pounds(home.price)],
     ['YOU HAVE', pounds(save.money)],
-    ['AFTER PAYING', pounds(save.money + saleOf(save).youGet - home.price)],
+    ...(fullWhy ? [] : [['AFTER PAYING', pounds(left)] as [string, string]]),
     [holdsText(home), '']]);
   const done = (buy: (target: typeof save, bought: typeof home) => string | null) => () => {
     if (buy(storyStore().save!, home)) return;
     autoSave();
     ways.bought();
   };
-  addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', done(buyHome), 'go big');
+  addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', done(buyHome), 'go big',
+    !!fullWhy, fullWhy ?? '');
   addInfo(box, 'OR A MORTGAGE', [['DEPOSIT NOW', pounds(home.deposit)],
     ['THEN', MORTGAGE.sharePercent + '% OF EACH PRIZE'], ['OWED IN ALL', pounds(rest)]]);
   const why = homeMortgageWhy(save, home);
