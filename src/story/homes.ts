@@ -13,8 +13,8 @@ export interface Home {
   name: string;
   caption: string;   // the line under the scene: what it is and where
   rep: number;       // the rep it opens at (0: the start home)
-  cars: number;      // the cars it holds outside (?homecars; PROPOSALS: the owner may change)
-  rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
+  cars: number;      // the cars it holds outside (?homecars; the owner's)
+  rack: number;      // the tyre sets its rack holds (?storymoney; the owner's)
   price: number;     // pounds to buy it (?homebuy; the owner's, tools/homeprices.mjs)
   deposit: number;   // pounds paid now when a mortgage covers the rest
 }
@@ -25,7 +25,7 @@ const HOME_REPS = FIX.repladder ? [500, 700, 800, 900, 1000] : [200, 400, 600, 8
 
 // PRICE AND DEPOSIT (the owner's): about ten of a mid-table finisher's pays at the rep the home
 // opens at (tools/homeprices.mjs), half paid now, half by a mortgage (story/bank.ts MORTGAGE).
-// PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
+// CARS (the owner's): what physically fits at about 30 square metres a car with its aisle (the
 // caravan: one row of ten along the hardstanding's north edge, clear of the caravan's decking;
 // flat 16 street bays; terrace 24; semi 36 on the drive and the front; detached 60 and mansion
 // 100 on a court). The rack sizes are as agreed.

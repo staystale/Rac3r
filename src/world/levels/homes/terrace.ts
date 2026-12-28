@@ -50,13 +50,13 @@ function houses(): Prop[] {
  * @returns the places in rack order, m
  */
 function stackSpots(count: number): Point[] {
-  const gardens: number[][] = [[MINE_X - 1.6, MINE_X + 1.6]];
+  const stackGardens: number[][] = [[MINE_X - 1.6, MINE_X + 1.6]];
   for (let house = ROW.mine - 1; house >= 0; house--) {
     const middle = ROW.firstX + house * ROW.wideM;
-    gardens.push([middle - 1.5, middle, middle + 1.5]);
+    stackGardens.push([middle - 1.5, middle, middle + 1.5]);
   }
   const spots: Point[] = [];
-  for (const columns of gardens) {
+  for (const columns of stackGardens) {
     for (let row = 0; row < STACK_ROWS; row++) {
       for (const column of columns) spots.push([column, STACK_FIRST_Y - row * STACK_ROW_M]);
     }

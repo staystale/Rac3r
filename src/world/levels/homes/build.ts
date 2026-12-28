@@ -63,7 +63,7 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
  */
 function plateOf(scene: HomeScene): Prop[] {
   return FIX.houseplate ? [{ kind: 'houseplate', x: scene.plate.x, y: scene.plate.y,
-    label: String(houseNumberNow() || ''), s: 0.3 }] : [];
+    label: String(houseNumberNow() || ''), s: scene.plate.dotM ?? 0.3 }] : [];
 }
 
 /**

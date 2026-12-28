@@ -1,6 +1,6 @@
 // story/homebuy.ts - BUYING A HOME (?homebuy; docs/specs/home-scenes.md section 4): the pure moves
-// on a save, no DOM: why a home cannot be bought now, and paying for it in full. The price is a
-// PROPOSAL in story/homes.ts. Moving is up the ladder only (a smaller home is never offered).
+// on a save, no DOM: why a home cannot be bought now, and paying for it in full. The price is the
+// owner's, in story/homes.ts. Moving is up the ladder only (a smaller home is never offered).
 import { HOMES, LADDER, isBuyable } from './homes.ts';
 import type { Home } from './homes.ts';
 import { moveMoney, takeMortgage } from './bank.ts';
