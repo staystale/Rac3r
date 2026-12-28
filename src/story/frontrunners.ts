@@ -92,14 +92,14 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
     - (kwPerTonneOf(one) ?? 0));
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));
   const more = moreAtRep !== undefined;
-  const { suspension, drivetrain } = classTops(poolOf(event), event.rep);
   const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
+  const tops = folk && FIX.statlimits ? classTops(poolOf(event), event.rep) : null;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
     // (?statlimits: and may have the parts it does not limit, as you may)
-    ...(folk ? { bandHigh: bandOfClass(folk).high, ...(FIX.statlimits
-      ? { suspension, drivetrain } : {}) } : {}),
+    ...(folk ? { bandHigh: bandOfClass(folk).high, ...(tops
+      ? { suspension: tops.suspension, drivetrain: tops.drivetrain } : {}) } : {}),
     ...levelTops(event) };
 }
