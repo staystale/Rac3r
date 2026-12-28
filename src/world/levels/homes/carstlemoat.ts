@@ -16,13 +16,14 @@ export interface Crossing {
   travel: 'x' | 'y';
 }
 
-// the ring's outline (the water's middle line): x +-45, from y -63.5 to y 5.1 (the front is a band
+// the ring's outline (the water's middle line): x +-45, from y -63.5 to y 4.7 (the front is a band
 // the gatehouse's bridge crosses, between the wall's foot, y 1.3, and the car yard's first row,
-// whose noses reach y 9.8: the lip is 3.8 m, so the band runs 1.3 to 8.9)
-export const RING = { halfX: 45, north: -63.5, south: 5.1 };
+// whose noses reach y 8.1 and wonk: the lip is 3.4 m, so the band runs 1.3 to 8.1, the bridge's
+// old length)
+export const RING = { halfX: 45, north: -63.5, south: 4.7 };
 // m: the floor's half width, the lip's half width (the bank), the depth (the steepest the system
 // carries cleanly; tools/scratch tests set it), the water's half width on the floor
-export const DITCH = { floorM: 2, lipM: 3.8, depthM: 1.5, waterHalfM: 3 };
+export const DITCH = { floorM: 1.6, lipM: 3.4, depthM: 1.5, waterHalfM: 2.6 };
 // the water's cover
 const WATER_COVER = 'wet';
 // the stone bank: its colour and line width (m)
@@ -196,7 +197,7 @@ export function deckProps(crossings: Crossing[]): Prop[] {
 
 // m: a deck is this wide across the road (the road's width and a little), and reaches this far
 // past each lip
-const DECK_WIDE_M = 10.6, DECK_PAST_M = 0.5;
+const DECK_WIDE_M = 10.6, DECK_PAST_M = 0;
 
 /**
  * The crossings of a track: where its road crosses the ring's outline (a deck there), and the
