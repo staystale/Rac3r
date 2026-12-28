@@ -138,9 +138,9 @@ export const FIELD_BY_REP: FieldStep[] = [
 // amateurs and pros"): the front is a PRO from the start, the rest stand between it and slowest.
 // So an early field is chiller by how few are up there (PROS_OF_FRONT), not by having none
 export const RANKED_BY_REP: FieldStep[] = [
-  { rep: 0, front: 1, slowest: 0.45, share: 1.25 },
-  { rep: 150, front: 1, slowest: 0.48, share: 1.3 },
-  { rep: 400, front: 1, slowest: 0.48, share: 1.4 },
+  { rep: 0, front: 1, slowest: 0.52, share: 1.25 },
+  { rep: 150, front: 1, slowest: 0.52, share: 1.3 },
+  { rep: 400, front: 1, slowest: 0.52, share: 1.4 },
   { rep: 700, front: 1, slowest: 0.48, share: 1.5 },
   { rep: 900, front: 1, slowest: 0.62, share: 1.5 },
 ];
@@ -509,9 +509,17 @@ function streetSpread(race: { key: number; rivals: number; rampRep: number }):
  * @param race the race: its key, rivals and the rep it was dealt at
  * @returns the ranks, one per rival
  */
-export function streetRanks(race: { key: number; rivals: number; rampRep: number }): Rank[] {
+export const streetRanks = (race: { key: number; rivals: number; rampRep: number }): Rank[] =>
+  streetPoints(race).map(rankAt);
+
+/**
+ * Where a street race's rivals stand on the climb, as blendStreet deals them.
+ * @param race the race: its key, rivals and the rep it was dealt at
+ * @returns the points, one per rival
+ */
+export function streetPoints(race: { key: number; rivals: number; rampRep: number }): number[] {
   const { least, most, along } = streetSpread(race);
-  return along.map((part) => rankAt(least + (most - least) * part));
+  return along.map((part) => least + (most - least) * part);
 }
 
 /**

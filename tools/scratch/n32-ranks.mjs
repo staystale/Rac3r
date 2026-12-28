@@ -91,4 +91,19 @@ for (const rep of [...REPS, 600, 1000]) {
   }
   console.log('STREET rep ' + rep + ' field of 8 ' + words[0] + ' | at stock ' + stockShare(cars) + ' | figure x middle stock: back ' + mean(backs).toFixed(2) + ' mean ' + mean(lows).toFixed(2) + ' front ' + mean(tops).toFixed(2) + ', a car at 10 in all in its class ' + mean(limits).toFixed(2) + ' | ups ' + STATS.map((unused, at) => mean(cars.map((car) => car.ups[at])).toFixed(1)).join('/') + ' | ' + byRank(cars));
 }
+// a normally upgraded car of yours against them: all four parts so many levels over stock, held in
+// its class; and the owner's two. Lap time by the figure's worth (-0.096), + = you are quicker
+{
+  const { heldInClass } = await import('../../src/game/aiupgrades.ts'), PACE = 0.096;
+  const raised = (id, by) => { const levels = { ...stockLevels(id) }; for (const stat of STATS) levels[stat] = Math.min(10, levels[stat] + by); return heldInClass(id, levels); };
+  const versus = (each, id, levels, rep) => { const mates = [...each.cars, ...(each.builds || [])], mine = figureOf(id, levels, 'tarmac'), out = [];
+    for (const [seed, rivals] of [[3, 8], [11, 8], [23, 8], [42, 8]]) { const { front } = blendStreet({ key: seed, rivals, rampRep: rep, tune: rampTune(2, rep, seed) }, 2, mates, bandKeyOf(each)), figures = carsOf(front, carsByDriver(deal(rivalsOf(front.pool), rivals, seed), front), [], seed, 'tarmac').map((car) => car.figure).sort((one, two) => one - two); out.push([figures[0], mean(figures), figures.at(-1)].map((one) => ((one / mine) ** -PACE - 1) * 100)); }
+    return [0, 1, 2].map((at) => mean(out.map((one) => one[at]))); };
+  const show = (list) => ['last', 'mean', 'front'].map((word, at) => word + ' ' + (mean(list.map((one) => one[at])) >= 0 ? '+' : '') + mean(list.map((one) => one[at])).toFixed(1) + '%').join(', ');
+  for (const [rep, by] of [[50, 1], [190, 2], [400, 3]]) {
+    const all = kinds.map((each) => { const pool = rivalsOf([...each.cars, ...(each.builds || [])]).map(roadIdOf).filter(stockLevels).sort((one, two) => figureOf(one, stockLevels(one), 'tarmac') - figureOf(two, stockLevels(two), 'tarmac')), id = pool[pool.length >> 1]; return id && [versus(each, id, raised(id, 0), rep), versus(each, id, raised(id, by), rep)]; }).filter(Boolean);
+    console.log('YOU rep ' + rep + ' | the class\'s middle car, mean of ' + all.length + ' classes: at stock: ' + show(all.map((one) => one[0])) + ' | all four +' + by + ': ' + show(all.map((one) => one[1])));
+    for (const [id, given] of [['coarsa-c', [4, 4, 4, 5, 5]], ['fjord-kar', [6, 4, 6, 5, 6]]]) { const levels = Object.fromEntries([...STATS, 'quality'].map((stat, at) => [stat, given[at]])), own = racingClassOf(id, levels); console.log('YOU rep ' + rep + ' | ' + id + ' ' + given.slice(0, 4).join('/') + ' in ' + classLabel(own) + ': ' + show([versus(own, id, levels, rep)])); }
+  }
+}
 console.log('STREETS OUT OF CLASS', out, 'OTHER DRIVEN WHEELS', wheels);

@@ -46,7 +46,7 @@ import { changeCarOf } from './pickcar.ts';
 import type { ChangeCar } from './pickcar.ts';
 import type { GridInfo } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
-import { startSlotByRep } from '../story/gridplace.ts';
+import { rivalLine, startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -322,6 +322,9 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
+    // (the better the rival, the further back; a stage's cars leave as drawn)
+    ...(FIX.statlimits && FIX.repgrid && blend && event.kind !== 'hill' && event.kind !== 'rally'
+      ? { aiLine: rivalLine(blend.map(({ point }) => point), seed) } : {}),
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front, blend),
     ...(front ? { aiFront: front } : {}),
     ...(FIX.rivallooks ? { aiTypes: typesOfRound(event, record.dealt, seed, front, blend) } : {}),

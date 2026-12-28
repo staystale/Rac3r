@@ -97,7 +97,7 @@ const { tuneOf } = await import('../../src/ai/tune.ts');
 const { rampTune } = await import('../../src/story/careerramp.ts');
 const { EVENTS, poolOf, lapsOf, fitsEvent } = await import('../../src/story/events.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
-const { startSlotByRep } = await import('../../src/story/gridplace.ts');
+const { startSlotByRep, rivalLine } = await import('../../src/story/gridplace.ts');
 const { frontOf, frontClimbAt } = await import('../../src/story/frontrunners.ts');
 const { frontLevelsFor, carsByDriver } = await import('../../src/game/aiupgrades.ts');
 const { uniqueModels } = await import('../../src/game/gridlook.ts');
@@ -140,6 +140,8 @@ function rankOf(pairs) {
   const one = ranks(0), two = ranks(1), n = pairs.length;
   return n > 2 ? +(1 - 6 * one.reduce((sum, rank, i) => sum + (rank - two[i]) ** 2, 0) / (n * (n * n - 1))).toFixed(2) : null;
 }
+// (FRONT=.87: ?statlimits' early fields with their front there on the climb, the slowest where he was)
+if (process.env.FRONT) { const { RANKED_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of RANKED_BY_REP.slice(0, 3)) { const at = +process.env.FRONT; row.slowest = Math.min(1, row.slowest / at); row.front = at; } }
 function race(job) {
   const event = EVENTS.find((each) => each.id === job.event);
   const rounds = event.venues.length, season = 1 + Math.floor(job.nth / rounds), round = job.nth % rounds, venue = job.at && job.at !== '-' ? job.at : event.venues[round];
@@ -163,8 +165,10 @@ function race(job) {
   // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)
   if (process.env.FRONTS) front.slots = front.quick.map((unused, i) => i);
   const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
+  // (RANKGRID=1: the rivals line up slowest first, as menu/eventcard.ts asks)
+  const line = process.env.RANKGRID && blend && !isStage ? rivalLine(blend.map(({ point }) => point), seed) : null;
   for (let grid = 0; grid <= event.rivals; grid++) {
-    const isMe = grid === slot, i = grid < slot ? grid : grid - 1;
+    const isMe = grid === slot, stand = grid < slot ? grid : grid - 1, i = line && !isMe ? line.indexOf(stand) : stand;
     if (process.env.SOLO && !isMe || process.env.FRONTS && (isMe || i >= front.quick.length)) continue;
     const levels = isMe ? myLevels : frontLevelsFor(front, ids[i], seed, i), car = build(isMe ? myId : ids[i], levels, grid + 1, isMe || front.suspension !== undefined);
     const traits = isMe ? aiTraits(WHO[job.who], 0, 1, PERSONA_SEED, tuneOf(WHO[job.who])) : aiTraits(DIFF, process.env.FRONTS ? front.slots[0] : i, event.rivals, seed, process.env.FRONTS ? { ...tune, kinds: tune.kinds.map(() => ({ ceiling: 0 })) } : tune);
@@ -180,7 +184,7 @@ function race(job) {
     else { const p = L.onTrack(sub, ((L.querySubtrack(sub, sp.x, sp.y).trackDist - back) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
     const role = isMe ? 'me' : front.slots.includes(i) ? 'front' : 'rest';
     if (!isMe) tyresOut.push((role === 'front' ? '*' : '') + (car.spec.tyre?.id ?? 'pre-spun'));
-    all.push({ role, point: isMe ? null : blend?.[i].point, grid: grid + 1, kind: isMe ? 'YOU' : role === 'front' ? 'FRONT' : named[i], car, drv, id: isMe ? myId : ids[i], levels, prog: null, lastQ: 0, laps: [], tl: 0, stuck: 0, resets: 0, big: 0, bill: 0, fin: null });
+    all.push({ touches: 0, touch20: 0, big20: 0, slow20: false, rank: isMe ? 'YOU' : blend?.[i].rank ?? named[i], role, point: isMe ? null : blend?.[i].point, grid: grid + 1, kind: isMe ? 'YOU' : role === 'front' ? 'FRONT' : named[i], car, drv, id: isMe ? myId : ids[i], levels, prog: null, lastQ: 0, laps: [], tl: 0, stuck: 0, resets: 0, big: 0, bill: 0, fin: null });
   }
   const bill = (f) => { if (f.role === 'me') f.bill += repairCost(f.id, f.levels, hurtOf(f.car)); };
   const putBack = (f, field) => {
@@ -204,6 +208,7 @@ function race(job) {
         L.applyGround(c, DT);
         step(c, f.drv.drive(c, DT, { cars: field.filter((o) => o !== f).map((o) => o.car), lap: Math.max(1, Math.floor((f.prog ?? 0) / total) + 1), laps: LAPS }), DT);
         f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + DT : 0;
+        if (t > 6 && t < 25 && Math.hypot(c.vx, c.vy) < 4) f.slow20 = true;
         if (f.stuck > 3 || f.drv.state.giveUp || tooInjured(c)) putBack(f, field);
         const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
         if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
@@ -230,7 +235,7 @@ function race(job) {
           const speed = Math.hypot(A.vx - B.vx, A.vy - B.vy);
           if (!carContact(A, B)) continue;
           const key = a * 100 + b;
-          if (!touching.has(key) && speed > 6) { field[a].big++; field[b].big++; }
+          if (!touching.has(key)) for (const f of [field[a], field[b]]) { f.touches++; if (t < 20) f.touch20++; if (speed > 6) { f.big++; if (t < 20) f.big20++; } }
           now.add(key);
         }
         touching = now;
@@ -257,13 +262,16 @@ function race(job) {
   if (process.env.FRONTS) return { ...job, venue, fronts: all.map((f) => [f.laps.length ? +Math.min(...f.laps).toFixed(1) : null, f.id, f.levels ? f.levels.engine + '/' + f.levels.body : '-', f.car.spec.tyre?.id ?? 'pre-spun'].join(' ')).sort((x, y) => parseFloat(x) - parseFloat(y)), ladder: [], place: 0, field: all.length };
   const me = all.find((f) => f.role === 'me'), others = all.filter((f) => f !== me);
   bill(me);
+  const order = all.slice().sort((x, y) => (x.fin ?? Infinity) - (y.fin ?? Infinity) || (y.prog ?? 0) - (x.prog ?? 0));
+  const start = { touch20: all.reduce((sum, f) => sum + f.touch20, 0) / all.length, big20: all.reduce((sum, f) => sum + f.big20, 0) / all.length, slow20: all.filter((f) => f.slow20).length, touches: all.reduce((sum, f) => sum + f.touches, 0) / all.length, bigs: all.reduce((sum, f) => sum + f.big, 0) / all.length,
+    ranks: order.map((f, at) => f.rank + ' ' + f.grid + '>' + (at + 1)).join(', ') };
   const place = 1 + others.filter((f) => f.fin !== null && (me.fin === null || f.fin < me.fin)).length;
   const firstOther = Math.min(...others.map((f) => f.fin ?? Infinity)), bestOf = (list) => { const best = list.flatMap((f) => isStage ? (f.fin ? [f.fin] : []) : f.laps.length ? [Math.min(...f.laps.slice(LAPS > 2 ? 0 : 0))] : []).sort((x, y) => x - y); return best.length ? best : [null]; };
   const mid = (list) => list[Math.floor(list.length / 2)];
   const wear = me.wear ?? [0, 0, 0, 0];
   return { ...job, venue, laps: LAPS, field: all.length, slot: slot + 1, place, fin: me.fin && +me.fin.toFixed(1),
     gapLap: me.fin === null || !isFinite(firstOther) ? null : +((me.fin - firstOther) / LAPS).toFixed(2), best: bestOf([me])[0], frontBest: bestOf(others.filter((f) => f.role === 'front'))[0],
-    restBest: mid(bestOf(others.filter((f) => f.role === 'rest'))), big: me.big, resets: me.resets, bill: me.bill, wear: wear.map((each) => +each.toFixed(3)), wearMax: Math.max(...wear) - (process.env.WEAR ? Math.max(...process.env.WEAR.split(',').map(Number)) : 0), tyres: tyresOut.join(','), words: blend ? blendWords(blend) : '', passes, myPasses, bigAll: all.reduce((sum, f) => sum + f.big, 0) / 2, resetsAll: all.reduce((sum, f) => sum + f.resets, 0),
+    restBest: mid(bestOf(others.filter((f) => f.role === 'rest'))), big: me.big, resets: me.resets, bill: me.bill, wear: wear.map((each) => +each.toFixed(3)), wearMax: Math.max(...wear) - (process.env.WEAR ? Math.max(...process.env.WEAR.split(',').map(Number)) : 0), tyres: tyresOut.join(','), words: blend ? blendWords(blend) : '', passes, myPasses, start, bigAll: all.reduce((sum, f) => sum + f.big, 0) / 2, resetsAll: all.reduce((sum, f) => sum + f.resets, 0),
     // (the rivals put back on the track, and at the player's flag: a lap or more behind, standing still)
     putBack: others.filter((f) => f.resets).length, lapDown: others.filter((f) => f.fin === null && (f.prog ?? 0) < goal - total).length, still: others.filter((f) => f.fin === null && Math.hypot(f.car.vx, f.car.vy) < 1).length,
     clean: !!process.env.CLEAN, may: fitsEvent(event, roadIdOf(me.id), me.levels), refused: others.filter((f) => !fitsEvent(event, roadIdOf(f.id), f.levels ?? stockLevels(roadIdOf(f.id)))).map((f) => f.id + ' ' + (f.levels ? f.levels.engine + '/' + f.levels.body : 'stock')), rank: blend ? rankOf(all.filter((f) => f.role === 'rest' && f.laps.length).map((f) => [f.point, -Math.min(...f.laps)])) : null,

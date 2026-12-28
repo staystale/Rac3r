@@ -367,6 +367,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
+  shared.aiLine = opts.aiLine ?? null;
   shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
 

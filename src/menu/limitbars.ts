@@ -177,9 +177,10 @@ function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number
  */
 export function addRivalBars(panel: HTMLElement, levels: CarLevels,
   rivals: Partial<Record<StatName, number>> | null): void {
-  const box = addElement(panel, 'div', '');
-  addStatBars(box, levels, null, rivals ?? {});
-  if (rivals) addRivalsLine(box, rivals);
+  const box = addElement(panel, 'div', ''), isSame = FIX.statlimits;
+  // (?statlimits: their limits are yours, so none is shown for them)
+  addStatBars(box, levels, null, isSame ? {} : rivals ?? {});
+  if (rivals) addRivalsLine(box, rivals, isSame);
 }
 
 /**
