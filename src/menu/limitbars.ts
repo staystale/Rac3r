@@ -121,11 +121,13 @@ function addStatBar(box: HTMLElement, view: StatView,
   const block = addElement(box, 'div', '');
   block.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 3 : 5) + 'px';
   const head = addElement(block, 'div', '');
-  head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0;
-  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '15px';
-  addElement(head, 'div', sayingWords(view, top)).style.cssText = `font-size:14px;color:${
-    view.saying.colour}`;
+  head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:6px';
+  const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0, isOne = FIX.onecard;
+  // (?onecard: one line each, the part's long names and the limit words side by side)
+  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.cssText = 'white-space:nowrap;'
+    + `font-size:${isOne ? 14 : 15}px`;
+  addElement(head, 'div', sayingWords(view, top)).style.cssText = `font-size:${isOne ? 13 : 14
+  }px;color:${view.saying.colour}` + (isOne ? ';white-space:nowrap' : '');
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
   for (let pip = 1; pip <= LEVEL_MAX; pip++) addPip(bar, view, { pip, level, rival: spec.rival });
