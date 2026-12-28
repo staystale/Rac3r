@@ -38,6 +38,23 @@ node tools/carstlecheck.mjs (road, solids, bridges, gate, grid, the card figures
 on each '-track' level. The tracks' lap and corner figures are measured by
 tools/scratch/_carstlelayouts.mjs measure(); TRACK_FACTS must equal them.
 
+THE MOAT, THE DECKS AND WOOD (12-28, written, NOT YET RUN: the test PC was away): the moat is the
+game's own water in a ditch. world/levels/homes/carstlemoat.ts: one terrain bump of kind 'ring'
+(world/terrain.ts: the outline of a rectangle dug in, flat floor 3 m either side, sin^2 walls up
+to the lip at 4.75 m, 1.5 m deep, flat cuts where a crossing lies, easing over 2.5 m), the water as
+scenery water covers (water: true, permanent like the fords') along the ring's four sides and four
+rounded corners, a stone bank painted along each lip, crossings as flat strips with wood zones
+(SURFACES.wood, ground art woodY / woodX: boards across the way a car goes) and wood sectors on the
+road, the side beams as the 'drawbridge' prop with look 'beams'. SURFACES.wood (world/surfaces.ts):
+hard, mu 0.88, rough 0.010, plough 0, no mark, no spray; WET_MU wood damp 0.62 / puddle 0.50
+(tarmac 0.72 / 0.58, concrete 0.68 / 0.56). Where a surface id is named: cars.ts SURF_GROUP (wood:
+tarmac group: tyre grip, wear, heat), audioroad.ts HARD_SURFACES (hard: the roll and squeal) and
+audiowood.ts (the plank knock, variants 1 and 3 of assets/sound/woodroad, matched by the knock
+alone), ai/sideRoom.ts HARD, ai/lineLimits.ts isLoose (wood is not loose), world/countryband.ts
+MAN_MADE, render/glfield.ts ROAD_IDS, render/ground/covers.ts puddle tints, render/ground/art.ts
+(wood, woodY, woodX) and render/textures.ts 'planks'. roll.ts PCT has no wood row: it falls to
+PCT_HARD (0.5) as concrete does.
+
 # HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
 Worker GHS, branch worker/homescenes, step 1 of N: read and propose. src/ is untouched. Sources:
