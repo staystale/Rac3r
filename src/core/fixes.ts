@@ -641,6 +641,16 @@ export const FIX = {
   // warns for the last event card opened (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
+  // could only upgrade to the same limits of the class", "progressive limits"): an event has one
+  // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
+  // levels over the class's best stock car the later it opens (story/events.ts LEVELS_OVER_STOCK);
+  // rivals get SUSPENSION and DRIVETRAIN levels too, and more of them are upgraded late than early
+  // (story/fieldblend.ts BUILD_BY_REP); QUALITY has no limit
+  statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
+    && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
+    && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

@@ -51,6 +51,20 @@ export const frontCountOf = (count: number): number => (count < 5 ? 1 : count < 
   : count < 15 ? 3 : 4);
 
 /**
+ * The levels an event's rivals may race at (events.ts specOf).
+ * @param event the event
+ * @returns the front runners' and the rest's tops (none: the event has no level rule)
+ */
+function levelTops(event: StoryEvent): Partial<AiFront> {
+  const spec = specOf(event);
+  if (!spec) return {};
+  const { engine, body, suspension, drivetrain } = spec;
+  return { engine: engine.top, body: body.top, restEngine: engine.aiTop, restBody: body.aiTop,
+    ...(suspension && drivetrain ? { suspension: suspension.top, drivetrain: drivetrain.top }
+      : {}) };
+}
+
+/**
  * The front runners of an event's season.
  * @param event the event
  * @param season the season
@@ -77,13 +91,12 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
   const ranked = poolOf(event).slice().sort((one, two) => (kwPerTonneOf(two) ?? 0)
     - (kwPerTonneOf(one) ?? 0));
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));
-  const spec = specOf(event), more = moreAtRep !== undefined;
+  const more = moreAtRep !== undefined;
   const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
     ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
-    ...(spec ? { engine: spec.engine.top, body: spec.body.top, restEngine: spec.engine.aiTop,
-      restBody: spec.body.aiTop } : {}) };
+    ...levelTops(event) };
 }
