@@ -180,7 +180,7 @@ async function streetDrive(page) {
         state.markErr = err;
       }
       const steer = Math.max(-1, Math.min(1, state.sign * (1.5 * heading + 0.15 * lateral)));
-      return { steer, throttle: speed < 33 ? 0.8 : 0, brake: speed > 36 ? 0.5 : 0, handbrake: 0,
+      return { steer, throttle: speed < 70 ? 1 : 0, brake: 0, handbrake: 0,
         reverse: 0 };
     };
   });
