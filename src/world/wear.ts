@@ -75,9 +75,6 @@ export const wearKey = (cellI: number, cellJ: number) =>
 // cached ground tiles and uses this to know which tiles to repaint (render.ts drawGround). Drained
 // by it.
 export const wearDirty: WearCell[] = [];
-// ?rainpaint: cells whose only change is a small square of a liquid drying away: their tiles are
-// repainted in a batch a little later (render/tilesWear.ts), not each tick
-export const wearDirtySlow: WearCell[] = [];
 // base -> [what it becomes, passes it takes] (?saltsplit: the crust a pass harder). Worn dirt's
 // 'mud' is the chance's answer (dig.ts wornDirtTo); mud thickens only damp; damp: a pass fewer.
 const BASE_WEAR: Record<string, [string, number]> = {
@@ -125,7 +122,6 @@ export function clearWear(): void {
   wearClock = 0;
   clearWearSteps();
   wearDirty.length = 0;
-  wearDirtySlow.length = 0;
   wearEpoch++;          // tells the renderer every baked tile is out of date
   clearDeckCells();
 }

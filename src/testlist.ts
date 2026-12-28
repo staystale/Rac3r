@@ -323,11 +323,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive the highway as usual. Nothing should look or drive differently; the frame time '
       + 'on a busy highway may be a little lower.',
     wrong: 'Any change in how the ground grips, looks or sounds, a stutter, a page error.' },
-  { id: 'rainpaint', added: '2026-12-28', name: 'Fewer ground repaints in rain (?rainpaint=1)',
-    where: 'Test link + &rainpaint=1: the highway or a circuit in rain, puddles drying',
-    try: 'Drive in rain and watch the puddles dry away on the ground. They should shrink as '
-      + 'before, at most a moment later.',
-    wrong: 'A puddle that stays, jumps away in a patch or flickers, a stutter.' },
   { id: 'flyjoin', added: '2026-12-28',
     name: 'No change of shade at the fly-in join (?flyjoin=1)',
     where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '
