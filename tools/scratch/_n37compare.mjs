@@ -111,3 +111,42 @@ if (part === 'corners' || part === 'habits') {
     }
   }
 }
+
+// ---------------------------------------------------------------------------- where the time goes
+// phases of every corner: the approach (120 m up to the corner), the corner, the exit (60 m after)
+// and the straight (the rest to the next approach), his best flying lap against a rank's median lap
+if (part === 'phases') {
+  const rankName = process.argv[6] || 'EXPERT';
+  console.log(`WHERE THE TIME GOES: his best flying lap against our ${rankName} (positive = he is quicker), s, summed over the lap's corners`);
+  console.log('context'.padEnd(44) + 'his lap  AI lap   gap |  approach corner  exit  straight | v at end of the longest straight his/AI km/h (m)');
+  for (const context of ai) {
+    if (filter && !context.key.includes(filter)) continue;
+    const { bestFlying } = ownerOf(context);
+    const rank = context.ranks.find((r) => r.rank === rankName);
+    if (!bestFlying || !rank || !rank.prof) continue;
+    const o = bestFlying.prof, a = rank.prof, total = Math.floor(bestFlying.total);
+    const at = (m) => Math.max(0, Math.min(o.n - 1, Math.round(m)));
+    const t = (p, from, to) => p.t[at(to)] - p.t[at(from)];
+    const sums = { approach: 0, corner: 0, exit: 0, straight: 0 };
+    const cs = bestFlying.corners;
+    let longest = { len: 0, end: 0 };
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i], next = cs[i + 1], nextStart = next ? next.from : total;
+      const appr = Math.max(0, c.from - 120);
+      sums.approach += t(a, appr, c.from) - t(o, appr, c.from);
+      sums.corner += t(a, c.from, c.to) - t(o, c.from, c.to);
+      const exitEnd = Math.min(c.to + 60, nextStart);
+      sums.exit += t(a, c.to, exitEnd) - t(o, c.to, exitEnd);
+      const straightEnd = Math.max(exitEnd, nextStart - 120);
+      sums.straight += t(a, exitEnd, straightEnd) - t(o, exitEnd, straightEnd);
+      if (straightEnd - exitEnd > longest.len) longest = { len: straightEnd - exitEnd, end: straightEnd };
+    }
+    const first = cs[0], head = first ? Math.max(0, first.from - 120) : 0;
+    sums.straight += t(a, 0, head) - t(o, 0, head);
+    const lapAi = a.t[at(total)], lapHis = o.t[at(total)];
+    const label = `${context.level} ${context.car} ${context.weather}`.slice(0, 43);
+    console.log(label.padEnd(44) + fx(lapHis).padStart(7) + fx(lapAi).padStart(8) + fx(lapAi - lapHis).padStart(7) + ' | '
+      + ['approach', 'corner', 'exit', 'straight'].map((k) => fx(sums[k]).padStart(8)).join('') + ' | '
+      + `${fx(o.v[at(longest.end)] * 3.6, 0)}/${fx(a.v[at(longest.end)] * 3.6, 0)} (${Math.round(longest.len)})`);
+  }
+}
