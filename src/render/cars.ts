@@ -30,7 +30,6 @@ import { bitsOf } from '../carbits.ts';
 import { withStickerLooks } from '../stickers.ts';
 import { sideView } from './carsideview.ts';
 import { pixelCarWithWheels } from './liftcar.ts';
-import { setCarWarmer } from './warmcars.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
@@ -725,10 +724,6 @@ function paintCarPicture(carsCtx: CarsContext, car: RenderCar, picture: CarPictu
  */
 export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
   const carsCtx: CarsContext = { view, ...helpers };
-  // (?warmcars: what a car's first draw would make, made early: game/loading.ts)
-  setCarWarmer((car) => {
-    carsCtx.silhouette(wornSprites(carsCtx, car, drawnCarSpec(car)).sprite.c);
-  });
   // each car's own picture, kept while the car lives
   const pictures = new WeakMap<RenderCar, CarPicture>();
   return {
