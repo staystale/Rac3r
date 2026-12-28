@@ -79,6 +79,10 @@ function layout(name, points, corners, start, notes) {
   const line = spline(points);
   for (const [x, y] of line) disc(pic, x, y, 4.5, [196, 40, 44, 255]);
   for (const [x, y] of line) disc(pic, x, y, 3.6, [58, 60, 68, 255]);
+  // (the keep stands x -15 to 15, y -42 to -12: the line, 9 m wide, must clear it)
+  const edge = Math.min(...line.map(([x, y]) => Math.hypot(Math.max(Math.abs(x) - 15, 0),
+    Math.max(-42 - y, y + 12, 0))));
+  console.log(name, 'closest the line comes to the keep (m, to its middle line):', edge.toFixed(1));
   let length = 0;
   line.forEach(([x, y], i) => { length += Math.hypot(line[(i + 1) % line.length][0] - x,
     line[(i + 1) % line.length][1] - y); });
@@ -114,9 +118,9 @@ layout('A THE LONG WAY ROUND', [[-150, 100], [-70, 100], [-40, 100], [-22, 83], 
 // LAYOUT B: it goes THROUGH the castle: in by a north gate over a second bridge, round the west of
 // the keep in the courtyard, out by a west gate over a third bridge, then a hairpin in the parkland
 layout('B THROUGH THE CASTLE', [[-110, 100], [-30, 100], [60, 100], [128, 90], [172, 46],
-  [182, -26], [158, -96], [104, -132], [44, -138], [2, -120], [-6, -90], [-12, -58], [-22, -32],
-  [-34, -10], [-64, -6], [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]],
-[[172, 46, 'FAST SWEEP'], [104, -132, 'BEND OVER THE HILL'], [-6, -90, 'NORTH BRIDGE OVER THE MOAT'],
-  [-22, -32, 'ROUND THE KEEP'], [-64, -6, 'WEST BRIDGE'], [-192, 22, 'HAIRPIN']],
+  [182, -26], [158, -96], [104, -132], [44, -138], [2, -120], [-6, -94], [-16, -68], [-27, -50],
+  [-29, -30], [-34, -10], [-64, -6], [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]],
+[[172, 46, 'FAST SWEEP'], [104, -132, 'BEND OVER THE HILL'], [-6, -94, 'NORTH BRIDGE OVER THE MOAT'],
+  [-29, -30, 'ROUND THE KEEP'], [-64, -6, 'WEST BRIDGE'], [-192, 22, 'HAIRPIN']],
 [0, 100], ['THE DRAWBRIDGE AND GATEHOUSE STAY FOR CARS ONLY: THE TRACK USES THE NORTH AND WEST GATES',
   'PARKING, THE BAILEY AND THE LORRY BAY STAY CLEAR']);
