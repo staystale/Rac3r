@@ -174,18 +174,23 @@ export function deckZones(crossings: Crossing[]): Zone[] {
 
 /**
  * The road's wood sectors: the stretch of its distance that lies on each deck the road crosses.
- * @param line the road's centre line (closed), a point every stepM
- * @param stepM m between points
+ * @param line the road's centre line (closed), a point every few m
  * @param crossings the crossings
  * @returns the sectors (art says which way the boards lie)
  */
-export function deckSectors(line: Point[], stepM: number, crossings: Crossing[]): Sector[] {
+export function deckSectors(line: Point[], crossings: Crossing[]): Sector[] {
+  // the road's own distance is the sum of its chords (a curve's chords are a little under stepM)
+  const along: number[] = [0];
+  line.forEach((point, i) => {
+    const next = line[(i + 1) % line.length];
+    along.push(along[i] + Math.hypot(next[0] - point[0], next[1] - point[1]));
+  });
   const sectors: Sector[] = [];
   for (const one of crossings) {
     const inside = line.map(([x, y], i) => (Math.abs(x - one.x) <= one.halfX
       && Math.abs(y - one.y) <= one.halfY ? i : -1)).filter((i) => i >= 0);
     if (!inside.length) continue;
-    sectors.push({ startDist: inside[0] * stepM, endDist: (inside[inside.length - 1] + 1) * stepM,
+    sectors.push({ startDist: along[inside[0]], endDist: along[inside[inside.length - 1] + 1],
       surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
   }
   return sectors.sort((one, two) => one.startDist - two.startDist);   // sectorAt wants them in order

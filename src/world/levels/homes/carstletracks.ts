@@ -274,7 +274,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
       gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt),
-      sectors: deckSectors(line, STEP_M, crossings) } };
+      sectors: deckSectors(line, crossings) } };
 }
 
 /**
