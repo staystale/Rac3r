@@ -70,6 +70,7 @@ const { SPONSOR_BRANDS } = await import('../src/sponsors.ts');
 const { climbOfSkill } = await import('../src/story/careerramp.ts');
 const { rankAt } = await import('../src/story/ranks.ts');
 const { RIM_FINISH } = await import('../src/carpaint.ts');
+const { visibleSpotsOf } = await import('../src/stickervisible.ts');
 
 /** The six ranks (?ranklooks): STICKERS tell the rank (filled spots 0 to 5, one more each rank,
  * bigger brands), PAINT does not (every rank varied), every look makeable, the same each time. */
@@ -90,7 +91,8 @@ function rankChecks() {
       if (JSON.stringify(livery) !== JSON.stringify(R.liveryOf(rival, body))) bad.same.add(name);
       const worn = Object.values(livery.stickers);
       counts.add(worn.length);
-      if (worn.length !== at) bad.ladder.add(rank + ' ' + worn.length + ' spots');
+      const shown = visibleSpotsOf(rival.carId);
+      if (worn.length !== Math.min(at, shown.length)) bad.ladder.add(rank + ' ' + worn.length);
       if (worn.some((id) => sizeOf(id) > [0, 1, 2, 3, 3, 4][at])) bad.big.add(rank + ' ' + worn);
       const row = mean[rank];
       if (scene === 'club') {
@@ -109,7 +111,14 @@ function rankChecks() {
         if (colourDistance(one, two) < CLOSE_SHADES) bad.colours.add(rank + ' ' + all);
       }
       for (const carId of cars) {
-        const spec = applyLivery(makeSpec(carId), R.liveryOf({ ...rival, carId }, body));
+        const dressed = R.liveryOf({ ...rival, carId }, body), seen = visibleSpotsOf(carId);
+        const spots = Object.keys(dressed.stickers);
+        // (one more spot that SHOWS on the car each rank, the best ones first)
+        if (spots.length !== Math.min(at, seen.length)
+          || !spots.every((spot) => seen.slice(0, at).includes(spot))) {
+          bad.ladder.add(carId + ' ' + rank + ' ' + spots);
+        }
+        const spec = applyLivery(makeSpec(carId), dressed);
         const missing = notInShop(spec, carId);
         looks++;
         if (missing.length) bad.shop.add(carId + ' ' + missing.join(' '));
@@ -121,7 +130,8 @@ function rankChecks() {
   check(looks + ' ranked looks: all can be made in the shop', !bad.shop.size,
     [...bad.shop].slice(0, 4).join('; '));
   check('the same each time', !bad.same.size, [...bad.same].slice(0, 4).join(', '));
-  check('STRICT LADDER: filled spots = 0,1,2,3,4,5 by rank, at every scene incl. the road',
+  check('STRICT LADDER: one more spot that SHOWS on the car at each rank (0 to 5, a shape with '
+    + 'four ends at four), at every scene incl. the road',
     !bad.ladder.size && !bad.scene.size, [...bad.ladder, ...bad.scene].slice(0, 5).join('; '));
   check('brands never above the rank size (rookie none, local, national, big, big, top)',
     !bad.big.size, [...bad.big].slice(0, 4).join('; '));
@@ -214,6 +224,12 @@ for (const event of events) for (let seed = 1; seed <= 8; seed++) {
     const parts = notInShop(applyLivery(makeSpec(deal.ids[i]), worn[i]), deal.ids[i]);
     if (parts.length) bad.add(event.id + ' not in the shop: ' + parts.join(' '));
   });
+  if (ranked) {
+    const bonnets = worn.map((each) => each.stickers.bonnet).filter(Boolean);
+    if (bonnets.some((brand) => bonnets.filter((each) => each === brand).length > 2)) {
+      bad.add(event.id + ' a bonnet brand on three cars');
+    }
+  }
   if (ranked && worn.filter((each) => [each.trim, each.third].some((colour) => [RIM_FINISH.gold, RIM_FINISH.chrome].includes(colour))).length > Math.ceil(worn.length / 5)) bad.add(event.id + ' too much gold');
   worn.forEach((livery, i) => {
     dealt++;
