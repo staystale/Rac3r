@@ -26,7 +26,8 @@ import { presentSeasonEnd } from './trophypresent.ts';
 import { isTrophyHome } from './trophyhome.ts';
 import { driverWords, showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
-import { addChallengeRows } from './challengecard.ts';
+import { addChallengeRows, addRow as addChallengeRow } from './challengecard.ts';
+import { challengesOf, listOrder } from '../story/challenge.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -267,11 +268,23 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   addElement(panel, 'h2', group.name);
   addElement(panel, 'div', group.what + '. PICK ONE FOR ITS FULL CONDITIONS.', 'sub');
   // (?challenges: the locals' challenges first, in the types that have them)
-  if (FIX.challenges && list.length && !group.kinds.includes('skill')) {
+  if (FIX.challenges && !FIX.chaltalk && list.length && !group.kinds.includes('skill')) {
     addChallengeRows(menu, panel, { name: group.name, slug: list[0].kind, events: list,
       firstRep: Math.min(...list.map(opensAt)) }, () => showEventGroup(menu, group, list, back));
   }
-  for (const event of list) {
+  // (?chaltalk: the challenges stand among the events, in the order they open: story/challenge.ts)
+  const type = { name: group.name, slug: list[0]?.kind, events: list,
+    firstRep: Math.min(...list.map(opensAt)) };
+  const spread = FIX.challenges && FIX.chaltalk && list.length && !group.kinds.includes('skill');
+  const rows = spread ? listOrder(list, opensAt, challengesOf(type.slug, type.name, type.firstRep))
+    : list.map((event) => ({ event }));
+  for (const item of rows) {
+    if ('def' in item) {
+      addChallengeRow(menu, panel, { type, def: item.def,
+        back: () => showEventGroup(menu, group, list, back) });
+      continue;
+    }
+    const { event } = item;
     const record = save ? recordOf(save, event.id) : undefined;
     const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
     const note = eventNoteOf(event, rep, save) + (past.top ? '\nYOUR BEST P' + past.top

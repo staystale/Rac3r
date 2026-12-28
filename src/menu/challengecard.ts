@@ -20,8 +20,9 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import {
   FIRST_LINE, GO_WORDS, LINES, challengeEvent, challengesOf, hashOf, moneyOfChallenge,
-  stateOfChallenge,
+  recordOfChallenge, stateOfChallenge,
 } from '../story/challenge.ts';
+import { lineFor, setTalk } from '../story/chaltalk.ts';
 import { challengeField } from '../story/challengefield.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
@@ -97,12 +98,12 @@ const fieldWords = (def: ChallengeDef): string => rankWords(Array(def.rivals).fi
  * @param info.def the challenge
  * @param info.back the list again
  */
-function addRow(menu: Menu, panel: HTMLElement,
+export function addRow(menu: Menu, panel: HTMLElement,
   info: { type: ChallengeType; def: ChallengeDef; back: () => void }): void {
   const { type, def } = info, save = storyStore().save, car = carToDrive();
   if (!save) return;
   const state = stateOfChallenge(save, def), money = moneyOfChallenge(save, def);
-  const reason = state === 'locked' ? 'REP ' + def.openRep
+  const reason = state === 'locked' ? 'REP ' + def.unlockRep
     : state === 'tomorrow' ? 'BACK TOMORROW' : carReason(type, def, car);
   const lines = [(state === 'beaten' ? 'BEATEN · REMATCH · ' : 'VS ') + fieldWords(def),
     'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
@@ -268,6 +269,9 @@ function startChallenge(menu: Menu, start: Start): void {
     ...(FIX.rivallooks ? { aiTypes: field.types } : {}) };
   autoSave();
   hideMenu(menu);
+  // (?chaltalk: the challenger's line, said once the race is away)
+  const won = !!recordOfChallenge(save, def.id)?.won;
+  setTalk(FIX.chaltalk ? lineFor(def.id, def.names, won) : null);
   if (version) {
     menu.api.launch(STREET_LEVEL, car.carId, { ...common, road: version.road,
       scenery: version.scenery, traffic: version.traffic, litter: version.litter,
