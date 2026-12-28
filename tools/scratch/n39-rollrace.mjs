@@ -17,7 +17,8 @@ function installWatch(laps) {
   const game = window.__game, state = { t: 0, cars: [], events: [], laps, frames: 0 };
   window.__watchState = state;
   const entries = () => [{ car: game.car, drv: null }, ...game.ai];
-  let tipModule = null;
+  let tipModule = null, queryModule = null;
+  import('/src/world/tyrewall.ts').then((mod) => { queryModule = mod; });
   import('/src/physics/tip.ts').then((mod) => { tipModule = mod; });
   const total = () => game.level.subtrack.totalDist;
   const sample = () => {
@@ -29,7 +30,7 @@ function installWatch(laps) {
         rec = state.cars[index] = { index, id: String(car.spec.id), prevPhase: 'none', rolls: car._rolls || 0,
           hits: car.dmgHits || 0, touches: car.dmgTouches || 0, rollHits: car.dmgRolls || 0,
           hitT: -99, airT: -99, laps: [], lapT: 0, finish: null, spinT: -99, spins: 0, contacts: 0,
-          jumps: 0, x: car.x, y: car.y, traits: entry.drv ? { skill: entry.drv.traits.skill,
+          jumps: 0, secRoll: 0, secSpin: 0, secOff: 0, secHit: 0, startHits: 0, bill: 0, x: car.x, y: car.y, traits: entry.drv ? { skill: entry.drv.traits.skill,
             pace: entry.drv.traits.pace, gain: entry.drv.traits.cornerGain || 0,
             persona: entry.drv.traits.persona } : null, tipRun: null, lastLap: 0,
           cg: car.spec.cg || car.spec.cgH || 0.52, track: car.spec.trackWidth || 0, lastPull: 0 };
@@ -40,9 +41,18 @@ function installWatch(laps) {
       if (hits - rollHits > rec.hits - rec.rollHits || touches > rec.touches) {
         rec.hitT = state.t;
         rec.contacts++;
+        if (state.t < 10) rec.startHits++;
       }
       rec.hits = hits; rec.touches = touches; rec.rollHits = rollHits;
       if (car.air > 0) rec.airT = state.t;
+      const step = 1 / 60;
+      if (phase !== 'none' && phase !== 'tipping') rec.secRoll += step;
+      if (state.t - rec.hitT < 0.5) rec.secHit += step;
+      rec.bill = car.dmgBill || 0;
+      if (queryModule && game.level.subtrack) {
+        const road = queryModule.querySubtrack(game.level.subtrack, car.x, car.y);
+        if (isFinite(road.dist) && road.dist > game.level.subtrack.width / 2 + 0.5) rec.secOff += step;
+      }
       const speed = Math.hypot(car.vx, car.vy);
       if (Math.hypot(car.x - rec.x, car.y - rec.y) > 6) rec.jumps++;
       rec.x = car.x; rec.y = car.y;
@@ -50,6 +60,7 @@ function installWatch(laps) {
       if (speed > 5 && !car.roll) {
         let angle = Math.atan2(car.vy, car.vx) - car.heading;
         angle = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
+        if (angle > 1.22) rec.secSpin += 1 / 60;
         if (angle > 1.22 && state.t - rec.spinT > 3) { rec.spinT = state.t; rec.spins++; }
       }
       const point = tipModule ? tipModule.tipPoint(car) : 0;
@@ -104,7 +115,7 @@ function finalFacts() {
   return { t: state.t, events: state.events, cars: state.cars.map((rec, index) => {
     const entry = index === 0 ? { car: game.car } : game.ai[index - 1];
     return { index, id: rec.id, laps: rec.laps, finish: rec.finish, rolls: rec.rolls, spins: rec.spins,
-      contacts: rec.contacts, jumps: rec.jumps, traits: rec.traits, cg: rec.cg, track: rec.track,
+      contacts: rec.contacts, secRoll: rec.secRoll, secSpin: rec.secSpin, secOff: rec.secOff, secHit: rec.secHit, startHits: rec.startHits, bill: rec.bill, jumps: rec.jumps, traits: rec.traits, cg: rec.cg, track: rec.track,
       prog: entry.car._prog || 0 };
   }) };
 }
