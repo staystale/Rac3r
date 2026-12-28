@@ -13,7 +13,7 @@ const PLACES = {
   a: [['esse-one', 118, -112], ['esse-two', -130, -126], ['hairpin', 92, -176], ['start', -100, 100]],
   b: [['north-deck', -16, -66], ['west-deck', -45, -12.5], ['keep', -23.5, -32],
     ['north-esse', 96, -142], ['start', 0, 100]],
-  c: [['hairpin-one', -72, -100], ['hairpin-two', 52, -120], ['moat', 10, -78], ['start', 78, 10]],
+  c: [['hairpin-one', -72, -100], ['hairpin-two', 52, -120], ['moat', 10, -78], ['start', 78, -26]],
 };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
