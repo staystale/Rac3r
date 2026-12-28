@@ -24,7 +24,7 @@ export interface TrackLayout {
   key: CarstleTrackKey;
   /** the name on the pick screen */
   name: string;
-  /** the control points of the closed line, in driving order (the loop is not closed in the list) */
+  /** the control points of the closed line, in driving order (the loop is closed by the curve) */
   points: Point[];
   /** where the start and finish line crosses the road (m) */
   start: Point;
@@ -61,6 +61,18 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
 };
 
 /**
+ * What each track is, in the words and figures of its card (measured: tools/carstlecheck.mjs
+ * checks them against the line): length (m, to 10), corners (bends tighter than a 60 m radius
+ * turning 25 degrees or more), a rough lap (s) in a middling road car, a few words.
+ */
+export const TRACK_FACTS: Record<CarstleTrackKey, { lengthM: number; corners: number;
+  lapS: number; words: string }> = {
+  a: { lengthM: 1330, corners: 8, lapS: 59, words: 'FAST AND FLOWING' },
+  b: { lengthM: 1060, corners: 7, lapS: 47, words: 'ROUND THE KEEP' },
+  c: { lengthM: 930, corners: 11, lapS: 49, words: 'TIGHT, TWO HAIRPINS' },
+};
+
+/**
  * A closed Catmull-Rom curve through the points, sampled every STEP_M metres: the road's own
  * centre line (the last point is not the first).
  * @param points the control points
@@ -69,15 +81,15 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
 export function trackLine(points: Point[]): Point[] {
   const count = points.length, curve: Point[] = [];
   for (let i = 0; i < count; i++) {
-    const [p0, p1, p2, p3] = [points[(i + count - 1) % count], points[i], points[(i + 1) % count],
-      points[(i + 2) % count]];
-    const steps = Math.max(4, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
+    const [prior, here, next, after] = [points[(i + count - 1) % count], points[i],
+      points[(i + 1) % count], points[(i + 2) % count]];
+    const steps = Math.max(4, Math.round(Math.hypot(next[0] - here[0], next[1] - here[1])));
     for (let step = 0; step < steps; step++) {
-      const t = step / steps, t2 = t * t, t3 = t2 * t;
-      const at = (axis: number): number => 0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t
-        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2
-        + (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * t3);
-      curve.push([at(0), at(1)]);
+      const frac = step / steps, square = frac * frac, cube = square * frac;
+      const coord = (axis: number): number => 0.5 * ((2 * here[axis]) + (-prior[axis]
+        + next[axis]) * frac + (2 * prior[axis] - 5 * here[axis] + 4 * next[axis] - after[axis])
+        * square + (-prior[axis] + 3 * here[axis] - 3 * next[axis] + after[axis]) * cube);
+      curve.push([coord(0), coord(1)]);
     }
   }
   return resampleEvery(curve, STEP_M);
@@ -93,14 +105,14 @@ export function resampleEvery(line: Point[], gap: number): Point[] {
   const out: Point[] = [line[0]];
   let carried = 0;
   for (let i = 0; i < line.length; i++) {
-    const [ax, ay] = line[i], [bx, by] = line[(i + 1) % line.length];
-    const whole = Math.hypot(bx - ax, by - ay);
-    let rest = whole, from = 0;
+    const [fromX, fromY] = line[i], [toX, toY] = line[(i + 1) % line.length];
+    const whole = Math.hypot(toX - fromX, toY - fromY);
+    let rest = whole, along = 0;
     while (whole > 0 && carried + rest >= gap) {
-      from += gap - carried;
+      along += gap - carried;
       rest -= gap - carried;
       carried = 0;
-      out.push([ax + (bx - ax) * from / whole, ay + (by - ay) * from / whole]);
+      out.push([fromX + (toX - fromX) * along / whole, fromY + (toY - fromY) * along / whole]);
     }
     carried += rest;
   }
@@ -116,9 +128,9 @@ export function resampleEvery(line: Point[], gap: number): Point[] {
 export function edgeLine(line: Point[], offsetM: number): Point[] {
   const count = line.length;
   const out = line.map(([x, y], i): Point => {
-    const [px, py] = line[(i + count - 1) % count], [nx, ny] = line[(i + 1) % count];
-    const length = Math.hypot(nx - px, ny - py) || 1;
-    return [x - (ny - py) / length * offsetM, y + (nx - px) / length * offsetM];
+    const [backX, backY] = line[(i + count - 1) % count], [aheadX, aheadY] = line[(i + 1) % count];
+    const length = Math.hypot(aheadX - backX, aheadY - backY) || 1;
+    return [x - (aheadY - backY) / length * offsetM, y + (aheadX - backX) / length * offsetM];
   });
   return [...out, out[0]];
 }
@@ -130,20 +142,20 @@ export function edgeLine(line: Point[], offsetM: number): Point[] {
  * @returns radians, 0 = east, y down
  */
 function headingAt(line: Point[], index: number): number {
-  const [ax, ay] = line[index], [bx, by] = line[(index + 1) % line.length];
-  return Math.atan2(by - ay, bx - ax);
+  const [fromX, fromY] = line[index], [toX, toY] = line[(index + 1) % line.length];
+  return Math.atan2(toY - fromY, toX - fromX);
 }
 
 /**
  * The index of the line's point nearest a place.
  * @param line the line
- * @param at the place
+ * @param place the place
  * @returns the index
  */
-function nearestIndex(line: Point[], at: Point): number {
+function nearestIndex(line: Point[], place: Point): number {
   let best = 0, gap = Infinity;
   line.forEach(([x, y], i) => {
-    const away = Math.hypot(x - at[0], y - at[1]);
+    const away = Math.hypot(x - place[0], y - place[1]);
     if (away < gap) [best, gap] = [i, away];
   });
   return best;
@@ -158,7 +170,7 @@ function nearestIndex(line: Point[], at: Point): number {
  * @returns true when no point of the line is nearer
  */
 function isClearOf(line: Point[], x: number, y: number, roomM: number): boolean {
-  return line.every(([lx, ly]) => Math.hypot(lx - x, ly - y) > roomM);
+  return line.every(([lineX, lineY]) => Math.hypot(lineX - x, lineY - y) > roomM);
 }
 
 /**
@@ -171,10 +183,10 @@ function bridgesOf(line: Point[]): Prop[] {
   const decks: Prop[] = [];
   const wideM = TRACK_WIDE_M + 1.6;
   line.forEach(([x, y], i) => {
-    const [nx, ny] = line[(i + 1) % line.length], turn = headingAt(line, i);
-    const crossNorth = y > -68 === ny <= -68 && Math.abs(x) < 50;
-    const crossWest = x > -50 === nx <= -50 && y > -68 && y < 7;
-    const crossEast = x < 50 === nx >= 50 && y > -68 && y < 7;
+    const [nextX, nextY] = line[(i + 1) % line.length], turn = headingAt(line, i);
+    const crossNorth = y > -68 === nextY <= -68 && Math.abs(x) < 50;
+    const crossWest = x > -50 === nextX <= -50 && y > -68 && y < 7;
+    const crossEast = x < 50 === nextX >= 50 && y > -68 && y < 7;
     if (crossNorth) decks.push({ kind: 'drawbridge', x, y: -63.5, rot: turn - Math.PI / 2,
       w: wideM, h: 13 });
     if (crossWest) decks.push({ kind: 'drawbridge', x: -45, y, rot: turn - Math.PI / 2,
@@ -227,8 +239,8 @@ function gateOf(exit: HomeScene['exit']): { barriers: Barrier[]; posts: Prop[] }
 function laneJoinX(line: Point[], laneY: number): number {
   let best = -Infinity;
   line.forEach(([x, y], i) => {
-    const [nx, ny] = line[(i + 1) % line.length];
-    if (x > 0 && y > laneY === ny <= laneY) best = Math.max(best, x);
+    const nextY = line[(i + 1) % line.length][1];
+    if (x > 0 && y > laneY === nextY <= laneY) best = Math.max(best, x);
   });
   return best;
 }
@@ -243,7 +255,8 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
   const startAt = nearestIndex(line, layout.start), turn = headingAt(line, startAt);
   const exit = { fromX: laneJoinX(line, carstleScene.exit.y), y: carstleScene.exit.y,
     widthM: carstleScene.exit.widthM };
-  const gate = gateOf(exit), xs = line.map((point) => point[0]), ys = line.map((point) => point[1]);
+  const gate = gateOf(exit), allX = line.map((point) => point[0]);
+  const allY = line.map((point) => point[1]);
   const grid = line[(startAt + line.length - 6) % line.length];
   const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
     pts: edgeLine(line, side * roadHalf) });
@@ -252,8 +265,8 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
   const bridges = bridgesOf(line);
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
-    floor: { x0: Math.min(-110, ...xs) - 30, x1: Math.max(124, ...xs) + 40,
-      y0: Math.min(-100, ...ys) - 30, y1: Math.max(100, ...ys) + 30 },
+    floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
+      y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
     zones, paint, covers: COVERS,
     props: () => [...moat(), ...bridges, ...castle(layout.gaps), ...groundsFor(line)],
     barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps,

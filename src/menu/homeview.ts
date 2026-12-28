@@ -11,6 +11,7 @@ import { captionOf, holdsText } from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
 import { MORTGAGE } from '../story/bank.ts';
+import { showTrackPick } from './carstlepick.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import type { Home } from '../story/homes.ts';
 import type { Menu } from '../menu.ts';
@@ -51,7 +52,7 @@ function fit(menu: Menu, menuBox: HTMLElement, cap: HTMLElement): void {
  * @param home the home on view (its caption goes under the scene)
  * @returns the menu box
  */
-function startCard(menu: Menu, home: Home): HTMLElement {
+export function startCard(menu: Menu, home: Home): HTMLElement {
   ensureHubStyle();
   menu.root.innerHTML = '';
   menu.root.classList.add('hub');
@@ -75,7 +76,7 @@ function startCard(menu: Menu, home: Home): HTMLElement {
  * @param title the big words
  * @param rows the small lines: [left, right]
  */
-function addInfo(box: HTMLElement, title: string, rows: [string, string][]): void {
+export function addInfo(box: HTMLElement, title: string, rows: [string, string][]): void {
   const info = addElement(box, 'div', '', 'hcap hnext hview big');
   addElement(info, 'div', title);
   for (const [left, right] of rows) {
@@ -95,7 +96,9 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
   const save = storyStore().save!, why = homeBuyWhy(save, home);
   const box = startCard(menu, home);
   addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep], [holdsText(home), '']]);
-  addButton(menu, box, 'BUY', () => showBuySheet(menu, home, ways), 'go big', !!why, why ?? '');
+  const buy = () => (home.id === 'carstle' ? showTrackPick(menu, home, ways,
+    () => showHomeView(menu, home, ways)) : showBuySheet(menu, home, ways));
+  addButton(menu, box, 'BUY', buy, 'go big', !!why, why ?? '');
   addButton(menu, box, '◀ BACK', ways.back, 'big');
 }
 

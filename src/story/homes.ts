@@ -103,13 +103,13 @@ export function bindOwnedTrack(read: () => string | undefined): void {
 }
 
 /**
- * The Carstle's track the scene shows: ?homeshow=carstle-b (for the pictures), else the one your
+ * The Carstle's track the scene shows: ?homeshow=carstleb (for the pictures), else the one your
  * save holds when the Carstle is yours; none before the pick.
  * @returns the key ('a', 'b', 'c'), or undefined
  */
 export function carstleTrackNow(): string | undefined {
   if (!FIX.carstle) return undefined;
-  if (FIX.homeshow.startsWith('carstle-')) return FIX.homeshow.slice(8);
+  if (/^carstle[a-c]$/.test(FIX.homeshow)) return FIX.homeshow.slice(7);
   return isOwnHome() && startHome().id === 'carstle' ? ownedTrackKey() : undefined;
 }
 
@@ -120,7 +120,8 @@ export function carstleTrackNow(): string | undefined {
  * @returns the home
  */
 export const startHome = (): Home => LADDER.find((home) => home.id
-  === (FIX.homeshow.split('-')[0] || viewedHome() || ownedHome().id)) ?? HOMES[0];
+  === (FIX.homeshow.replace(/^(carstle)[a-c]$/, '$1') || viewedHome() || ownedHome().id))
+  ?? HOMES[0];
 
 // your house number as the scene's plate reads it (set by the menu: the race number)
 let houseNumber: () => number = () => 0;

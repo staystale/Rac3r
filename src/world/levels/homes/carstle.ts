@@ -28,17 +28,17 @@ const GAP_HALF_M = 6;
 
 /**
  * A straight stretch of wall, in pieces round a gap.
- * @param from the stretch's start along its axis, m
- * @param to its end, m
+ * @param start the stretch's start along its axis, m
+ * @param end its end, m
  * @param gap the gap's middle along the axis (none: whole)
  * @param piece makes one piece's prop from its middle and length along the axis
  * @returns the pieces
  */
-function wallPieces(from: number, to: number, gap: number | undefined,
+function wallPieces(start: number, end: number, gap: number | undefined,
   piece: (middle: number, length: number) => Prop): Prop[] {
-  if (gap === undefined) return [piece((from + to) / 2, to - from)];
+  if (gap === undefined) return [piece((start + end) / 2, end - start)];
   const low = gap - GAP_HALF_M, high = gap + GAP_HALF_M;
-  return [piece((from + low) / 2, low - from), piece((high + to) / 2, to - high)];
+  return [piece((start + low) / 2, low - start), piece((high + end) / 2, end - high)];
 }
 
 /** @returns the castle: keep, curtain wall, towers, gatehouse and drawbridge */

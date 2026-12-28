@@ -548,8 +548,8 @@ export const FIX = {
   // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
   // mansion's or the Carstle's), your race number in the cars' own digits
   houseplate: atLoad('houseplate') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
-  // ?carstle=1 (needs ?homebuy=1): the Carstle is on sale; buying it picks one of three tracks round
-  // the castle (kept in the save), driven from home as free laps (docs/specs/home-scenes.md)
+  // ?carstle=1 (needs ?homebuy=1): the Carstle is on sale; buying it picks one of three tracks
+  // round the castle (kept in the save), driven from home as free laps (home-scenes.md)
   carstle: atLoad('carstle') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main

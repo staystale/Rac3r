@@ -5,6 +5,8 @@
 // its gate is on the lane, never on the road; the car's grid is on the road behind the lap line.
 // STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 node tools/carstlecheck.mjs [a b c]
 import * as L from '../src/lab.ts';
+import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
+import { LAYOUTS, measure } from './scratch/_carstlelayouts.mjs';
 
 const KEYS = process.argv.length > 2 ? process.argv.slice(2) : ['a', 'b', 'c'];
 const ROAD_HALF_M = 4.5, EDGE_ROOM_M = 0.4, MIN_RADIUS_M = 7;
@@ -32,6 +34,16 @@ function tightest(points) {
     if (area2 > 1e-6) least = Math.min(least, ab * bc * ca / (2 * area2));
   }
   return least;
+}
+
+// the figures on the cards are the measured ones (the table is the coverage: every track has one)
+for (const row of LAYOUTS) {
+  const facts = TRACK_FACTS[row.key.toLowerCase()], figures = measure(row.points);
+  report(!!facts && facts.lengthM === Math.round(figures.lengthM / 10) * 10
+    && facts.corners === figures.corners && facts.lapS === Math.round(figures.lapS),
+  'card figures of track ' + row.key + ' (' + JSON.stringify(facts) + ') = measured ('
+    + Math.round(figures.lengthM) + ' m, ' + figures.corners + ' corners, '
+    + figures.lapS.toFixed(1) + ' s)');
 }
 
 for (const key of KEYS) for (const driven of [false, true]) {

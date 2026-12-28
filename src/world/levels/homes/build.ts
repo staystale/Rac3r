@@ -91,7 +91,8 @@ export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
     paint: scene.paint(), boards: [], seams: false, cones: [], props, covers: scene.covers,
     solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
       ? { ...prop, kind: 'block' } : prop))),
-    barriers: [...scene.barriers(), ...(gate ? gate.gateBarriers : [])], lamps: scene.lamps(), bays: scene.bays(),
+    barriers: [...scene.barriers(), ...(gate ? gate.gateBarriers : [])], lamps: scene.lamps(),
+    bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
     spawn: gate ? gate.grid : { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
