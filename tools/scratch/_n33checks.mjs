@@ -7,7 +7,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = process.env.OUT || 'n33checks';
 mkdirSync(OUT, { recursive: true });
-setTimeout(() => { console.log('TIME LIMIT'); process.exit(2); }, 14 * 60 * 1000);
+setTimeout(() => { console.log('TIME LIMIT'); process.exit(2); }, 13 * 60 * 1000);
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
   .map((each) => each.split('=')[0]), 'deals', 'stickers', 'storypaint', 'repladder', 'storyevents',
 'storycosts', 'storymoney', 'careerramp', 'earlyevents'].filter((name, index, list) => list.indexOf(name) === index);
@@ -26,6 +26,7 @@ const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
 const first = { v: 1, diff: 'game', money: 3000, rep: 40, licences: ['driving', 'ards'], pick: 'c1', stickers: ['spum'], owned: [{ id: 'c1', carId, condition: 'good', levels: LV, paint: { stickers: { bonnet: 'spum' } } }], done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] }, deals: state };
 const LINK = SW.map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0&guide=0&noaudio=1';
 const errors = [], notes = [];
+const say = (words) => { say(words); console.log(words); };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 let context, page;
@@ -86,37 +87,36 @@ async function raceToResults(label) {
   }
   await page.waitForTimeout(800);
   await shot(label);
-  notes.push(label + ' RESULTS: ' + (await text()));
+  say(label + ' RESULTS: ' + (await text()));
 }
 try {
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await open(width, height);
     await openCard();
     const card = await text();
-    notes.push(label + ' card ' + (/YOUR STICKER PAYS X3 FOR A WIN, X2 FOR 2ND OR 3RD/.test(card) ? 'HAS the pay line' : 'NO pay line') + ': ' + card.slice(0, 160));
+    say(label + ' card ' + (/YOUR STICKER PAYS X3 FOR A WIN, X2 FOR 2ND OR 3RD/.test(card) ? 'HAS the pay line' : 'NO pay line') + ': ' + card.slice(0, 160));
     await shot('card-' + label);
-    if (label === '844x390') break;
-    notes.push('before ' + JSON.stringify(await saved()));
+    if (label === '844x390' || process.env.CARDS_ONLY) continue;
+    say('before ' + JSON.stringify(await saved()));
     await tap(/START ROUND 1/, 500);
     await raceToResults('race1-results-' + label);
-    notes.push('race1 saved (not accepted) ' + JSON.stringify(await saved()));
+    say('race1 saved (not accepted) ' + JSON.stringify(await saved()));
     // the app closed on RESULTS: a reload, the same money and counts
     await open(width, height, true);
-    notes.push('after closing on RESULTS ' + JSON.stringify(await saved()));
+    say('after closing on RESULTS ' + JSON.stringify(await saved()));
     await openCard();
     await tap(/START ROUND 1/, 500);
     await raceToResults('race2-results-' + label);
     await tap(/RETRY/, 500);
-    notes.push('after RETRY ' + JSON.stringify(await saved()));
+    say('after RETRY ' + JSON.stringify(await saved()));
     await raceToResults('race3-results-' + label);
     await tap(/ACCEPT/, 3000);
     const accepted = await saved();
-    notes.push('after ACCEPT ' + JSON.stringify(accepted));
+    say('after ACCEPT ' + JSON.stringify(accepted));
     await open(width, height, true);
-    notes.push('after reload ' + JSON.stringify(await saved()));
+    say('after reload ' + JSON.stringify(await saved()));
   }
 } finally {
-  console.log(notes.join('\n'));
   console.log('PAGE ERRORS', errors.length);
   await context?.close().catch(() => undefined);
   await browser.close().catch(() => undefined);
