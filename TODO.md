@@ -99,6 +99,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+- STICKER PAY, owner 12-28: "wearing a sticker should be worth a bit more as well. Maybe from 2 to 5%" of a win an event (was 0.3 to 2 %).
 - SPONSOR DEALS APPROVED, owner 12-28 evening: screens, place (MORE > SPONSORS), amounts ("They look great", "spot on"), the biggest few held for EXPERT; NEW: "Can we use the new banner when there's new sponsor deals available? The little corner ribbon we've been using everywhere else." Pay step running in worker/n33-deals (?deals).
 - HOUSE SALE SCREEN APPROVED 12-28 ("looks right"), merged at 8063a36a0, checks ok; goes on the link once he is off it.
 - AI, interim 12-28: the PEMBREEZY fault is a crowd bank (up to 2.2 m) standing on the road at 396-417 m; set back in worker/n37-laps. Cuts measured slower for the AI, dropped for now; gain to rise by rank.
