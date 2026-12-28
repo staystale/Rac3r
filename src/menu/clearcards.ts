@@ -148,7 +148,7 @@ export function addCardRow(list: HTMLElement, spec: CardRow): HTMLElement {
   const row = addElement(list, 'div', '');
   row.style.cssText = `display:flex;align-items:center;gap:10px;padding:${pad}px 10px;${ROW_BOX}`
     + (spec.isNext ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
-  addElement(row, 'div', spec.label, 'sub').style.width = '28px';
+  if (spec.label) addElement(row, 'div', spec.label, 'sub').style.width = '28px';
   if (spec.isDone) row.style.opacity = String(DONE_OPACITY);
   const detail = addRowWords(row, spec);
   const symbol = addElement(row, 'div', '');
@@ -189,9 +189,23 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
     const heat = index < event.venues.length - 1 ? 'HEAT' : 'FINAL';
     const words = FIX.mixrounds && hasHeats(event) ? heat + ' · ' + roundLaps(event, index)
       + ' LAPS' : venueTitle(venueId);
-    addCardRow(list, { label: 'R' + (index + 1), words, forecast: forecasts[index - next],
+    addCardRow(list, { label: event.venues.length > 1 || !FIX.onecard ? 'R' + (index + 1) : '', words, forecast: forecasts[index - next],
       isDone: index < next, place: record.places[index], isNext: index === next });
   });
+}
+
+/**
+ * A fact row whose figure is money: gold (?onecard) when it begins with the pound sign; words
+ * such as NO FEE keep the fact colour.
+ * @param box the facts list
+ * @param name the label
+ * @param value the words
+ * @returns the value's element
+ */
+export function addCashFact(box: HTMLElement, name: string, value: string): HTMLElement {
+  const words = addFact(box, name, value);
+  if (FIX.onecard && value.startsWith('£')) words.style.color = MENU_COL.gold;
+  return words;
 }
 
 /**
@@ -286,12 +300,12 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
     info.tip);
   if (standing) addFact(box, 'STANDING', standing);
   if (info.rows || !event) {
-    (info.rows ?? []).forEach(([name, value]) => addFact(box, name, value));
+    (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
     return;
   }
   const money = cardMoneyOf(save, event);
-  addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
-  addFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+  addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+  addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
   const top = info.old ? finishesOf(info.old, event).top : 0;
   if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
 }
@@ -401,7 +415,8 @@ export function twoColumns(panel: HTMLElement): [HTMLElement, HTMLElement] {
     + 'column-gap:20px;gap:8px 20px;padding:10px;align-items:start';
   const make = (): HTMLElement => {
     const column = addElement(panel, 'div', '');
-    column.style.cssText = 'display:flex;flex-direction:column;gap:10px;min-width:0';
+    column.style.cssText = 'display:flex;flex-direction:column;gap:'
+      + (FIX.onecard ? 6 : 10) + 'px;min-width:0';
     return column;
   };
   return [make(), make()];

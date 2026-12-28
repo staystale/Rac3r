@@ -9,7 +9,8 @@ import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferLis
   fitShortScreen, offerGrid, runForecast, runRow, showOfferEnded, timeOfDayWords,
   watchOffer } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
-import { addBarsAgainst } from './clearmore.ts';
+import { addRivalBars } from './limitbars.ts';
+import { addCashFact } from './clearcards.ts';
 import { classLabel } from '../carclass.ts';
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import { rankWords } from '../story/ranks.ts';
@@ -255,10 +256,7 @@ function addClassBlock(box: HTMLElement, version: StreetVersion, car: OwnedCar):
   const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS', want = specWords(version);
   if (version.specIndex >= 0 && ownWords !== want) addFact(facts, 'YOUR CLASS', ownWords);
   addFact(facts, 'CLASS', want);
-  addFact(facts, 'LIMIT', version.specIndex < 0 ? 'NONE: ANY CAR'
-    : 'BY CLASS, NOT LEVEL');
-  const rivals = rivalLevels(version, car);
-  if (version.rivals && rivals) addBarsAgainst(facts, car.levels, rivals, null);
+  addRivalBars(facts, car.levels, version.rivals ? rivalLevels(version, car) : null);
 }
 
 /**
@@ -274,14 +272,15 @@ function addStreetMore(box: HTMLElement, version: StreetVersion, car: OwnedCar):
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'PAID PLACES', paidWords(version));
   if (version.paidPlaces > 1) {
-    addFact(facts, 'LAST PAID (P' + version.paidPlaces + ')', pounds(version.ladder[
+    addCashFact(facts, 'LAST PAID (P' + version.paidPlaces + ')', pounds(version.ladder[
       version.paidPlaces - 1]));
   }
   addFact(facts, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
     version.repLadder.length - 1]);
   addFact(facts, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
     version.litter));
-  addDriversFact(facts, version);
+  // (the ranks on top say who the rivals are: DRIVERS would disagree with them)
+  if (!(FIX.allblend && version.tune)) addDriversFact(facts, version);
   addElement(box, 'div', isCompactMenu() ? 'THE FEE IS PAID ONCE. QUITTING KEEPS THE OFFER.'
     : 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY GET AWAY THE RACE '
     + 'ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');

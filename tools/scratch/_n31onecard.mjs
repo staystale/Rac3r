@@ -4,14 +4,15 @@
 // view and 44 px targets. START=1 also taps START of the street race, the run and the track day and
 // reads the fee taken (once) and the race running.
 // CHECK_PORT=8191 OUT=C:/path TAG=oc ONLY=circuit,street node tools/scratch/_n31onecard.mjs
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = process.env.OUT || 'n31out', TAG = process.env.TAG || 'oc';
 mkdirSync(OUT, { recursive: true });
-const SW = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
-  + 'storypaint hwbonus homeclock worldweather onerun tyrescreens eventforecast eventlimit '
-  + 'clearlimits allblend fieldblend rivalmix2 frontrunners clearcards onecard hwtraffic moreevents morecircuits earlyevents repladder').split(' ');
+// the owner's full link (tools/scratch/_n31link.txt: name=1,name=1,...) and ?clearcards=1 ?onecard=1
+const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
+  .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend']
+  .filter((name, index, list) => list.indexOf(name) === index);
 for (const name of SW) process.env[name.toUpperCase()] = '1';
 const CAR = 'coarsa-c', CARDS = (process.env.ONLY || 'circuit,street,hw,trackday').split(',');
 const { stockLevels } = await import('../../src/carlevels.ts');
@@ -25,15 +26,21 @@ const first = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving'
   owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: stockLevels(CAR) }],
   done: ['tc5', 'hw-first'], tried: true, started: true,
   market: { seed: 4242, bought: [], saved: [] } };
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true,
-  hasTouch: true, deviceScaleFactor: 2 });
-await context.addInitScript((arg) => {
-  if (localStorage.getItem('carsim.story.v1')) return;
-  localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
-  localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 16 * 3600));
-}, first);
-const page = await context.newPage();
-page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+let page;
+/** A fresh page: its own storage, the save and the clock as the case wants them. */
+async function freshPage() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 },
+    isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await context.addInitScript((arg) => {
+    if (localStorage.getItem('carsim.story.v1')) return;
+    localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
+    localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 16 * 3600));
+    localStorage.setItem('carsim.profile.v1', JSON.stringify({ name: 'G' }));
+  }, first);
+  page = await context.newPage();
+  page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+}
+await freshPage();
 
 async function tap(words, wait = 1000) {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
@@ -136,6 +143,7 @@ for (const card of CARDS) {
 }
 if (process.env.START) {
   for (const card of ['street', 'hw', 'trackday']) {
+    await freshPage();
     await toEvents(390, 844);
     await open(card);
     const before = await page.evaluate(async () => (await import('/src/story/store.ts')).storyStore()
@@ -148,6 +156,21 @@ if (process.env.START) {
       money: (await import('/src/story/store.ts')).storyStore().save.money }));
     console.log('START', card, 'mode', state.mode, 'money', before, '->', state.money, 'fee',
       before - state.money);
+  }
+}
+if (process.env.ENDS) {
+  // an offer ends while its card is open: the clock jumps a day, the card must say so (or show the
+  // fresh offer), and START must not start the old one
+  for (const card of ['street', 'hw']) {
+    await freshPage();
+    await toEvents(390, 844);
+    await open(card);
+    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 86400000 * 2; });
+    await page.waitForTimeout(3500);
+    const text = await page.evaluate(() => document.querySelector('#menu')?.innerText ?? '');
+    console.log('ENDS', card, /OFFER ENDED/.test(text) ? 'OFFER ENDED shown'
+      : 'redrawn: ' + text.replace(/\s+/g, ' ').slice(0, 90));
+    await page.screenshot({ path: OUT + '/' + TAG + '-ends-' + card + '.png' });
   }
 }
 console.log(errors.length ? 'ERRORS ' + errors.length : 'NO PAGE ERRORS');

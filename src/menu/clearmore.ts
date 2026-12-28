@@ -5,7 +5,7 @@
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
 import { addLimitBars, addNoLimitRows } from './limitbars.ts';
-import { fittingRack, setWords, venueTitle } from './clearcards.ts';
+import { addCashFact, fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
 import { PIP_COLOURS } from './statsections.ts';
@@ -233,8 +233,8 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
     addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
   }
   const money = cardMoneyOf(save, event);
-  addFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
-  addFact(facts, 'BONUS', pounds(money.bonus));
+  addCashFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
+  addCashFact(facts, 'BONUS', pounds(money.bonus));
   shown.times?.forEach((time, index) => {
     if (time) addFact(facts, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
   });

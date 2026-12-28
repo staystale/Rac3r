@@ -4,6 +4,7 @@
 // more levels are allowed. What is allowed comes from story/carlimits.ts, which asks fitsEvent.
 import { addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
+import { FIX } from '../core/fixes.ts';
 import { PIP_COLOURS } from './statsections.ts';
 import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
@@ -51,33 +52,99 @@ function sayingOf(limits: CarLimits, stat: LimitStat): { words: string; colour: 
   return { words: more > 0 ? more + ' MORE ALLOWED' : 'AT THE LIMIT', colour: MENU_COL.gold };
 }
 
+/** What one part's row says: its allowed levels (none: no limit) and the words on the right. */
+interface StatView { allowed: boolean[] | null; saying: { words: string; colour: string } }
+
 /**
- * One stat's block: its name and level, the saying, then the ten blocks.
- * @param box the bars' box
- * @param limits the car's limits
- * @param stat the stat
- * @param level the car's level in it
+ * A part's row from the car's limits: a limit when the rules give one for the part, else none.
+ * @param limits the car's limits (none: the event limits no part)
+ * @param stat the part
+ * @returns the view
  */
-function addStatBar(box: HTMLElement, limits: CarLimits, stat: LimitStat, level: number): void {
+function viewOf(limits: CarLimits | null, stat: StatName): StatView {
+  const allowed = (limits?.allowed as Partial<Record<StatName, boolean[]>> | undefined)?.[stat];
+  if (!limits || !allowed) {
+    return { allowed: null, saying: { words: 'NO LIMIT', colour: MENU_COL.dim } };
+  }
+  return { allowed, saying: sayingOf(limits, stat as LimitStat) };
+}
+
+/**
+ * One part's block: its name and level, the saying, then the ten blocks (a red mark under the one
+ * the rivals usually stop at, when that is known).
+ * @param box the bars' box
+ * @param view the part's limit, or none
+ * @param spec the part, your level in it and the rivals' level
+ */
+function addStatBar(box: HTMLElement, view: StatView,
+  spec: { stat: StatName; level: number; rival?: number }): void {
+  const { stat, level } = spec;
   const block = addElement(box, 'div', '');
-  block.style.cssText = 'display:flex;flex-direction:column;gap:5px';
+  block.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 3 : 5) + 'px';
   const head = addElement(block, 'div', '');
   head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
   addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '15px';
-  const saying = sayingOf(limits, stat);
-  addElement(head, 'div', saying.words).style.cssText = `font-size:14px;color:${saying.colour}`;
+  addElement(head, 'div', view.saying.words).style.cssText = `font-size:14px;color:${
+    view.saying.colour}`;
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
   for (let pip = 1; pip <= LEVEL_MAX; pip++) {
-    const isOwned = pip <= level, isOk = limits.allowed[stat][pip - 1];
+    const isOwned = pip <= level, isOk = view.allowed ? view.allowed[pip - 1] : true;
     const fill = isOwned ? (isOk ? PIP_COLOURS[pip - 1] : MENU_COL.bad)
       : isOk ? FREE_FILL : BLOCKED_FILL;
+    const marks = [!isOwned && isOk && view.allowed ? `inset 0 0 0 2px ${MENU_COL.gold}` : '',
+      pip === spec.rival ? `inset 0 -4px 0 ${MENU_COL.bad}` : ''].filter((mark) => mark);
     const cell = addElement(bar, 'div', '');
-    cell.style.cssText = 'flex:1;height:18px;display:flex;align-items:center;'
+    cell.style.cssText = `flex:1;height:${FIX.onecard ? 14 : 18}px;display:flex;align-items:center;`
       + `justify-content:center;background:${fill}`
-      + (!isOwned && isOk ? `;box-shadow:inset 0 0 0 2px ${MENU_COL.gold}` : '');
+      + (marks.length ? ';box-shadow:' + marks.join(',') : '');
     if (!isOk) cell.appendChild(crossOf(isOwned ? OWNED_CROSS : OTHER_CROSS));
   }
+}
+
+/**
+ * All five parts in the garage's order, one row style: the limit where the rules give one for the
+ * part, NO LIMIT where not.
+ * @param box the bars' box
+ * @param levels the car's levels
+ * @param limits the car's limits (none: no part is limited)
+ * @param rivals the rivals' level in the parts where it is known
+ */
+function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | null,
+  rivals: Partial<Record<StatName, number>>): void {
+  box.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 8 : 12) + 'px';
+  // (off ?onecard the card draws ENGINE and BODY only, and no rivals' mark)
+  const shown = FIX.onecard ? STAT_NAMES : STAT_NAMES.filter((stat) => limits?.allowed[
+    stat as LimitStat]);
+  shown.forEach((stat) => addStatBar(box, viewOf(limits, stat),
+    { stat, level: levels[stat], rival: FIX.onecard ? rivals[stat] : undefined }));
+}
+
+/**
+ * The rivals' line under the bars: the most they usually have in ENGINE and BODY.
+ * @param box the bars' box
+ * @param rivals the rivals' levels
+ */
+function addRivalsLine(box: HTMLElement, rivals: { engine: number; body: number }): void {
+  const row = addElement(box, 'div', '');
+  row.style.cssText = 'display:flex;justify-content:space-between';
+  addElement(row, 'div', 'RIVALS UP TO', 'sub');
+  addElement(row, 'div', 'ENGINE ' + rivals.engine + ' · BODY ' + rivals.body)
+    .style.fontSize = '14px';
+}
+
+/**
+ * The five parts of a race that limits by class, not by level: each NO LIMIT, with the rivals'
+ * level marked where it is known.
+ * @param panel the pane
+ * @param levels the car's levels
+ * @param rivals the rivals' ENGINE and BODY (none: no rivals, no marks)
+ */
+export function addRivalBars(panel: HTMLElement, levels: CarLevels,
+  rivals: { engine: number; body: number } | null): void {
+  const box = addElement(panel, 'div', '');
+  addStatBars(box, levels, null, rivals ?? {});
+  if (rivals) addRivalsLine(box, rivals);
 }
 
 /**
@@ -101,6 +168,7 @@ export function addNoLimitRow(box: HTMLElement, stat: StatName, level: number): 
  * @param drawn the parts already drawn as bars
  */
 export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatName[]): void {
+  if (!FIX.onecard) return;
   STAT_NAMES.filter((stat) => !drawn.includes(stat))
     .forEach((stat) => addNoLimitRow(box, stat, levels[stat]));
 }
@@ -116,15 +184,9 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
 export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): boolean {
   const limits = limitsOf(event, car.carId, car.levels), rule = specOf(event);
   if (!limits || !rule) return false;
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:12px';
-  addStatBar(box, limits, 'engine', car.levels.engine);
-  addStatBar(box, limits, 'body', car.levels.body);
-  addNoLimitRows(box, car.levels, ['engine', 'body']);
-  const row = addElement(box, 'div', '');
-  row.style.cssText = 'display:flex;justify-content:space-between';
-  addElement(row, 'div', 'RIVALS UP TO', 'sub');
-  addElement(row, 'div', 'ENGINE ' + rule.engine.aiTop + ' · BODY ' + rule.body.aiTop)
-    .style.fontSize = '14px';
+  const box = addElement(panel, 'div', ''), rivals = { engine: rule.engine.aiTop,
+    body: rule.body.aiTop };
+  addStatBars(box, car.levels, limits, rivals);
+  addRivalsLine(box, rivals);
   return true;
 }

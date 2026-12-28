@@ -5,7 +5,7 @@ import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
-import { addNoLimitRows } from './limitbars.ts';
+import { addRivalBars } from './limitbars.ts';
 import { oneForecast } from './forecastrows.ts';
 import { MENU_COL } from './palette.ts';
 import { climateOf } from '../world/clock.ts';
@@ -82,7 +82,7 @@ const wholeCar = (car: OwnedCar | undefined): OwnedCar | undefined => (FIX.damag
  */
 function addTrackDayMore(box: HTMLElement, level: Level, car: OwnedCar): void {
   addElement(box, 'div', 'THE DAMAGE IS BILLED WHEN YOU LEAVE', 'sub');
-  addNoLimitRows(addElement(box, 'div', '', 'picker'), car.levels, []);
+  addRivalBars(addElement(box, 'div', '', 'picker'), car.levels, null);
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'LEAVE BY', 'PAUSE > HOME');
   if (FIX.opentrack && isOpenTrackLevel(level)) {

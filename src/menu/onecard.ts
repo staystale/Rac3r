@@ -59,7 +59,7 @@ export interface OneCard {
  */
 export function addFieldBox(panel: HTMLElement, grid: GridInfo): void {
   const box = addElement(panel, 'div', '', 'picker');
-  if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
+  if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
   addFact(box, 'GRID', grid.cars + ' CARS');
   addFact(box, 'RIVALS', grid.rivals);
 }
@@ -94,7 +94,7 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', card.name);
-  addStrip(left, card.rows);
+  addStrip(left, card.rows.length > 1 ? card.rows : card.rows.map((row) => ({ ...row, label: '' })));
   if (card.grid) addFieldBox(left, card.grid);
   addFactsBox(menu, isCompactMenu() ? left : right, { save, car, words: card.words, tip: card.tip,
     isMore, standing: '', old: undefined, rows: card.money });

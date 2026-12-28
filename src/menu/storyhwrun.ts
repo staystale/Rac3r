@@ -22,7 +22,7 @@ import { setOnCar } from '../story/tyrebuy.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { showOneCard } from './onecard.ts';
-import { addNoLimitRows } from './limitbars.ts';
+import { addRivalBars } from './limitbars.ts';
 import type { OneRow } from './onecard.ts';
 import { oneForecast } from './forecastrows.ts';
 import { climateOf } from '../world/clock.ts';
@@ -133,6 +133,18 @@ export function timeOfDayWords(version: { isFirst: boolean; hour: number; isNigh
 string {
   const now = version.isFirst ? version : clockNow();
   return (now.isNight ? 'NIGHT ' : 'DAY ') + hourText(now.hour);
+}
+
+/**
+ * The hour of a run or race on the clock alone (a run starts at the live time); NIGHT stands for
+ * it when there is no clock.
+ * @param version the run (or race)
+ * @returns e.g. "16:45"
+ */
+export function clockWords(version: { isFirst: boolean; hour: number; isNight: boolean }):
+string {
+  const now = version.isFirst ? version : clockNow();
+  return Number.isFinite(now.hour) ? hourText(now.hour) : now.isNight ? 'NIGHT' : '';
 }
 
 /**
@@ -333,7 +345,7 @@ RoundForecast | undefined => oneForecast(seedName + version.key, climateOf({ id:
  */
 export function runRow(version: HighwayVersion, forecast: RoundForecast | undefined): OneRow {
   const detail = () => (HW_SCENERY[version.scenery]?.name ?? version.scenery) + ' · ' + version.km
-    + ' KM · ' + timeOfDayWords(version);
+    + ' KM · ' + clockWords(version);
   return { label: 'R1', words: HW_ROADS[version.road]?.name ?? version.road, detail: detail(),
     live: detail, forecast, isNext: true };
 }
@@ -347,7 +359,7 @@ export function runRow(version: HighwayVersion, forecast: RoundForecast | undefi
  */
 function addRunMore(box: HTMLElement, version: HighwayVersion, car: OwnedCar): void {
   addElement(box, 'div', version.mood, 'sub');
-  addNoLimitRows(addElement(box, 'div', '', 'picker'), car.levels, []);
+  addRivalBars(addElement(box, 'div', '', 'picker'), car.levels, null);
   const facts = addElement(box, 'div', '', 'picker');
   addFact(facts, 'TRAFFIC', trafficWords(version.traffic));
   addFact(facts, 'LITTER', litterWords(version.litter));
