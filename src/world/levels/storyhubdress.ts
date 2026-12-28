@@ -33,9 +33,8 @@ export function statics(): Prop[] {
   ];
 }
 
-// the old cars on some pitches: [x, y, heading, car] - the front strips of the pitches near yours,
-// then (oldCarBays) one pitch in three of the rest: all REAL parked cars (asleep:
-// ai/trafficParked.ts)
+// the old cars on some pitches: [x, y, heading, car, the pitch's seed] - the front strips of the
+// pitches near yours are REAL parked cars (asleep: ai/trafficParked.ts), the rest are drawn ones
 const NEAR_CARS: [number, number, number, string][] = [
   [74, SITE.y1 + FRONT_OFF_M, Math.PI, 'seat-ibiza'],
   [14, SITE.y1 + FRONT_OFF_M, 0, 'toyoter-corolla'],
@@ -43,10 +42,7 @@ const NEAR_CARS: [number, number, number, string][] = [
   [26, ISLAND_Y.south + 6.5, 0, 'saxo-vtr'],
   [-6, SITE.y1 + FRONT_OFF_M, Math.PI, 'seat-ibiza'],
 ];
-// the models on the farther pitches (cheap, old, worn: the car tables' lowest values) and their
-// paints (tired, cheap colours)
-const OLD_MODELS = ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11', 'nissun-mikra13',
-  'pugoat-106', 'renolt-twingo1', 'vaxhaul-vectrah', 'madza-free', 'fjord-mondayo'];
+// the paints of the drawn cars (tired, cheap colours)
 const OLD_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c0b4'];
 
 /**
@@ -54,28 +50,25 @@ const OLD_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c
  * @returns the bays
  */
 export function neighbourBays(): Bay[] {
-  const near = NEAR_CARS.map(([x, y, heading, carId]) => ({ x, y, heading, len: 5, wid: 2.4,
+  return NEAR_CARS.map(([x, y, heading, carId]) => ({ x, y, heading, len: 5, wid: 2.4,
     kind: 'forward' as const, lot: 'park', carId }));
-  return [...near, ...oldCarBays()];
 }
 
 /**
- * The old cars on the front strips of the farther pitches, one pitch in three: real cars in worn
- * paint, as the near ones.
- * @returns the bays
+ * The drawn old cars on the front strips of the farther pitches, one pitch in three.
+ * @returns the props
  */
-function oldCarBays(): Bay[] {
-  const out: Bay[] = [];
+function drawnCars(): Prop[] {
+  const out: Prop[] = [];
   const rows: [number[], number][] = [[southRowX(), SITE.y1 + FRONT_OFF_M],
     [northRowX(), SITE.y0 - FRONT_OFF_M], [islandRowX(), ISLAND_Y.north - 6.5],
     [islandRowX(), ISLAND_Y.south + 6.5]];
   rows.forEach(([cols, y], row) => cols.forEach((x, i) => {
     const near = NEAR_CARS.some(([carX, carY]) => Math.hypot(carX - x, carY - y) < 5);
     if (near || seeded(row * 9.7 + i * 3.3) > 0.4) return;
-    out.push({ x: x + (seeded(i + row) - 0.5) * 3, y,
-      heading: seeded(row + i * 2) > 0.5 ? 0 : Math.PI, len: 5, wid: 2.4, kind: 'forward',
-      lot: 'park', carId: OLD_MODELS[Math.floor(seeded(i * 5 + row * 3) * OLD_MODELS.length)],
-      carPaint: OLD_PAINTS[Math.floor(seeded(i * 7 + row) * OLD_PAINTS.length)] });
+    out.push({ kind: 'parkedcar', x: x + (seeded(i + row) - 0.5) * 3, y,
+      rot: seeded(row + i * 2) > 0.5 ? 0 : Math.PI,
+      col: OLD_PAINTS[Math.floor(seeded(i * 7 + row) * OLD_PAINTS.length)] });
   }));
   return out;
 }
@@ -150,11 +143,11 @@ export function parkTrees(): Prop[] {
 }
 
 /**
- * The park's dressing: the yard things, the signs and the trees.
+ * The park's dressing: the yard things, the drawn old cars, the signs and the trees.
  * @returns the props
  */
 export function parkProps(): Prop[] {
-  return [...statics(), ...yardBits(), ...signs(), ...parkTrees()];
+  return [...statics(), ...yardBits(), ...drawnCars(), ...signs(), ...parkTrees()];
 }
 
 // the hedge round the park: a rectangle just inside the tree line, broken where the exit road
