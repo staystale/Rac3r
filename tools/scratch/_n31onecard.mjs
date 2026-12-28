@@ -144,7 +144,8 @@ for (const card of CARDS) {
       await tap(/^UPGRADES/, 1500);
       await record(TAG + '-' + card + '-upgrades-' + label);
       console.log('part', await page.evaluate(() => {
-        const hit = [...document.querySelectorAll('#menu .upgr button')].find((el) => el.offsetParent);
+        const hit = [...document.querySelectorAll('#menu .upgr button')].find((el) => el.offsetParent
+          && /UPGRADE/.test(el.textContent));
         hit?.click();
         return hit?.textContent;
       }));
