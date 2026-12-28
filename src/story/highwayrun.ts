@@ -24,6 +24,9 @@ const PAY_ROUND = 5;
 const REP_PER_BASE = 500;
 // rep: a finished run's base gain, and how many times that a hardest run gives (x1 .. x3)
 const REP_BASE = 2, REP_HARDEST = 3;
+// ?runrep (owner 12-28: "longer runs can offer more rep"): a run of at least this many km gives at
+// least this much rep, never less than its hardness gave: [km from, rep]; the first run is its own
+export const RUN_REP_BY_KM: [number, number][] = [[7, 3], [11, 4]];
 // how much of the hardness (0 easiest .. 1 hardest) each part makes up: they add to 1
 const HARD_TRAFFIC = 0.5, HARD_LITTER = 0.25, HARD_NIGHT = 0.25;
 // the longest a version's name may be: the bank line "Highway run - NAME" is 32 characters at most
@@ -367,12 +370,17 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
  * @param spec.traffic the traffic slider
  * @param spec.litter the litter slider
  * @param spec.isNight a night run
+ * @param length the run's km (?runrep lifts a long run to RUN_REP_BY_KM's rep)
  * @returns rep points
  */
-export function repOf(spec: { traffic: number; litter: number; isNight: boolean }): number {
+export function repOf(spec: { traffic: number; litter: number; isNight: boolean },
+  length?: number): number {
   const hardness = Math.min(1, spec.traffic / TRAFFIC_TOP) * HARD_TRAFFIC
     + Math.min(1, spec.litter / LITTER_TOP) * HARD_LITTER + (spec.isNight ? HARD_NIGHT : 0);
-  return offTrackRep(Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness))));
+  const own = offTrackRep(Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness))));
+  if (!FIX.runrep || length === undefined) return own;
+  const floor = RUN_REP_BY_KM.filter(([from]) => length >= from).map(([, rep]) => rep);
+  return Math.max(own, ...floor);
 }
 
 /** A number from a band, to a tenth. */
@@ -466,7 +474,7 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
     name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
     traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,
     style: mood.style ?? '', ...(mood.drivers ? { drivers: mood.drivers } : {}),
-    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
+    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec, distance),
     ...targetField({ km: distance, traffic: spec.traffic, road, isNight: now.isNight }) };
 }
 

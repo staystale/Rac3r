@@ -95,6 +95,22 @@ export function rampTune(diff: number, rep: number, key: number, start = 0,
     pace: unit((dials.pace ?? 0.5) + vary0(2)) };
 }
 
+/**
+ * ?streetclimb: a street field's dials at a place on the climb, each race's little variation from
+ * its own key (the events' way: rampTune).
+ * @param diff the difficulty, 0..4
+ * @param along the field's centre on the climb, 0 .. 2
+ * @param key the offer's key
+ * @returns the dials
+ */
+export function tuneAtClimb(diff: number, along: number, key: number): AiTune {
+  const dials = climbDials(diff, along), unit = (value: number) => Math.max(0, Math.min(1, value));
+  const vary = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000 - 0.5)
+    * 2 * EVENT_VARY;
+  return { ...dials, custom: true, skill: unit(dials.skill + vary(1)),
+    pace: unit((dials.pace ?? 0.5) + vary(2)) };
+}
+
 // the field's skill words by its place on its own difficulty's ramp (equal sevenths), and its
 // style words by the drivers' mean aggression
 const SKILL_WORDS = ['ROOKIES', 'WEEKENDERS', 'LOCALS', 'REGULARS', 'HOT SHOTS', 'VETERANS',
