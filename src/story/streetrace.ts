@@ -20,6 +20,7 @@ import { payoutOf } from './payout.ts';
 import { gateRepOf, isClassOpen } from './eventladder.ts';
 import { careerPoint, streetRep } from './repscale.ts';
 import { balanceRep, moveRep } from './repfloor.ts';
+import { countRepGain } from './repbykind.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -456,6 +457,7 @@ export function payStreet(save: StorySave, version: StreetVersion, place: number
   if (prize > 0) addPayment(save, `Street race - ${version.name}`, prize);
   save.money += kept;
   const rep = version.repLadder[Math.max(0, Math.min(version.repLadder.length, place) - 1)] ?? 0;
+  countRepGain(save, 'street', rep);
   moveRep(save, rep);
   const state = stateOf(save);
   const dealt = state.dealt?.filter((unused, index, all) =>

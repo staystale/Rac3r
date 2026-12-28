@@ -12,7 +12,8 @@ import { eventMoney } from './events.ts';
 import { freshRecord } from './eventsave.ts';
 import { payoutOf } from './payout.ts';
 import { moveRep } from './repfloor.ts';
-import { RIVALS_MAX, RIVALS_MIN, repAt } from './streetrace.ts';
+import { countRepGain, hardnessOf } from './repbykind.ts';
+import { repAt } from './streetrace.ts';
 import type { EventRecord } from './eventsave.ts';
 import type { StoryEvent } from './events.ts';
 import type { HighwayVersion } from './highwayrun.ts';
@@ -155,7 +156,7 @@ RoundPlan {
   const isLast = round >= event.venues.length - 1;
   const bonus = isLast && !record.bonus && place >= 1
     ? roundMoney(eventMoney(event, dealt).bonus * share) : 0;
-  const hardness = Math.min(1, (event.rivals - RIVALS_MIN) / (RIVALS_MAX - RIVALS_MIN) * 0.5);
+  const hardness = hardnessOf(event.rivals);
   const before = record.best[round] ?? 0, full = place >= 1 ? repAt(place, field, hardness) : 0;
   const rep = place < 1 ? 0 : before === 0 ? full : place < before
     ? Math.max(0, full - repAt(before, field, hardness)) : 0;
@@ -234,6 +235,7 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   if (plan.prize > 0) addPayment(save, `Event - ${event.name} R${round + 1}`, plan.prize);
   if (plan.bonus > 0) addPayment(save, `Series bonus - ${event.name}`, plan.bonus);
   save.money += kept;
+  countRepGain(save, event.kind, plan.rep);
   moveRep(save, plan.rep);
   const places = [...record.places], pts = [...record.pts], best = [...record.best];
   while (places.length < round) {

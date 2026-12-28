@@ -40,6 +40,7 @@ import { resetCar, armStart, startHeld, startAtOf } from './order.ts';
 import { fitRollGreen } from './rollgrid.ts';
 import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
+import { warmTheGrid } from './warmgrid.ts';
 import { isOpenTrackRun, layOpenTrack, openFieldSize } from './opentrack.ts';
 import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
@@ -554,6 +555,7 @@ function startField() {
   startDriftQual();   // (the field leaves the track, the qualifying begins)
   fitRollGreen();
   putYouOnTheField();
+  warmTheGrid();
   showGridPlace();
   startMission();   // (the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")

@@ -7,6 +7,7 @@
 // the driving test is the fixed "just survive 5 km". Every number and name here is a PROPOSAL for
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
 import { addPayment, payFromPrize, sharesOfPrize } from './bank.ts';
+import { countRepGain } from './repbykind.ts';
 import { seededRandom } from './storyday.ts';
 import { bonusOf } from './hwbonus.ts';
 import { careerPoint, offTrackRep } from './repscale.ts';
@@ -559,6 +560,7 @@ export function payRun(save: StorySave, version: HighwayVersion, timeS = 0): Run
   if (version.pay > 0) addPayment(save, `Highway run - ${version.name}`, version.pay);
   if (bonus > 0) addPayment(save, `Time bonus - ${version.name}`, bonus);
   save.money += kept;
+  countRepGain(save, 'highway', version.rep);
   save.rep += version.rep;
   if (version.isFirst) {
     if (!save.done.includes(FIRST_RUN_ID)) save.done.push(FIRST_RUN_ID);

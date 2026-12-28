@@ -27,14 +27,14 @@ export const FIX = {
   // from OpenStreetMap, under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts,
   // rangiers.ts); off, the three the game has
   moreclimbs: atLoad('moreclimbs'),
-  // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
-  // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie
-  // Drive, the lake's north hairpin, Lakeside Drive; listed with the F1 circuits
-  // (world/levels/albertpark-venue.ts)
+  // ?albertpark=1: Albert Spark, the Albert Park circuit (Melbourne) at 1/2 of real length, round
+  // the lake (5.278 km); listed with the F1 circuits (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
-  // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (Sao Paulo, Brazil) at 1/2 of
-  // real length (4.309 km): the pit straight down to the Senna S, the Reta Oposta, the Descida do
-  // Lago, the Ferradura and the Juncao up to the line, hilly; listed with the F1 circuits
+  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
+  // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
+  tyrewarmer: atLoad('tyrewarmer'),
+  // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (Sao Paulo) at 1/2 of real
+  // length (4.309 km): the Senna S down to the Juncao, hilly; listed with the F1 circuits
   // (world/levels/interlagos-venue.ts)
   interlagos: atLoad('interlagos'),
   // ?imola=1: Imolasses, the Imola Grand Prix circuit (Italy) at 1/2 of real length (4.909 km): the
