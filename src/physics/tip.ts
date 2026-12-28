@@ -14,6 +14,7 @@
 // ones are past their best load) and the rolled-body drawing shows its lean (render/cars.ts).
 import type { RollCar } from '../roll.ts';
 import { FIX } from '../core/fixes.ts';
+import { stanceOf } from './rollstance.ts';
 
 /** The lean phase's name (car.roll.phase). */
 export const TIP_PHASE = 'tipping';
@@ -47,10 +48,12 @@ type TipCar = RollCar & { t?: { ay?: number }; _tipPull?: number };
 
 /** A car's tipping geometry: its half track, its centre of gravity's height, m. */
 function geometry(car: RollCar) {
-  const halfT = (car.spec.trackWidth || 1.5) / 2, high = car.spec.cg || car.spec.cgH || 0.52;
-  // (a spec may give its own: the trailer's - physics/trailroll.ts)
-  const give = car.spec.tipGive ?? ROLL_COMPLIANCE * Math.max(0, Math.min(1,
+  const { high, track, hard } = stanceOf(car.spec), halfT = track / 2;
+  // (a spec may give its own: the trailer's - physics/trailroll.ts; ?rollsense: a road car's
+  // restoring moment is its hardness times as large)
+  const soft = car.spec.tipGive ?? ROLL_COMPLIANCE * Math.max(0, Math.min(1,
     (high - COMPLIANCE_FROM) / (COMPLIANCE_FULL - COMPLIANCE_FROM)));
+  const give = hard === 1 ? soft : 1 - (1 - soft) * hard;
   return { halfT, high, give, balance: Math.atan2(halfT, high),
     inertia: INERTIA_K * (high * high + halfT * halfT) };
 }
@@ -91,6 +94,15 @@ export function tipGrip(car: RollCar): number {
  */
 const isLow = (car: RollCar, high: number): boolean =>
   car.spec.tipGive === undefined && high <= COMPLIANCE_FROM;
+
+/**
+ * Whether a car can lift onto two wheels by its grip alone (?lowstay: a low car cannot).
+ * @param car the car
+ * @returns it can
+ */
+export function canLiftByGrip(car: RollCar): boolean {
+  return !(FIX.lowstay && isLow(car, geometry(car).high));
+}
 
 /**
  * A car on its four wheels on the ground: does its sideways acceleration lift it? (on its outside
@@ -165,6 +177,34 @@ const SAVE_STEER = 0.3;
  */
 export function tipSave<T extends { steer: number; throttle: number; brake: number }>(input: T): T {
   return { ...input, steer: input.steer * SAVE_STEER, throttle: 0, brake: 0 };
+}
+
+// ?rollsense, the driver's feel of the lean: the smoothed pull over the tip point where a driver
+// starts to ease, best driver (skill 1) and worst (skill 0); the ramp ends at the tip point plus
+// EASE_PAST, so a rookie's ease is late and short (it lifts anyway, some of the time)
+const EASE_FROM_BEST = 0.7, EASE_FROM_WORST = 0.95, EASE_PAST = 0.05;
+// the steering a driver at the tip point keeps (the rest unwound), and the throttle (none)
+const EASE_STEER_KEPT = 0.6;
+
+/**
+ * ?rollsense: a driver whose car's pull nears its tip point unwinds some steering and comes off
+ * the throttle, in a smooth ramp, before it lifts - sooner with skill. No brake: braking in the
+ * lean throws weight forward and the pull stays. Returns the controls unchanged on a car that
+ * cannot lift, one already up on two wheels (tipSave) or in the air.
+ * @param car the car (_tipPull its smoothed sideways pull, m/s^2)
+ * @param input the controls wanted
+ * @param skill the driver's skill, 0..1
+ * @returns the controls
+ */
+export function tipEase<T extends { steer: number; throttle: number }>(car: TipCar, input: T,
+  skill: number): T {
+  if (!FIX.rollsense || car.roll || car.air > 0 || !canLiftByGrip(car)) return input;
+  const from = EASE_FROM_BEST + (EASE_FROM_WORST - EASE_FROM_BEST) * (1 - skill);
+  const ratio = Math.abs(car._tipPull ?? 0) / tipPoint(car);
+  const ramp = Math.max(0, Math.min(1, (ratio - from) / (1 + EASE_PAST - from)));
+  if (ramp === 0) return input;
+  return { ...input, steer: input.steer * (1 - (1 - EASE_STEER_KEPT) * ramp),
+    throttle: input.throttle * (1 - ramp) };
 }
 
 /**

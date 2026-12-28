@@ -24,6 +24,7 @@ import { LEVEL } from './world/state.ts';
 import { groundAt } from './world/wear.ts';
 import type { CarRoll } from './vehicle.ts';
 import { TIP_PHASE, startTip } from './physics/tip.ts';
+import { stanceOf } from './physics/rollstance.ts';
 /** The rollover state (car.roll; vehicle.ts CarRoll). */
 // (sideOk: whether it may come to rest on a side, decided once as it settles)
 export type RollState = CarRoll & { sideOk?: boolean };
@@ -33,7 +34,7 @@ export interface RollCar {
   air: number;   // height off the ground, m
   sparks?: boolean;
   spec: { id?: string; lf: number; lr: number; trackWidth?: number; cg?: number; cgH?: number;
-    mass?: number; tipGive?: number };
+    mass?: number; tipGive?: number; cgScale?: number; trackAdd?: number };
   mods?: { mass?: number };
   // the slope's pull, N, along / across it (world/wear.ts applyGround)
   slopeLong?: number; slopeLat?: number;
@@ -183,8 +184,8 @@ export function tripCheck(car: RollCar, dt: number, rnd: () => number = Math.ran
     return false;
   }
   // per-car cg (cars.js)
-  const spec = car.spec, ssf = (spec.trackWidth || 1.5) / (2 * (spec.cg || spec.cgH || 0.52)),
-    stability = ssf / SSF_REF;
+  const stance = stanceOf(car.spec),
+    ssf = stance.track * stance.hard / (2 * stance.high), stability = ssf / SSF_REF;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading),
     vLat = -car.vx * sinH + car.vy * cosH;
   if (rideRoll(car, rnd)) return true;

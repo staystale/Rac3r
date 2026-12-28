@@ -95,3 +95,25 @@ export function chassisMods(carId: string, levels: CarLevels | null,
     damageTaken: toughness * bodyRatio,
   };
 }
+
+// ?rollsense: a SUSPENSION level above stock lowers the car and, from level 7 (the wide-track
+// look), widens it: the centre of gravity falls by the level's usable grip, so the tip point rises
+// as much as the grip does, and the wider track adds to it. A worn level below stock changes
+// nothing. m of track per level from level 7:
+const WIDE_FROM_LEVEL = 7, WIDE_PER_LEVEL = 0.02;
+
+/**
+ * The stance SUSPENSION sets for the rollover (physics/rollstance.ts): the centre of gravity's
+ * height as a share of the car's own, and metres of track added.
+ * @param levels its levels
+ * @param stock its stock levels
+ * @param gripLat the usable cornering grip its levels give (the car's own gripLat mod)
+ * @returns the fields to set on the spec, or null (switch off, a fixed spec)
+ */
+export function stanceMods(levels: CarLevels | null, stock: CarLevels | null,
+  gripLat: number): { cgScale: number; trackAdd: number } | null {
+  if (!FIX.rollsense || !levels || !stock) return null;
+  const widened = Math.max(0, Math.max(levels.suspension, WIDE_FROM_LEVEL - 1)
+    - Math.max(stock.suspension, WIDE_FROM_LEVEL - 1));
+  return { cgScale: gripLat > 1 ? 1 / gripLat : 1, trackAdd: WIDE_PER_LEVEL * widened };
+}

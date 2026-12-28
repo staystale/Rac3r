@@ -272,7 +272,8 @@ function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearId
   const { state, main, traits } = drv;
   if (state.path === held.path) return held;
   return { path: state.path, nearIdx: state.i!,
-    prof: profileOf(state.path, spec, main, planBrakeOf(state.path, traits), traits.paceK) };
+    prof: profileOf(state.path, spec, main, planBrakeOf(state.path, traits), traits.paceK,
+      traits.tipShare) };
 }
 
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
@@ -302,7 +303,8 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   let path = state.path, nearIdx = state.i!;
   const idx = (pos: number) => (path.closed ? ((pos % path.n) + path.n) % path.n
     : Math.max(0, Math.min(path.n - 1, pos)));
-  let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
+  let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK,
+    drv.traits.tipShare);
   const others = ctx.cars || [];
   const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
