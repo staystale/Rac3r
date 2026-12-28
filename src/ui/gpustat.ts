@@ -263,8 +263,9 @@ export function takePostStats() {
   readBattery();
   const nav = navigator as Navigator & { deviceMemory?: number };
   const post = {
-    // (flyPhase: the Story fly's phase, render/flyview.ts FLY_PHASE_NAMES, 0 none)
-    fields: [...STAT_FIELDS, ...SIM_FIELDS, 'flyPhase'], fenceEvery: FENCE_EVERY,
+    // (flyPhase: the Story fly's phase, render/flyview.ts FLY_PHASE_NAMES, 0 none; paceMode: 1
+    // while ?evenpace has the game clock off the refresh grid, game/pacing.ts)
+    fields: [...STAT_FIELDS, ...SIM_FIELDS, 'flyPhase', 'paceMode'], fenceEvery: FENCE_EVERY,
     timer: timer.ext ? 'EXT_disjoint_timer_query_webgl2' : timer.ext === null ? 'none'
       : 'not looked for',
     longTask: !!PerformanceObserver.supportedEntryTypes?.includes('longtask'),

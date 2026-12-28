@@ -8,6 +8,10 @@ export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?evenpace=1 (owner 12-28, the highway judder at night in rain): a phone that cannot hold 60
+  // shows at 19-21 ms a frame, off the refresh grid; the game clock then follows the real frame
+  // time (game/pacing.ts); on the grid it is exactly the old pacer
+  evenpace: atLoad('evenpace'),
   // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
   // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
   // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)

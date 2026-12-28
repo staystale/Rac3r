@@ -320,7 +320,8 @@ function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
     Math.round(taps.handlerMs), Math.round(shared.warmMs || 0)];
   // (the GPU side, the layers, the fences - ui/gpustat.ts)
   row.push(...takeFrameStats(shared.renderer.ctx.canvas),
-    FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase));
+    FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase),
+    shared.pacer.mode === 'free' ? 1 : 0);
   shared.reporter!.add(row);
   shared.warmMs = 0;
   shared.meterUploads = gpu.uploads;
