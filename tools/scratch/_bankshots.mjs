@@ -61,7 +61,7 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
   await shot('2-loans');
   await tap(page, /MEDIUM/);
   await shot('3-confirm');
-  await tap(page, /TAKE THIS LOAN/);
+  await tap(page, /TAKE THE LOAN/);
   await shot('4-bank-loan');
   await tap(page, /^LOANS/);
   await shot('5-loans-held');

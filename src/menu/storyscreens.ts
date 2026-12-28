@@ -295,9 +295,10 @@ function addNextHomeBar(panel: HTMLElement, rep: number): void {
  * ?homebuy: the HOMES page: each home's row says YOURS, its rep or its price, and what it holds
  * (story/homes.ts, the one table); a tap looks at it (VIEW).
  * @param menu the menu context
- * @param ways where the rows and BACK go
+ * @param ways where the rows go
+ * @param back where BACK goes
  */
-function showHomesBuy(menu: Menu, ways: HomeWays): void {
+function showHomesBuy(menu: Menu, ways: HomeWays, back: () => void): void {
   const panel = pane(menu), save = storyStore().save!, rep = save.rep;
   const mine = homeOfSave(save), mineAt = LADDER.indexOf(mine);
   addElement(panel, 'h2', 'HOMES');
@@ -313,13 +314,14 @@ function showHomesBuy(menu: Menu, ways: HomeWays): void {
       'cat' + (home === mine ? ' passed' : ''));
     row.insertAdjacentHTML('beforeend', '<span class="tag ' + kind + '">' + tag + '</span>');
   });
-  addButton(menu, panel, '◀ BACK', () => showMore(menu, ways));
+  addButton(menu, panel, '◀ BACK', back);
 }
 
 /** HOMES: each home, the rep it opens at and the cars it holds (story/homes.ts). */
-export function showHomes(menu: Menu, ways: HomeWays): void {
+export function showHomes(menu: Menu, ways: HomeWays,
+  back = () => showMore(menu, ways)): void {
   if (FIX.homebuy) {
-    showHomesBuy(menu, ways);
+    showHomesBuy(menu, ways, back);
     return;
   }
   const panel = pane(menu);

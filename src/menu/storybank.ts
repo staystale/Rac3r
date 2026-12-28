@@ -1,11 +1,13 @@
 // menu/storybank.ts - BARCLUNKS, THE STORY BANK (?storybank; story/bank.ts): a parody bank in
-// blues and greys, calmer than a real banking app. Three screens, each the hub's own pane with the
+// blues and greys, calmer than a real banking app. Two screens, each the hub's own pane with the
 // home strip over it: YOUR PAYMENTS (the balance, the loan held with PAY OFF EARLY, the payments
-// list, a LOANS button), LOANS (the limit set by rep and the three terms, every sum stated up
-// front) and the one CONFIRM before a loan is taken. Every BACK goes to the screen before it.
+// list, LOANS, and MORTGAGES: the HOMES page) and LOANS (the limit set by rep and the three terms,
+// every sum stated up front; moneyterms.ts asks before one is taken). Every BACK goes to the screen
+// before it.
 import { addButton, addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
-import { pane, rowButton } from './storyscreens.ts';
+import { pane, rowButton, showHomes } from './storyscreens.ts';
+import { askLoan } from './moneyterms.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { canPayOff, canPayOffMortgage, limitOf, offersAt, paymentsOf, payOffEarly, payOffMortgage,
@@ -143,6 +145,8 @@ export function showBank(menu: Menu, ways: HomeWays): void {
   loanCard(menu, right, ways);
   if (FIX.homebuy) mortgageCard(menu, right, ways);
   addButton(menu, left, 'LOANS ▶', () => showLoans(menu, ways), 'bk-btn o4');
+  if (FIX.homebuy) addButton(menu, left, 'MORTGAGES ▶', () => showHomes(menu, ways,
+    () => showBank(menu, ways)), 'bk-btn o4');
   addElement(right, 'div', 'YOUR PAYMENTS', 'sub o5');
   const list = addElement(right, 'div', '', 'blist o5');
   for (const payment of paymentsOf(save)) {
@@ -160,7 +164,10 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, shut: string
   const { term } = offer;
   rowButton(menu, parent, term.name + ' · ' + term.events + ' EVENTS · ' + pounds(offer.borrowed),
     'REPAY ' + pounds(offer.total) + ' · ' + term.share + '% OF EACH PRIZE',
-    () => showConfirm(menu, offer, ways), 'cat bk-btn', shut);
+    () => askLoan(menu, saveOf(), offer, () => {
+      if (takeLoan(saveOf(), term.id)) autoSave();
+      showBank(menu, ways);
+    }), 'cat bk-btn', shut);
 }
 
 /**
@@ -178,23 +185,4 @@ export function showLoans(menu: Menu, ways: HomeWays): void {
   const shut = save.loan ? 'ONE LOAN AT A TIME' : isOpen ? '' : LOANS_SHUT;
   for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, shut, ways);
   addButton(menu, panel, '◀ BACK', () => showBank(menu, ways));
-}
-
-/**
- * The one question before a loan is taken, the sums said plainly.
- * @param menu the menu context
- * @param offer the term picked
- * @param ways where BACK goes
- */
-function showConfirm(menu: Menu, offer: Offer, ways: HomeWays): void {
-  const { panel, cols } = bankPane(menu, 'CONFIRM');
-  const { term } = offer, box = addElement(cols, 'div', '', 'col');
-  card(box, 'YOU BORROW ' + pounds(offer.borrowed), 'YOU REPAY ' + pounds(offer.total),
-    ['FROM ' + term.share + '% OF EACH PRIZE', 'OVER ' + term.events + ' EVENTS',
-      'THE MONEY IS YOURS AT ONCE. PAY OFF EARLY AT ANY TIME.']);
-  addButton(menu, box, 'TAKE THIS LOAN', () => {
-    if (takeLoan(saveOf(), term.id)) autoSave();
-    showBank(menu, ways);
-  }, 'bk-btn go o2');
-  addButton(menu, panel, '◀ BACK', () => showLoans(menu, ways));
 }

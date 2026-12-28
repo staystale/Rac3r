@@ -53,7 +53,7 @@ const FRONT_ONLY_TO = 100;
 const BASE_LEAN: Partial<Record<DriverKind, number>> = { AMATEURS: -60, PROS: 150 };
 const EXTRA_LEAN: Partial<Record<DriverKind, number>> = { AMATEURS: -15, VETERANS: 25, PROS: 40 };
 // a driver's personal scatter (AiTune.spread; 0.5 = all of it): half, so the levels stay apart
-const OWN_SPREAD = 0.25;
+export const OWN_SPREAD = 0.25;
 // how far a driver strays from its even place in its level's stretch, as a share of a place
 const STRAY = 0.5;
 const MANNERS: DriverKind[] = ['DIRTY', 'AGGRESSIVE', 'HOTHEADS'];
