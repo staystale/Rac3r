@@ -3,7 +3,7 @@
 // prints it, and the pay step will use the same functions. The ASSUMPTIONS below are only for
 // valuing a discount or a mileage in pounds: the pay itself never reads them. Every number is a
 // PROPOSAL for the owner. No DOM.
-import { DEAL_TYPES, rowOf } from './dealdata.ts';
+import { DEAL_TYPES, SPOT_SHARE, rowOf } from './dealdata.ts';
 import type { Offer } from './dealoffers.ts';
 import { payoutOf } from './payout.ts';
 
@@ -40,7 +40,8 @@ export const winBaseAt = (rep: number): number => payoutOf(rep, FIELD).winBase;
  * @param rep the player's rep
  * @returns the value
  */
-export function eventValue(deal: Pick<Offer, 'brand' | 'code' | 'value' | 'variant' | 'second'>,
+export function eventValue(deal: Pick<Offer, 'brand' | 'code' | 'value' | 'variant' | 'second'>
+  & { spot?: string },
   rep: number): EventValue {
   const win = winBaseAt(rep);
   const percent = deal.value / 100;
@@ -49,7 +50,8 @@ export function eventValue(deal: Pick<Offer, 'brand' | 'code' | 'value' | 'varia
     case 'bonus': return { ...none, pounds: percent * win, how: 'bonus' };
     case 'discount': case 'sellup': return { ...none, pounds: percent * SPEND_SHARE * win,
       how: 'saving' };
-    case 'flat': return { ...none, pounds: percent * win, how: 'flat' };
+    case 'flat': return { ...none, pounds: (deal.code === 'S3' ? spotShare(deal) : percent) * win,
+      how: 'flat' };
     case 'perkm': return { ...none, pounds: percent * win * (rowOf(deal.brand)?.kmEvent
       ?? KM_PER_EVENT) * (deal.variant === 'high' ? HIGHER_KM_SHARE : 1), how: 'distance' };
     case 'show': return { ...none, pounds: Math.min(SHOW_CAP_PERCENT, deal.value * SHOW_POINTS
@@ -80,4 +82,9 @@ export function capBonus(lines: number[], rep: number): { sum: number; kept: num
   const sum = lines.reduce((total, each) => total + each, 0);
   const kept = Math.min(sum, BONUS_CAP * winBaseAt(rep));
   return { sum, kept, cut: sum - kept };
+}
+
+/** @returns a sticker's pay as a share of a win: from 2 % toward the grade's figure by the spot */
+export function spotShare(deal: { value: number; spot?: string }): number {
+  return (2 + Math.max(0, deal.value - 2) * (SPOT_SHARE[deal.spot ?? 'bonnet'] ?? 1)) / 100;
 }

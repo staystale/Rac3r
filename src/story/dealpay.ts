@@ -7,12 +7,12 @@
 // taken from the PRIZE only (bank.ts sharesOfPrize, unchanged): a sponsor's money is its own bank
 // line and is not part of a prize. No DOM.
 import { moveMoney } from './bank.ts';
-import { DEAL_TYPES, SPOT_SHARE, TYRE_SPONSOR, rowOf } from './dealdata.ts';
+import { DEAL_TYPES, TYRE_SPONSOR, rowOf } from './dealdata.ts';
 import { endDeal } from './dealsign.ts';
 import { eventRoll, newDeals } from './dealoffers.ts';
 import type { DealsState, LiveDeal } from './dealoffers.ts';
 import type { StoryDay } from './storyday.ts';
-import { BONUS_CAP, winBaseAt } from './dealvalue.ts';
+import { BONUS_CAP, spotShare, winBaseAt } from './dealvalue.ts';
 import { brandShort } from './dealwords.ts';
 import type { StorySave } from './save.ts';
 
@@ -45,10 +45,6 @@ export const sponsorOfTyre = (tyreBrand: string): string => TYRE_SPONSOR[tyreBra
 /** One line the results show and the bank gets. */
 export interface SponsorLine { brand: string; what: string; amount: number; isFee: boolean }
 
-/** @returns the percent a worn spot pays: from 2 % up toward the grade's figure by the spot */
-export const spotPercent = (deal: Pick<LiveDeal, 'value' | 'spot'>): number => 2
-  + Math.max(0, deal.value - 2) * (SPOT_SHARE[deal.spot] ?? 1);
-
 /** @returns the pounds a deal pays for this run (0 when its condition is not met) */
 function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
   if (!run.isFinished) return 0;
@@ -63,7 +59,7 @@ function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
     case 'P5': return run.isNight ? win * percent : 0;
     case 'D1': return run.kind === 'street' || run.kind === 'highway' ? win * percent : 0;
     case 'S2': return podium ? win * percent : 0;
-    case 'S3': return win * spotPercent(deal) / 100;
+    case 'S3': return win * spotShare(deal);
     case 'F1': return win * percent;
     case 'P2': return repairCredit(deal, run);
     default: return 0;
