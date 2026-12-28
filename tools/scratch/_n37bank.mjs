@@ -2,7 +2,26 @@
 // (offset from the centreline, left positive, every 1.5 m), and each bump's place against the road's
 // edge: a bump whose foot reaches inside the road is on the racing line. Measure only.
 import { L, prepLevel } from './_n37lib.mjs';
+import { LAP_METRES } from '../../src/world/levels/laplengths.ts';
 const [, , id, fromArg, toArg] = process.argv;
+if (id === 'inventory') {
+  for (const each of Object.keys(LAP_METRES)) {
+    let lv;
+    try { lv = prepLevel(each); } catch { continue; }
+    const sub = L.LEVEL.subtrack;
+    if (!sub || L.LEVEL.stage) continue;
+    const into = [];
+    for (const b of L.LEVEL.bumps || []) {
+      let best = null;
+      for (const q of sub.pts) { const d = Math.hypot(b.x - q.x, b.y - q.y); if (!best || d < best.d) best = { d, q }; }
+      const across = (b.x - best.q.x) * best.q.nx + (b.y - best.q.y) * best.q.ny;
+      const inside = sub.width / 2 - (Math.abs(across) - b.r);
+      if (inside > 0 && b.h >= 0.4) into.push(`${b.kind} s${best.q.dist.toFixed(0)} across ${across.toFixed(1)} r ${b.r.toFixed(1)} h ${b.h.toFixed(2)} into ${inside.toFixed(1)}`);
+    }
+    if (into.length) console.log(each.padEnd(22), `lap ${lv.total.toFixed(0)}`, into.length, 'bumps on the road:', into.slice(0, 4).join(' | '));
+  }
+  process.exit(0);
+}
 const lv = prepLevel(id), st = L.LEVEL.subtrack, half = lv.width / 2;
 console.log(`${id}: lap ${lv.total.toFixed(0)} m, half width ${half}`);
 const bumps = L.LEVEL.bumps || [];
