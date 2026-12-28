@@ -599,6 +599,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'statlimits', added: '2026-12-28', name: 'One limit for every part, you and rivals '
+      + '(?statlimits=1)',
+    where: 'Story link + &clearcards=1&clearlimits=1&allblend=1 (and what they need)'
+      + '&statlimits=1: EVENTS, any race, MORE INFO',
+    try: 'ENGINE, BODY, SUSPENSION and DRIVETRAIN each have a limit, the same for every rival. '
+      + 'Early events allow 2 levels over the class\'s best stock car, later ones more. A stock '
+      + 'car is fine early; late you need upgrades. Is there always a car to chase?',
+    wrong: 'A car that fits its class shut out as it came from the shop, a rival with a level you '
+      + 'may not have, a card that says it fits and START that says no, a walkover.' },
   { id: 'allblend', added: '2026-12-27', name: 'Close racing in every event (?allblend=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1'
       + '&allblend=1: EVENTS, any race; STREET RACES',
