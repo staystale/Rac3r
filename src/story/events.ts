@@ -240,7 +240,8 @@ export function poolOf(event: StoryEvent): string[] {
  * @returns true when it does
  */
 export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): boolean {
-  return fitsBracket(event, carId, levels) && !limitReasonOf(event, carId, levels);
+  // (the limit first: a car's class costs far more to work out)
+  return !limitReasonOf(event, carId, levels) && fitsBracket(event, carId, levels);
 }
 
 /**
