@@ -417,8 +417,7 @@ function renderHome(menu: Menu): void {
   rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   const moreRow = rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
-  const unseenDeals = FIX.deals ? unseenCountOf(storyStore().save) : 0;
-  if (unseenDeals) addNewRibbon(moreRow, unseenDeals, true);
+  addDealsRibbon(moreRow);
   addButton(menu, menuBox, '◀ MAIN MENU', mine.out, 'big');
   const cap = addCaption(menu);
   // (a parked vehicle needs no hint; the empty pitch says what to do)
@@ -439,4 +438,10 @@ function renderHome(menu: Menu): void {
   if (homeRefit) removeEventListener('resize', homeRefit);
   homeRefit = refit;
   addEventListener('resize', refit);
+}
+
+/** The NEW ribbon on the MORE tile while a sponsor's offer or news has not been seen (?deals). */
+function addDealsRibbon(moreRow: HTMLElement): void {
+  const unseen = FIX.deals ? unseenCountOf(storyStore().save) : 0;
+  if (unseen) addNewRibbon(moreRow, unseen, true);
 }

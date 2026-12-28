@@ -56,7 +56,8 @@ function toLive(list: unknown): LiveDeal[] {
     const spot = SPOTS.includes(String(data.spot)) ? String(data.spot) : '';
     out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000),
       length: whole(data.length, 1, 1000),
-      signedDay: whole(data.signedDay), spot, car: spot ? String(data.car ?? '').slice(0, 40).replace(/[^a-z0-9-]/g, '') : '',
+      signedDay: whole(data.signedDay), spot,
+      car: spot ? String(data.car ?? '').slice(0, 40).replace(/[^a-z0-9-]/g, '') : '',
       km: whole(data.km), strikes: whole(data.strikes, 0, 9), feeDue: whole(data.feeDue),
       earned: whole(data.earned) });
   }

@@ -69,8 +69,8 @@ function moneyMarkup(quote: PartQuote, money: number): string {
   const price = quote.kind === 'none' ? '' : cutLine + ` · <span style="color:${colour}">`
     + `${quote.kind === 'sell' ? '+' : ''}${pounds(quote.pounds)}</span>`
     + (quote.kind === 'sell' ? ' SELL BACK' : '');
-  const green = quote.cut ? `<br><span style="color:#9fdc8a">SPONSORED DISCOUNT -${quote.cut.percent}%`
-    + ` · ${brandShort(quote.cut.brand)}</span>` : '';
+  const green = quote.cut ? '<br><span style="color:#9fdc8a">SPONSORED DISCOUNT -'
+    + `${quote.cut.percent}% · ${brandShort(quote.cut.brand)}</span>` : '';
   return price + ` · MONEY ${pounds(money)}` + green;
 }
 

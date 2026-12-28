@@ -45,36 +45,38 @@ export const sponsorOfTyre = (tyreBrand: string): string => TYRE_SPONSOR[tyreBra
 /** One line the results show and the bank gets. */
 export interface SponsorLine { brand: string; what: string; amount: number; isFee: boolean }
 
+// the condition each paying deal asks of a finished run
+const MET: Record<string, (run: FinishedRun, deal: LiveDeal, isPodium: boolean) => boolean> = {
+  M1: (run, deal) => run.make === deal.brand,
+  T3: (run, deal, isPodium) => run.tyreBrand === deal.brand && isPodium,
+  P3: (run) => run.engineHurt < ENGINE_FAILS,
+  P4: (run) => run.damage < CLEAN_DAMAGE,
+  P5: (run) => run.isNight,
+  D1: (run) => run.kind === 'street' || run.kind === 'highway',
+  S2: (run, deal, isPodium) => isPodium,
+  S3: () => true,
+  F1: () => true,
+};
+
 /** @returns the pounds a deal pays for this run (0 when its condition is not met) */
 function payOf(deal: LiveDeal, run: FinishedRun, win: number): number {
   if (!run.isFinished) return 0;
-  const percent = deal.value / 100;
-  const podium = run.place >= 1 && run.place <= PODIUM_PLACES;
-  switch (deal.code) {
-    case 'M1': return run.make === deal.brand ? win * percent * (podium ? WORKS_PODIUM_EXTRA : 1)
-      : 0;
-    case 'T3': return run.tyreBrand === deal.brand && podium ? win * percent : 0;
-    case 'P3': return run.engineHurt < ENGINE_FAILS ? win * percent : 0;
-    case 'P4': return run.damage < CLEAN_DAMAGE ? win * percent : 0;
-    case 'P5': return run.isNight ? win * percent : 0;
-    case 'D1': return run.kind === 'street' || run.kind === 'highway' ? win * percent : 0;
-    case 'S2': return podium ? win * percent : 0;
-    case 'S3': return win * spotShare(deal);
-    case 'F1': return win * percent;
-    case 'P2': return repairCredit(deal, run);
-    default: return 0;
-  }
+  if (deal.code === 'P2') return repairCredit(deal, run);
+  const isPodium = run.place >= 1 && run.place <= PODIUM_PLACES;
+  if (!MET[deal.code]?.(run, deal, isPodium)) return 0;
+  const percent = deal.code === 'S3' ? spotShare(deal) : deal.value / 100;
+  return win * percent * (deal.code === 'M1' && isPodium ? WORKS_PODIUM_EXTRA : 1);
 }
 
- // the part a repair discount names, as its place in a ledger's hurt list
+// the part a repair discount names, as its place in a ledger's hurt list
 const HURT_AT: Record<string, number> = { engine: 0, body: 1, suspension: 2 };
 
 /** @returns the pounds a repair discount takes off the bill's lines of its part */
 function repairCredit(deal: LiveDeal, run: FinishedRun): number {
   const total = run.hurt.reduce((sum, each) => sum + each, 0);
-  const at = HURT_AT[deal.param];
-  if (!(total > 0) || at === undefined) return 0;
-  return run.repairs * (run.hurt[at] / total) * deal.value / 100;
+  const place = HURT_AT[deal.param];
+  if (!(total > 0) || place === undefined) return 0;
+  return run.repairs * (run.hurt[place] / total) * deal.value / 100;
 }
 
 /** @returns whether the km of this run count for a distance deal (a higher deal asks more) */
