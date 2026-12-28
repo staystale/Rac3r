@@ -172,7 +172,7 @@ export interface Settlement {
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
   series?: Series;   // a championship round: the series' own lines
   // ?deals: what the sponsors' deals added (inside pay) and what the cap took off
-  sponsors?: { brand: string; what: string; amount: number }[];
+  sponsors?: { brand: string; amount: number }[];
   sponsorCut?: number;
 }
 

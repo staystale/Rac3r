@@ -21,6 +21,7 @@ import { storyDay } from '../story/storyday.ts';
 import { brandOf, cleanStickers } from '../stickers.ts';
 import type { CarStickers, StickerSpot } from '../stickers.ts';
 import { spotsOnCar } from '../liverypicks.ts';
+import { isCompactMenu } from './panelrow.ts';
 import type { Menu } from '../menu.ts';
 
 /** Where BACK goes. */
@@ -129,7 +130,8 @@ interface OfferView { spot: StickerSpot | ''; refresh: () => void }
 function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: CarStickers,
   view: OfferView): HTMLButtonElement[] {
   const row = addElement(right, 'div', '');
-  row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px';
+  row.style.cssText = 'display:grid;grid-template-columns:repeat(' + (isCompactMenu() ? 3 : 2)
+    + ',1fr);gap:4px;margin:6px 0';
   return spotsOnCar(carId).map((spot) => {
     const held = brandOf(worn[spot.id] ?? '');
     const button = addButton(menu, row, spot.name + '<br><span style="font-size:9px;color:'
@@ -156,9 +158,12 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   if (!offer || !carId) { back(); return; }
   const words = wordsOf(offer, save.rep), panel = pane(menu, true);
   addElement(panel, 'h2', nameOf(offer.brand));
-  addElement(panel, 'div', words.name, 'sub');
+  // (on a screen on its side the deal's name moves over the facts: the height is short)
+  const isSide = isCompactMenu();
+  if (!isSide) addElement(panel, 'div', words.name, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
+  if (isSide) addElement(right, 'div', words.name, 'sub');
   const lift = addCarView(menu, left, carId);
   const box = addElement(right, 'div', '', 'picker');
   addFigure(box, 'YOU DO', words.doing, MENU_COL.good);
@@ -166,7 +171,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   addFigure(box, 'LASTS', words.lasts);
   addFigure(box, 'ENDS', words.ends, MENU_COL.good);
   const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
-  const buttons = words.needsSpot ? addSpotButtons(menu, right, carId, worn, view) : [];
+  const buttons = words.needsSpot ? addSpotButtons(menu, left, carId, worn, view) : [];
   const note = addElement(right, 'div', '', 'sub');
   const sign = addButton(menu, addElement(right, 'div', '', 'row'), 'SIGN ✓', () => {
     signOffer(menu, save, offer, view.spot, back);

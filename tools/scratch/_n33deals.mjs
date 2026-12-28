@@ -135,7 +135,7 @@ for (const [label, width, height] of SIZES) {
     const deals = storyStore().save.deals;
     const base = payoutOf(rep, 8).ladder[0];
     const lines = deals.live.filter((deal) => deal.code === 'D1').map((deal) => ({
-      brand: 'DODGY DAVE', what: '+' + deal.value + '% OF THE WIN', amount: Math.round(eventValue(deal, rep).pounds) }));
+      brand: 'DODGY DAVE', amount: Math.round(eventValue(deal, rep).pounds) }));
     const sum = lines.reduce((total, line) => total + line.amount, 0);
     const panel = document.querySelector('#menu .pane');
     panel.innerHTML = '';

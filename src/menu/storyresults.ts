@@ -88,7 +88,7 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
     + pounds(settled.loanShare) + ')' : ''), true);
   if (settled.targetS) addTimeLines(box, settled);
   for (const line of settled.sponsors ?? []) {
-    addCostLine(box, line.brand + ' ' + line.what + ' (IN PAID)', '+' + pounds(line.amount), true);
+    addCostLine(box, line.brand + ' (IN PAID)', '+' + pounds(line.amount), true);
   }
   if (settled.sponsorCut) addCostLine(box, 'OVER THE SPONSOR CAP', '-' + pounds(settled.sponsorCut),
     false);
