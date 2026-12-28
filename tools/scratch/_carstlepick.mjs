@@ -71,11 +71,14 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
       length: Math.round(figures.lengthM / 10) * 10, corners: figures.corners,
       lap: Math.floor(figures.lapS / 60) + ':' + String(Math.round(figures.lapS % 60)).padStart(2, '0') };
   });
-  const LINES = { A: 'FAST AND FLOWING, ALL OUTSIDE THE MOAT', B: 'IN OVER A BRIDGE, ROUND THE KEEP',
-    C: 'SHORT AND TIGHT, RIGHT ROUND THE MOAT' };
+  const LINES = { A: 'FAST AND FLOWING', B: 'OVER A BRIDGE, ROUND THE KEEP',
+    C: 'SHORT AND TIGHT' };
   const mock = async (step, pickKey) => page.evaluate(([rows, lines, mode, key]) => {
     const box = document.querySelector('.hmenu');
     box.innerHTML = '';
+    for (const node of document.querySelectorAll('#menu .hcap')) {
+      if (node.parentElement !== box) node.style.display = 'none';
+    }
     const el = (parent, tag, text, cls) => {
       const node = document.createElement(tag);
       if (text) node.textContent = text;
@@ -93,7 +96,11 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
       const canvas = el(parent, 'canvas');
       canvas.width = 120;
       canvas.height = 80;
-      canvas.style.cssText = 'float:left;margin:2px 10px 2px 0;image-rendering:pixelated';
+      canvas.style.setProperty('cssText', '');
+      for (const [name, value] of [['float', 'left'], ['width', '84px'], ['height', '56px'],
+        ['margin', '2px 8px 2px 0'], ['image-rendering', 'pixelated']]) {
+        canvas.style.setProperty(name, value, 'important');
+      }
       const g = canvas.getContext('2d');
       g.fillStyle = '#4d7a3c';
       g.fillRect(0, 0, 120, 80);
@@ -115,7 +122,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
         thumb(info, one);
         el(info, 'div', one.key + ' ' + one.name);
         row(info, one.length + ' M', one.corners + ' CORNERS');
-        row(info, lines[one.key], 'LAP ' + one.lap);
+        row(info, lines[one.key], one.lap);
       }
       el(box, 'button', '◀ BACK', 'big');
     } else {
