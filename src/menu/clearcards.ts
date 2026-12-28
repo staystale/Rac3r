@@ -248,12 +248,12 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * @param car the owned car
  * @returns the canvas
  */
-function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
+export function carCanvas(menu: Menu, car: OwnedCar, lengthPx = CAR_LENGTH_PX): HTMLCanvasElement {
   const hurt = FIX.damagelook ? lookOfOwned(car) : null;
   const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
   const isTall = sprite.height > sprite.width;
   const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
-  const scale = Math.max(1, Math.round(CAR_LENGTH_PX / long));
+  const scale = Math.max(1, Math.round(lengthPx / long));
   const canvas = document.createElement('canvas');
   canvas.width = long * scale;
   canvas.height = short * scale;

@@ -5,10 +5,14 @@
 import { addButton, addElement } from './widgets.ts';
 import { addSymbol } from './symbols.ts';
 import { rowButton, pane } from './storyscreens.ts';
+import { carCanvas } from './clearcards.ts';
 import { switchHomeCar } from './storycars.ts';
-import { carNameOf, takeName } from '../story/eventcar.ts';
+import { carNameOf } from '../story/eventcar.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
+
+// the car's length in a list row, px
+const CAR_ROW_PX = 64;
 
 /** The CHANGE CAR button of a card's car box. */
 export interface ChangeCar { words: string; isLit: boolean; run: () => void }
@@ -36,6 +40,10 @@ void {
       again();
     }, 'cat go');
     if (why) button.style.opacity = '0.55';
+    // (the car's own picture, as the card has it)
+    button.style.cssText += ';display:flex;align-items:center;gap:12px';
+    button.insertBefore(carCanvas(menu, car, CAR_ROW_PX), button.firstChild);
+    (button.querySelector('.tx') as HTMLElement).style.flex = '1';
     addSymbol(button, why ? 'cross' : 'tick', 2);
   }
   addButton(menu, panel, '◀ BACK', again);
@@ -55,6 +63,6 @@ export function changeCarOf(menu: Menu, save: StorySave, car: OwnedCar | undefin
   if (save.owned.length < 2) return undefined;
   const other = car && pick.reasonOf(car) ? save.owned.find((each) => each !== car
     && !pick.reasonOf(each)) : undefined;
-  return { words: other ? 'CHANGE CAR · ' + takeName(other) + ' FITS' : 'CHANGE CAR',
-    isLit: !!other, run: () => showPickCar(menu, save, pick.reasonOf, pick.again) };
+  // (the START button and the red line say which car fits: nothing said twice)
+  return { words: 'CHANGE CAR', isLit: !!other, run: () => showPickCar(menu, save, pick.reasonOf, pick.again) };
 }

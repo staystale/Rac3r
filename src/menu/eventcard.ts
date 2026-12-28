@@ -17,7 +17,7 @@ import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { limitNotesOf } from './limitwords.ts';
-import { noteCardOpened } from '../story/carlimits.ts';
+import { limitsOf, noteCardOpened } from '../story/carlimits.ts';
 import { carNameOf, garageReasonOf, lockedCarOf, suitableCars, swapFor, takeName,
 } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -52,7 +52,7 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsBracket, fitsEvent, followOldSeasons, lockReasonOf, mixWords,
+  bracketWords, fitsBracket, fitsEvent, followOldSeasons, LIMIT_STATS, lockReasonOf, mixWords,
   OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
@@ -90,6 +90,22 @@ function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
   if (!car || (reason && !FIX.damagelook)) return reason;
   if (fitsEvent(event, car.carId, car.levels)) return reason;
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
+}
+
+/**
+ * Why a car cannot go in an event, for the list of your cars (?onecard): not in the class, over a
+ * limit with the most it may be, or damaged.
+ * @param event the event
+ * @param car the car
+ * @returns the words, or '' when it can go
+ */
+function listReason(event: StoryEvent, car: OwnedCar): string {
+  if (!carReason(event, car)) return '';
+  if (!fitsBracket(event, car.carId, car.levels)) return 'NOT IN THIS CLASS';
+  const limits = limitsOf(event, car.carId, car.levels);
+  const over = LIMIT_STATS.filter((stat) => limits?.take[stat] != null)
+    .map((stat) => stat.toUpperCase() + ' ' + car.levels[stat] + ', MAX ' + limits!.take[stat]);
+  return over.join(' · ') || carReasonOf(car) || OVER_LIMIT_WORDS;
 }
 
 /**
@@ -230,7 +246,7 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
  * @param right the right column
  * @returns the column
  */
-const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement =>
+export const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement =>
   (isCompactMenu() && !FIX.onecard ? left : right);
 
 /**
@@ -240,7 +256,7 @@ const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement =>
  * @param event the event
  * @param record the season's record
  */
-function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
+export function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   if (!FIX.onecard) return;
   const grid: GridInfo = { entry: bracketWords(event), ...(event.rivals
     ? { cars: event.rivals + 1, rivals: moreDrivers(event, record) } : {}) };
@@ -248,7 +264,7 @@ function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): 
 }
 
 // the drivers on MORE INFO of the clear card: ?allblend, those of the next round
-const moreDrivers = (event: StoryEvent, record: EventRecord): string => (FIX.allblend
+export const moreDrivers = (event: StoryEvent, record: EventRecord): string => (FIX.allblend
   ? driverWords(event, record) : mixWords(event.mix));
 
 /**
@@ -266,7 +282,7 @@ function cardCar(menu: Menu, card: { event: StoryEvent; again: () => void }, rec
   if (locked || !FIX.onecard) return { car: locked ?? carToDrive(), isLocked: !!locked };
   const car = carToDrive();
   return { car, isLocked: false, change: changeCarOf(menu, save, car, {
-    reasonOf: (each) => carReason(card.event, each), again: card.again }) };
+    reasonOf: (each) => listReason(card.event, each), again: card.again }) };
 }
 
 /**
