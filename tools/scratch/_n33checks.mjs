@@ -26,7 +26,7 @@ const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
 const first = { v: 1, diff: 'game', money: 3000, rep: 40, licences: ['driving', 'ards'], pick: 'c1', stickers: ['spum'], owned: [{ id: 'c1', carId, condition: 'good', levels: LV, paint: { stickers: { bonnet: 'spum' } } }], done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] }, deals: state };
 const LINK = SW.map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0&guide=0&noaudio=1';
 const errors = [], notes = [];
-const say = (words) => { say(words); console.log(words); };
+const say = (words) => { notes.push(words); console.log(words); };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 let context, page;
