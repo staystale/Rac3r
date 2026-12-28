@@ -145,7 +145,7 @@ const { paceFigure, partsWorth } = await import('../../src/story/carpace.ts');
 const { specAt } = await import('../../src/seriesspec.ts');
 /** Each car's race: its place at a third, two thirds and the flag, its build as a share of the way to the limit, the seconds it spent close behind another car (and behind one of a lower rank), its tries (nose level with the car ahead) and passes, places lost, put backs and near stops. */
 function carsOf(track, all, order, front, laps) {
-  const placeAt = (row, i) => 1 + row.filter((each) => each[0] > row[i][0]).length, level = (i) => (all[i].role === 'me' ? null : all[i].point);
+  const placeAt = (row, i) => !row ? null : 1 + row.filter((each) => each[0] > row[i][0]).length, level = (i) => (all[i].role === 'me' ? null : all[i].point);
   return all.map((f, i) => {
     const id = roadIdOf(f.id), ground = front.ground ?? 'tarmac', range = f.role === 'me' ? null : carRangeOf(front, f.id), figure = f.levels ? paceFigure(id, specAt(id, f.levels)?.kwPerTonne ?? 0, ground) * partsWorth(id, f.levels, ground) : null;
     let held = 0, slower = 0, tries = 0, made = 0, lost = 0, near = null, stops = 0, wasSlow = false;
