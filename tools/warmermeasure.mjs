@@ -96,3 +96,24 @@ for (const row of windows()) {
       + `${dayName.padEnd(8)} | ${cells.join(' | ')}`);
   }
 }
+
+// C. A STANDING CAR: the tyres' heat after the wait on the grid (a race's lights take about 4 s;
+// a rally stage's later starters wait 30 s a place; a hill climb waits for the car before)
+console.log('\nC. A STANDING CAR (brake held): the hottest tyre after 4 s / 30 s / 60 s / 120 s');
+for (const [dayName, dayC] of DAYS) {
+  for (const heat of HEATS) {
+    WEATHER.tempC = dayC;
+    WEATHER.trackC = dayC;
+    const car = makeCar(carId);
+    reset(car, L.LEVEL.spawn.x, L.LEVEL.spawn.y, L.LEVEL.spawn.heading);
+    car.tyreT = [heat, heat, heat, heat];
+    const marks = [4, 30, 60, 120], seen = [];
+    for (let time = 0; time < 120; time += PHYSICS_STEP_SECONDS) {
+      L.applyGround(car, PHYSICS_STEP_SECONDS);
+      step(car, { steer: 0, throttle: 0, brake: 1, handbrake: false }, PHYSICS_STEP_SECONDS);
+      if (time + PHYSICS_STEP_SECONDS >= marks[seen.length]) seen.push(car.tyreT[0].toFixed(1));
+      if (seen.length === marks.length) break;
+    }
+    console.log(`${dayName.padEnd(8)} start ${heat} C | ${seen.join(' / ')} C`);
+  }
+}

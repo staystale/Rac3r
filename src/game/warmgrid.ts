@@ -48,9 +48,9 @@ function heatTyres(car: GameCar, celsius: number): void {
  * @returns the event, or undefined
  */
 function eventNow(): StoryEvent | undefined {
-  const run = storyRunNow();
-  return run && isEvent(run.version)
-    ? EVENTS.find((each) => each.id === (run.version as { eventId: string }).eventId) : undefined;
+  const version = storyRunNow()?.version;
+  return version && isEvent(version) ? EVENTS.find((each) => each.id === version.eventId)
+    : undefined;
 }
 
 /**
