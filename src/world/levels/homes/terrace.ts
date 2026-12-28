@@ -1,13 +1,13 @@
 // world/levels/homes/terrace.ts - THE TERRACED HOUSE AS A HOME SCENE (docs/specs/home-scenes.md):
 // a row of eight brick houses on a street, yours the fourth, in the middle of the frame and told
-// apart by its pale roof, its path and its flower beds. Everything of yours stands directly
+// apart by its pale roof and its path. Everything of yours stands directly
 // outside it, as a terraced house does: the cars crammed on the front gardens and along the
 // pavement and the street's north edge, two deep, nearest the door first and spreading to both
-// sides; the tyre stacks behind the front wall of the gardens to the west. The street keeps one
+// sides; the tyre stacks behind the front wall either side of your path. The street keeps one
 // lane for the passing traffic. Long thin back yards, a back lane and the next terrace behind;
 // a lorry lay-by on the green across the street. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { edgeSpots, treesAt, gridRack, lampAt, lorryBayAt, lorryPaint, roundedLoop }
+import { edgeSpots, treesAt, lampAt, lorryBayAt, lorryPaint, roundedLoop }
   from './parts.ts';
 import type { Yard } from '../../../story/yardpark.ts';
 import type { Bay } from '../../bays.ts';
@@ -27,9 +27,9 @@ const MINE_X = ROW.firstX + ROW.mine * ROW.wideM;
 // and the street's north half (row A, the whole frontage) and the front gardens east of your path
 // (row B)
 const SLOT_M = 2.9, ROW_A_TAIL = -1.7, ROW_B_TAIL = -8;
-// the front wall's line, and the tyre stacks behind it: the first stack and the stacks to a row
-const WALL_Y = -7.6;
-const RACK_FIRST: Point = [-27, -12.6], RACK_COLS = 14;
+// the front wall's line, and the tyre stacks behind it: first against the wall either side of YOUR
+// path, four rows deep, then (only when there are many) the gardens to the west, nearest first
+const WALL_Y = -7.6, STACK_ROW_M = 1.5, STACK_FIRST_Y = -8.7, STACK_ROWS = 4;
 const STAND = { noseX: -9, y: 8 };
 // the tiles of each house's roof: most are tile red, some slate grey, yours pale stone
 const roofOf = (house: number): string => (house === ROW.mine ? 'stone'
@@ -42,14 +42,26 @@ function houses(): Prop[] {
     pal: roofOf(i), n: i === ROW.mine ? 2 : 1, seed: 20 + i * 3 }));
 }
 
-/** @returns your front: two flower beds either side of the path and a bin pair by the door */
-function front(): Prop[] {
-  return [
-    { kind: 'flowerbed', x: MINE_X - 2, y: -10.9, w: 1.8, h: 3, seed: 71 },
-    { kind: 'flowerbed', x: MINE_X + 2, y: -10.9, w: 1.8, h: 3, seed: 72 },
-    { kind: 'bin', x: MINE_X - 1.4, y: -8.3, rot: 0, col: '#2f5d3a' },
-    { kind: 'bin', x: MINE_X - 0.6, y: -8.3, rot: 0, col: '#3a4a8c' },
-  ];
+/**
+ * Where the stacks of a rack stand: your garden's two columns either side of the path, then the
+ * gardens west of it, a garden after another (three columns each), every one four rows deep and the
+ * first row against the front wall.
+ * @param count how many sets
+ * @returns the places in rack order, m
+ */
+function stackSpots(count: number): Point[] {
+  const gardens: number[][] = [[MINE_X - 1.6, MINE_X + 1.6]];
+  for (let house = ROW.mine - 1; house >= 0; house--) {
+    const middle = ROW.firstX + house * ROW.wideM;
+    gardens.push([middle - 1.5, middle, middle + 1.5]);
+  }
+  const spots: Point[] = [];
+  for (const columns of gardens) {
+    for (let row = 0; row < STACK_ROWS; row++) {
+      for (const column of columns) spots.push([column, STACK_FIRST_Y - row * STACK_ROW_M]);
+    }
+  }
+  return spots.slice(0, count);
 }
 
 /** @returns the things in the back yards of the row */
@@ -148,14 +160,14 @@ export const terraceScene: HomeScene = {
   exit: { fromX: 35, y: LOOP.y1, widthM: ROAD_WIDE_M },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
-  props: () => [...houses(), ...front(), ...gardens(), ...neighbours(), ...trees()], barriers,
+  props: () => [...houses(), ...gardens(), ...neighbours(), ...trees()], barriers,
   lamps, bays: neighbourBays, hedge: () => [],
   plate: { x: MINE_X - 4.6, y: -8.2 },
   house: { x: MINE_X, y: ROW.y, w: ROW.wideM, h: ROW.deepM },
   stand: STAND,
   view: { x: MINE_X, y: -2, wantW: 64, wantH: 46, minZoom: 0.1 },
   yard: frontYard, isRigInRow: false,
-  rack: (count) => gridRack(count, RACK_FIRST, RACK_COLS),
+  rack: stackSpots,
   // (the passing lane keeps to the street's south half: the cars stand along its north half)
   traffic: { ...PASSERS.terrace, keepLeftM: -1.6 },
 };
