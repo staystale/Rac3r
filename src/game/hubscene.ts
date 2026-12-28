@@ -229,6 +229,26 @@ export function zoomBack(): void {
 }
 
 /**
+ * After a change of scene (?homebuy VIEW and the way back): keeps the picture blurred and dimmed,
+ * as the fly does, until the ground in the held view is painted (the fly's own tile preparation), so
+ * nobody sees unpainted ground; then lets go and calls on.
+ * @param done called when the ground is ready
+ */
+export function readyView(done: () => void): void {
+  const view = current, prep = shared.renderer.flyPrep;
+  if (!view || !prep) {
+    done();
+    return;
+  }
+  shared.canvas.style.filter = filterAt(1);
+  readyViews([{ x: view.x, y: view.y, zoom: view.zoom }], PREP_CAP_MS, () => undefined, () => {
+    prep.end();
+    shared.canvas.style.filter = '';
+    done();
+  });
+}
+
+/**
  * ?houseplate: puts the house number on the plate of the scene on show (the plate is part of the
  * level from the start, with no digits: the number is the menu's, known when the home is shown).
  * @param number your race number, 0 for none

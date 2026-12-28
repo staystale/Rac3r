@@ -61,7 +61,7 @@ import {
   start, enterMenu, enterHub, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
 import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, frameRack, focusCar,
-  vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt, setHousePlate }
+  vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt, setHousePlate, readyView }
   from './game/hubscene.ts';
 import { parkHomeCars, homeCarsOnScreen, homeCarCorners } from './game/hubcars.ts';
 import { homeLevelId, isHomeLevel } from './story/homes.ts';
@@ -343,7 +343,7 @@ shared.menu = shared.MENU
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     calm: (isCalm) => { game.calm = isCalm; },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
-    hub: FIX.storyhub ? { plate: setHousePlate, enter: enterHub, hold: holdPitch,
+    hub: FIX.storyhub ? { plate: setHousePlate, ready: readyView, enter: enterHub, hold: holdPitch,
       zoomIn: zoomOnVehicle,
       zoomOut: zoomBack, focusCar,
       frameRack: (sets, area) => frameRack(sets, area,

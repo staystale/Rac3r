@@ -194,6 +194,16 @@ function changeScene(menu: Menu, then: () => void): void {
 }
 
 /**
+ * ?homebuy: after a card is up on a changed scene: the scene is veiled until its ground is painted
+ * (two frames on: the card's layout has set the held view by then).
+ * @param menu the menu context
+ */
+function veilUntilPainted(menu: Menu): void {
+  const hub = menu.api.hub!;
+  requestAnimationFrame(() => requestAnimationFrame(() => hub.ready?.(() => undefined)));
+}
+
+/**
  * ?homebuy VIEW: looks at a home's scene with its card (BUY, BACK). Looking is in memory only: a
  * reload or leaving the app is your own home again.
  * @param menu the menu context
@@ -206,7 +216,12 @@ function viewHome(menu: Menu, homeId: string): void {
     back: () => {
       setViewedHome(null);
       if (startHome().id === homeId) showHomes(menu, way);
-      else changeScene(menu, () => showHomes(menu, way));
+      else {
+        changeScene(menu, () => {
+          showHomes(menu, way);
+          veilUntilPainted(menu);
+        });
+      }
     },
     bought: () => {
       // (the scene on view is the one you now own: it stays, the home screen opens on it)
@@ -220,7 +235,10 @@ function viewHome(menu: Menu, homeId: string): void {
     return;
   }
   setViewedHome(homeId);
-  changeScene(menu, () => showHomeView(menu, home, view));
+  changeScene(menu, () => {
+    showHomeView(menu, home, view);
+    veilUntilPainted(menu);
+  });
 }
 
 /** ?homecars: stands every car you own outside the home (the one at home in its place). */
