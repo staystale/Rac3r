@@ -16,7 +16,7 @@ const FROM_ALONG = 0.85, TOP_ALONG = 1.85;
 // the share of the gain a driver at SEMI-PRO already has, the rest coming on up to EXPERT
 const FIRST_SHARE = 0.25;
 // the speed plan's corner and braking grip x (1 + this) at EXPERT, the car's own tyres unchanged
-export const CORNER_GAIN = 0.1;
+export const CORNER_GAIN = 0.4;
 // wet ground above this wetness, and a level with loose ground, keep today's plan
 const WET_ABOVE = 0.15;
 // m: half the car's width, where a line's centre sits when a wheel is on the edge
