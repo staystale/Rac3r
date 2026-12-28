@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { makeCar } from '../../src/vehicle.ts';
 import { L, prepLevel, cornersOf } from './_n37lib.mjs';
 import { querySubtrack } from '../../src/world/tyrewall.ts';
+import { LAP_METRES } from '../../src/world/levels/laplengths.ts';
 
 const mode = process.argv[2];
 const fx = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '-');
@@ -70,12 +71,13 @@ if (mode === 'inventory') {
   const SKIP = /highway|dakar|stage|^gen-|crash|bench|lab|sandbox|test|bowling|oval|^rx|rallycross/;
   const seen = new Set();
   console.log('level | corner | kerb (m along, side, width m, height m) | behind the outer edge within 6 m | beyond: ground | verdict');
-  for (const level of L.LEVELS) {
-    if (!level.subtrack || level.endless || level.stage || seen.has(level.id)) continue;
-    if (SKIP.test(level.id)) continue;
-    seen.add(level.id);
+  for (const id of Object.keys(LAP_METRES)) {
+    const level = { id };
+    if (seen.has(id) || SKIP.test(id) || LAP_METRES[id] > 4000) continue;
+    seen.add(id);
     let lv;
-    try { lv = prepLevel(level.id); } catch { continue; }
+    try { lv = prepLevel(id); } catch { continue; }
+    if (L.LEVEL.endless || L.LEVEL.stage) continue;
     const st = lv.st, half = lv.width / 2, corners = cornersOf(lv);
     const kerbs = st.curvedKerbs || [];
     if (!kerbs.length) { console.log(`${level.id}: no curved kerbs`); continue; }
