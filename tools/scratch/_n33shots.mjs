@@ -1,16 +1,16 @@
 // _n33shots.mjs - pictures of the places where a road crosses over or under another way (a tunnel's
 // two mouths, its middle, the road above it, 25 m past each end; a bridge's deck) in four states.
 // LEVEL=dongington-national STATES=dd,dr,nd,nr,nh (day dry, day rain, night dry, night rain, night heavy)
-// W=440 H=746 DPR=3 OUT=dir GPU=1 NOGL=1 (WebGL off) QUERY="skip=night" LINK=path-of-owner-switches
+// W=440 H=746 DPR=3 OUT=dir GPU=1 NOGL=1 (WebGL off) QUERY="skip=night" LINKSTR=comma list of the owner's switches
 // ?rain= and ?night= fix the weather; the car is parked, the camera follows it.
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const E = process.env, OUT = E.OUT || 'n33out', LEVEL = E.LEVEL || 'dongington-national';
 const W = +(E.W || 440), H = +(E.H || 746), DPR = +(E.DPR || 3);
 const STATES = (E.STATES || 'dd,dr,nd,nr').split(',');
 const WX = { dd: '', dr: '&rain=0.6', nd: '&night=1', nr: '&night=1&rain=0.6', nh: '&night=1&rain=1' };
-const link = E.LINK ? '&' + readFileSync(E.LINK, 'utf8').trim().replace(/,/g, '&') : '';
+const link = E.LINKSTR ? '&' + E.LINKSTR.replace(/,/g, '&') : '';
 const query = (E.QUERY ? '&' + E.QUERY.replace(/,/g, '&') : '') + extraQuery();
 mkdirSync(OUT, { recursive: true });
 const args = E.GPU ? ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu']
