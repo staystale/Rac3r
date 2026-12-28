@@ -141,9 +141,7 @@ export interface Bump {
   wave?: number;
   r0?: number;
   R?: number;
-  B?: number;
-  /** a ring's flat cuts, [x, y, half width, half height] about the bump's middle (m) */
-  cuts?: number[][];
+  B?: number; cuts?: number[][];   // cuts: a ring's flat strips [x, y, half w, half h] (m)
   _s?: number;   // highway.ts: the road distance it is dropped behind with
 }
 

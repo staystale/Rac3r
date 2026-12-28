@@ -1,18 +1,19 @@
 // woodroadfx.mjs - THE WOODEN DECK'S ROAD SOUND (?carstle, the Carstle's bridges): planks passing
 // under the wheels as a soft low knock, a loop of knocks at 20 a second (a plank every 0.69 m at
 // 50 km/h) that the game plays faster or slower with the car's speed. Built from the game's own
-// wood recordings (assets/sound/crashlayers/wood-4.wav, plywood.wav: CC0; wood-2.wav: "hit_on_wood2",
-// Anton, CC BY 4.0, credited in CREDITS.md): each is cut to its first hit, low-passed to a soft
+// wood recordings (assets/sound/crashlayers/wood-4.wav: CC0; wood-2.wav: "hit_on_wood2", Anton,
+// CC BY 4.0, credited in CREDITS.md): each is cut to its first hit, low-passed to a soft
 // knock, then laid down 20 times a second with a little jitter in time and level, 2 s, the end
-// wrapping into the start so the loop is seamless. Three variants, one a recording; the game picks
+// wrapping into the start so the loop is seamless. Two variants, one a recording each; the game picks
 // one at random each time a car comes onto wood. Baked into assets/sound/woodroad/, listed in the
 // manifest's "woodroad". node tools/woodroadbake.mjs (soundbake.mjs calls it too).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { biquad, biquadCoefs, readWav, rms, seededRandom, wavBytes, SAMPLE_RATE } from './dsp.mjs';
 
 // the knocks' source recordings, one per variant
-export const WOOD_SOURCES = ['crashlayers/wood-4.wav', 'crashlayers/plywood.wav',
-  'crashlayers/wood-2.wav'];
+export const WOOD_SOURCES = ['crashlayers/wood-4.wav', 'crashlayers/wood-2.wav'];
+// each variant's level against the first's, dB (the owner's pick: the second a touch louder)
+const WOOD_TRIM_DB = [0, 2];
 // the loop: its length (s), the knocks a second at the speed it stands for (50 km/h) and that speed
 export const WOOD_LOOP_S = 2, WOOD_KNOCKS_PER_S = 20, WOOD_REF_MPS = 13.9;
 // a knock: how much of the recording is kept (s), its fade-out (s), the low-pass corner (Hz)
@@ -75,7 +76,8 @@ export function bakeWoodroad(root, manifest) {
   manifest.woodroad = { refMps: WOOD_REF_MPS, loops: [] };
   WOOD_SOURCES.forEach((rel, index) => {
     const knock = knockOf(readWav(readFileSync(root + 'assets/sound/' + rel)));
-    const loop = loopOf(knock, 'wood-' + index, target), name = `wood-${index + 1}-loop.wav`;
+    const gain = target * 10 ** (WOOD_TRIM_DB[index] / 20);
+    const loop = loopOf(knock, 'wood-' + index, gain), name = `wood-${index + 1}-loop.wav`;
     writeFileSync(outDir + name, wavBytes(loop));
     manifest.woodroad.loops.push('woodroad/' + name);
     rows.push({ name, seconds: loop.length / SAMPLE_RATE, rms: rms(loop) });

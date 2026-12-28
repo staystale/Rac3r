@@ -1,6 +1,6 @@
 // audiowood.ts - THE WOODEN DECK'S ROAD SOUND (the Carstle's bridges, ?carstle): over the 'wood'
 // surface the tyres knock on planks, a soft low knock whose rate follows the car's speed (a loop of
-// knocks baked at 50 km/h, tools/lib/woodroadfx.mjs, played faster or slower with the speed). Three
+// knocks baked at 50 km/h, tools/lib/woodroadfx.mjs, played faster or slower with the speed). Two
 // variants (assets/sound/woodroad/, the manifest's "woodroad"), one picked at random each time a
 // car comes onto wood. The tarmac roll and the squeal play as on any hard ground (audioroad.ts);
 // this is the knock on top. OFF until the owner has heard it: WOOD_RUMBLE below.
@@ -14,8 +14,8 @@ import { SOUND_BASE } from './audionew.ts';
 // the knock is off until the owner has heard the variants and said yes (sounds go to him first);
 // tools turn it on with forceWoodRumble
 const WOOD_RUMBLE = false;
-// the knock's level: the tarmac roll's ramp (0.0045 a m/s, cap 0.2) at twice its gain: heard over the
-// roll (measured: tools/scratch/_woodsound.mjs), well under the engine
+// the knock's level: the tarmac roll's ramp (0.0045 a m/s) capped, at twice its gain: heard over
+// the roll (measured: tools/scratch/_woodsound.mjs), well under the engine
 const KNOCK_K = 0.0045, KNOCK_CAP = 0.08, KNOCK_GAIN = 7;
 // the playback rate range, and the time constant of the level, s
 const RATE_FROM = 0.3, RATE_TO = 2.4, GLIDE_S = 0.05;
@@ -32,11 +32,11 @@ let isForced = false, forcedPick = -1;
 
 /**
  * Turns the knock on for a tool (the demo renders), whatever WOOD_RUMBLE says.
- * @param on true for on
+ * @param isOn true for on
  * @param pick the variant to play (0..2), -1 for a random one each time
  */
-export function forceWoodRumble(on: boolean, pick = -1): void {
-  isForced = on;
+export function forceWoodRumble(isOn: boolean, pick = -1): void {
+  isForced = isOn;
   forcedPick = pick;
 }
 

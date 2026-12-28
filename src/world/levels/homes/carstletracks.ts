@@ -286,7 +286,6 @@ export function carstleViewScene(): HomeScene {
   const crossings = crossingsOf([]);
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
-    props: () => [...moat(), ...castle(), ...parkland(), ...clearOfGrounds(trees(), TREE_GROUND_M)],
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
     zones: dryZones, covers: [...COVERS, ...moatCovers(crossings)],
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,

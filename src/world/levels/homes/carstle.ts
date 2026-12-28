@@ -144,7 +144,8 @@ export function trees(): Prop[] {
 
 // the ground a tree must stand off (boxes, m): the moat and the castle inside it, the car yard and
 // the gate's approach, the lorry bay, the cage's gravel and the lake
-const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 }, { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
+const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 },
+  { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
   { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
   { x0: -69.9, x1: -41.9, y0: 16.2, y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 }];
 

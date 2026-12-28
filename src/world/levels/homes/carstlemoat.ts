@@ -49,19 +49,19 @@ export function ditchBump(crossings: Crossing[]): Bump {
 function splitAround(rect: { x: number; y: number; w: number; h: number }, isAlongX: boolean,
   crossings: Crossing[]): { x: number; y: number; w: number; h: number }[] {
   const from = isAlongX ? rect.x - rect.w / 2 : rect.y - rect.h / 2;
-  const to = isAlongX ? rect.x + rect.w / 2 : rect.y + rect.h / 2;
+  const stop = isAlongX ? rect.x + rect.w / 2 : rect.y + rect.h / 2;
   const holes = crossings.filter((one) => Math.abs(isAlongX ? one.y - rect.y : one.x - rect.x)
     < (isAlongX ? rect.h : rect.w) / 2 + (isAlongX ? one.halfY : one.halfX))
     .map((one) => isAlongX ? [one.x - one.halfX, one.x + one.halfX]
       : [one.y - one.halfY, one.y + one.halfY]).sort((one, two) => one[0] - two[0]);
   const pieces: { x: number; y: number; w: number; h: number }[] = [];
-  let at = from;
-  for (const [start, end] of [...holes, [to, to]]) {
-    if (start - at > 0.2) {
-      pieces.push(isAlongX ? { x: (at + start) / 2, y: rect.y, w: start - at, h: rect.h }
-        : { x: rect.x, y: (at + start) / 2, w: rect.w, h: start - at });
+  let cursor = from;
+  for (const [start, end] of [...holes, [stop, stop]]) {
+    if (start - cursor > 0.2) {
+      pieces.push(isAlongX ? { x: (cursor + start) / 2, y: rect.y, w: start - cursor, h: rect.h }
+        : { x: rect.x, y: (cursor + start) / 2, w: rect.w, h: start - cursor });
     }
-    at = Math.max(at, end);
+    cursor = Math.max(cursor, end);
   }
   return pieces;
 }
@@ -117,17 +117,18 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
       const isCut = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX
         && Math.abs(point[1] - one.y) < one.halfY);
       if (isCut) {
-        if (run.length > 1) lines.push(line(run));
+        if (run.length > 1) lines.push(bankLine(run));
         run = [];
       } else run.push(point);
     }
-    if (run.length > 1) lines.push(line(run));
+    if (run.length > 1) lines.push(bankLine(run));
   }
   return lines;
 }
 
 /** @returns a painted line through the points */
-const line = (pts: Point[]): Paint => ({ kind: 'line', x: 0, y: 0, lw: BANK_LW, ink: BANK_INK, pts });
+const bankLine = (pts: Point[]): Paint => ({ kind: 'line', x: 0, y: 0, lw: BANK_LW,
+  ink: BANK_INK, pts });
 
 /**
  * A closed outline with a point every metre or so.
@@ -173,8 +174,8 @@ export function crossingsOf(line: Point[]): Crossing[] {
   const found: Crossing[] = [{ x: 0, y: RING.south, halfX: 3.5, halfY: along, travel: 'y' }];
   line.forEach(([x, y], i) => {
     const [nextX, nextY] = line[(i + 1) % line.length];
-    const inside = (px: number, py: number) => Math.abs(px) < RING.halfX
-      && py > RING.north && py < RING.south;
+    const inside = (pointX: number, pointY: number) => Math.abs(pointX) < RING.halfX
+      && pointY > RING.north && pointY < RING.south;
     if (inside(x, y) === inside(nextX, nextY)) return;
     const isSide = Math.abs(Math.abs(x) - RING.halfX) < Math.abs(Math.abs(y - middleY) - highY / 2);
     found.push(isSide ? { x: Math.sign(x) * RING.halfX, y, halfX: along, halfY: across,

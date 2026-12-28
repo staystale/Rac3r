@@ -524,7 +524,8 @@ export function prepBumps(list: Bump[]): Bump[] {
     bump.cos = Math.cos(rot); bump.sin = Math.sin(rot);
     const reach = bump.kind === 'hump' || bump.kind === 'dip' ? bump.r!
       : bump.kind === 'bowl' ? bump.R! + 1 : bump.kind === 'ring'
-        ? Math.hypot(bump.len!, bump.wid!) / 2 + bump.R! + 1 : Math.max(bump.len!, bump.wid!) / 2 + 1;
+        ? Math.hypot(bump.len!, bump.wid!) / 2 + bump.R! + 1
+        : Math.max(bump.len!, bump.wid!) / 2 + 1;
     bump.reach2 = reach * reach;
   }
   return list;

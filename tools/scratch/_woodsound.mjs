@@ -69,8 +69,7 @@ const rmsDb = (samples, from, to) => {
   return 20 * Math.log10(Math.sqrt(part.reduce((sum, value) => sum + value * value, 0)
     / part.length) || 1e-9);
 };
-const jobs = [['engine-only', 'engine'], ['tarmac-only', 'tarmac'], ['wood-1', 0], ['wood-2', 1],
-  ['wood-3', 2]];
+const jobs = [['engine-only', 'engine'], ['tarmac-only', 'tarmac'], ['wood-1', 0], ['wood-3b', 1]];
 for (const [name, mode] of jobs) {
   const samples = await mix(mode);
   let peak = 0;
