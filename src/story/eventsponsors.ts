@@ -21,7 +21,7 @@ export const EVENT_SPONSORS: Record<string, EventSponsor> = {
   'mow-money': { brand: 'jondear', why: 'a farm maker for the mowing race' },
   'saloon-series': { brand: 'pugoat', why: 'a mainstream make for the tin-top saloons' },
   'folk-sunday-cup': { brand: 'firestoned', why: 'farm tyres for the folk cup' },
-  'sixteen-valve-scrum': { brand: 'creemoil', why: 'an oil brand for the first engine-hungry cars' },
+  'sixteen-valve-scrum': { brand: 'creemoil', why: 'an oil brand for the first thirsty engines' },
   'half-and-half': { brand: 'kum', why: 'road-and-track tyres for a half tarmac, half dirt race' },
   'cheese-and-brakes': { brand: 'kwikfib', why: 'the fitter for a rally that wears brakes' },
   'stadium-slide': { brand: 'stadyum', why: 'the stadium truck maker for the stadium' },

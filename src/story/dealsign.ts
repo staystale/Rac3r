@@ -111,7 +111,8 @@ export function signDeal(save: StorySave, state: DealsState, offerId: string,
     param: offer.param, grade: offer.grade, variant: offer.variant, value: offer.value,
     second: offer.second, left: offer.length, length: offer.length, signedDay: day,
     spot: plan.needsSpot ? spot : '', car: plan.needsSpot ? carUid : '', km: 0, strikes: 0,
-    bonusDue: Math.round(signingBonus(rep, offer.grade, offer.brand) * (seenBefore(state, offer.brand)
+    bonusDue: Math.round(signingBonus(rep, offer.grade, offer.brand)
+      * (seenBefore(state, offer.brand)
       ? BONUS_AGAIN_SHARE : 1)), earned: 0 };
   state.offers = state.offers.filter((each) => each.id !== offerId);
   state.live.push(deal);

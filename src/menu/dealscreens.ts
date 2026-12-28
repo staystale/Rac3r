@@ -121,7 +121,8 @@ function addGroup(panel: HTMLElement, words: string): void {
 /** @returns the days an offer has left, in words */
 function daysLeft(offer: Offer, today: number): string {
   const days = offer.expires - today;
-  return days <= 0 ? 'LAST DAY' : days + '\u00a0' + (days === 1 ? 'DAY\u00a0LEFT' : 'DAYS\u00a0LEFT');
+  if (days <= 0) return 'LAST DAY';
+  return days + '\u00a0' + (days === 1 ? 'DAY\u00a0LEFT' : 'DAYS\u00a0LEFT');
 }
 
 /** Tells, once, the deals that ended since the player last looked, and in a few words why. */
