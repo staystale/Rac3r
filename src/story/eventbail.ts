@@ -37,6 +37,21 @@ export function activeSeries(save: StorySave): ActiveSeries | null {
   return null;
 }
 
+/**
+ * The championships under way in a car: the car a season is locked to is its owner's uid on the
+ * season's record (?onecard), set once a round has counted.
+ * @param save the save
+ * @param carUid the owned car's id
+ * @returns the series (none: the car is in no season)
+ */
+export function seasonsHoldingCar(save: StorySave, carUid: string): ActiveSeries[] {
+  return EVENTS.flatMap((event) => {
+    const record = recordOf(save, event.id);
+    return record && record.carUid === carUid && record.paid && record.places.length > 0
+      && !isSeasonDone(record, event) ? [{ event, record }] : [];
+  });
+}
+
 /** What BAIL OUT costs and leaves, in pounds. */
 export interface BailFigures { fee: number; bonus: number; kept: number }
 
