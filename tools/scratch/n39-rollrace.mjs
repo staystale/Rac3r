@@ -64,19 +64,31 @@ function installWatch(laps) {
         if (angle > 1.22 && state.t - rec.spinT > 3) { rec.spinT = state.t; rec.spins++; }
       }
       const point = tipModule ? tipModule.tipPoint(car) : 0;
+      // the last 3 s, every 6th frame: speed, planned speed, steering, pull and tip point in g,
+      // each wheel's grip, the ground, the distance past the road's edge
+      if (state.frames % 6 === 0) {
+        const ring = rec.ring || (rec.ring = []);
+        const road = queryModule && game.level.subtrack
+          ? queryModule.querySubtrack(game.level.subtrack, car.x, car.y) : null;
+        ring.push([+state.t.toFixed(1), +speed.toFixed(1), entry.drv ? +(entry.drv.state.vT || 0).toFixed(1) : 0,
+          +(car.delta || 0).toFixed(2), +((car._tipPull || 0) / 9.81).toFixed(2), +(point / 9.81).toFixed(2),
+          (car.wheelSurf || []).map((wheel) => (wheel && wheel.mu !== undefined ? +wheel.mu.toFixed(2) : -1)),
+          car.surface ? (car.surface.id || '') : '', road ? +(road.dist - game.level.subtrack.width / 2).toFixed(1) : 0]);
+        if (ring.length > 31) ring.shift();
+      }
       if (phase === 'tipping' && rec.prevPhase !== 'tipping' && rec.prevPhase === 'none') {
         const pull = Math.abs(car._tipPull || 0);
         rec.tipRun = { t: +state.t.toFixed(2), car: rec.id, index, speed: +speed.toFixed(1),
           origin: Math.abs(car.roll.w) > 0.3 ? 'trip' : 'pull', pull: +pull.toFixed(2),
           point: +point.toFixed(2), touch: state.t - rec.hitT < 1.0, air: state.t - rec.airT < 0.5,
-          surface: car.surface ? (car.surface.id || car.surface.name || '') : '', outcome: 'saved' };
+          surface: car.surface ? (car.surface.id || car.surface.name || '') : '', outcome: 'saved', cg: rec.cg, trace: rec.ring ? rec.ring.slice() : null };
         state.events.push(rec.tipRun);
       } else if (phase === 'rolling' && rec.prevPhase === 'tipping' && rec.tipRun) {
         rec.tipRun.outcome = 'rolled';
       } else if (phase === 'rolling' && rec.prevPhase === 'none') {
         state.events.push({ t: +state.t.toFixed(2), car: rec.id, index, speed: +speed.toFixed(1),
           origin: 'direct', touch: state.t - rec.hitT < 1.0, air: state.t - rec.airT < 0.8,
-          surface: car.surface ? (car.surface.id || car.surface.name || '') : '', outcome: 'rolled' });
+          surface: car.surface ? (car.surface.id || car.surface.name || '') : '', outcome: 'rolled', cg: rec.cg, trace: rec.ring ? rec.ring.slice() : null });
       } else if (phase === 'none' && rec.prevPhase === 'tipping' && rec.tipRun) {
         rec.tipRun.outcome = 'saved';
       }
