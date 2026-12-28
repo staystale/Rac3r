@@ -98,6 +98,7 @@ const { rampTune } = await import('../../src/story/careerramp.ts');
 const { EVENTS, poolOf, lapsOf, fitsEvent } = await import('../../src/story/events.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep, rivalLine } = await import('../../src/story/gridplace.ts');
+const { seededRandom } = await import('../../src/story/storyday.ts');
 const { frontOf, frontClimbAt } = await import('../../src/story/frontrunners.ts');
 const { frontLevelsFor, carsByDriver } = await import('../../src/game/aiupgrades.ts');
 const { uniqueModels } = await import('../../src/game/gridlook.ts');
@@ -210,7 +211,10 @@ function race(job) {
   const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
   // (SLOT=0..1: your start place, 0 pole, 1 last)
   // (RANKGRID=1: the rivals line up slowest first, as menu/eventcard.ts asks)
-  const line = process.env.RANKGRID && blend && !isStage ? rivalLine(blend.map(({ point }) => point), seed) : null;
+  // (STRAY=.5: the same rule, each rival up to that share of the line from its own place, to compare)
+  const strayed = (points) => { const random = seededRandom(seed + 7919), out = []; points.map((point, i) => i).sort((one, two) => points[one] - points[two]).map((rival, at) => [rival, at + (random() * 2 - 1) * process.env.STRAY * points.length]).sort((one, two) => one[1] - two[1]).forEach(([rival], at) => { out[rival] = at; }); return out; };
+  const lineRule = process.env.STRAY ? strayed : (points) => rivalLine(points, seed);
+  const line = process.env.RANKGRID && blend && !isStage ? lineRule(blend.map(({ point }) => point)) : null;
   for (let grid = 0; grid <= event.rivals; grid++) {
     const isMe = grid === slot, stand = grid < slot ? grid : grid - 1, i = line && !isMe ? line.indexOf(stand) : stand;
     if (process.env.SOLO && !isMe || process.env.FRONTS && (isMe || i >= front.quick.length)) continue;
