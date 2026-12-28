@@ -6,6 +6,9 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
+// a time limit of its own: the run ends itself after 10 minutes, whatever it is waiting for
+const limit = setTimeout(() => { console.log('TIME LIMIT: ended after 10 minutes'); process.exit(2); },
+  10 * 60 * 1000);
 const OUT = process.env.OUT || 'n33out', TAG = process.env.TAG || 'dl';
 mkdirSync(OUT, { recursive: true });
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
@@ -105,6 +108,7 @@ async function record(name, isScrolled) {
   console.log(name, found.length ? 'PROBLEMS ' + [...new Set(found)].join(' | ') : 'ok');
 }
 const SIZES = [['390x844', 390, 844], ['844x390', 844, 390]];
+try {
 for (const [label, width, height] of SIZES) {
   await toMore(width, height);
   await record(TAG + '-0more-' + label);
@@ -151,5 +155,10 @@ for (const [label, width, height] of SIZES) {
   await record(TAG + '-d-results-' + label);
 }
 console.log('PAGE ERRORS', errors.length);
-await browser.close();
-server.close?.();
+} finally {
+  clearTimeout(limit);
+  await page?.context().close().catch(() => undefined);
+  await browser.close().catch(() => undefined);
+  server.stop();
+}
+process.exit(errors.length ? 1 : 0);
