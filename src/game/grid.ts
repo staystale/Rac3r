@@ -650,6 +650,30 @@ export function makeRacer(deal: FieldDeal, i: number) {
   return { car, drv };
 }
 
+/**
+ * Each rival's place in the line of rivals on the grid: the race's own (shared.aiLine; only where
+ * they stand, everything else stays by the dealt field), else as dealt. A stage's cars leave in
+ * the order dealt.
+ * @param count the rivals
+ * @returns the places, 0 = the front one
+ */
+function lineOf(count: number): number[] {
+  const line = LEVEL.stage ? null : shared.aiLine;
+  return line?.length === count ? line : Array.from({ length: count }, (unused, i) => i);
+}
+
+/**
+ * A list by rival put in the order the rivals stand in.
+ * @param list one entry a rival
+ * @param line each rival's place
+ * @returns one entry a place
+ */
+function inLine<Entry>(list: Entry[], line: number[]): Entry[] {
+  const out = list.slice();
+  line.forEach((place, i) => { out[place] = list[i]; });
+  return out;
+}
+
 export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
@@ -672,8 +696,9 @@ export function spawnAI(count: number = racerCount()) {
   const towing = isTowing(game.car);
   shared.gridSlot = playerSlot(count, shared.gridSlot, towing);
   const trailers = fieldTrailers(ids, seed, towing);
-  layGridByLength(rigExtents(game.car as Tractor, towing), ids, shared.gridSlot, GRID_STEP,
-    aiRigExtents(ids, trailers));
+  const line = lineOf(count), rigs = aiRigExtents(ids, trailers);
+  layGridByLength(rigExtents(game.car as Tractor, towing), inLine(ids, line), shared.gridSlot,
+    GRID_STEP, rigs && inLine(rigs, line));
   // (?aityres: the ground and the temperature each driver judges its tyres on)
   const fitTyre = conditionTyreFitter();
   // (?stagetiming: after the field's tyres, whose numbers its ratio follows)
@@ -681,7 +706,8 @@ export function spawnAI(count: number = racerCount()) {
   const deal: FieldDeal = { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre,
     looks: looksOfField(ids), liveries: liveriesOfField(ids, driverNames, seed) };
   for (let i = 0; i < count; i++) {
-    const { car, drv } = makeRacer(deal, i), slot = i < shared.gridSlot ? i : i + 1;
+    const { car, drv } = makeRacer(deal, i);
+    const slot = line[i] < shared.gridSlot ? line[i] : line[i] + 1;
     if (LEVEL.stage) {
       car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,

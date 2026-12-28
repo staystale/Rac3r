@@ -25,9 +25,9 @@ import { clockNow } from '../story/hwclock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
-import { startSlotByRep } from '../story/gridplace.ts';
+import { rivalLine, startSlotByRep } from '../story/gridplace.ts';
 import { RUNG_START, bandKeyOf, gateRepOf } from '../story/eventladder.ts';
-import { blendStreet, streetRanks } from '../story/fieldblend.ts';
+import { blendStreet, streetPoints, streetRanks } from '../story/fieldblend.ts';
 import { classMates, racingClassOf } from '../carclass.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
@@ -143,7 +143,8 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
 }
 
 /** What ?allblend changes of a launch. */
-interface GradedLaunch { aiTune?: AiTune; aiFront?: AiFront; aiUp?: AiUp; aiPool?: string[] }
+interface GradedLaunch { aiTune?: AiTune; aiFront?: AiFront; aiUp?: AiUp; aiPool?: string[];
+  aiLine?: number[] }
 
 /**
  * The race's field, graded (?allblend), in the class your car races in.
@@ -159,11 +160,15 @@ function gradedField(version: StreetVersion, diff: number, car: OwnedCar): Grade
     classMates(car.carId, car.levels), bandKeyOf(raced));
   // (a rally or RX class's cars race at their class's own build: they are left at it)
   const aiTune = graded.tune, isRoad = raced.family === 'road';
+  // (the better the rival, the further back)
+  const line = FIX.statlimits && FIX.repgrid
+    ? { aiLine: rivalLine(streetPoints({ key, rivals, rampRep }), key) } : {};
   if (!version.upgraded) {
-    return isRoad ? { aiTune, aiFront: graded.front, aiPool: graded.front.pool } : { aiTune };
+    return isRoad ? { aiTune, ...line, aiFront: graded.front, aiPool: graded.front.pool }
+      : { aiTune, ...line };
   }
   // (a race whose rivals are built as your car is keeps those builds, inside the class)
-  return { aiTune, aiUp: isRoad ? { ...version.upgraded, inClass: true } : undefined };
+  return { aiTune, ...line, aiUp: isRoad ? { ...version.upgraded, inClass: true } : undefined };
 }
 
 /**

@@ -16,6 +16,12 @@ export type GridKind = 'lower' | 'ladder' | 'street';
 // event's opening to near its back; the point a
 // street race is near the back again at, and where on the grid its second climb begins (a share)
 const LADDER_CLIMB = 200, STREET_BACK = 800, STREET_AGAIN = 0.3;
+// how far a rival may stray from its rank's place, each way, as a share of the rivals' line (at
+// least a place): the better ones tend to start further back, but not in a strict ladder, so a
+// slow car is not always the one in front of them
+const RIVAL_STRAY = 0.25;
+// (the rivals' strays are drawn apart from yours)
+const RIVAL_SALT = 7919;
 // "near the back": this share down the grid; how far one race strays from the line, each way
 // (none at pole)
 const BACK_SHARE = 0.93, SPREAD = 0.07;
@@ -32,6 +38,25 @@ function climbOf(kind: GridKind, rep: number, opens: number): number {
   if (kind === 'ladder') return (point - careerPoint(opens)) / LADDER_CLIMB;
   if (kind === 'lower' || point < middle) return point / middle;
   return STREET_AGAIN + (1 - STREET_AGAIN) * (point - middle) / (STREET_BACK - middle);
+}
+
+/**
+ * Where the rivals line up among themselves (owner 12-28: "pros / better drivers start further
+ * back"): the slowest driver to the front, the best to the back, each strayed from its own place
+ * (RIVAL_STRAY). Your slot is not theirs to take: it stands between them (game/grid.ts).
+ * @param points how good each rival is, by its place in the dealt field
+ * @param seed the race's own number: a retry gives the same grid
+ * @returns each rival's place in the line of rivals, 0 = the front one
+ */
+export function rivalLine(points: readonly number[], seed: number): number[] {
+  const random = seededRandom(seed + RIVAL_SALT), rivals = points.map((unused, rival) => rival);
+  const stray = Math.max(1, RIVAL_STRAY * points.length);
+  const line = rivals.slice().sort((one, two) => points[one] - points[two])
+    .map((rival, place) => ({ rival, at: place + (random() * 2 - 1) * stray }))
+    .sort((one, two) => one.at - two.at);
+  const places: number[] = [];
+  line.forEach(({ rival }, place) => { places[rival] = place; });
+  return places;
 }
 
 /**

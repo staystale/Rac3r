@@ -108,6 +108,7 @@ export interface LaunchOpts {
   aiTypes?: (RivalLook | null)[];   // ?rivallooks: how good each event driver is (null: by skill)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
+  aiLine?: number[];   // a Story race: each rival's place in the line of rivals (none: as dealt)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
   // ?opentrack: a track day's rolling traffic, no start, no race (game/opentrack.ts)
   openTrack?: boolean;
@@ -275,6 +276,7 @@ export interface Shared {
   aiTypes?: (RivalLook | null)[] | null;   // ?rivallooks (none: from each driver's skill)
   // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
   fixedSlot?: number | null;
+  aiLine?: number[] | null;   // each rival's place among the rivals on the grid (null: as dealt)
   trafficDensity: number;
   trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
   // the Test Centre's learner traffic, 0..1 (the setup's TRAFFIC slider; unset: the
