@@ -8,6 +8,7 @@ import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STAT
 import type { Bay } from '../bays.ts';
 import type { Point, Prop, Zone } from '../types.ts';
 import { SURFACES } from '../surfaces.ts';
+import { FIX } from '../../core/fixes.ts';
 
 // the roofs of the neighbours' statics (pale, a few tints)
 const ROOFS = ['#e8e2d2', '#dfe6dc', '#d8dde6', '#eadfcf', '#e2e2dc'];
@@ -42,7 +43,10 @@ const NEAR_CARS: [number, number, number, string][] = [
   [26, ISLAND_Y.south + 6.5, 0, 'saxo-vtr'],
   [-6, SITE.y1 + FRONT_OFF_M, Math.PI, 'seat-ibiza'],
 ];
-// the paints of the drawn cars (tired, cheap colours)
+// the models of the real cars on the farther pitches (?homebuy: cheap, old, worn: the car tables'
+// lowest values) and the paints of the cars there (tired, cheap colours)
+const OLD_MODELS = ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11', 'nissun-mikra13',
+  'pugoat-106', 'renolt-twingo1', 'vaxhaul-vectrah', 'madza-free', 'fjord-mondayo'];
 const OLD_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c0b4'];
 
 /**
@@ -50,28 +54,48 @@ const OLD_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c
  * @returns the bays
  */
 export function neighbourBays(): Bay[] {
-  return NEAR_CARS.map(([x, y, heading, carId]) => ({ x, y, heading, len: 5, wid: 2.4,
+  const near = NEAR_CARS.map(([x, y, heading, carId]) => ({ x, y, heading, len: 5, wid: 2.4,
     kind: 'forward' as const, lot: 'park', carId }));
+  return FIX.homebuy ? [...near, ...oldCarBays()] : near;
 }
 
+/** One old car of a farther pitch: where it stands, which way, and its paint. */
+interface FarCar { x: number; y: number; heading: number; paint: string; model: string }
+
 /**
- * The drawn old cars on the front strips of the farther pitches, one pitch in three.
- * @returns the props
+ * The old cars on the front strips of the farther pitches, one pitch in three.
+ * @returns the cars
  */
-function drawnCars(): Prop[] {
-  const out: Prop[] = [];
+function farCars(): FarCar[] {
+  const out: FarCar[] = [];
   const rows: [number[], number][] = [[southRowX(), SITE.y1 + FRONT_OFF_M],
     [northRowX(), SITE.y0 - FRONT_OFF_M], [islandRowX(), ISLAND_Y.north - 6.5],
     [islandRowX(), ISLAND_Y.south + 6.5]];
   rows.forEach(([cols, y], row) => cols.forEach((x, i) => {
     const near = NEAR_CARS.some(([carX, carY]) => Math.hypot(carX - x, carY - y) < 5);
     if (near || seeded(row * 9.7 + i * 3.3) > 0.4) return;
-    out.push({ kind: 'parkedcar', x: x + (seeded(i + row) - 0.5) * 3, y,
-      rot: seeded(row + i * 2) > 0.5 ? 0 : Math.PI,
-      col: OLD_PAINTS[Math.floor(seeded(i * 7 + row) * OLD_PAINTS.length)] });
+    out.push({ x: x + (seeded(i + row) - 0.5) * 3, y,
+      heading: seeded(row + i * 2) > 0.5 ? 0 : Math.PI,
+      paint: OLD_PAINTS[Math.floor(seeded(i * 7 + row) * OLD_PAINTS.length)],
+      model: OLD_MODELS[Math.floor(seeded(i * 5 + row * 3) * OLD_MODELS.length)] });
   }));
   return out;
 }
+
+/**
+ * The farther pitches' cars as drawn shell props (the caravan park as it was).
+ * @returns the props
+ */
+const drawnCars = (): Prop[] => farCars().map((car): Prop => ({ kind: 'parkedcar', x: car.x,
+  y: car.y, rot: car.heading, col: car.paint }));
+
+/**
+ * The farther pitches' cars as real cars in worn paint, parked as the near ones (?homebuy).
+ * @returns the bays
+ */
+const oldCarBays = (): Bay[] => farCars().map((car): Bay => ({ x: car.x, y: car.y,
+  heading: car.heading, len: 5, wid: 2.4, kind: 'forward', lot: 'park', carId: car.model,
+  carPaint: car.paint }));
 
 /**
  * The yard things beside each pitch: a bin and a gas bottle pair beside the caravan, a picnic
@@ -147,7 +171,8 @@ export function parkTrees(): Prop[] {
  * @returns the props
  */
 export function parkProps(): Prop[] {
-  return [...statics(), ...yardBits(), ...drawnCars(), ...signs(), ...parkTrees()];
+  return [...statics(), ...yardBits(), ...(FIX.homebuy ? [] : drawnCars()), ...signs(),
+    ...parkTrees()];
 }
 
 // the hedge round the park: a rectangle just inside the tree line, broken where the exit road

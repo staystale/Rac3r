@@ -19,6 +19,7 @@ card and results costs behind the switch; waits for the owner to pick from the b
 - [ ] BIG LINK: TYRES rebalanced, what the fitted tyre and engine class lines say, the DEALERS
 - [ ] BIG LINK: FORECAST against the sky: never DRY while it snows or rains
 - [ ] DAMAGED CAR LOOKS DAMAGED (testlist damagelook, &damagelook=1; built 12-26, pictures to the owner first): home, garage, paint and sticker views, between rounds; REPAIR glows when you are short, flickers and says £x SHORT; EVENTS stay open while another whole car suits them, the card offers it
+- [ ] HOMES FROM OUTSIDE (testlist homeshow, Story link + &homeshow=flat, terrace, semi, detached, mansion or carstle): each home's plot from above, shown in place of the caravan park; buying and moving home are not built (docs/specs/home-scenes.md; scenes in src/world/levels/homes, check: node tools/homecheck.mjs)
 - [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
 - [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
 - [ ] CARAVAN CONVOY (highway run): caravans in the traffic

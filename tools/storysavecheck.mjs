@@ -15,7 +15,7 @@ import { chooseTyre } from '../src/ai/tyrechoice.ts';
 import { SURFACES } from '../src/lab.ts';
 import { HOMES } from '../src/story/homes.ts';
 import { parkInYard } from '../src/story/yardpark.ts';
-import { homeYard } from '../src/world/levels/storyhubmap.ts';
+import { homeYard } from '../src/world/levels/homes/scene.ts';
 import { ROSTER } from '../src/cars.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
@@ -1399,6 +1399,125 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
     + 'with each other, the caravan or its decking (' + overlaps + '); worst tilt '
     + (tilted * 180 / Math.PI).toFixed(1) + ' deg; tails stop at y ' + deepest.toFixed(2)
     + ' (the rack starts 44.3)', overlaps === 0 && unplaced === 0 && deepest < 44.3);
+}
+
+// ?homebuy (only with HOMEBUY=1 STORYHUB=1 STORY=1): buying the flat in full, what it lifts (the home's
+// car room and rack), and that it survives a reload (the store) and the save code; the refusals
+if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
+  const HB = await import('../src/story/homebuy.ts');
+  const HM = await import('../src/story/homes.ts');
+  const ST = await import('../src/story/store.ts');
+  const flat = HM.HOMES.find((home) => home.id === 'flat'), terrace = HM.HOMES[2];
+  const own = S.newSave('game');
+  ST.setSave(own);
+  check('homebuy: a new save lives in the caravan: room for 10 cars, 20 sets',
+    HM.startHome().id === 'caravan' && HM.startHome().cars === 10 && HM.startHome().rack === 20);
+  own.rep = flat.rep - 1;
+  own.money = 1e6;
+  check('homebuy: one rep short is refused with its rep', HB.homeBuyWhy(own, flat) === 'REP ' + flat.rep);
+  own.rep = 534;
+  own.money = flat.price - 1;
+  check('homebuy: a pound short is refused', /^NEED £1$/.test(HB.homeBuyWhy(own, flat)));
+  own.money = 1e6;
+  check('homebuy: the terrace says COMING and does not block the semi up the ladder',
+    HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'COMING'
+    && HB.homeBuyWhy({ ...own, rep: 800, money: 1e6 }, HM.HOMES[3]) === null);
+  check('homebuy: the Carstle is for looking at (COMING at its rep)',
+    HB.homeBuyWhy({ ...own, rep: 1500, money: 1e7 }, HM.CARSTLE) === 'COMING');
+  const before = own.money;
+  check('homebuy: the flat is bought', HB.buyHome(own, flat) === null && own.home === 'flat'
+    && own.money === before - flat.price);
+  check('homebuy: a BARCLUNKS line says it', own.payments[0].what === 'Home bought - FLAT'
+    && own.payments[0].amount === -flat.price);
+  check('homebuy: the home now holds 16 cars and 30 sets (the Flogger, the garage and the rack all '
+    + 'read startHome)', HM.startHome().id === 'flat' && HM.startHome().cars === 16
+    && HM.startHome().rack === 30);
+  check('homebuy: it cannot be bought twice, nor a smaller home', HB.homeBuyWhy(own, flat) === 'YOURS'
+    && HB.homeBuyWhy(own, HM.HOMES[0]) === 'SMALLER THAN YOUR HOME');
+  HM.setViewedHome('terrace');
+  check('homebuy: looking at the terrace shows its numbers and saves nothing',
+    HM.startHome().id === 'terrace' && own.home === 'flat' && HM.isOwnHome() === false);
+  HM.setViewedHome(null);
+  const coded = S.decodeSave(S.encodeSave(own, { name: 'Ann', raceNum: 7 }));
+  check('homebuy: the save code keeps the home', 'save' in coded && coded.save.home === 'flat');
+  ST.setSave(coded.save);
+  check('homebuy: after a reload from the code the home is the flat with room for 16 and 30',
+    HM.startHome().id === 'flat' && HM.startHome().cars === 16 && HM.startHome().rack === 30);
+  const old = { ...JSON.parse(JSON.stringify(own)) };
+  delete old.home;
+  ST.setSave(S.sanitise(old));
+  check('homebuy: an old save (no home) is the caravan', HM.startHome().id === 'caravan');
+  const junk = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'carstle' });
+  const junk2 = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'the moon' });
+  check('homebuy: a home that is not one of the homes is dropped (the Carstle is not for a save yet)',
+    !junk.home && !junk2.home);
+  // the house number is the race number: the words follow it, one source
+  const RN = await import('../src/game/racenumber.ts');
+  const caps = (num) => HM.LADDER.map((home) => HM.captionOf(home, num));
+  check('homebuy: the caravan reads PLOT and the race number, the others the number', caps(43)[0]
+    === 'STATIC CARAVAN · PLOT 43' && caps(43)[1] === 'FLAT · 43' && caps(7)[6]
+    === 'THE CARSTLE · 7');
+  check('homebuy: 1, 2 and 3 digits all read whole and change at once with the number',
+    caps(7)[1] === 'FLAT · 7' && caps(43)[1] === 'FLAT · 43' && caps(123)[1]
+    === 'FLAT · 123' && caps(7)[1] !== caps(43)[1]);
+  check('homebuy: no number picked or dealt yet: the plain name, and nothing is dealt for it',
+    caps(0).every((words, index) => words === HM.LADDER[index].name)
+    && RN.houseNumberOf({}) === 0);
+  check('homebuy: the number is the picked one, else the dealt one', RN.houseNumberOf({ raceNum: 12,
+    dealtNum: 40 }) === 12 && RN.houseNumberOf({ dealtNum: 40 }) === 40);
+  // the mortgage: its own commit
+  const owe = S.newSave('game');
+  owe.rep = 534;
+  owe.money = flat.deposit;
+  check('homebuy: the deposit is enough for a mortgage, not for paying in full',
+    HB.homeMortgageWhy(owe, flat) === null && HB.homeBuyWhy(owe, flat) !== null);
+  check('homebuy: the mortgage is taken', HB.buyHomeOnMortgage(owe, flat) === null
+    && owe.home === 'flat' && owe.money === 0 && owe.mortgage.owed === Math.round((flat.price
+      - flat.deposit) * B.MORTGAGE.repay) && owe.payments[0].what === 'Home deposit - FLAT');
+  const owed = owe.mortgage.owed;
+  owe.loan = { term: 'long', borrowed: 1000, owed: 1000, share: 15, left: 10 };
+  const kept = B.payFromPrize(owe, 2000);
+  check('homebuy: a prize pays the loan share and the mortgage share, each a BARCLUNKS line, and a '
+    + 'loan beside it is no bar', kept === 2000 - 300 - 500 && owe.mortgage.owed === owed - 500
+    && owe.mortgage.left === 23 && owe.loan.owed === 700);
+  // (the RESULTS preview names the mortgage's share and it is what is then really taken)
+  const homed = costSave();
+  homed.made.mortgage = { owed: 9000, share: 25, left: 10 };
+  homed.made.loan = { term: 'long', borrowed: 1000, owed: 1000, share: 15, left: 10 };
+  const preview = R.settlementOf(homed.made, homed.version, R.newLedger(), 'finish');
+  const really = B.payFromPrize(homed.made, preview.pay);
+  check('homebuy: the results name the mortgage share (' + preview.mortgageShare + ') beside the loan '
+    + 'share (' + preview.loanShare + '), and what is kept is what the preview leaves',
+  preview.mortgageShare > 0 && preview.loanShare > 0
+    && really === preview.pay - preview.loanShare - preview.mortgageShare);
+  const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
+  check('homebuy: the mortgage survives the save code', 'save' in coded2
+    && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
+  check('homebuy: a second home (in full or on a mortgage) needs the first mortgage paid off, '
+    + 'and says so', HB.homeBuyWhy({ ...owe, rep: 800, money: 1e6 }, HM.HOMES[3])
+    === 'PAY OFF YOUR MORTGAGE FIRST' && HB.homeMortgageWhy({ ...owe, rep: 800, money: 1e6 },
+    HM.HOMES[3]) === 'PAY OFF YOUR MORTGAGE FIRST');
+  let greedy = 0;
+  for (const prize of [1, 7, 40, 99, 100, 333, 1000, 5000, 123456]) {
+    for (const share of [15, 25, 40]) {
+      const both = { ...JSON.parse(JSON.stringify(owe)), loan: { term: 'x', borrowed: 1, owed: 9e9,
+        share, left: 5 }, mortgage: { owed: 9e9, share: 25, left: 5 } };
+      const keep = B.payFromPrize(both, prize);
+      if (keep < 0 || keep > prize || prize - keep > prize) greedy++;
+    }
+  }
+  check('homebuy: a loan and a mortgage together never take more than the prize (' + greedy
+    + ' over)', greedy === 0);
+  const small = { ...JSON.parse(JSON.stringify(owe)), money: 0 };
+  check('homebuy: the mortgage cannot be paid off without the money, then can',
+    !B.payOffMortgage(small) && (small.money = 1e6, B.payOffMortgage(small) && !small.mortgage
+    && small.payments[0].what === 'Mortgage paid off'));
+  const fresh = S.restartSave({ ...JSON.parse(JSON.stringify(owe)), home: 'flat' }, 'game');
+  check('homebuy: a restarted career has no home and no mortgage', !fresh.home && !fresh.mortgage);
+  owe.mortgage.owed = 100;
+  B.payFromPrize(owe, 1000);
+  check('homebuy: the last of it is paid and the mortgage goes', !owe.mortgage);
+  ST.setSave(null);
 }
 
 // ?storypaint (only with STORYPAINT=1 STORYHUB=1 STORY=1, as the switch needs them): a Story car's

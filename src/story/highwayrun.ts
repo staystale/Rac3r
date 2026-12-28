@@ -6,7 +6,7 @@
 // from this one small table (length, traffic, litter, night, difficulty, rep). The first run after
 // the driving test is the fixed "just survive 5 km". Every number and name here is a PROPOSAL for
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
-import { addPayment, payFromPrize } from './bank.ts';
+import { addPayment, payFromPrize, sharesOfPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
 import { bonusOf } from './hwbonus.ts';
 import { careerPoint, offTrackRep } from './repscale.ts';
@@ -509,7 +509,7 @@ const targetField = (spec: { km: number; traffic: number; road: string; isNight:
  * time, the target and the bonus (0 when there was none).
  */
 export interface RunPay {
-  paid: number; loanShare: number; rep: number;
+  paid: number; loanShare: number; mortgageShare?: number; rep: number;
   bonus?: number; timeS?: number; targetS?: number;
 }
 
@@ -529,6 +529,7 @@ export interface RunPay {
  */
 export function payRun(save: StorySave, version: HighwayVersion, timeS = 0): RunPay {
   const bonus = bonusOf(version.pay, timeS, version.target ?? 0);
+  const shares = sharesOfPrize(save, version.pay + bonus);
   const kept = payFromPrize(save, version.pay + bonus);
   if (version.pay > 0) addPayment(save, `Highway run - ${version.name}`, version.pay);
   if (bonus > 0) addPayment(save, `Time bonus - ${version.name}`, bonus);
@@ -539,7 +540,7 @@ export function payRun(save: StorySave, version: HighwayVersion, timeS = 0): Run
   } else {
     save.hw = { done: [...(save.hw?.done ?? []), version.key].slice(-DONE_KEPT) };
   }
-  return { paid: kept, loanShare: version.pay + bonus - kept, rep: version.rep,
+  return { paid: kept, loanShare: shares.loan, mortgageShare: shares.mortgage, rep: version.rep,
     ...(version.target ? { bonus, timeS, targetS: version.target } : {}) };
 }
 

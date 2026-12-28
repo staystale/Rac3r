@@ -105,8 +105,9 @@ export function learnerBody(ctx: TrafficCtx, data: Learners): TrafficVehicle {
   const carId = data.carIds[Math.floor(ctx.rnd() * data.carIds.length) % data.carIds.length];
   const car = roadCar(carId);
   const paint = PAINTS[Math.floor(ctx.rnd() * PAINTS.length) % PAINTS.length];
+  const own = data.paintOf?.[carId];
   const looks = (car.spec.looks ?? '') + (ctx.rnd() < data.plateShare ? ',learner,' : '');
-  car.spec = { ...car.spec, paint: paint[0], looks };
+  car.spec = { ...car.spec, paint: own ?? paint[0], looks };
   return car;
 }
 

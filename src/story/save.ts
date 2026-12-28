@@ -14,6 +14,7 @@ import type { EventRecord } from './eventsave.ts';
 import { dentsField } from './hurtlook.ts';
 import { ticketsField } from './tickets.ts';
 import { readRep } from './repfloor.ts';
+import { HOMES } from './homes.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -42,6 +43,9 @@ export type TermId = typeof TERM_IDS[number];
 export interface StoryLoan {
   term: TermId; borrowed: number; owed: number; share: number; left: number;
 }
+
+/** A mortgage: what is still owed, the share of each prize it takes and the events it has left. */
+export interface StoryMortgage { owed: number; share: number; left: number }
 
 /** One line of the bank's payments list: words and pounds (minus is money out). */
 export interface Payment { what: string; amount: number }
@@ -105,6 +109,8 @@ export interface StorySave {
   started: boolean;   // the start (difficulty, name, number) was finished
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
+  home?: string;   // ?homebuy: the id of the home you bought (story/homes.ts; none: the caravan)
+  mortgage?: StoryMortgage;   // ?homebuy: the mortgage held on it, if any (story/bank.ts)
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
   // the car brought forward of a model you own more than once: car ids, at most one a model
   front?: string[];
@@ -190,6 +196,14 @@ export const cleanWords = (words: string): string =>
  * @param value the parsed value
  * @returns the loan, or undefined when it is not one
  */
+function toMortgage(value: unknown): StoryMortgage | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const owed = toCount(data.owed), share = toCount(data.share);
+  if (owed < 1 || share < 1 || share > 100) return undefined;
+  return { owed, share, left: Math.min(99, toCount(data.left)) };
+}
+
 function toLoan(value: unknown): StoryLoan | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const data = value as Record<string, unknown>;
@@ -506,6 +520,17 @@ function toCard(value: unknown): LicenceCard | undefined {
 }
 
 /**
+ * The home and its mortgage from anything (a mortgage is kept only with a home).
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function homeFields(data: Record<string, unknown>): Pick<StorySave, 'home' | 'mortgage'> {
+  const home = HOMES.slice(1).find((entry) => entry.id === data.home)?.id;
+  const mortgage = home ? toMortgage(data.mortgage) : undefined;
+  return { ...(home ? { home } : {}), ...(mortgage ? { mortgage } : {}) };
+}
+
+/**
  * Rebuilds a save from anything: every field is checked and clamped, unknown keys dropped.
  * @param raw the parsed value
  * @returns the clean save, or null when it is not a save at all (no valid difficulty)
@@ -530,6 +555,7 @@ export function sanitise(raw: unknown): StorySave | null {
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
+    ...homeFields(data),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
     ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
     ...laterFields(data, owned) };

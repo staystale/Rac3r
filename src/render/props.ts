@@ -40,6 +40,10 @@ import {
 import { drawGazebo, drawGrader, drawCabin } from './props/pitbits.ts';
 import { drawParkedCar, drawTunnel, drawVenueBridge } from './props/venueprops.ts';
 import { drawBin, drawGas, drawBench, drawWashLine, drawStatic } from './props/parkbits.ts';
+import { drawFlats, drawHouse, drawShed } from './props/homeroofs.ts';
+import { drawBinStore, drawHedge, drawHousePlate, drawTrampoline, drawFountain, drawWater,
+  drawGreenhouse, drawPillar, drawPortico, drawFlowerBed, drawTip, drawKeep, drawRoundTower,
+  drawStoneWall, drawDrawbridge } from './props/estate.ts';
 import { drawButte, drawHoodoo, drawArch } from './props/formations.ts';
 import {
   drawWreck, drawGasStation, drawCanopy, drawServices, drawShack,
@@ -105,6 +109,26 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   bench: drawBench,
   washline: drawWashLine,
   static: drawStatic,
+  // ?storyhub: the homes' roofs and grounds (props/homeroofs.ts, props/estate.ts)
+  flats: drawFlats,
+  house: drawHouse,
+  shed: drawShed,
+  binstore: drawBinStore,
+  trampoline: drawTrampoline,
+  fountain: drawFountain,
+  water: drawWater,
+  greenhouse: drawGreenhouse,
+  hedge: drawHedge,
+  houseplate: drawHousePlate,
+  pillar: drawPillar,
+  portico: drawPortico,
+  flowerbed: drawFlowerBed,
+  trolley: drawTip,
+  sofa: drawTip,
+  keep: drawKeep,
+  roundtower: drawRoundTower,
+  stonewall: drawStoneWall,
+  drawbridge: drawDrawbridge,
 };
 
 // OVERHEAD props span the track ABOVE the cars and are drawn AFTER them. MEASURED BUG (user,

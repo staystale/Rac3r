@@ -52,7 +52,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   lab: 'test', sandbox: 'test', 'bowling-alley': 'test', 'rough-patch': 'test',
   'crash-bench': 'test', testcentre: 'test',
   // ?storyhub: your home (lit and kept as a test ground; never listed: menu/tracks.ts)
-  storyhub: 'test' };
+  storyhub: 'test', 'storyhub-flat': 'test' };
 
 /**
  * A level's category.

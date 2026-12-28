@@ -1,0 +1,126 @@
+// menu/homeview.ts - LOOKING AT A HOME AND BUYING IT (?homebuy; docs/specs/home-scenes.md s. 4):
+// the hub shows the home's own scene (the game's held frame for it, no special camera) and a
+// card in the home menu's own place and style: its name, what it costs, what it holds, and BUY
+// and BACK. A home you cannot buy yet can be looked at all the same (its rep in place of BUY).
+// Looking changes nothing and writes nothing: the card is not the home's, it is only on view. BUY
+// opens a sheet with the sum, then pays in full or on a mortgage (story/homebuy.ts).
+import { addElement, addButton } from './widgets.ts';
+import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
+import { followView } from './homecartaps.ts';
+import { captionOf, holdsText } from '../story/homes.ts';
+import { houseNumberOf } from '../game/racenumber.ts';
+import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
+import { MORTGAGE } from '../story/bank.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import type { Home } from '../story/homes.ts';
+import type { Menu } from '../menu.ts';
+
+/** What the card needs of the home screens: the way back and what follows a purchase. */
+export interface ViewWays {
+  /** BACK from the card: the HOMES page (the scene is changed back first) */
+  back: () => void;
+  /** a home was bought: you live there now (the scene is changed to it first) */
+  bought: () => void;
+}
+
+// px: the caption's height, under the scene's free area (as the home screen's)
+const CAPTION_PX = 58;
+
+/**
+ * Lays the card's pieces out and tells the game what part of the screen is free for the scene (as
+ * the home screen does), again when the view moves or the screen turns.
+ * @param menu the menu context
+ * @param menuBox the card
+ * @param cap the caption under the scene
+ */
+function fit(menu: Menu, menuBox: HTMLElement, cap: HTMLElement): void {
+  const size = menu.api.hub!.size(), landscape = size.w > size.h, strip = stripHeight(landscape);
+  const box = { right: menuBox.offsetLeft + menuBox.offsetWidth, top: menuBox.offsetTop };
+  const free = landscape
+    ? { x: box.right, y: strip, w: size.w - box.right, h: size.h - strip - CAPTION_PX }
+    : { x: 0, y: strip, w: size.w, h: box.top - strip - CAPTION_PX };
+  cap.style.left = (landscape ? box.right + 8 : 8) + 'px';
+  cap.style.width = Math.min(300, (landscape ? size.w - box.right : size.w) - 16) + 'px';
+  cap.style.top = (free.y + free.h + 4) + 'px';
+  menu.api.hub!.hold(free);
+}
+
+/**
+ * Starts a card: the strip, the menu box and the caption, the scene held in the free part.
+ * @param menu the menu context
+ * @param home the home on view (its caption goes under the scene)
+ * @returns the menu box
+ */
+function startCard(menu: Menu, home: Home): HTMLElement {
+  ensureHubStyle();
+  menu.root.innerHTML = '';
+  menu.root.classList.add('hub');
+  menu.openedAt = performance.now();
+  addStrip(menu);
+  const box = addElement(menu.root, 'div', '', 'hmenu');
+  const cap = addElement(menu.root, 'div', '', 'hcap');
+  addElement(cap, 'div', captionOf(home, houseNumberOf(menu.profile)));
+  followView(menu, box, () => fit(menu, box, cap));
+  const refit = () => {
+    if (box.isConnected) fit(menu, box, cap);
+    else removeEventListener('resize', refit);
+  };
+  addEventListener('resize', refit);
+  return box;
+}
+
+/**
+ * An info panel across the card: a line of big words, then lines of two small ones each side.
+ * @param box the card
+ * @param title the big words
+ * @param rows the small lines: [left, right]
+ */
+function addInfo(box: HTMLElement, title: string, rows: [string, string][]): void {
+  const info = addElement(box, 'div', '', 'hcap hnext hview big');
+  addElement(info, 'div', title);
+  for (const [left, right] of rows) {
+    const row = addElement(info, 'div', '', 'hrow');
+    addElement(row, 'span', left);
+    addElement(row, 'span', right);
+  }
+}
+
+/**
+ * VIEW: a home's card.
+ * @param menu the menu context
+ * @param home the home on view
+ * @param ways where BACK and a purchase go
+ */
+export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
+  const save = storyStore().save!, why = homeBuyWhy(save, home);
+  const box = startCard(menu, home);
+  addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep], [holdsText(home), '']]);
+  addButton(menu, box, 'BUY', () => showBuySheet(menu, home, ways), 'go big', !!why, why ?? '');
+  addButton(menu, box, '◀ BACK', ways.back, 'big');
+}
+
+/**
+ * The BUY sheet: the sum, then PAY IN FULL.
+ * @param menu the menu context
+ * @param home the home
+ * @param ways where BACK and a purchase go
+ */
+function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
+  const save = storyStore().save!, box = startCard(menu, home);
+  const rest = Math.round((home.price - home.deposit) * MORTGAGE.repay);
+  addInfo(box, 'BUY THE ' + home.name, [['PRICE', pounds(home.price)],
+    ['YOU HAVE', pounds(save.money)], ['AFTER PAYING', pounds(save.money - home.price)],
+    [holdsText(home), '']]);
+  const done = (buy: (target: typeof save, bought: typeof home) => string | null) => () => {
+    if (buy(storyStore().save!, home)) return;
+    autoSave();
+    ways.bought();
+  };
+  addButton(menu, box, 'PAY ' + pounds(home.price) + ' NOW', done(buyHome), 'go big');
+  addInfo(box, 'OR A MORTGAGE', [['DEPOSIT NOW', pounds(home.deposit)],
+    ['THEN', MORTGAGE.sharePercent + '% OF EACH PRIZE'], ['OWED IN ALL', pounds(rest)]]);
+  const why = homeMortgageWhy(save, home);
+  addButton(menu, box, 'MORTGAGE · PAY ' + pounds(home.deposit) + ' NOW', done(buyHomeOnMortgage),
+    'go big', !!why, why ?? '');
+  addButton(menu, box, '◀ BACK', () => showHomeView(menu, home, ways), 'big');
+}
