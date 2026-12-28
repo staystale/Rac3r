@@ -14,8 +14,9 @@ import { SOUND_BASE } from './audionew.ts';
 // the knock is off until the owner has heard the variants and said yes (sounds go to him first);
 // tools turn it on with forceWoodRumble
 const WOOD_RUMBLE = false;
-// the knock's level: as the tarmac roll's ramp (0.0045 a m/s, cap 0.2) a little under its gain
-const KNOCK_K = 0.0045, KNOCK_CAP = 0.2, KNOCK_GAIN = 3;
+// the knock's level: the tarmac roll's ramp (0.0045 a m/s, cap 0.2) at twice its gain: heard over the
+// roll (measured: tools/scratch/_woodsound.mjs), well under the engine
+const KNOCK_K = 0.0045, KNOCK_CAP = 0.2, KNOCK_GAIN = 7;
 // the playback rate range, and the time constant of the level, s
 const RATE_FROM = 0.3, RATE_TO = 2.4, GLIDE_S = 0.05;
 
