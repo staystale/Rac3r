@@ -34,7 +34,7 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { HOMES, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
+import { LADDER, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
 import { showHomeView } from './homeview.ts';
 import type { ViewWays } from './homeview.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
@@ -194,7 +194,7 @@ function changeScene(menu: Menu, then: () => void): void {
  * @param homeId the HOMES id
  */
 function viewHome(menu: Menu, homeId: string): void {
-  const home = HOMES.find((each) => each.id === homeId)!, way = ways(menu);
+  const home = LADDER.find((each) => each.id === homeId)!, way = ways(menu);
   const ownId = ownedHome().id;
   const view: ViewWays = {
     back: () => {

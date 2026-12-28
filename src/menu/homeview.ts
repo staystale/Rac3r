@@ -75,7 +75,7 @@ function startCard(menu: Menu, home: Home): HTMLElement {
  * @param rows the small lines: [left, right]
  */
 function addInfo(box: HTMLElement, title: string, rows: [string, string][]): void {
-  const info = addElement(box, 'div', '', 'hcap hnext big');
+  const info = addElement(box, 'div', '', 'hcap hnext hview big');
   addElement(info, 'div', title);
   for (const [left, right] of rows) {
     const row = addElement(info, 'div', '', 'hrow');

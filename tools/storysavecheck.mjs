@@ -1417,7 +1417,7 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   check('homebuy: one rep short is refused with its rep', HB.homeBuyWhy(own, flat) === 'REP ' + flat.rep);
   own.rep = 534;
   own.money = flat.price - 1;
-  check('homebuy: a pound short is refused', /^NEEDS £1 MORE$/.test(HB.homeBuyWhy(own, flat)));
+  check('homebuy: a pound short is refused', /^NEED £1$/.test(HB.homeBuyWhy(own, flat)));
   own.money = 1e6;
   check('homebuy: a home that is not for sale yet is refused (the terrace)',
     HB.homeBuyWhy({ ...own, rep: 900 }, terrace) === 'NOT FOR SALE YET');

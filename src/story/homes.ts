@@ -32,7 +32,7 @@ const HOME_REPS = FIX.repladder ? [500, 700, 800, 900, 1000] : [200, 400, 600, 8
 export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
     rep: 0, cars: 10, rack: 20, price: 0, deposit: 0 },
-  { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
+  { id: 'flat', name: 'FLAT', caption: 'FLAT',
     rep: HOME_REPS[0], cars: 16, rack: 30, price: 9500, deposit: 4750 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
     rep: HOME_REPS[1], cars: 24, rack: 40, price: 18000, deposit: 9000 },
@@ -48,6 +48,9 @@ export const HOMES: Home[] = [
 // proposals of docs/specs/home-scenes.md
 export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
   rep: 1500, cars: 100, rack: 150, price: 400000, deposit: 200000 };
+
+/** Every home from the bottom of the ladder to the top, the Carstle last. */
+export const LADDER: Home[] = [...HOMES, CARSTLE];
 
 // the homes that can be bought now: those whose scene is finished and approved
 const BUYABLE = ['flat'];
@@ -89,7 +92,7 @@ export const ownedHome = (): Home => (FIX.homebuy ? HOMES.find((home) => home.id
  * caravan. Its scene, cars, rack and room come from this one reader.
  * @returns the home
  */
-export const startHome = (): Home => [...HOMES, CARSTLE].find((home) => home.id
+export const startHome = (): Home => LADDER.find((home) => home.id
   === (FIX.homeshow || viewedHome() || ownedHome().id)) ?? HOMES[0];
 
 /**

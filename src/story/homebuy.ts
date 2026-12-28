@@ -1,7 +1,7 @@
 // story/homebuy.ts - BUYING A HOME (?homebuy; docs/specs/home-scenes.md section 4): the pure moves
 // on a save, no DOM: why a home cannot be bought now, and paying for it in full. The price is a
 // PROPOSAL in story/homes.ts. Moving is up the ladder only (a smaller home is never offered).
-import { HOMES, isBuyable } from './homes.ts';
+import { HOMES, LADDER, isBuyable } from './homes.ts';
 import type { Home } from './homes.ts';
 import { moveMoney, takeMortgage } from './bank.ts';
 import type { StorySave } from './save.ts';
@@ -19,11 +19,10 @@ export const homeOfSave = (save: StorySave): Home => HOMES.find((home) => home.i
 export function homeBuyWhy(save: StorySave, home: Home): string | null {
   const mine = homeOfSave(save);
   if (home.id === mine.id) return 'YOURS';
-  if (HOMES.indexOf(home) < HOMES.indexOf(mine)) return 'SMALLER THAN YOUR HOME';
+  if (LADDER.indexOf(home) < LADDER.indexOf(mine)) return 'SMALLER THAN YOUR HOME';
   if (save.rep < home.rep) return 'REP ' + home.rep;
   if (!isBuyable(home)) return 'NOT FOR SALE YET';
-  if (save.money < home.price) return 'NEEDS £' + (home.price - save.money).toLocaleString('en-GB')
-    + ' MORE';
+  if (save.money < home.price) return 'NEED £' + (home.price - save.money).toLocaleString('en-GB');
   return null;
 }
 
@@ -38,8 +37,8 @@ export function homeMortgageWhy(save: StorySave, home: Home): string | null {
   const why = homeBuyWhy({ ...save, money: Math.max(save.money, home.price) }, home);
   if (why) return why;
   if (save.mortgage) return 'A MORTGAGE IS HELD';
-  if (save.money < home.deposit) return 'NEEDS £' + (home.deposit - save.money)
-    .toLocaleString('en-GB') + ' MORE';
+  if (save.money < home.deposit) return 'NEED £' + (home.deposit - save.money)
+    .toLocaleString('en-GB');
   return null;
 }
 

@@ -34,7 +34,7 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   page.on('pageerror', (err) => errors.push(`${width}: ${err}`));
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1&storyhub=1`
     + '&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&repladder=1&trophyhome=1'
-    + '&trophyset=1&homebuy=1&night=0' + (process.env.EXTRA || ''));
+    + '&trophyset=1&homebuy=1' + (process.env.EXTRA || ''));
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   await page.locator('#menu button', { hasText: /^STORY/ }).first().click({ timeout: 30000 }).catch(async (err) => {
@@ -54,9 +54,21 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await page.waitForTimeout(800);
   await page.locator('#menu button', { hasText: /^HOMES/ }).first().click();
   await shot('1-homes');
-  await page.locator('#menu button', { hasText: new RegExp('^' + HOME, 'i') }).first().click();
-  await page.waitForFunction(`window.__game.level.id === 'storyhub-${HOME}' && document.querySelector('.hmenu')`,
-    null, { timeout: 120000 });
+  // the other homes on view first (BACK each time: the caravan park comes back, nothing saved)
+  const open = async (id) => {
+    await page.locator('#menu button', { hasText: new RegExp('^' + id, 'i') }).first().click();
+    await page.waitForFunction(`window.__game.level.id === 'storyhub-${id}' && document.querySelector('.hmenu')`,
+      null, { timeout: 120000 });
+  };
+  for (const id of (process.env.VIEWS || '').split(',').filter(Boolean)) {
+    await open(id);
+    await shot('view-' + id);
+    await page.locator('#menu button', { hasText: /BACK/ }).first().click();
+    await page.waitForFunction("window.__game.level.id === 'storyhub' && document.querySelector('.pane')",
+      null, { timeout: 120000 });
+    await page.waitForTimeout(800);
+  }
+  await open(HOME);
   await shot('2-view');
   await page.locator('#menu button', { hasText: /^BUY/ }).first().click();
   await shot('3-buy');
