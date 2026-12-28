@@ -103,7 +103,7 @@ function installWatch(laps) {
       state.t += 1 / 60;
       state.frames++;
       sample();
-      if (game.ai.length && state.cars.length && state.cars.every((rec) => rec.finish != null)) return true;
+      if (game.ai.length && state.cars.length && state.cars.every((rec, at) => at === 0 || rec.finish != null)) return true;
     }
     return false;
   };
