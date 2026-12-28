@@ -31,12 +31,14 @@ import { groundOf } from '../story/carpace.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { lookOfRank, rankWords } from '../story/ranks.ts';
+import { sceneOf } from '../rivallooks.ts';
 import { racingClassOf } from '../carclass.ts';
-import { ROSTER } from '../cars.ts';
+import { ROSTER, stockPaint } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar } from '../story/save.ts';
+import type { Livery } from './profile.ts';
 import type { ChallengeDef } from '../story/challenge.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { StreetVersion } from '../story/streetrace.ts';
@@ -128,13 +130,15 @@ export function addChallengeRows(menu: Menu, panel: HTMLElement, type: Challenge
  * @param panel the column
  * @param car the car the race deals
  * @param whose the driver's name (or names)
+ * @param livery the look the race gives it
  */
-function addRivalCar(menu: Menu, panel: HTMLElement, car: OwnedCar, whose: string): void {
+function addRivalCar(menu: Menu, panel: HTMLElement, car: OwnedCar, whose: string,
+  livery?: Livery): void {
   const box = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px';
-  row.appendChild(carCanvas(menu, car));
+  row.appendChild(carCanvas(menu, car, undefined, livery));
   const text = addElement(row, 'div', '');
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', ROSTER.find((each) => each.id === car.carId)?.name ?? car.carId)
@@ -187,7 +191,7 @@ function rowOf(event: StoryEvent, version: StreetVersion | undefined): OneRow {
 export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedCar,
   back: () => void, isMore = false): void {
   const save = storyStore().save!, event = eventOf(type, def, car);
-  const money = moneyOfChallenge(save, def), field = fieldOf(type, def, car, event);
+  const money = moneyOfChallenge(save, def), field = fieldOf(menu, type, def, car, event);
   const version = type.events.length ? undefined : streetChallengeOf(def, save,
     clockNow().hour);
   const reason = carReason(type, def, car), rival = field.front.pool?.[0] ?? car.carId;
@@ -202,7 +206,8 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   grid: { entry: bracketWords(event).toUpperCase(), cars: def.rivals + 1,
     rivals: fieldWords(def) },
   rival: (panel) => addRivalCar(menu, panel, { ...car, id: 'rival', carId: rival },
-    def.names.join(' · ')),
+    def.names.join(' · '), field.front.liveries?.[0] && { ...field.front.liveries[0],
+      num: field.nums[0] }),
   save, car, words: reason || 'FITS', canTyre: !isLocked(car),
   money: [['ENTRY', 'FREE'], ['WIN', pounds(money.prize)], ['REP', '+' + money.rep]],
   start: { text: GO_WORDS + ' ▶', run: () => startChallenge(menu, { type, def, car, event,
@@ -220,10 +225,14 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
  * @param event the event
  * @returns their dials, cars and looks
  */
-function fieldOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar, event: StoryEvent) {
-  const save = storyStore().save!;
+function fieldOf(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedCar,
+  event: StoryEvent) {
+  const save = storyStore().save!, level = LEVELS.find((each) => each.id === event.venues[0]);
   return challengeField(def.rank, def.rivals, car, { rep: save.rep, bands: event.bands,
     diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)), seed: hashOf(def.id), names: def.names,
+    scene: sceneOf(level ?? { id: STREET_LEVEL, endless: true }),
+    yours: String(storyDress(menu, car.carId, car.id)?.paint || stockPaint(car.carId).paint),
+    isNumbered: !!type.events.length || !FIX.hwnonum,
     ground: type.events.length ? groundOf(event) : 'tarmac',
     pool: type.events.length ? poolOf(event) : undefined });
 }

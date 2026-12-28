@@ -307,6 +307,8 @@ function aiNumbers(count: number, seed: number) {
   }
   return deck.slice(0, count);
 }
+// (?challenges: the numbers the card told)
+const numbersOf = (count: number, seed: number) => shared.aiFront?.nums ?? aiNumbers(count, seed);
 // What a stage AI really drives against its plan (ai/lineplan.ts), measured with
 // tools/scratch/dc-projerr.mjs on cars that drove from the line to the end (Croatia Crumble and
 // Whaanga at MOBILE, GAME and REAL): 1.03-1.07, mean 1.05 (1.12 was the pre-aiwide figure);
@@ -590,7 +592,7 @@ const rivalTypeOf = (i: number, count: number, seed: number): RivalLook => {
  * @returns the livery by slot (none with the switch off)
  */
 const liveriesOfField = (ids: string[], names: string[], seed: number): RivalLivery[] =>
-  (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId, name: names[i],
+  shared.aiFront?.liveries ?? (FIX.rivallooks ? liveriesOf(ids.map((carId, i) => ({ carId, name: names[i],
     type: rivalTypeOf(i, ids.length, seed),
     scene: shared.openTrack && !FIX.ranklooks ? 'street' : sceneOf(LEVEL) })),
     String(game.car.spec.paint)) : []);
@@ -603,7 +605,7 @@ const liveriesOfField = (ids: string[], names: string[], seed: number): RivalLiv
  */
 export function dealFieldAgain(count: number, seed: number): FieldDeal {
   const dealt = dealtIds(count, seed), driverNames = dealDriverNames(count, seed);
-  return { count, seed, dealt, ids: dealt.map(roadIdOf), nums: aiNumbers(count, seed),
+  return { count, seed, dealt, ids: dealt.map(roadIdOf), nums: numbersOf(count, seed),
     driverNames, rallyField: fieldAtBuilds(),
     fitTyre: conditionTyreFitter(), looks: looksOfField(dealt.map(roadIdOf)),
     liveries: liveriesOfField(dealt.map(roadIdOf), driverNames, seed) };
@@ -661,7 +663,7 @@ export function spawnAI(count: number = racerCount()) {
   fitPlayerDrift();
   // (the field's entries are roster ids and build keys: the cars are their road ids)
   const seed = dealSeedNow(), dealt = dealtIds(count, seed),
-    ids = dealt.map(roadIdOf), nums = aiNumbers(count, seed),
+    ids = dealt.map(roadIdOf), nums = numbersOf(count, seed),
     driverNames = dealDriverNames(count, seed);
   // (your levels put your road version in its rally class; ?buildlist: or your class has builds)
   const rallyField = fieldAtBuilds();

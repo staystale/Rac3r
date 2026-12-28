@@ -46,7 +46,7 @@ for (const type of TYPES) {
     const save = newSave(), now = C.moneyOfChallenge(save, def);
     save.rep = def.openRep;
     const at = C.moneyOfChallenge(save, def);
-    console.log([type.name, def.rank, def.openRep, def.rivals, now.prize + ' / ' + at.prize, at.rep].join(' | '));
+    console.log([type.name, def.rank, def.openRep, def.rivals, now.prize + ' / ' + at.prize, at.rep, def.names.join(' + ')].join(' | '));
   }
 }
 check('every id is unique and save-shaped', ids.size === 48 && [...ids].every((id) => /^chal-[a-z0-9-]{1,40}$/.test(id)));
@@ -58,7 +58,7 @@ for (const type of TYPES.filter((t) => t.events.length)) {
   const def = C.challengesOf(type.slug, type.name, 0)[1];
   const event = C.challengeEvent(def, type.events, car);
   if (!event) { console.log('note ' + type.name + ': the Coarsa fits none of its events'); continue; }
-  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands, seed: C.hashOf(def.id), names: def.names });
+  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands, seed: C.hashOf(def.id), names: def.names, scene: 'club', yours: '#c8302c', isNumbered: true });
   const figure = paceFigure(roadIdOf(car.carId), specAt(car.carId, car.levels).kwPerTonne, groundOf(event));
   check(type.name + ' field: aims all at your figure, one dial set a rival',
     field.front.aims.every((a) => a === figure) && field.tune.kinds.length === def.rivals);
