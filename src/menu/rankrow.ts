@@ -1,7 +1,8 @@
 // menu/rankrow.ts - ?rankslider (owner 12-28): the Test setup's RANK slider, under SOLO / VS AI and
-// shown while VS AI is on. Six stops, the career's ranks; every rival of the race is dealt the dials
-// of that rank at the chosen difficulty - the career's own way (story/careerramp.ts climbDials), so
-// a Test EXPERT drives as a career EXPERT does. Remembered; CUSTOM once the AI DRIVERS dials moved.
+// shown while VS AI is on. Six stops, the career's ranks; every rival of the race is dealt the
+// dials of that rank at the chosen difficulty - the career's own way (story/careerramp.ts
+// climbDials), so a Test EXPERT drives as a career EXPERT does. Remembered; CUSTOM once the AI
+// DRIVERS dials moved.
 import { FIX } from '../core/fixes.ts';
 import { RIVAL_RANKS } from '../story/ranks.ts';
 import { climbDials } from '../story/careerramp.ts';

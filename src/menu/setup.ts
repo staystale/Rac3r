@@ -51,8 +51,9 @@ export const DIFF = [['MOBILE', 'Mobile game'], ['GAME', 'Game'], ['REALISH', 'R
  * @param fmt value -> label text
  * @param set called with the new value on every input
  */
-export function addSetupSlider(menu: Menu, panel: HTMLElement, label: string, min: number, max: number,
-  stepV: number, val: number, fmt: (value: number) => string, set: (value: number) => void) {
+export function addSetupSlider(menu: Menu, panel: HTMLElement, label: string, min: number,
+  max: number, stepV: number, val: number, fmt: (value: number) => string,
+  set: (value: number) => void) {
   const row = addElement(panel, 'div', '', 'row');
   row.style.alignItems = 'center';
   const labelEl = addElement(row, 'div', '');
