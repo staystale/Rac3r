@@ -49,7 +49,8 @@ for (const id of IDS) for (const [width, height] of (process.env.SIZES || '390x8
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
-  const levelId = id === 'caravan' ? 'storyhub' : 'storyhub-' + id;
+  // (carstlea, carstleb, carstlec: the Carstle with that track, ?carstle)
+  const levelId = id === 'caravan' ? 'storyhub' : 'storyhub-' + id.replace(/^(carstle)([a-c])$/, '$1-$2');
   await page.waitForFunction(`window.__game.level && window.__game.level.id === '${levelId}' `
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
