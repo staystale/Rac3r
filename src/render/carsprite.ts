@@ -24,7 +24,7 @@ import { paintCaravanSprite } from './caravansprite.ts';
 // pixel look). Wheels are separate pixel blocks UNDER the body so the fronts still visibly steer.
 // Front = +x. 3x5 pixel digits for roof numbers (rows top to bottom, 3 bits each). The first
 // Naffcar "18", drawn freehand, read as "IJ" on the review sheet.
-const DIGITS: Record<number, number[]> = {
+export const DIGITS: Record<number, number[]> = {
   0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 7, 1, 7],
   4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2],
   8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7],

@@ -61,8 +61,10 @@ import {
   start, enterMenu, enterHub, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
 import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, frameRack, focusCar,
-  vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
+  vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt, setHousePlate, readyView }
+  from './game/hubscene.ts';
 import { parkHomeCars, homeCarsOnScreen, homeCarCorners } from './game/hubcars.ts';
+import { homeLevelId, isHomeLevel } from './story/homes.ts';
 import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
@@ -341,7 +343,8 @@ shared.menu = shared.MENU
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     calm: (isCalm) => { game.calm = isCalm; },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
-    hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
+    hub: FIX.storyhub ? { plate: setHousePlate, ready: readyView, enter: enterHub, hold: holdPitch,
+      zoomIn: zoomOnVehicle,
       zoomOut: zoomBack, focusCar,
       frameRack: (sets, area) => frameRack(sets, area,
         homeCarCorners().flatMap((corners) => corners ?? [])),
@@ -349,7 +352,7 @@ shared.menu = shared.MENU
       flyIn, flySlow: FLY_SLOW,
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle, park: parkHomeCars,
       carsOnScreen: homeCarsOnScreen,
-      up: () => !!shared.hub && LEVEL.id === 'storyhub',
+      up: () => !!shared.hub && isHomeLevel(LEVEL.id),
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
       carSide: (carId, livery, flank, hurt) => shared.renderer.sideView(garageSpec(carId, livery),
         flank, hurtCar(carId, livery, hurt)),
@@ -368,7 +371,7 @@ if (shared.MENU) {
   // (?flylive: your home built now, while the game loads, so the fly changes to it in an instant;
   // MEASURED _switchprobe2: 5 ms at CPU x1, 20 at x4)
   if (FIX.flylive) {
-    const home = LEVELS.find((level) => level.id === 'storyhub');
+    const home = LEVELS.find((level) => level.id === homeLevelId());
     if (home) buildLevel(home);
   }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)

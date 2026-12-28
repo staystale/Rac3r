@@ -4,6 +4,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { addStatSections } from './statsections.ts';
 import { showUpgrades } from './upgrades.ts';
+import { addUpgradeCar } from './upgradecar.ts';
 import { pane } from './storyscreens.ts';
 import { ROSTER } from '../cars.ts';
 import type { Menu } from '../menu.ts';
@@ -22,6 +23,7 @@ export function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void,
   addElement(panel, 'h2', 'UPGRADE');
   addElement(panel, 'div', (row ? row.name.toUpperCase() : car.carId.toUpperCase())
     + ' · PARTS COST MONEY', 'sub');
+  addUpgradeCar(menu, panel, car.carId, car.id);
   const box = addElement(panel, 'div', '', 'garage widepick upgr');
   const stats = addElement(box, 'div', '');
   const paint = () => addStatSections(menu, stats, car.carId, {

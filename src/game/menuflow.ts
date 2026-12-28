@@ -22,6 +22,7 @@ import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { eventCardOf } from '../story/eventrun.ts';
+import { homeLevelId } from '../story/homes.ts';
 import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
@@ -251,6 +252,7 @@ function leaveRace() {
  */
 export function enterHub(carId: string | null, livery: Parameters<typeof applyLivery>[1],
   levels: Parameters<typeof levelsOf>[1], done: () => void) {
+  const homeId = homeLevelId();
   const place = () => {
     if (carId && game.car.spec.id !== carId) selectCar(carId);
     if (carId) {
@@ -279,21 +281,18 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     shared.demo = null;
     shared.hub = true;
     // (?worldweather: the hub starts in the world's weather, as an event at home does)
-    shared.weatherPlan = worldPlan('storyhub', true) ?? shared.weatherPlan;
+    shared.weatherPlan = worldPlan(homeId, true) ?? shared.weatherPlan;
   };
-  if (loadScreenOn() && LEVEL.id !== 'storyhub') {
+  if (loadScreenOn() && LEVEL.id !== homeId) {
     runLoading('HOME', [
       { key: 'leave', weight: 0.1, work: begin },
-      { key: 'build', weight: 0.7, work: () => enterLevel('storyhub') },
-      { key: 'settle', weight: 0.2, work: () => {
-        settleLevel();
-        place();
-      } },
+      { key: 'build', weight: 0.7, work: () => enterLevel(homeId) },
+      { key: 'settle', weight: 0.2, work: () => (settleLevel(), place()) },
     ]);
     return;
   }
   begin();
-  if (LEVEL.id !== 'storyhub') selectLevel('storyhub'); else doRestart();
+  if (LEVEL.id !== homeId) selectLevel(homeId); else doRestart();
   place();
 }
 
@@ -341,9 +340,8 @@ const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
   opts.trafficStyle ?? (FIX.hwtraffic ? opts.story?.version.style : undefined) ?? '';
 
 /**
- * ?worldweather: the weather plan of a Story place at home (the UK climate): the world's weather
- * at the game clock, which the event or the hub starts in and follows. Abroad, Test mode, or no
- * clock: none.
+ * ?worldweather: a Story place's weather plan at home (UK climate): the world's at the game clock,
+ * which the event or the hub starts in and follows. Abroad, Test mode or no clock: none.
  * @param levelId the level
  * @param isStory true for a Story event or the Story hub
  * @returns the plan, or null
@@ -367,6 +365,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
+  shared.aiLine = opts.aiLine ?? null;
   shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
 

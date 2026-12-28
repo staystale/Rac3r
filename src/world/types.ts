@@ -96,7 +96,7 @@ export interface Zone {
   boxed?: boolean;
   ext?: boolean;
   lane?: string;
-  rounded?: boolean;
+  rounded?: boolean; wear?: number;   // wear 0..1: how much it is let go (weeds: blend.ts)
   rot?: number;
   art?: string | null;   // null: the surface's own look (highway/fields.ts)
   hedge?: boolean;

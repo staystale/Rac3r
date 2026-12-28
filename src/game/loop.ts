@@ -44,6 +44,7 @@ import type { CarInput } from '../vehicle.ts';
 // (cast: the renderer's and the HUD's car shapes are narrower than the traffic's and the
 // highway flow's - one car type is TODO.md work)
 import type { RenderGame } from '../render/types.ts';
+import { isHomeLevel } from '../story/homes.ts';
 import type { Tractor } from '../physics/trailer.ts';
 import type { HudGame } from '../hud/hudtypes.ts';
 import type { ReportFrame } from '../ui/report.ts';
@@ -195,7 +196,7 @@ function stepRestOfWorld(inp: CarInput) {
     game.notice = { text: news.text, good: news.good, at: performance.now() };
   // the game clock: runs in an event, the sky follows it
   // (?homeclock: it runs on the Story home screens too)
-  const atHome = FIX.homeclock && !!shared.hub && LEVEL.id === 'storyhub';
+  const atHome = FIX.homeclock && !!shared.hub && isHomeLevel(LEVEL.id);
   stepClock(PHYSICS_STEP_SECONDS, shared.mode === 'session' || atHome, WEATHER.rain);
   stepPuddles(PHYSICS_STEP_SECONDS);
   stepCoverField(PHYSICS_STEP_SECONDS);

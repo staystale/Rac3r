@@ -56,6 +56,10 @@ export interface MenuApi {
 
 /** What the Story home screens ask of the game: the scene up, its view held, the garage zoom. */
 export interface HubApi {
+  /** after a change of scene: the picture is veiled until the ground in view is painted */
+  ready?: (done: () => void) => void;
+  /** ?houseplate: puts the house number (0: none) on the plate of the scene on show */
+  plate?: (number: number) => void;
   enter: (carId: string | null, livery: Livery | null,
     levels: Partial<CarLevels> | undefined, done: () => void) => void;
   hold: (area: { x: number; y: number; w: number; h: number }) => void;

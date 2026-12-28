@@ -195,7 +195,8 @@ function addBarsOf(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
  */
 function addEventBars(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
   addNeedsRows(box, event, car);
-  if (!(FIX.clearlimits && addLimitBars(box, event, car))) addRivalBars(box, car.levels, null);
+  if (!(FIX.clearlimits && addLimitBars(box, event, car))) addRivalBars(box, car.levels,
+    event.rivals && FIX.statlimits ? {} : null);
 }
 
 // a drive in words

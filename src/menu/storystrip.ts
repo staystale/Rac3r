@@ -83,6 +83,10 @@ pointer-events: auto; }
 background: rgba(20,22,27,.88); border: 2px solid #000; display: flex; flex-direction: column; \
 gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; text-align: center; }
 #menu .hcap.hnext { position: static; margin: 8px 0; }
+#menu .hcap.hview { font-size: 18px; }
+#menu .hcap.hview .hrow { font-size: 14px; }
+#menu .tag.gold { color: #ffd23a; }
+#menu .tag.mine { color: #4fd8ff; }
 #menu .hcap .hbar { height: 8px; background: #241c23; border: 2px solid #000; }
 #menu .hcap .hbar i { display: block; height: 100%; background: #4fd8ff; }
 #menu .hcap .hrow { display: flex; justify-content: space-between; gap: 12px; \
