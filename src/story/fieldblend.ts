@@ -14,6 +14,7 @@
 // the event's own number of them (eventmix.ts), their aggression and defence only. Seeded by the
 // round: a retry meets the same field.
 import { careerPoint } from './repscale.ts';
+import { streetRangeAt } from './streetclimb.ts';
 import { bandOfClass } from '../carclass.ts';
 import { climbDials, climbShare } from './careerramp.ts';
 import { KIND_DIALS, kindsOfField } from './eventmix.ts';
@@ -459,8 +460,10 @@ export interface StreetBlend { tune: AiTune; front: AiFront }
 function streetSpread(race: { key: number; rivals: number; rampRep: number }):
 { centre: number; least: number; most: number; along: number[] } {
   const { key, rivals } = race;
-  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
-  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
+  const climb = FIX.streetclimb ? streetRangeAt(race.rampRep, fieldStepAt(race.rampRep)) : null;
+  const centre = climb?.centre ?? Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
+  const least = climb?.least ?? Math.max(0, centre - STREET_REACH);
+  const most = climb?.most ?? centre + STREET_REACH;
   let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
   const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
   const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));

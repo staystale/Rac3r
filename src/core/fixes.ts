@@ -294,6 +294,11 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?streetclimb=1 (needs ?streetraces, ?careerramp, ?allblend; owner 12-28 "yes"): Story street
+  // races climb with the player's rank - the field a range of ranks round the events' middle, the
+  // prize a smooth climb from 720 to 87,500 at rank EXPERT (story/streetclimb.ts); off, as before
+  streetclimb: atLoad('streetclimb') && atLoad('streetraces') && atLoad('careerramp')
+    && atLoad('allblend'),
   // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player
   // would be refused in (a rally car in a hatch cup): story/legalbuild.ts; off, nothing changes
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
