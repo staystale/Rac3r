@@ -291,14 +291,15 @@ const PLAIN_RIMS = ['', BLACK, WHITE, SILVER];
 /** A rank's sponsors: the spots it fills, in order, and the sizes of the brands there. */
 interface RankDeal { places: [StickerSpot, SponsorTier[]][] }
 const LOCAL_NATIONAL: SponsorTier[] = ['local', 'national'];
-// the filled spots grow by one a rank: bonnet; then the boot; then the windscreen; then both
-// doors instead; then every spot
+// the filled spots grow by one a rank, the big ones first: bonnet; then the boot; then the
+// windscreen; then the left door; then the right (every spot)
 const DEAL_OF_RANK: Record<Rank, RankDeal> = {
   ROOKIE: { places: [] },
   AMATEUR: { places: [['bonnet', LOCAL]] },
   'SEMI-PRO': { places: [['bonnet', NATIONAL], ['boot', LOCAL_NATIONAL]] },
   PRO: { places: [['bonnet', BIG], ['boot', NATIONAL], ['windscreen', NATIONAL]] },
-  VETERAN: { places: [['bonnet', BIG], ['boot', BIG], ['doorL', NATIONAL], ['doorR', NATIONAL]] },
+  VETERAN: { places: [['bonnet', BIG], ['boot', BIG], ['windscreen', NATIONAL],
+    ['doorL', NATIONAL]] },
   EXPERT: { places: [['bonnet', ['top']], ['boot', TOP], ['windscreen', NATIONAL],
     ['doorL', NATIONAL], ['doorR', NATIONAL]] },
 };
@@ -311,14 +312,17 @@ const SCENE_TRADES: Record<RivalScene, string[]> = { street: ['dealer', 'fuel', 
  * @param name the driver
  * @param rank its rank
  * @param scene where it races
- * @param hasScreen the car has a windscreen strip (an open-wheeler's pro wears a door instead)
+ * @param hasScreen the car has a windscreen strip
  * @returns the stickers
  */
 export function rankSponsorsOf(name: string, rank: Rank, scene: RivalScene, hasScreen = true):
 CarStickers {
   const out: CarStickers = {}, rnd = chanceOf(name, 'sponsor/' + rank), trades = new Set<string>();
-  const places = DEAL_OF_RANK[rank].places.map(([spot, tiers]): [StickerSpot, SponsorTier[]] =>
-    (spot === 'windscreen' && !hasScreen && rank === 'PRO' ? ['doorL', NATIONAL] : [spot, tiers]));
+  // (an open-wheeler has no windscreen: its spots are the other four, in the same order)
+  const base = DEAL_OF_RANK[rank].places;
+  const open: StickerSpot[] = ['bonnet', 'boot', 'doorL', 'doorR'];
+  const places = hasScreen ? base : base.slice(0, open.length).map(([unused, tiers], i):
+    [StickerSpot, SponsorTier[]] => [open[i], tiers]);
   // (the plate spots first: few brands read there, and each trade is worn once)
   const isPlate = (spot: StickerSpot): boolean => spot.startsWith('door') || spot === 'windscreen';
   const order = places.slice().sort((one, two) => Number(isPlate(two[0]))
