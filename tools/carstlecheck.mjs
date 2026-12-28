@@ -120,7 +120,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
   });
   const first = wrongWood[0];
   report(wrongWood.length === 0, tag + 'the road is wood exactly on its decks (' + wrongWood.length
-    + ' points wrong' + (first ? ', first at ' + Math.round(first.x) + ',' + Math.round(first.y) + ' dist '
+    + ' points wrong ' + JSON.stringify(wrongWood.map((point) => [Math.round(point.x * 10) / 10, Math.round(point.y * 10) / 10, Math.round(point.dist)])) + (first ? ', first at ' + Math.round(first.x) + ',' + Math.round(first.y) + ' dist '
       + Math.round(first.dist) : '') + ')');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
