@@ -156,6 +156,10 @@ if (process.env.START) {
     await page.waitForTimeout(3000);
     const state = await page.evaluate(async () => ({ mode: window.__game.mode,
       money: (await import('/src/story/store.ts')).storyStore().save.money }));
+    if (state.mode !== 'session') {
+      console.log('START DID NOT RUN, the menu says:', (await page.evaluate(() =>
+        document.querySelector('#menu')?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 200));
+    }
     console.log('START', card, 'mode', state.mode, 'money', before, '->', state.money, 'fee',
       before - state.money);
   }
@@ -191,6 +195,8 @@ if (process.env.CARS) {
     console.log('LOCKED', label, /CHANGE CAR|USE YOUR/.test(text) ? 'A CAR BUTTON IS SHOWN'
       : 'no car button', /COARSA/.test(text) ? 'shows the Coarsa' : 'DOES NOT SHOW THE COARSA');
     await record(TAG + '-locked-' + label);
+    await tap(/MORE INFO/, 900);
+    await record(TAG + '-locked-more-' + label, true);
   }
 }
 const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', stock: 'STOCK CARS',
@@ -298,6 +304,10 @@ if (process.env.WALK) {
   const state = await page.evaluate(async () => ({ mode: window.__game.mode,
     money: (await import('/src/story/store.ts')).storyStore().save.money }));
   console.log('WALK start', state.mode, 'fee', before - state.money);
+  if (state.mode !== 'session') {
+    console.log('WALK start did not run, the menu says:', (await said()).replace(/\s+/g, ' ')
+      .slice(0, 300));
+  }
 }
 if (process.env.ENDS) {
   // an offer ends while its card is open: the clock jumps a day, the card must say so (or show the
