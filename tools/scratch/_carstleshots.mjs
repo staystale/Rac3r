@@ -64,8 +64,15 @@ const gateTest = (page, gateX, laneY) => page.evaluate(([gx, ly]) => new Promise
   car.vy = 0;
   car.yawRate = 0;
   game.renderer.snap(car);
-  setTimeout(() => done({ x: +car.x.toFixed(1), speed: +Math.hypot(car.vx, car.vy).toFixed(1) }),
-    2500);
+  // (the page runs slowly here: wait until it is past the gate, or has stopped short of it)
+  const began = performance.now();
+  const timer = setInterval(() => {
+    const speed = Math.hypot(car.vx, car.vy), waited = performance.now() - began;
+    if (car.x > gx + 4 || (waited > 4000 && speed < 1) || waited > 30000) {
+      clearInterval(timer);
+      done({ endX: +car.x.toFixed(1), gateX: +gx.toFixed(1), speed: +speed.toFixed(1) });
+    }
+  }, 200);
 }), [gateX, laneY]);
 
 /** Puts the car off the road, resets it, reports how far from the road line it stands. */
