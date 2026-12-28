@@ -24,8 +24,10 @@ async function visit(levelId, extra, steps) {
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${levelId}: ${err}`));
+  page.on('console', (msg) => msg.type() === 'error' && console.log('console:', msg.text()));
   await page.goto(`${server.url}${BASE}&level=${levelId}${extra}`);
-  await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 60000 })
+    .catch((err) => { console.log('NO LEVEL', levelId, String(errors)); throw err; });
   await page.mouse.click(WIDTH / 2, HEIGHT / 2);
   await page.waitForTimeout(3500);
   await steps(page);
