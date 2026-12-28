@@ -10,7 +10,7 @@
 // (tools/storysavecheck.mjs). Every number is a PROPOSAL for the owner to change.
 import { lcg, hash2d } from '../core/random.ts';
 import { CAR_CLASSES } from '../carclass.ts';
-import { CAR_VALUES } from '../carvalues.ts';
+import { carValueOf } from '../upgradeprice.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { FIX } from '../core/fixes.ts';
@@ -114,7 +114,7 @@ function poolsFor(site: Site): Pools {
   // (every road car is sold, a race car's road twin too - owner 12-22: each on the site it fits;
   // a main dealer sells only its make's cars that are still made, a typed site only its types)
   const sold = (carId: string, low: number, limit: number, isNew = site.isNew): boolean => {
-    const used = CAR_VALUES[carId]?.used ?? Infinity, row = ROSTER.find((one) => one.id === carId);
+    const used = carValueOf(carId)?.used ?? Infinity, row = ROSTER.find((one) => one.id === carId);
     return !!stockLevels(carId) && used >= low && used <= limit && !!row
       && (!site.makerId || row.maker === site.makerId)
       && (!isNew || NEW_PRICES[carId] !== undefined);
@@ -198,7 +198,7 @@ function levelsFor(site: Site, carId: string, condition: ConditionId, roll: () =
  * @returns pounds, or 0 when the car has no value on file
  */
 export function valueOfCar(carId: string, condition: ConditionId, levels: CarLevels): number {
-  return CAR_VALUES[carId] && stockLevels(carId) ? priceFor(SITES.flogger, carId, condition,
+  return carValueOf(carId) && stockLevels(carId) ? priceFor(SITES.flogger, carId, condition,
     levels, 0.5) : 0;
 }
 
@@ -214,7 +214,7 @@ export function valueOfCar(carId: string, condition: ConditionId, levels: CarLev
  */
 function priceFor(site: Site, carId: string, condition: ConditionId, levels: CarLevels,
   roll: number): number {
-  const used = CAR_VALUES[carId].used, stock = stockLevels(carId)!;
+  const used = carValueOf(carId)!.used, stock = stockLevels(carId)!;
   const [low, high] = CONDITION_SPEC[condition].price;
   const fitted = STAT_NAMES.reduce((sum, stat) => sum + Math.max(0, levels[stat] - stock[stat]), 0);
   const raw = used * (low + (high - low) * roll + site.upgradeShare * fitted) * (site.markup ?? 1);
