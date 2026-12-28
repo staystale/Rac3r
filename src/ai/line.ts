@@ -30,6 +30,7 @@ import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { brakeReach } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
+import { cutLimits, type CutCorner } from "./cornerpace.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
 import { openHalfWidth } from "./gateBlind.ts";
@@ -40,6 +41,8 @@ import type {
 } from "./types.ts";
 // (?wideline: WIDE_MARGIN m from the edge on tarmac, the car's side 0.3 m off the edge)
 const WIDE_MARGIN = 1.2;
+// (the key a cutting line is kept under beside the plain bands' margins)
+const CUT_KEY = 1000;
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
 // fraction of the measured cornering grip a PRO uses (calibrated: tools/aidrivecheck.mjs, 0.88)
 export const K_CORNER = 0.88;
@@ -233,7 +236,9 @@ export function findCorners(pts: LinePoint[], count: number) {
 }
 
 /** The racing line of a level (cached on the level), with its branch paths. */
-export function racingLine(level: Level, band: number | null = null): RacingLine {
+export function racingLine(level: Level, band: number | null = null,
+  cuts: CutCorner[] = []): RacingLine {
+  if (cuts.length) return bandLine(level, band ?? 0, cuts).line;
   if (band != null) return bandLine(level, band).line;
   if (level._line) return level._line;
   const made = buildLine(level, 0);
@@ -248,12 +253,12 @@ export function racingLine(level: Level, band: number | null = null): RacingLine
  * @param band the band's loose-ground margin, m
  * @returns the line and its branches
  */
-function bandLine(level: Level, band: number) {
-  const lines = (level._bandLines ??= new Map());
-  let made = lines.get(band);
+function bandLine(level: Level, band: number, cuts: CutCorner[] = []) {
+  const lines = (level._bandLines ??= new Map()), key = cuts.length ? band + CUT_KEY : band;
+  let made = lines.get(key);
   if (!made) {
-    made = buildLine(level, band);
-    lines.set(band, made);
+    made = buildLine(level, band, cuts);
+    lines.set(key, made);
   }
   return made;
 }
@@ -275,7 +280,7 @@ export function branchesOf(level: Level, line: RacingLine): Branches {
  * @param looseMargin m kept from the edge on loose ground (0: none)
  * @returns the line and its branches
  */
-function buildLine(level: Level, looseMargin: number) {
+function buildLine(level: Level, looseMargin: number, cuts: CutCorner[] = []) {
   // (! : a level with a lap has its subtrack by the time the AI looks)
   const sub = level.subtrack!,
     centre = sub.pts,
@@ -290,6 +295,7 @@ function buildLine(level: Level, looseMargin: number) {
   coneLimits(ctx, low, high);
   wallLimits(ctx, low, high);
   looseLimits(ctx, low, high);
+  cutLimits(cuts, centre, halfWidth, low, high);
   const base = smoothLine(ctx, map, low, high);
   const wide = FIX.wideline && !debugValue("WNOLINE");
   const off = wide ? openCorners(ctx, map, low, high, base) : base;

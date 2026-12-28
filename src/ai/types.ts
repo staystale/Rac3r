@@ -48,6 +48,8 @@ export interface Traits {
   brakeShare?: number;
   paceCeil?: number;   // ?careerramp: the ceiling difficulty's base pace (ai/driverPedals.ts)
   paceK?: number;    // its speed plan's corner and braking grip x this (ai/tune.ts PACE)
+  cornerGain?: number;   // ?cornerpace: the plan's grip x this on a dry circuit (cornerpace.ts)
+  cuts?: boolean;    // ?cornerpace: may cut the listed corners
   power?: number;    // its engine power share (a weak driver gives a little away)
 }
 

@@ -26,6 +26,15 @@ export const TEST_LIST: TestEntry[] = [
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
+  { id: 'cornerpace', added: '2026-12-28', name: 'Quicker rivals, small cuts (?cornerpace=1)',
+    where: 'Story link + &cornerpace=1: a circuit event with SEMI-PRO or better rivals; Pembreezy; '
+      + 'Thruston; Brands Indy',
+    try: 'Race a circuit event at 400+ rep. The rivals of higher rank take corners and brakings '
+      + 'faster, EXPERT most. At Thruston (chicane) and Brands Indy (5th corner, inside kerb) '
+      + 'a SEMI-PRO or better rival may put a wheel on the edge. Pembreezy: the crowd bank '
+      + 'beside the road at about 400 m is set back; nobody runs wide there.',
+    wrong: 'Rivals off the road more than before, spinning in the wet or on gravel, the bank '
+      + 'floating or a catch fence on the road, rookies or amateurs driving differently.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '

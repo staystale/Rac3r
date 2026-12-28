@@ -1,7 +1,6 @@
 // ai/lineLimits.ts - how far across the road the racing line may go at each point: the kerbs,
 // a hairpin's inside, objects on the road, barriers by the edge and the loose-ground margin
 // (split from ai/line.ts, which builds the line inside these limits).
-import { debugValue } from '../core/debug.ts';
 import { centreStep } from "./centreStep.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
@@ -67,7 +66,6 @@ export function hairpinLimits(ctx: LineCtx) {
  * @param high the upper limits, per point (changed)
  */
 function kerbReach(ctx: LineCtx, low: Float64Array, high: Float64Array) {
-  if (debugValue('NOKERB')) return;
   const { sub, centre, count, halfWidth, reach } = ctx, wide = Math.max(reach,
     halfWidth - KERB_LINE_M);
   for (const kerb of sub.curvedKerbs || []) {
