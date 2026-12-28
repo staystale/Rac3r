@@ -22,6 +22,8 @@ try {
     await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&autopilot=1${WX[st]}${link}`);
     await page.waitForTimeout(800);
     await page.evaluate(([road, scenery]) => window.__game.launch('highway', 'hatch-rwd', { ai: 0, road, scenery, traffic: 0 }), [ROAD, SCENERY]);
+    await page.waitForFunction(() => window.__game.car && !window.__game.raceHeld, null, { timeout: 120000 }).catch(() => {});
+    await page.evaluate(() => window.__game.setAutopilot && window.__game.setAutopilot(true));
     const shot = (name) => page.screenshot({ path: `${OUT}/hw-${ROAD}-${st}-${name}.png` });
     let way = null, near = false;
     for (let waited = 0; waited < 300 && !way; waited += 0.25) {
@@ -36,6 +38,7 @@ try {
       }, E.WANT || '');
       if (r) { way = r.item; break; }
       await page.waitForTimeout(250);
+      if (Math.round(waited * 4) % 120 === 0) console.log(st, 'driving', await page.evaluate(() => { const c = window.__game.car; return [Math.round(c.x), Math.round(c.y), Math.round(Math.hypot(c.vx, c.vy) * 3.6), (window.__game.level.crossings || []).length].join(' '); }));
     }
     if (!way) { console.log(st, 'no bridge reached'); await ctx.close(); continue; }
     await shot('1-near');
