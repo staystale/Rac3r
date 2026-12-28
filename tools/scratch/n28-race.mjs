@@ -217,6 +217,8 @@ function race(job) {
   // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)
   if (process.env.FRONTS) front.slots = front.quick.map((unused, i) => i);
   const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
+  // (RANKBUILD=.6: the better drivers' cars built that part of the way from stock to the limit, not all of it)
+  if (process.env.RANKBUILD && front.aims) front.slots.forEach((place) => { const range = carRangeOf(front, ids[place]); if (range) front.aims[place] = range[0] * (range[1] / range[0]) ** +process.env.RANKBUILD; });
   // (SLOT=0..1: your start place, 0 pole, 1 last)
   // (RANKGRID=1: the rivals line up slowest first, as menu/eventcard.ts asks)
   // (STRAY=.5: the same rule, each rival up to that share of the line from its own place, to compare)
