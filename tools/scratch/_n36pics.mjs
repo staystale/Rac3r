@@ -29,6 +29,7 @@ async function open(size, rep) {
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' && document.querySelector('.hmenu')", null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await page.locator('#menu button', { hasText: 'EVENTS' }).first().evaluate((el) => el.click());
+  await page.waitForFunction("(document.querySelector('#menu h2')?.innerText || '').toUpperCase() === 'EVENTS'", null, { timeout: 60000 }).catch(() => console.log('EVENTS not shown'));
   await page.waitForTimeout(800);
   return { page, context };
 }
@@ -73,7 +74,7 @@ if (MODE !== 'boxes') for (const size of SIZES) {
   await context.close();
 }
 
-if (MODE !== 'lists') for (const [tag, nth] of [['one-rival', 0], ['two-rivals', 2]]) for (const size of SIZES) {
+if (MODE !== 'lists') for (const [tag, nth] of [['one-rival', 0], ['two-rivals', 2]]) for (const size of SIZES) try {
   const { page, context } = await open(size, 564);
   await typeButton(page, 'GRASS TRACK'); await page.waitForTimeout(900);
   const rows = page.locator('#menu button', { hasText: 'CHALLENGE' });
@@ -88,7 +89,7 @@ if (MODE !== 'lists') for (const [tag, nth] of [['one-rival', 0], ['two-rivals',
   await page.screenshot({ path: `${OUT}box-${tag}-start-${size.join('x')}.png` });
   console.log(tag, size.join('x'), 'box shown', await page.evaluate(async () => { const { examinerRect } = await import('/src/guideexaminer.ts'); return JSON.stringify(examinerRect()); }));
   await context.close();
-}
+} catch (err) { console.log('CASE FAILED', tag, size.join('x'), String(err).slice(0, 120)); }
 console.log('OUT', process.cwd() + '/' + OUT, 'errors', errors.length);
 await browser.close();
 process.exit(0);
