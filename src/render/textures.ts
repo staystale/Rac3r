@@ -78,6 +78,23 @@ function stripes(gfx: Gfx, period: number, ppm: number, layer: ArtLayer) {
   }
 }
 
+// planks: boards laid across the period, seams between them, each board a little lighter or
+// darker than the next (hashed by its index mod the count, so the pattern repeats): layer =
+// [planks, seam colour, board width m, seam width m, 0 boards across y / 1 across x]
+function planks(gfx: Gfx, period: number, ppm: number, layer: ArtLayer) {
+  const count = Math.max(2, 2 * Math.round(period / (2 * num(layer, 2)))), board = period / count;
+  const seam = Math.max(1, num(layer, 3) * ppm), isUp = num(layer, 4) === 1;
+  for (let idx = 0; idx < count; idx++) {
+    const tone = Math.sin(wrap(idx, count) * 12.9898) * 43758.5453;
+    gfx.fillStyle = frac(tone) > 0.5 ? 'rgba(255,230,190,0.10)' : 'rgba(40,24,10,0.12)';
+    if (isUp) gfx.fillRect(idx * board * ppm, 0, board * ppm, period * ppm);
+    else gfx.fillRect(0, idx * board * ppm, period * ppm, board * ppm);
+    gfx.fillStyle = layer[1];
+    if (isUp) gfx.fillRect(idx * board * ppm, 0, seam, period * ppm);
+    else gfx.fillRect(0, idx * board * ppm, period * ppm, seam);
+  }
+}
+
 // ripples: whole wavelengths across the period, whole line spacings down it, the phase hashed
 // by the line index mod the line count
 function ripples(gfx: Gfx, period: number, ppm: number, layer: ArtLayer) {
@@ -235,6 +252,7 @@ export function paintTexture(
     }
     if (kind === 'grain') grain(gfx, period, ppm, layer);
     else if (kind === 'stripes') stripes(gfx, period, ppm, layer);
+    else if (kind === 'planks') planks(gfx, period, ppm, layer);
     else if (kind === 'ripples') ripples(gfx, period, ppm, layer);
     else if (kind === 'sheen') sheen(gfx, period, ppm, layer);
     else if (kind === 'stones') stones(gfx, period, ppm, layer);

@@ -9,7 +9,8 @@ import type { Yard } from '../../../story/yardpark.ts';
 import type { Bay } from '../../bays.ts';
 import type { HomeTraffic } from './traffic.ts';
 import type { TrackDress } from './carstledress.ts';
-import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Zone } from '../../types.ts';
+import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Sector, Zone }
+  from '../../types.ts';
 import { caravanScene } from './caravan.ts';
 import { flatScene } from './flat.ts';
 import { terraceScene } from './terrace.ts';
@@ -79,6 +80,8 @@ export interface HomeTrack {
   grid: { x: number; y: number; heading: number };
   gateBarriers: Barrier[];
   gatePosts: Prop[];
+  /** the road's stretches on a wooden deck (carstlemoat.ts deckSectors) */
+  sectors: Sector[];
   /** the dressing: curved kerbs, tyre stacks, boards and the start gantry (carstledress.ts) */
   dress: TrackDress;
 }

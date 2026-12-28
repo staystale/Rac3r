@@ -6,7 +6,8 @@
 // and the crossings (bridge decks, the gatehouse's) are flat strips cut out of the ditch so a deck
 // is level lip to lip. Metres, y down. Only the Carstle's own scenes use it, with ?carstle.
 import { arcPoints } from '../tcgeo.ts';
-import type { Bump, Cover, Paint, Point, Prop } from '../../types.ts';
+import { SURFACES } from '../../surfaces.ts';
+import type { Bump, Cover, Paint, Point, Prop, Sector, Zone } from '../../types.ts';
 
 /** A crossing: the strip of ground a deck lies on (its middle and half sizes, m). */
 export interface Crossing {
@@ -148,15 +149,48 @@ function denseLoop(loop: Point[]): Point[] {
 }
 
 /**
+ * The decks' ground: wood over each crossing's strip, its boards across the way a car goes (the
+ * ground's own art, so tyre marks, wet and snow lie on it).
+ * @param crossings the crossings
+ * @returns the zones
+ */
+export function deckZones(crossings: Crossing[]): Zone[] {
+  return crossings.map((one): Zone => ({ x: one.x, y: one.y, w: 2 * one.halfX, h: 2 * one.halfY,
+    surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX', wear: 0,
+    // (a rotated zone is painted with its own art id: the boards' direction)
+    rot: 1e-6 }));
+}
+
+/**
+ * The road's wood sectors: the stretch of its distance that lies on each deck the road crosses.
+ * @param line the road's centre line (closed), a point every stepM
+ * @param stepM m between points
+ * @param crossings the crossings
+ * @returns the sectors (art says which way the boards lie)
+ */
+export function deckSectors(line: Point[], stepM: number, crossings: Crossing[]): Sector[] {
+  const sectors: Sector[] = [];
+  for (const one of crossings) {
+    const on = line.map(([x, y], i) => (Math.abs(x - one.x) <= one.halfX
+      && Math.abs(y - one.y) <= one.halfY ? i : -1)).filter((i) => i >= 0);
+    if (!on.length) continue;
+    sectors.push({ startDist: on[0] * stepM, endDist: (on[on.length - 1] + 1) * stepM,
+      surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
+  }
+  return sectors;
+}
+
+/**
  * The bridge decks as props (their planks and side beams): one for each crossing.
  * @param crossings the crossings
- * @returns the props (planks across the way a car goes, the beams along it)
+ * @returns the props (the side beams only: the planks are the ground under them)
  */
 export function deckProps(crossings: Crossing[]): Prop[] {
   return crossings.map((one): Prop => (one.travel === 'y'
-    ? { kind: 'drawbridge', x: one.x, y: one.y, w: 2 * one.halfX, h: 2 * one.halfY }
-    : { kind: 'drawbridge', x: one.x, y: one.y, w: 2 * one.halfY, h: 2 * one.halfX,
-      rot: Math.PI / 2 }));
+    ? { kind: 'drawbridge', look: 'beams', x: one.x, y: one.y, w: 2 * one.halfX,
+      h: 2 * one.halfY }
+    : { kind: 'drawbridge', look: 'beams', x: one.x, y: one.y, w: 2 * one.halfY,
+      h: 2 * one.halfX, rot: Math.PI / 2 }));
 }
 
 // m: a deck is this wide across the road (the road's width and a little), and reaches this far

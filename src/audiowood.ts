@@ -3,7 +3,7 @@
 // knocks baked at 50 km/h, tools/lib/woodroadfx.mjs, played faster or slower with the speed). Two
 // variants (assets/sound/woodroad/, the manifest's "woodroad"), one picked at random each time a
 // car comes onto wood. The tarmac roll and the squeal play as on any hard ground (audioroad.ts);
-// this is the knock on top. OFF until the owner has heard it: WOOD_RUMBLE below.
+// this is the knock on top. The owner has heard the variants (1 and 3, 12-28); it plays on wood.
 import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
@@ -11,9 +11,9 @@ import { loadWithRetry } from './audioretry.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
 import { SOUND_BASE } from './audionew.ts';
 
-// the knock is off until the owner has heard the variants and said yes (sounds go to him first);
-// tools turn it on with forceWoodRumble
-const WOOD_RUMBLE = false;
+// the knock plays (the owner passed variants 1 and 3 by ear); tools turn it on for a render with
+// forceWoodRumble whatever this says
+const WOOD_RUMBLE = true;
 // the knock's level: the tarmac roll's ramp (0.0045 a m/s) capped, at twice its gain: heard over
 // the roll (measured: tools/scratch/_woodsound.mjs), well under the engine
 const KNOCK_K = 0.0045, KNOCK_CAP = 0.08, KNOCK_GAIN = 7;

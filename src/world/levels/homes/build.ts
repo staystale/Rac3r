@@ -77,8 +77,8 @@ function plateOf(scene: HomeScene): Prop[] {
  */
 function trackParts(scene: HomeScene, isDriven: boolean) {
   const { track } = scene;
-  const made = createSubtrack(scene.road.pts(), scene.road.widthM, [], track?.dress.kerbs ?? [],
-    true);
+  const made = createSubtrack(scene.road.pts(), scene.road.widthM, track?.sectors ?? [],
+    track?.dress.kerbs ?? [], true);
   const road = track ? startLapAt(made, track.lapLine[0], track.lapLine[1]) : made;
   road.noLines = true;
   const shut = isDriven ? track : undefined;
