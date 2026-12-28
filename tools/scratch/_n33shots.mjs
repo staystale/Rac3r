@@ -30,7 +30,8 @@ try {
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', (err) => errors.push(String(err)));
     await page.goto(`${server.url}/?touch=1&guide=0&rules=0&menu=1&noaudio=1${WX[st]}${link}${query}`);
-    await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 120000 });
+    await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 120000 })
+      .catch((err) => { console.log('NOT READY', st, errors.join(' | ').slice(0, 600)); throw err; });
     await page.waitForTimeout(1200);
     await page.evaluate((lv) => { window.__game.menu.hide();
       window.__game.launch(lv, 'track-rwd', { ai: 0, laps: 5 }); }, LEVEL);
