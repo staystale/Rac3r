@@ -17,6 +17,8 @@ const TIGHT_RADIUS_M = 28;
 const HAIRPIN_RADIUS_M = 20;
 // m: boards stand this far before a hairpin; a stack and a board this far off the road's centre
 const BOARD_BEFORE_M = [100, 50], STACK_OUT_M = 9.5, BOARD_OUT_M = 8.5;
+// m: the FINISH board stands this far off the road's centre, clear of the gantry's feet
+const FINISH_OUT_M = 13.5;
 // m: a kerb runs this far either side of its bend; its width and height (m) as the Test Track's
 const KERB_PAD_M = 8, KERB_WIDE_M = 2.4, KERB_HIGH_M = 0.11;
 
@@ -109,7 +111,8 @@ export function dressTrack(line: Point[], step: number, startIndex: number): Tra
     }
   }
   const [startX, startY] = line[startIndex], [sideX, sideY] = normalAt(startIndex);
-  boards.push({ x: startX + sideX * BOARD_OUT_M, y: startY + sideY * BOARD_OUT_M,
+  // (beyond the gantry's feet, which stand 8 m off the line's middle)
+  boards.push({ x: startX + sideX * FINISH_OUT_M, y: startY + sideY * FINISH_OUT_M,
     label: 'FINISH' });
   const room = (list: { x: number; y: number }[]) => clearOfGrounds(list as Prop[], RUN_OFF_M)
     .filter((item) => isOff(line, item.x, item.y, offRoad));

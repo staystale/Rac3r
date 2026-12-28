@@ -275,7 +275,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
   const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
     pts: edgeLine(line, side * roadHalf) });
   const paint = (): Paint[] => [...lorryBayPaint(), { kind: 'chequered', x: line[startAt][0],
-    y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn + Math.PI / 2, tone: 1 }];
+    y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn, tone: 1 }];
   const bridges = bridgesOf(line);
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
