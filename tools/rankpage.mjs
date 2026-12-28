@@ -30,10 +30,15 @@ async function tap(page, text) {
 async function toSetup(page) {
   await page.waitForTimeout(1200);
   await tap(page, 'TEST MODE');
+  await tap(page, 'CIRCUITS');
   await page.waitForTimeout(1200);
   const names = await page.locator('#menu button:visible').allInnerTexts();
-  console.log('buttons:', names.join(' | ').slice(0, 600));
+  console.log('buttons:', names.join(' | ').slice(0, 700));
   await tap(page, TRACK);
+  await page.waitForTimeout(1000);
+  const next = await page.locator('#menu button:visible').allInnerTexts();
+  console.log('after the track:', next.join(' | ').slice(0, 500));
+  if (!next.some((text) => text.includes('VS AI'))) await tap(page, next.find((text) => /\w/.test(text) && !/BACK|‹|◀/.test(text)) || TRACK);
   await page.waitForTimeout(900);
 }
 const sliderState = (page) => page.evaluate(() => {
