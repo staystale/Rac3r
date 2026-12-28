@@ -131,7 +131,7 @@ export interface ChallengeMoney { prize: number; rep: number; lossRep: number; i
 export function moneyOfChallenge(save: StorySave, def: ChallengeDef): ChallengeMoney {
   const isRematch = !!recordOfChallenge(save, def.id)?.won;
   const share = isRematch ? CHALLENGE_TABLE.rematchShare : 1;
-  const first = payoutOf(def.openRep, def.rivals + 1).ladder[0];
+  const first = payoutOf(def.openRep, def.rivals + 1, true).ladder[0];
   const step = CHALLENGE_TABLE.round;
   return { prize: Math.round(first * CHALLENGE_TABLE.payTimes[def.rank] * share / step) * step,
     rep: Math.round(CHALLENGE_TABLE.winRep * share), lossRep: CHALLENGE_TABLE.lossRep, isRematch };

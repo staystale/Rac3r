@@ -11,6 +11,7 @@ import { seededRandom } from './storyday.ts';
 import { bonusOf } from './hwbonus.ts';
 import { careerPoint, offTrackRep } from './repscale.ts';
 import { FIX } from '../core/fixes.ts';
+import { RUN_SHARE, streetPerMinute } from './streetclimb.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
 /** The id kept in the save's done list once the first run is finished. */
@@ -341,6 +342,21 @@ number {
   return Math.round(raw);
 }
 
+/** The minutes a run of a length takes the bot, on a plain motorway in light traffic. */
+const runMinutes = (km: number): number => targetOf({ km, traffic: 0, road: 'motorway',
+  isNight: false }) / 60;
+
+/**
+ * ?streetclimb: a run's base pay: RUN_SHARE of what a street win pays a minute (the one prize
+ * climb), for the minutes the run takes; rounded to the run's own £5.
+ * @param km the run's length
+ * @param rep the player's rep
+ * @returns pounds
+ */
+function runBase(km: number, rep: number): number {
+  return RUN_SHARE * streetPerMinute(rep, runMinutes) * runMinutes(km);
+}
+
 /**
  * What a run pays: the length's base, more for heavier traffic, more litter and night, then the
  * difficulty's share and a slow rise with rep; rounded to £5.
@@ -355,11 +371,12 @@ number {
  */
 export function payOf(spec: { code: string; traffic: number; litter: number; isNight: boolean },
   diff: StoryDiff, rep: number): number {
-  const base = baseOf(kmOf(spec.code));
+  const km = kmOf(spec.code);
+  const base = FIX.streetclimb ? runBase(km, rep) : baseOf(km);
   const extra = TRAFFIC_PAY * spec.traffic / TRAFFIC_TOP + LITTER_PAY * spec.litter / LITTER_TOP
     + (spec.isNight ? NIGHT_PAY : 0);
   const raw = base * (1 + extra) * DIFF_PAY[diff]
-    * (1 + Math.max(0, careerPoint(rep)) / REP_PER_BASE);
+    * (FIX.streetclimb ? 1 : 1 + Math.max(0, careerPoint(rep)) / REP_PER_BASE);
   return Math.round(raw / PAY_ROUND) * PAY_ROUND;
 }
 

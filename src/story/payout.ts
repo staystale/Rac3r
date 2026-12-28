@@ -5,6 +5,8 @@
 // solo pay. Pure: no save, no clock.
 
 import { careerPoint } from './repscale.ts';
+import { FIX } from '../core/fixes.ts';
+import { prizeAt } from './streetclimb.ts';
 
 /** How far along the career a rep puts the player. */
 export type Stage = 'early' | 'mid' | 'late';
@@ -31,7 +33,7 @@ const ROUND_STEPS: [number, number][] = [[1000, 5], [10000, 25], [Infinity, 100]
  * @param rep the player's rep
  * @returns pounds
  */
-export function winBaseOf(rep: number): number {
+export function winBaseToday(rep: number): number {
   const share = Math.min(1, Math.max(0, careerPoint(rep)) / REP_END);
   return WIN_START * (WIN_END / WIN_START) ** share;
 }
@@ -74,20 +76,48 @@ function roundPounds(pounds: number): number {
   return Math.round(pounds / step) * step;
 }
 
+/** The factor of a ten-car race's first prize on the winner's base (the field and the podium). */
+const firstOverBase = (stage: Stage): number => (1 + FIELD_SHARE[stage] * (TEN_CARS
+  - SMALLEST_FIELD)) * (1 + PODIUM[0]);
+const TEN_CARS = 10;
+
 /**
- * What a placed event pays by place.
- * @param rep the player's rep when the race was set up
- * @param cars cars in the race, you included
- * @returns the stage, the winner's base, the paid places and the pounds by place (podium and
- * sponsor bonuses included)
+ * The winner's base at a rep: with ?streetclimb the one prize climb (story/streetclimb.ts), else
+ * the career's own steep line.
+ * @param rep the player's rep
+ * @returns pounds
  */
-export function payoutOf(rep: number, cars: number): Payout {
-  const stage = stageOf(rep), paid = paidPlacesOf(stage, cars);
-  const winBase = winBaseOf(rep) * (1 + FIELD_SHARE[stage] * Math.max(0, cars - SMALLEST_FIELD));
+export function winBaseOf(rep: number): number {
+  return FIX.streetclimb ? prizeAt(rep) / firstOverBase(stageOf(rep)) : winBaseToday(rep);
+}
+
+/** The ladder for a base: the winner's base grown by the field, by place, podium added. */
+function ladderFor(base: number, stage: Stage, cars: number): Payout {
+  const paid = paidPlacesOf(stage, cars);
+  const winBase = base * (1 + FIELD_SHARE[stage] * Math.max(0, cars - SMALLEST_FIELD));
   const ladder = Array.from({ length: paid }, (unused, index) => {
     const weight = index === 0 ? 1 : WEIGHT_LAST[stage] ** (index / Math.max(1, paid - 1));
     return roundPounds(winBase * (weight + (PODIUM[index] ?? 0)) + sponsorBonus(index + 1,
       winBase));
   });
   return { stage, winBase: roundPounds(winBase), paid, ladder };
+}
+
+/** What an event paid before ?streetclimb: the career's own line (the floor of a challenge's pay). */
+export const payoutToday = (rep: number, cars: number): Payout => ladderFor(winBaseToday(rep),
+  stageOf(rep), cars);
+
+/**
+ * What a placed event pays by place.
+ * @param rep the player's rep when the race was set up
+ * @param cars cars in the race, you included
+ * @param notBelowToday ?streetclimb: no place pays less than the career's own line did (a challenge)
+ * @returns the stage, the winner's base, the paid places and the pounds by place (podium and
+ * sponsor bonuses included)
+ */
+export function payoutOf(rep: number, cars: number, notBelowToday = false): Payout {
+  const stage = stageOf(rep), now = ladderFor(winBaseOf(rep), stage, cars);
+  if (!notBelowToday || !FIX.streetclimb) return now;
+  const was = payoutToday(rep, cars);
+  return { ...now, ladder: now.ladder.map((pounds, i) => Math.max(pounds, was.ladder[i])) };
 }
