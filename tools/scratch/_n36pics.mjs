@@ -32,15 +32,17 @@ async function open(size, rep) {
   await page.waitForTimeout(800);
   return { page, context };
 }
+const title = (page) => page.evaluate(() => (document.querySelector('#menu h2')?.innerText ?? '').toUpperCase());
 async function typeButton(page, type) {
   const words = type.split(' ')[0];
-  for (let tryN = 0; tryN < 3; tryN++) {
-    await page.evaluate((word) => { const hit = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.toUpperCase().includes(word) && !b.innerText.startsWith('◀')); hit?.scrollIntoView({ block: 'center' }); hit?.click(); }, words);
-    await page.waitForTimeout(1200);
-    const title = await page.evaluate(() => document.querySelector('#menu h2')?.innerText ?? '');
-    console.log('h2 after click:', title);
-    if (title.toUpperCase().includes(words)) return;
+  for (let tryN = 0; tryN < 12; tryN++) {
+    const now = await title(page);
+    if (now.includes(words)) return;
+    if (now === 'EVENTS') await page.evaluate((word) => { const hit = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.toUpperCase().includes(word) && !b.innerText.startsWith('◀')); hit?.scrollIntoView({ block: 'center' }); hit?.click(); }, words);
+    else await page.evaluate(() => { [...document.querySelectorAll('#menu button')].find((b) => b.innerText.includes('BACK'))?.click(); });
+    await page.waitForTimeout(1500);
   }
+  console.log('could not open', type, 'now', await title(page));
 }
 
 const WANT = process.env.CASES ? process.env.CASES.split(',') : null;
@@ -59,8 +61,6 @@ if (MODE !== 'boxes') for (const size of SIZES) {
       await page.waitForTimeout(250);
     }
     console.log(base, 'rows', await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 34)).join(' | ')));
-    await page.evaluate(() => { const back = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.includes('BACK')); back?.click(); });
-    await page.waitForTimeout(800);
   }
   await context.close();
 }
