@@ -6,7 +6,7 @@
 import { CAREER_RUNGS } from './eventladder.ts';
 import { EVENTS, fitsEvent } from './events.ts';
 import { START_MONEY } from './save.ts';
-import { CAR_VALUES } from '../carvalues.ts';
+import { carValueOf } from '../upgradeprice.ts';
 import { engineLitresOf, stockLevels } from '../carlevels.ts';
 import { LEAN, TYRE_RESERVE } from './sitedata.ts';
 import type { Lean } from './sitedata.ts';
@@ -102,7 +102,7 @@ export function leanCars(siteId: string, base: string[], career: Career, role: S
   const lean = leanOf(career.step);
   const small = (carId: string): boolean => !lean.litres || !engineLitresOf(carId)
     || engineLitresOf(carId) <= lean.litres;
-  let list = base.filter((carId) => small(carId) && (CAR_VALUES[carId]?.used ?? Infinity)
+  let list = base.filter((carId) => small(carId) && (carValueOf(carId)?.used ?? Infinity)
     <= (role === 'plain' ? lean.ceiling : career.budget / floor));
   if (role === 'fits') {
     list = list.filter((carId) => fitsOpenAtStep(career.step, carId, stockLevels(carId)!));
