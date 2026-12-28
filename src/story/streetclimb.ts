@@ -50,25 +50,44 @@ export function streetRangeAt(rep: number, step: EventStep): StreetRange {
   return { centre: Math.min(top, middle), least, most: Math.min(step.front, most) };
 }
 
-// WHAT A STREET WIN PAYS (owner 12-28: "prize money jumps ... it should ramp throughout, maybe with
-// tiny boosts at rep point markers"): one small table. The win is its start plus the climb to the
-// top by a power of the share of the way to the top rank (a slow rise early, the steeper part
-// late), times a boost that begins at each rank's mark and fades to nothing by the next one. The
-// last mark's boost stays (the pay never falls as rep rises).
-export const STREET_WIN = { start: 790, top: 87500, topRep: 1350, power: 3.5,
-  boost: 0.04, marks: [150, 400, 700, 900, 1100, 1350] };
+// THE ONE PRIZE CLIMB (owner 12-28: "prize money jumps ... it should ramp throughout, maybe
+// with tiny boosts at rep point markers"; one balance rule for all events): the winner's prize of a
+// ten-car race, by rep. Its start plus the climb to the top by a power of the share of the way to
+// the top rank (a slow rise early, the steeper part late), times a boost that begins at each rank's
+// mark and fades to nothing by the next one. The last mark's boost stays (the pay never falls as
+// rep rises). Events, challenges, street races and highway runs all ask this one function.
+export const PRIZE_CLIMB = { start: 840, top: 87500, topRep: 1350, power: 3.5, boost: 0.04,
+  marks: [150, 400, 700, 900, 1100, 1350] };
 
 /**
- * What a street win pays at a rep, before the race's length, field and mood.
- * @param rep the player's rep
+ * The winner's prize of a ten-car race at a rep.
+ * @param rep the rep it is dealt at
  * @returns pounds
  */
-export function streetWinAt(rep: number): number {
-  const { start, top, topRep, power, boost, marks } = STREET_WIN;
+export function prizeAt(rep: number): number {
+  const { start, top, topRep, power, boost, marks } = PRIZE_CLIMB;
   const base = start + (top - start) * (Math.min(topRep, Math.max(0, rep)) / topRep) ** power;
   const index = marks.filter((mark) => rep >= mark).length - 1;
   if (index < 0) return base;
   const next = marks[index + 1];
   const fade = next === undefined ? 1 : 1 - (rep - marks[index]) / (next - marks[index]);
   return base * (1 + boost * fade);
+}
+
+// a street win is this share of the ten-car winner's prize on average (length, field and mood move
+// it each way); a highway run pays this share of a street win's pounds a minute (a run is paid
+// whatever the place, a street win only to the winner; no fee, no rivals)
+export const STREET_SHARE = 0.96, RUN_SHARE = 0.5;
+// the street race the pace is read from: its length (the early races' mean; later ones run longer,
+// which only makes a run's pay a minute the higher beside them)
+const STREET_KM = 4.5;
+
+/**
+ * What a street win pays at a rep, on average, a minute of driving: the street's own pace of pay.
+ * @param rep the rep
+ * @param minutesOf the minutes a run of a length takes (highwayrun.ts)
+ * @returns pounds a minute
+ */
+export function streetPerMinute(rep: number, minutesOf: (km: number) => number): number {
+  return prizeAt(rep) * STREET_SHARE / minutesOf(STREET_KM);
 }

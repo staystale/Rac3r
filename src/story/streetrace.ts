@@ -15,7 +15,7 @@ import { areDrunksOut } from '../ai/trafficLife.ts';
 import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords, tuneAtClimb } from './careerramp.ts';
 import { fieldStepAt } from './fieldblend.ts';
-import { streetRangeAt, streetWinAt } from './streetclimb.ts';
+import { streetRangeAt, STREET_SHARE } from './streetclimb.ts';
 import { payoutOf } from './payout.ts';
 import { gateRepOf, isClassOpen } from './eventladder.ts';
 import { careerPoint, streetRep } from './repscale.ts';
@@ -59,11 +59,6 @@ const MONEY_ROUND = 5;
 // the shares of offers whose class is one of a car you own's, any class, or open (owner 12-23:
 // mostly a class, there should usually be something you can enter)
 const OWNED_SHARE = 0.6, OPEN_SHARE = 0.12;
-// the field the street curve's prize is the typical win of (cars, you included)
-const TYPICAL_FIELD = 10;
-// the share of that field's event prize a street win has always been on average (length, field
-// and mood move it each way): the curve is the MEDIAN street win
-const TYPICAL_SHARE = 0.96;
 
 /** A street race's character: its name and mood, and for one named after a time of day the hours
  * it is offered, [from, until] (past midnight when from is the later). */
@@ -173,9 +168,8 @@ function rampPart(save: StorySave, key: number, diff: number, rivals: number, bo
     ? streetRangeAt(rampRep, fieldStepAt(rampRep)) : null;
   const tune = climb ? tuneAtClimb(diff, climb.centre, key) : rampTune(diff, rampRep, key);
   const words = fieldWords(diff, tune, rivals, key), pay = payoutOf(rampRep, rivals + 1);
-  // (?streetclimb: the same ladder, its size the street curve's: the events' pay does not move)
-  const typical = payoutOf(rampRep, TYPICAL_FIELD).ladder[0] * TYPICAL_SHARE;
-  const times = (climb ? streetWinAt(rampRep) / typical : 1) * bonus;
+  // (?streetclimb: the events' ladder, a street win a little under a race's: the one prize climb)
+  const times = (climb ? STREET_SHARE : 1) * bonus;
   const ladder = times === 1 ? pay.ladder
     : pay.ladder.map((prize) => Math.round(prize * times / MONEY_ROUND) * MONEY_ROUND);
   return { rampRep, tune, skill: tune.skill, tier: words.skill + ' · ' + words.style,
