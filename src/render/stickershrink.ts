@@ -2,6 +2,8 @@
 // most of its source block has (clear if most of the block is clear), so a sticker drawn small on
 // a pod, a door or a bonnet keeps hard pixels like the rest of the art. Kept per size.
 
+import { trackCanvas } from '../core/memorybudget.ts';
+
 const SHRUNK = new Map<string, HTMLCanvasElement>();
 
 /**
@@ -49,7 +51,7 @@ export function shrunkSticker(image: HTMLImageElement, wide: number, high: numbe
   const sourceCtx = source.getContext('2d', { willReadFrequently: true })!;
   sourceCtx.drawImage(image, 0, 0);
   const data = sourceCtx.getImageData(0, 0, source.width, source.height).data;
-  const out = document.createElement('canvas');
+  const out = trackCanvas(document.createElement('canvas'));
   out.width = wide;
   out.height = high;
   const outCtx = out.getContext('2d')!;

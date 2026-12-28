@@ -24,6 +24,7 @@ export interface EventRecord {
   // ?onecard: the uid of the owned car the season is run in (set when a round starts; the car is
   // locked once a round has counted)
   carUid?: string;
+  four?: boolean;   // ?statlimits: this season was entered under the four limits
 }
 
 // the most events a save keeps a record of, rounds an event may have, rivals a field may have
@@ -68,7 +69,7 @@ function toRecord(value: unknown): EventRecord | undefined {
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
-    ...(Array.isArray(data.dia) ? { dia } : {}),
+    ...(Array.isArray(data.dia) ? { dia } : {}), ...(data.four === true ? { four: true } : {}),
     ...(typeof data.carUid === 'string' && CAR_UID_SHAPE.test(data.carUid)
       ? { carUid: data.carUid } : {}),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };

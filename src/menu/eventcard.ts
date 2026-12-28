@@ -52,16 +52,20 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsBracket, fitsEvent, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
+  bracketWords, fitsBracket, fitsEvent, followOldSeasons, lockReasonOf, mixWords,
+  OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
-  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
-  standingOf, takeEventFee,
+  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, isSeasonBeforeLimits,
+  nextSeasonOf, recordOf, standingOf, takeEventFee,
 } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
+
+// (a season entered before ?statlimits is finished under the limits it was entered with)
+followOldSeasons((event) => isSeasonBeforeLimits(storyStore().save, event));
 
 // the story difficulties in the AI's order (mobile .. real)
 const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];

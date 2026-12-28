@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
+    where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
+    try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
+      + 'RESUME goes on from the same spot and time. Do it at the start lights too. Also with '
+      + 'Story home or a menu open.',
+    wrong: 'Small buttons in the corner, a missing piece of road, a blank car or picture, kerbs '
+      + 'sliding on the ground, time gone by, a pedal still held, sound while away.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
     try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '
@@ -274,6 +281,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'flyjoin', added: '2026-12-28',
+    name: 'No change of shade at the fly-in join (?flyjoin=1)',
+    where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '
+      + 'snow and fine',
+    try: 'The weather now changes to your home\'s earlier in the trip. Watch the moment the '
+      + 'picture '
+      + 'of the fields takes over from the live ground (about two thirds of the way up): the '
+      + 'ground should not change shade or colour there.',
+    wrong: 'A flash or step of lighter or darker ground at that moment, the weather changing '
+      + 'late or twice, a longer trip, anything different without the switch.' },
   { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
     where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
     try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
@@ -609,6 +626,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'statlimits', added: '2026-12-28', name: 'One limit for every part, you and rivals '
+      + '(?statlimits=1)',
+    where: 'Story link + &clearcards=1&clearlimits=1&allblend=1 (and what they need)'
+      + '&statlimits=1: EVENTS, any race, MORE INFO',
+    try: 'ENGINE, BODY, SUSPENSION and DRIVETRAIN each have a limit, the same for every rival. '
+      + 'Early events allow 2 levels over the class\'s best stock car, later ones more. A stock '
+      + 'car is fine early; late you need upgrades. Is there always a car to chase?',
+    wrong: 'A car that fits its class shut out as it came from the shop, a rival with a level you '
+      + 'may not have, a card that says it fits and START that says no, a walkover.' },
   { id: 'allblend', added: '2026-12-27', name: 'Close racing in every event (?allblend=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1'
       + '&allblend=1: EVENTS, any race; STREET RACES',
