@@ -129,7 +129,7 @@ export function lamps(): Prop[] {
 }
 
 /** @returns the trees: an orchard west, lime trees by the apron and the belt round the track */
-function trees(): Prop[] {
+export function trees(): Prop[] {
   const near: Point[] = [];
   for (let y = -60; y <= -10; y += 10) for (const x of [-62, -56]) near.push([x, y]);
   near.push([-40.5, 44], [41, 44]);
@@ -139,6 +139,24 @@ function trees(): Prop[] {
   }
   const edge = edgeSpots(-90);
   return treesAt([...near, ...edge], 250, 8);
+}
+
+// the ground a tree must stand off (boxes, m): the moat and the castle inside it, the car yard and
+// the gate's approach, the lorry bay, the cage's gravel and the lake
+const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68, y1: 8 }, { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
+  { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
+  { x0: -69.9, x1: -41.9, y0: 16.2, y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 }];
+
+/**
+ * The props that stand clear of the castle, the moat, the car yard, the lorry bay, the cage and
+ * the lake by a distance.
+ * @param props the props
+ * @param roomM the distance, m
+ * @returns those that do
+ */
+export function clearOfGrounds(props: Prop[], roomM: number): Prop[] {
+  return props.filter((prop) => GROUND_BOXES.every((box) => Math.hypot(Math.max(box.x0 - prop.x, 0,
+    prop.x - box.x1), Math.max(box.y0 - prop.y, 0, prop.y - box.y1)) > roomM));
 }
 
 /** The puddles: the apron's low spot. */

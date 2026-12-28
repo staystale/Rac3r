@@ -77,18 +77,21 @@ function plateOf(scene: HomeScene): Prop[] {
  */
 export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
   const { track } = scene;
-  const made = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
+  const made = createSubtrack(scene.road.pts(), scene.road.widthM, [], track?.dress.kerbs ?? [],
+    true);
   const road = track ? startLapAt(made, track.lapLine[0], track.lapLine[1]) : made;
   road.noLines = true;
   const gate = isDriven && track ? track : null;
   const props = [...scene.props(), ...plateOf(scene), ...(gate ? gate.gatePosts : []),
+    ...(track ? [track.dress.gantry] : []),
     ...(FIX.flyfields ? [] : fieldTrees())];
   return {
     id: isDriven ? scene.levelId + '-track' : scene.levelId, name: isDriven ? 'THE CARSTLE'
       : HOME_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
     bumps: prepBumps(scene.bumps()),
-    paint: scene.paint(), boards: [], seams: false, cones: [], props, covers: scene.covers,
+    paint: scene.paint(), boards: track?.dress.boards ?? [], seams: false,
+    cones: track?.dress.cones ?? [], props, covers: scene.covers,
     solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
       ? { ...prop, kind: 'block' } : prop))),
     barriers: [...scene.barriers(), ...(gate ? gate.gateBarriers : [])], lamps: scene.lamps(),

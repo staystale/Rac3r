@@ -224,8 +224,16 @@ function viewHome(menu: Menu, homeId: string): void {
       }
     },
     bought: () => {
-      // (the scene on view is the one you now own: it stays, the home screen opens on it)
       setViewedHome(null);
+      // (the Carstle on view had no road: the home you now own is the one with your track, a
+      // level of its own, so the scene changes; every other home on view is the one you own)
+      if (homeId === 'carstle') {
+        changeScene(menu, () => {
+          renderHome(menu);
+          veilUntilPainted(menu);
+        });
+        return;
+      }
       standCars(menu);
       renderHome(menu);
     },

@@ -5,10 +5,11 @@
 // A track is a list of control points; the scene builder turns it into the home scene with that
 // road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
-import { castle, moat, parkland, zones, lamps, COVERS, CAGE, LORRY_BAY, lorryBayPaint,
-  carstleScene } from './carstle.ts';
+import { castle, moat, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
+  lorryBayPaint, carstleScene } from './carstle.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
+import { dressTrack } from './carstledress.ts';
 import type { WallGaps } from './carstle.ts';
 import type { Barrier, Paint, Point, Prop } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
@@ -38,6 +39,8 @@ export const TRACK_WIDE_M = 9;
 const STEP_M = 2;
 // m: a tree stands no nearer a road's edge than this; other props, this less
 const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+// m: and a tree's trunk stands no nearer the castle, moat, yard, bay, cage or lake than this
+const TREE_GROUND_M = 5;
 
 /** The tracks (the owner's three, picked at the buying; the names are working names). */
 export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
@@ -213,9 +216,10 @@ function groundsFor(line: Point[]): Prop[] {
     const [x, y] = line[i], turn = headingAt(line, i);
     spots.push([x + Math.sin(turn) * (roadHalf + 16), y - Math.cos(turn) * (roadHalf + 16)]);
   }
-  const trees = treesAt([...edgeSpots(-90), ...spots], 250, 8).filter((tree) => isClearOf(line,
+  const planted = [...trees(), ...treesAt([...edgeSpots(-90), ...spots], 250, 8)];
+  const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
     tree.x, tree.y, roadHalf + TREE_ROOM_M));
-  return [...clear, ...trees];
+  return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
 }
 
 /**
@@ -280,7 +284,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
-      gatePosts: gate.posts } };
+      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt) } };
 }
 
 /**
@@ -294,6 +298,7 @@ export function carstleViewScene(): HomeScene {
     ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
+    props: () => [...moat(), ...castle(), ...parkland(), ...clearOfGrounds(trees(), TREE_GROUND_M)],
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
     paint: () => [...lorryBayPaint(), ...TRACK_KEYS.map(faint)] };
 }

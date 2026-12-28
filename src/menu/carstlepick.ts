@@ -17,6 +17,8 @@ import type { Menu } from '../menu.ts';
 // the outline's colours: the park, the moat, the castle, the car yard, the road and its start bar
 const PARK = '#4d7a3c', MOAT = '#4a7a9e', CASTLE = '#a8a69e', YARD = '#b4a078', ROAD = '#ffc83c';
 const ROAD_RIM = '#14161b', START_BAR = '#ffffff', GOLD = '#ffc83c';
+// m: room round the outline for the road's rim and the start bar
+const OUTLINE_MARGIN_M = 22;
 // m: the grounds the outline always shows (the moat's outer edges and the car yard below it)
 const GROUNDS = { x0: -50, x1: 50, y0: -68, y1: 49 };
 
@@ -32,8 +34,9 @@ export function drawOutline(canvas: HTMLCanvasElement, key: CarstleTrackKey): vo
   const layout = TRACKS[key], line = trackLine(layout.points);
   const allX = [GROUNDS.x0, GROUNDS.x1, ...line.map((point) => point[0])];
   const allY = [GROUNDS.y0, GROUNDS.y1, ...line.map((point) => point[1])];
-  const west = Math.min(...allX) - 12, north = Math.min(...allY) - 12;
-  const wide = Math.max(...allX) + 12 - west, high = Math.max(...allY) + 12 - north;
+  const west = Math.min(...allX) - OUTLINE_MARGIN_M, north = Math.min(...allY) - OUTLINE_MARGIN_M;
+  const wide = Math.max(...allX) + OUTLINE_MARGIN_M - west;
+  const high = Math.max(...allY) + OUTLINE_MARGIN_M - north;
   const scale = Math.min(canvas.width / wide, canvas.height / high);
   const left = (canvas.width - wide * scale) / 2, top = (canvas.height - high * scale) / 2;
   const toCanvas = (x: number, y: number): [number, number] => [(x - west) * scale + left,

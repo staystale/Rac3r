@@ -94,6 +94,28 @@ for (const key of KEYS) for (const driven of [false, true]) {
     const roadGap = Math.min(...points.map((point) => Math.hypot(point.x - gateX, point.y - gates[0].pts[0][1])));
     report(gateX > roadEast + ROAD_HALF_M && roadGap > ROAD_HALF_M + 3, tag + 'the gate stands on the lane ' + (gateX - roadEast).toFixed(1) + ' m beyond the road, ' + roadGap.toFixed(1) + ' m off it');
   }
+  // trees and the dressing stand off what they must (trees off the castle, moat, yard, bay, cage,
+  // lake and the road; cones and boards off the road and its run-off)
+  const rectGap = (rect, x, y) => Math.hypot(Math.max(Math.abs(x - rect.x) - rect.w / 2, 0), Math.max(Math.abs(y - rect.y) - rect.h / 2, 0));
+  const structures = (level.solids || []).filter((solid) => solid.kind !== 'tree' && solid.kind !== 'gantry');
+  const waters = (level.props || []).filter((prop) => prop.kind === 'water');
+  const hardZones = (level.zones || []).filter((zone) => ['gravel', 'concrete'].includes(zone.surface.id));
+  const badTrees = [];
+  for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
+    const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
+    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3);
+    const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
+    const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y) < ROAD_HALF_M + 2);
+    if (onStructure || onWater || onZone || onRoad) badTrees.push(Math.round(tree.x) + ',' + Math.round(tree.y));
+  }
+  report(badTrees.length === 0, tag + 'every tree stands 3 m off the castle, moat, lake, yard, bay, cage and 6.5 m off the road'
+    + (badTrees.length ? ': ' + badTrees.slice(0, 8).join(' ') : ''));
+  const stuff = [...(level.cones || []), ...(level.boards || [])];
+  const badStuff = stuff.filter((item) => points.some((point) => Math.hypot(point.x - item.x, point.y - item.y) < ROAD_HALF_M + 3));
+  report(!driven || (stuff.length > 0 && badStuff.length === 0), tag + stuff.length + ' cones and boards, none within 3 m of the road edge'
+    + (badStuff.length ? ': ' + badStuff.length + ' too near' : ''));
+  const gantry = (level.props || []).find((prop) => prop.kind === 'gantry');
+  report(!!gantry && (level.subtrack.curvedKerbs || []).length > 0, tag + 'a start gantry and ' + (level.subtrack.curvedKerbs || []).length + ' kerbs');
   // the grid
   const spawn = level.spawn;
   const spawnGap = Math.min(...points.map((point) => Math.hypot(point.x - spawn.x, point.y - spawn.y)));
