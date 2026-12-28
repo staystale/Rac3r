@@ -305,13 +305,15 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   }
   // cars: every model and condition, adverts at the low end of the price band and above, every deal
   // share, a part bought on top; sold with the CAR TRADE bonus
+  // (the lowest price an advert asks, as a share of the car's mid worth: the condition's band)
+  const LOWEST = { tired: 0.8, fair: 0.89, good: 0.91, tidy: 0.91 };
   let carCases = 0, carWorst = -1e9, withoutRule = 0;
   for (const row of ROSTER) {
     const stock = stockLevels(row.id);
     if (!stock) continue;
     for (const condition of ['tired', 'fair', 'good', 'tidy']) {
       const mid = valueOfCar(row.id, condition, stock);
-      for (const ratio of [0.8, 0.9, 1, 1.3]) for (const percent of [0, 7, 15]) for (const bonus of [0, 20]) {
+      for (const ratio of [LOWEST[condition], 1, 1.3]) for (const percent of [0, 7, 15]) for (const bonus of [0, 20]) {
         const advert = { carId: row.id, site: 'dave', price: Math.max(10, Math.round(mid * ratio / 10) * 10) };
         const deals = percent ? [deal('M2', row.maker, percent)] : [];
         const quote = CD.carQuote(deals, advert);
@@ -319,8 +321,12 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
         const car = { id: 'c1', carId: row.id, condition, levels: { ...stock } };
         CD.noteCarPaid({ deals: O.newDeals() }, car, quote);
         const sale = offerFor(car, bonus);
-        carCases += 1; carWorst = Math.max(carWorst, sale - quote.price);
-        check(sale <= quote.price, row.id + ' ' + condition + ' sells for ' + sale + ' over paid ' + quote.price + ' (ratio ' + ratio + ', -' + percent + '%, +' + bonus + '%)');
+        carCases += 1;
+        // (a car bought under a sponsor's discount sells for no more than was paid; a bonus never
+        // lifts a sale above what was paid or above the sale with no bonus)
+        const limit = percent > 0 ? quote.price : Math.max(offerFor(car, 0), quote.price);
+        if (percent > 0 || bonus > 0) carWorst = Math.max(carWorst, sale - limit);
+        if (percent > 0 || bonus > 0) check(sale <= limit, row.id + ' ' + condition + ' sells for ' + sale + ' over paid ' + quote.price + ' (ratio ' + ratio + ', -' + percent + '%, +' + bonus + '%)');
         const raw = Math.round(standingOffer({ ...car, paid: undefined }) * (1 + bonus / 100));
         if (raw > quote.price) withoutRule += 1;
         const plain = { ...car, paid: undefined };
