@@ -140,6 +140,24 @@ function rankOf(pairs) {
   const one = ranks(0), two = ranks(1), n = pairs.length;
   return n > 2 ? +(1 - 6 * one.reduce((sum, rank, i) => sum + (rank - two[i]) ** 2, 0) / (n * (n * n - 1))).toFixed(2) : null;
 }
+const RANK_ORDER = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
+/** What the touches after the first 20 s come from: a knot (one of the two nearly stopped), a pass (the two change places within 5 s), and by the better driver or not; the rest is running side by side or nose to tail. And the first jam: how many cars nearly stopped, second by second. */
+function causesOf(hits, track, all) {
+  const out = { knot: 0, passBetter: 0, passWorse: 0, passYou: 0, alongside: 0, hardKnot: 0, hardPass: 0, hardAlongside: 0 }, pairs = new Set(), slow = track.map((row, at) => (at < 6 ? 0 : row.filter((each) => each[1] < 4).length));
+  for (const [t, a, b, least, speed] of hits) {
+    if (t < 20) continue;
+    pairs.add(a * 100 + b);
+    const from = track[Math.max(0, Math.floor(t) - 3)], to = track[Math.min(track.length - 1, Math.floor(t) + 5)], before = Math.sign(from[a][0] - from[b][0]), after = Math.sign(to[a][0] - to[b][0]), hard = speed > 6;
+    if (least < 6) { out.knot++; if (hard) out.hardKnot++; continue; }
+    if (before === after) { out.alongside++; if (hard) out.hardAlongside++; continue; }
+    if (hard) out.hardPass++;
+    const winner = after > 0 ? a : b, loser = after > 0 ? b : a;
+    if (all[a].role === 'me' || all[b].role === 'me') out.passYou++;
+    else if (RANK_ORDER.indexOf(all[winner].rank) > RANK_ORDER.indexOf(all[loser].rank)) out.passBetter++; else out.passWorse++;
+  }
+  const first = slow.slice(0, 90), jam = first.map((many, at) => (many >= 4 ? at : -1)).filter((at) => at >= 0);
+  return { ...out, pairs: pairs.size, jamFrom: jam[0] ?? null, jamTo: jam.at(-1) ?? null, jamSeconds: jam.length, jamMost: Math.max(0, ...first), slowLater: slow.slice(90).reduce((most, many) => Math.max(most, many), 0) };
+}
 // (FRONT=.87: ?statlimits' early fields with their front there on the climb, the slowest where he was)
 if (process.env.FRONT) { const { RANKED_BY_REP } = await import('../../src/story/fieldblend.ts'); for (const row of RANKED_BY_REP.slice(0, 3)) { const at = +process.env.FRONT; row.slowest = Math.min(1, row.slowest / at); row.front = at; } }
 function race(job) {
@@ -196,6 +214,8 @@ function race(job) {
     bill(f); repair(c); reset(c, p.x, p.y, p.rot - side * RESET_ANG); f.drv.relocate(); f.stuck = 0; f.resets++;
     f.lastOn = { dist, off: side * (sub.width / 2 - 0.5) };
   };
+  // (every touch, and each second every car's way along and speed: what the touches come from)
+  const hitsLog = [], track = [];
   let passes = 0, myPasses = 0;
   const run = (field) => {
     let t = 0, touching = new Set(), stop = Infinity, order = null, nextLook = 10;
@@ -235,12 +255,13 @@ function race(job) {
           const speed = Math.hypot(A.vx - B.vx, A.vy - B.vy);
           if (!carContact(A, B)) continue;
           const key = a * 100 + b;
-          if (!touching.has(key)) for (const f of [field[a], field[b]]) { f.touches++; if (t < 20) f.touch20++; if (speed > 6) { f.big++; if (t < 20) f.big20++; } }
+          if (!touching.has(key)) for (const f of [field[a], field[b]]) { f.touches++; if (f === field[a]) hitsLog.push([t, a, b, Math.min(Math.hypot(A.vx, A.vy), Math.hypot(B.vx, B.vy)), speed]); if (t < 20) f.touch20++; if (speed > 6) { f.big++; if (t < 20) f.big20++; } }
           now.add(key);
         }
         touching = now;
         field.forEach((f, i) => hit(f.car, v[i][0], v[i][1], DT));
       }
+      if (N > 1 && Math.floor(t + DT) > Math.floor(t)) track.push(field.map((f) => [f.prog ?? 0, Math.hypot(f.car.vx, f.car.vy)]));
       t += DT;
       // (passes: neighbours that changed order since the last look, once a second)
       if (N > 1 && t >= nextLook) {
@@ -265,6 +286,7 @@ function race(job) {
   const order = all.slice().sort((x, y) => (x.fin ?? Infinity) - (y.fin ?? Infinity) || (y.prog ?? 0) - (x.prog ?? 0));
   const start = { touch20: all.reduce((sum, f) => sum + f.touch20, 0) / all.length, big20: all.reduce((sum, f) => sum + f.big20, 0) / all.length, slow20: all.filter((f) => f.slow20).length, touches: all.reduce((sum, f) => sum + f.touches, 0) / all.length, bigs: all.reduce((sum, f) => sum + f.big, 0) / all.length,
     ranks: order.map((f, at) => f.rank + ' ' + f.grid + '>' + (at + 1)).join(', ') };
+  start.causes = causesOf(hitsLog, track, all);
   const place = 1 + others.filter((f) => f.fin !== null && (me.fin === null || f.fin < me.fin)).length;
   const firstOther = Math.min(...others.map((f) => f.fin ?? Infinity)), bestOf = (list) => { const best = list.flatMap((f) => isStage ? (f.fin ? [f.fin] : []) : f.laps.length ? [Math.min(...f.laps.slice(LAPS > 2 ? 0 : 0))] : []).sort((x, y) => x - y); return best.length ? best : [null]; };
   const mid = (list) => list[Math.floor(list.length / 2)];
