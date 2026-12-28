@@ -16,9 +16,9 @@ if (id === 'inventory') {
       for (const q of sub.pts) { const d = Math.hypot(b.x - q.x, b.y - q.y); if (!best || d < best.d) best = { d, q }; }
       const across = (b.x - best.q.x) * best.q.nx + (b.y - best.q.y) * best.q.ny;
       const inside = sub.width / 2 - (Math.abs(across) - b.r);
-      if (inside > 0 && b.h >= 0.4) into.push(`${b.kind} s${best.q.dist.toFixed(0)} across ${across.toFixed(1)} r ${b.r.toFixed(1)} h ${b.h.toFixed(2)} into ${inside.toFixed(1)}`);
+      if (inside > 0 && b.h >= 0.4 && b.r <= 12) into.push(`${b.kind} s${best.q.dist.toFixed(0)} across ${across.toFixed(1)} r ${b.r.toFixed(1)} h ${b.h.toFixed(2)} into ${inside.toFixed(1)}`);
     }
-    if (into.length) console.log(each.padEnd(22), `lap ${lv.total.toFixed(0)}`, into.length, 'bumps on the road:', into.slice(0, 4).join(' | '));
+    if (into.length) console.log(each.padEnd(22), `lap ${lv.total.toFixed(0)}`, into.length, 'bumps on the road:', into.join(' | '));
   }
   process.exit(0);
 }
