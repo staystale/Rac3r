@@ -300,18 +300,48 @@ function levelsOver(event: StoryEvent): number {
  * @param event the event
  * @returns the highest level each stat may be at, or null for an event with no such rule
  */
-export function limitOf(event: StoryEvent): EventLimit | null {
-  if (LIMITS.has(event.id)) return LIMITS.get(event.id) ?? null;
-  const rule = ruleOf(event);
+export const limitOf = (event: StoryEvent): EventLimit | null => limitAs(event, FIX.statlimits);
+
+/**
+ * An event's limits by the four-stat rule, or by the one before it.
+ * @param event the event
+ * @param isFour ?statlimits' rule
+ * @returns the limits, or null for an event with no such rule
+ */
+function limitAs(event: StoryEvent, isFour: boolean): EventLimit | null {
+  const key = event.id + (isFour ? '/4' : '');
+  if (LIMITS.has(key)) return LIMITS.get(key) ?? null;
+  const rule = ruleOf(event, isFour);
   const stocks = rawPoolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
     .filter((levels) => !!levels);
   const top = (stat: LimitStat): number => Math.max(rule?.[stat]?.top ?? 0,
     ...stocks.map((levels) => levels![stat]));
-  const limit = rule ? { engine: top('engine'), body: top('body'), ...(FIX.statlimits
+  const limit = rule ? { engine: top('engine'), body: top('body'), ...(isFour
     ? { suspension: top('suspension'), drivetrain: top('drivetrain') } : {}) } : null;
-  LIMITS.set(event.id, limit);
+  LIMITS.set(key, limit);
   return limit;
 }
+
+// whether the season under way of an event was entered before ?statlimits (followOldSeasons)
+let isOldSeason: (event: StoryEvent) => boolean = () => false;
+
+/**
+ * Sets how to tell a season that was entered before ?statlimits (story/eventrun.ts): the player
+ * finishes it under the limits it was entered with; the next season has the new ones.
+ * @param isOld tells it for an event
+ */
+export function followOldSeasons(isOld: (event: StoryEvent) => boolean): void {
+  isOldSeason = isOld;
+}
+
+/**
+ * The limits on the player's car now: the event's, or while a season entered before ?statlimits is
+ * under way the ones of then.
+ * @param event the event
+ * @returns the limits, or null for an event with no such rule
+ */
+export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(event,
+  FIX.statlimits && !isOldSeason(event));
 
 /** The words a card gives a car over its event's limit. */
 export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
@@ -324,7 +354,7 @@ export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
  * @returns OVER_LIMIT_WORDS when a stat is above its limit, else ''
  */
 export function limitReasonOf(event: StoryEvent, carId: string, levels: CarLevels): string {
-  const limit = FIX.eventlimit ? limitOf(event) : null;
+  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
   return limit && LIMIT_STATS.some((stat) => levels[stat] > (limit[stat] ?? STAT_LEVEL_MAX))
     ? OVER_LIMIT_WORDS : '';
 }
@@ -477,7 +507,7 @@ type LevelRule = Record<'engine' | 'body', StatTop> & Partial<Record<LimitStat, 
  * @returns the rule, or null for an event with no field or a road-car field
  */
 export function specOf(event: StoryEvent): LevelRule | null {
-  if (!FIX.statlimits) return ruleOf(event);
+  if (!FIX.statlimits) return ruleOf(event, false);
   const limit = limitOf(event);
   if (!limit) return null;
   const rule = (stat: LimitStat): StatTop => ({ top: limit[stat]!, aiTop: limit[stat]! });
@@ -488,21 +518,22 @@ export function specOf(event: StoryEvent): LevelRule | null {
 /**
  * The level rule from the pool's stock cars alone (specOf; limitOf widens it to the whole bracket).
  * @param event the event
+ * @param isFour all four stats, one limit each (?statlimits)
  * @returns the rule, or null for an event with no field or a road-car field
  */
-function ruleOf(event: StoryEvent): LevelRule | null {
+function ruleOf(event: StoryEvent, isFour: boolean): LevelRule | null {
   if (!event.rivals || event.roadCars) return null;
   const stocks = poolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
     .filter((levels) => !!levels);
   const rule = (stat: LimitStat): StatTop => {
     const best = Math.max(...stocks.map((levels) => levels![stat]));
-    if (FIX.statlimits) {
+    if (isFour) {
       const top = Math.min(STAT_LEVEL_MAX, best + levelsOver(event));
       return { top, aiTop: top };
     }
     const aiTop = Math.min(STAT_LEVEL_MAX, best + AI_ABOVE_STOCK + (event.boost ?? 0));
     return { top: Math.min(STAT_LEVEL_MAX, aiTop + PLAYER_EXTRA_LEVELS), aiTop };
   };
-  return { engine: rule('engine'), body: rule('body'), ...(FIX.statlimits
+  return { engine: rule('engine'), body: rule('body'), ...(isFour
     ? { suspension: rule('suspension'), drivetrain: rule('drivetrain') } : {}) };
 }

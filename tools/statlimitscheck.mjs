@@ -83,6 +83,46 @@ for (const event of events) {
 }
 check('the words agree with fitsEvent, the nearest build is the nearest', !bad, builds
   + ' builds, ' + (spent / builds).toFixed(1) + ' ms each, the slowest ' + slowest.toFixed(0));
+// a season entered before the four limits is finished under the ones it was entered with; the next
+// season, and one entered now, has the new ones. And the card's words for the car that is over
+{
+  const { followOldSeasons } = await import('../src/story/events.ts');
+  const RUN = await import('../src/story/eventrun.ts');
+  const { newSave } = await import('../src/story/save.ts');
+  const { toEvents } = await import('../src/story/eventsave.ts');
+  const { limitNotesOf } = await import('../src/menu/limitwords.ts');
+  const save = newSave('realish'), cup = EVENTS.find((each) => each.id === 'cheap-hatch-cup');
+  const kar = { id: 'c1', carId: 'fjord-kar', condition: 'good', levels: { engine: 6, body: 4,
+    suspension: 6, drivetrain: 5, quality: 6 } };
+  const fits = () => fitsEvent(cup, kar.carId, kar.levels);
+  save.money = 1e6;
+  save.rep = 102;
+  save.owned.push(kar);
+  followOldSeasons((event) => RUN.isSeasonBeforeLimits(save, event));
+  const notes = limitNotesOf(cup, kar, save.owned, 'TOO FAST FOR THIS ONE');
+  check('the KAR is over in CHEAP HATCH CUP and the card says what to take down', !fits()
+    && notes.red === 'TOO HIGH: ENGINE 6, SUSPENSION 6'
+    && notes.tip.words === 'TAKE ENGINE TO 5, SUSPENSION TO 5',
+  notes.red + ' / ' + notes.tip.words);
+  const other = { ...kar, id: 'c2', carId: 'coarsa-c', levels: stockLevels('coarsa-c') };
+  const swap = limitNotesOf(cup, kar, [kar, other], 'TOO FAST FOR THIS ONE');
+  check('with another car that fits it names both', swap.red
+    === 'TOO HIGH: ENGINE 6, MAX 5 · SUSPENSION 6, MAX 5', swap.red + ' / ' + swap.tip.words);
+  RUN.takeEventFee(save, cup);
+  const now = fits();
+  delete save.events[cup.id].four;
+  save.events = toEvents(JSON.parse(JSON.stringify(save.events)));
+  const before = fits(), words = limitsOf(cup, kar.carId, kar.levels);
+  save.events[cup.id].places = cup.venues.map(() => 3);
+  const done = fits();
+  RUN.takeEventFee(save, cup);
+  save.events = toEvents(JSON.parse(JSON.stringify(save.events)));
+  check('a season from before the four limits may be finished; the next has the new ones',
+    !now && before && words.take.engine === null && words.take.suspension === null && !done
+    && !fits() && save.events[cup.id].four === true, [now, before, done, fits()].join());
+  followOldSeasons(() => false);
+}
+
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
   env: { ...process.env, STATLIMITSOFF: '1', STATLIMITS: '' } });
 process.stdout.write(off.stdout + off.stderr);
