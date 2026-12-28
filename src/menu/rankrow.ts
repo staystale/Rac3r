@@ -1,5 +1,5 @@
-// menu/rankrow.ts - ?rankslider (owner 12-28): the Test setup's RIVALS slider, under SOLO / VS AI and
-// shown while VS AI is on: how strong the MIX of drivers is. At the bottom the field is rookies and
+// menu/rankrow.ts - ?rankslider (owner 12-28): the Test setup's RIVALS slider, under SOLO / VS AI
+// and shown while VS AI is on: how strong the MIX of drivers is. At the bottom the field is rookies and
 // amateurs, at the top experts and veterans, a few ranks at a time as a Story field has; its words
 // count the drivers of each rank. Each driver is dealt the dials of its own place on the climb at
 // the chosen difficulty - the career's own way (story/careerramp.ts climbDials) - so the difficulty
