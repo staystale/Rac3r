@@ -33,6 +33,8 @@ import type { RenderGame } from '../render/types.ts';
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
 const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
+// ?flyjoin: the share of the trip's way to the join by which the weather has moved to the home's
+const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
@@ -275,7 +277,8 @@ function step(now: number): void {
 function stepSky(one: Trip): void {
   // (after the level is changed the home's own weather goes on from the sky it was given)
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
-  const end = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const whole = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const end = FIX.flyjoin ? whole * SKY_DONE_SHARE : whole;
   const metres = one.phase === 'ready' ? 0 : one.metres;
   moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
 }
@@ -502,6 +505,8 @@ function workLive(one: Trip): boolean {
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
   if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
+  // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)
+  if (FIX.flyjoin && one.sky && !one.sky.isHome && !one.isLeft) return false;
   return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
 

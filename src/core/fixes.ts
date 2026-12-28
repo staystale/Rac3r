@@ -135,6 +135,11 @@ export const FIX = {
   // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
+  // ?flyjoin=1 (needs ?flysharp=1): on the way to the home the weather has moved all the way
+  // to the home's early in the trip and the strips are painted after that, so the ground does not
+  // change shade at the join where the strips take over from the live view
+  flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
