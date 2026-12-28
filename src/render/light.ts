@@ -12,7 +12,7 @@ import { drawPools, paintPool, paintPoolTint } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
 import { hazardsOn, indicatorBlinkOn, lampLevel } from './cars.ts';
 import { rigOf } from './riglamps.ts';
-import { darkenCovers, isOnLevel, paintUnderground, rubCoverLamps }
+import { darkenCovers, isOnLevel, paintUnderground, putDarkBack, rubCoverLamps }
   from './lightdecks.ts';
 import type { CarLevel } from './lightdecks.ts';
 import { drawEventGlows } from './eventglows.ts';
@@ -615,12 +615,7 @@ function paintUnderDecks(painter: DeckPainter, game: RenderGame) {
   // (traced again: the sparks' streaks above are paths of their own)
   lightCtx.beginPath();
   traceOverheads(lightCtx, pools);
-  lightCtx.globalAlpha = 1;
-  lightCtx.fillStyle = '#000';
-  lightCtx.fill();
-  lightCtx.globalCompositeOperation = 'source-over';
-  lightCtx.fillStyle = painter.darkFill;
-  lightCtx.fill();
+  putDarkBack(lightCtx, painter.darkFill);
   lightCtx.globalCompositeOperation = 'destination-out';
   painter.lamps.rub(game);
   // (a car up on a deck lights the deck it is on, and on past its edges)

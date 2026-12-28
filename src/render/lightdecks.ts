@@ -90,12 +90,27 @@ export function darkenCovers(pools: PoolPainter, darkFill: string): void {
       halfWidth: prop.h! / 2 })) count++;
   }
   if (!count) return;
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.fillStyle = '#000';
-  ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
+  putDarkBack(ctx, darkFill);
+}
+
+/**
+ * Puts the night's dark back over the path just traced: inside the path the light map becomes the
+ * dark, exactly, and along its edge the old and new dark are blended by how much of each pixel the
+ * path covers. (A clear of the path followed by a fill of the dark left a lighter seam along every
+ * edge: the two steps each blend by the same share, so the pixels half in the path kept
+ * less dark than the dark all round - the outline of a tunnel or a deck showed through the ground
+ * at night.)
+ * @param ctx the light map's context (identity transform), the path traced
+ * @param darkFill the night's dark this frame
+ */
+export function putDarkBack(ctx: CanvasRenderingContext2D, darkFill: string): void {
+  ctx.save();
+  ctx.clip();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'copy';
   ctx.fillStyle = darkFill;
-  ctx.fill();
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
 }
 
 /** Which cars a pass lights: every car, those on the ground (or in a tunnel), those on a deck. */
@@ -142,13 +157,7 @@ export function paintUnderground(pools: PoolPainter, darkFill: string, game: Ren
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.beginPath();
-  if (traceUnderground(ctx, pools)) {
-    ctx.fillStyle = '#000';
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = darkFill;
-    ctx.fill();
-  }
+  if (traceUnderground(ctx, pools)) putDarkBack(ctx, darkFill);
   ctx.globalCompositeOperation = 'source-over';
   ctx.save();
   ctx.beginPath();
