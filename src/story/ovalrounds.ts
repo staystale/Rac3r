@@ -35,7 +35,8 @@ export function ovalLaps(kind: string, venueId: string, laps: number): number {
 }
 
 // a stable 0 or 1 for an event id, so half of the two-round events take the new track
-const parityOf = (id: string): number => [...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 2;
+const parityOf = (id: string): number =>
+  [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 2;
 
 /**
  * An event with a round on a new track: a grass championship's last round (its final) on Turnip
