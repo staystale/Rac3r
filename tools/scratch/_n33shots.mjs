@@ -15,6 +15,7 @@ const query = (E.QUERY ? '&' + E.QUERY.replace(/,/g, '&') : '') + extraQuery();
 mkdirSync(OUT, { recursive: true });
 const args = E.GPU ? ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu']
   : ['--mute-audio', '--disable-gpu'];
+if (E.MYPORT) process.env.CHECK_PORT = E.MYPORT; // (a stale server may hold the slot's port)
 const server = await startServer();
 const browser = await launchBrowser({ args });
 try {
