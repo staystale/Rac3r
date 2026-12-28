@@ -30,7 +30,7 @@ import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { brakeReach } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
-import { cutLimits, type CutCorner } from "./cornerpace.ts";
+import { cutLimits, pullLine, type CutCorner } from "./cornerpace.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
 import { openHalfWidth } from "./gateBlind.ts";
@@ -299,6 +299,7 @@ function buildLine(level: Level, looseMargin: number, cuts: CutCorner[] = []) {
   const base = smoothLine(ctx, map, low, high);
   const wide = FIX.wideline && !debugValue("WNOLINE");
   const off = wide ? openCorners(ctx, map, low, high, base) : base;
+  pullLine(cuts, centre, halfWidth, off);
   // (cast: finishPath, just below, sets h, R, turn and mu on these points)
   const pts = centre.map((point, i) => ({
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],

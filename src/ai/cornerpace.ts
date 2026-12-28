@@ -16,7 +16,7 @@ const FROM_ALONG = 0.85, TOP_ALONG = 1.85;
 // the share of the gain a driver at SEMI-PRO already has, the rest coming on up to EXPERT
 const FIRST_SHARE = 0.25;
 // the speed plan's corner and braking grip x (1 + this) at EXPERT, the car's own tyres unchanged
-export const CORNER_GAIN = 0.4;
+export const CORNER_GAIN = 0.2;
 // wet ground above this wetness, and a level with loose ground, keep today's plan
 const WET_ABOVE = 0.15;
 // m: half the car's width, where a line's centre sits when a wheel is on the edge
@@ -27,13 +27,12 @@ const CAR_HALF_M = 0.9;
 export interface CutCorner { level: string[]; from: number; to: number; side: 'left' | 'right';
   over: number }
 
-// THE CUT LIST: only corners on the owner's laps where it was quicker and looked right (his best
-// laps, tools/scratch/_n37kerbs.mjs): Thruston's chicane inside (grass, 0.7 m at most) and Brands'
-// 5th corner's inside kerb. NOT Brands' 3rd (a full 1.5 m past the kerb).
+// THE CUT LIST: only corners on the owner's laps where it was quicker and looked right (tools/
+// scratch/_n37kerbs.mjs): Thruston's chicane inside, a wheel of grass (0.7 m at most). Not Brands'
+// 3rd (1.5 m past the kerb) and not its 5th: a catch fence stands behind that kerb and a field
+// of rivals spun there more with the cut (MEASURED, 6 seeds, 12 -> 45 incidents)
 export const CUT_CORNERS: CutCorner[] = [
   { level: ['thruston'], from: 1708, to: 1740, side: 'left', over: 0.7 },
-  { level: ['brands-snatch-indy', 'sst-brands-indy'], from: 588, to: 624, side: 'right',
-    over: 0.7 },
 ];
 
 /**
@@ -101,6 +100,29 @@ export function cutLimits(cuts: CutCorner[], centre: { dist: number }[], halfWid
       if (centre[i].dist < cut.from || centre[i].dist > cut.to) continue;
       if (cut.side === 'left') high[i] = Math.max(high[i], reach);
       else low[i] = Math.min(low[i], -reach);
+    }
+  }
+}
+
+/**
+ * The line eased toward a cut corner's inside, a half sine in and out over the listed stretch, so
+ * that its middle puts a wheel `over` past the edge (the limit alone leaves the line where the
+ * corner's own solution puts it, 0.3 m from where it was: MEASURED).
+ * @param cuts the corners (cutsOf)
+ * @param centre the road's points
+ * @param halfWidth m
+ * @param off the line's offset from the centre, per point (changed)
+ */
+export function pullLine(cuts: CutCorner[], centre: { dist: number }[], halfWidth: number,
+  off: Float64Array) {
+  for (const cut of cuts) {
+    const target = (cut.side === 'left' ? 1 : -1) * (halfWidth + cut.over - CAR_HALF_M);
+    for (let i = 0; i < centre.length; i++) {
+      const along = (centre[i].dist - cut.from) / (cut.to - cut.from);
+      if (along <= 0 || along >= 1) continue;
+      const share = Math.sin(Math.PI * along) ** 2;
+      const inside = (target - off[i]) * (cut.side === 'left' ? 1 : -1) > 0;
+      if (inside) off[i] += (target - off[i]) * share;
     }
   }
 }
