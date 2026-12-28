@@ -21,6 +21,7 @@ export interface EventRecord {
   times?: number[];   // hill climbs and stages: the best time ever by round, ms (0 = none)
   // ?trophyset: this season by round, a diamond round (story/diamond.ts); none = no round yet
   dia?: boolean[];
+  four?: boolean;   // ?statlimits: this season was entered under the four limits
 }
 
 // the most events a save keeps a record of, rounds an event may have, rivals a field may have
@@ -64,7 +65,7 @@ function toRecord(value: unknown): EventRecord | undefined {
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
-    ...(Array.isArray(data.dia) ? { dia } : {}),
+    ...(Array.isArray(data.dia) ? { dia } : {}), ...(data.four === true ? { four: true } : {}),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };
 }
 

@@ -37,3 +37,30 @@ Off: the grid as it was.
 - Regulars: an event deals new names each round, so a driver is not yet somebody you meet again
   through a season. Dealing an event's names from its season would do it; that changes the deal.
 - `?fieldblend` deals levels, not kinds: `typesOfField` needs its rows when the two meet.
+
+## The six ranks (?ranklooks, needs ?rivallooks)
+
+The three types become the six ranks of src/story/ranks.ts. STICKERS tell the rank: the number of
+filled spots rises by one at every rank and the brands get bigger. PAINT does not: every rank
+draws from the paint shop's whole range (a lean to more colours, gold and chrome the higher the
+rank), a driver keeps its own from its name, and in one field gold and chrome are on one car in
+five at most. The scene (rivallooks.ts SCENE_TRADES) only leans which brand of that size.
+
+| Rank | Spots filled | Brands |
+|---|---|---|
+| ROOKIE | 0 | none |
+| AMATEUR | 1: bonnet | local |
+| SEMI-PRO | 2: + boot | bonnet national, boot local or national |
+| PRO | 3: + windscreen strip | bonnet big, the rest national |
+| VETERAN | 4: + left door | bonnet and boot big |
+| EXPERT | 5: + right door (every spot) | bonnet top, boot top or big |
+
+- The door and windscreen strips take only the plate brands (local and national), so those never
+  get bigger. An open-wheeler has no windscreen: its spots are bonnet, boot, doors, so VETERAN and
+  EXPERT both fill four and differ by brand size only.
+- A driver's rank: the dealt rank (?allblend), else the driver's skill read back onto the career
+  climb (careerramp.ts climbOfSkill) and cut by RIVAL_RANKS.
+- Street cars and track days: the same by rank. A street car's body leans to the unusual colours
+  (lime, pink, purple, cyan, orange, amber, blue, green) and its brands to dealers, fuel, drink and
+  oil; a race car's lean to its track.
+- node tools/rivallookscheck.mjs ranks checks it.

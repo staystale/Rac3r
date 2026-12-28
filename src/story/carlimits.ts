@@ -1,24 +1,26 @@
 // story/carlimits.ts - HOW FAR AN OWNED CAR MAY GO IN AN EVENT (?clearlimits): the nearest build
 // of the car that fits (levels taken off, never below stock), which of the ten levels of ENGINE
-// and BODY are allowed, and how many more levels in a row are. An event has one ENGINE and BODY
-// limit, but a part can also make the car another class, so a level can be shut inside the limit,
-// and the two stats affect each other. Every answer comes from fitsEvent (story/events.ts); no
-// rule is copied here. No DOM: node tests it (tools/carlimitscheck.mjs).
+// and BODY (?statlimits: and SUSPENSION and DRIVETRAIN) are allowed, and how many more levels in a
+// row are. An event has one limit per stat, but a part can also make the car another class, so a
+// level can be shut inside the limit, and the stats affect each other. Every answer comes from
+// fitsEvent (story/events.ts); no rule is copied here. No DOM: node tests it
+// (tools/carlimitscheck.mjs, tools/statlimitscheck.mjs).
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
-import { roadIdOf } from '../raceversions.ts';
-import { fitsEvent, specOf } from './events.ts';
+import { buildKeysOf, raceVersionOf, roadIdOf } from '../raceversions.ts';
+import { LIMIT_STATS, fitsEvent, playerLimitOf, specOf } from './events.ts';
+import { FIX } from '../core/fixes.ts';
 import type { CarLevels } from '../carlevels.ts';
-import type { StoryEvent } from './events.ts';
+import type { LimitStat, StoryEvent } from './events.ts';
 
-/** The two stats the limits are about. */
-export type LimitStat = 'engine' | 'body';
-const STATS: LimitStat[] = ['engine', 'body'];
+export type { LimitStat } from './events.ts';
+// where a race version keeps its DRIVETRAIN level (raceversions.ts levels)
+const DRIVETRAIN_AT = 3;
 
 /** A car's standing against an event's level limits. */
 export interface CarLimits {
-  /** the nearest build that fits: the levels taken off, ENGINE and BODY */
+  /** the nearest build that fits: each stat at its level or below */
   goal: Record<LimitStat, number>;
-  /** which levels (index 0 is level 1) are allowed, the other stat at the nearest build */
+  /** which levels (index 0 is level 1) are allowed, the other stats at the nearest build */
   allowed: Record<LimitStat, boolean[]>;
   /** how many more levels in a row, up from the present one, are allowed (0 when over) */
   more: Record<LimitStat, number>;
@@ -30,25 +32,48 @@ export interface CarLimits {
 const KEPT = new Map<string, CarLimits | null>();
 
 /**
- * The nearest build of a car that fits an event, taking levels off only.
+ * The DRIVETRAIN levels worth trying for a car, highest first: the highest allowed, and under each
+ * of its race versions' own (from there a car may have the race car's driven wheels, and be of
+ * another class).
+ * @param carId the car's model
+ * @param top the highest allowed
+ * @param least the lowest it may go to
+ * @returns the levels
+ */
+const drivetrainsOf = (carId: string, top: number, least: number): number[] => [top,
+  ...(FIX.statlimits ? buildKeysOf(roadIdOf(carId)) : [])
+    .map((key) => (raceVersionOf(key)?.levels[DRIVETRAIN_AT] ?? 0) - 1)
+    .filter((level) => level < top && level >= least)];
+
+/**
+ * The nearest build of a car that fits an event, taking levels off only. What is over the event's
+ * own limits comes off first; only the rest is searched, for a car a part has put in another class.
  * @param event the event
  * @param carId the car's model
  * @param levels its levels
- * @returns the ENGINE and BODY of the build with fewest levels taken off (ties: more ENGINE), or
- * null when no build from stock up to these levels fits
+ * @returns the build with fewest levels taken off (ties: more ENGINE), or null when no build from
+ * stock up to these levels fits
  */
 function nearestBuild(event: StoryEvent, carId: string, levels: CarLevels):
-Record<LimitStat, number> | null {
-  const stock = stockLevels(roadIdOf(carId));
+CarLevels | null {
+  const stock = stockLevels(roadIdOf(carId)), limit = FIX.statlimits ? playerLimitOf(event) : null;
   if (!stock) return null;
-  let best: Record<LimitStat, number> | null = null, bestOff = Infinity;
-  for (let engine = levels.engine; engine >= Math.min(stock.engine, levels.engine); engine--) {
-    for (let body = levels.body; body >= Math.min(stock.body, levels.body); body--) {
-      const off = levels.engine - engine + levels.body - body;
-      // (engine runs from the top, so a tie keeps the build already found: the higher ENGINE)
-      if (off >= bestOff || !fitsEvent(event, carId, { ...levels, engine, body })) continue;
-      best = { engine, body };
-      bestOff = off;
+  const top = (stat: LimitStat) => Math.min(levels[stat], limit?.[stat] ?? LEVEL_MAX);
+  const least = (stat: LimitStat) => Math.min(levels[stat], stock[stat]);
+  const from = { ...levels, suspension: top('suspension') };
+  // (a car over the limit as it is built can never fit)
+  if (from.suspension < least('suspension') || top('drivetrain') < least('drivetrain')) return null;
+  let best: CarLevels | null = null, bestOff = Infinity;
+  for (const drivetrain of drivetrainsOf(carId, top('drivetrain'), least('drivetrain'))) {
+    for (let engine = top('engine'); engine >= least('engine'); engine--) {
+      for (let body = top('body'); body >= least('body'); body--) {
+        const off = levels.engine - engine + levels.body - body + levels.drivetrain - drivetrain;
+        // (engine runs from the top, so a tie keeps the build already found: the higher ENGINE)
+        const build = { ...from, engine, body, drivetrain };
+        if (off >= bestOff || !fitsEvent(event, carId, build)) continue;
+        best = build;
+        bestOff = off;
+      }
     }
   }
   return best;
@@ -64,19 +89,22 @@ Record<LimitStat, number> | null {
  */
 export function limitsOf(event: StoryEvent, carId: string, levels: CarLevels): CarLimits | null {
   if (!specOf(event) || !event.bands.length) return null;
-  const key = event.id + '/' + carId + '/' + Object.values(levels).join('/');
+  // (the limits are in the key: a season from before ?statlimits has its own until it is over)
+  const key = [event.id, carId, ...Object.values(levels),
+    ...(FIX.statlimits ? Object.values(playerLimitOf(event) ?? {}) : [])].join('/');
   if (KEPT.has(key)) return KEPT.get(key) ?? null;
   const goal = nearestBuild(event, carId, levels), stock = stockLevels(roadIdOf(carId));
   let limits: CarLimits | null = null;
   if (goal && stock) {
-    const allowed = { engine: [] as boolean[], body: [] as boolean[] };
-    const more = { engine: 0, body: 0 }, take = { engine: null, body: null } as CarLimits['take'];
-    for (const stat of STATS) {
-      const other = STATS.find((each) => each !== stat)!;
+    const each = <Value>(make: () => Value): Record<LimitStat, Value> => ({ engine: make(),
+      body: make(), suspension: make(), drivetrain: make() });
+    const allowed = each((): boolean[] => []), more = each(() => 0);
+    const take: CarLimits['take'] = each(() => null);
+    for (const stat of LIMIT_STATS) {
       for (let level = 1; level <= LEVEL_MAX; level++) {
         // (the levels up to stock are the stock car's own: always inside)
         allowed[stat].push(level <= stock[stat]
-          || fitsEvent(event, carId, { ...levels, [stat]: level, [other]: goal[other] }));
+          || fitsEvent(event, carId, { ...goal, [stat]: level }));
       }
       if (levels[stat] > goal[stat]) take[stat] = goal[stat];
       else {

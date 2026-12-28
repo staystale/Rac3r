@@ -45,6 +45,11 @@ export function createGround(view: View, cam: Cam, helpers: GroundHelpers) {
     listGroundPatches: (list: GroundPatch[]) => listGroundPatches(groundCtx, list),
     warmNextTexture: () => warmNextTexture(groundCtx),
     warmBladeTextures: () => warmBladeTextures(groundCtx),
+    // forgets the painted textures (a wiped one: they are painted again when next drawn)
+    dropTextures: () => {
+      groundCtx.textures.clear();
+      groundCtx.bladeMasks.clear();
+    },
     // the palette blends these over each surface (tilesPalette.ts)
     PUDDLE_TINT: PUDDLE_WATER,
     drawPatches: () => drawPatches(groundCtx),

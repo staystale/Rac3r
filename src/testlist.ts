@@ -18,12 +18,27 @@ export const TEST_LIST: TestEntry[] = [
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
+  { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
+    where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
+    try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
+      + 'RESUME goes on from the same spot and time. Do it at the start lights too. Also with '
+      + 'Story home or a menu open.',
+    wrong: 'Small buttons in the corner, a missing piece of road, a blank car or picture, kerbs '
+      + 'sliding on the ground, time gone by, a pedal still held, sound while away.' },
   { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
     where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
     try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '
       + 'it reads SENT. The row counts your clean laps, "3 OF 5 LAPS".',
     wrong: 'Any banner while driving, a different feel with it on, SENT with nothing sent, a '
       + 'lap counted after a reset or a wall.' },
+  { id: 'ranklooks', added: '2026-12-27',
+    name: 'Rivals look as good as their rank (?ranklooks=1)',
+    where: 'Story link + &rivallooks=1&ranklooks=1: an event, then a street race, then a track day',
+    try: 'Count the stickers: ROOKIE none, AMATEUR one (bonnet), SEMI-PRO two, PRO three, VETERAN '
+      + 'four, EXPERT every spot, with bigger brands each rank. Paint can be anything at any '
+      + 'rank. Same at every track and on the road. Can you tell who is quick by the stickers?',
+    wrong: 'Two ranks that look alike, a sticker over a race number, a rival in your colour, a '
+      + 'look you cannot make yourself, a slower start.' },
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
@@ -268,6 +283,16 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'flyjoin', added: '2026-12-28',
+    name: 'No change of shade at the fly-in join (?flyjoin=1)',
+    where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '
+      + 'snow and fine',
+    try: 'The weather now changes to your home\'s earlier in the trip. Watch the moment the '
+      + 'picture '
+      + 'of the fields takes over from the live ground (about two thirds of the way up): the '
+      + 'ground should not change shade or colour there.',
+    wrong: 'A flash or step of lighter or darker ground at that moment, the weather changing '
+      + 'late or twice, a longer trip, anything different without the switch.' },
   { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
     where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
     try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
@@ -603,6 +628,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'statlimits', added: '2026-12-28', name: 'One limit for every part, you and rivals '
+      + '(?statlimits=1)',
+    where: 'Story link + &clearcards=1&clearlimits=1&allblend=1 (and what they need)'
+      + '&statlimits=1: EVENTS, any race, MORE INFO',
+    try: 'ENGINE, BODY, SUSPENSION and DRIVETRAIN each have a limit, the same for every rival. '
+      + 'Early events allow 2 levels over the class\'s best stock car, later ones more. A stock '
+      + 'car is fine early; late you need upgrades. Is there always a car to chase?',
+    wrong: 'A car that fits its class shut out as it came from the shop, a rival with a level you '
+      + 'may not have, a card that says it fits and START that says no, a walkover.' },
   { id: 'allblend', added: '2026-12-27', name: 'Close racing in every event (?allblend=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1'
       + '&allblend=1: EVENTS, any race; STREET RACES',

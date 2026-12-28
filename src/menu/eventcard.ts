@@ -30,7 +30,7 @@ import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlen
   withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
-import type { RivalType } from '../rivallooks.ts';
+import type { RivalLook } from '../rivallooks.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
@@ -45,16 +45,20 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsBracket, fitsEvent, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
+  bracketWords, fitsBracket, fitsEvent, followOldSeasons, lockReasonOf, mixWords,
+  OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
-  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
-  standingOf, takeEventFee,
+  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, isSeasonBeforeLimits,
+  nextSeasonOf, recordOf, standingOf, takeEventFee,
 } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
+
+// (a season entered before ?statlimits is finished under the limits it was entered with)
+followOldSeasons((event) => isSeasonBeforeLimits(storyStore().save, event));
 
 // the story difficulties in the AI's order (mobile .. real)
 const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
@@ -151,9 +155,10 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
  * @returns the type by place
  */
 const typesOfRound = (event: StoryEvent, dealt: number, seed: number, front: AiFront | null,
-  blend: BlendDriver[] | null): RivalType[] => typesOfField(blend
-  ? blend.map(kindOfDriver) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
-  : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
+  blend: BlendDriver[] | null): (RivalLook | null)[] => FIX.ranklooks
+  ? (blend ?? []).map((driver) => driver.rank ?? null) : typesOfField(blend
+    ? blend.map(kindOfDriver) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
+    : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
 
 /**
  * What a round's level adds to the launch, as Test mode runs the same level: a rallycross or folk

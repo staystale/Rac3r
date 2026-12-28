@@ -18,25 +18,29 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
-import { climbLeg, denseZone, shareAtZoom } from './flydense.ts';
+import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
+  from './flydensework.ts';
+import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
-import type { Land, LandLine } from '../world/countryside.ts';
+import type { LandLine } from '../world/countryside.ts';
+import type { FieldsPlan, Phase, Spot, Trip } from './flytrip.ts';
+
+export type { FieldsPlan } from './flytrip.ts';
 import type { RenderGame } from '../render/types.ts';
-import type { StripSize } from '../render/flyview.ts';
-import type { FieldLayer } from './fieldlayer.ts';
-import type { FieldPath } from './fieldpath.ts';
-import type { DenseLeg, DenseLook } from './flydense.ts';
-import type { SkyTrip } from './flysky.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
 const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
+// ?flyjoin: the share of the trip's way to the join by which the weather has moved to the home's
+const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
+// the longest the cruise waits for its strips (a slow device), then the level is changed plainly
+const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
 const LINE_AHEAD_S = 0.8;
 // ms the new level's light comes in over the same fields, and the least of it when the join is near
@@ -64,98 +68,7 @@ const FRAME_MAX_MS = 100;
 // ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
 // slow frame moves the camera as far as the time it took
 const PAUSE_MAX_MS = 1000;
-// ?flysharp: ms the denser sheet takes to fade off the live ground after the tiles take over, and
-// the share of the level's own zoom the denser sheet is kept ready up to (its last frame)
-const VEIL_MS = 500, VEIL_TOP_SHARE = 1.02, VEIL_TAP_MS = 100;
-// m added round the home's view for the cover field's chunks made ahead of the landing
-const HOME_WARM_MARGIN_M = 12;
-// ?flysharp: the denser sheet serves from the tiles' hand-over zoom down to this zoom (the stretch
-// of the sheets there is at most 1.5 x); the memory it may take (MB); m added round its ground for
-// a camera that is only predicted
-const DENSE_FROM_ZOOM = 0.19, DENSE_MOST_MB = 14, DENSE_MARGIN_M = 10;
-// steps the climb's metres are summed over for the denser sheet's place
-const CLIMB_METRE_STEPS = 24;
-// the zoom under which the ground drawn is the sheets (render/camera.ts FLY_HANDOVER)
-const SHEETS_FROM_ZOOM = 0.28;
 
-/** A view: its centre, m. */
-interface Spot { x: number; y: number }
-/** The camera over a share of the climb or the landing: m south of the view, the zoom. */
-type PathPlace = (share: number) => { offset: number; zoom: number };
-
-/** What the trip takes from the fly (game/hubscene.ts). */
-export interface FieldsPlan {
-  way: number;
-  peakZoom: number;
-  /** css px / s at real speed */
-  cruise: number;
-  slow: number;
-  liftMs: number;
-  landMs: number;
-  /** the share of the landing at which the menu's pieces rock in */
-  rockAt: number;
-  /** the views of the climb and the landing whose tiles are readied */
-  climbViews: () => (Spot & { zoom: number })[];
-  landViews: (place: PathPlace) => (Spot & { zoom: number })[];
-  zoomNow: () => number;
-  basePpm: () => number;
-  /** the level's own view now */
-  view: () => Spot;
-}
-
-type Phase = 'ready' | 'climb' | 'cruise' | 'leaving' | 'look' | 'joining' | 'over' | 'landing';
-
-/** A trip under way. */
-interface Trip {
-  plan: FieldsPlan;
-  size: StripSize;
-  path: FieldPath;
-  layer: FieldLayer;
-  phase: Phase;
-  arrived: () => void;
-  rock: ((delayMs: number) => void) | null;
-  /** fly on without the fields (a turned screen, no countryside, no GPU) */
-  plain: (() => void) | null;
-  /** m / s on the wall clock at the peak */
-  speed: number;
-  /** m along the trip (live phases), ms of the last frame, ms since the phase began */
-  metres: number;
-  lastMs: number;
-  phaseMs: number;
-  /** the climb's middle of the follow camera */
-  from: Spot;
-  /** the first strip, and the next one to be painted */
-  firstStrip: number;
-  nextStrip: number;
-  landFrom: Land;
-  /** the level flown to: its view, the metres there; the metres the live camera takes over at */
-  home: Spot;
-  homeMetres: number;
-  takeOver: number;
-  landing: number[];
-  /** the trip's line is laid (once the climb's tiles are ready: the car drives on till then) */
-  isAimed: boolean;
-  isPrepLeft: boolean;
-  /** which leg the denser sheet was started for ('' none yet) */
-  denseKind: '' | 'climb' | 'landing';
-  /** ?flysharp: when the landing's zoom reached the tiles' hand-over (ms into the phase), or -1 */
-  veilFromMs: number;
-  /** ?flysharp: a tap in the veil's tail: when (ms into the phase) and how much veil was left */
-  tapMs: number;
-  tapVeil: number;
-  /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
-  sky: SkyTrip | null;
-  /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
-  oldReach: number;
-  /** m along the trip where the two lands meet */
-  joinAt: number;
-  isJoined: boolean;
-  isPumping: boolean;
-  isBroken: boolean;
-  isUncovering: boolean;
-  /** the level is being changed, or was */
-  isLeft: boolean;
-}
 let trip: Trip | null = null;
 const isLive = (one: Trip): boolean => !shared.flyCovers && !one.isBroken;
 
@@ -182,7 +95,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
     layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView),
-    phase: 'ready', rock: null,
+    phase: 'ready', cruiseAt: 0, rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
@@ -364,7 +277,8 @@ function step(now: number): void {
 function stepSky(one: Trip): void {
   // (after the level is changed the home's own weather goes on from the sky it was given)
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
-  const end = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const whole = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const end = FIX.flyjoin ? whole * SKY_DONE_SHARE : whole;
   const metres = one.phase === 'ready' ? 0 : one.metres;
   moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
 }
@@ -411,6 +325,7 @@ function stepClimb(one: Trip, dt: number): void {
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
+  one.cruiseAt = one.lastMs;
   setPhase(one, 'cruise');
 }
 
@@ -440,6 +355,7 @@ const coveredFrom = (one: Trip, index: number): number =>
 function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
+  if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   const inHand = one.nextStrip - Math.floor(one.metres / one.size.stepM + 0.5);
   if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= stripsAhead(one)) return;
   one.layer.start(one.metres);
@@ -506,15 +422,6 @@ function stepOver(one: Trip, dt: number): void {
   one.rock!(plan.rockAt * plan.landMs * plan.slow);
 }
 
-/** @returns the camera at a share of the landing: m south of the view, the zoom */
-function landingPlace(one: Trip, share: number): { offset: number; zoom: number } {
-  const { landing, plan } = one;
-  const index = Math.min(1, share) * TRAVEL_STEPS;
-  const low = Math.min(TRAVEL_STEPS - 1, Math.floor(index));
-  const done = landing[low] + (landing[low + 1] - landing[low]) * (index - low);
-  return { offset: plan.way * (landing[TRAVEL_STEPS] - done),
-    zoom: zoomBetween(plan.zoomNow(), plan.peakZoom, 1 - smooth(share)) };
-}
 
 /** The landing: the camera slows and comes down onto the level's own (moving) view. */
 function stepLanding(one: Trip): void {
@@ -598,6 +505,8 @@ function workLive(one: Trip): boolean {
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
   if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
+  // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)
+  if (FIX.flyjoin && one.sky && !one.sky.isHome && !one.isLeft) return false;
   return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
 
@@ -619,105 +528,12 @@ function workJoined(one: Trip, here: number): boolean {
     || paintDense(one, 'landing') || warmHome(one);
 }
 
-/** @returns the ground the camera shows at a zoom where the denser sheet serves, else undefined */
-function denseLook(one: Trip, zoom: number, camera: Spot,
-  top = SHEETS_FROM_ZOOM): DenseLook | undefined {
-  if (!FIX.flysharp || zoom >= top || zoom < DENSE_FROM_ZOOM) return undefined;
-  const half = halfGround(one, zoom);
-  return { ...camera, halfWideM: half.across, halfHighM: half.down };
-}
 
-/**
- * ?flysharp: how much of the denser sheet still lies over the live ground on the landing: all of
- * it when the zoom reaches the one the tiles take over at, none VEIL_MS later (that is past the
- * landing's end when the level's own zoom is near), so the water, snow, stripes and wet look the
- * tiles bring come up as it fades.
- * @param one the trip
- * @param zoom the zoom now
- * @returns 0..1
- */
-function veilAt(one: Trip, zoom: number): number {
-  if (zoom < SHEETS_FROM_ZOOM) return 0;
-  if (one.veilFromMs < 0) {
-    one.veilFromMs = one.phaseMs;
-    shared.renderer.flyView.stats.fieldMissingAtVeil = shared.renderer.flyView.stats.fieldMissing;
-  }
-  const veil = 1 - smooth((one.phaseMs - one.veilFromMs) / (VEIL_MS * one.plan.slow));
-  if (one.tapMs < 0) return veil;
-  // (a tap: what was left goes in VEIL_TAP_MS)
-  return Math.min(veil, one.tapVeil * (1 - (one.phaseMs - one.tapMs) / VEIL_TAP_MS));
-}
 
-/** @returns half the ground a screen shows at a zoom, across and down (m) */
-function halfGround(one: Trip, zoom: number): { across: number; down: number } {
-  const ppm = one.plan.basePpm() * zoom, { W: width, H: height } = shared.renderer;
-  return { across: width / 2 / ppm, down: height / 2 / ppm };
-}
 
-/** @returns the camera over the climb, as stepClimb moves it */
-function climbDenseLeg(one: Trip): DenseLeg {
-  const { plan, from } = one, start = plan.zoomNow();
-  const metresAt = (share: number): number => {
-    let metres = 0;
-    for (let index = 0; index < CLIMB_METRE_STEPS; index++) {
-      const along = (index + 0.5) / CLIMB_METRE_STEPS * share;
-      const zoom = zoomBetween(start, plan.peakZoom, smooth(along));
-      metres += plan.cruise * along * along * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
-        / (plan.basePpm() * zoom);
-    }
-    return metres;
-  };
-  return climbLeg({ startZoom: start, peakZoom: plan.peakZoom, zoomBetween, metresAt,
-    line: from, view: plan.view(), way: plan.way });
-}
 
-/** @returns the camera over the landing, as stepLanding moves it */
-function landDenseLeg(one: Trip): DenseLeg {
-  return { zoomAt: (share) => landingPlace(one, share).zoom,
-    centreAt: (share) => ({ x: one.home.x, y: one.home.y + landingPlace(one, share).offset }) };
-}
 
-/**
- * ?flysharp: makes the cover field's chunks (the water, snow and ice lying) over the home's view
- * at the zoom the tiles take over at, a frame's budget at a time, so the live tiles find them made
- * and the lying cover does not fill in after the landing.
- * @param one the trip
- * @returns true while chunks are still missing
- */
-function warmHome(one: Trip): boolean {
-  if (!FIX.flysharp || !one.isLeft || !one.landing.length) return false;
-  const { stats } = shared.renderer.flyView, leg = landDenseLeg(one);
-  const centre = leg.centreAt(shareAtZoom(leg.zoomAt, SHEETS_FROM_ZOOM));
-  const half = halfGround(one, SHEETS_FROM_ZOOM);
-  const reach = { across: half.across + HOME_WARM_MARGIN_M, down: half.down + HOME_WARM_MARGIN_M };
-  stats.fieldMissing = shared.renderer.flyView.warmField({ x0: centre.x - reach.across,
-    y0: centre.y - reach.down, x1: centre.x + reach.across, y1: centre.y + reach.down });
-  return stats.fieldMissing > 0;
-}
 
-/**
- * ?flysharp: paints a band of the denser sheet of a leg (started with its first band).
- * @param one the trip
- * @param kind the leg
- * @returns true when a band was painted
- */
-function paintDense(one: Trip, kind: 'climb' | 'landing'): boolean {
-  if (!FIX.flysharp) return false;
-  const { stats } = shared.renderer.flyView;
-  if (one.denseKind !== kind) {
-    one.denseKind = kind;
-    const leg = kind === 'climb' ? climbDenseLeg(one) : landDenseLeg(one);
-    const high = kind === 'landing' ? Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow())
-      : SHEETS_FROM_ZOOM;
-    const zone = denseZone(leg, { high, low: DENSE_FROM_ZOOM },
-      (zoom) => halfGround(one, zoom), DENSE_MARGIN_M);
-    const artPerM = one.size.artPerM * SHEETS_FROM_ZOOM / one.plan.peakZoom;
-    const megabytes = zone ? one.path.dense.start(zone, artPerM, DENSE_MOST_MB) : 0;
-    if (zone && !megabytes) stats.denseSkipped++;
-    stats.denseMb = Math.max(stats.denseMb, megabytes);
-  }
-  return one.path.dense.paint();
-}
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
