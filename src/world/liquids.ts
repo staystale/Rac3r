@@ -5,8 +5,7 @@
 // with distance), one drying rule (a chance a second by the track's heat), one dilution rule (rain
 // thins the spilled ones away, slowly) and one soak rule (oil.ts: soft ground takes a spill as a
 // stain). Only the numbers in LIQUID are each liquid's own.
-import { getCell, passWetCell, wearDirty, wearDirtySlow, wearKey, wearMap, WATER_MIX,
-  WEAR_CELL } from "./wear.ts";
+import { getCell, passWetCell, wearDirty, wearKey, wearMap, WATER_MIX, WEAR_CELL } from "./wear.ts";
 import { dragWater } from "./waterdrag.ts";
 import { FIX } from "../core/fixes.ts";
 import { PASS } from "./pass.ts";
@@ -174,13 +173,12 @@ const withLevel = (bits: number, index: number, level: number): number =>
  * Keeps a liquid cell's small squares (none left: the cell is cleared).
  * @param cell the liquid cell (changed in place)
  * @param left the squares left, a bit each
- * @param isFade a square drying away (?rainpaint: its tile is repainted in a batch)
  * @returns true when none are left
  */
-function keepSquares(cell: WearCell, left: number, isFade = false): boolean {
+function keepSquares(cell: WearCell, left: number): boolean {
   if (left) PIECES_OF.set(cell, left | Object.keys(LIQUID).indexOf(cell.cover!) << TAG_SHIFT);
   else PIECES_OF.delete(cell);
-  if (left) (isFade && FIX.rainpaint ? wearDirtySlow : wearDirty).push(cell);
+  if (left) wearDirty.push(cell);
   return !left;
 }
 
@@ -194,7 +192,7 @@ export function fadePiece(cell: WearCell): boolean {
   const standing: number[] = [];
   for (let index = 0; index < PIECES; index++) if (pieceLevel(cell, index)) standing.push(index);
   const pick = standing[Math.floor(Math.random() * standing.length)];
-  return keepSquares(cell, standing.length ? withLevel(left, pick, 0) : left, true);
+  return keepSquares(cell, standing.length ? withLevel(left, pick, 0) : left);
 }
 
 /**

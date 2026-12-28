@@ -18,9 +18,6 @@ export const FIX = {
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
   halflight: atLoad('halflight'),
-  // ?rainpaint=1 (owner 12-28): the ground's squares of a puddle drying away are repainted in a
-  // batch every 0.75 s, not each tick (world/liquids.ts, render/tilesWear.ts)
-  rainpaint: atLoad('rainpaint'),
   // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
   // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
   // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
