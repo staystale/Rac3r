@@ -501,6 +501,14 @@ export function createGlGround(screen: HTMLCanvasElement) {
       parts.painter.paint(state.frame, camera, { patches, count, palette });
       state.painted = true;
     },
+    /** Lets go of all that was made from a 2D canvas (blank ones may have been handed over). */
+    dropPictures() {
+      for (const entry of parts.textures.values()) webgl.deleteTexture(entry.tex);
+      parts.textures.clear();
+      parts.painter.dropPictures();
+      colours.rgba.clear();
+      colours.probe = null;
+    },
     ...shadeCalls(current, state),
     ...fieldCalls(current, state),
     /** Ends a frame: drops textures no tile has drawn for a while. */

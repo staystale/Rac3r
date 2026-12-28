@@ -10,6 +10,7 @@ import { gateRepOf } from './eventladder.ts';
 import { specAt } from '../seriesspec.ts';
 import type { StoryEvent } from './events.ts';
 import type { OwnedCar, StorySave } from './save.ts';
+import type { EventRecord } from './eventsave.ts';
 
 /** @returns an owned car's name in capitals */
 export const carNameOf = (car: OwnedCar): string =>
@@ -36,6 +37,19 @@ const powerOf = (car: OwnedCar): number => specAt(car.carId, car.levels)?.kwPerT
 
 // the longest TAKE YOUR button words that stay on one line on a phone, characters
 const TAKE_FITS = 22;
+
+/**
+ * The car a season is locked to: once a round has counted the season is run in the car it was
+ * started in (?onecard), whichever car is at home now.
+ * @param save the save
+ * @param record the season's record
+ * @returns the owned car, or none while the season is not under way (or the car has gone)
+ */
+export function lockedCarOf(save: StorySave, record: EventRecord | undefined):
+OwnedCar | undefined {
+  if (!record || !record.carUid || !record.places.length) return undefined;
+  return save.owned.find((car) => car.id === record.carUid);
+}
 
 /**
  * A car's name for a button or line: the whole name when "TAKE YOUR name ▶" stays short, else

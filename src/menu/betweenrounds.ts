@@ -8,11 +8,10 @@
 import { placeWord } from './placewords.ts';
 import { addButton, addElement } from './widgets.ts';
 import { carToDrive, fitShortScreen } from './storyhwrun.ts';
-import { addStatSections } from './statsections.ts';
-import { showUpgrades } from './upgrades.ts';
+import { showSeriesUpgrade } from './cardupgrade.ts';
 import { showSeriesTyres } from './seriestyres.ts';
 import { popQuestion } from './milestonecard.ts';
-import { addRounds, addRow, addStanding, startRound } from './eventcard.ts';
+import { addRounds, addRow, addStanding, carForSeries, startRound } from './eventcard.ts';
 import { suitableCars } from '../story/eventcar.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
@@ -87,29 +86,6 @@ function askBailOut(menu: Menu, series: ActiveSeries, home: () => void): void {
 }
 
 /**
- * The car's upgrade screen for the series: its stat sections, each opening the stat's own upgrade
- * screen, BACK landing on the series card (never the garage or the home).
- * @param menu the menu context
- * @param car the car you drive
- * @param again the series card
- */
-function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void): void {
-  const panel = pane(menu, true), row = ROSTER.find((each) => each.id === car.carId);
-  addElement(panel, 'h2', 'UPGRADE');
-  addElement(panel, 'div', (row ? row.name.toUpperCase() : car.carId.toUpperCase())
-    + ' · PARTS COST MONEY', 'sub');
-  const box = addElement(panel, 'div', '', 'garage widepick upgr');
-  const stats = addElement(box, 'div', '');
-  const paint = () => addStatSections(menu, stats, car.carId, {
-    open: (stat) => showUpgrades(menu, car.carId, () => showSeriesUpgrade(menu, car, again), stat),
-    repaint: () => {
-      if (stats.isConnected) paint();
-    } });
-  paint();
-  addButton(menu, panel, '◀ BACK TO THE SERIES', again);
-}
-
-/**
  * A button that brings forward another of your cars that fits, when the one you drive does not
  * (a half-done series from before ?onerun, or a part that took your car out of its class).
  * @param menu the menu context
@@ -118,6 +94,8 @@ function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void): void {
  * @param again the series card
  */
 function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: () => void): void {
+  // (?onecard: the car is locked once a round has counted: no other car is offered)
+  if (FIX.onecard) return;
   const car = carToDrive(), save = storyStore().save!;
   if (car && fitsEvent(event, car.carId, car.levels)) return;
   const other = suitableCars(event, save.owned).find((each) => each !== car);
@@ -139,7 +117,8 @@ function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: ()
  */
 function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   ways: { again: () => void; home: () => void }): void {
-  const { event, record } = series, car = carToDrive(), save = storyStore().save!;
+  const { event, record } = series, save = storyStore().save!;
+  const car = carForSeries(save, record);
   const blocked = blockedBy(event, car);
   // (?clearcards: a damaged car's main button is REPAIR, lit; the damage is said once, by the car)
   const isMended = isClear() && !!car && isLocked(car);
@@ -162,7 +141,8 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
  */
 function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   more: { ways: { again: () => void; home: () => void }; isMended: boolean }): void {
-  const { ways, isMended } = more, car = carToDrive(), save = storyStore().save!;
+  const { ways, isMended } = more, save = storyStore().save!;
+  const car = carForSeries(save, series.record);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
   const columns = isCompactMenu() && !FIX.clearcards ? (car && isLocked(car) ? 4 : 3) : 2;
@@ -231,7 +211,8 @@ function addTyreWarning(facts: HTMLElement, event: StoryEvent, record: EventReco
  * @param home shows the home (free again, after a bail out)
  */
 export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void): void {
-  const { event, record } = series, car = carToDrive(), panel = pane(menu, true);
+  const { event, record } = series, panel = pane(menu, true);
+  const car = carForSeries(storyStore().save!, record);
   const again = () => {
     const save = storyStore().save, now = save ? activeSeries(save) : null;
     if (now) showBetweenRounds(menu, now, home);
@@ -315,7 +296,8 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
  */
 function showClearBetween(menu: Menu, series: ActiveSeries,
   ways: { again: () => void; home: () => void }): void {
-  const { event, record } = series, car = carToDrive(), panel = pane(menu, true);
+  const { event, record } = series, panel = pane(menu, true);
+  const car = carForSeries(storyStore().save!, record);
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', event.name);

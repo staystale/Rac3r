@@ -18,7 +18,8 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { limitNotesOf } from './limitwords.ts';
 import { noteCardOpened } from '../story/carlimits.ts';
-import { carNameOf, garageReasonOf, suitableCars, swapFor, takeName } from '../story/eventcar.ts';
+import { carNameOf, garageReasonOf, lockedCarOf, suitableCars, swapFor, takeName,
+} from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress, switchHomeCar } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -35,9 +36,15 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import {
-  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreStopper, clearPane,
+  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyresAndUpgrades,
+  addTyreStopper, clearPane,
   isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
+import { addFieldBox } from './onecard.ts';
+import { showSeriesUpgrade } from './cardupgrade.ts';
+import { changeCarOf } from './pickcar.ts';
+import type { ChangeCar } from './pickcar.ts';
+import type { GridInfo } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
@@ -45,16 +52,20 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsBracket, fitsEvent, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
+  bracketWords, fitsBracket, fitsEvent, followOldSeasons, lockReasonOf, mixWords,
+  OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
-  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
-  standingOf, takeEventFee,
+  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, isSeasonBeforeLimits,
+  nextSeasonOf, recordOf, standingOf, takeEventFee,
 } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
+
+// (a season entered before ?statlimits is finished under the limits it was entered with)
+followOldSeasons((event) => isSeasonBeforeLimits(storyStore().save, event));
 
 // the story difficulties in the AI's order (mobile .. real)
 const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
@@ -212,9 +223,60 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
   return blend ? blendWords(blend) : mixWords(event.mix);
 }
 
+/**
+ * The column the car and facts box goes in: on a short wide screen the left one under the rounds,
+ * or (?onecard, so the grid box fits above it) the right one above the buttons.
+ * @param left the left column (the pane itself on an upright screen)
+ * @param right the right column
+ * @returns the column
+ */
+const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement =>
+  (isCompactMenu() && !FIX.onecard ? left : right);
+
+/**
+ * The grid and the rivals of a circuit event under its rounds (?onecard): the cars on the grid and
+ * who they are; no rivals, nothing.
+ * @param panel the card's column
+ * @param event the event
+ * @param record the season's record
+ */
+function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  if (!FIX.onecard) return;
+  const grid: GridInfo = { entry: bracketWords(event), ...(event.rivals
+    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record) } : {}) };
+  addFieldBox(panel, grid);
+}
+
 // the drivers on MORE INFO of the clear card: ?allblend, those of the next round
 const moreDrivers = (event: StoryEvent, record: EventRecord): string => (FIX.allblend
   ? driverWords(event, record) : mixWords(event.mix));
+
+/**
+ * The car a series card shows and runs, whether it is locked, and the way to change it: once a
+ * round has counted the season is run in the car it was started in (?onecard), whichever car is
+ * at home; before that you may pick one of your cars.
+ * @param menu the menu context
+ * @param card the event and the card's way back
+ * @param record the season's record
+ * @returns the car, the lock and CHANGE CAR
+ */
+function cardCar(menu: Menu, card: { event: StoryEvent; again: () => void }, record: EventRecord):
+{ car: OwnedCar | undefined; isLocked: boolean; change?: ChangeCar } {
+  const save = storyStore().save!, locked = FIX.onecard ? lockedCarOf(save, record) : undefined;
+  if (locked || !FIX.onecard) return { car: locked ?? carToDrive(), isLocked: !!locked };
+  const car = carToDrive();
+  return { car, isLocked: false, change: changeCarOf(menu, save, car, {
+    reasonOf: (each) => carReason(card.event, each), again: card.again }) };
+}
+
+/**
+ * The car between rounds: the one the season is locked to (?onecard), else the car at home.
+ * @param save the save
+ * @param record the season's record
+ * @returns the car
+ */
+export const carForSeries = (save: StorySave, record: EventRecord): OwnedCar | undefined =>
+  (FIX.onecard ? lockedCarOf(save, record) : undefined) ?? carToDrive();
 
 /**
  * Launches the next round of a championship in the owned car, the fee taken first (once).
@@ -228,6 +290,11 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   if (!save || !takeEventFee(save, event)) return false;
   autoSave();
   const record = recordOf(save, event.id) as EventRecord, round = record.places.length;
+  // (?onecard: the season is run in this car; it locks once a round has counted)
+  if (FIX.onecard && (!round || !record.carUid)) {
+    record.carUid = car.id;
+    autoSave();
+  }
   const seed = dealSeedOf(event.id, record.season, round), venue = event.venues[round];
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
@@ -427,6 +494,8 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
 interface GoInfo {
   save: StorySave; event: StoryEvent; car: OwnedCar | undefined; record: EventRecord;
   isNewSeason: boolean; isMore: boolean;
+  /** ?onecard: the season is under way in this car: no other car is offered */
+  isLocked?: boolean;
 }
 
 /**
@@ -454,7 +523,7 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
  * @param isMore the more-info block is open
  */
 function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: boolean): void {
-  const save = storyStore().save, car = carToDrive(), panel = pane(menu, true);
+  const save = storyStore().save, panel = pane(menu, true);
   clearPane(panel);
   if (!save) {
     addElement(panel, 'h2', event.name);
@@ -465,16 +534,19 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   addElement(left, 'h2', event.name);
   const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
   const isNewSeason = !!old && old.season < record.season;
-  const info = { save, event, car, record, isNewSeason, isMore };
+  const { car, isLocked, change } = cardCar(menu, { event,
+    again: () => showSeriesCard(menu, event, back, isMore) }, record);
+  const info = { save, event, car, record, isNewSeason, isMore, isLocked };
   const shown = isMore && isNewSeason ? old! : record;
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
   addRoundRows(left, event, shown);
+  addGridUp(left, event, record);
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
   const today = car ? carWords(event, car, save.owned) : 'NO CAR';
   const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;
-  addFactsBox(menu, isCompactMenu() ? left : right, { save, event, car, standing, old, isMore,
-    words: notes ? notes.red : today, tip: notes?.tip });
+  addFactsBox(menu, factsColumn(left, right), { save, event, car, standing, old, isMore,
+    words: notes ? notes.red : today, tip: notes?.tip, change });
   if (FIX.clearlimits) noteCardOpened(event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
@@ -483,7 +555,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((unused, index) => roundLaps(event, index)),
-      drivers: moreDrivers(event, record) });
+      drivers: moreDrivers(event, record), isFieldUp: FIX.onecard });
   }
 }
 
@@ -509,7 +581,23 @@ function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () =
   const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
   addClearButtons(menu, panel, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
-    between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
+    between: isTyres ? (row) => addTyres(menu, row, { save, car: car!, again }) : undefined });
+}
+
+/**
+ * TYRES, and beside it UPGRADES (?onecard: half width each, landing back on the card).
+ * @param menu the menu context
+ * @param row the buttons' column
+ * @param info the save, the car and the card again
+ */
+function addTyres(menu: Menu, row: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  if (!FIX.onecard) {
+    addTyreButton(menu, row, info);
+    return;
+  }
+  addTyresAndUpgrades(menu, row, { ...info, upgrade: () => showSeriesUpgrade(menu, info.car,
+    info.again, '◀ BACK TO THE CARD') });
 }
 
 /**
@@ -526,7 +614,7 @@ function goWords(menu: Menu, info: GoInfo, back: () => void): GoWords {
   const short = !money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '';
   // (only the wrong car stands in the way: a tap offers the right one)
-  const swap = locked || short ? undefined : swapFor(event, car, save.owned);
+  const swap = locked || short || info.isLocked ? undefined : swapFor(event, car, save.owned);
   const blocked = locked || startReason(event, car, save.owned) || short;
   return { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
     + 'START ROUND ' + (round + 1) + ' ▶',

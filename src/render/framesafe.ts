@@ -84,6 +84,14 @@ export function guardStages(ctx: FrameContexts, stages: (() => void)[]) {
   markCarExpected(!ctx.camState.fly);
   // (and the puff pass is expected: render/puffstat.ts)
   beginPuffFrame();
+  // (the base transforms, every frame: a browser that drops a context gives back one without them)
+  if (art.depth === 0) {
+    ctx.pctx.setTransform(ctx.view.dpr, 0, 0, ctx.view.dpr, 0, 0);
+    ctx.pctx.imageSmoothingEnabled = false;
+  }
+  if (screen.depth === 0) {
+    ctx.mainCtx.setTransform(ctx.state.realDpr, 0, 0, ctx.state.realDpr, 0, 0);
+  }
   for (const [number, stage] of stages.entries()) {
     const artBegan = art.depth, screenBegan = screen.depth;
     try {

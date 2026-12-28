@@ -5,6 +5,7 @@
 // story/streetrace.ts (fee, ladder, loan share through story/bank.ts, rep). No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
+import { FIX } from '../core/fixes.ts';
 import { diamondKeyOf, earnsDiamond, isDiamondRound, noFacts } from './diamond.ts';
 import type { RoundFacts } from './diamond.ts';
 import { eventMoney } from './events.ts';
@@ -113,8 +114,19 @@ export function takeEventFee(save: StorySave, event: StoryEvent): boolean {
   if (save.money < fee) return false;
   moveMoney(save, `Event fee - ${event.name}`, -fee);
   save.events = { ...save.events, [event.id]: { ...record, paid: true,
-    dealt: Math.max(save.rep, event.rep) } };
+    dealt: Math.max(save.rep, event.rep), ...(FIX.statlimits ? { four: true } : {}) } };
   return true;
+}
+
+/**
+ * Whether the season under way of an event was entered before ?statlimits (its fee paid then).
+ * @param save the save (none: no season)
+ * @param event the event
+ * @returns true until its last round is done or it is bailed out
+ */
+export function isSeasonBeforeLimits(save: StorySave | null, event: StoryEvent): boolean {
+  const record = save ? recordOf(save, event.id) : null;
+  return !!record && record.paid && !record.four && !isSeasonDone(record, event);
 }
 
 /** What a round pays and gives, worked out and nothing changed. */

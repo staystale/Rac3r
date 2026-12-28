@@ -70,6 +70,8 @@ import { loop } from './game/loop.ts';
 import { bootStage, endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
 import { levelsOf } from './carlevels.ts';
+import { armComeback } from './game/comeback.ts';
+import { COMEBACK_STATS } from './core/comeback.ts';
 import { looksOf } from './upgradelooks.ts';
 import { levelsStoreOf } from './menu/storycars.ts';
 import { wearLook } from './hurtwear.ts';
@@ -291,6 +293,8 @@ window.__game.guide = shared.guide;
 
 addEventListener('resize', () => shared.renderer.resize());
 shared.renderer.resize();
+armComeback();   // (leaving the page and coming back: game/comeback.ts)
+window.__game.comeback = COMEBACK_STATS;
 
 // tap to start — also the gesture an AudioContext will need later
 shared.started = false;

@@ -5,6 +5,7 @@
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
 import { CLOCK, climateOf } from '../world/clock.ts';
+import type { Climate } from '../world/clock.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { FIX } from '../core/fixes.ts';
 import { RAIN_TINT } from '../render/rain.ts';
@@ -27,6 +28,20 @@ export function roundForecasts(event: StoryEvent, record: EventRecord): RoundFor
   });
   return forecastRounds({ eventId: event.id, seriesSeason: record.season, nowS: CLOCK.globalS,
     climates, firstRound: record.places.length });
+}
+
+/**
+ * The forecast of one race that is not a round of a series (a street race, a highway run, a track
+ * day): the weather where and when it would start.
+ * @param seedName what the race is, for the forecast's own seed
+ * @param climate where it is run
+ * @returns the forecast, or none with the switch off or no game clock
+ */
+export function oneForecast(seedName: string, climate: Climate): RoundForecast | undefined {
+  if (!FIX.eventforecast || !CLOCK.isOn) return undefined;
+  return forecastRounds({ eventId: seedName, seriesSeason: 1, nowS: CLOCK.globalS,
+    climates: [climate],
+    firstRound: 0 })[0];
 }
 
 /**

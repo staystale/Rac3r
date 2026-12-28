@@ -134,6 +134,41 @@ export const FIELD_BY_REP: FieldStep[] = [
   { rep: 700, front: 1, slowest: 0.48, share: 1.5 },
   { rep: 900, front: 1, slowest: 0.62, share: 1.5 },
 ];
+/** How far a field's cars are built by the rep it is for (?statlimits). */
+interface BuildStep { rep: number; front: number; last: number; bow: number }
+
+// ?statlimits: HOW MUCH OF A FIELD IS UPGRADED BY REP (owner 12-27: early "stock cars are more
+// suitable, but there's probably still people in your class with more upgraded cars", late "you
+// have to have them upgraded as well to keep up"); straight lines between the rows. front: how far
+// from stock to the event's limit the front cars are built (1: all the way, on all four stats).
+// last: the slowest driver's car, as a part of that (below 0: slower than the middle stock car,
+// so a weak one as it left the shop). bow: 1 spreads the rest evenly between the
+// two; more keeps most of the field near the last car, with a few well upgraded ones
+export const BUILD_BY_REP: BuildStep[] = [
+  { rep: 0, front: 0.45, last: -0.5, bow: 2 },
+  { rep: 150, front: 0.5, last: -0.3, bow: 1.6 },
+  { rep: 400, front: 0.65, last: 0.3, bow: 1.2 },
+  { rep: 700, front: 0.85, last: 0.6, bow: 1 },
+  { rep: 900, front: 0.95, last: 0.7, bow: 1 },
+];
+
+/**
+ * How far a field's cars are built, by place (?statlimits).
+ * @param rep the rep it is for
+ * @param field the drivers (blendOfField)
+ * @returns each place's part of the way from stock to the limit
+ */
+function buildParts(rep: number, field: readonly BlendDriver[]): number[] {
+  const rows = BUILD_BY_REP, held = Math.min(rows[rows.length - 1].rep, Math.max(0, rep));
+  const index = Math.max(1, rows.findIndex((row) => held <= row.rep));
+  const low = rows[index - 1], high = rows[index], along = (held - low.rep) / (high.rep - low.rep);
+  const between = (key: 'front' | 'last' | 'bow') => low[key] + (high[key] - low[key]) * along;
+  const front = between('front'), last = between('last'), bow = between('bow');
+  const slowest = Math.min(...field.map((each) => each.point));
+  return field.map(({ point }) => front * (last + (1 - last)
+    * (slowest < 1 ? (point - slowest) / (1 - slowest) : 1) ** bow));
+}
+
 // the most two neighbours stand apart in a small field, on the climb
 const STEP_MOST = 0.13;
 
@@ -348,6 +383,15 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
     low = middleStock(pool, ground);
     high = low * share;
   }
+  let aims = field.map(({ point }, place) => (slots.includes(place) ? high
+    : low + (high - low) * point));
+  if (graded.suspension !== undefined && !isFolk) {
+    // (?statlimits: up to the middle car's figure at the event's limit)
+    const most = middleOf(pool.map((entry) => carRangeOf(graded, entry)?.[1] ?? 0));
+    aims = buildParts(Math.max(rep, event.rep), field)
+      .map((part) => low * Math.max(1, most / low) ** part);
+    high = Math.max(...aims);
+  }
   // (the models whose best build comes nearest the figure, each once before any comes twice)
   const cars = slowEnough(pool, graded, high);
   const reachOf = (entry: string) => {
@@ -359,9 +403,7 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
   const near = ranked.filter(({ reach }) => reach >= ranked[0].reach * (1 - NEAR_FIGURE)).length;
   return { ...graded, pool: cars,
     quick: ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry),
-    pick: slots.map((unused, order) => front.pick[0] + order),
-    aims: field.map(({ point }, place) => (slots.includes(place) ? high
-      : low + (high - low) * point)) };
+    pick: slots.map((unused, order) => front.pick[0] + order), aims };
 }
 
 /**
@@ -409,6 +451,38 @@ const STREET_REACH = 0.15;
 export interface StreetBlend { tune: AiTune; front: AiFront }
 
 /**
+ * Where a street race's drivers stand on the climb: the field's centre, the slowest and quickest
+ * driver's reach, and each driver's share of that reach (shuffled by the race's key).
+ * @param race the race: its key, rivals and the rep it was dealt at
+ * @returns the centre, the least and the most, and the shares by place
+ */
+function streetSpread(race: { key: number; rivals: number; rampRep: number }):
+{ centre: number; least: number; most: number; along: number[] } {
+  const { key, rivals } = race;
+  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
+  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
+  let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
+  const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+  const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));
+  for (let i = along.length - 1; i > 0; i--) {
+    const swap = Math.floor(rnd() * (i + 1));
+    [along[i], along[swap]] = [along[swap], along[i]];
+  }
+  return { centre, least, most, along };
+}
+
+/**
+ * The ranks of a street race's rivals (?allblend): each driver's place on the climb, as blendStreet
+ * deals it, in the rank words the events use.
+ * @param race the race: its key, rivals and the rep it was dealt at
+ * @returns the ranks, one per rival
+ */
+export function streetRanks(race: { key: number; rivals: number; rampRep: number }): Rank[] {
+  const { least, most, along } = streetSpread(race);
+  return along.map((part) => rankAt(least + (most - least) * part));
+}
+
+/**
  * A street race's field, graded (?allblend): the drivers evenly from a little slower to a little
  * quicker than its deal (which climbs with the rep by itself, from the beginners' floor), their
  * cars from the class's middle stock figure up in step to the share of the field's step, no build
@@ -427,16 +501,8 @@ export interface StreetBlend { tune: AiTune; front: AiFront }
 export function blendStreet(race: { key: number; rivals: number; rampRep: number; tune: AiTune },
   diff: number, mates: readonly string[], band: string,
   share = fieldStepAt(race.rampRep).share): StreetBlend {
-  const { key, rivals, tune } = race;
-  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
-  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
-  let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
-  const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
-  const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));
-  for (let i = along.length - 1; i > 0; i--) {
-    const swap = Math.floor(rnd() * (i + 1));
-    [along[i], along[swap]] = [along[swap], along[i]];
-  }
+  const { tune } = race;
+  const { centre, least, most, along } = streetSpread(race);
   const low = middleStock(mates, 'tarmac');
   // (the race's own dials - its little variation, a rougher field - moved along the climb)
   const middle = climbDials(diff, centre);

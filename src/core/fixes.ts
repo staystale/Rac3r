@@ -135,6 +135,11 @@ export const FIX = {
   // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
+  // ?flyjoin=1 (needs ?flysharp=1): on the way to the home the weather has moved all the way
+  // to the home's early in the trip and the strips are painted after that, so the ground does not
+  // change shade at the join where the strips take over from the live view
+  flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -639,6 +644,20 @@ export const FIX = {
   // warns for the last event card opened (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
+  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
+  // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
+  // the rivals are at the top, not under MORE INFO; off, the cards are as before
+  onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
+  // could only upgrade to the same limits of the class", "progressive limits"): an event has one
+  // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
+  // levels over the class's best stock car the later it opens (story/events.ts LEVELS_OVER_STOCK);
+  // rivals get SUSPENSION and DRIVETRAIN levels too, and more of them are upgraded late than early
+  // (story/fieldblend.ts BUILD_BY_REP); QUALITY has no limit
+  statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
+    && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
+    && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),
@@ -735,4 +754,8 @@ export const FIX = {
   // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
   // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
+  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
+  // track day) pauses the game as the || button does, so it waits on the pause menu
+  // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
+  awaypause: atLoad('awaypause'),
 };
