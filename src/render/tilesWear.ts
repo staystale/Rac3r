@@ -1,6 +1,6 @@
 // The ground tiles and the wear (tiles.ts): wear is painted into the tiles, so worn cells mark the
 // tiles over them stale, to be repainted within the frame budget.
-import { WEAR_CELL, wearDirty, wearEpoch } from "../world/wear.ts";
+import { WEAR_CELL, wearDirty, wearDirtySlow, wearEpoch } from "../world/wear.ts";
 import { groundDirtyAreas } from "../world/puddles.ts";
 import type { Tile, View } from "./types.ts";
 
@@ -19,6 +19,9 @@ export interface WearTiles {
 // showing until repainted within TILE_BUDGET. Dirty cells are drained at most every WEAR_DRAIN s,
 // which batches a drift that changes many cells into one repaint of the tiles involved.
 const WEAR_DRAIN = 0.15;
+// ?rainpaint: s between two batches of squares of a puddle drying away (one small square each)
+const SLOW_DRAIN = 0.75;
+let slowDrainT = 0;
 
 /**
  * Marks the tiles over the dirty wear cells stale, and clears the dirty list.
@@ -96,7 +99,21 @@ export function drainWear(tcx: WearTiles, wallDt: number,
       if (tcx.WORN_TILES.has(tile.c)) tile.stale = true;
     }
     wearDirty.length = 0;
+    wearDirtySlow.length = 0;
     return;
+  }
+  if (wearDirtySlow.length) {
+    slowDrainT += wallDt;
+    if (slowDrainT >= SLOW_DRAIN) {
+      slowDrainT = 0;
+      const seen = new Set(wearDirty);
+      for (const cell of wearDirtySlow) {
+        if (seen.has(cell)) continue;
+        seen.add(cell);
+        wearDirty.push(cell);
+      }
+      wearDirtySlow.length = 0;
+    }
   }
   if (groundDirtyAreas.length) staleCoverAreas(tcx, zOfStep);
   state.wearDrainT += wallDt;

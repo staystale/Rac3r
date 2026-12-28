@@ -12,7 +12,7 @@
 //   --part menus   the Story home, its screens and the fly to it (GPU=1: real graphics)
 //   --dump         prints each picture as "PNG <name> <base64>" (JPEG bytes)
 // The parts exit 1 on a failure.
-import { startServer, launchBrowser } from './lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from './lib/browser.mjs';
 import { installDeterminism } from './lib/determinism.mjs';
 
 const partAt = process.argv.indexOf('--part');
@@ -172,7 +172,7 @@ async function openOnce(args, view, query, options = {}) {
   if (options.isSeeded) await page.addInitScript(installDeterminism);
   if (options.save) await page.addInitScript((save) => localStorage.setItem('carsim.story.v1',
     JSON.stringify({ v: 1, backedOut: true, save })), options.save);
-  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}`);
+  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${query}${extraQuery()}`);
   try {
     await page.waitForFunction(() => !!window.__game, null, { polling: 50, timeout: 90000 });
   } catch (error) {
