@@ -46,14 +46,15 @@ if (!off('NOTEMP')) car.tyreT = [...row.tyre.tempC];
 const traits = aiTraits(2, 0, 6, 1, climbDials(2, +alongArg));
 car.mods.power *= traits.power ?? 1;
 const drv = createAIDriver(L.LEVEL, traits);
-if (process.env.PLAN) {
-  const path = drv.main, plan = profileOf(path, car.spec, path, planBrakeOf(path, traits), traits.paceK);
+function printPlan() {
+  const path = drv.state.path, plan = profileOf(path, car.spec, path, planBrakeOf(path, traits), traits.paceK);
   for (let i = 250; i < 305; i += 2) {
     const pt = path.pts[i];
     console.log(`PLAN idx ${i} s ${(pt.dist ?? i * path.sp).toFixed(0)} off ${(pt.off ?? 0).toFixed(1)} R ${pt.R.toFixed(0)} mu ${pt.mu.toFixed(2)} edge ${pt.edge ?? '-'} muPlan ${path.muPlan ? path.muPlan[i].toFixed(2) : '-'} plan ${(plan[i] * 3.6).toFixed(0)} km/h`);
   }
   console.log('PLAN car grip', JSON.stringify(carGrip(car.spec)), 'sp', path.sp);
 }
+let planned = !process.env.PLAN;
 
 /** the distance to the nearest track segment OTHER than the one the measure picked (a doubled-back part) */
 function otherPart(x, y, mainSeg) {
@@ -73,6 +74,7 @@ while (t < 400 && laps.length < 3) {
   L.applyGround(car, PHYSICS_STEP_SECONDS);
   const input = drv.drive(car, PHYSICS_STEP_SECONDS);
   step(car, input, PHYSICS_STEP_SECONDS);
+  if (!planned && drv.state.path) { planned = true; printPlan(); }
   t += PHYSICS_STEP_SECONDS; stepNo++;
   const q = querySubtrack(st, car.x, car.y);
   if (prev !== null && isFinite(q.dist) && prev > st.totalDist - 60 && q.trackDist < 60) {
