@@ -22,45 +22,49 @@ await gotoGame(page, server.url + query);
 await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
 await page.waitForTimeout(4000);
 
-/** The sheet: ranks across, six different drivers down, one car model, drawn by the game. */
+/** The sheet: for each model a block, ranks across, drivers down, drawn by the game. */
 async function sheet() {
-  const data = await page.evaluate(async ([ranks, carId, scene, first, deep]) => {
+  const data = await page.evaluate(async ([ranks, models, scene, first, deep, zoom]) => {
     const R = await import('/src/rivallooks.ts'), C = await import('/src/cars.ts');
     const { DRIVER_NAMES, STREET_NAMES } = await import('/src/drivernames.ts');
     const names = scene === 'street' ? STREET_NAMES : DRIVER_NAMES, g = window.__game;
-    const cols = ranks.map((rank, col) => {
+    const blocks = models.map((carId) => ranks.map((rank, col) => {
       const rivals = Array.from({ length: deep }, (unused, row) => ({ carId, scene, type: rank,
         name: names[(first + col * deep + row) % names.length] }));
-      return R.liveriesOf(rivals, '#c8302c').map((livery, row) => ({ livery, name:
-        rivals[row].name, pic: g.renderer.pixelCarWithWheels(C.applyLivery(C.spec(carId),
-          { ...livery, num: 10 + row + col * deep })).c }));
-    });
-    const shortest = Math.max(...cols.flat().map(({ pic }) => pic.height));
-    const colW = Math.floor(780 / ranks.length), zoom = Math.floor((colW - 8) / shortest);
-    const cellH = Math.max(...cols.flat().map(({ pic }) => pic.width)) * zoom + 10;
+      return R.liveriesOf(rivals, '#c8302c').map((livery, row) => g.renderer.pixelCarWithWheels(
+        C.applyLivery(C.spec(carId), { ...livery, num: 10 + row + col * deep })).c);
+    }));
+    const pics = blocks.flat(2);
+    const colW = Math.max(...pics.map((pic) => pic.height)) * zoom + 14;
+    const rowH = Math.max(...pics.map((pic) => pic.width)) * zoom + 10;
     const out = document.createElement('canvas');
-    out.width = 780; out.height = 40 + deep * cellH;
+    out.width = colW * ranks.length * models.length + 20 * (models.length - 1);
+    out.height = 64 + deep * rowH;
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#4a4e56'; ctx.fillRect(0, 0, out.width, out.height);
     ctx.imageSmoothingEnabled = false; ctx.textAlign = 'center';
-    cols.forEach((col, ci) => {
-      const mid = ci * colW + colW / 2;
-      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (ranks[ci].length > 6 ? 15 : 17) + 'px sans-serif';
-      ctx.fillText(ranks[ci], mid, 26);
-      col.forEach(({ pic }, row) => {
-        ctx.save();
-        ctx.translate(mid - pic.height * zoom / 2, 40 + row * cellH + pic.width * zoom);
-        ctx.rotate(-Math.PI / 2);
-        ctx.drawImage(pic, 0, 0, pic.width * zoom, pic.height * zoom);
-        ctx.restore();
+    blocks.forEach((block, bi) => {
+      const left = bi * (colW * ranks.length + 20);
+      ctx.fillStyle = '#ffd24a'; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(models[bi], left + colW * ranks.length / 2, 16);
+      block.forEach((column, ci) => {
+        const mid = left + ci * colW + colW / 2;
+        ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (ranks[ci].length > 6 ? 11 : 13)
+          + 'px sans-serif';
+        ctx.fillText(ranks[ci], mid, 44);
+        column.forEach((pic, row) => {
+          ctx.save();
+          ctx.translate(mid - pic.height * zoom / 2, 56 + row * rowH + pic.width * zoom);
+          ctx.rotate(-Math.PI / 2);
+          ctx.drawImage(pic, 0, 0, pic.width * zoom, pic.height * zoom);
+          ctx.restore();
+        });
       });
     });
-    return { url: out.toDataURL('image/png').split(',')[1], liveries: cols.map((col) =>
-      col.map(({ name, livery }) => [name, livery.paint, livery.trim, livery.third, livery.rims,
-        Object.keys(livery.stickers).length])) };
-  }, [RANKS, MODELS[0], SCENE, Number(process.env.FIRST ?? 0), 6]);
-  console.log('PIC ranks-sheet-' + SCENE + ' ' + data.url);
-  console.log(JSON.stringify(data.liveries));
+    return out.toDataURL('image/png').split(',')[1];
+  }, [RANKS, MODELS, SCENE, Number(process.env.FIRST ?? 0), Number(process.env.DEEP ?? 3),
+    Number(process.env.ZOOM ?? 4)]);
+  console.log('PIC ranks-sheet-' + SCENE + ' ' + data);
 }
 
 /** Waits for the grid to be on the road and takes the phone-sized picture. */
