@@ -34,7 +34,8 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { LADDER, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
+import { LADDER, captionOf, ownedHome, setViewedHome, startHome } from '../story/homes.ts';
+import { houseNumberOf } from '../game/racenumber.ts';
 import { showHomeView } from './homeview.ts';
 import type { ViewWays } from './homeview.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
@@ -227,7 +228,7 @@ function standCars(menu: Menu): void {
 /** The caption under the scene: the home. */
 function addCaption(menu: Menu): HTMLElement {
   const cap = addElement(menu.root, 'div', '', 'hcap');
-  addElement(cap, 'div', startHome().caption);
+  addElement(cap, 'div', captionOf(startHome(), houseNumberOf(menu.profile)));
   return cap;
 }
 

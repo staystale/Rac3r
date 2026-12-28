@@ -1448,6 +1448,20 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   const junk2 = S.sanitise({ ...JSON.parse(JSON.stringify(own)), home: 'the moon' });
   check('homebuy: a home that is not one of the homes is dropped (the Carstle is not for a save yet)',
     !junk.home && !junk2.home);
+  // the house number is the race number: the words follow it, one source
+  const RN = await import('../src/game/racenumber.ts');
+  const caps = (num) => HM.LADDER.map((home) => HM.captionOf(home, num));
+  check('homebuy: the caravan reads PLOT and the race number, the others NUMBER', caps(43)[0]
+    === 'STATIC CARAVAN · PLOT 43' && caps(43)[1] === 'FLAT · NUMBER 43' && caps(7)[6]
+    === 'THE CARSTLE · NUMBER 7');
+  check('homebuy: 1, 2 and 3 digits all read whole and change at once with the number',
+    caps(7)[1] === 'FLAT · NUMBER 7' && caps(43)[1] === 'FLAT · NUMBER 43' && caps(123)[1]
+    === 'FLAT · NUMBER 123' && caps(7)[1] !== caps(43)[1]);
+  check('homebuy: no number picked or dealt yet: the plain name, and nothing is dealt for it',
+    caps(0).every((words, index) => words === HM.LADDER[index].name)
+    && RN.houseNumberOf({}) === 0);
+  check('homebuy: the number is the picked one, else the dealt one', RN.houseNumberOf({ raceNum: 12,
+    dealtNum: 40 }) === 12 && RN.houseNumberOf({ dealtNum: 40 }) === 40);
   // the mortgage: its own commit
   const owe = S.newSave('game');
   owe.rep = 534;

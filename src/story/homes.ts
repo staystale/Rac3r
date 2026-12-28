@@ -96,6 +96,19 @@ export const startHome = (): Home => LADDER.find((home) => home.id
   === (FIX.homeshow || viewedHome() || ownedHome().id)) ?? HOMES[0];
 
 /**
+ * The line under a home: its name and your house number, which is your race number (?homebuy; off,
+ * the home's own caption, the caravan's PLOT 14). No number picked or dealt yet: the plain name.
+ * @param home the home
+ * @param raceNumber your race number, 0 for none
+ * @returns the words
+ */
+export function captionOf(home: Home, raceNumber: number): string {
+  if (!FIX.homebuy) return home.caption;
+  if (!(raceNumber > 0)) return home.name;
+  return home.name + ' · ' + (home.id === 'caravan' ? 'PLOT ' : 'NUMBER ') + raceNumber;
+}
+
+/**
  * What a home holds, in the words of its row and its card.
  * @param home the home
  * @returns the words

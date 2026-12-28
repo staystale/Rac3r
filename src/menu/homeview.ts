@@ -7,7 +7,8 @@
 import { addElement, addButton } from './widgets.ts';
 import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
-import { holdsText } from '../story/homes.ts';
+import { captionOf, holdsText } from '../story/homes.ts';
+import { houseNumberOf } from '../game/racenumber.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
 import { MORTGAGE } from '../story/bank.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -58,7 +59,7 @@ function startCard(menu: Menu, home: Home): HTMLElement {
   addStrip(menu);
   const box = addElement(menu.root, 'div', '', 'hmenu');
   const cap = addElement(menu.root, 'div', '', 'hcap');
-  addElement(cap, 'div', home.caption);
+  addElement(cap, 'div', captionOf(home, houseNumberOf(menu.profile)));
   followView(menu, box, () => fit(menu, box, cap));
   const refit = () => {
     if (box.isConnected) fit(menu, box, cap);

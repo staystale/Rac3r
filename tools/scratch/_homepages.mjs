@@ -25,6 +25,11 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
     isMobile: true, hasTouch: true });
   // (the start save goes in once: a reload must find the save the game wrote)
+  await context.addInitScript((number) => {
+    if (number && !localStorage.getItem('carsim.profile.v1')) {
+      localStorage.setItem('carsim.profile.v1', JSON.stringify({ raceNum: number, name: 'RACER' }));
+    }
+  }, Number(process.env.RACENUM || 0));
   await context.addInitScript((data) => {
     if (!localStorage.getItem('carsim.story.v1')) {
       localStorage.setItem('carsim.story.v1', JSON.stringify(data));
@@ -57,7 +62,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await shot('1-homes');
   // the other homes on view first (BACK each time: the caravan park comes back, nothing saved)
   const open = async (id) => {
-    await page.locator('#menu button', { hasText: new RegExp('^' + id, 'i') }).first().click();
+    await page.locator('#menu button', { hasText: new RegExp('^(THE )?' + id, 'i') }).first().click();
     await page.waitForFunction(`window.__game.level.id === 'storyhub-${id}' && document.querySelector('.hmenu')`,
       null, { timeout: 120000 });
   };
