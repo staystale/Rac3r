@@ -294,17 +294,12 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
-  // ?runrep=1 (needs ?storymoney; owner 12-28 "longer runs can offer more rep"): a highway run of
-  // 7 km or more gives at least 3 rep, 11 km or more at least 4 (story/highwayrun.ts
-  // RUN_REP_BY_KM), never less than now; the pay and the first run are as before; off, as before
+  // ?runrep=1 (needs ?storymoney): a longer highway run gives more rep (story/highwayrun.ts)
   runrep: atLoad('runrep') && atLoad('storymoney'),
-  // ?streetclimb=1 (needs ?streetraces, ?careerramp, ?allblend; owner 12-28 "yes"): Story street
-  // races climb with the player's rank - the field a range of ranks round the events' middle, the
-  // prize a smooth climb from 720 to 87,500 at rank EXPERT (story/streetclimb.ts); off, as before
+  // ?streetclimb=1: Story street races climb with your rank, field and prize (streetclimb.ts)
   streetclimb: atLoad('streetclimb') && atLoad('streetraces') && atLoad('careerramp')
     && atLoad('allblend'),
-  // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player
-  // would be refused in (a rally car in a hatch cup): story/legalbuild.ts; off, nothing changes
+  // ?inclass=1 (Story EVENTS): no rival's build is one the player is refused in (legalbuild.ts)
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
   // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
