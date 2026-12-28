@@ -121,7 +121,10 @@ async function fly(page, label, button, client) {
   const swapAt = marks.find((one) => one[1] === 'level')[0];
   if (process.env.PROFILE) {
     const { profile } = await client.send('Profiler.stop');
-    printLongest(profile, origin, tasks, swapAt);
+    // (PROFILE=live: the longest task after the layer is gone, the live landing; else after the swap)
+    const goneAt = marks.filter((one) => one[1] === 'cover gone').map((one) => one[0]).pop();
+    printLongest(profile, origin, tasks, process.env.PROFILE === 'live' && goneAt ? goneAt - 500
+      : swapAt);
   }
   const swap = tasks.filter(([start, long]) => start <= swapAt && start + long >= swapAt - 400);
   console.log(`${label}: ${until - from} ms, ${gaps.length} frames, median `
