@@ -78,11 +78,37 @@ for (const key of KEYS) for (const driven of [false, true]) {
     }
   }
   report(barrierHits.length === 0, tag + 'no solid barrier point on the road' + (barrierHits.length ? ': ' + barrierHits.slice(0, 6).join(' ') : ''));
-  // bridges: where the road is over the moat, a deck lies under it
-  const decks = (level.props || []).filter((prop) => prop.kind === 'drawbridge' && prop.rot !== undefined && prop.w > 9);
-  const inMoat = (x, y) => (y > -68 && y < -59 && Math.abs(x) < 50) || (Math.abs(x) > 40 && Math.abs(x) < 50 && y > -68 && y < 7);
-  const bare = points.filter((point) => inMoat(point.x, point.y) && !decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.h, h: deck.w, rot: (deck.rot || 0) + Math.PI / 2 }, point.x, point.y) === 0));
-  report(bare.length === 0, tag + 'the road over the moat is all on a deck (' + decks.length + ' decks, ' + bare.length + ' points bare)');
+  // the moat is ONE closed ring of the game's own water (covers, permanent) in ONE ditch (a ring
+  // bump), unbroken but under the decks; every deck reaches both banks; the road over the ditch is
+  // on a deck
+  const ringBump = (level.bumps || []).find((bump) => bump.kind === 'ring');
+  const moatWaters = (level.covers || []).filter((cover) => cover.water && cover.cover === 'wet');
+  const outline = (px, py) => {
+    const gapX = Math.abs(px) - 45, gapY = Math.abs(py + 28.75) - 34.75;
+    return Math.abs(Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0)) + Math.min(Math.max(gapX, gapY), 0));
+  };
+  const inCover = (cover, px, py) => cover.shape === 'ellipse'
+    ? Math.hypot(px - cover.x, py - cover.y) <= cover.w / 2 + 0.05
+    : Math.abs(px - cover.x) <= cover.w / 2 + 0.05 && Math.abs(py - cover.y) <= cover.h / 2 + 0.05;
+  const decks = (level.props || []).filter((prop) => prop.kind === 'drawbridge');
+  const onDeck = (px, py) => decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.w, h: deck.h, rot: deck.rot || 0 }, px, py) === 0);
+  const ringPoints = [];
+  const loop = [[-45, -63.5], [45, -63.5], [45, 6], [-45, 6]];
+  loop.forEach(([fx, fy], i) => {
+    const [tx, ty] = loop[(i + 1) % 4], steps = Math.round(Math.hypot(tx - fx, ty - fy));
+    for (let step = 0; step < steps; step++) ringPoints.push([fx + (tx - fx) * step / steps, fy + (ty - fy) * step / steps]);
+  });
+  const dry = ringPoints.filter(([px, py]) => !moatWaters.some((cover) => inCover(cover, px, py)) && !onDeck(px, py));
+  report(!!ringBump && moatWaters.length >= 8 && dry.length === 0, tag + 'the moat is one closed ring: ' + moatWaters.length
+    + ' water covers and one ditch bump, ' + dry.length + ' points of its middle line neither water nor under a deck'
+    + (dry.length ? ' (first ' + dry.slice(0, 3).map((point) => point.map(Math.round).join(',')).join(' ') + ')' : ''));
+  const reaches = decks.every((deck) => {
+    const ends = deck.rot ? [[deck.x - deck.h / 2, deck.y], [deck.x + deck.h / 2, deck.y]] : [[deck.x, deck.y - deck.h / 2], [deck.x, deck.y + deck.h / 2]];
+    return ends.every(([ex, ey]) => outline(ex, ey) >= 4.75);
+  });
+  report(decks.length >= 1 && reaches, tag + 'every deck (' + decks.length + ') reaches past both lips');
+  const wet = points.filter((point) => outline(point.x, point.y) < 4.75 && !onDeck(point.x, point.y));
+  report(wet.length === 0, tag + 'the road over the ditch is all on a deck (' + wet.length + ' points off one)');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
   const crosses = lane && points.some((point) => Math.abs(point.y - lane.pts[0][1]) < lane.width / 2 && point.x > lane.pts[0][0]);
@@ -103,7 +129,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const badTrees = [];
   for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
     const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
-    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3);
+    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < 7.75;
     const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
     const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y) < ROAD_HALF_M + 2);
     if (onStructure || onWater || onZone || onRoad) badTrees.push(Math.round(tree.x) + ',' + Math.round(tree.y));

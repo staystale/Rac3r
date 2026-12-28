@@ -1,0 +1,185 @@
+// world/levels/homes/carstlemoat.ts - THE CARSTLE'S MOAT AS GROUND (?carstle): one ring of water
+// at the bottom of a steep ditch round the castle, as the game lays its own water and its own
+// heights: the ditch is ONE terrain bump (world/terrain.ts 'ring', swept round the outline, flat
+// floor, steep sin^2 walls up to a lip at ground level), the water is the game's standing water
+// (covers with water: true - permanent, as the fords are), a stone bank is painted along each lip,
+// and the crossings (bridge decks, the gatehouse's) are flat strips cut out of the ditch so a deck
+// is level lip to lip. Metres, y down. Only the Carstle's own scenes use it, with ?carstle.
+import { arcPoints } from '../tcgeo.ts';
+import type { Bump, Cover, Paint, Point, Prop } from '../../types.ts';
+
+/** A crossing: the strip of ground a deck lies on (its middle and half sizes, m). */
+export interface Crossing {
+  x: number; y: number; halfX: number; halfY: number;
+  /** the way a car crosses: along y (over the north or south side) or x (west or east) */
+  travel: 'x' | 'y';
+}
+
+// the ring's outline (the water's middle line): x +-45, from y -63.5 to y 6 (the front is a band
+// the gatehouse's bridge crosses, between the wall's foot and the car yard's first row)
+export const RING = { halfX: 45, north: -63.5, south: 6 };
+// m: the floor's half width, the lip's half width (the bank), the depth (the steepest the system
+// carries cleanly; tools/scratch tests set it), the water's half width on the floor
+export const DITCH = { floorM: 3, lipM: 4.75, depthM: 1.5, waterHalfM: 4 };
+// the water's cover
+const WATER_COVER = 'wet';
+// the stone bank: its colour and line width (m)
+const BANK_INK = '#8d8a80', BANK_LW = 0.55;
+
+const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
+
+/**
+ * The ditch as one bump.
+ * @param crossings the flat strips (decks) cut out of it
+ * @returns the bump
+ */
+export function ditchBump(crossings: Crossing[]): Bump {
+  return { kind: 'ring', x: 0, y: middleY, len: 2 * RING.halfX, wid: highY, r0: DITCH.floorM,
+    R: DITCH.lipM, h: DITCH.depthM, rot: 0,
+    cuts: crossings.map((one) => [one.x, one.y - middleY, one.halfX, one.halfY]) };
+}
+
+/**
+ * Splits a long thin rectangle where crossings lie across it.
+ * @param rect the piece: its middle and size (m)
+ * @param isAlongX whether its long side runs along x
+ * @param crossings the strips to leave out
+ * @returns the pieces that remain
+ */
+function splitAround(rect: { x: number; y: number; w: number; h: number }, isAlongX: boolean,
+  crossings: Crossing[]): { x: number; y: number; w: number; h: number }[] {
+  const from = isAlongX ? rect.x - rect.w / 2 : rect.y - rect.h / 2;
+  const to = isAlongX ? rect.x + rect.w / 2 : rect.y + rect.h / 2;
+  const holes = crossings.filter((one) => Math.abs(isAlongX ? one.y - rect.y : one.x - rect.x)
+    < (isAlongX ? rect.h : rect.w) / 2 + (isAlongX ? one.halfY : one.halfX))
+    .map((one) => isAlongX ? [one.x - one.halfX, one.x + one.halfX]
+      : [one.y - one.halfY, one.y + one.halfY]).sort((one, two) => one[0] - two[0]);
+  const pieces: { x: number; y: number; w: number; h: number }[] = [];
+  let at = from;
+  for (const [start, end] of [...holes, [to, to]]) {
+    if (start - at > 0.2) {
+      pieces.push(isAlongX ? { x: (at + start) / 2, y: rect.y, w: start - at, h: rect.h }
+        : { x: rect.x, y: (at + start) / 2, w: rect.w, h: start - at });
+    }
+    at = Math.max(at, end);
+  }
+  return pieces;
+}
+
+/**
+ * The water: the ring's four sides and its four rounded corners, as the game's scenery water
+ * (permanent), left out under the crossings.
+ * @param crossings the decks
+ * @returns the covers
+ */
+export function moatCovers(crossings: Crossing[]): Cover[] {
+  const wide = 2 * DITCH.waterHalfM, long = 2 * RING.halfX;
+  const sides = [
+    { x: 0, y: RING.north, w: long, h: wide, along: true },
+    { x: 0, y: RING.south, w: long, h: wide, along: true },
+    { x: -RING.halfX, y: middleY, w: wide, h: highY, along: false },
+    { x: RING.halfX, y: middleY, w: wide, h: highY, along: false },
+  ];
+  const covers: Cover[] = [];
+  for (const side of sides) {
+    for (const piece of splitAround(side, side.along, crossings)) {
+      covers.push({ ...piece, cover: WATER_COVER, water: true, shape: 'rect' });
+    }
+  }
+  for (const x of [-RING.halfX, RING.halfX]) for (const y of [RING.north, RING.south]) {
+    covers.push({ x, y, w: wide, h: wide, cover: WATER_COVER, water: true, shape: 'ellipse' });
+  }
+  return covers;
+}
+
+/**
+ * The stone bank: a line along the outer lip (rounded at the corners) and one along the inner lip,
+ * left out where a crossing lies.
+ * @param crossings the decks
+ * @returns the painted lines
+ */
+export function bankPaint(crossings: Crossing[]): Paint[] {
+  const outer: Point[] = [];
+  const reach = DITCH.lipM, corner = (centre: Point, from: number) =>
+    outer.push(...arcPoints(centre, reach, from, from + 90, 10));
+  corner([RING.halfX, RING.north], 270);
+  corner([RING.halfX, RING.south], 0);
+  corner([-RING.halfX, RING.south], 90);
+  corner([-RING.halfX, RING.north], 180);
+  const inner: Point[] = [[-RING.halfX + reach, RING.north + reach],
+    [RING.halfX - reach, RING.north + reach], [RING.halfX - reach, RING.south - reach],
+    [-RING.halfX + reach, RING.south - reach]];
+  const lines: Paint[] = [];
+  for (const loop of [outer, inner]) {
+    const dense = denseLoop(loop);
+    let run: Point[] = [];
+    for (const point of dense) {
+      const isCut = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX
+        && Math.abs(point[1] - one.y) < one.halfY);
+      if (isCut) {
+        if (run.length > 1) lines.push(line(run));
+        run = [];
+      } else run.push(point);
+    }
+    if (run.length > 1) lines.push(line(run));
+  }
+  return lines;
+}
+
+/** @returns a painted line through the points */
+const line = (pts: Point[]): Paint => ({ kind: 'line', x: 0, y: 0, lw: BANK_LW, ink: BANK_INK, pts });
+
+/**
+ * A closed outline with a point every metre or so.
+ * @param loop the corners
+ * @returns the points, ending where it began
+ */
+function denseLoop(loop: Point[]): Point[] {
+  const out: Point[] = [];
+  loop.forEach(([fromX, fromY], i) => {
+    const [toX, toY] = loop[(i + 1) % loop.length];
+    const steps = Math.max(1, Math.round(Math.hypot(toX - fromX, toY - fromY)));
+    for (let step = 0; step < steps; step++) {
+      out.push([fromX + (toX - fromX) * step / steps, fromY + (toY - fromY) * step / steps]);
+    }
+  });
+  return [...out, out[0]];
+}
+
+/**
+ * The bridge decks as props (their planks and side beams): one for each crossing.
+ * @param crossings the crossings
+ * @returns the props (planks across the way a car goes, the beams along it)
+ */
+export function deckProps(crossings: Crossing[]): Prop[] {
+  return crossings.map((one): Prop => (one.travel === 'y'
+    ? { kind: 'drawbridge', x: one.x, y: one.y, w: 2 * one.halfX, h: 2 * one.halfY }
+    : { kind: 'drawbridge', x: one.x, y: one.y, w: 2 * one.halfY, h: 2 * one.halfX,
+      rot: Math.PI / 2 }));
+}
+
+// m: a deck is this wide across the road (the road's width and a little), and reaches this far
+// past each lip
+const DECK_WIDE_M = 10.6, DECK_PAST_M = 0.5;
+
+/**
+ * The crossings of a track: where its road crosses the ring's outline (a deck there), and the
+ * gatehouse's bridge over the front.
+ * @param line the road's centre line (closed)
+ * @returns the crossings
+ */
+export function crossingsOf(line: Point[]): Crossing[] {
+  const along = DITCH.lipM + DECK_PAST_M, across = DECK_WIDE_M / 2;
+  const found: Crossing[] = [{ x: 0, y: RING.south, halfX: 3.5, halfY: along, travel: 'y' }];
+  line.forEach(([x, y], i) => {
+    const [nextX, nextY] = line[(i + 1) % line.length];
+    const inside = (px: number, py: number) => Math.abs(px) < RING.halfX
+      && py > RING.north && py < RING.south;
+    if (inside(x, y) === inside(nextX, nextY)) return;
+    const isSide = Math.abs(Math.abs(x) - RING.halfX) < Math.abs(Math.abs(y - middleY) - highY / 2);
+    found.push(isSide ? { x: Math.sign(x) * RING.halfX, y, halfX: along, halfY: across,
+      travel: 'x' } : { x, y: y < middleY ? RING.north : RING.south, halfX: across, halfY: along,
+      travel: 'y' });
+  });
+  return found;
+}

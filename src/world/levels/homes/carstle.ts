@@ -42,7 +42,7 @@ function wallPieces(start: number, end: number, gap: number | undefined,
 }
 
 /** @returns the castle: keep, curtain wall, towers, gatehouse and drawbridge */
-export function castle(gaps: WallGaps = {}): Prop[] {
+export function castle(gaps: WallGaps = {}, isRingMoat = false): Prop[] {
   const { x0, x1, y0, y1, thickM, gateHalfM } = WALL;
   const side = (length: number) => ({ w: length, h: thickM, s: 1.2 });
   return [
@@ -59,7 +59,8 @@ export function castle(gaps: WallGaps = {}): Prop[] {
     { kind: 'keep', x: 0, y: -2.6, w: 12, h: 6.4, s: 1.3 },
     { kind: 'roundtower', x: -7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
     { kind: 'roundtower', x: 7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
-    { kind: 'drawbridge', x: 0, y: 4.1, w: 6, h: 8 },
+    // (with the ring moat the bridge is a deck of the crossings, lip to lip: carstlemoat.ts)
+    ...(isRingMoat ? [] : [{ kind: 'drawbridge', x: 0, y: 4.1, w: 6, h: 8 }]),
   ];
 }
 
@@ -143,7 +144,7 @@ export function trees(): Prop[] {
 
 // the ground a tree must stand off (boxes, m): the moat and the castle inside it, the car yard and
 // the gate's approach, the lorry bay, the cage's gravel and the lake
-const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68, y1: 8 }, { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
+const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 }, { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
   { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
   { x0: -69.9, x1: -41.9, y0: 16.2, y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 }];
 

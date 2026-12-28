@@ -9,7 +9,7 @@ import type { Bump, Camber, Level, NatCell, Slope, Subtrack, SubtrackHit } from 
 
 // What a bump profile reads. Every kind always has the fields it uses (the "!" below),
 // but Bump keeps them optional.
-type Shape = Pick<Bump, "r" | "h" | "d" | "len" | "wid" | "amp" | "wave" | "r0" | "R">;
+type Shape = Pick<Bump, "r" | "h" | "d" | "len" | "wid" | "amp" | "wave" | "r0" | "R" | "cuts">;
 type NatFamily = "small" | "medium" | "rolling" | "whoops";
 
 // ---------------------------------------------------------------------------------------------
@@ -93,6 +93,34 @@ Object.assign(bumpKind, {
       return -bump.h! * (1 - sn2 * sn2);
     }
     return 0;
+  },
+});
+// A RING DITCH (a moat, a dry ditch round a place): a rectangle's outline dug into the ground, its
+// flat floor r0 either side of the outline and a sin^2 wall up to the ground at R (as the bowl's,
+// flat into the floor and into the lip), h deep. len x wid is the OUTLINE's size, rot 0. cuts are
+// flat strips where a crossing lies: the ditch rises to ground level over RING_CUT_EASE_M before
+// each, so a deck laid over it is level and a car coming up to it is not thrown.
+const RING_CUT_EASE_M = 2.5;
+Object.assign(bumpKind, {
+  ring: (bump: Shape, along: number, lateral: number): number => {
+    const gapX = Math.abs(along) - bump.len! / 2, gapY = Math.abs(lateral) - bump.wid! / 2;
+    const dist = Math.abs(Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0))
+      + Math.min(Math.max(gapX, gapY), 0));
+    if (dist >= bump.R!) return 0;
+    let depth = bump.h!;
+    if (dist > bump.r0!) {
+      const sn2 = Math.sin((Math.PI / 2) * ((dist - bump.r0!) / (bump.R! - bump.r0!)));
+      depth *= 1 - sn2 * sn2;
+    }
+    for (const cut of bump.cuts ?? []) {
+      const near = Math.hypot(Math.max(Math.abs(along - cut[0]) - cut[2], 0),
+        Math.max(Math.abs(lateral - cut[1]) - cut[3], 0));
+      if (near < RING_CUT_EASE_M) {
+        const cosine = Math.cos((Math.PI / 2) * (near / RING_CUT_EASE_M));
+        depth *= 1 - cosine * cosine;
+      }
+    }
+    return -depth;
   },
 });
 const NO_SLOPE = new Set(['kerb', 'washboard']);   // felt by the suspension only, never a push
@@ -495,7 +523,8 @@ export function prepBumps(list: Bump[]): Bump[] {
     const rot = bump.rot || 0;
     bump.cos = Math.cos(rot); bump.sin = Math.sin(rot);
     const reach = bump.kind === 'hump' || bump.kind === 'dip' ? bump.r!
-      : bump.kind === 'bowl' ? bump.R! + 1 : Math.max(bump.len!, bump.wid!) / 2 + 1;
+      : bump.kind === 'bowl' ? bump.R! + 1 : bump.kind === 'ring'
+        ? Math.hypot(bump.len!, bump.wid!) / 2 + bump.R! + 1 : Math.max(bump.len!, bump.wid!) / 2 + 1;
     bump.reach2 = reach * reach;
   }
   return list;
