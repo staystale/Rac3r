@@ -41,7 +41,7 @@ const parityOf = (eventId: string): number =>
 /**
  * An event with a round on a new track: a grass championship's last round (its final) on Turnip
  * Hollow - every three-round one, and half the two-round ones - and a stock car championship's
- * second round on Shale Night, the same way. Other events are left as they are.
+ * first later round on the stock car oval (else its second round) on Shale Night, the same way. Other events are left as they are.
  * @param event the event (its rounds already mixed)
  * @returns the event, one round's track changed where it applies
  */
@@ -52,7 +52,11 @@ export function withOvalRounds(event: StoryEvent): StoryEvent {
   if (event.kind === 'grass' && event.venues.every((venue) => venue === 'grass-track'))
     return { ...event, venues: event.venues.map((venue, i) => (i === rounds - 1
       ? TURNIP_HOLLOW : venue)) };
-  if (event.kind === 'stock' && event.venues[1] !== SHALE_NIGHT)
-    return { ...event, venues: event.venues.map((venue, i) => (i === 1 ? SHALE_NIGHT : venue)) };
+  if (event.kind === 'stock') {
+    // a round on the stock car oval after the first, else the second round
+    const at = event.venues.findIndex((venue, i) => i >= 1 && venue === 'stock-car');
+    const round = at < 0 ? 1 : at;
+    return { ...event, venues: event.venues.map((venue, i) => (i === round ? SHALE_NIGHT : venue)) };
+  }
   return event;
 }
