@@ -68,6 +68,12 @@ owner set.)
   then the ladder (touring cars, GT, world rally, F1), greyed out in the list until your rep opens
   it, where you are the new face at the front again. By the late career you start near the back in
   everything (12-25).
+- ONE BALANCE RULE FOR EVERY EVENT. What the rivals drive and how well they drive climbs with the rep, so a low event has gentle rivals and a high one quicker rivals in quicker cars. The rule is the same everywhere; the random chance in a race means no two are alike (12-27).
+- RANKS. The rank follows the rep alone and can fall: ROOKIE 150, AMATEUR 400, SEMI-PRO 700, PRO 900, VETERAN 1,100, EXPERT 1,350. Rivals use the same six words. How fast they drive and how many stickers they carry tell you who has been working; the colours need not (12-27).
+- THE SAME LIMITS FOR YOU AND THE RIVALS. An event limits the car class and the ENGINE, BODY, SUSPENSION and DRIVETRAIN levels; QUALITY has none. Both sides get the same numbers, and the pre-race screen lists every one, saying NO LIMIT where there is none (12-27).
+- CHALLENGES. Locals challenge you to prove yourself: six a type (ROOKIE to EXPERT), at the top of each event type's list and opening with rep. Win +30 rep, lose -3, a rematch pays half once a game day (12-28).
+- ONE PRE-RACE SCREEN for every event, street races and highway runs too: weather and grid at the top, rivals, then MORE INFO (limits) and LEVEL UP (12-27).
+- PAUSE WHEN THE APP IS LEFT. Coming back shows the pause menu and a whole picture (12-27).
 - NOT ONE LINE. There is always a choice of what to do next, and every race is a little different.
 - MOMENTS. Some events are only on for a short time (Midnight Meetup): rarer, harder, better paid
   (12-25).
