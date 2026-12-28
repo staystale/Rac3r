@@ -76,7 +76,7 @@ try {
           shiftUp: false, shiftDown: false });
       }, [x, y, deg * Math.PI / 180]);
       await page.evaluate((zm) => window.__game.renderer.debugZoom(zm), zoom);
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(+(process.env.WAITSHOT || 1200));
       await shoot(name);
     }
   }
