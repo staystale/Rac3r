@@ -62,7 +62,7 @@ export function drawPool(painter: PoolPainter, picture: HTMLCanvasElement, x: nu
 // a floodlit level's light (Level.floodlit): how much of the dark its big even oval rubs out in the
 // middle, how strong its warm tone is, the oval's reach past the track as a share of the track's
 // half size (the stands and the outside fall off darker), and each pylon's own soft glow, m
-const FLAT_RUB_ALPHA = 0.48, FLAT_TINT_ALPHA = 0.45;
+const FLAT_RUB_ALPHA = 0.48, FLAT_TINT_ALPHA = 0.12;
 const FLAT_REACH = 2.1, FLAT_MARGIN_M = 8, PYLON_GLOW_M = 9, PYLON_GLOW_ALPHA = 0.55;
 // the oval's centre and half sizes, m, found once for the level
 let flatFor: object | null = null, flatBox = { x: 0, y: 0, halfX: 1, halfY: 1 };

@@ -72,7 +72,8 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'dakar-3': 'DAKAR STAGE',
   'dakar-4': 'DAKAR STAGE', 'dakar-5': 'DAKAR STAGE', 'dakar-6': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
-  'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
+  'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', 'grassoval-meet': 'AUTOGRASS',
+  'grassoval-speedway': 'OVAL · SHALE SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
   'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT', ebisoo: 'DRIFT TRACK',
   'mayhem-drift': 'DRIFT TRACK', 'slidden-drift': 'DRIFT TRACK',
   'knobhill-drift': 'DRIFT TRACK', 'fudji-drift': 'DRIFT TRACK',
@@ -202,8 +203,6 @@ const CAT_THUMBS = 3;
  */
 // (?story: until the licence the Test mode holds the Test Centre only)
 const inCat = (level: Level, catId: string) => {
-  // (?grassovals: its two ovals are reached by level id only)
-  if (FIX.grassovals && level.id.startsWith('grassoval-')) return false;
   if (level.id === 'storyhub') return false;   // (?storyhub: your home is never a track)
   if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
   return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;
