@@ -2,6 +2,7 @@
 // events that used one track for every round, and the heats and the longer final of the events
 // that have only one track to use (grass). An event named after its track keeps that track. A
 // final may go back to a heat's track. Data and two pure lookups.
+import { isNewOval } from './ovalrounds.ts';
 import type { StoryEvent } from './events.ts';
 
 // the new tracks by event, near the old one's length, and the line that spoke of one circuit
@@ -27,7 +28,8 @@ export const withMixedRounds = (event: StoryEvent): StoryEvent => (CHANGES[event
  * @returns true when it does
  */
 export const hasHeats = (event: StoryEvent): boolean => event.kind === 'grass'
-  && event.venues.length > 1 && new Set(event.venues).size === 1;
+  && event.venues.length > 1 && new Set(event.venues.map((venue) => (isNewOval(venue)
+    ? 'grass-track' : venue))).size === 1;
 
 /**
  * The laps of a heat or the final: each heat gives a lap to the final, so the whole event is as

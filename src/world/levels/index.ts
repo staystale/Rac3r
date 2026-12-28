@@ -54,6 +54,7 @@ import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
 import { OLDWOBBLY_LEVELS } from "./oldwobbly-venue.ts";
+import { GRASSOVAL_LEVELS } from "./grassovals-venue.ts";
 import { STADEPRANCE_LEVELS } from "./stadeprance-venue.ts";
 import { BIRDSMESS_LEVELS } from "./birdsmess-venue.ts";
 import { CROSSOVERCROSS_LEVELS } from "./crossovercross-venue.ts";
@@ -424,6 +425,8 @@ export const LEVELS: Level[] = [
   // Old Wobbly, the old Wembley's stock car oval (oldwobbly-venue.ts; passed 11-22), built on
   // first use
   ...OLDWOBBLY_LEVELS,
+  // ?grassovals=1: the speedway night and the grass meeting, by level id only (grassovals-venue.ts)
+  ...(FIX.grassovals ? GRASSOVAL_LEVELS : []),
   // Dieatona's oval and road course (dieatona-venue.ts; passed 11-10), built on first use
   ...DT_LEVELS,
   {

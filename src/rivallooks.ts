@@ -55,7 +55,8 @@ export const typeOfSkill = (skill: number): RivalType => (skill < ROOKIE_SKILL ?
   : skill > PRO_SKILL ? 'pro' : 'amateur');
 
 // the short ovals where cheap cars race; the ovals of the top series
-const BANGER_LEVELS = ['grass-track', 'stock-car', 'oldwobbly'];
+const BANGER_LEVELS = ['grass-track', 'stock-car', 'oldwobbly', 'grassoval-meet',
+  'grassoval-speedway'];
 const BIG_LEVELS = ['naffcar', 'dieatona', 'dieatona-road'];
 
 /**

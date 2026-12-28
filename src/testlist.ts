@@ -14,6 +14,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
+    where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
+    try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
+    wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '

@@ -17,6 +17,7 @@ import { withMoreEvents } from './moreevents.ts';
 import { EARLY_EVENTS } from './earlyevents.ts';
 import { venuesAreOn } from './moreevents.ts';
 import { withMixedRounds } from './mixrounds.ts';
+import { ovalLaps, withOvalRounds } from './ovalrounds.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -182,7 +183,7 @@ const FULL_EVENTS: StoryEvent[] = FIX.earlyevents
 
 /** The events, with ?mixrounds their rounds on different tracks. */
 export const EVENTS: StoryEvent[] = FIX.mixrounds ? FULL_EVENTS.map(withMixedRounds)
-  : FULL_EVENTS;
+  .map((event) => (FIX.grassovals ? withOvalRounds(event) : event)) : FULL_EVENTS;
 
 /**
  * The classes of an event's bracket.
@@ -418,8 +419,8 @@ function bracketBase(classes: CarClass[], labels: string[]): string {
 export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
   const short = SHORT_LAPS[event.kind];
-  if (short) return short[0] + Math.round((short[1] - short[0])
-    * Math.min(1, careerPoint(event.rep) / short[2]));
+  if (short) return ovalLaps(event.kind, venueId, short[0] + Math.round((short[1] - short[0])
+    * Math.min(1, careerPoint(event.rep) / short[2])));
   const aiLap = event.lapSeconds?.[venueId];
   if (aiLap) return Math.max(LAPS_MIN_LONG, Math.min(LAPS_MAX, Math.round(LADDER_ROUND_SECONDS
     / aiLap)));

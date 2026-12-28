@@ -294,6 +294,8 @@ function addFieldLooks(SURFACE_ART: Record<string, SurfaceArt | null>) {
   );
   // the long-grass BORDER round each field, darker
   SURFACE_ART.hedgerow = recolour('grassLong', '#3c5a28', ['#5a7c3a', '#2c4220']);
+  // a speedway's shale: dirt in a dark red-grey (a look only: the road drives as dirt)
+  SURFACE_ART.shale = recolour('dirt', '#5f4a47', ['#4a3836', '#83655c', '#382927']);
   addBushLooks(SURFACE_ART);
 }
 

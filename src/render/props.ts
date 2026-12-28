@@ -37,6 +37,7 @@ import {
   drawSolarFarm,
   drawBoard,
 } from './props/scenery.ts';
+import { drawGazebo, drawGrader, drawCabin } from './props/pitbits.ts';
 import { drawParkedCar, drawTunnel, drawVenueBridge } from './props/venueprops.ts';
 import { drawBin, drawGas, drawBench, drawWashLine, drawStatic } from './props/parkbits.ts';
 import { drawButte, drawHoodoo, drawArch } from './props/formations.ts';
@@ -86,6 +87,10 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   river: drawBridge,
   tunnel: drawTunnel,
   parkedcar: drawParkedCar,
+  // ?grassovals: a paddock's gazebos, its grader and its catering cabins (props/pitbits.ts)
+  gazebo: drawGazebo,
+  grader: drawGrader,
+  cabin: drawCabin,
   butte: drawButte,
   hoodoo: drawHoodoo,
   arch: drawArch,
