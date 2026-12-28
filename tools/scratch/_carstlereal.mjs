@@ -74,10 +74,12 @@ const state = () => page.evaluate(() => {
     kept: save.carstleBest ?? null, x: +game.car.x.toFixed(0), y: +game.car.y.toFixed(0) };
 });
 // (1) the moat on the snake: drive until the car is at it, then picture it
-let shotMoat = false, hitSet = false;
+let shotMoat = false, hitSet = false, tick = 0;
 const began = Date.now();
 for (;;) {
   const now = await state();
+  tick++;
+  if (tick % 12 === 0) console.log('t', Math.round((Date.now() - began) / 1000), JSON.stringify(now));
   if (KEY === 'c' && !shotMoat && now.lap === 1 && Math.abs(now.x - 10) < 6 && Math.abs(now.y + 78) < 6) {
     shotMoat = true;
     await page.screenshot({ path: `${OUT}${KEY}-moat-driving.png` });
@@ -99,7 +101,7 @@ for (;;) {
       console.log('after lap 1', JSON.stringify(now));
     }
   }
-  if (now.lap >= 3 || Date.now() - began > 780000) {
+  if (now.lap >= 3 || Date.now() - began > 560000) {
     console.log('after lap 2', JSON.stringify(now));
     break;
   }
