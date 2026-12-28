@@ -14,7 +14,7 @@ for (const each of list.split(',')) {
   const [eventId, rep] = each.split('@'), errors = [];
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   page.on('pageerror', (err) => errors.push(String(err)));
-  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=knobhill&ai=0${names}&skip=car`, 'window.__game');
+  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=knobhill&ai=0${names}&skip=world,ground,car`, 'window.__game').catch((err) => { console.log('NOT READY', errors.slice(0, 3).join(' | ') || 'no page error', String(err).slice(0, 80)); process.exit(1); });
   const asked = await page.evaluate(async ([id, own, at]) => {
     const card = await import('/src/menu/eventcard.ts'), { storyStore } = await import('/src/story/store.ts'), { newSave } = await import('/src/story/save.ts'), { stockLevels } = await import('/src/carlevels.ts');
     const store = storyStore(), save = store.save = newSave('realish'), mine = { id: 'c1', carId: own, condition: 'good', levels: stockLevels(own) };
