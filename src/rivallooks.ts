@@ -321,7 +321,7 @@ CarStickers {
   // (an open-wheeler has no windscreen: its spots are the other four, in the same order)
   const base = DEAL_OF_RANK[rank].places;
   const open: StickerSpot[] = ['bonnet', 'boot', 'doorL', 'doorR'];
-  const places = hasScreen ? base : base.slice(0, open.length).map(([unused, tiers], i):
+  const places = hasScreen ? base : base.slice(0, open.length).map(([, tiers], i):
     [StickerSpot, SponsorTier[]] => [open[i], tiers]);
   // (the plate spots first: few brands read there, and each trade is worn once)
   const isPlate = (spot: StickerSpot): boolean => spot.startsWith('door') || spot === 'windscreen';
