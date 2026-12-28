@@ -83,7 +83,13 @@ async function openCard() {
   await tap(/^STORY$/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(3500);
-  await tap(/^EVENTS/); await tap(/CIRCUIT RACING/); await tap(/CHEAP HATCH CUP/);
+  await tap(/^EVENTS/); await tap(new RegExp(process.env.CAT ?? 'GRASS TRACK'));
+  // (the first event that is open to the car)
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter(
+    (button) => button.offsetParent).map((button) => button.innerText.replace(/\s+/g, ' ')));
+  console.log('EVENT ROWS:', JSON.stringify(rows));
+  const open = rows.find((row) => !/BACK|NEEDS|LOCKED|NO SUITABLE|COMING|^STORY|HOME/.test(row));
+  await tap(open.slice(0, 20));
 }
 const record = async () => JSON.stringify((await saved()).events);
 await openCard();
