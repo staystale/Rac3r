@@ -22,7 +22,7 @@ const DMG = !!process.env.DMG;
 const RANKMIX = process.env.RANKMIX ? process.env.RANKMIX.split(',').map(Number) : null;
 const { climbDials } = await import('../src/story/careerramp.ts');
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_GAIN', 'CP_NOCUT', 'CP_OVER']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;

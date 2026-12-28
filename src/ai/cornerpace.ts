@@ -9,36 +9,31 @@ import { isLoose } from './lineLimits.ts';
 import type { Level } from '../world/types.ts';
 import type { Traits } from './types.ts';
 
-// the place on the career climb (story/careerramp.ts: 0 floor .. 1 the chosen difficulty .. 2 the
-// next one) where SEMI-PRO starts (story/ranks.ts RIVAL_RANKS), and where EXPERT sits
-const FROM_ALONG = 0.85, TOP_ALONG = 1.85;
-// the share of the gain a driver at SEMI-PRO already has, the rest coming on up to EXPERT
-const FIRST_SHARE = 0.25;
-// the speed plan's corner and braking grip x (1 + this) at EXPERT, the car's own tyres unchanged
-export const CORNER_GAIN = 0.2;
+// THE GAIN BY RANK: the speed plan's corner and braking grip x (1 + gain), at the dials' place on
+// the career climb (story/careerramp.ts: 0 floor .. 1 the chosen difficulty .. 2 the next) where
+// SEMI-PRO (0.85), PRO (1), VETERAN (1.45) and EXPERT (1.85) begin (story/ranks.ts RIVAL_RANKS),
+// straight between them; none below SEMI-PRO. EXPERT's is the most that held on the road in the
+// laps alone (MEASURED, 0.1 to 0.5 on four circuits: past 0.4 the lap time stopped falling and
+// time past the edge came back). The car's own tyres and power are untouched.
+const GAIN_BY_ALONG: [number, number][] = [[0.85, 0.05], [1, 0.07], [1.45, 0.18], [1.85, 0.4]];
 // wet ground above this wetness, and a level with loose ground, keep today's plan
 const WET_ABOVE = 0.15;
 
 /**
- * How much of the rank's gain a driver on this place of the climb has.
- * @param along the dials' place on the climb (0 floor .. 1 the chosen difficulty .. 2 the next)
- * @returns 0 (ROOKIE, AMATEUR: none) .. 1 (EXPERT)
- */
-export function rankShare(along: number | undefined): number {
-  if (!FIX.cornerpace || along === undefined || along < FROM_ALONG) return 0;
-  return FIRST_SHARE + (1 - FIRST_SHARE) * Math.min(1, (along - FROM_ALONG)
-    / (TOP_ALONG - FROM_ALONG));
-}
-
-/**
- * The traits a rank's share adds: the corner gain (rounded: the plans are cached per value).
+ * The traits a rank adds: the corner gain (rounded: the plans are cached per value).
  * @param along the dials' place on the climb
- * @returns the traits to add (none below SEMI-PRO)
+ * @returns the traits to add (none below SEMI-PRO, or with the switch off)
  */
 export function rankTraits(along: number | undefined): Partial<Traits> {
-  const share = rankShare(along);
-  const gain = (debugValue('CP_GAIN') as number | undefined) ?? CORNER_GAIN;
-  return share > 0 ? { cornerGain: Math.round((1 + gain * share) * 100) / 100 } : {};
+  if (!FIX.cornerpace || along === undefined || along < GAIN_BY_ALONG[0][0]) return {};
+  const last = GAIN_BY_ALONG.length - 1;
+  let gain = GAIN_BY_ALONG[last][1];
+  for (let i = 1; i <= last; i++) {
+    const [from, low] = GAIN_BY_ALONG[i - 1], [upto, high] = GAIN_BY_ALONG[i];
+    if (along <= upto) { gain = low + (high - low) * (along - from) / (upto - from); break; }
+  }
+  const scale = (debugValue('CP_SCALE') as number | undefined) ?? 1;
+  return { cornerGain: Math.round((1 + gain * scale) * 100) / 100 };
 }
 
 /**
