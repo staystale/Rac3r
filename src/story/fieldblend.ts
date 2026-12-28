@@ -451,6 +451,38 @@ const STREET_REACH = 0.15;
 export interface StreetBlend { tune: AiTune; front: AiFront }
 
 /**
+ * Where a street race's drivers stand on the climb: the field's centre, the slowest and quickest
+ * driver's reach, and each driver's share of that reach (shuffled by the race's key).
+ * @param race the race: its key, rivals and the rep it was dealt at
+ * @returns the centre, the least and the most, and the shares by place
+ */
+function streetSpread(race: { key: number; rivals: number; rampRep: number }):
+{ centre: number; least: number; most: number; along: number[] } {
+  const { key, rivals } = race;
+  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
+  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
+  let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
+  const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+  const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));
+  for (let i = along.length - 1; i > 0; i--) {
+    const swap = Math.floor(rnd() * (i + 1));
+    [along[i], along[swap]] = [along[swap], along[i]];
+  }
+  return { centre, least, most, along };
+}
+
+/**
+ * The ranks of a street race's rivals (?allblend): each driver's place on the climb, as blendStreet
+ * deals it, in the rank words the events use.
+ * @param race the race: its key, rivals and the rep it was dealt at
+ * @returns the ranks, one per rival
+ */
+export function streetRanks(race: { key: number; rivals: number; rampRep: number }): Rank[] {
+  const { least, most, along } = streetSpread(race);
+  return along.map((part) => rankAt(least + (most - least) * part));
+}
+
+/**
  * A street race's field, graded (?allblend): the drivers evenly from a little slower to a little
  * quicker than its deal (which climbs with the rep by itself, from the beginners' floor), their
  * cars from the class's middle stock figure up in step to the share of the field's step, no build
@@ -469,16 +501,8 @@ export interface StreetBlend { tune: AiTune; front: AiFront }
 export function blendStreet(race: { key: number; rivals: number; rampRep: number; tune: AiTune },
   diff: number, mates: readonly string[], band: string,
   share = fieldStepAt(race.rampRep).share): StreetBlend {
-  const { key, rivals, tune } = race;
-  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
-  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
-  let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
-  const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
-  const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));
-  for (let i = along.length - 1; i > 0; i--) {
-    const swap = Math.floor(rnd() * (i + 1));
-    [along[i], along[swap]] = [along[swap], along[i]];
-  }
+  const { tune } = race;
+  const { centre, least, most, along } = streetSpread(race);
   const low = middleStock(mates, 'tarmac');
   // (the race's own dials - its little variation, a rougher field - moved along the climb)
   const middle = climbDials(diff, centre);

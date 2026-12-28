@@ -3,13 +3,19 @@
 // the costs screen shown when you leave: the damage billed, no fee, no prize. ACCEPT settles it.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { carToDrive } from './storyhwrun.ts';
+import { addFact, carToDrive } from './storyhwrun.ts';
+import { showOneCard } from './onecard.ts';
+import { changeCarOf } from './pickcar.ts';
+import { addRivalBars } from './limitbars.ts';
+import { oneForecast } from './forecastrows.ts';
+import { MENU_COL } from './palette.ts';
+import { climateOf } from '../world/clock.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { storyDress } from './storycars.ts';
 import { trackDayCategories } from './tracks.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
-import { carNameOf } from '../story/eventcar.ts';
+import { carNameOf, takeName } from '../story/eventcar.ts';
 import { askSwapCar } from './swapcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { FIX } from '../core/fixes.ts';
@@ -70,6 +76,51 @@ const wholeCar = (car: OwnedCar | undefined): OwnedCar | undefined => (FIX.damag
   && isLocked(car) ? storyStore().save?.owned.find((each) => !isLocked(each)) : undefined);
 
 /**
+ * MORE INFO of a track day: how you leave and what is billed, and who else is on the track.
+ * @param box MORE INFO's box
+ * @param car your car (every part's level, and that none is limited)
+ * @param level the track
+ */
+function addTrackDayMore(box: HTMLElement, level: Level, car: OwnedCar): void {
+  addElement(box, 'div', 'THE DAMAGE IS BILLED WHEN YOU LEAVE', 'sub');
+  addRivalBars(addElement(box, 'div', '', 'picker'), car.levels, null);
+  const facts = addElement(box, 'div', '', 'picker');
+  addFact(facts, 'LEAVE BY', 'PAUSE > HOME');
+  if (FIX.opentrack && isOpenTrackLevel(level)) {
+    addFact(facts, 'ON THE TRACK', 'CARS OF YOUR CLASS');
+  }
+}
+
+/**
+ * The track day's card (?onecard): the circuit event's clear card for one track, alone on it.
+ * @param menu the menu context
+ * @param level the track
+ * @param back the track list again
+ * @param isMore MORE INFO is open
+ */
+function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = false): void {
+  const save = storyStore().save, car = carToDrive(), other = wholeCar(car);
+  if (!save || !car) return;
+  const reason = other ? '' : carBlock(car), length = LAP_METRES[level.id];
+  const forecast = oneForecast('trackday/' + level.id, climateOf(level));
+  const again = (more: boolean) => showTrackDayCard(menu, level, back, more);
+  showOneCard(menu, { name: 'TRACK DAY', save, car, grid: { entry: 'ANY CAR' },
+    canTyre: !other && !reason,
+    rows: [{ label: 'R1', words: level.name.toUpperCase(), isNext: true,
+      detail: (length ? Math.round(length) + ' M · ' : '') + 'FREE LAPS',
+      forecast }],
+    words: carBlock(car) || 'FITS', forecast,
+    tip: other ? { words: 'YOUR ' + takeName(other) + ' FITS', colour: MENU_COL.good } : undefined,
+    money: [['ENTRY', 'NO FEE'], ['WIN', 'NO PRIZE']],
+    start: other ? { text: 'TAKE YOUR ' + takeName(other) + ' ▶', blocked: '', isAsk: true,
+      run: () => askSwapCar(menu, car, other, () => again(isMore)) }
+      : { text: 'START ▶', run: () => startTrackDay(menu, level, car), blocked: reason,
+        isQuiet: !!reason },
+    change: changeCarOf(menu, save, car, { again: () => again(isMore), reasonOf: carBlock }),
+    back, again, more: (box) => addTrackDayMore(box, level, car) }, isMore);
+}
+
+/**
  * One category's tracks, a button each (its name and length).
  * @param menu the menu context
  * @param name the category's name
@@ -86,8 +137,9 @@ function showTrackDayList(menu: Menu, name: string, levels: Level[], back: () =>
   for (const level of levels) {
     const length = LAP_METRES[level.id];
     rowButton(menu, panel, level.name.toUpperCase(), length ? Math.round(length) + ' M' : 'OPEN',
-      () => (other ? askSwapCar(menu, car, other, () => showTrackDayList(menu, name, levels, back))
-        : startTrackDay(menu, level, car!)), 'cat go', blocked);
+      () => (FIX.onecard ? showTrackDayCard(menu, level, () => showTrackDayList(menu, name, levels,
+        back)) : other ? askSwapCar(menu, car, other, () => showTrackDayList(menu, name, levels,
+        back)) : startTrackDay(menu, level, car!)), 'cat go', blocked);
   }
   addButton(menu, panel, '◀ BACK', back);
 }

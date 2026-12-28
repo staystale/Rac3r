@@ -4,19 +4,22 @@
 // garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
-import { addLimitBars } from './limitbars.ts';
-import { fittingRack, setWords, venueTitle } from './clearcards.ts';
+import { addLimitBars, addNoLimitRows, addRivalBars } from './limitbars.ts';
+import { addCashFact, fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
 import { PIP_COLOURS } from './statsections.ts';
 import { pounds } from './storystrip.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { FIX } from '../core/fixes.ts';
-import { classLabel, racingClassOf } from '../carclass.ts';
+import { bandOfClass, classLabel, racingClassOf } from '../carclass.ts';
+import { specAt } from '../seriesspec.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
-import { bracketWords, limitOf, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
+import { bandClassesOf, bracketWords, LIMIT_STATS, limitOf, OVER_LIMIT_WORDS, specOf,
+} from '../story/events.ts';
+import type { LimitStat } from '../story/events.ts';
 import { cardMoneyOf } from '../story/eventrun.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
@@ -42,7 +45,8 @@ const RACK_LINES = 5;
 export function paceOf(event: StoryEvent, levels: CarLevels): number | null {
   const rule = specOf(event);
   if (!rule) return null;
-  const gap = levels.engine - rule.engine.aiTop + levels.body - rule.body.aiTop;
+  const gap = LIMIT_STATS.reduce((sum, stat) => sum
+    + (rule[stat] ? levels[stat] - rule[stat]!.aiTop : 0), 0);
   return Math.sign(gap);
 }
 
@@ -91,17 +95,36 @@ function addLevelBar(row: HTMLElement, level: number,
 function addPartBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): void {
   const rule = specOf(event), limit = FIX.eventlimit ? limitOf(event) : null;
   if (!rule) return;
+  const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
+    .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<LimitStat, number>>;
+  addBarsAgainst(panel, car.levels, rivals, limit);
+}
+
+/**
+ * The ENGINE and BODY bars of a car against the rivals' level, and the event's limit when it
+ * has one (a race that limits by class, not by level, passes none: nothing is drawn that is not
+ * enforced); over the limit, plain words.
+ * @param panel the pane
+ * @param levels the car's levels
+ * @param rivals the rivals' usual level in each part
+ * @param limit the event's limit (none: the rule is not by level)
+ */
+export function addBarsAgainst(panel: HTMLElement, levels: CarLevels,
+  rivals: Partial<Record<LimitStat, number>>, limit: Partial<Record<LimitStat, number>> | null):
+  void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
   let isOver = false;
-  for (const stat of ['engine', 'body'] as const) {
+  const drawn = LIMIT_STATS.filter((stat) => rivals[stat] !== undefined);
+  for (const stat of drawn) {
     const row = addElement(box, 'div', '');
     row.style.cssText = 'display:flex;align-items:center;gap:10px';
-    addElement(row, 'div', stat.toUpperCase(), 'sub').style.width = '64px';
-    addLevelBar(row, car.levels[stat],
-      { limit: limit ? limit[stat] : null, rivals: rule[stat].aiTop });
-    isOver = isOver || (!!limit && car.levels[stat] > limit[stat]);
+    addElement(row, 'div', stat.toUpperCase(), 'sub').style.width = '88px';
+    const top = limit?.[stat] ?? null;
+    addLevelBar(row, levels[stat], { limit: top, rivals: rivals[stat]! });
+    isOver = isOver || (top !== null && levels[stat] > top);
   }
+  addNoLimitRows(box, levels, drawn);
   addLegend(box, !!limit);
   if (isOver) {
     addElement(box, 'div', OVER_LIMIT_WORDS).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
@@ -140,15 +163,61 @@ void {
   const own = car ? racingClassOf(car.carId, car.levels) : null;
   const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
   const rivalWords = bracketWords(event).toUpperCase();
-  // (one row when your class is the rivals' own)
+  // (one row when your class is the rivals' own; ?onecard: the CARS row on top says theirs)
   if (car && ownWords !== rivalWords) addFact(box, 'YOUR CLASS', ownWords);
-  addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
+  if (!FIX.onecard) addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
   const pace = car && !FIX.clearlimits ? paceOf(event, car.levels) : null;
   if (pace !== null) {
     addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
   }
-  if (car && FIX.clearlimits) addLimitBars(box, event, car);
-  else if (car) addPartBars(box, event, car);
+  if (car) addBarsOf(box, event, car);
+}
+
+/**
+ * The bars of the card: every part with the event's limit (?onecard), ENGINE and BODY with their
+ * limits (?clearlimits), or the plain rivals' bars.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addBarsOf(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  if (FIX.onecard) addEventBars(box, event, car);
+  else if (FIX.clearlimits) addLimitBars(box, event, car);
+  else addPartBars(box, event, car);
+}
+
+/**
+ * ?onecard: what the event needs of the car and all five parts with the event's limit in each
+ * (NO LIMIT where it has none), for every event whatever its rules.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addEventBars(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  addNeedsRows(box, event, car);
+  if (!(FIX.clearlimits && addLimitBars(box, event, car))) addRivalBars(box, car.levels, null);
+}
+
+// a drive in words
+const DRIVE_WORDS: Record<string, string> = { fwd: 'FRONT', rwd: 'REAR', awd: '4WD' };
+
+/**
+ * What an event run on a race spec needs (a folk race's upgraded road cars): the power to weight
+ * it spans, least and most, and the drives, with your car's own figures.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addNeedsRows(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  const bands = event.roadCars ? bandClassesOf(event).map((each) => bandOfClass(each)) : [];
+  if (!bands.length) return;
+  const low = Math.min(...bands.map((band) => band.low)), high = Math.max(...bands.map(
+    (band) => band.high)), drives = [...new Set(bands.flatMap((band) => band.drives))];
+  addFact(box, 'NEEDS', Math.round(low) + ' TO ' + Math.round(high) + ' KW/T · '
+    + drives.map((drive) => DRIVE_WORDS[drive]).join(' OR ') + ' DRIVE');
+  const own = specAt(car.carId, car.levels);
+  if (own) addFact(box, 'YOURS', Math.round(own.kwPerTonne) + ' KW/T · ' + DRIVE_WORDS[own.drive]
+    + ' DRIVE');
 }
 
 /**
@@ -175,7 +244,7 @@ function addLapRows(box: HTMLElement, event: StoryEvent, laps: number[]): void {
  * @param save the save
  * @param car your car
  */
-function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
+export function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
   const sets = fittingRack(save, car);
   if (!sets.length) return;
   const box = addElement(panel, 'div', '', 'picker');
@@ -195,6 +264,8 @@ export interface MoreInfo {
   save: StorySave; event: StoryEvent; car: OwnedCar | undefined; shown: EventRecord;
   laps: number[]; seasonWords: string;
   drivers: string;   // the rivals of the next round in words
+  /** ?onecard: the grid and the rivals are on top of the card, not said here again */
+  isFieldUp?: boolean;
 }
 
 /**
@@ -207,21 +278,33 @@ export interface MoreInfo {
  */
 export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   const { save, event, car, shown } = info;
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
+  const box = addMoreBox(panel);
   addElement(box, 'div', event.mood + (info.seasonWords ? ' · ' + info.seasonWords : ''), 'sub');
   addSpecBlock(box, event, car);
   const facts = addElement(box, 'div', '', 'picker');
   addLapRows(facts, event, info.laps);
-  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
+  if (event.rivals && !info.isFieldUp) {
+    addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
+  }
   const money = cardMoneyOf(save, event);
-  addFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
-  addFact(facts, 'BONUS', pounds(money.bonus));
+  addCashFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
+  addCashFact(facts, 'BONUS', pounds(money.bonus));
   shown.times?.forEach((time, index) => {
     if (time) addFact(facts, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
   });
   if (shown.places.length) addFact(facts, 'LEADER', leaderPoints(info) + ' PTS');
   if (car) addRackRows(box, save, car);
+}
+
+/**
+ * The box MORE INFO's blocks go in, across both columns of a short wide card.
+ * @param panel the pane
+ * @returns the box
+ */
+export function addMoreBox(panel: HTMLElement): HTMLElement {
+  const box = addElement(panel, 'div', '');
+  box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
+  return box;
 }
 
 /**

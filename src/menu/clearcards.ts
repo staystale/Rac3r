@@ -11,6 +11,7 @@ import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
 import type { LimitNotes } from './limitwords.ts';
+import type { ChangeCar } from './pickcar.ts';
 import { hasHeats, heatLaps } from '../story/mixrounds.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { addFact } from './storyhwrun.ts';
@@ -24,6 +25,7 @@ import { FIX } from '../core/fixes.ts';
 import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
+import type { RoundForecast } from '../story/forecast.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
 import { lookOfOwned } from '../story/hurtlook.ts';
@@ -102,6 +104,78 @@ const DONE_OPACITY = 0.5;
 /** the room for a chance, px, so the weather symbols stand in one column */
 const CHANCE_PX = 34;
 
+/** One row of the card's strip: a round, or the one race of an event that has no rounds. */
+export interface CardRow {
+  label: string;
+  /** the row's words: the track or road */
+  words: string;
+  /** a small line under the words (length, laps, time of day) */
+  detail?: string;
+  /** the weather: its forecast (none: no symbol) */
+  forecast?: RoundForecast;
+  /** your place when the round is done, else undefined */
+  isDone?: boolean;
+  place?: number;
+  isNext?: boolean;
+}
+
+/**
+ * A row's words, with a small detail line under them when it has one.
+ * @param row the row
+ * @param spec the row's words and detail
+ * @returns the detail line's element (the words' own when the row has no detail)
+ */
+function addRowWords(row: HTMLElement, spec: CardRow): HTMLElement {
+  if (spec.detail === undefined) {
+    const named = addElement(row, 'div', spec.words);
+    named.style.cssText = 'flex:1;font-size:14px;min-width:0' + (FIX.onecard
+      ? ';overflow-wrap:anywhere' : '');
+    return named;
+  }
+  const text = addElement(row, 'div', '');
+  text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';
+  addElement(text, 'div', spec.words).style.cssText = 'font-size:14px;min-width:0'
+    + (FIX.onecard ? ';overflow-wrap:anywhere' : '');
+  return addElement(text, 'div', spec.detail, 'sub');
+}
+
+/**
+ * One row of the strip: its label, the words, the weather symbol with its chance beside it (a row
+ * done is greyed and shows your place instead); the next one outlined.
+ * @param list the strip
+ * @param spec the row
+ * @returns the detail line's element (the words' own when the row has no detail)
+ */
+export function addCardRow(list: HTMLElement, spec: CardRow): HTMLElement {
+  const pad = isCompactMenu() ? 2 : 4;
+  const row = addElement(list, 'div', '');
+  row.style.cssText = `display:flex;align-items:center;gap:10px;padding:${pad}px 10px;${ROW_BOX}`
+    + (spec.isNext ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
+  if (spec.label) addElement(row, 'div', spec.label, 'sub').style.width = '28px';
+  if (spec.isDone) row.style.opacity = String(DONE_OPACITY);
+  const detail = addRowWords(row, spec);
+  const symbol = addElement(row, 'div', '');
+  symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
+    + 'justify-content:center';
+  if (spec.forecast) addSymbol(symbol, weatherSymbolOf(spec.forecast.kind), SYMBOL_SCALE);
+  const tail = addElement(row, 'div', spec.isDone ? (spec.place ? 'P' + spec.place : 'DNF')
+    : spec.forecast ? spec.forecast.pct + '%' : '', spec.isDone ? '' : 'sub');
+  tail.style.cssText = `flex:none;min-width:${CHANCE_PX}px;text-align:right`;
+  if (spec.forecast?.kind && !spec.isDone) tail.style.color = RAIN_TINT;
+  return detail;
+}
+
+/**
+ * The strip's list box.
+ * @param panel the pane
+ * @returns the box rows go in
+ */
+export function addRowList(panel: HTMLElement): HTMLElement {
+  const list = addElement(panel, 'div', '');
+  list.style.cssText = 'display:flex;flex-direction:column;gap:' + (isCompactMenu() ? 4 : 6) + 'px';
+  return list;
+}
+
 /**
  * The rounds, a row each: R1, the track, then the weather symbol with its chance beside it (a
  * round done is greyed and shows your place instead); the next round outlined. Every event reads
@@ -113,30 +187,30 @@ const CHANCE_PX = 34;
  */
 export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   const forecasts = roundForecasts(event, record), next = record.places.length;
-  const list = addElement(panel, 'div', '');
-  const gap = isCompactMenu() ? 4 : 6, pad = isCompactMenu() ? 2 : 4;
-  list.style.cssText = 'display:flex;flex-direction:column;gap:' + gap + 'px';
+  const list = addRowList(panel);
   event.venues.forEach((venueId, index) => {
-    const row = addElement(list, 'div', '');
-    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:${pad}px 10px;${ROW_BOX}`
-      + (index === next ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
-    addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
-    const forecast = forecasts[index - next], done = index < next;
-    if (done) row.style.opacity = String(DONE_OPACITY);
     const heat = index < event.venues.length - 1 ? 'HEAT' : 'FINAL';
     const words = FIX.mixrounds && hasHeats(event) ? heat + ' · ' + roundLaps(event, index)
       + ' LAPS' : venueTitle(venueId);
-    addElement(row, 'div', words).style.cssText = 'flex:1;font-size:14px;min-width:0';
-    const symbol = addElement(row, 'div', '');
-    symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
-      + 'justify-content:center';
-    if (forecast) addSymbol(symbol, weatherSymbolOf(forecast.kind), SYMBOL_SCALE);
-    const place = record.places[index];
-    const tail = addElement(row, 'div', done ? (place ? 'P' + place : 'DNF')
-      : forecast ? forecast.pct + '%' : '', done ? '' : 'sub');
-    tail.style.cssText = `flex:none;min-width:${CHANCE_PX}px;text-align:right`;
-    if (forecast?.kind && !done) tail.style.color = RAIN_TINT;
+    // (?onecard: a single race has no round mark)
+    const label = event.venues.length > 1 || !FIX.onecard ? 'R' + (index + 1) : '';
+    addCardRow(list, { label, words, forecast: forecasts[index - next],
+      isDone: index < next, place: record.places[index], isNext: index === next });
   });
+}
+
+/**
+ * A fact row whose figure is money: gold (?onecard) when it begins with the pound sign; words
+ * such as NO FEE keep the fact colour.
+ * @param box the facts list
+ * @param name the label
+ * @param value the words
+ * @returns the value's element
+ */
+export function addCashFact(box: HTMLElement, name: string, value: string): HTMLElement {
+  const words = addFact(box, name, value);
+  if (FIX.onecard && value.startsWith('£')) words.style.color = MENU_COL.gold;
+  return words;
 }
 
 /**
@@ -176,12 +250,12 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * @param car the owned car
  * @returns the canvas
  */
-function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
+export function carCanvas(menu: Menu, car: OwnedCar, lengthPx = CAR_LENGTH_PX): HTMLCanvasElement {
   const hurt = FIX.damagelook ? lookOfOwned(car) : null;
   const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
   const isTall = sprite.height > sprite.width;
   const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
-  const scale = Math.max(1, Math.round(CAR_LENGTH_PX / long));
+  const scale = Math.max(1, Math.round(lengthPx / long));
   const canvas = document.createElement('canvas');
   canvas.width = long * scale;
   canvas.height = short * scale;
@@ -202,7 +276,7 @@ function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
 
 /** What the facts box tells. */
 export interface FactsInfo {
-  save: StorySave; event: StoryEvent; car: OwnedCar | undefined; words: string;
+  save: StorySave; event?: StoryEvent; car: OwnedCar | undefined; words: string;
   /** your place and points once a round is done, else '' */
   standing: string;
   /** the event's record so far (none: never entered) */
@@ -211,6 +285,10 @@ export interface FactsInfo {
   isMore?: boolean;
   /** ?clearlimits: the line under the red one */
   tip?: LimitNotes['tip'];
+  /** ?onecard: the money rows of an event that is no series (ENTRY, WIN), in the series' place */
+  rows?: [string, string][];
+  /** ?onecard: CHANGE CAR under the car line (none: the car is locked, or the only one) */
+  change?: ChangeCar;
 }
 
 /**
@@ -226,11 +304,20 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
   addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
-    info.tip);
+    info.change?.isLit ? undefined : info.tip);
+  if (info.change) {
+    const change = addButton(menu, box, info.change.words, info.change.run,
+      info.change.isLit ? 'go' : '');
+    change.style.cssText += ';padding:8px 10px;font-size:14px;min-height:44px';
+  }
   if (standing) addFact(box, 'STANDING', standing);
+  if (info.rows || !event) {
+    (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
+    return;
+  }
   const money = cardMoneyOf(save, event);
-  addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
-  addFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+  addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+  addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
   const top = info.old ? finishesOf(info.old, event).top : 0;
   if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
 }
@@ -252,6 +339,23 @@ export function addTyreButton(menu: Menu, panel: HTMLElement,
   const text = button.querySelector('.tx') as HTMLElement;
   text.style.cssText = 'display:flex;flex-direction:row;justify-content:space-between;'
     + 'align-items:baseline;gap:8px;width:100%';
+}
+
+/**
+ * TYRES and UPGRADES side by side, half width each (?onecard): the tyre rack for this car and the
+ * upgrade screen, each landing back on the card.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param info the save, the car, the card again and the upgrade screen
+ */
+export function addTyresAndUpgrades(menu: Menu, panel: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void; upgrade: () => void }): void {
+  const grid = addElement(panel, 'div', '');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  const count = info.save.rack?.length ?? 0;
+  rowButton(menu, grid, 'TYRES', count ? count + (count === 1 ? ' SET' : ' SETS') : 'NO SETS',
+    () => showSeriesTyres(menu, info.car, info.again));
+  rowButton(menu, grid, 'UPGRADES', 'FIT PARTS', info.upgrade);
 }
 
 /**
@@ -277,7 +381,17 @@ export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string
  */
 export function addTyreStopper(panel: HTMLElement, event: StoryEvent, record: EventRecord,
   car: OwnedCar | undefined): void {
-  const forecast = roundForecasts(event, record)[0];
+  addForecastStopper(panel, roundForecasts(event, record)[0], car);
+}
+
+/**
+ * The same gold line for a forecast of its own (a street race, a run, a track day).
+ * @param panel the pane
+ * @param forecast the race's forecast (none: no line)
+ * @param car your car (none: no line)
+ */
+export function addForecastStopper(panel: HTMLElement, forecast: RoundForecast | undefined,
+  car: OwnedCar | undefined): void {
   const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
   if (line) addStopper(panel, weatherSymbolOf(forecast?.kind ?? null), line);
 }
@@ -330,7 +444,8 @@ export function twoColumns(panel: HTMLElement): [HTMLElement, HTMLElement] {
     + 'column-gap:20px;gap:8px 20px;padding:10px;align-items:start';
   const make = (): HTMLElement => {
     const column = addElement(panel, 'div', '');
-    column.style.cssText = 'display:flex;flex-direction:column;gap:10px;min-width:0';
+    column.style.cssText = 'display:flex;flex-direction:column;gap:'
+      + (FIX.onecard ? 6 : 10) + 'px;min-width:0';
     return column;
   };
   return [make(), make()];

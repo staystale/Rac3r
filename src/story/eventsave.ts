@@ -21,6 +21,9 @@ export interface EventRecord {
   times?: number[];   // hill climbs and stages: the best time ever by round, ms (0 = none)
   // ?trophyset: this season by round, a diamond round (story/diamond.ts); none = no round yet
   dia?: boolean[];
+  // ?onecard: the uid of the owned car the season is run in (set when a round starts; the car is
+  // locked once a round has counted)
+  carUid?: string;
   four?: boolean;   // ?statlimits: this season was entered under the four limits
 }
 
@@ -31,6 +34,7 @@ const SEASON_MAX = 999, PLACE_MAX = 99, POINTS_MAX = 99999, REP_MAX = 99999999;
 // the longest time kept, ms (a day)
 const TIME_MAX = 86400000;
 const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
+const CAR_UID_SHAPE = /^[A-Za-z0-9_-]{1,40}$/;
 
 /**
  * A list of whole numbers from anything: junk dropped, each clamped, the list capped.
@@ -66,6 +70,8 @@ function toRecord(value: unknown): EventRecord | undefined {
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
     ...(Array.isArray(data.dia) ? { dia } : {}), ...(data.four === true ? { four: true } : {}),
+    ...(typeof data.carUid === 'string' && CAR_UID_SHAPE.test(data.carUid)
+      ? { carUid: data.carUid } : {}),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };
 }
 

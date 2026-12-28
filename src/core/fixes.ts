@@ -646,6 +646,10 @@ export const FIX = {
   // warns for the last event card opened (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
+  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
+  // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
+  // the rivals are at the top, not under MORE INFO; off, the cards are as before
+  onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
   // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
   // could only upgrade to the same limits of the class", "progressive limits"): an event has one
   // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
