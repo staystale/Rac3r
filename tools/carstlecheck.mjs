@@ -83,22 +83,16 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const inMoat = (x, y) => (y > -68 && y < -59 && Math.abs(x) < 50) || (Math.abs(x) > 40 && Math.abs(x) < 50 && y > -68 && y < 7);
   const bare = points.filter((point) => inMoat(point.x, point.y) && !decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.h, h: deck.w, rot: (deck.rot || 0) + Math.PI / 2 }, point.x, point.y) === 0));
   report(bare.length === 0, tag + 'the road over the moat is all on a deck (' + decks.length + ' decks, ' + bare.length + ' points bare)');
-  // the lane out and its gate
-  const lane = (level.lanes || [])[0];
-  const laneStart = lane && lane.pts[0];
-  const near = laneStart ? Math.min(...points.map((point) => Math.hypot(point.x - laneStart[0], point.y - laneStart[1]))) : Infinity;
-  report(near < ROAD_HALF_M, tag + 'the lane out leaves the road (its start ' + near.toFixed(1) + ' m from the road line)');
+  // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
+  const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
+  const crosses = lane && points.some((point) => Math.abs(point.y - lane.pts[0][1]) < lane.width / 2 && point.x > lane.pts[0][0]);
+  report(!!lane && Math.abs(lane.pts[0][0] - bayEnd) < 0.01 && crosses, tag + 'the lane out leaves the lorry bay and crosses the road');
   const gates = (level.barriers || []).filter((barrier) => barrier.kind === 'fence');
   report(driven ? gates.length === 1 : gates.length === 0, tag + (driven ? 'the lane has its gate shut' : 'the lane is open (no gate)'));
   if (driven && gates.length && lane) {
-    const [gx, gy] = gates[0].pts[0], onLane = lane.pts.some(([lx, ly], i) => {
-      const next = lane.pts[i + 1];
-      if (!next) return false;
-      const along = Math.max(0, Math.min(1, ((gx - lx) * (next[0] - lx) + (gy - ly) * (next[1] - ly)) / ((next[0] - lx) ** 2 + (next[1] - ly) ** 2 || 1)));
-      return Math.hypot(lx + (next[0] - lx) * along - gx, ly + (next[1] - ly) * along - gy) < lane.width;
-    });
-    const roadGap = Math.min(...points.map((point) => Math.hypot(point.x - gx, point.y - gy)));
-    report(onLane && roadGap > ROAD_HALF_M + 3, tag + 'the gate stands on the lane, ' + roadGap.toFixed(1) + ' m off the road');
+    const gateX = gates[0].pts[0][0], roadEast = Math.max(...points.filter((point) => Math.abs(point.y - lane.pts[0][1]) < 3).map((point) => point.x));
+    const roadGap = Math.min(...points.map((point) => Math.hypot(point.x - gateX, point.y - gates[0].pts[0][1])));
+    report(gateX > roadEast + ROAD_HALF_M && roadGap > ROAD_HALF_M + 3, tag + 'the gate stands on the lane ' + (gateX - roadEast).toFixed(1) + ' m beyond the road, ' + roadGap.toFixed(1) + ' m off it');
   }
   // the grid
   const spawn = level.spawn;

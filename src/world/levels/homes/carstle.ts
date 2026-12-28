@@ -87,13 +87,16 @@ export function parkland(): Prop[] {
   ];
 }
 
+// the lorry bay's gravel (its east end is where a service road leaves it)
+export const LORRY_BAY = { x: 53, y: 14.5, w: 33, h: 6.2 };
+
 /** @returns the zones: the courtyard's flags, the gravel apron, the lorry bay and the bailey */
 export function zones(): Zone[] {
   return [
     { x: 0, y: -27, w: 66, h: 52, surface: SURFACES.concrete, wear: 0 },
     { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete, wear: 0 },
     bayZone(BAYS, 2, SURFACES.gravel, 0),
-    { x: 53, y: 14.5, w: 33, h: 6.2, surface: SURFACES.gravel, wear: 0 },
+    { ...LORRY_BAY, surface: SURFACES.gravel, wear: 0 },
     { x: -55.9, y: 26.2, w: 28, h: 20, surface: SURFACES.gravel, wear: 0 },
     { x: 0, y: 46, w: 8, h: 6, surface: SURFACES.gravel, wear: 0 },
   ];

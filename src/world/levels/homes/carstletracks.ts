@@ -5,8 +5,8 @@
 // A track is a list of control points; the scene builder turns it into the home scene with that
 // road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
-import { castle, moat, parkland, zones, lamps, COVERS, CAGE, lorryBayPaint, carstleScene }
-  from './carstle.ts';
+import { castle, moat, parkland, zones, lamps, COVERS, CAGE, LORRY_BAY, lorryBayPaint,
+  carstleScene } from './carstle.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import type { WallGaps } from './carstle.ts';
@@ -222,10 +222,11 @@ function groundsFor(line: Point[]): Prop[] {
  * The gate across the lane out (shut while the track is driven): two stone posts and a barrier
  * between them.
  * @param exit the lane out
+ * @param roadX where the lane crosses the road, m (the gate stands beyond it)
  * @returns the gate's barriers and posts
  */
-function gateOf(exit: HomeScene['exit']): { barriers: Barrier[]; posts: Prop[] } {
-  const gateX = exit.fromX + 14, half = exit.widthM / 2 + 0.8;
+function gateOf(exit: HomeScene['exit'], roadX: number): { barriers: Barrier[]; posts: Prop[] } {
+  const gateX = roadX + 14, half = exit.widthM / 2 + 0.8;
   return { barriers: [{ kind: 'fence', pts: [[gateX, exit.y - half], [gateX, exit.y + half]] }],
     posts: [{ kind: 'pillar', x: gateX, y: exit.y - half, s: 1.2, w: 1.2, h: 1.2 },
       { kind: 'pillar', x: gateX, y: exit.y + half, s: 1.2, w: 1.2, h: 1.2 }] };
@@ -246,6 +247,12 @@ function laneJoinX(line: Point[], laneY: number): number {
   return best;
 }
 
+/** @returns the lane out: it leaves the lorry bay's east end and runs east, m */
+function serviceRoad(): HomeScene['exit'] {
+  return { fromX: LORRY_BAY.x + LORRY_BAY.w / 2, y: LORRY_BAY.y,
+    widthM: carstleScene.exit.widthM };
+}
+
 /**
  * One track's home scene: the Carstle with this track as its road.
  * @param layout the track
@@ -254,9 +261,9 @@ function laneJoinX(line: Point[], laneY: number): number {
 export function carstleTrackScene(layout: TrackLayout): HomeScene {
   const line = trackLine(layout.points), roadHalf = TRACK_WIDE_M / 2;
   const startAt = nearestIndex(line, layout.start), turn = headingAt(line, startAt);
-  const exit = { fromX: laneJoinX(line, carstleScene.exit.y), y: carstleScene.exit.y,
-    widthM: carstleScene.exit.widthM };
-  const gate = gateOf(exit), allX = line.map((point) => point[0]);
+  // (the lane out is a service road from the lorry bay's east end, through the road)
+  const exit = serviceRoad();
+  const gate = gateOf(exit, laneJoinX(line, exit.y)), allX = line.map((point) => point[0]);
   const allY = line.map((point) => point[1]);
   const grid = line[(startAt + line.length - 6) % line.length];
   const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
@@ -285,9 +292,8 @@ export function carstleViewScene(): HomeScene {
   const stub: Point[] = trackLine([[-12, 380], [12, 380], [12, 404], [-12, 404]]);
   const faint = (key: CarstleTrackKey): Paint => ({ kind: 'line', x: 0, y: 0, lw: 1.2,
     ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
-  // (the lane out starts beyond the frame: no road ends in the grass there)
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
-    exit: { ...carstleScene.exit, fromX: 150 },
+    exit: serviceRoad(),
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
     paint: () => [...lorryBayPaint(), ...TRACK_KEYS.map(faint)] };
 }
