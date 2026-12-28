@@ -25,10 +25,10 @@ export function streetChallengeOf(def: ChallengeDef, save: StorySave, hour: numb
 StreetVersion {
   const key = 1e9 + hashOf(def.id) % 1e8, random = seededRandom(hashOf(def.id));
   const { road, scenery } = pickRoadScenery(random, Math.max(save.rep, def.openRep));
-  const km = KM_FIRST + KM_PER_RANK * RIVAL_RANKS.findIndex((row) => row.rank === def.rank);
+  const length = KM_FIRST + KM_PER_RANK * RIVAL_RANKS.findIndex((row) => row.rank === def.rank);
   const money = moneyOfChallenge(save, def), field = def.rivals + 1;
   return { isFirst: false, key, expires: 0, name: 'CHALLENGE'.slice(0, NAME_MAX), mood: '',
-    finishCode: codeOf(km), km, road, scenery, traffic: TRAFFIC, litter: LITTER,
+    finishCode: codeOf(length), km: length, road, scenery, traffic: TRAFFIC, litter: LITTER,
     isNight: hour >= 22 || hour < 5, hour, style: '', pay: money.prize, rep: money.rep,
     street: true, rivals: def.rivals, paidKind: 'top3', paidPlaces: 1, ladder: [money.prize],
     fee: 0, tier: def.rank, spec: '', specIndex: -1, skill: climbOfRank(def.rank) / 2,

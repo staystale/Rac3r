@@ -37,8 +37,8 @@ export interface ChallengeField { tune: AiTune; front: AiFront; types: RivalType
  */
 export function climbOfRank(rank: Rank): number {
   const index = RIVAL_RANKS.findIndex((row) => row.rank === rank);
-  const from = RIVAL_RANKS[index].from, to = RIVAL_RANKS[index + 1]?.from ?? 2;
-  return from + (to - from) / 2;
+  const from = RIVAL_RANKS[index].from, upto = RIVAL_RANKS[index + 1]?.from ?? 2;
+  return from + (upto - from) / 2;
 }
 
 /**

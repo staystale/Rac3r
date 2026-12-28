@@ -82,11 +82,11 @@ export function hashOf(text: string): number {
  */
 export function challengesOf(slug: string, typeName: string, firstRep: number): ChallengeDef[] {
   return RANK_ORDER.map((rank) => {
-    const id = `chal-${slug}-${rank.toLowerCase().replace('-', '')}`, rivals = RIVALS_OF[rank];
-    const start = hashOf(id);
+    const key = `chal-${slug}-${rank.toLowerCase().replace('-', '')}`, rivals = RIVALS_OF[rank];
+    const start = hashOf(key);
     const names = Array.from({ length: rivals }, (unused, i) => NAMES[(start + i * 7)
       % NAMES.length]);
-    return { id, slug, typeName, rank, openRep: Math.max(RANK_OPEN[rank], firstRep), rivals,
+    return { id: key, slug, typeName, rank, openRep: Math.max(RANK_OPEN[rank], firstRep), rivals,
       names };
   });
 }
@@ -96,11 +96,11 @@ export type ChallengeState = 'beaten' | 'open' | 'locked' | 'tomorrow';
 
 /**
  * @param save the save
- * @param id the challenge
+ * @param key the challenge's id
  * @returns its record, if tried
  */
-export const recordOfChallenge = (save: StorySave, id: string): ChallengeRecord | undefined =>
-  save.challenges?.[id];
+export const recordOfChallenge = (save: StorySave, key: string): ChallengeRecord | undefined =>
+  save.challenges?.[key];
 
 /**
  * Where a challenge stands: not open yet, open, beaten (a rematch is open once a game day) or
@@ -137,30 +137,32 @@ export function moneyOfChallenge(save: StorySave, def: ChallengeDef): ChallengeM
 /**
  * Writes a result down: the best place, and a win with its day.
  * @param save the save, changed in place
- * @param id the challenge
+ * @param key the challenge's id
  * @param place your place, 1-based; 0 = did not finish
  */
-export function noteChallenge(save: StorySave, id: string, place: number): void {
-  const old = recordOfChallenge(save, id);
+export function noteChallenge(save: StorySave, key: string, place: number): void {
+  const old = recordOfChallenge(save, key);
   const best = place >= 1 && (!old?.best || place < old.best) ? place : old?.best ?? 0;
   const won = !!old?.won || place === 1;
-  save.challenges = { ...save.challenges, [id]: { best, won,
+  save.challenges = { ...save.challenges, [key]: { best, won,
     day: place === 1 ? gameDay() : old?.day ?? 0 } };
 }
 
 /** The ranks beaten in any type, lowest first (what street offers can later open on). */
 export const ranksBeaten = (save: StorySave): Rank[] => RANK_ORDER.filter((rank) =>
-  Object.entries(save.challenges ?? {}).some(([id, record]) => record.won
-    && id.endsWith('-' + rank.toLowerCase().replace('-', ''))));
+  Object.entries(save.challenges ?? {}).some(([key, record]) => record.won
+    && key.endsWith('-' + rank.toLowerCase().replace('-', ''))));
 
 // the events built for a launch, by their id, kept for the results (they are never saved)
-const LIVE = new Map<string, { event: StoryEvent; def: ChallengeDef }>();
+/** A challenge event under way and its challenge. */
+export interface LiveChallenge { event: StoryEvent; def: ChallengeDef }
+const LIVE = new Map<string, LiveChallenge>();
 /** @param eventId an event id from a run @returns it is a challenge's */
 export const isChallengeId = (eventId: string): boolean => eventId.startsWith('chal-');
 /** @param eventId a challenge event's id @returns the save's key */
 export const recordIdOf = (eventId: string): string => eventId.split('~')[0];
 /** @param eventId the id of a challenge event under way @returns it and its challenge, if kept */
-export const liveChallenge = (eventId: string): { event: StoryEvent; def: ChallengeDef } | undefined =>
+export const liveChallenge = (eventId: string): LiveChallenge | undefined =>
   LIVE.get(eventId);
 
 /**
@@ -183,10 +185,10 @@ StoryEvent | null {
     def.openRep, ref.rep));
   const venues = [...new Set(open.flatMap((each) => each.venues))];
   const venue = venues[hashOf(def.id) % Math.max(1, venues.length)] ?? ref.venues[0];
-  const event: StoryEvent = { ...ref, id: def.id + '~' + key.replace(/[^a-z0-9]+/gi, '').toLowerCase()
-    .slice(0, 24), name: 'CHALLENGE', mood: '', venues: [venue], bands, rivals: def.rivals,
-  mix: { base: lookOfRank(def.rank), extra: [] }, rep: def.openRep, boost: ref.boost,
-  ladder: false, coming: false, hour: ref.hour };
+  const band = key.replace(/[^a-z0-9]+/gi, '').toLowerCase().slice(0, 24);
+  const event: StoryEvent = { ...ref, id: def.id + '~' + band, name: 'CHALLENGE', mood: '',
+    venues: [venue], bands, rivals: def.rivals, mix: { base: lookOfRank(def.rank), extra: [] },
+    rep: def.openRep, ladder: false, coming: false };
   LIVE.set(event.id, { event, def });
   return event;
 }

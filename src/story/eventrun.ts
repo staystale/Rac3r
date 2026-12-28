@@ -39,6 +39,14 @@ export const isEvent = (version: HighwayVersion): version is EventVersion =>
   (version as EventVersion).event === true;
 
 /**
+ * The series card a round's ACCEPT goes back to (a challenge has none: it goes home).
+ * @param version any Story run's version
+ * @returns the event's id, or undefined
+ */
+export const eventCardOf = (version: HighwayVersion): string | undefined => (isEvent(version)
+  && !version.eventId.startsWith('chal-') ? version.eventId : undefined);
+
+/**
  * RAC3R points for a place: 1 per car beaten, 1 for finishing, +2 for a win, +1 for second, none
  * for a car that did not finish (20 cars: 22, 20, 18 ... last 1).
  * @param place 1-based; 0 = did not finish

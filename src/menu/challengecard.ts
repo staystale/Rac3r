@@ -38,7 +38,9 @@ import type { ChallengeDef } from '../story/challenge.ts';
 import type { StoryEvent } from '../story/events.ts';
 
 /** A type of event the challenges sit in: its list's name, its events and when its first opens. */
-export interface ChallengeType { name: string; slug: string; events: StoryEvent[]; firstRep: number }
+export interface ChallengeType {
+  name: string; slug: string; events: StoryEvent[]; firstRep: number;
+}
 
 // the story difficulties in the AI's order (mobile .. real)
 const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];

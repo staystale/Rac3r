@@ -27,11 +27,11 @@ const whole = (value: unknown, top: number): number => (Number.isInteger(value)
 export function toChallenges(value: unknown): Record<string, ChallengeRecord> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out: Record<string, ChallengeRecord> = {};
-  for (const [id, each] of Object.entries(value as Record<string, unknown>)) {
+  for (const [key, each] of Object.entries(value as Record<string, unknown>)) {
     if (Object.keys(out).length >= CHALLENGES_KEPT) break;
-    if (!ID_SHAPE.test(id) || !each || typeof each !== 'object') continue;
+    if (!ID_SHAPE.test(key) || !each || typeof each !== 'object') continue;
     const data = each as Record<string, unknown>;
-    out[id] = { best: whole(data.best, PLACE_MAX), won: data.won === true,
+    out[key] = { best: whole(data.best, PLACE_MAX), won: data.won === true,
       day: whole(data.day, DAY_MAX) };
   }
   return Object.keys(out).length ? out : undefined;
