@@ -111,6 +111,17 @@ for (const key of KEYS) for (const driven of [false, true]) {
   report(decks.length >= 1 && reaches, tag + 'every deck (' + decks.length + ') reaches past both lips');
   const wet = points.filter((point) => outline(point.x, point.y) < DITCH.lipM && !onDeck(point.x, point.y));
   report(wet.length === 0, tag + 'the road over the ditch is all on a deck (' + wet.length + ' points off one)');
+  // the road is WOOD exactly where it is on a deck (the road's own sectors: the wheels feel it)
+  const wrongWood = points.filter((point) => {
+    const isWood = level.subtrack.sectorAt(point.dist).surface.id === 'wood';
+    const wantWood = decks.some((deck) => deck.look === 'beams' && deck.w < 12 && onDeck(point.x, point.y)
+      && !(Math.abs(deck.x) < 4 && deck.y > 0));
+    return isWood !== wantWood;
+  });
+  const first = wrongWood[0];
+  report(wrongWood.length === 0, tag + 'the road is wood exactly on its decks (' + wrongWood.length
+    + ' points wrong' + (first ? ', first at ' + Math.round(first.x) + ',' + Math.round(first.y) + ' dist '
+      + Math.round(first.dist) : '') + ')');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
   const crosses = lane && points.some((point) => Math.abs(point.y - lane.pts[0][1]) < lane.width / 2 && point.x > lane.pts[0][0]);
