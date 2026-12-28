@@ -13,8 +13,9 @@ import { carRangeOf } from '../game/aiupgrades.ts';
 import { classMates } from '../carclass.ts';
 import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
-import { typesOfField } from '../rivallooks.ts';
-import type { RivalType } from '../rivallooks.ts';
+import { liveriesOf, typesOfField } from '../rivallooks.ts';
+import type { RivalLook, RivalScene, RivalType } from '../rivallooks.ts';
+import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import type { OwnedCar } from './save.ts';
@@ -27,7 +28,17 @@ const GROUP_SPREAD = 0.04;
 const OWN_SPREAD = 0.25;
 
 /** A challenge's field. */
-export interface ChallengeField { tune: AiTune; front: AiFront; types: RivalType[] }
+export interface ChallengeField {
+  tune: AiTune; front: AiFront; types: RivalType[]; nums: number[];
+}
+
+/**
+ * How the race looks at a rival's type (game/grid.ts rivalTypeOf): ?ranklooks gives it a rank.
+ * @param type the type dealt
+ * @returns the look
+ */
+const lookOf = (type: RivalType): RivalLook => (!FIX.ranklooks ? type : type === 'rookie' ? 'ROOKIE'
+  : type === 'amateur' ? 'AMATEUR' : 'PRO');
 
 /**
  * Where on the climb a rank's drivers ride: the middle of its stretch (the top rank's is past its
@@ -53,12 +64,15 @@ export function climbOfRank(rank: Rank): number {
  * @param setup.bands the classes no rival's build leaves
  * @param setup.pool the cars to deal from (none: your class's)
  * @param setup.names the rivals' names by place (the race deals them as the card tells them)
+ * @param setup.scene where it is raced, for the rivals' sponsors (rivallooks.ts sceneOf)
+ * @param setup.yours your car's body colour (the rivals keep clear of it)
+ * @param setup.isNumbered the cars wear race numbers (not on the highway)
  * @param setup.seed picks the one model the rivals drive (the challenge's number)
  * @returns the dials, the cars' rule and the look of each
  */
 export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   setup: { diff: number; rep: number; ground: Ground; bands: string[]; pool?: string[];
-    seed: number; names: string[] }):
+    seed: number; names: string[]; scene: RivalScene; yours: string; isNumbered: boolean }):
   ChallengeField {
   const { diff, rep, ground, bands, seed, names } = setup, centre = climbOfRank(rank);
   const kwPerTonne = specAt(car.carId, car.levels)?.kwPerTonne ?? 0;
@@ -74,7 +88,14 @@ export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   const kinds = Array.from({ length: rivals }, (unused, place): KindDials => ({
     own: { ...climbDials(diff, centre + GROUP_SPREAD * (place - (rivals - 1) / 2)),
       spread: OWN_SPREAD } }));
+  const types = typesOfField(Array(rivals).fill(lookOfRank(rank)), []);
+  // (the look and the number of each rival are fixed here and told to the race, as the names are)
+  const liveries = FIX.rivallooks ? liveriesOf(names.slice(0, rivals).map((name, place) => ({ name,
+    carId: roadIdOf(choice), scene: setup.scene, type: lookOf(types[place]) })), setup.yours)
+    : undefined;
+  const nums = Array.from({ length: rivals }, (unused, place) => 2 + (seed + place * 17) % 97);
   return { tune: { ...streetTune(diff, rep), kinds },
-    front: { ...rule, pool, names, aims: Array(rivals).fill(figure) },
-    types: typesOfField(Array(rivals).fill(lookOfRank(rank)), []) };
+    front: { ...rule, pool, names, ...(liveries ? { liveries } : {}),
+      nums, aims: Array(rivals).fill(figure) }, types,
+    nums: setup.isNumbered ? nums : nums.map(() => 0) };
 }

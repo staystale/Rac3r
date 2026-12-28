@@ -10,6 +10,7 @@ import { addButton, addElement } from './widgets.ts';
 import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
+import type { Livery } from './profile.ts';
 import type { LimitNotes } from './limitwords.ts';
 import type { ChangeCar } from './pickcar.ts';
 import { hasHeats, heatLaps } from '../story/mixrounds.ts';
@@ -248,11 +249,15 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * The car's sprite on a canvas of whole pixels, no smoothing, lying on its side.
  * @param menu the menu context
  * @param car the owned car
+ * @param lengthPx the car's length on the card
+ * @param livery another car's look (a rival's), instead of the owned car's dress
  * @returns the canvas
  */
-export function carCanvas(menu: Menu, car: OwnedCar, lengthPx = CAR_LENGTH_PX): HTMLCanvasElement {
-  const hurt = FIX.damagelook ? lookOfOwned(car) : null;
-  const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
+export function carCanvas(menu: Menu, car: OwnedCar, lengthPx = CAR_LENGTH_PX,
+  livery?: Livery): HTMLCanvasElement {
+  const hurt = FIX.damagelook && !livery ? lookOfOwned(car) : null;
+  const dress = livery ?? storyDress(menu, car.carId, car.id);
+  const sprite = menu.api.carSprite(car.carId, dress, false, hurt).c;
   const isTall = sprite.height > sprite.width;
   const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
   const scale = Math.max(1, Math.round(lengthPx / long));

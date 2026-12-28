@@ -95,7 +95,10 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     console.log('CONTROL page errors:', errors.length);
     process.exit(0);
   }
-  await tap(/^CHALLENGE/);
+  // (CHAL=1: the second challenge of the list, and so on)
+  await page.locator('#menu button:visible', { hasText: /^CHALLENGE/ }).nth(Number(process.env.CHAL || 0))
+    .click({ timeout: 60000, noWaitAfter: true });
+  await page.waitForTimeout(1200);
   await shot('card');
   console.log(tag, 'CARD:', await text());
   // MORE INFO: the class and the five stats, both ways
@@ -114,6 +117,11 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
   }
   const before = await saved();
   await tap(/SHOW THEM/, 500);
+  // (the grid as the race starts: the rival's car, as the card showed it)
+  await page.waitForFunction(() => window.__game.mode === 'session'
+    && !document.querySelector('#menu')?.innerText, null, { timeout: 300000 }).catch(() => {});
+  await page.waitForTimeout(3500);
+  await shot('start');
   if (mode === 'street') await streetDrive(page);
   else await circuitDrive(page);
   const t0 = Date.now();

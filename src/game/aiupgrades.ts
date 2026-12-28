@@ -27,6 +27,7 @@ import type { Ground } from '../story/carpace.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
+import type { RivalLivery } from '../rivallooks.ts';
 
 /**
  * A field's upgrades: each car's steps over stock, how many (from the front) have one more, and
@@ -50,6 +51,8 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
   names?: string[];   // ?challenges: the field's driver names, by place, as the card told them
+  liveries?: RivalLivery[];   // ?challenges: their looks, and their race numbers, as the card shows
+  nums?: number[];
 }
 
 // the stats an even build raises together
