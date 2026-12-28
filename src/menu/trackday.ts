@@ -5,6 +5,7 @@ import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
+import { changeCarOf } from './pickcar.ts';
 import { addRivalBars } from './limitbars.ts';
 import { oneForecast } from './forecastrows.ts';
 import { MENU_COL } from './palette.ts';
@@ -114,6 +115,7 @@ function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = f
       run: () => askSwapCar(menu, car, other, () => again(isMore)) }
       : { text: 'START ▶', run: () => startTrackDay(menu, level, car), blocked: reason,
         isQuiet: !!reason },
+    change: changeCarOf(menu, save, car, { again: () => again(isMore), reasonOf: carBlock }),
     back, again, more: (box) => addTrackDayMore(box, level, car) }, isMore);
 }
 

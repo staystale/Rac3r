@@ -9,6 +9,7 @@ import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferLis
   fitShortScreen, offerGrid, runForecast, runRow, showOfferEnded, timeOfDayWords,
   watchOffer } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
+import { changeCarOf } from './pickcar.ts';
 import { addRivalBars } from './limitbars.ts';
 import { addCashFact } from './clearcards.ts';
 import { classLabel } from '../carclass.ts';
@@ -311,6 +312,8 @@ function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
       ['WIN', pounds(version.ladder[0])]],
     start: { text: 'START RACE ▶', run: () => startRace(menu, version, car),
       blocked: why || short, isQuiet: !!why },
+    change: changeCarOf(menu, save, car, { again: () => showOneStreet(menu, version, back, isMore),
+      reasonOf: (each) => specReason(version, each.carId, each.levels) || carReasonOf(each) }),
     back, again: (more) => showOneStreet(menu, version, back, more),
     more: (box) => addStreetMore(box, version, car) }, isMore);
   watchOffer(panel, version, offers, (next) => showOneStreet(menu, next, back, isMore),

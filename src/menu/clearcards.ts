@@ -11,6 +11,7 @@ import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
 import type { LimitNotes } from './limitwords.ts';
+import type { ChangeCar } from './pickcar.ts';
 import { hasHeats, heatLaps } from '../story/mixrounds.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { addFact } from './storyhwrun.ts';
@@ -284,6 +285,8 @@ export interface FactsInfo {
   tip?: LimitNotes['tip'];
   /** ?onecard: the money rows of an event that is no series (ENTRY, WIN), in the series' place */
   rows?: [string, string][];
+  /** ?onecard: CHANGE CAR under the car line (none: the car is locked, or the only one) */
+  change?: ChangeCar;
 }
 
 /**
@@ -300,6 +303,11 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
   addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
     info.tip);
+  if (info.change) {
+    const change = addButton(menu, box, info.change.words, info.change.run,
+      info.change.isLit ? 'go' : '');
+    change.style.cssText += ';padding:8px 10px;font-size:14px';
+  }
   if (standing) addFact(box, 'STANDING', standing);
   if (info.rows || !event) {
     (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
@@ -329,6 +337,23 @@ export function addTyreButton(menu: Menu, panel: HTMLElement,
   const text = button.querySelector('.tx') as HTMLElement;
   text.style.cssText = 'display:flex;flex-direction:row;justify-content:space-between;'
     + 'align-items:baseline;gap:8px;width:100%';
+}
+
+/**
+ * TYRES and UPGRADES side by side, half width each (?onecard): the tyre rack for this car and the
+ * upgrade screen, each landing back on the card.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param info the save, the car, the card again and the upgrade screen
+ */
+export function addTyresAndUpgrades(menu: Menu, panel: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void; upgrade: () => void }): void {
+  const grid = addElement(panel, 'div', '');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  const count = info.save.rack?.length ?? 0;
+  rowButton(menu, grid, 'TYRES', count ? count + (count === 1 ? ' SET' : ' SETS') : 'NO SETS',
+    () => showSeriesTyres(menu, info.car, info.again));
+  rowButton(menu, grid, 'UPGRADES', 'FIT PARTS', info.upgrade);
 }
 
 /**

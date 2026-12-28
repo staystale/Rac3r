@@ -11,8 +11,10 @@ import { addFact } from './storyhwrun.ts';
 import { everySecond } from './pauseclock.ts';
 import { pane } from './storyscreens.ts';
 import { isCompactMenu } from './panelrow.ts';
-import { addCardRow, addClearButtons, addFactsBox, addForecastStopper, addRowList, addTyreButton,
-  clearPane, twoColumns } from './clearcards.ts';
+import { addCardRow, addClearButtons, addFactsBox, addForecastStopper, addRowList,
+  addTyresAndUpgrades, clearPane, twoColumns } from './clearcards.ts';
+import { showSeriesUpgrade } from './cardupgrade.ts';
+import type { ChangeCar } from './pickcar.ts';
 import type { CardRow, GoWords } from './clearcards.ts';
 import { addMoreBox, addRackRows } from './clearmore.ts';
 import type { LimitNotes } from './limitwords.ts';
@@ -43,6 +45,8 @@ export interface OneCard {
   /** the forecast the tyre warning reads (none: no warning) */
   forecast?: RoundForecast;
   start: GoWords;
+  /** CHANGE CAR (none: only one car) */
+  change?: ChangeCar;
   /** the car can have its tyres changed from here (it is not waiting to be swapped or mended) */
   canTyre: boolean;
   back: () => void;
@@ -99,13 +103,14 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
   if (card.grid) addFieldBox(left, card.grid);
   addFactsBox(menu, isCompactMenu() ? left : right, { save, car, words: card.words, tip: card.tip,
-    isMore, standing: '', old: undefined, rows: card.money });
+    isMore, standing: '', old: undefined, rows: card.money, change: card.change });
   addForecastStopper(right, card.forecast, car);
   const isTyres = !!car && card.canTyre && FIX.tyrescreens && !!menu.api.hub;
   addClearButtons(menu, right, card.start, { back: card.back,
     moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼', more: () => card.again(!isMore),
-    between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!,
-      again: () => card.again(isMore) }) : undefined });
+    between: isTyres ? (row) => addTyresAndUpgrades(menu, row, { save, car: car!,
+      again: () => card.again(isMore), upgrade: () => showSeriesUpgrade(menu, car!,
+        () => card.again(isMore), '◀ BACK TO THE CARD') }) : undefined });
   if (isMore) {
     const box = addMoreBox(panel);
     card.more(box);

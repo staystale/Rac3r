@@ -22,6 +22,7 @@ import { setOnCar } from '../story/tyrebuy.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { showOneCard } from './onecard.ts';
+import { changeCarOf } from './pickcar.ts';
 import { addRivalBars } from './limitbars.ts';
 import type { OneRow } from './onecard.ts';
 import { oneForecast } from './forecastrows.ts';
@@ -390,6 +391,8 @@ function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMor
     money: [['ENTRY', 'NO FEE'], ['WIN', pounds(version.pay)]],
     start: { text: 'START RUN ▶', run: () => startRun(menu, version, car), blocked: reason,
       isQuiet: !!reason },
+    change: changeCarOf(menu, save, car, { again: () => showOneRun(menu, version, back, isMore),
+      reasonOf: (each) => (FIX.storycosts && isLocked(each) ? carReasonOf(each) : '') }),
     back, again: (more) => showOneRun(menu, version, back, more),
     more: (box) => addRunMore(box, version, car) }, isMore);
   watchOffer(panel, version, offers, (next) => showOneRun(menu, next, back, isMore),
