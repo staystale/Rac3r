@@ -10,7 +10,7 @@ import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
-import { LIMIT_STATS, specOf } from '../story/events.ts';
+import { LIMIT_STATS, playerLimitOf, specOf } from '../story/events.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { OwnedCar } from '../story/save.ts';
 
@@ -204,6 +204,29 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
 }
 
 /**
+ * The event's own limits read against a car's levels, for a car no build of which fits the event
+ * (limitsOf has nothing then): each level up to the limit is allowed.
+ * @param event the event
+ * @param levels the car's levels
+ * @returns the limits, or null when the event limits no part
+ */
+function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
+  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
+  if (!limit) return null;
+  const out = { goal: {}, allowed: {}, more: {}, take: {} } as unknown as {
+    goal: Record<string, number>; allowed: Record<string, boolean[]>;
+    more: Record<string, number>; take: Record<string, number | null> };
+  for (const stat of LIMIT_STATS) {
+    const top = limit[stat] ?? LEVEL_MAX;
+    out.goal[stat] = Math.min(levels[stat], top);
+    out.allowed[stat] = Array.from({ length: LEVEL_MAX }, (unused, index) => index < top);
+    out.more[stat] = Math.max(0, top - levels[stat]);
+    out.take[stat] = levels[stat] > top ? top : null;
+  }
+  return out as unknown as CarLimits;
+}
+
+/**
  * The bars of a car against an event with a level rule, and the rivals' usual level under them.
  * @param panel the pane
  * @param event the event
@@ -212,7 +235,10 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
  * however far its levels come off): the caller keeps the class rows only
  */
 export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): boolean {
-  const limits = limitsOf(event, car.carId, car.levels), rule = specOf(event);
+  // (?onecard: a car that cannot fit the event however far it is taken down still shows the
+  // event's own limits)
+  const limits = limitsOf(event, car.carId, car.levels)
+    ?? (FIX.onecard ? plainLimits(event, car.levels) : null), rule = specOf(event);
   if (!limits || !rule) return false;
   const box = addElement(panel, 'div', '');
   const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])

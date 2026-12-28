@@ -128,12 +128,14 @@ export interface CardRow {
 function addRowWords(row: HTMLElement, spec: CardRow): HTMLElement {
   if (spec.detail === undefined) {
     const named = addElement(row, 'div', spec.words);
-    named.style.cssText = 'flex:1;font-size:14px;min-width:0';
+    named.style.cssText = 'flex:1;font-size:14px;min-width:0' + (FIX.onecard
+      ? ';overflow-wrap:anywhere' : '');
     return named;
   }
   const text = addElement(row, 'div', '');
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px';
-  addElement(text, 'div', spec.words).style.cssText = 'font-size:14px;min-width:0';
+  addElement(text, 'div', spec.words).style.cssText = 'font-size:14px;min-width:0'
+    + (FIX.onecard ? ';overflow-wrap:anywhere' : '');
   return addElement(text, 'div', spec.detail, 'sub');
 }
 
