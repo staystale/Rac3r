@@ -32,6 +32,8 @@ const CPU_ARGS = ['--mute-audio', '--disable-gpu', '--disable-accelerated-2d-can
 const DRIVEN_S = 11, AT_ONCE = 2;
 // WAYS=2d,gl: only those ways
 const WAYS = process.env.WAYS?.split(',');
+// SCENE=sideways: only that scene of the race part (upright or sideways)
+const SCENE = process.env.SCENE;
 let failed = 0;
 const ok = (isGood, text) => {
   if (!isGood) failed++;
@@ -254,7 +256,7 @@ async function racePart() {
   ];
   const browser = await launchBrowser({ args: CPU_ARGS });
   const judge = await (await browser.newContext()).newPage();
-  for (const scene of scenes) {
+  for (const scene of scenes.filter((one) => !SCENE || one.name === SCENE)) {
     const ways = [null, ...scene.ways.filter((way) => !WAYS || WAYS.includes(way))], runs = [];
     for (let at = 0; at < ways.length; at += AT_ONCE) {
       runs.push(...await Promise.all(ways.slice(at, at + AT_ONCE)
