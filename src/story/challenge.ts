@@ -1,55 +1,209 @@
-// story/challenge.ts - THE CHALLENGE (?challenges; owner 12-27): a bonus 1 on 1 against the next
-// rank up. This is only what the CARD tells: who you meet, in what car, for what. Nothing here
-// starts a race or saves anything. Every figure is a PROPOSAL for the owner. Pure: no save, no DOM.
-import { RANKS, rankOf } from './ranks.ts';
+// story/challenge.ts - THE CHALLENGES (?challenges; owner 12-27/28; docs/specs/challenges.md): in
+// every type of event the locals call you out, one challenge a rank, from the rank's rep up. A
+// challenge is a one-round event of the type (its venues, its licence, its limits), 1 to 3
+// rivals of the rank in cars as quick as yours, free to enter, for about double the usual pay.
+// THE FIGURES ARE PROPOSALS and sit in CHALLENGE_TABLE. Pure: no DOM; node tests it.
+import { RANKS } from './ranks.ts';
 import type { Rank } from './ranks.ts';
+import { lookOfRank } from './ranks.ts';
+import { gameDay } from './store.ts';
 import { payoutOf } from './payout.ts';
-import { repAt } from './streetrace.ts';
-import { classMates } from '../carclass.ts';
-import { roadIdOf } from '../raceversions.ts';
-import type { CarLevels } from '../carlevels.ts';
+import { addPayment, payFromPrize } from './bank.ts';
+import { moveRep } from './repfloor.ts';
+import { bandKeyOf } from './eventladder.ts';
+import { fitsEvent } from './events.ts';
+import { racingClassOf } from '../carclass.ts';
+import type { StoryEvent } from './events.ts';
+import type { ChallengeRecord } from './challengesave.ts';
+import type { OwnedCar, StorySave } from './save.ts';
 
-// a challenge pays this many times the first prize of a street race of two at your rep
-const PAY_TIMES = 2;
-// and gives this many times the rep of the hardest street win (repAt: win 10, up to 1.5 times)
-const REP_TIMES = 2;
-// pounds: the prize is rounded to this
-const PAY_ROUND = 5;
+/** The one table of the money and rep (the owner has not confirmed any of it). */
+export const CHALLENGE_TABLE = {
+  payTimes: 2,   // x the first prize of that type at that rep
+  rematchShare: 0.5,   // of the pay and the rep, for a win after the first
+  winRep: 30, lossRep: -3, entry: 0,
+  round: 5,   // pounds
+};
 
-/** What the card tells. */
-export interface Challenge {
-  rival: Rank;   // the next rank up: the one you meet
-  pay: number;   // pounds for the win
-  rep: number;   // rep for the win
-  carId: string;   // the rival's car: your class, not your model when the class has another
+/** The rep each rank's challenge opens at: the rep of the rank below. */
+export const RANK_OPEN: Record<Rank, number> = { ROOKIE: 5, AMATEUR: 150, 'SEMI-PRO': 400,
+  PRO: 700, VETERAN: 900, EXPERT: 1100 };
+// how many rivals each rank's challenge has: mostly one, a small group on some
+const RIVALS_OF: Record<Rank, number> = { ROOKIE: 1, AMATEUR: 1, 'SEMI-PRO': 2, PRO: 1,
+  VETERAN: 2, EXPERT: 3 };
+const RANK_ORDER = RANKS.filter((rank) => rank.name !== 'NOBODY').map((rank) => rank.name as Rank);
+
+// what the locals say, by type (the game's own dry voice; the first challenge of all says
+// PROVE YOURSELF. instead)
+export const LINES: Record<string, string> = {
+  street: 'THE CHIP SHOP LADS WANT A WORD. AND A RACE.',
+  grass: 'THE FARMER SAYS YOUR MUD IS NOT AS GOOD AS HIS.',
+  stock: 'THE OVAL REGULARS DO NOT LIKE NEW FACES.',
+  hill: 'THE HILL HAS A LOCAL. HE HAS NEVER LOST. HE SAYS.',
+  rally: 'THE MARSHALS HAVE A TEA ON YOU LOSING.',
+  rx: 'THE CLUB BEST WANTS TO SEE WHAT YOU ARE MADE OF. MUD.',
+  folk: 'THE REGULARS LOVE THEIR ROAD CARS. THEY WILL LOVE BEATING YOURS.',
+  circuit: 'THE PADDOCK IS TALKING ABOUT YOU. NONE OF IT KIND.',
+};
+export const FIRST_LINE = 'PROVE YOURSELF.', GO_WORDS = 'SHOW THEM';
+// the locals' names, dealt by challenge so a place keeps its faces
+const NAMES = ['BIG KEV', 'DEBBIE FROM ACCOUNTS', 'TWO-TONE TREV', 'NAN', 'GAZZA', 'LOUISE',
+  'MR PRITCHARD', 'SHAZ', 'COLIN', 'THE VICAR', 'DAVE (NOT THAT ONE)', 'MAUREEN', 'BAZ', 'TINA',
+  'OLD ERIC', 'SMIFFY', 'KAREN', 'WAYNE', 'PAULINE', 'DEL', 'BRIAN', 'JOANNE', 'NIGEL', 'TRACEY'];
+
+/** A challenge: a type, a rank, and what it needs. */
+export interface ChallengeDef {
+  id: string;   // the save's key
+  slug: string;   // the type
+  typeName: string;
+  rank: Rank;
+  openRep: number;
+  rivals: number;
+  names: string[];
 }
 
 /**
- * The rival's car: one of your car's class that is not your model, steady for a rep (so a card
- * does not change cars when opened twice); your own model when it is the only one of its class.
- * @param carId your car's model
- * @param levels your car's levels
- * @param rep your rep
- * @returns a roster id
+ * A text's number, for dealing names and places the same way every time.
+ * @param text any text
+ * @returns a 32-bit number
  */
-export function rivalCarOf(carId: string, levels: CarLevels, rep: number): string {
-  const own = roadIdOf(carId);
-  const mates = [...new Set(classMates(carId, levels).map(roadIdOf))]
-    .filter((mate) => mate !== own);
-  return mates.length ? mates[rep % mates.length] : own;
+export function hashOf(text: string): number {
+  let hash = 0x811c9dc5;
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+  return hash;
 }
 
 /**
- * The challenge for a player.
- * @param rep the player's rep
- * @param carId the car you would race
- * @param levels its levels
- * @returns the card's facts (null: you are at the top rank, there is none above you)
+ * The six challenges of a type, lowest rank first. None opens before the type's first event.
+ * @param slug the type's short name ("grass")
+ * @param typeName the type's name in the lists
+ * @param firstRep the rep the type's first event opens at
+ * @returns the challenges
  */
-export function challengeOf(rep: number, carId: string, levels: CarLevels): Challenge | null {
-  const next = RANKS[RANKS.findIndex((rank) => rank.name === rankOf(rep)) + 1];
-  if (!next) return null;
-  return { rival: next.name as Rank, carId: rivalCarOf(carId, levels, rep),
-    pay: Math.round(payoutOf(rep, 2).ladder[0] * PAY_TIMES / PAY_ROUND) * PAY_ROUND,
-    rep: repAt(1, 2, 1) * REP_TIMES };
+export function challengesOf(slug: string, typeName: string, firstRep: number): ChallengeDef[] {
+  return RANK_ORDER.map((rank) => {
+    const id = `chal-${slug}-${rank.toLowerCase().replace('-', '')}`, rivals = RIVALS_OF[rank];
+    const start = hashOf(id);
+    const names = Array.from({ length: rivals }, (unused, i) => NAMES[(start + i * 7)
+      % NAMES.length]);
+    return { id, slug, typeName, rank, openRep: Math.max(RANK_OPEN[rank], firstRep), rivals,
+      names };
+  });
+}
+
+/** Where a challenge stands for a save. */
+export type ChallengeState = 'beaten' | 'open' | 'locked' | 'tomorrow';
+
+/**
+ * @param save the save
+ * @param id the challenge
+ * @returns its record, if tried
+ */
+export const recordOfChallenge = (save: StorySave, id: string): ChallengeRecord | undefined =>
+  save.challenges?.[id];
+
+/**
+ * Where a challenge stands: not open yet, open, beaten (a rematch is open once a game day) or
+ * beaten today.
+ * @param save the save
+ * @param def the challenge
+ * @returns the state
+ */
+export function stateOfChallenge(save: StorySave, def: ChallengeDef): ChallengeState {
+  const record = recordOfChallenge(save, def.id);
+  if (record?.won) return record.day >= gameDay() && gameDay() > 0 ? 'tomorrow' : 'beaten';
+  return save.rep >= def.openRep ? 'open' : 'locked';
+}
+
+/** What a challenge pays and gives, worked out and nothing changed. */
+export interface ChallengeMoney { prize: number; rep: number; lossRep: number; isRematch: boolean }
+
+/**
+ * The pay and rep of a challenge: the usual first prize of a field of its size at the rep (or the
+ * rep it opens at) times payTimes; a rematch pays and gives half.
+ * @param save the save
+ * @param def the challenge
+ * @returns the figures
+ */
+export function moneyOfChallenge(save: StorySave, def: ChallengeDef): ChallengeMoney {
+  const isRematch = !!recordOfChallenge(save, def.id)?.won;
+  const share = isRematch ? CHALLENGE_TABLE.rematchShare : 1;
+  const first = payoutOf(Math.max(save.rep, def.openRep), def.rivals + 1).ladder[0];
+  const step = CHALLENGE_TABLE.round;
+  return { prize: Math.round(first * CHALLENGE_TABLE.payTimes * share / step) * step,
+    rep: Math.round(CHALLENGE_TABLE.winRep * share), lossRep: CHALLENGE_TABLE.lossRep, isRematch };
+}
+
+/**
+ * Writes a result down: the best place, and a win with its day.
+ * @param save the save, changed in place
+ * @param id the challenge
+ * @param place your place, 1-based; 0 = did not finish
+ */
+export function noteChallenge(save: StorySave, id: string, place: number): void {
+  const old = recordOfChallenge(save, id);
+  const best = place >= 1 && (!old?.best || place < old.best) ? place : old?.best ?? 0;
+  const won = !!old?.won || place === 1;
+  save.challenges = { ...save.challenges, [id]: { best, won,
+    day: place === 1 ? gameDay() : old?.day ?? 0 } };
+}
+
+/** The ranks beaten in any type, lowest first (what street offers can later open on). */
+export const ranksBeaten = (save: StorySave): Rank[] => RANK_ORDER.filter((rank) =>
+  Object.entries(save.challenges ?? {}).some(([id, record]) => record.won
+    && id.endsWith('-' + rank.toLowerCase().replace('-', ''))));
+
+// the events built for a launch, by their id, kept for the results (they are never saved)
+const LIVE = new Map<string, { event: StoryEvent; def: ChallengeDef }>();
+/** @param eventId an event id from a run @returns it is a challenge's */
+export const isChallengeId = (eventId: string): boolean => eventId.startsWith('chal-');
+/** @param eventId a challenge event's id @returns the save's key */
+export const recordIdOf = (eventId: string): string => eventId.split('~')[0];
+/** @param eventId the id of a challenge event under way @returns it and its challenge, if kept */
+export const liveChallenge = (eventId: string): { event: StoryEvent; def: ChallengeDef } | undefined =>
+  LIVE.get(eventId);
+
+/**
+ * The challenge as an event of the table's own shape, in the type's venues, licence and limits: a
+ * copy of the first event of the type that takes your car, one round, the rank's few rivals, the
+ * bracket narrowed to your own class when it is one of the event's.
+ * @param def the challenge
+ * @param events the type's events
+ * @param car your car
+ * @returns the event (none: no event of the type takes the car)
+ */
+export function challengeEvent(def: ChallengeDef, events: StoryEvent[], car: OwnedCar):
+StoryEvent | null {
+  const ref = events.find((each) => !each.coming && each.venues.length
+    && fitsEvent(each, car.carId, car.levels));
+  if (!ref) return null;
+  const own = racingClassOf(car.carId, car.levels), key = own ? bandKeyOf(own) : '';
+  const bands = ref.bands.includes(key) ? [key] : ref.bands;
+  const open = events.filter((each) => !each.coming && each.venues.length && each.rep <= Math.max(
+    def.openRep, ref.rep));
+  const venues = [...new Set(open.flatMap((each) => each.venues))];
+  const venue = venues[hashOf(def.id) % Math.max(1, venues.length)] ?? ref.venues[0];
+  const event: StoryEvent = { ...ref, id: def.id + '~' + key.replace(/[^a-z0-9]+/gi, '').toLowerCase()
+    .slice(0, 24), name: 'CHALLENGE', mood: '', venues: [venue], bands, rivals: def.rivals,
+  mix: { base: lookOfRank(def.rank), extra: [] }, rep: def.openRep, boost: ref.boost,
+  ladder: false, coming: false, hour: ref.hour };
+  LIVE.set(event.id, { event, def });
+  return event;
+}
+
+/**
+ * Pays a finished challenge: the prize of a win (less a loan's share) as a BANK line and the win's
+ * rep; any other place costs the loss's rep; the result is written down. A win pays once for its
+ * finish: the results ask for it once, when ACCEPT is pressed.
+ * @param save the save, changed in place
+ * @param def the challenge
+ * @param place your place, 1-based; 0 = did not finish
+ */
+export function payChallenge(save: StorySave, def: ChallengeDef, place: number): void {
+  const money = moneyOfChallenge(save, def), isWin = place === 1;
+  const kept = payFromPrize(save, isWin ? money.prize : 0);
+  if (isWin && money.prize > 0) addPayment(save, `Challenge - ${def.typeName}`, money.prize);
+  save.money += kept;
+  moveRep(save, isWin ? money.rep : money.lossRep);
+  noteChallenge(save, def.id, place);
 }

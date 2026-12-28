@@ -121,6 +121,7 @@ export interface StreetVersion extends HighwayVersion {
   repLadder: number[];   // rep by place, for every place of the field
   elusive?: boolean;   // ?elusive: a short-lived race (story/elusive.ts)
   upgraded?: AiUp;   // the rivals' upgrades
+  challenge?: string;   // ?challenges: the challenge's save key (story/challenge.ts)
 }
 
 /**

@@ -10,6 +10,7 @@ import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferLis
 import { isCompactMenu } from './panelrow.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
+import { addChallengeRows } from './challengecard.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
@@ -102,6 +103,11 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   addElement(panel, 'h2', 'STREET RACES');
   addElement(panel, 'div', 'PICK ONE. THE FEE IS PAID ONCE; THE OFFERS CHANGE EVERY FEW HOURS.',
     'sub');
+  // (?challenges: the locals' street challenges first)
+  if (FIX.challenges) {
+    addChallengeRows(menu, panel, { name: 'STREET RACES', slug: 'street', events: [],
+      firstRep: RUNG_START }, () => showStreetOffers(menu, back));
+  }
   const car = carToDrive(), list = offers();
   const reasons = list.map((version) => (car ? specReason(version, car.carId, car.levels) : ''));
   if (car && reasons.every((why) => why)) addElement(panel, 'div', 'NO OFFER FITS THIS CAR: PICK '

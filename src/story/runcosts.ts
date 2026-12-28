@@ -16,6 +16,9 @@ import { isEvent, payEvent, planRound, pointsOf, standingOf } from './eventrun.t
 import { noFacts } from './diamond.ts';
 import type { RoundFacts } from './diamond.ts';
 import { EVENTS } from './events.ts';
+import { isChallengeId, liveChallenge, moneyOfChallenge, noteChallenge, payChallenge }
+  from './challenge.ts';
+import type { ChallengeDef } from './challenge.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
 import type { EventVersion } from './eventrun.ts';
@@ -234,6 +237,20 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
 }
 
 /**
+ * What a challenge pays for a place, as a round's plan.
+ * @param save the save
+ * @param def the challenge
+ * @param place your place, 1-based; 0 = did not finish
+ * @returns the prize and the rep
+ */
+function challengePlan(save: StorySave, def: ChallengeDef, place: number):
+{ prize: number; bonus: number; rep: number } {
+  const money = moneyOfChallenge(save, def);
+  return { prize: place === 1 ? money.prize : 0, bonus: 0,
+    rep: place === 1 ? money.rep : money.lossRep };
+}
+
+/**
  * A championship round's settlement: its prize and bonus, its rep, and the series lines.
  * @param save the save
  * @param version the round
@@ -243,14 +260,16 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
  */
 function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedger,
   end: RunEnd): Settlement {
-  const event = EVENTS.find((each) => each.id === version.eventId);
-  const plan = event ? planRound(save, event, version.round, ledger.place) : null;
+  const live = isChallengeId(version.eventId) ? liveChallenge(version.eventId) : undefined;
+  const event = live?.event ?? EVENTS.find((each) => each.id === version.eventId);
+  const plan = live ? challengePlan(save, live.def, ledger.place)
+    : event ? planRound(save, event, version.round, ledger.place) : null;
   const pay = end === 'finish' && plan ? plan.prize + plan.bonus : 0;
   const loanShare = loanCut(save, pay);
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  const series = event && plan ? seriesLines(save, event, version, ledger) : undefined;
+  const series = event && plan && !live ? seriesLines(save, event, version, ledger) : undefined;
   return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
     timeS: 0, targetS: 0, repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines,
     fineTotal, owed, after: owed ? money : money - cost, series };
@@ -313,7 +332,10 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   if (ledger.tickets.length) save.tickets = addTickets(save.tickets, ledger.tickets);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
-    else if (isStreet(version)) payStreet(save, version, ledger.place);
+    else if (isStreet(version)) {
+      payStreet(save, version, ledger.place);
+      if (version.challenge) noteChallenge(save, version.challenge, ledger.place);
+    }
     else if (!isTrackDay(version)) payRun(save, version, ledger.timeS);
   }
   else moveRep(save, settled.rep);
@@ -339,6 +361,11 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
  * @param ledger the ledger (the places)
  */
 function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger): void {
+  const live = isChallengeId(version.eventId) ? liveChallenge(version.eventId) : undefined;
+  if (live) {
+    payChallenge(save, live.def, ledger.place);
+    return;
+  }
   const event = EVENTS.find((each) => each.id === version.eventId);
   if (event) {
     payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces, ledger.raceS,

@@ -12,7 +12,6 @@ import { addStrip, pounds } from './storystrip.ts';
 import { showAccoladeGrid } from './accoladegrid.ts';
 import { showSettings } from './settings.ts';
 import { addStreetCard } from './storystreet.ts';
-import { addChallengeRow } from './challengecard.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
@@ -151,7 +150,6 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
   if (FIX.storyevents) addTrackDayRow(menu, panel, () => showEvents(menu, ways));
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));
   if (FIX.streetraces) addStreetCard(menu, panel, () => showEvents(menu, ways));
-  if (FIX.challenges) addChallengeRow(menu, panel, () => showEvents(menu, ways));
   if (FIX.storyevents) addEventCards(menu, panel, () => showEvents(menu, ways));
   const built = (group: string) => (FIX.storymoney && group === 'HIGHWAY RUNS')
     || (FIX.streetraces && group === 'STREET RACES')
