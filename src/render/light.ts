@@ -581,7 +581,6 @@ function darkenCanopies(pools: PoolPainter, darkFill: string,
   }
   if (!traced) return;
   putDarkBack(lightCtx, darkFill);
-  lightCtx.globalCompositeOperation = 'source-over';
 }
 
 /** What the decks' order paints with (createNight's parts). */

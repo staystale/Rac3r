@@ -91,27 +91,29 @@ export function darkenCovers(pools: PoolPainter, darkFill: string): void {
   }
   if (!count) return;
   putDarkBack(ctx, darkFill);
-  ctx.globalCompositeOperation = 'source-over';
 }
 
 /**
- * Puts the night's dark back over the path just traced: inside the path the light map becomes the
- * dark, exactly, and along its edge the old and new dark are blended by how much of each pixel the
- * path covers. (A clear of the path followed by a fill of the dark left a lighter seam along every
- * edge: the two steps each blend by the same share, so the pixels half in the path kept
- * less dark than the dark all round - the outline of a tunnel or a deck showed through the ground
- * at night.)
+ * Puts the night's dark back over the path just traced, with no seam along its edge: the path is
+ * cleared, then the dark is ADDED ('lighter') where the path covers. A pixel the path covers by a
+ * share c is left with (1 - c) of the old dark plus c of the new, a straight blend, so the dark
+ * reads the same value on both sides of the edge. (Clearing and then filling with source-over
+ * left c * (1 - c) of the dark short on the pixels half in the path: a light dashed line along
+ * the walls of every tunnel and the edge of every deck, roof and canopy showed through the ground
+ * at night. Chrome's 'copy' under a clip does the same two steps and has the same seam.)
+ * Leaves the blend at source-over, alpha 1.
  * @param ctx the light map's context (identity transform), the path traced
  * @param darkFill the night's dark this frame
  */
 export function putDarkBack(ctx: CanvasRenderingContext2D, darkFill: string): void {
-  ctx.save();
-  ctx.clip();
   ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'copy';
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000';
+  ctx.fill();
+  ctx.globalCompositeOperation = 'lighter';
   ctx.fillStyle = darkFill;
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.restore();
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 /** Which cars a pass lights: every car, those on the ground (or in a tunnel), those on a deck. */
