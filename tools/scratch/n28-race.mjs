@@ -18,6 +18,8 @@ for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
 // BLEND=1: with ?fieldblend; EVEN=1: and ?evenfront
 process.env.FIELDBLEND = process.env.BLEND ? '1' : '0';
 process.env.ALLBLEND = process.env.ALL ? '1' : '0';
+// STATLIMITS=1: with what it needs
+if (process.env.STATLIMITS) process.env.CLEARCARDS = process.env.CLEARLIMITS = '1';
 const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrain: 5, quality: 6 }],
   // (the cars at an event's middling build and at its limit: id@engine/body/suspension/drivetrain/quality)
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
