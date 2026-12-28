@@ -19,7 +19,7 @@ try {
     await route.fulfill({ status: 200, body: 'ok' });
   });
   await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&level=highway&traffic=1&report=1`
-    + `&evenpace=1&wheelcache=1&warmcars=1&noaudio=1${extraQuery()}`);
+    + `&evenpace=1&wheelcache=1&halflight=1&noaudio=1${extraQuery()}`);
   await page.waitForTimeout(1500);
   await page.touchscreen.tap(220, 373);
   await page.waitForTimeout(800);
