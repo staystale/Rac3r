@@ -7,9 +7,9 @@
 import { addElement, addButton } from './widgets.ts';
 import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
-import { captionOf, holdsText, homeOfSave } from '../story/homes.ts';
+import { captionOf, holdsText } from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
-import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy, saleOf }
+import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy, homeOfSave, saleOf }
   from '../story/homebuy.ts';
 import type { StorySave } from '../story/save.ts';
 import { askMortgage } from './moneyterms.ts';
