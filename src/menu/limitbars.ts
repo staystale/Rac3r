@@ -119,6 +119,51 @@ function addStatBar(box: HTMLElement, view: StatView,
 }
 
 /**
+ * All five parts in the garage's order, one row style: the limit where the rules give one for the
+ * part, NO LIMIT where not.
+ * @param box the bars' box
+ * @param levels the car's levels
+ * @param limits the car's limits (none: no part is limited)
+ * @param rivals the rivals' level in the parts where it is known
+ */
+function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | null,
+  rivals: Partial<Record<StatName, number>>): void {
+  box.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 8 : 12) + 'px';
+  // (off ?onecard the card draws ENGINE and BODY only, and no rivals' mark)
+  const shown = FIX.onecard ? STAT_NAMES : STAT_NAMES.filter((stat) => limits?.allowed[
+    stat as LimitStat]);
+  shown.forEach((stat) => addStatBar(box, viewOf(limits, stat),
+    { stat, level: levels[stat], rival: FIX.onecard ? rivals[stat] : undefined }));
+}
+
+/**
+ * The rivals' line under the bars: the most they usually have in ENGINE and BODY.
+ * @param box the bars' box
+ * @param rivals the rivals' levels
+ */
+function addRivalsLine(box: HTMLElement, rivals: { engine: number; body: number }): void {
+  const row = addElement(box, 'div', '');
+  row.style.cssText = 'display:flex;justify-content:space-between';
+  addElement(row, 'div', 'RIVALS UP TO', 'sub');
+  addElement(row, 'div', 'ENGINE ' + rivals.engine + ' · BODY ' + rivals.body)
+    .style.fontSize = '14px';
+}
+
+/**
+ * The five parts of a race that limits by class, not by level: each NO LIMIT, with the rivals'
+ * level marked where it is known.
+ * @param panel the pane
+ * @param levels the car's levels
+ * @param rivals the rivals' ENGINE and BODY (none: no rivals, no marks)
+ */
+export function addRivalBars(panel: HTMLElement, levels: CarLevels,
+  rivals: { engine: number; body: number } | null): void {
+  const box = addElement(panel, 'div', '');
+  addStatBars(box, levels, null, rivals ?? {});
+  if (rivals) addRivalsLine(box, rivals);
+}
+
+/**
  * A slim row for a part the event does not limit: its name and your level, and NO LIMIT (it may be
  * taken to the top).
  * @param box the bars' box
