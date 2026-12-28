@@ -128,7 +128,7 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
   const { rivalLine } = await import('../src/story/gridplace.ts');
   let far = 0, broken = 0, same = 0;
   for (let nth = 1; nth <= 300; nth++) {
-    const many = 1 + nth % 20, points = Array.from({ length: many }, (unused, i) => (i * 7 % many)
+    const many = 1 + nth % 20, points = Array.from({ length: many }, (unused, i) => (i * 23 % many)
       / many), line = rivalLine(points, nth);
     if (line.slice().sort((one, two) => one - two).join() !== points.map((unused, i) => i).join()
       || line.join() !== rivalLine(points, nth).join()) broken++;
