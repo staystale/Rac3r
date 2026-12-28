@@ -27,13 +27,11 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
     wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
   { id: 'cornerpace', added: '2026-12-28', name: 'Quicker rivals on dry circuits (?cornerpace=1)',
-    where: 'Story link + &cornerpace=1: a dry circuit event with SEMI-PRO or better rivals, '
-      + 'and Pembreezy',
+    where: 'Story link + &cornerpace=1: a dry circuit event with SEMI-PRO or better rivals',
     try: 'Race a dry circuit event at 400+ rep. The rivals of higher rank take corners and '
-      + 'brakings faster, EXPERT most; rain, gravel and grass drive as before. Pembreezy: the '
-      + 'crowd bank beside the road at about 400 m is set back; nobody runs wide there.',
-    wrong: 'Rivals off the road or spinning more than before, the bank floating or a catch fence '
-      + 'on the road, rookies or amateurs driving differently.' },
+      + 'brakings faster, EXPERT most; rain, gravel and grass drive as before.',
+    wrong: 'Rivals off the road or spinning more than before, rookies or amateurs driving '
+      + 'differently.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '

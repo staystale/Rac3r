@@ -18,7 +18,6 @@
 // south-west, past the fields) so the level shows them. The world clock and weather set its hour
 // and sky. North up.
 import { PEMBREEZY_VENUE } from "./venues/pembreezy.ts";
-import { FIX } from "../../core/fixes.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Level, Point } from "../types.ts";
@@ -98,16 +97,6 @@ export function paddockDress([anchorX, anchorY]: Point): NonNullable<VenueSpec['
   return { props, litter };
 }
 
-// (?cornerpace: the second bank, at half size, stood 1.9 to 4.3 m from the road's middle - on it:
-// a 2.2 m ridge across the racing line at 396-417 m, where every AI car lifted off and ran wide; it
-// is set back by its own shift, real m, so its foot is 1 m clear of the edge)
-const BANK_SET_BACK: Point = [15, -9.5];
-const PEMBREEZY_BANKS: NonNullable<VenueSpec['banks']> = [
-  { pts: [[-40, -255], [-25, -225]], r: 6, h: 2.5 },
-  { pts: FIX.cornerpace ? [[-95 + BANK_SET_BACK[0], 20 + BANK_SET_BACK[1]],
-    [-80 + BANK_SET_BACK[0], 50 + BANK_SET_BACK[1]]] : [[-95, 20], [-80, 50]], r: 6, h: 2.5 },
-];
-
 export const PEMBREEZY_SPEC: VenueSpec = {
   id: 'pembreezy',
   data: PEMBREEZY_VENUE,
@@ -124,7 +113,10 @@ export const PEMBREEZY_SPEC: VenueSpec = {
   // real m: a flat airfield by the sea (5 m up); the dunes' rise
   hills: DUNE_HILLS,
   // the crowd's grass banks inside Hatchets and by the paddock (fenced: a catch fence in front)
-  banks: PEMBREEZY_BANKS,
+  banks: [
+    { pts: [[-40, -255], [-25, -225]], r: 6, h: 2.5 },
+    { pts: [[-95, 20], [-80, 50]], r: 6, h: 2.5 },
+  ],
   boards: [
     { at: [-200, -60], label: 'PEMBREEZY' },
     { at: [-60, -320], label: 'DUNFLOP' },
