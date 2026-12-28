@@ -23,8 +23,12 @@ const errors = [];
 for (const [width, height] of [[440, 746], [844, 390]]) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
     isMobile: true, hasTouch: true });
-  await context.addInitScript((data) => localStorage.setItem('carsim.story.v1',
-    JSON.stringify(data)), store);
+  // (the start save goes in once: a reload must find the save the game wrote)
+  await context.addInitScript((data) => {
+    if (!localStorage.getItem('carsim.story.v1')) {
+      localStorage.setItem('carsim.story.v1', JSON.stringify(data));
+    }
+  }, store);
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${width}: ${err}`));
