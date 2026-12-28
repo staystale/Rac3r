@@ -7,6 +7,7 @@ import { FIX } from '../core/fixes.ts';
 import { tyreGrip } from '../vehicle.ts';
 import { moveMoney } from './bank.ts';
 import { repOfKind } from './repbykind.ts';
+import './represults.ts';
 import { WARMER_HEATS } from './save.ts';
 import type { Spec } from '../cars.ts';
 import type { EventKind } from './events.ts';
