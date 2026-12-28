@@ -77,7 +77,8 @@ function describe(car: GameCar, id: number): DriverInfo {
  */
 export function stepRaceWatch(cars: GameCar[]): void {
   const flow = game.flow;
-  if (!isReporting() || !flow || flow.state === 'done' || !game.start.green) return;
+  if (!isReporting() || !flow || !('entries' in flow) || flow.state === 'done'
+    || !game.start.green) return;
   watchedFlow = flow;
   isRaceOn = true;
   SCENE.now = flow.t;
