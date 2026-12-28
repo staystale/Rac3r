@@ -50,8 +50,8 @@ export function streetRangeAt(rep: number, step: EventStep): StreetRange {
   return { centre: Math.min(top, middle), least, most: Math.min(step.front, most) };
 }
 
-// THE ONE PRIZE CLIMB (owner 12-28: "prize money jumps ... it should ramp throughout, maybe with tiny
-// boosts at rep point markers"; one balance rule for all events): the winner's prize of a
+// THE ONE PRIZE CLIMB (owner 12-28: "prize money jumps ... it should ramp throughout, maybe
+// with tiny boosts at rep point markers"; one balance rule for all events): the winner's prize of a
 // ten-car race, by rep. Its start plus the climb to the top by a power of the share of the way to
 // the top rank (a slow rise early, the steeper part late), times a boost that begins at each rank's
 // mark and fades to nothing by the next one. The last mark's boost stays (the pay never falls as

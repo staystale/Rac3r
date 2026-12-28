@@ -103,7 +103,7 @@ function ladderFor(base: number, stage: Stage, cars: number): Payout {
   return { stage, winBase: roundPounds(winBase), paid, ladder };
 }
 
-/** What an event paid before ?streetclimb: the career's own line (the floor of a challenge's pay). */
+/** What an event paid before ?streetclimb: the career's own line (a challenge's pay floor). */
 export const payoutToday = (rep: number, cars: number): Payout => ladderFor(winBaseToday(rep),
   stageOf(rep), cars);
 
@@ -111,7 +111,7 @@ export const payoutToday = (rep: number, cars: number): Payout => ladderFor(winB
  * What a placed event pays by place.
  * @param rep the player's rep when the race was set up
  * @param cars cars in the race, you included
- * @param notBelowToday ?streetclimb: no place pays less than the career's own line did (a challenge)
+ * @param notBelowToday ?streetclimb: no place pays less than the career's own line (challenge)
  * @returns the stage, the winner's base, the paid places and the pounds by place (podium and
  * sponsor bonuses included)
  */

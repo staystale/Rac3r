@@ -391,7 +391,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'streetclimb',
     name: 'One steady prize climb, street fields by rank (?streetclimb)',
     added: '2026-12-28',
-    where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: EVENTS, STREET, RUNS',
+    where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
     try: 'Prizes on every tile and offer rise steadily with rep (about 840 to 87,500) with a small '
       + 'boost at each rank mark; street fields hold your rank and the one under it.',
     wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before, a run '

@@ -343,18 +343,18 @@ number {
 }
 
 /** The minutes a run of a length takes the bot, on a plain motorway in light traffic. */
-const runMinutes = (km: number): number => targetOf({ km, traffic: 0, road: 'motorway',
-  isNight: false }) / 60;
+const runMinutes = (length: number): number => targetOf({ km: length, traffic: 0,
+  road: 'motorway', isNight: false }) / 60;
 
 /**
  * ?streetclimb: a run's base pay: RUN_SHARE of what a street win pays a minute (the one prize
  * climb), for the minutes the run takes; rounded to the run's own £5.
- * @param km the run's length
+ * @param length the run's length, km
  * @param rep the player's rep
  * @returns pounds
  */
-function runBase(km: number, rep: number): number {
-  return RUN_SHARE * streetPerMinute(rep, runMinutes) * runMinutes(km);
+function runBase(length: number, rep: number): number {
+  return RUN_SHARE * streetPerMinute(rep, runMinutes) * runMinutes(length);
 }
 
 /**
@@ -371,8 +371,8 @@ function runBase(km: number, rep: number): number {
  */
 export function payOf(spec: { code: string; traffic: number; litter: number; isNight: boolean },
   diff: StoryDiff, rep: number): number {
-  const km = kmOf(spec.code);
-  const base = FIX.streetclimb ? runBase(km, rep) : baseOf(km);
+  const length = kmOf(spec.code);
+  const base = FIX.streetclimb ? runBase(length, rep) : baseOf(length);
   const extra = TRAFFIC_PAY * spec.traffic / TRAFFIC_TOP + LITTER_PAY * spec.litter / LITTER_TOP
     + (spec.isNight ? NIGHT_PAY : 0);
   const raw = base * (1 + extra) * DIFF_PAY[diff]
