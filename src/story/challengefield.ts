@@ -18,6 +18,8 @@ import type { RivalLook, RivalScene, RivalType } from '../rivallooks.ts';
 import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
+import { withStyle } from './packstyle.ts';
+import type { PackStyle } from './packstyle.ts';
 import type { OwnedCar } from './save.ts';
 
 // a rival is built to at most this share over your figure (about 1 % of a lap)
@@ -68,11 +70,13 @@ export function climbOfRank(rank: Rank): number {
  * @param setup.yours your car's body colour (the rivals keep clear of it)
  * @param setup.isNumbered the cars wear race numbers (not on the highway)
  * @param setup.seed picks the one model the rivals drive (the challenge's number)
+ * @param setup.styles the challenger's pack style (story/packstyle.ts stylesOf), none by default
  * @returns the dials, the cars' rule and the look of each
  */
 export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   setup: { diff: number; rep: number; ground: Ground; bands: string[]; pool?: string[];
-    seed: number; names: string[]; scene: RivalScene; yours: string; isNumbered: boolean }):
+    seed: number; names: string[]; scene: RivalScene; yours: string; isNumbered: boolean;
+    styles?: readonly PackStyle[] }):
   ChallengeField {
   const { diff, rep, ground, bands, seed, names } = setup, centre = climbOfRank(rank);
   const kwPerTonne = specAt(car.carId, car.levels)?.kwPerTonne ?? 0;
@@ -94,7 +98,8 @@ export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
     carId: roadIdOf(choice), scene: setup.scene, type: lookOf(types[place]) })), setup.yours)
     : undefined;
   const nums = Array.from({ length: rivals }, (unused, place) => 2 + (seed + place * 17) % 97);
-  return { tune: { ...streetTune(diff, rep), kinds },
+  const styled = withStyle(kinds, rivals, setup.styles ?? []);
+  return { tune: { ...streetTune(diff, rep), kinds: styled },
     front: { ...rule, pool, names, ...(liveries ? { liveries } : {}),
       nums, aims: Array(rivals).fill(figure) }, types,
     nums: setup.isNumbered ? nums : nums.map(() => 0) };
