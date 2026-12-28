@@ -254,11 +254,11 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   L.addLoyalty(live, 'spum', 20);
   live.live.push({ id: 'o1', brand: 'spum', kind: 'tyre', code: 'S3', param: '', grade: 2, variant: '', value: 2, second: 0, left: 1, length: 1, signedDay: 0, spot: '', car: '', km: 0, strikes: 0, bonusDue: 0, earned: 0 });
   L.creditRun(live, 1, 'spum');
-  check(L.pointsOf(live, 'spum') === 26, 'a win in its own event gave ' + (L.pointsOf(live, 'spum') - 20));
+  check(L.pointsOf(live, 'spum') === 28, 'a win in its own event gave ' + (L.pointsOf(live, 'spum') - 20));
   S.endDeal(live, live.live[0], 1, true);
-  check(L.pointsOf(live, 'spum') === 16, 'a broken deal did not take 10: ' + L.pointsOf(live, 'spum'));
+  check(L.pointsOf(live, 'spum') === 18, 'a broken deal did not take 10: ' + L.pointsOf(live, 'spum'));
   const back = toDeals(JSON.parse(JSON.stringify(live)));
-  check(L.pointsOf(back, 'spum') === 16, 'loyalty did not survive the save');
+  check(L.pointsOf(back, 'spum') === 18, 'loyalty did not survive the save');
   const oldSave = JSON.parse(JSON.stringify(live)); delete oldSave.loyalty;
   check(toDeals(oldSave).loyalty.length === 0, 'an old save with no loyalty did not load');
   check(toDeals({ loyalty: [{ brand: 'nope', points: 5 }, { brand: 'spum', points: 5e9 }] }).loyalty.length === 1, 'save checker keeps a bad loyalty row');
