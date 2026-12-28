@@ -30,12 +30,21 @@ export function stepCarstleLap(): void {
     hitsAtStart = car.dmgHits ?? 0;
     touchesAtStart = car.dmgTouches ?? 0;
   }
+  if (!isStepClean(car)) isClean = false;
+}
+
+/**
+ * Whether this step is clean: the car did not jump (a reset) or hit a wall or a car.
+ * @param car the car
+ * @returns true when clean
+ */
+function isStepClean(car: typeof game.car): boolean {
   const speed = Math.hypot(car.vx, car.vy);
-  if (prev && Math.hypot(car.x - prev.x, car.y - prev.y) > speed * PHYSICS_STEP_SECONDS * 3 + 1) {
-    isClean = false;
-  }
+  const jumped = !!prev && Math.hypot(car.x - prev.x, car.y - prev.y)
+    > speed * PHYSICS_STEP_SECONDS * 3 + 1;
   prev = { x: car.x, y: car.y };
-  if ((car.dmgHits ?? 0) > hitsAtStart || (car.dmgTouches ?? 0) > touchesAtStart) isClean = false;
+  const hit = (car.dmgHits ?? 0) > hitsAtStart || (car.dmgTouches ?? 0) > touchesAtStart;
+  return !jumped && !hit;
 }
 
 /**
