@@ -40,20 +40,31 @@ async function mix(mode) {
     // the deck: 13 m long, entered at 1.5 s and at 5.5 s
     const deck = [[1.5, 1.5 + DECK_M / (50 / 3.6)], [5.5, 5.5 + DECK_M / (100 / 3.6)]];
     const isDeck = (time) => deck.some(([from, to]) => time >= from && time < to);
-    if (typeof which === 'number') woodSound.forceWoodRumble(true, which);
+    const knockOnly = typeof which === 'string' && which.startsWith('knock');
+    if (knockOnly) woodSound.forceWoodRumble(true, Number(which.slice(5)));
+    else if (typeof which === 'number') woodSound.forceWoodRumble(true, which);
     else woodSound.forceWoodRumble(false);
     const bank = await samples.loadBank(ctx, man, 'i4', 'M', nav.SOUND_BASE);
-    const voice = samples.createSampleVoice(ctx, ctx.destination, bank, samples.toneOfCar('i4M', 2));
+    const voice = knockOnly ? null : samples.createSampleVoice(ctx, ctx.destination, bank,
+      samples.toneOfCar('i4M', 2));
     const idle = bank.points[0], top = bank.points[bank.points.length - 1];
-    if (which !== 'engine') {
+    if (knockOnly) {
+      await levels.until(() => {
+        woodSound.updateWoodRumble(ctx, ctx.destination, 'wood', 10, 0);
+        return true;
+      });
+    } else if (which !== 'engine') {
       await levels.until(() => road.updateRoadSounds(ctx, ctx.destination,
         levels.roadCar(speedAt(0), 'tarmac'), 0));
     }
     levels.onClock(ctx, (time) => {
       const speed = speedAt(time), accel = time > 3.6 && time < 4.4;
-      voice.update({ rpm: idle + (top - idle) * (0.16 + 0.34 * speed / 27.8),
+      voice?.update({ rpm: idle + (top - idle) * (0.16 + 0.34 * speed / 27.8),
         throttle: accel ? 0.7 : 0.25, boost: 0, gear: 3 }, time);
-      if (which !== 'engine') {
+      if (knockOnly) {
+        woodSound.updateWoodRumble(ctx, ctx.destination, isDeck(time) ? 'wood' : 'tarmac', speed,
+          time);
+      } else if (which !== 'engine') {
         road.updateRoadSounds(ctx, ctx.destination, levels.roadCar(speed,
           isDeck(time) && typeof which === 'number' ? 'wood' : 'tarmac'), time);
       }
@@ -69,7 +80,8 @@ const rmsDb = (samples, from, to) => {
   return 20 * Math.log10(Math.sqrt(part.reduce((sum, value) => sum + value * value, 0)
     / part.length) || 1e-9);
 };
-const jobs = [['engine-only', 'engine'], ['tarmac-only', 'tarmac'], ['wood-1', 0], ['wood-3b', 1]];
+const jobs = [['engine-only', 'engine'], ['tarmac-only', 'tarmac'], ['knock-1', 'knock0'],
+  ['knock-3', 'knock1'], ['wood-1c', 0], ['wood-3c', 1]];
 for (const [name, mode] of jobs) {
   const samples = await mix(mode);
   let peak = 0;

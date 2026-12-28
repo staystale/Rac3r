@@ -17,6 +17,10 @@ const WOOD_RUMBLE = false;
 // the knock's level: the tarmac roll's ramp (0.0045 a m/s) capped, at twice its gain: heard over
 // the roll (measured: tools/scratch/_woodsound.mjs), well under the engine
 const KNOCK_K = 0.0045, KNOCK_CAP = 0.08, KNOCK_GAIN = 7;
+// each variant's level at 50 and at 100 km/h, a multiplier on the knock (the owner's pick: both as
+// loud as the louder, matched by the knock alone: tools/scratch/_woodsound.mjs), between by speed
+const VARIANT_GAIN = [[1.45, 1.74], [1.26, 1.26]];
+const GAIN_FROM_MPS = 13.9, GAIN_TO_MPS = 27.8;
 // the playback rate range, and the time constant of the level, s
 const RATE_FROM = 0.3, RATE_TO = 2.4, GLIDE_S = 0.05;
 
@@ -87,7 +91,10 @@ export function updateWoodRumble(ctx: AudioContext, out: AudioNode, surfaceId: s
     here.pick = forcedPick >= 0 ? forcedPick : Math.floor(audioRandom() * here.voices.length);
   }
   here.wasOn = isOn;
-  const level = isOn ? Math.min(KNOCK_CAP, speed * KNOCK_K) * KNOCK_GAIN : 0;
+  const share = Math.max(0, Math.min(1, (speed - GAIN_FROM_MPS) / (GAIN_TO_MPS - GAIN_FROM_MPS)));
+  const [near, far] = VARIANT_GAIN[here.pick] ?? [1, 1];
+  const level = isOn ? Math.min(KNOCK_CAP, speed * KNOCK_K) * KNOCK_GAIN
+    * (near + (far - near) * share) : 0;
   const rate = Math.max(RATE_FROM, Math.min(RATE_TO, speed / here.refMps));
   here.voices.forEach((voice, index) => {
     voice.gain.gain.setTargetAtTime(index === here.pick ? level : 0, now, GLIDE_S);
