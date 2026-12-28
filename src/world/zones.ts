@@ -295,6 +295,8 @@ export function scanZones(z: Zone[], x: number, y: number): Surface | null {
 // the zone can be outside), a cell's list in the zones' own order, built when the cell is first
 // asked: the same zone answers first, so the answer is the scan's, bit for bit.
 const ZONE_CELL_M = 16, MOST_ZONE_CELLS = 5000, REACH_HAIR = 1e-6;
+// (a level with this few zones is asked of them all: the index would cost more than it saves)
+const FEWEST_INDEXED = 24;
 /** The level's zones filed by cell, with the box each cell range was made from. */
 interface ZoneIndex { list: Zone[]; length: number; first?: Zone; middle?: Zone; last?: Zone;
   reach: Float64Array; cells: Map<number, Zone[]> }
@@ -338,7 +340,8 @@ function indexOfZones(list: Zone[]): ZoneIndex {
  */
 function zonesNear(list: Zone[], x: number, y: number): Surface | null {
   // (a place that is not a number, or far past anything filed, is asked of every zone as before)
-  if (!Number.isFinite(x + y) || Math.abs(x) > 5e6 || Math.abs(y) > 5e6) {
+  if (list.length < FEWEST_INDEXED || !Number.isFinite(x + y) || Math.abs(x) > 5e6
+    || Math.abs(y) > 5e6) {
     return scanZones(list, x, y);
   }
   const index = indexOfZones(list);
