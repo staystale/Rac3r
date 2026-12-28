@@ -33,7 +33,10 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
     + '&trophyset=1&homebuy=1&night=0' + (process.env.EXTRA || ''));
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
-  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await page.locator('#menu button', { hasText: /^STORY/ }).first().click({ timeout: 30000 }).catch(async (err) => {
+    console.log('buttons', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.textContent.slice(0, 30)))), String(errors));
+    throw err;
+  });
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
@@ -63,7 +66,10 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await page.reload();
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
-  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await page.locator('#menu button', { hasText: /^STORY/ }).first().click({ timeout: 30000 }).catch(async (err) => {
+    console.log('buttons', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.textContent.slice(0, 30)))), String(errors));
+    throw err;
+  });
   await page.waitForFunction(`window.__game.level && window.__game.level.id === 'storyhub-${HOME}' && document.querySelector('.hmenu')`,
     null, { timeout: 120000 });
   console.log('after a reload', await page.evaluate(async () => {
