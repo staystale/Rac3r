@@ -111,6 +111,12 @@ for (const [label, width, height] of SIZES) {
   await tap(/SPONSORS/, 1200);
   await record(TAG + '-a-list-' + label);
   await record(TAG + '-a-list-end-' + label, true);
+  await tap(/WANLEE/, 1200);
+  await record(TAG + '-c-live-km-' + label);
+  await tap(/BACK/, 1000);
+  await tap(/DODGY DAVE/, 1200);
+  await record(TAG + '-c-live-events-' + label);
+  await tap(/BACK/, 1000);
   await tap(new RegExp(spum.brand === 'spum' ? 'SPUM' : spum.brand.toUpperCase()), 1200);
   await record(TAG + '-b-offer-' + label);
   await page.locator('#menu button[data-spot="bonnet"]').evaluate((each) => each.click());
@@ -119,12 +125,6 @@ for (const [label, width, height] of SIZES) {
   await record(TAG + '-b-offer-spot-end-' + label, true);
   await tap(/SIGN/, 1200);
   await record(TAG + '-c-signed-' + label);
-  await tap(/BACK/, 1000);
-  await tap(/DODGY DAVE/, 1200);
-  await record(TAG + '-c-live-events-' + label);
-  await tap(/BACK/, 1000);
-  await tap(/WANLEE/, 1200).catch(() => undefined);
-  await record(TAG + '-c-live-km-' + label);
   // the results with the sponsors' lines (the real lines function, a demo settlement)
   await page.evaluate(async (rep) => {
     const { addCostLines } = await import('/src/menu/storyresults.ts');
