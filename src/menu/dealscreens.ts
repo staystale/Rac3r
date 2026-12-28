@@ -1,0 +1,253 @@
+// menu/dealscreens.ts - THE SPONSORS SCREENS (?deals; owner 12-28): the list of offers and live
+// deals in MORE, one offer (what you do, what you get, how long, what ends it, where the sticker
+// goes, SIGN) and one live deal with its progress. Built from the menu's own parts (pane, rowButton,
+// the picker box, the lift with the player's car, the home bar); the words come from
+// story/dealwords.ts. Nothing here pays: signing unlocks the sticker and writes the deal down.
+import { addButton, addElement } from './widgets.ts';
+import { addCarView, addTwoColumns } from './carview.ts';
+import { MENU_COL } from './palette.ts';
+import { pane, rowButton } from './storyscreens.ts';
+import { paintOfOwned, paintedCarOf, storyDress } from './storycars.ts';
+import { autoSave } from '../story/store.ts';
+import { homeModel } from '../story/save.ts';
+import type { StorySave } from '../story/save.ts';
+import { DEAL_KINDS, DEAL_TYPES, rowOf } from '../story/dealdata.ts';
+import { dailyRoll, newDeals } from '../story/dealoffers.ts';
+import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
+import { planSign, signDeal } from '../story/dealsign.ts';
+import { wordsOf } from '../story/dealwords.ts';
+import { storyDay } from '../story/storyday.ts';
+import { brandOf, cleanStickers } from '../stickers.ts';
+import type { CarStickers, StickerSpot } from '../stickers.ts';
+import { spotsOnCar } from '../liverypicks.ts';
+import type { Menu } from '../menu.ts';
+
+/** Where BACK goes. */
+type Back = () => void;
+
+/** @returns the brand's name in the menus' capitals */
+const nameOf = (brandId: string): string => brandOf(brandId)?.name ?? brandId.toUpperCase();
+
+/** @returns the kind's name ('TYRES') */
+const kindName = (brandId: string): string => DEAL_KINDS.find((kind) => kind.id
+  === rowOf(brandId)?.kind)?.name ?? '';
+
+/**
+ * The deals state of the save, made on the first visit, with today's daily roll done.
+ * @param save the Story save
+ * @returns the state
+ */
+export function dealsOf(save: StorySave): DealsState {
+  const state = save.deals ?? (save.deals = newDeals());
+  if (dailyRoll(state, save.rep, storyDay()).length) autoSave();
+  return state;
+}
+
+/**
+ * The words under SPONSORS in MORE.
+ * @param save the Story save
+ * @returns e.g. "1 OFFER · 2 DEALS"
+ */
+export function sponsorsNote(save: StorySave): string {
+  const state = dealsOf(save), offers = state.offers.length, deals = state.live.length;
+  return offers + (offers === 1 ? ' OFFER' : ' OFFERS') + ' · ' + deals
+    + (deals === 1 ? ' DEAL' : ' DEALS');
+}
+
+/**
+ * A fact row: the words on the left, the figure on the right (gold for money and numbers).
+ * @param box the list
+ * @param name the left words
+ * @param value the right words
+ * @param colour the value's colour
+ */
+function addFigure(box: HTMLElement, name: string, value: string, colour = MENU_COL.gold): void {
+  const row = addElement(box, 'div', '', 'prow');
+  addElement(row, 'div', name).style.cssText = 'flex:1;font-size:12px';
+  const words = addElement(row, 'div', value);
+  words.style.cssText = 'font-size:12px;text-align:right;color:' + colour;
+}
+
+/** @returns a labelled bar in the home bar's own look: the label, the figure, the fill */
+function addBar(panel: HTMLElement, label: string, figure: string, share: number): void {
+  const box = addElement(panel, 'div', '', 'hcap hnext');
+  const bar = addElement(box, 'div', '', 'hbar');
+  addElement(bar, 'i', '').style.width = Math.round(100 * Math.min(1, Math.max(0, share))) + '%';
+  const row = addElement(box, 'div', '', 'hrow');
+  addElement(row, 'span', label);
+  addElement(row, 'span', figure);
+}
+
+/** @returns a row of the list: a brand, its deal, the figure in gold on the right */
+function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
+  figure: string; open: () => void }): void {
+  const button = rowButton(menu, panel, nameOf(spec.brand), spec.note, spec.open);
+  const tag = addElement(button, 'span', spec.figure, 'tag');
+  tag.style.color = MENU_COL.gold;
+}
+
+/**
+ * SPONSORS: your deals, then the offers waiting.
+ * @param menu the menu context
+ * @param save the Story save
+ * @param back where BACK goes
+ */
+export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
+  const state = dealsOf(save), panel = pane(menu);
+  const again = (): void => showSponsors(menu, save, back);
+  addElement(panel, 'h2', 'SPONSORS');
+  addElement(panel, 'div', state.offers.length ? 'ONE DEAL FOR EACH KIND OF SPONSOR'
+    : 'NO OFFERS NOW · NEW ONES COME EACH DAY', 'sub');
+  const rep = save.rep;
+  for (const deal of state.live) {
+    const words = wordsOf(deal, rep);
+    addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
+      note: words.name + ' · ' + deal.left + ' LEFT', open: () => showLive(menu, save, deal.id,
+        again) });
+  }
+  for (const offer of state.offers) {
+    const words = wordsOf(offer, rep);
+    addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
+      note: kindName(offer.brand) + ' · ' + words.name, open: () => showOffer(menu, save,
+        offer.id, again) });
+  }
+  addButton(menu, panel, '◀ BACK', back);
+}
+
+/** @returns the car's own stickers from the save (clean) and the car's id */
+function wornOf(menu: Menu, carId: string): CarStickers {
+  const owned = paintedCarOf(carId);
+  return cleanStickers(owned ? paintOfOwned(menu, owned).stickers : undefined);
+}
+
+/** What the offer screen keeps while the player picks a spot. */
+interface OfferView { spot: StickerSpot | ''; refresh: () => void }
+
+/** @returns the spot buttons: each spot over the sticker it holds, the chosen one outlined */
+function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: CarStickers,
+  view: OfferView): HTMLButtonElement[] {
+  const row = addElement(right, 'div', '');
+  row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px';
+  return spotsOnCar(carId).map((spot) => {
+    const held = brandOf(worn[spot.id] ?? '');
+    const button = addButton(menu, row, spot.name + '<br><span style="font-size:9px;color:'
+      + '#9fdc8a">' + (held ? held.name : 'FREE') + '</span>', () => {
+      view.spot = spot.id;
+      view.refresh();
+    });
+    button.style.cssText = 'min-width:0;min-height:36px;padding:3px 2px;font-size:11px;margin:0';
+    button.dataset.spot = spot.id;
+    return button;
+  });
+}
+
+/**
+ * One offer.
+ * @param menu the menu context
+ * @param save the Story save
+ * @param offerId the offer
+ * @param back where BACK goes
+ */
+export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Back): void {
+  const state = dealsOf(save), offer = state.offers.find((each) => each.id === offerId);
+  const carId = homeModel(save);
+  if (!offer || !carId) { back(); return; }
+  const words = wordsOf(offer, save.rep), panel = pane(menu, true);
+  addElement(panel, 'h2', nameOf(offer.brand));
+  addElement(panel, 'div', words.name, 'sub');
+  const { body, left, right } = addTwoColumns(panel);
+  body.classList.add('stk');
+  const lift = addCarView(menu, left, carId);
+  const box = addElement(right, 'div', '', 'picker');
+  addFigure(box, 'YOU DO', words.doing, MENU_COL.good);
+  addFigure(box, 'YOU GET', words.getting);
+  addFigure(box, 'LASTS', words.lasts);
+  addFigure(box, 'ENDS', words.ends, MENU_COL.good);
+  const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
+  const buttons = words.needsSpot ? addSpotButtons(menu, right, carId, worn, view) : [];
+  const note = addElement(right, 'div', '', 'sub');
+  const sign = addButton(menu, addElement(right, 'div', '', 'row'), 'SIGN ✓', () => {
+    signOffer(menu, save, offer, view.spot, back);
+  }, 'go');
+  view.refresh = () => refreshOffer(menu, { offer, state, carId, worn, view, lift, buttons,
+    note, sign });
+  addButton(menu, right, '◀ BACK', back);
+  view.refresh();
+}
+
+/** What the offer screen redraws. */
+interface OfferParts { offer: Offer; state: DealsState; carId: string;
+  worn: CarStickers; view: OfferView; lift: ReturnType<typeof addCarView>;
+  buttons: HTMLButtonElement[]; note: HTMLElement; sign: HTMLButtonElement }
+
+/** Redraws the offer screen after a spot is picked: outline, the warning, the car. */
+function refreshOffer(menu: Menu, parts: OfferParts): void {
+  const { offer, state, carId, worn, view, lift, buttons, note, sign } = parts;
+  buttons.forEach((button) => {
+    button.style.outline = button.dataset.spot === view.spot ? '3px solid ' + MENU_COL.pick
+      : 'none';
+  });
+  const needs = DEAL_TYPES[offer.code].stickerSpot;
+  const plan = planSign(state, offer, worn, view.spot);
+  note.textContent = needs && !view.spot ? 'PICK A SPOT FOR THE STICKER'
+    : plan.warnings.join(' ');
+  sign.classList.toggle('is-locked', !plan.ok);
+  const stickers: CarStickers = { ...worn };
+  if (needs && view.spot) stickers[view.spot] = offer.brand;
+  lift.show({ ...(storyDress(menu, carId) ?? {}), stickers, num: 0 }, [offer.brand]);
+}
+
+/** Signs the offer and shows the deal. */
+function signOffer(menu: Menu, save: StorySave, offer: Offer, spot: StickerSpot | '',
+  back: Back): void {
+  const state = dealsOf(save), carId = homeModel(save);
+  if (!carId) return;
+  const stickers = wornOf(menu, carId);
+  const deal = signDeal(save, state, offer.id, stickers, spot, storyDay().day, save.rep);
+  if (!deal) return;
+  const owned = paintedCarOf(carId);
+  if (owned) owned.paint = { ...paintOfOwned(menu, owned), stickers };
+  autoSave();
+  showLive(menu, save, deal.id, back);
+}
+
+/** @returns the progress words and share of a live deal: events left, or km to the next payment */
+function progressOf(deal: LiveDeal): { label: string; figure: string; share: number } {
+  const done = deal.length - deal.left;
+  if (DEAL_TYPES[deal.code].reward === 'perkm') {
+    const step = Number(deal.param) || 10, toGo = step - (deal.km % step);
+    return { label: 'NEXT PAYMENT IN', figure: toGo + ' KM', share: 1 - toGo / step };
+  }
+  return { label: 'EVENTS LEFT', figure: deal.left + ' OF ' + deal.length,
+    share: done / Math.max(1, deal.length) };
+}
+
+/**
+ * One live deal with its progress.
+ * @param menu the menu context
+ * @param save the Story save
+ * @param dealId the deal
+ * @param back where BACK goes
+ */
+export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back): void {
+  const deal = dealsOf(save).live.find((each) => each.id === dealId), carId = homeModel(save);
+  if (!deal || !carId) { back(); return; }
+  const words = wordsOf(deal, save.rep), panel = pane(menu, true);
+  addElement(panel, 'h2', nameOf(deal.brand));
+  addElement(panel, 'div', words.name, 'sub');
+  const { body, left, right } = addTwoColumns(panel);
+  body.classList.add('stk');
+  addCarView(menu, left, carId).show({ ...(storyDress(menu, carId) ?? {}), num: 0 });
+  const progress = progressOf(deal);
+  addBar(right, progress.label, progress.figure, progress.share);
+  const box = addElement(right, 'div', '', 'picker');
+  addFigure(box, 'YOU GET', words.getting);
+  addFigure(box, 'EARNED SO FAR', '£' + deal.earned.toLocaleString('en-GB'));
+  if (deal.spot) addFigure(box, 'STICKER ON', spotName(carId, deal.spot), MENU_COL.good);
+  addFigure(box, 'ENDS', words.ends, MENU_COL.good);
+  addButton(menu, right, '◀ BACK', back);
+}
+
+/** @returns the spot's words ('BONNET') */
+const spotName = (carId: string, spot: string): string => spotsOnCar(carId).find(
+  (each) => each.id === spot)?.name ?? spot.toUpperCase();

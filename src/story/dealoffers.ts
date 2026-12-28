@@ -49,6 +49,7 @@ export interface LiveDeal {
   value: number;
   second: number;
   left: number;   // events (or payments) left
+  length: number;   // events (or payments) it was signed for
   signedDay: number;
   spot: string;   // the sticker spot it holds ('' for none)
   km: number;   // km driven under a distance deal so far (whole km)

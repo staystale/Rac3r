@@ -15,6 +15,7 @@ import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
+import { showSponsors, sponsorsNote } from './dealscreens.ts';
 import { showArdsList } from './ardssheet.ts';
 import { showAdvancedList } from './advancedsheet.ts';
 import { advancedLockedReason, advancedPassed } from '../story/advanced.ts';
@@ -258,6 +259,11 @@ export function showMore(menu: Menu, ways: HomeWays): void {
   addElement(panel, 'h2', 'MORE');
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
   if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
+  const dealSave = FIX.deals ? storyStore().save : null;
+  if (dealSave) {
+    rowButton(menu, panel, 'SPONSORS', sponsorsNote(dealSave), () => showSponsors(menu, dealSave,
+      () => showMore(menu, ways)));
+  }
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
   rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);
   addButton(menu, panel, '◀ BACK', ways.home);

@@ -54,7 +54,7 @@ function toLive(list: unknown): LiveDeal[] {
     if (!base || !row || out.some((each) => each.kind === row.kind)) continue;
     const data = item as Record<string, unknown>;
     const spot = SPOTS.includes(String(data.spot)) ? String(data.spot) : '';
-    out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000),
+    out.push({ ...base, kind: row.kind, left: whole(data.left, 0, 1000), length: whole(data.length, 1, 1000),
       signedDay: whole(data.signedDay), spot, km: whole(data.km), feeDue: whole(data.feeDue),
       earned: whole(data.earned) });
   }
