@@ -51,7 +51,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
     console.log('buttons', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.textContent.slice(0, 30)))), String(errors));
     throw err;
   });
-  await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
+  await page.waitForFunction("window.__game.level && /^storyhub/.test(window.__game.level.id) "
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
