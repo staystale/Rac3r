@@ -250,7 +250,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   body.classList.add('stk');
   if (isSide) addElement(right, 'div', words.name, 'sub');
   const lift = addCarView(menu, left, carId);
-  if (isSide) shrinkLift(left);
+  shrinkLift(left);
   const box = addElement(right, 'div', '', 'picker');
   addFigure(box, 'YOU DO', words.doing, MENU_COL.good);
   addFigure(box, 'YOU GET', words.getting);
@@ -258,7 +258,7 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   addFigure(box, 'ENDS', words.ends, MENU_COL.good);
   const bonus = Math.round(signingBonus(save.rep, offer.grade, offer.brand)
     * (seenBefore(state, offer.brand) ? BONUS_AGAIN_SHARE : 1));
-  addFigure(box, 'SIGNING BONUS', '£' + bonus.toLocaleString('en-GB') + ' AFTER YOUR 1ST RACE');
+  addFigure(box, 'SIGNING BONUS', '£' + bonus.toLocaleString('en-GB') + ' AFTER RACE 1');
   const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
   const buttons = words.needsSpot ? addSpotButtons(menu, left, carId, worn, view) : [];
   const note = addElement(right, 'div', '', 'sub');
@@ -355,6 +355,7 @@ const spotName = (carId: string, spot: string): string => spotsOnCar(carId).find
 /** Makes the lift's picture lower, for a screen on its side where the height is short. */
 function shrinkLift(column: HTMLElement): void {
   const canvas = column.querySelector('canvas.lift') as HTMLElement | null;
-  if (canvas) canvas.style.cssText += ';max-height:84px;width:auto;max-width:100%;margin:0 auto;'
-    + 'display:block';
+  const height = isCompactMenu() ? 84 : 104;
+  if (canvas) canvas.style.cssText += ';max-height:' + height + 'px;width:auto;max-width:100%;'
+    + 'margin:0 auto;display:block';
 }

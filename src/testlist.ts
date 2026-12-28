@@ -14,7 +14,7 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends, event sponsors (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
