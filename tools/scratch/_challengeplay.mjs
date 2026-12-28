@@ -124,7 +124,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
   if (!record) console.log('no record: the run did not finish');
   else check('one challenge recorded', Object.keys(after.challenges ?? {}).length === 1);
   if (record?.won) check('a win paid once (one bank line)', (after.payments ?? []).filter((p) =>
-    /Challenge/.test(p.what)).length === 1 && after.money > before.money && after.rep > before.rep);
+    /challenge/i.test(p.what)).length === 1 && after.money > before.money && after.rep > before.rep);
   else check('a loss costs its rep and pays nothing', after.rep === before.rep - 3
     && after.money === before.money, `rep ${after.rep - before.rep}`);
   await shot('after');
