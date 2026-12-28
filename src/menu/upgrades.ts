@@ -221,7 +221,7 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   title.style.fontSize = (compact ? COMPACT_TITLE_PX : TITLE_PX) + 'px';
   addElement(panel, 'div', pickedName(menu.profile, car)
     + ' · ' + info.what, 'sub');
-  addUpgradeCar(menu, panel, carId);
+  addUpgradeCar(menu, panel, carId, undefined, true);
   const saved = (levelsStoreOf(menu.profile) || {})[carId], stock = stockLevels(carId);
   const now = levelsOf(carId, saved);
   if (!now || !stock) {
