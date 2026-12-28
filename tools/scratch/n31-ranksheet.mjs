@@ -64,10 +64,10 @@ async function sheet() {
 }
 
 /** Waits for the grid to be on the road and takes the phone-sized picture. */
-async function shoot(name) {
+async function shoot(name, extraMs = 0) {
   await page.waitForFunction(() => !document.body.innerText.includes('LOADING'), null,
     { polling: 200, timeout: 60000 });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1500 + extraMs);
   const shot = await page.screenshot({ type: 'png' });
   console.log('PIC ' + name + ' ' + shot.toString('base64'));
 }
@@ -75,7 +75,7 @@ async function shoot(name) {
 /** A real circuit round as eventcard.ts startRound launches it, then a street race start. */
 async function grids() {
   const ids = (process.env.EVENT ?? 'hot-hatch-trophy').split(';').filter(Boolean);
-  for (const id of ids) await circuitShot(id);
+  for (const id of ids) if (id !== 'none') await circuitShot(id);
   await streetShot();
 }
 
@@ -154,7 +154,7 @@ async function streetShot() {
     return 'ok';
   }, [rep, process.env.STREETCAR ?? 'hatch-rwd']);
   console.log('street', street);
-  await shoot('ranks-street-start');
+  await shoot('ranks-street-start', Number(process.env.STREETWAIT ?? 4500));
   console.log('street liveries', JSON.stringify(await page.evaluate(() => window.__game.ai.map(
     (each) => [each.car.driverName, each.car.spec.id, each.car.spec.paint, each.car.spec.trim,
       each.car.spec.third, each.car.spec.stickers]))));
