@@ -34,6 +34,8 @@ if (!off('NOTYRE')) applyTyre(car.spec, row.tyre.id);
 if (!off('NOLEVELS')) { Object.assign(car.mods, levelMods(version, levels)); Object.assign(car.spec, levelSpecOf(version, levels)); }
 if (!off('NOWEAR')) car.tyreWear = [...row.tyre.wear];
 console.log('variant:', ['NOLEVELS', 'NOTYRE', 'NOWEAR', 'NOTEMP'].filter(off).join(',') || 'his conditions', 'tyre', car.spec.tyre && car.spec.tyre.id, 'wear', JSON.stringify(car.tyreWear));
+if (process.env.AIK) globalThis.__AI_K = +process.env.AIK;
+if (process.env.AIKB) globalThis.__AI_KB = +process.env.AIKB;
 const p0 = L.onTrack(st, st.totalDist - 30, 0, {});
 reset(car, p0.x, p0.y, p0.rot);
 if (!off('NOTEMP')) car.tyreT = [...row.tyre.tempC];
