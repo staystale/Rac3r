@@ -32,15 +32,20 @@ try {
         for (const [index, item] of (game.level.crossings || []).entries()) {
           if (!item.length || (want === 'rail' && !item.ballast) || (want === 'tunnel' && item.kind !== 'tunnel')) continue;
           const mx = item.ax + item.dirX * item.length / 2, my = item.ay + item.dirY * item.length / 2, gap = Math.hypot(mx - car.x, my - car.y);
-          if ((mx - car.x) * car.vx + (my - car.y) * car.vy > 0 && gap < 70) return { index, gap, item: { ...item, walls: undefined } };
+          if ((mx - car.x) * car.vx + (my - car.y) * car.vy > 0 && gap < 400) return { index, gap, item: { ...item, walls: undefined } };
         }
         return null;
       }, E.WANT || '');
       if (r) { way = r.item; break; }
       await page.waitForTimeout(250);
+      // (the road is driven fast: the car is carried 150 m on along its heading each second)
+      if (waited % 1 === 0) await page.evaluate(() => { const c = window.__game.car; c.x += Math.cos(c.heading) * 150; c.y += Math.sin(c.heading) * 150; });
       if (Math.round(waited * 4) % 120 === 0) console.log(st, 'driving', await page.evaluate(() => { const c = window.__game.car; return [Math.round(c.x), Math.round(c.y), Math.round(Math.hypot(c.vx, c.vy) * 3.6), (window.__game.level.crossings || []).length].join(' '); }));
     }
     if (!way) { console.log(st, 'no bridge reached'); await ctx.close(); continue; }
+    // (set 60 m short of it on the road, running at 25 m/s)
+    await page.evaluate((item) => { const car = window.__game.car, mx = item.ax + item.dirX * item.length / 2, my = item.ay + item.dirY * item.length / 2, ux = Math.cos(car.heading), uy = Math.sin(car.heading); car.x = mx - ux * 60; car.y = my - uy * 60; car.vx = ux * 25; car.vy = uy * 25; car._p = null; }, way);
+    await page.waitForTimeout(300);
     await shot('1-near');
     await page.waitForTimeout(700); await shot('2-passing');
     await page.waitForTimeout(700); await shot('3-passing');
