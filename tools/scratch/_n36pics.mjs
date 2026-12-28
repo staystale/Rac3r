@@ -44,19 +44,24 @@ async function typeButton(page, type) {
 }
 
 const WANT = process.env.CASES ? process.env.CASES.split(',') : null;
-if (MODE !== 'boxes') for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) for (const size of SIZES) {
-  if (WANT && !WANT.includes(type.split(' ')[0] + '-' + rep + '-' + size[0])) continue;
-  const { page, context } = await open(size, rep);
-  await typeButton(page, type); await page.waitForTimeout(900);
-  const total = await page.evaluate(() => { const pane = document.querySelector('#menu .tpn') || document.querySelector('#menu'); return { h: pane.scrollHeight, c: pane.clientHeight }; });
-  const base = `${OUT}${type.split(' ')[0].toLowerCase()}-rep${rep}-${size.join('x')}`;
-  for (let n = 0; n < 7; n++) {
-    await page.screenshot({ path: `${base}-${n}.png` });
-    const moved = await page.evaluate(() => { const pane = document.querySelector('#menu .tpn') || document.querySelector('#menu'); const before = pane.scrollTop; pane.scrollBy(0, pane.clientHeight - 70); return pane.scrollTop - before; });
-    if (moved < 5) break;
-    await page.waitForTimeout(250);
+// one page a size: the rep is set on the save and the type's list opened again for each case
+if (MODE !== 'boxes') for (const size of SIZES) {
+  const { page, context } = await open(size, 5);
+  for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) {
+    if (WANT && !WANT.includes(type.split(' ')[0] + '-' + rep + '-' + size[0])) continue;
+    await page.evaluate(async (at) => { const { storyStore } = await import('/src/story/store.ts'); storyStore().save.rep = at; }, rep);
+    await typeButton(page, type); await page.waitForTimeout(700);
+    const base = `${OUT}${type.split(' ')[0].toLowerCase()}-rep${rep}-${size.join('x')}`;
+    for (let n = 0; n < 7; n++) {
+      await page.screenshot({ path: `${base}-${n}.png` });
+      const moved = await page.evaluate(() => { const pane = document.querySelector('#menu .tpn') || document.querySelector('#menu'); const before = pane.scrollTop; pane.scrollBy(0, pane.clientHeight - 70); return pane.scrollTop - before; });
+      if (moved < 5) break;
+      await page.waitForTimeout(250);
+    }
+    console.log(base, 'rows', await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 34)).join(' | ')));
+    await page.evaluate(() => { const back = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.includes('BACK')); back?.click(); });
+    await page.waitForTimeout(800);
   }
-  console.log(base, 'pane', JSON.stringify(total), 'rows', await page.evaluate(() => [...document.querySelectorAll('#menu button')].map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 40)).join(' | ')));
   await context.close();
 }
 
