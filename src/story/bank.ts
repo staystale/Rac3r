@@ -145,6 +145,17 @@ export function payFromPrize(save: StorySave, prize: number): number {
   return prize - loanPaid - payMortgageShare(save, prize, prize - loanPaid);
 }
 
+/**
+ * What the loan and the mortgage will take of a prize, before it is paid (what payFromPrize takes).
+ * @param save the save (not changed)
+ * @param prize pounds won
+ * @returns the loan's and the mortgage's shares, pounds
+ */
+export function sharesOfPrize(save: StorySave, prize: number): { loan: number; mortgage: number } {
+  const loan = loanCut(save, prize);
+  return { loan, mortgage: mortgageCut(save, prize, prize - loan) };
+}
+
 /** @returns the mortgage can be paid off now (one is held and the money covers it) */
 export const canPayOffMortgage = (save: StorySave): boolean => !!save.mortgage
   && save.money >= save.mortgage.owed;

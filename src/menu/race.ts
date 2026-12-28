@@ -244,6 +244,8 @@ function addPayLines(panel: HTMLElement, story: NonNullable<ResultsActions['stor
   if (pay.targetS) addElement(panel, 'div', 'TIME ' + fmtTime(pay.timeS ?? 0) + ' · TARGET '
     + clockText(pay.targetS) + (pay.bonus ? ' · TIME BONUS +' + money(pay.bonus) : ''), 'sub');
   if (pay.loanShare) addElement(panel, 'div', 'THE LOAN TOOK ' + money(pay.loanShare), 'sub');
+  if (pay.mortgageShare) addElement(panel, 'div', 'THE MORTGAGE TOOK '
+    + money(pay.mortgageShare), 'sub');
   addElement(panel, 'div', 'REP +' + pay.rep, 'sub');
 }
 

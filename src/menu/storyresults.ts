@@ -83,9 +83,10 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
     + 'column-gap:24px;row-gap:4px';
-  const kept = settled.pay - settled.loanShare;
+  const kept = settled.pay - settled.loanShare - settled.mortgageShare;
   addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
     + pounds(settled.loanShare) + ')' : ''), true);
+  if (settled.mortgageShare) addCostLine(box, 'MORTGAGE TOOK', pounds(settled.mortgageShare), true);
   if (settled.targetS) addTimeLines(box, settled);
   addCostLine(box, 'REPAIRS' + mendWords(settled.mends),
     (settled.repairs ? '-' : '') + pounds(settled.repairs), !settled.repairs);

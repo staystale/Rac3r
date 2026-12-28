@@ -5,7 +5,7 @@
 // offer you finish is replaced at once, and quitting one keeps it till it times out.
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
-import { addPayment, moveMoney, payFromPrize } from './bank.ts';
+import { addPayment, moveMoney, payFromPrize, sharesOfPrize } from './bank.ts';
 import { DIFF_PAY, STREET_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery,
   gentleOf }
   from './highwayrun.ts';
@@ -445,6 +445,7 @@ export function takeFee(save: StorySave, version: StreetVersion): boolean {
  */
 export function payStreet(save: StorySave, version: StreetVersion, place: number): RunPay {
   const prize = place >= 1 ? version.ladder[place - 1] ?? 0 : 0;
+  const shares = sharesOfPrize(save, prize);
   const kept = payFromPrize(save, prize);
   if (prize > 0) addPayment(save, `Street race - ${version.name}`, prize);
   save.money += kept;
@@ -455,5 +456,5 @@ export function payStreet(save: StorySave, version: StreetVersion, place: number
     all[index - index % 2] !== version.key);
   save.street = { ...state, done: [...state.done, version.key].slice(-STATE_KEPT),
     paid: state.paid.filter((key) => key !== version.key), ...(dealt ? { dealt } : {}) };
-  return { paid: kept, loanShare: prize - kept, rep };
+  return { paid: kept, loanShare: shares.loan, mortgageShare: shares.mortgage, rep };
 }

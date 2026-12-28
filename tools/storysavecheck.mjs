@@ -1480,6 +1480,16 @@ if (process.env.HOMEBUY === '1' && process.env.STORYHUB === '1' && process.env.S
   check('homebuy: a prize pays the loan share and the mortgage share, each a BARCLUNKS line, and a '
     + 'loan beside it is no bar', kept === 2000 - 300 - 500 && owe.mortgage.owed === owed - 500
     && owe.mortgage.left === 23 && owe.loan.owed === 700);
+  // (the RESULTS preview names the mortgage's share and it is what is then really taken)
+  const homed = costSave();
+  homed.made.mortgage = { owed: 9000, share: 25, left: 10 };
+  homed.made.loan = { term: 'long', borrowed: 1000, owed: 1000, share: 15, left: 10 };
+  const preview = R.settlementOf(homed.made, homed.version, R.newLedger(), 'finish');
+  const really = B.payFromPrize(homed.made, preview.pay);
+  check('homebuy: the results name the mortgage share (' + preview.mortgageShare + ') beside the loan '
+    + 'share (' + preview.loanShare + '), and what is kept is what the preview leaves',
+  preview.mortgageShare > 0 && preview.loanShare > 0
+    && really === preview.pay - preview.loanShare - preview.mortgageShare);
   const coded2 = S.decodeSave(S.encodeSave(owe, { name: 'Ann', raceNum: 7 }));
   check('homebuy: the mortgage survives the save code', 'save' in coded2
     && coded2.save.mortgage.owed === owe.mortgage.owed && coded2.save.mortgage.share === 25);
