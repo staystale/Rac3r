@@ -302,7 +302,8 @@ function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
     version.key);
   const forecast = runForecast(version, 'street'), why = specReason(version, car.carId,
     car.levels) || carReasonOf(car);
-  const short = !paid && save.money < version.fee ? 'NEED ' + pounds(version.fee - save.money) : '';
+  const short = !paid && save.money < version.fee
+    ? 'NEED\u00a0' + pounds(version.fee - save.money) : '';
   const ranks = FIX.allblend && version.tune && version.rivals
     ? rankWords(streetRanks(version)) : version.tier;
   const panel = showOneCard(menu, { name: version.name, rows: [runRow(version, forecast)],
