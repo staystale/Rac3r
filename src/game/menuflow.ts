@@ -362,6 +362,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiPool = opts.aiPool ?? null;
   shared.dealSeed = opts.dealSeed ?? null;
   shared.aiUp = opts.aiUp ?? null;
+  shared.aiLimits = FIX.testlimits ? opts.aiLimits ?? null : null;
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;

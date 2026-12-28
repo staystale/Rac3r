@@ -99,7 +99,7 @@ export function aiLevelsFor(carId: string, spec: EventSpec, seed: number, index:
  * @param carId its roster id
  * @param levels its levels (from aiLevelsFor)
  */
-function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
+export function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
   Object.assign(car.mods, levelMods(carId, levels));
   Object.assign(car.mods, faultMods(levels));
   // (the steering lock SUSPENSION gives)

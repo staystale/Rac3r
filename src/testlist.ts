@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'testlimits', added: '2026-12-28', name: 'Test race limits (?testlimits=1)',
+    where: 'Test link + &testlimits=1: TEST MODE, a track, VS AI: the CLASS and bars under RIVALS',
+    try: 'Drag the four bars: rivals race built up to them (quick ones near the limit). SAME AS '
+      + 'MY CAR, NO LIMIT, STOCK; CLASS picks their cars. Kept after a reload. Race at 3 and 10.',
+    wrong: 'Rivals at stock after a limit was set, a rival over its limit, your car refused, a '
+      + 'bar under 44 px, rows over each other, a page error.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
@@ -789,12 +795,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];
