@@ -134,6 +134,40 @@ export const FIELD_BY_REP: FieldStep[] = [
   { rep: 700, front: 1, slowest: 0.48, share: 1.5 },
   { rep: 900, front: 1, slowest: 0.62, share: 1.5 },
 ];
+/** How far a field's cars are built by the rep it is for (?statlimits). */
+interface BuildStep { rep: number; front: number; last: number; bow: number }
+
+// ?statlimits: HOW MUCH OF A FIELD IS UPGRADED BY REP (owner 12-27: early "stock cars are more
+// suitable, but there's probably still people in your class with more upgraded cars", late "you
+// have to have them upgraded as well to keep up"); straight lines between the rows. front: how far
+// from stock to the event's limit the front cars are built (1: all the way, on all four stats).
+// last: the slowest driver's car, as a part of that. bow: 1 spreads the rest evenly between the
+// two; more keeps most of the field near the last car, with a few well upgraded ones
+export const BUILD_BY_REP: BuildStep[] = [
+  { rep: 0, front: 0.7, last: 0, bow: 2.5 },
+  { rep: 150, front: 0.7, last: 0.1, bow: 2 },
+  { rep: 400, front: 0.8, last: 0.35, bow: 1.4 },
+  { rep: 700, front: 0.9, last: 0.6, bow: 1 },
+  { rep: 900, front: 0.95, last: 0.7, bow: 1 },
+];
+
+/**
+ * How far a field's cars are built, by place (?statlimits).
+ * @param rep the rep it is for
+ * @param field the drivers (blendOfField)
+ * @returns each place's part of the way from stock to the limit
+ */
+function buildParts(rep: number, field: readonly BlendDriver[]): number[] {
+  const rows = BUILD_BY_REP, held = Math.min(rows[rows.length - 1].rep, Math.max(0, rep));
+  const index = Math.max(1, rows.findIndex((row) => held <= row.rep));
+  const low = rows[index - 1], high = rows[index], along = (held - low.rep) / (high.rep - low.rep);
+  const between = (key: 'front' | 'last' | 'bow') => low[key] + (high[key] - low[key]) * along;
+  const front = between('front'), last = between('last'), bow = between('bow');
+  const slowest = Math.min(...field.map((each) => each.point));
+  return field.map(({ point }) => front * (last + (1 - last)
+    * (slowest < 1 ? (point - slowest) / (1 - slowest) : 1) ** bow));
+}
+
 // the most two neighbours stand apart in a small field, on the climb
 const STEP_MOST = 0.13;
 
@@ -348,6 +382,15 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
     low = middleStock(pool, ground);
     high = low * share;
   }
+  let aims = field.map(({ point }, place) => (slots.includes(place) ? high
+    : low + (high - low) * point));
+  if (graded.suspension !== undefined && !isFolk) {
+    // (?statlimits: up to the middle car's figure at the event's limit)
+    const most = middleOf(pool.map((entry) => carRangeOf(graded, entry)?.[1] ?? 0));
+    aims = buildParts(Math.max(rep, event.rep), field)
+      .map((part) => low * Math.max(1, most / low) ** part);
+    high = Math.max(...aims);
+  }
   // (the models whose best build comes nearest the figure, each once before any comes twice)
   const cars = slowEnough(pool, graded, high);
   const reachOf = (entry: string) => {
@@ -359,9 +402,7 @@ export function withGradedCars(event: StoryEvent, front: AiFront, field: readonl
   const near = ranked.filter(({ reach }) => reach >= ranked[0].reach * (1 - NEAR_FIGURE)).length;
   return { ...graded, pool: cars,
     quick: ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry),
-    pick: slots.map((unused, order) => front.pick[0] + order),
-    aims: field.map(({ point }, place) => (slots.includes(place) ? high
-      : low + (high - low) * point)) };
+    pick: slots.map((unused, order) => front.pick[0] + order), aims };
 }
 
 /**
