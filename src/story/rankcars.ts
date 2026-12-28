@@ -19,9 +19,10 @@ export const RANK_CARS: Partial<Record<Rank, number>> = { 'SEMI-PRO': 0.4, PRO: 
 
 // how far those cars are built by the rep the field is for: the share of the way (on the pace
 // figure) from the middle stock car to the car's own most; straight lines between the rows, flat
-// past the last. At .3 a PRO is no nearer the front than in any other car, at 1 you never win
-export const RANK_BUILD: { rep: number; share: number }[] = [{ rep: 0, share: 0.4 },
-  { rep: 250, share: 0.6 }, { rep: 700, share: 0.7 }, { rep: 900, share: 1 }];
+// past the last. Measured: at .3 a PRO ends no nearer the front than in any car, and with all of
+// it early a stock car is out of the race
+export const RANK_BUILD: { rep: number; share: number }[] = [{ rep: 0, share: 0.55 },
+  { rep: 250, share: 0.6 }, { rep: 700, share: 0.8 }, { rep: 900, share: 1 }];
 // how far over that a car may be as it leaves the shop and still be dealt (1 % of a lap)
 const OVER_AIM = 1.1;
 
