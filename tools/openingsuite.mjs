@@ -60,7 +60,7 @@ function digest({ job, result }) {
     gainEnd: sum(endMoves.filter((move) => move < 0).map((move) => -move)),
     betterIntoWorse: upDown.length, expertIntoSemi: into('EXPERT', 'SEMI-PRO'),
     veteranIntoSemi: into('VETERAN', 'SEMI-PRO'), proIntoSemi: into('PRO', 'SEMI-PRO'),
-    driveMs: result.driveMs };
+    driveMs: result.driveMs, wallS: result.wallS };
 }
 
 /** The table line of a set-up: mean per race and the spread (min..max) over its seeds. */
@@ -120,7 +120,7 @@ for (const [key, group] of groups) {
   console.log(`${key}: corners (m from line) ${first.corners.map((each) => `${each.start.toFixed(0)}-${each.end.toFixed(0)} turn ${(each.turn * 57.3).toFixed(0)}deg`).join(', ')}; window ends ${first.exitDist.toFixed(0)} m`);
   console.log(line(key, group));
   const zoneMean = (pick) => [0, 1, 2].map((zone) => fix(mean(group.map((one) => pick(one)[zone])), 2)).join(' / ');
-  console.log(`    zones (run-up / corner 1 / to corner 2 exit) per race: touches ${zoneMean((one) => one.touchZone)}, big hits ${zoneMean((one) => one.hitZone)}; drive ms ${fix(mean(group.map((one) => one.driveMs)), 0)}`);
+  console.log(`    zones (run-up / corner 1 / to corner 2 exit) per race: touches ${zoneMean((one) => one.touchZone)}, big hits ${zoneMean((one) => one.hitZone)}; drive ms ${fix(mean(group.map((one) => one.driveMs)), 0)}, loop s ${fix(mean(group.map((one) => one.wallS)), 1)}`);
   console.log(perRank(group));
 }
 const all = [...groups.values()].flat();

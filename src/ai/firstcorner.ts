@@ -100,7 +100,7 @@ const quickSpeeds = new WeakMap<SpeedProfile, number>();
 function quickSpeed(prof: SpeedProfile): number {
   let quick = quickSpeeds.get(prof);
   if (quick === undefined) {
-    quick = Array.from(prof).sort((a, b) => a - b)[Math.floor(prof.length * 0.9)];
+    quick = Array.from(prof).sort((first, second) => first - second)[Math.floor(prof.length * 0.9)];
     quickSpeeds.set(prof, quick);
   }
   return quick;
@@ -128,7 +128,7 @@ function windowOf(drv: Drv, prof: SpeedProfile, first: number): Window {
     const from = ahead(start), to = ahead(end);
     runs.push({ from: to < from ? 0 : from, to });
   });
-  runs.sort((a, b) => a.from - b.from);
+  runs.sort((first, second) => first.from - second.from);
   const groups: { from: number; to: number }[] = [];
   for (const run of runs) {
     const last = groups[groups.length - 1];
