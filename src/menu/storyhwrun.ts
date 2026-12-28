@@ -387,7 +387,7 @@ function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMor
   const reason = FIX.storycosts && isLocked(car) ? carReasonOf(car) : '', forecast = runForecast(
     version, 'run');
   const panel = showOneCard(menu, { name: version.name, rows: [runRow(version, forecast)],
-    grid: null, save, car, words: reason || 'FITS', forecast, canTyre: !reason,
+    grid: { entry: 'ANY CAR' }, save, car, words: reason || 'FITS', forecast, canTyre: !reason,
     money: [['ENTRY', 'NO FEE'], ['WIN', pounds(version.pay)]],
     start: { text: 'START RUN ▶', run: () => startRun(menu, version, car), blocked: reason,
       isQuiet: !!reason },

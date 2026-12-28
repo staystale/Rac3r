@@ -254,9 +254,11 @@ Record<'engine' | 'body', number> | null {
  */
 function addClassBlock(box: HTMLElement, version: StreetVersion, car: OwnedCar): void {
   const facts = addElement(box, 'div', '', 'picker'), own = racingClassOf(car.carId, car.levels);
-  const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS', want = specWords(version);
-  if (version.specIndex >= 0 && ownWords !== want) addFact(facts, 'YOUR CLASS', ownWords);
-  addFact(facts, 'CLASS', want);
+  const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
+  // (the CARS row on top says the race's class: only yours is told here, when it differs)
+  if (version.specIndex >= 0 && ownWords !== specWords(version)) {
+    addFact(facts, 'YOUR CLASS', ownWords);
+  }
   addRivalBars(facts, car.levels, version.rivals ? rivalLevels(version, car) : null);
 }
 
@@ -304,7 +306,8 @@ function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
   const ranks = FIX.allblend && version.tune && version.rivals
     ? rankWords(streetRanks(version)) : version.tier;
   const panel = showOneCard(menu, { name: version.name, rows: [runRow(version, forecast)],
-    grid: version.rivals ? { cars: version.rivals + 1, rivals: ranks } : null, save, car,
+    grid: { entry: version.specIndex < 0 ? 'ANY CAR' : specWords(version),
+      ...(version.rivals ? { cars: version.rivals + 1, rivals: ranks } : {}) }, save, car,
     words: why || 'FITS', forecast, canTyre: !isLocked(car),
     tip: why && specReason(version, car.carId, car.levels) ? { words: 'THIS RACE: ' + specWords(
       version) + ' CLASS', colour: MENU_COL.gold } : undefined,

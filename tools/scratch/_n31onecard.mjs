@@ -191,6 +191,56 @@ if (process.env.CARS) {
     await record(TAG + '-locked-' + label);
   }
 }
+const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', stock: 'STOCK CARS',
+  hill: 'HILL CLIMBS', rally: 'RALLIES', rx: 'RALLYCROSS', folk: 'FOLK RACE',
+  circuit: 'CIRCUIT RACING', drift: 'PARKING · DRIFT' };
+if (process.env.ALLEV) {
+  // every event of the table yields the CARS words and, in MORE INFO's block, all five parts
+  await freshPage();
+  await toEvents(390, 844);
+  const out = await page.evaluate(async () => {
+    const { EVENTS, bracketWords } = await import('/src/story/events.ts');
+    const { addSpecBlock } = await import('/src/menu/clearmore.ts');
+    const { STAT_NAMES } = await import('/src/carlevels.ts');
+    const { storyStore } = await import('/src/story/store.ts');
+    const car = storyStore().save.owned[0], bad = [];
+    for (const event of EVENTS) {
+      const box = document.createElement('div');
+      addSpecBlock(box, event, car);
+      const text = box.textContent;
+      const missing = STAT_NAMES.filter((stat) => !text.includes(stat.toUpperCase() + ' '
+        + car.levels[stat]));
+      if (!bracketWords(event)) bad.push(event.id + ' no CARS words');
+      if (missing.length) bad.push(event.id + ' lacks ' + missing.join('/'));
+      if (event.roadCars && !text.includes('NEEDS')) bad.push(event.id + ' lacks NEEDS');
+    }
+    return { count: EVENTS.length, bad };
+  });
+  console.log('ALLEV', out.count, 'events,', out.bad.length, 'problems', out.bad.slice(0, 12).join(' | '));
+}
+if (process.env.TYPES) {
+  // one card and MORE INFO of each type, a car that suits it
+  const { ROSTER } = await import('../../src/cars.ts');
+  const kinds = ['circuit', 'rally', 'hill', 'rx', 'folk', 'stock', 'grass'];
+  const picks = [...kinds.map((kind) => [kind, E.EVENTS.find((each) => each.kind === kind
+    && each.venues.length)]), ['boost', E.EVENTS.find((each) => each.boost && each.venues.length)]];
+  for (const [label, event] of picks) {
+    if (!event) { console.log('NO EVENT FOR', label); continue; }
+    const id = E.poolOf(event).find((model) => ROSTER.some((row) => row.id === model)
+      && stockLevels(model)) ?? CAR;
+    await freshPage({ ...first, rep: 3000, owned: [{ id: 'c1', carId: id, condition: 'good',
+      levels: stockLevels(id) }] });
+    await toEvents(390, 844);
+    await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+      { hasText: GROUP[event.kind] }) }).first().click({ timeout: 30000, noWaitAfter: true });
+    await page.waitForTimeout(1200);
+    await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    console.log('TYPE', label, event.id, event.name, id);
+    await record(TAG + '-type-' + label);
+    await tap(/MORE INFO/, 900);
+    await record(TAG + '-type-more-' + label, true);
+  }
+}
 if (process.env.ENDS) {
   // an offer ends while its card is open: the clock jumps a day, the card must say so (or show the
   // fresh offer), and START must not start the old one

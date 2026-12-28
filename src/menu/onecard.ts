@@ -26,15 +26,18 @@ import type { OwnedCar, StorySave } from '../story/save.ts';
 /** One row of the card's strip; its detail line may be read again every second. */
 export interface OneRow extends CardRow { live?: () => string }
 
-/** The grid and the rivals: how many cars line up, and who the rivals are in words. */
-export interface GridInfo { cars: number; rivals: string }
+/**
+ * The grid box: what may enter in the game's class words (every event), and, with rivals, how many
+ * cars line up and who the rivals are in words.
+ */
+export interface GridInfo { entry: string; cars?: number; rivals?: string }
 
 /** What a card tells. */
 export interface OneCard {
   name: string;
   rows: OneRow[];
-  /** none for a run alone: nothing about rivals is drawn */
-  grid: GridInfo | null;
+  /** the grid box; a run alone has the CARS row only */
+  grid: GridInfo;
   save: StorySave;
   car: OwnedCar | undefined;
   /** 'FITS' or the reason the car does not */
@@ -57,15 +60,16 @@ export interface OneCard {
 }
 
 /**
- * The grid and the rivals, as two fact rows: said here once, never again under MORE INFO.
+ * The grid, the rivals and what may enter, as fact rows: said here once, never under MORE INFO.
  * @param panel the column the box goes in
  * @param grid the grid
  */
 export function addFieldBox(panel: HTMLElement, grid: GridInfo): void {
   const box = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
-  addFact(box, 'GRID', grid.cars + ' CARS');
-  addFact(box, 'RIVALS', grid.rivals);
+  if (grid.cars) addFact(box, 'GRID', grid.cars + ' CARS');
+  if (grid.rivals) addFact(box, 'RIVALS', grid.rivals);
+  addFact(box, 'CARS', grid.entry);
 }
 
 /**
@@ -101,7 +105,7 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   // (a single race has no round mark)
   const isSingle = card.rows.length === 1;
   addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
-  if (card.grid) addFieldBox(left, card.grid);
+  addFieldBox(left, card.grid);
   addFactsBox(menu, isCompactMenu() ? left : right, { save, car, words: card.words, tip: card.tip,
     isMore, standing: '', old: undefined, rows: card.money, change: card.change });
   addForecastStopper(right, card.forecast, car);

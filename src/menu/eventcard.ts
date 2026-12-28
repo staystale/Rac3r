@@ -227,8 +227,9 @@ export function driverWords(event: StoryEvent, record: EventRecord): string {
  * @param record the season's record
  */
 function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
-  if (!FIX.onecard || !event.rivals) return;
-  const grid: GridInfo = { cars: event.rivals + 1, rivals: moreDrivers(event, record) };
+  if (!FIX.onecard) return;
+  const grid: GridInfo = { entry: bracketWords(event), ...(event.rivals
+    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record) } : {}) };
   addFieldBox(panel, grid);
 }
 

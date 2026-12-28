@@ -4,7 +4,7 @@
 // garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
-import { addLimitBars, addNoLimitRows } from './limitbars.ts';
+import { addLimitBars, addNoLimitRows, addRivalBars } from './limitbars.ts';
 import { addCashFact, fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
@@ -12,11 +12,12 @@ import { PIP_COLOURS } from './statsections.ts';
 import { pounds } from './storystrip.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { FIX } from '../core/fixes.ts';
-import { classLabel, racingClassOf } from '../carclass.ts';
+import { bandOfClass, classLabel, racingClassOf } from '../carclass.ts';
+import { specAt } from '../seriesspec.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
-import { bracketWords, limitOf, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
+import { bandClassesOf, bracketWords, limitOf, OVER_LIMIT_WORDS, specOf } from '../story/events.ts';
 import { cardMoneyOf } from '../story/eventrun.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
@@ -155,15 +156,50 @@ void {
   const own = car ? racingClassOf(car.carId, car.levels) : null;
   const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
   const rivalWords = bracketWords(event).toUpperCase();
-  // (one row when your class is the rivals' own)
+  // (one row when your class is the rivals' own; ?onecard: the CARS row on top says theirs)
   if (car && ownWords !== rivalWords) addFact(box, 'YOUR CLASS', ownWords);
-  addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
+  if (!FIX.onecard) addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
   const pace = car && !FIX.clearlimits ? paceOf(event, car.levels) : null;
   if (pace !== null) {
     addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
   }
-  if (car && FIX.clearlimits) addLimitBars(box, event, car);
+  if (car && FIX.onecard) addEventBars(box, event, car);
+  else if (car && FIX.clearlimits) addLimitBars(box, event, car);
   else if (car) addPartBars(box, event, car);
+}
+
+/**
+ * ?onecard: what the event needs of the car and all five parts with the event's limit in each
+ * (NO LIMIT where it has none), for every event whatever its rules.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addEventBars(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  addNeedsRows(box, event, car);
+  if (!(FIX.clearlimits && addLimitBars(box, event, car))) addRivalBars(box, car.levels, null);
+}
+
+// a drive in words
+const DRIVE_WORDS: Record<string, string> = { fwd: 'FRONT', rwd: 'REAR', awd: '4WD' };
+
+/**
+ * What an event run on a race spec needs (a folk race's upgraded road cars): the power to weight
+ * it spans, least and most, and the drives, with your car's own figures.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addNeedsRows(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  const bands = event.roadCars ? bandClassesOf(event).map((each) => bandOfClass(each)) : [];
+  if (!bands.length) return;
+  const low = Math.min(...bands.map((band) => band.low)), high = Math.max(...bands.map(
+    (band) => band.high)), drives = [...new Set(bands.flatMap((band) => band.drives))];
+  addFact(box, 'NEEDS', Math.round(low) + ' TO ' + Math.round(high) + ' KW/T · '
+    + drives.map((drive) => DRIVE_WORDS[drive]).join(' OR ') + ' DRIVE');
+  const own = specAt(car.carId, car.levels);
+  if (own) addFact(box, 'YOURS', Math.round(own.kwPerTonne) + ' KW/T · ' + DRIVE_WORDS[own.drive]
+    + ' DRIVE');
 }
 
 /**

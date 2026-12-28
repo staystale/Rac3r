@@ -104,7 +104,7 @@ function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = f
   const reason = other ? '' : carBlock(car), length = LAP_METRES[level.id];
   const forecast = oneForecast('trackday/' + level.id, climateOf(level));
   const again = (more: boolean) => showTrackDayCard(menu, level, back, more);
-  showOneCard(menu, { name: 'TRACK DAY', save, car, grid: null, canTyre: !other && !reason,
+  showOneCard(menu, { name: 'TRACK DAY', save, car, grid: { entry: 'ANY CAR' }, canTyre: !other && !reason,
     rows: [{ label: 'R1', words: level.name.toUpperCase(), isNext: true,
       detail: (length ? Math.round(length) + ' M · ' : '') + 'FREE LAPS',
       forecast }],

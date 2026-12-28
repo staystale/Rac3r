@@ -53,7 +53,10 @@ function sayingOf(limits: CarLimits, stat: LimitStat): { words: string; colour: 
 }
 
 /** What one part's row says: its allowed levels (none: no limit) and the words on the right. */
-interface StatView { allowed: boolean[] | null; saying: { words: string; colour: string } }
+interface StatView {
+  allowed: boolean[] | null;
+  saying: { words: string; colour: string };
+}
 
 /**
  * A part's row from the car's limits: a limit when the rules give one for the part, else none.
@@ -83,7 +86,9 @@ function addStatBar(box: HTMLElement, view: StatView,
   block.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 3 : 5) + 'px';
   const head = addElement(block, 'div', '');
   head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  addElement(head, 'div', stat.toUpperCase() + ' ' + level).style.fontSize = '15px';
+  const top = view.allowed ? view.allowed.lastIndexOf(true) + 1 : 0;
+  addElement(head, 'div', stat.toUpperCase() + ' ' + level + (FIX.onecard && top ? ' · LIMIT '
+    + top : '')).style.fontSize = '15px';
   addElement(head, 'div', view.saying.words).style.cssText = `font-size:14px;color:${
     view.saying.colour}`;
   const bar = addElement(block, 'div', '');
