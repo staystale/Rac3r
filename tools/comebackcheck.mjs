@@ -28,6 +28,10 @@ const GPU_ARGS = process.env.GPU
   : ['--mute-audio', '--disable-gpu'];
 const CPU_ARGS = ['--mute-audio', '--disable-gpu', '--disable-accelerated-2d-canvas',
   '--disable-gpu-rasterization'];
+// s driven before the page is left (the lights take four), and races run at once
+const DRIVEN_S = 11, AT_ONCE = 3;
+// WAYS=2d,gl: only those ways
+const WAYS = process.env.WAYS?.split(',');
 let failed = 0;
 const ok = (isGood, text) => {
   if (!isGood) failed++;
@@ -158,20 +162,26 @@ async function openAway(browser, view, query, options = {}) {
 async function runRace(browser, scene, way) {
   const page = await openAway(browser, scene.view, '&menu=0&loadscreen=0' + scene.query,
     { isSeeded: true });
-  await page.evaluate(() => window.__rt.seed(0x5eed));
+  // (a key starts the game: without it the cars stand on the grid for good)
+  await page.evaluate(() => {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+    window.__rt.step(10);
+    window.__rt.seed(0x5eed);
+  });
   await page.evaluate(([level]) => window.__game.launch(level, 'hatch-rwd', { ai: 5 }),
     [scene.level]);
   await page.waitForTimeout(300);
   await page.evaluate(installSlider);
   const step = (count) => page.evaluate((frames) => window.__rt.step(frames), count);
-  const shots = {}, grab = async (name) => {
+  const shots = {}, spots = [], grab = async (name) => {
+    spots.push(await page.evaluate(() => [window.__game.car.x, window.__game.car.y]));
     shots[name] = await page.evaluate(() => window.__away.grab());
     if (isDump && (way === null || way === '2d')) {
       dump(`${scene.name}-${way ?? 'stayed'}-${name}`,
         await page.evaluate(() => window.__away.grab('image/jpeg')));
     }
   };
-  for (let part = 0; part < 8; part++) await step(60);
+  for (let part = 0; part < DRIVEN_S; part++) await step(60);
   await grab('before');
   let note = '';
   if (way !== null) {
@@ -182,8 +192,12 @@ async function runRace(browser, scene, way) {
     if (way === 'tile') note = await page.evaluate(() => window.__away.wipeTile());
     if (way === 'gl') await page.evaluate(() => window.__away.restoreGl());
     await page.waitForTimeout(50);
-    const backMs = await page.evaluate(() => window.__away.show(false));
-    if (way === 'late') await page.evaluate(() => window.__away.wipe());
+    const backMs = await page.evaluate((isLate) => {
+      const tookMs = window.__away.show(false);
+      if (isLate) window.__away.wipe();
+      return tookMs;
+    }, way === 'late');
+    // (dropped before the game looks again; a race's page can be slow to answer)
     if (way === 'late') await page.waitForTimeout(LOOKED_AGAIN_MS);
     const frameMs = await page.evaluate(() => {
       const began = window.__away.real();
@@ -200,10 +214,10 @@ async function runRace(browser, scene, way) {
     await grab(name);
   }
   const stats = await page.evaluate(() => window.__game.comeback ?? null);
-  const spot = await page.evaluate(() => [window.__game.car.x, window.__game.car.y]
-    .map((value) => value.toFixed(3)).join(','));
+  const [spot, stamps] = await page.evaluate(() => [[window.__game.car.x, window.__game.car.y]
+    .map((value) => value.toFixed(3)).join(','), window.__game.marks.stamps]);
   await page.context().close();
-  return { shots, note, stats, spot };
+  return { shots, note, stats, spot, stamps, spots };
 }
 
 async function racePart() {
@@ -216,10 +230,20 @@ async function racePart() {
   ];
   const judge = await (await browser.newContext()).newPage();
   for (const scene of scenes) {
-    const [stayed, ...left] = await Promise.all([null, ...scene.ways]
-      .map((way) => runRace(browser, scene, way)));
+    const ways = [null, ...scene.ways.filter((way) => !WAYS || WAYS.includes(way))], runs = [];
+    for (let at = 0; at < ways.length; at += AT_ONCE) {
+      runs.push(...await Promise.all(ways.slice(at, at + AT_ONCE)
+        .map((way) => runRace(browser, scene, way))));
+    }
+    const [stayed, ...left] = runs;
+    // (a race that stands still proves nothing about sliding)
+    const legs = stayed.spots.slice(1).map((spot, at) => Math.hypot(spot[0] - stayed.spots[at][0],
+      spot[1] - stayed.spots[at][1]));
+    ok(Math.min(...legs.slice(1)) > 1 && stayed.stamps > 0, `${scene.name}: the race moves (${
+      legs.map((leg) => leg.toFixed(1)).join(', ')} m between the pictures; ${
+      stayed.stamps} marks laid)`);
     for (const [index, run] of left.entries()) {
-      const way = scene.ways[index];
+      const way = ways[index + 1];
       console.log(`--- ${scene.name}, ${way}:${run.note}`);
       if (run.stats) console.log('     ' + JSON.stringify(run.stats));
       ok(run.spot === stayed.spot, 'the car drove the same way');
