@@ -14,7 +14,7 @@ const carId = E.poolOf(event)[0];
 console.log('EVENT', event.id, event.kind, event.venues.join(' '), 'car', carId, 'round', startRound);
 const LAPS = process.env.EVLAPS || '1';
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
-  + 'storypaint hwbonus homeclock worldweather grassovals mixrounds earlyevents moreevents')
+  + 'storypaint hwbonus homeclock worldweather grassovals mixrounds earlyevents moreevents morecircuits repladder')
   .split(' ').map((name) => '&' + name + '=1').join('') + '&evlaps=' + LAPS + '&menu=1&loadscreen=0';
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 2400000);
