@@ -8,7 +8,7 @@
 // The same drivers for the whole season: places and models are drawn from the event and season.
 import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
-import { bandClassesOf, poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { bandClassesOf, classTops, poolOf, kwPerTonneOf, specOf } from './events.ts';
 import { bandOfClass } from '../carclass.ts';
 import { frontStepsAt } from './rivalmix2.ts';
 import type { StoryEvent } from './events.ts';
@@ -92,11 +92,14 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
     - (kwPerTonneOf(one) ?? 0));
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));
   const more = moreAtRep !== undefined;
+  const { suspension, drivetrain } = classTops(poolOf(event), event.rep);
   const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
-    ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
+    // (?statlimits: and may have the parts it does not limit, as you may)
+    ...(folk ? { bandHigh: bandOfClass(folk).high, ...(FIX.statlimits
+      ? { suspension, drivetrain } : {}) } : {}),
     ...levelTops(event) };
 }

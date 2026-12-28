@@ -154,12 +154,14 @@ function withSteps(levels: CarLevels, steps = 0): CarLevels {
  * @param carId the roster id
  * @param stock its stock levels
  * @param bandHigh the band's top, kW per tonne
+ * @param tops the levels it stops at
  * @returns the levels
  */
-function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels {
+function fitToBand(carId: string, stock: CarLevels, bandHigh: number,
+  tops: Pick<CarLevels, 'engine' | 'body'> = { engine: LEVEL_MAX, body: LEVEL_MAX }): CarLevels {
   const levels = { ...stock };
   for (const stat of ['engine', 'body'] as const) {
-    while (levels[stat] < LEVEL_MAX
+    while (levels[stat] < tops[stat]
       && (specAt(carId, { ...levels, [stat]: levels[stat] + 1 })?.kwPerTonne ?? Infinity)
       <= bandHigh) levels[stat]++;
   }
@@ -193,6 +195,9 @@ function roadLevelsFor(front: AiFront, carId: string, stock: CarLevels, index: n
   CarLevels | null {
   const isFront = front.slots.includes(index), steps = isFront ? front.steps : 0;
   if (front.aims) {
+    if (front.suspension !== undefined) {
+      return evenBuild(front, carId, leastRoad(stock), front.aims[index]);
+    }
     const most = Math.min(front.bandHigh!, kwOf(front, carId, front.aims[index]));
     return withSteps(fitToBand(carId, leastRoad(stock), most), steps);
   }
@@ -247,8 +252,15 @@ const EVEN_STEPS = new Map<string, EvenStep[]>();
  * @returns the build, or null when none is one of the event's classes
  */
 const buildWithin = (front: AiFront, carId: string, stock: CarLevels, tops: CarLevels,
-  most: number): Build | null => strongestBuild(carId, stock, { bands: front.bands ?? [],
-  engine: tops.engine, body: tops.body, most });
+  most: number): Build | null => {
+  // (a road-car field: ENGINE and BODY as far as its band's top)
+  if (front.bandHigh !== undefined) {
+    const levels = fitToBand(carId, stock, Math.min(most, front.bandHigh), tops);
+    return { levels, kwPerTonne: specAt(carId, levels)?.kwPerTonne ?? 0 };
+  }
+  return strongestBuild(carId, stock, { bands: front.bands ?? [], engine: tops.engine,
+    body: tops.body, most });
+};
 
 /**
  * A car's steps from stock to an event's limit, all four stats the same part of their way.
@@ -258,8 +270,11 @@ const buildWithin = (front: AiFront, carId: string, stock: CarLevels, tops: CarL
  * @returns the steps, stock first
  */
 function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
-  const { engine = 0, body = 0, suspension = 0, drivetrain = 0, ground = 'tarmac' } = front;
-  const key = [carId, engine, body, suspension, drivetrain, ground, ...front.bands ?? []].join();
+  const { suspension = 0, drivetrain = 0, ground = 'tarmac', bandHigh } = front;
+  const free = bandHigh === undefined ? 0 : LEVEL_MAX;
+  const { engine = free, body = free } = front;
+  const key = [carId, bandHigh, engine, body, suspension, drivetrain, ground,
+    ...front.bands ?? []].join();
   const kept = EVEN_STEPS.get(key);
   if (kept) return kept;
   const limit: CarLevels = { ...stock, engine, body, suspension,
@@ -342,12 +357,13 @@ export function carRangeOf(front: AiFront, entry: string): [number, number] | nu
   const figureAt = (levels: CarLevels) => paceFigure(carId, specAt(carId, levels)?.kwPerTonne ?? 0,
     ground);
   // (a road-car field: its band's top, which any car of the band can be built up to)
-  if (front.bandHigh !== undefined) {
+  if (front.bandHigh !== undefined && front.suspension === undefined) {
     return [figureAt(leastRoad(stock)), paceFigure(carId, front.bandHigh, ground)];
   }
   if (front.suspension !== undefined) {
-    const steps = evenSteps(front, carId, stock);
-    return [figureAt(stock), steps[steps.length - 1].figure];
+    const least = front.bandHigh === undefined ? stock : leastRoad(stock);
+    const steps = evenSteps(front, carId, least);
+    return [figureAt(least), steps[steps.length - 1].figure];
   }
   return [figureAt(stock),
     paceFigure(carId, blendBuild(front, carId, stock, Infinity).kwPerTonne, ground)];
