@@ -73,6 +73,28 @@ function viewOf(limits: CarLimits | null, stat: StatName): StatView {
 }
 
 /**
+ * One block of a part's bar: yours in the garage's colours, an allowed level outlined in gold, a
+ * blocked one crossed, a red mark under the one the rivals usually stop at.
+ * @param bar the bar
+ * @param view the part's limit, or none
+ * @param spec the pip, your level and the rivals' level
+ */
+function addPip(bar: HTMLElement, view: StatView,
+  spec: { pip: number; level: number; rival?: number }): void {
+  const { pip } = spec, isOwned = pip <= spec.level;
+  const isOk = view.allowed ? view.allowed[pip - 1] : true;
+  const fill = isOwned ? (isOk ? PIP_COLOURS[pip - 1] : MENU_COL.bad)
+    : isOk ? FREE_FILL : BLOCKED_FILL;
+  const marks = [!isOwned && isOk && view.allowed ? `inset 0 0 0 2px ${MENU_COL.gold}` : '',
+    pip === spec.rival ? `inset 0 -4px 0 ${MENU_COL.bad}` : ''].filter((mark) => mark);
+  const cell = addElement(bar, 'div', '');
+  cell.style.cssText = `flex:1;height:${FIX.onecard ? 14 : 18}px;display:flex;align-items:center;`
+    + `justify-content:center;background:${fill}`
+    + (marks.length ? ';box-shadow:' + marks.join(',') : '');
+  if (!isOk) cell.appendChild(crossOf(isOwned ? OWNED_CROSS : OTHER_CROSS));
+}
+
+/**
  * One part's block: its name and level, the saying, then the ten blocks (a red mark under the one
  * the rivals usually stop at, when that is known).
  * @param box the bars' box
@@ -93,63 +115,7 @@ function addStatBar(box: HTMLElement, view: StatView,
     view.saying.colour}`;
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
-  for (let pip = 1; pip <= LEVEL_MAX; pip++) {
-    const isOwned = pip <= level, isOk = view.allowed ? view.allowed[pip - 1] : true;
-    const fill = isOwned ? (isOk ? PIP_COLOURS[pip - 1] : MENU_COL.bad)
-      : isOk ? FREE_FILL : BLOCKED_FILL;
-    const marks = [!isOwned && isOk && view.allowed ? `inset 0 0 0 2px ${MENU_COL.gold}` : '',
-      pip === spec.rival ? `inset 0 -4px 0 ${MENU_COL.bad}` : ''].filter((mark) => mark);
-    const cell = addElement(bar, 'div', '');
-    cell.style.cssText = `flex:1;height:${FIX.onecard ? 14 : 18}px;display:flex;align-items:center;`
-      + `justify-content:center;background:${fill}`
-      + (marks.length ? ';box-shadow:' + marks.join(',') : '');
-    if (!isOk) cell.appendChild(crossOf(isOwned ? OWNED_CROSS : OTHER_CROSS));
-  }
-}
-
-/**
- * All five parts in the garage's order, one row style: the limit where the rules give one for the
- * part, NO LIMIT where not.
- * @param box the bars' box
- * @param levels the car's levels
- * @param limits the car's limits (none: no part is limited)
- * @param rivals the rivals' level in the parts where it is known
- */
-function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | null,
-  rivals: Partial<Record<StatName, number>>): void {
-  box.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 8 : 12) + 'px';
-  // (off ?onecard the card draws ENGINE and BODY only, and no rivals' mark)
-  const shown = FIX.onecard ? STAT_NAMES : STAT_NAMES.filter((stat) => limits?.allowed[
-    stat as LimitStat]);
-  shown.forEach((stat) => addStatBar(box, viewOf(limits, stat),
-    { stat, level: levels[stat], rival: FIX.onecard ? rivals[stat] : undefined }));
-}
-
-/**
- * The rivals' line under the bars: the most they usually have in ENGINE and BODY.
- * @param box the bars' box
- * @param rivals the rivals' levels
- */
-function addRivalsLine(box: HTMLElement, rivals: { engine: number; body: number }): void {
-  const row = addElement(box, 'div', '');
-  row.style.cssText = 'display:flex;justify-content:space-between';
-  addElement(row, 'div', 'RIVALS UP TO', 'sub');
-  addElement(row, 'div', 'ENGINE ' + rivals.engine + ' · BODY ' + rivals.body)
-    .style.fontSize = '14px';
-}
-
-/**
- * The five parts of a race that limits by class, not by level: each NO LIMIT, with the rivals'
- * level marked where it is known.
- * @param panel the pane
- * @param levels the car's levels
- * @param rivals the rivals' ENGINE and BODY (none: no rivals, no marks)
- */
-export function addRivalBars(panel: HTMLElement, levels: CarLevels,
-  rivals: { engine: number; body: number } | null): void {
-  const box = addElement(panel, 'div', '');
-  addStatBars(box, levels, null, rivals ?? {});
-  if (rivals) addRivalsLine(box, rivals);
+  for (let pip = 1; pip <= LEVEL_MAX; pip++) addPip(bar, view, { pip, level, rival: spec.rival });
 }
 
 /**

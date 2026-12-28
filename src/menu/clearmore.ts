@@ -163,9 +163,20 @@ void {
   if (pace !== null) {
     addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
   }
-  if (car && FIX.onecard) addEventBars(box, event, car);
-  else if (car && FIX.clearlimits) addLimitBars(box, event, car);
-  else if (car) addPartBars(box, event, car);
+  if (car) addBarsOf(box, event, car);
+}
+
+/**
+ * The bars of the card: every part with the event's limit (?onecard), ENGINE and BODY with their
+ * limits (?clearlimits), or the plain rivals' bars.
+ * @param box the facts box
+ * @param event the event
+ * @param car your car
+ */
+function addBarsOf(box: HTMLElement, event: StoryEvent, car: OwnedCar): void {
+  if (FIX.onecard) addEventBars(box, event, car);
+  else if (FIX.clearlimits) addLimitBars(box, event, car);
+  else addPartBars(box, event, car);
 }
 
 /**
