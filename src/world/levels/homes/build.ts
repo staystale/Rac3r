@@ -56,14 +56,14 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
 }
 
 /**
- * The scene's number plate when ?houseplate is on and a race number is held.
+ * The scene's number plate when ?houseplate is on: without digits until the menu gives them
+ * (game/hubscene.ts setHousePlate).
  * @param scene the home
- * @returns the prop (none otherwise)
+ * @returns the prop (none when off)
  */
 function plateOf(scene: HomeScene): Prop[] {
-  const number = houseNumberNow();
-  return FIX.houseplate && number > 0 ? [{ kind: 'houseplate', x: scene.plate.x,
-    y: scene.plate.y, label: String(number), s: 0.3 }] : [];
+  return FIX.houseplate ? [{ kind: 'houseplate', x: scene.plate.x, y: scene.plate.y,
+    label: String(houseNumberNow() || ''), s: 0.3 }] : [];
 }
 
 /**

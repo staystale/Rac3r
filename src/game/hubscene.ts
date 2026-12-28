@@ -11,6 +11,7 @@ import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
 import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
+import { LEVEL } from '../world/state.ts';
 import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
 import { canFlyFields, dropFields, flyInFields, flyOutFields, settleFlyTail } from './flyfields.ts';
@@ -225,6 +226,16 @@ export function zoomBack(): void {
     h: shared.renderer.H };
   ease(viewAt(car, GARAGE_ZOOM, screen), viewAt(pitchMiddle(), fitZoom(area), area),
     () => holdPitch(area));
+}
+
+/**
+ * ?houseplate: puts the house number on the plate of the scene on show (the plate is part of the
+ * level from the start, with no digits: the number is the menu's, known when the home is shown).
+ * @param number your race number, 0 for none
+ */
+export function setHousePlate(number: number): void {
+  const plate = LEVEL.props?.find((prop) => prop.kind === 'houseplate');
+  if (plate) plate.label = number > 0 ? String(number) : '';
 }
 
 /**

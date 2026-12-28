@@ -157,6 +157,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
     hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
       setShownCar(car);
       standCars(menu);
+      hub.plate?.(houseNumberOf(menu.profile));
       menu.root.className = '';
       then();
       if (!fromOutside) return;
@@ -186,6 +187,7 @@ function changeScene(menu: Menu, then: () => void): void {
   hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
     setShownCar(car);
     standCars(menu);
+    hub.plate?.(houseNumberOf(menu.profile));
     menu.root.className = '';
     then();
   });
@@ -364,6 +366,7 @@ function renderHome(menu: Menu): void {
     return;
   }
   const hub = menu.api.hub!, mine = held!;
+  hub.plate?.(houseNumberOf(menu.profile));
   menu.root.innerHTML = '';
   menu.root.classList.add('hub');
   menu.openedAt = performance.now();
