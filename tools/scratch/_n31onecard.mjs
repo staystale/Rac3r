@@ -29,6 +29,7 @@ const first = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving'
 let page;
 /** A fresh page: its own storage, the save and the clock as the case wants them. */
 async function freshPage(save = first) {
+  if (page) await page.context().close();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 },
     isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
@@ -142,7 +143,7 @@ for (const card of CARDS) {
   }
 }
 if (process.env.START) {
-  for (const card of ['street', 'hw', 'trackday']) {
+  for (const card of (process.env.STARTONLY || 'street,hw,trackday').split(',')) {
     await freshPage();
     await toEvents(390, 844);
     await open(card);
