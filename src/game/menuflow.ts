@@ -21,7 +21,7 @@ import { CLOCK, calendarAt, climateOf, startEventClock } from "../world/clock.ts
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
-import { isEvent } from '../story/eventrun.ts';
+import { eventCardOf } from '../story/eventrun.ts';
 import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
@@ -755,7 +755,7 @@ function storyCostsOf(): StoryCosts | null {
   const run = storyRunNow();
   if (!FIX.storycosts || !run?.ended) return null;
   return { name: run.version.name, settlement: () => storySettlement()!,
-    eventId: isEvent(run.version) ? run.version.eventId : undefined,
+    eventId: eventCardOf(run.version),
     accept: () => {
       acceptStoryRun();
     } };

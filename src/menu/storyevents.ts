@@ -26,6 +26,7 @@ import { presentSeasonEnd } from './trophypresent.ts';
 import { isTrophyHome } from './trophyhome.ts';
 import { driverWords, showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
+import { addChallengeRows } from './challengecard.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -275,6 +276,11 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   const panel = pane(menu, true), save = storyStore().save, rep = save?.rep ?? 0;
   addElement(panel, 'h2', group.name);
   addElement(panel, 'div', group.what + '. PICK ONE FOR ITS FULL CONDITIONS.', 'sub');
+  // (?challenges: the locals' challenges first, in the types that have them)
+  if (FIX.challenges && list.length && !group.kinds.includes('skill')) {
+    addChallengeRows(menu, panel, { name: group.name, slug: list[0].kind, events: list,
+      firstRep: Math.min(...list.map(opensAt)) }, () => showEventGroup(menu, group, list, back));
+  }
   for (const event of list) {
     const record = save ? recordOf(save, event.id) : undefined;
     const past = record ? finishesOf(record, event) : { top: 0, last: 0 };

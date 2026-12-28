@@ -53,6 +53,10 @@ export interface OneCard {
   /** the car can have its tyres changed from here (it is not waiting to be swapped or mended) */
   canTyre: boolean;
   back: () => void;
+  /** a line under the name (the challenges' call-out) */
+  line?: string;
+  /** draws one more box under the grid (the challenge's rival car) */
+  rival?: (panel: HTMLElement) => void;
   /** draws the card again with MORE INFO open or shut */
   again: (isMore: boolean) => void;
   /** MORE INFO's blocks, under the buttons; the rack of tyres follows them */
@@ -102,10 +106,12 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', card.name);
+  if (card.line) addElement(left, 'div', card.line, 'sub');
   // (a single race has no round mark)
   const isSingle = card.rows.length === 1;
   addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
   addFieldBox(left, card.grid);
+  card.rival?.(left);
   addFactsBox(menu, right, { save, car, words: card.words, tip: card.tip,
     isMore, standing: '', old: undefined, rows: card.money, change: card.change });
   addForecastStopper(right, card.forecast, car);

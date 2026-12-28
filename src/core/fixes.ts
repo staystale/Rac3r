@@ -625,6 +625,9 @@ export const FIX = {
     && atLoad('storyevents') && atLoad('morecircuits'),
   // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
   ranks: atLoad('ranks'),
+  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
+  // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
+  challenges: atLoad('challenges') && atLoad('streetraces'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
