@@ -31,8 +31,8 @@ const BANK_INK = '#8d8a80', BANK_LW = 0.55;
 
 // the ways OUT: at each of these places the ditch's floor rises to the ground over EASE_M m each
 // way (the walls elsewhere are too steep for a car to climb; RESET also works). One in each stretch
-// the decks leave between them (the east side, the front's west end, the north side's west end)
-export const RAMPS: [number, number][] = [[RING.halfX, -12], [-25, RING.south], [-40, RING.north]];
+// the decks leave between them (the east side, the front's west end, the west side's north end)
+export const RAMPS: [number, number][] = [[RING.halfX, -12], [-25, RING.south], [-RING.halfX, -40]];
 const RAMP_EASE_M = 12;
 
 const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
