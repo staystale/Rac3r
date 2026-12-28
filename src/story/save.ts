@@ -4,6 +4,8 @@
 // storage key is its own, apart from the Test mode profile. docs/specs/story-stage1.md.
 import { FIX } from '../core/fixes.ts';
 import { cleanStickers } from '../stickers.ts';
+import { toDeals } from './dealsave.ts';
+import type { DealsState } from './dealoffers.ts';
 import type { CarStickers } from '../stickers.ts';
 import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -119,6 +121,7 @@ export interface StorySave {
   // ?challenges: the challenges tried, by id (story/challengesave.ts)
   challenges?: Record<string, ChallengeRecord>;
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
+  deals?: DealsState;   // ?deals: the sponsors' offers and the live deals (story/dealoffers.ts)
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
   // ?trophyset: the classes whose DIAMOND trophy is earned, for ever (story/diamond.ts)
   diamonds?: string[];
@@ -543,16 +546,16 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets' | 'opened'
+  Pick<StorySave, 'street' | 'deals' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets' | 'opened'
   | 'told' | 'challenges'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
-  const challenges = toChallenges(data.challenges);
+  const challenges = toChallenges(data.challenges), deals = toDeals(data.deals);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
     ...newEventsFields(data),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
-    ...(challenges ? { challenges } : {}),
+    ...(challenges ? { challenges } : {}), ...(deals ? { deals } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
 }
 

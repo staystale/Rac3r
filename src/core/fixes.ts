@@ -625,6 +625,10 @@ export const FIX = {
     && atLoad('storyevents') && atLoad('morecircuits'),
   // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
   ranks: atLoad('ranks'),
+  // ?deals=1 (needs ?stickers; owner 12-28): THE PLAYER'S SPONSOR DEALS, step by step. This round:
+  // the data (story/dealdata.ts), the seeded offers (dealoffers.ts), signing (dealsign.ts) and the
+  // sponsors screens in MORE; no pay, discounts or breaking yet; off, nothing changes
+  deals: atLoad('deals') && atLoad('stickers'),
   // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
   // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
   challenges: atLoad('challenges') && atLoad('streetraces'),

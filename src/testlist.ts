@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals, offers and signing (?deals=1)',
+    where: 'Story link + &stickers=1&deals=1: MORE > SPONSORS (pictures first, not yet in the game)',
+    try: 'Offers wait in SPONSORS; SPUM is the first. Open one, read what you do, what you get '
+      + 'and how long, pick a spot, SIGN: its sticker is yours. A reload shows the same offers.',
+    wrong: 'Two deals of one kind live, a sticker over a race number, money moving (not yet), '
+      + 'anything about sponsors on screen while driving.' },
   { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
     where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
     try: 'Race both: Shale Night on shale and Turnip Hollow, the grass meeting in its bowl.',
