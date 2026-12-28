@@ -167,6 +167,14 @@ function passersCheck(id, scene) {
   const things = [...scene.props().filter((prop) => footprint(prop) && prop.kind !== 'tree')
     .map((prop) => footprint(prop)), ...scene.bays().map((bay) => boxOf(bay.x, bay.y, 2.4, 5,
     bay.heading + Math.PI / 2))];
+  // (your own cars standing outside, a full yard of them)
+  const cars = fleet(HOME_OF[id].cars, 5);
+  parkInYard(cars, scene.yard()).forEach((spot, i) => {
+    if (!spot) return;
+    const lies = spot.heading === 0;
+    things.push(boxOf(spot.x, spot.y, lies ? cars[i].lengthM : cars[i].widthM,
+      lies ? cars[i].widthM : cars[i].lengthM, spot.heading + (lies ? 0 : Math.PI / 2)));
+  });
   const wide = scene.traffic.carIds.includes('routemonster') ? 1.35 : 1.15;
   let nearest = Infinity, lap = 0;
   pts.forEach(([x, y], i) => {
@@ -192,11 +200,16 @@ for (const id of IDS) passersCheck(id, sceneOf(id));
 for (const id of IDS.filter((each) => each !== 'caravan')) {
   const scene = sceneOf(id), yard = scene.yard(), boxes = hardBoxes(scene);
   const joined = joinedToRoad(scene, boxes);
-  const inside = (x, y) => joined.some((box) => x > box.x0 - 0.05 && x < box.x1 + 0.05
-    && y > box.y0 - 0.05 && y < box.y1 + 0.05);
+  // (the road itself is hard ground too, and the zones joined to it)
+  const roadPts = scene.road.pts(), roadHalf = scene.road.widthM / 2 + 0.5;
+  const onRoad = (x, y) => roadPts.some(([px, py]) => Math.hypot(px - x, py - y) < roadHalf);
+  const inside = (x, y) => onRoad(x, y) || joined.some((box) => x > box.x0 - 0.05
+    && x < box.x1 + 0.05 && y > box.y0 - 0.05 && y < box.y1 + 0.05);
   const bayBottom = yard.rearY + (yard.rows - 1) * yard.rowDeepM;
-  const areas = { 'the car rows': [yard.westX + 0.5, yard.eastX - 0.5, yard.rearY - 5, bayBottom],
-    'the lorry bay': (({ x0, x1, y0, y1 }) => [x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3])(
+  const rowAreas = yard.spread ? Object.fromEntries(yard.spread.rows.map((row, index) =>
+    ['car row ' + index, [row.x0 + 0.5, row.x1 - 0.5, row.tailY - 5, row.tailY]]))
+    : { 'the car rows': [yard.westX + 0.5, yard.eastX - 0.5, yard.rearY - 5, bayBottom] };
+  const areas = { ...rowAreas, 'the lorry bay': (({ x0, x1, y0, y1 }) => [x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3])(
       lorryBayAt(scene.stand.noseX, scene.stand.y)) };
   for (const [name, [x0, x1, y0, y1]] of Object.entries(areas)) {
     const spots = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, (y0 + y1) / 2]];
