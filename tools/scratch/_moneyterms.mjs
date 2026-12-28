@@ -1,5 +1,5 @@
 // _moneyterms.mjs - the mortgage and loan questions (menu/moneyterms.ts) as the phone shows them:
-// BANK, MORTGAGES, the flat, BUY, MORTGAGE, taken; then BANK, LOANS, a loan with a mortgage held.
+// BANK, MORTGAGES, the home's row, taken; then BANK, LOANS, a loan with a mortgage held.
 // node tools/scratch/_moneyterms.mjs <out dir> [home id flat] [rep 564] [money 6270]
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -67,18 +67,13 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await tap(/^BANK/);
   await shot('1-bank');
   await tap(/^MORTGAGES/);
-  await shot('2-homes');
+  await shot('2-mortgages');
+  if (process.env.SHORT) { await context.close(); continue; }
   await tap(new RegExp('^' + HOME, 'i'));
-  await page.waitForFunction(`window.__game.level.id === 'storyhub-${HOME}' && document.querySelector('.hmenu')`,
-    null, { timeout: 120000 });
-  await shot('3-view');
-  await tap(/^BUY/);
-  await shot('4-buy');
-  await tap(/^MORTGAGE/);
   await shot('5-mortgage');
   await tap(/BACK/);
   console.log('after BACK', await saved());
-  await tap(/^MORTGAGE/);
+  await tap(new RegExp('^' + HOME, 'i'));
   await tap(/^TAKE THE MORTGAGE/);
   console.log('after TAKE', await saved());
   await page.waitForTimeout(3000);
@@ -86,6 +81,7 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await tap(/^BANK/);
   await shot('7-bank-held');
   await tap(/^LOANS/);
+  await shot('7-loans');
   await tap(/^LONG/);
   await shot('8-loan');
   await tap(/^TAKE THE LOAN/);
