@@ -61,6 +61,7 @@ import {
 } from './loading.ts';
 import type { GameCar, PlaceCar } from './state.ts';
 import type { TrackPoint } from '../world/types.ts';
+import { beginRaceReport } from '../ui/reportrace.ts';
 
 /**
  * Updates the furthest point reached along the circuit, from the car's nearest track point.
@@ -436,6 +437,7 @@ export function buildFlow() {
 // THE RACE (AI stage 4, src/raceflow.ts): any VS AI or RX race on a lap circuit (not a stage).
 // Laps: setup, else 3 / the RX laps.
 export function startFlow() {
+  beginRaceReport();
   game.flow = null;
   game.flowShown = false;
   game.flowReported = false;

@@ -48,6 +48,7 @@ import { isHomeLevel } from '../story/homes.ts';
 import type { Tractor } from '../physics/trailer.ts';
 import type { HudGame } from '../hud/hudtypes.ts';
 import type { ReportFrame } from '../ui/report.ts';
+import { sendRacePartial } from '../ui/reportrace.ts';
 
 // 5 -> 12 (high-speed judder). MEASURED: frames over ~42 ms hit the 5-step cap and
 // THREW AWAY sim time, so the car fell behind real time and hitched (drawn car vs a smooth path:
@@ -314,6 +315,8 @@ export function drawMeter(frame: Frame & { drawT0: number }) {
  */
 function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
   const gpu = shared.renderer.gpuCounts || { uploads: 0, mipmaps: 0 };
+  // (a race left for the menu is posted as far as it went)
+  sendRacePartial(true);
   const taps = takeMenuTaps();
   const row: ReportFrame = [frame.frameMs, frame.meterSim, draw, game.stepsLastFrame, tiles,
     slide, shared.renderer.PPM, gpu.uploads - (shared.meterUploads || 0),
