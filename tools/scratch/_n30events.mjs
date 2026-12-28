@@ -1,7 +1,9 @@
 // _n30events.mjs - which events have Turnip Hollow or Shale Night, and their rounds' laps (scratch):
 // GRASSOVALS=1 MIXROUNDS=1 EARLYEVENTS=1 MOREEVENTS=1 node tools/scratch/_n30events.mjs
 import { EVENTS, lapsOf } from '../../src/story/events.ts';
-import { roundLaps } from '../../src/menu/clearcards.ts';
+import { hasHeats, heatLaps } from '../../src/story/mixrounds.ts';
+const roundLaps = (event, round) => (hasHeats(event)
+  ? heatLaps(event, round, lapsOf(event, event.venues[round])) : lapsOf(event, event.venues[round]));
 let count = 0;
 for (const event of EVENTS) {
   if (!event.venues.some((venue) => venue.startsWith('grassoval-'))) continue;
