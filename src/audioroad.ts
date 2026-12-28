@@ -12,6 +12,7 @@
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
 import { audioRandom } from './audiorandom.ts';
+import { updateWoodRumble } from './audiowood.ts';
 import { FIX } from './core/fixes.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
@@ -45,7 +46,8 @@ export type SurfaceSound = 'hard' | 'gravel' | 'grass' | 'snow' | 'ice' | 'none'
 // 'rally' is the old voices' name for gravel (no surface of that id exists today); 'trap' is the
 // gravel trap (world/surfaces.ts SURFACE_TRAP); an oil patch or a puddle (world/wet.ts) sounds as
 // the ground under it (its `under`).
-const HARD_SURFACES = ['lab', 'racetarmac', 'tarmac', 'wet', 'broken', 'concrete', 'kerb'];
+const HARD_SURFACES = ['lab', 'racetarmac', 'tarmac', 'wet', 'broken', 'concrete', 'kerb',
+  'wood'];
 const GRAVEL_SURFACES = ['gravel', 'rally', 'dirt', 'salt', 'saltlake', 'sand', 'trap'];
 const SNOW_SURFACES = ['snow', 'packedSnow'];
 const ICE_SURFACES = ['ice'];
@@ -638,6 +640,8 @@ export function updateRoadSounds(ctx: AudioContext, out: AudioNode, car: RoadCar
   stepSnowIce(road, car, surfaceSound(surfId), speed, now);
   stepRoll(road, surfaceSound(surfId) === 'hard', speed, now);
   stepBumps(road, car, surfId, speed, now);
+  // (the knock of planks under the wheels: audiowood.ts, off until the owner has heard it)
+  updateWoodRumble(ctx, out, surfId, speed, now);
   road.lastNow = now;
   return true;
 }

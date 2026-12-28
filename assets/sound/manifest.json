@@ -891,5 +891,13 @@
   "upgrade": "sfx/upgrade.wav",
   "countdown-beep": "sfx/countdown-beep.wav",
   "countdown-go": "sfx/countdown-go.wav"
+ },
+ "woodroad": {
+  "refMps": 13.9,
+  "loops": [
+   "woodroad/wood-1-loop.wav",
+   "woodroad/wood-2-loop.wav",
+   "woodroad/wood-3-loop.wav"
+  ]
  }
 }

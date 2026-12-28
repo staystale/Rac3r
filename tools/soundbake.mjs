@@ -16,6 +16,7 @@ import { sirenLoop } from './lib/sirenloop.mjs';
 import { rimLoops } from './lib/rimbake.mjs';
 import { bandShares, spectrogramPng } from './lib/spectro.mjs';
 import { bakeRoadfx, HIGHPASS_HZ } from './lib/roadfx.mjs';
+import { bakeWoodroad } from './lib/woodroadfx.mjs';
 import { bakeSfx } from './lib/sfxbake.mjs';
 import { bakeCrowdwind } from './lib/crowdwindfx.mjs';
 import { bakeTyreliquid } from './lib/tyreliquidfx.mjs';
@@ -220,6 +221,8 @@ const liquidRows = bakeTyreliquid(root, manifest);
 const layerRows = bakeCrashlayers(root, manifest);
 // ?soundvariants: the extra variants of the crash layers, crash tiers and ice loops
 bakeVariants(root, manifest);
+// the wooden deck's knock loops (tools/lib/woodroadfx.mjs, from the baked crash layers)
+bakeWoodroad(root, manifest);
 // ?moresounds: the controls, pit stop, garage, animal and thunder sounds (tools/lib/sfxbake.mjs)
 const sfxLines = bakeSfx(root, manifest);
 console.log(['sfx:', ...sfxLines].join(String.fromCharCode(10)));
