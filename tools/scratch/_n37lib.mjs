@@ -106,15 +106,28 @@ export function profileOf(lv, lap, car) {
     lat: new Float32Array(count + 1), steer: new Float32Array(count + 1),
     thr: new Float32Array(count + 1), brk: new Float32Array(count + 1),
     slip: new Float32Array(count + 1), off: new Float32Array(count + 1),
+    ay: new Float32Array(count + 1), ax: new Float32Array(count + 1),
     edge: new Float32Array(count + 1), surf: new Array(count + 1).fill(''), hb: new Float32Array(count + 1),
     s0, total: lv.total };
   const fill = new Uint8Array(count + 1);
+  // the accelerations, from the samples alone (the same way for a tape and a drive): along and across
+  // the course, m/s2, over a window of 5 samples
+  const hz = 1 / (lap.t[1] - lap.t[0]), W = 2;
+  const accel = (i) => {
+    const a = Math.max(0, i - W), b = Math.min(n - 1, i + W), dt = (b - a) / hz;
+    if (dt <= 0) return [0, 0];
+    const v0 = Math.hypot(lap.vx[a], lap.vy[a]), v1 = Math.hypot(lap.vx[b], lap.vy[b]);
+    let dc = Math.atan2(lap.vy[b], lap.vx[b]) - Math.atan2(lap.vy[a], lap.vx[a]);
+    dc = Math.atan2(Math.sin(dc), Math.cos(dc));
+    return [(v1 - v0) / dt, Math.hypot(lap.vx[i], lap.vy[i]) * dc / dt];
+  };
   const lf = car.lf, lr = car.lr, hw = (car.trackWidth || 1.5) / 2;
   for (let i = 0; i < n; i++) {
     const m = Math.round((sRaw[i] - s0) / STEP_M);
     if (m < 0 || m > count || fill[m]) continue;
     fill[m] = 1;
     const speed = Math.hypot(lap.vx[i], lap.vy[i]);
+    [prof.ax[m], prof.ay[m]] = accel(i);
     prof.t[m] = lap.t[i]; prof.v[m] = speed; prof.lat[m] = lat[i];
     prof.steer[m] = lap.steer[i]; prof.thr[m] = lap.throttle[i]; prof.brk[m] = lap.brake[i];
     prof.hb[m] = lap.handbrake ? lap.handbrake[i] : 0;
@@ -134,7 +147,7 @@ export function profileOf(lv, lap, car) {
   }
   // (a gap in the samples - a skipped metre at speed - takes its neighbour's numbers)
   for (let m = 1; m <= count; m++) if (!fill[m]) {
-    for (const key of ['t', 'v', 'lat', 'steer', 'thr', 'brk', 'slip', 'off', 'edge', 'hb']) {
+    for (const key of ['t', 'v', 'lat', 'steer', 'thr', 'brk', 'slip', 'off', 'edge', 'hb', 'ax', 'ay']) {
       prof[key][m] = prof[key][m - 1]; }
     prof.surf[m] = prof.surf[m - 1];
     prof.t[m] = prof.t[m - 1] + STEP_M / Math.max(1, prof.v[m]);

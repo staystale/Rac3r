@@ -36,7 +36,8 @@ for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.json')).
     legality: { offShare: +(offM / prof.n).toFixed(4), furthestM: +furthest.toFixed(2), at, surfaces },
     prof: { n: prof.n, t: round(prof.t, 3), v: round(prof.v, 2), lat: round(prof.lat, 2),
       steer: round(prof.steer, 3), thr: round(prof.thr, 2), brk: round(prof.brk, 2),
-      slip: round(prof.slip, 3), edge: round(prof.edge, 2), surf: prof.surf, hb: round(prof.hb, 0) },
+      slip: round(prof.slip, 3), edge: round(prof.edge, 2), surf: prof.surf, hb: round(prof.hb, 0),
+      ax: round(prof.ax, 2), ay: round(prof.ay, 2) },
     corners });
   console.log(file.slice(0, 52).padEnd(54), 'time', lap.time, 'prof', lapTime.toFixed(2), 'off', (100 * offM / prof.n).toFixed(1) + '%',
     'furthest', furthest.toFixed(2), 'at', at, JSON.stringify(surfaces));

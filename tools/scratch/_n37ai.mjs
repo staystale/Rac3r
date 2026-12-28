@@ -20,7 +20,7 @@ import { querySubtrack } from '../../src/world/tyrewall.ts';
 
 const [ownerFile, out, filterArg = '-', lapsArg = '3'] = process.argv.slice(2);
 const filter = filterArg === '-' ? '' : filterArg;
-const FLYING = +lapsArg, DIFF = 2;
+const FLYING = +lapsArg, DIFF = 2, SEEDS = +(process.env.SEEDS || 1);
 const WET = { dry: 0, hot: 0, superhot: 0, drizzle: 0.45, rain: 0.8, heavy: 1, snow: 0.3 };
 // (the owner's lap files folder, or _n37owner.mjs's json)
 const owner = fs.statSync(ownerFile).isDirectory()
@@ -69,13 +69,14 @@ function setWeather(row) {
  * @param {number} along the climb (0..2)
  * @returns {{times: number[], laps: object[], dnf: boolean}} the flying laps
  */
-function drive(row, lv, along) {
+function drive(row, lv, along, seedIndex = 0) {
   L.setLevel(row.level); L.clearWear(); setWeather(row);
   const car = carOf(row), st = lv.st;
   const p = L.onTrack(st, st.totalDist - 30, 0, {});
   reset(car, p.x, p.y, p.rot);
   car.tyreT = [...row.tyre.tempC];
-  const tune = climbDials(DIFF, along), traits = aiTraits(DIFF, 0, 1, 1, tune);
+  const tune = climbDials(DIFF, along);
+  const traits = aiTraits(DIFF, seedIndex, 6, seedIndex ? seedIndex * 7919 + 1 : 1, tune);
   car.mods.power *= traits.power ?? 1;
   const drv = createAIDriver(L.LEVEL, traits);
   const laps = [], times = [];
@@ -112,16 +113,20 @@ for (const [key, row] of contexts) {
     weather: row.weather.kind, owner: row.time, ranks: [] };
   for (const { rank, from } of RIVAL_RANKS) {
     const began = performance.now();
+    // (SEEDS=3: three drivers of the rank, a persona and a seed each; the profile kept is seed 0's)
+    const seeds = [];
+    for (let one = 1; one < SEEDS; one++) seeds.push(drive(row, lv, from, one).times.map((t) => +t.toFixed(3)));
     const run = drive(row, lv, from);
     // the lap nearest the median is the profile kept
     const order = run.times.map((time, index) => [time, index]).sort((one, two) => one[0] - two[0]);
     const mid = order.length ? order[order.length >> 1][1] : -1;
     let prof = null;
     if (mid >= 0) prof = profileOf(lv, run.laps[mid], run.car.spec);
-    entry.ranks.push({ rank, from, times: run.times.map((one) => +one.toFixed(3)), dnf: run.dnf,
+    entry.ranks.push({ rank, from, times: run.times.map((one) => +one.toFixed(3)), dnf: run.dnf, seeds,
       prof: prof ? { n: prof.n, t: round(prof.t, 3), v: round(prof.v, 2), lat: round(prof.lat, 2),
         steer: round(prof.steer, 3), thr: round(prof.thr, 2), brk: round(prof.brk, 2),
-        slip: round(prof.slip, 3), edge: round(prof.edge, 2), surf: prof.surf } : null });
+        slip: round(prof.slip, 3), edge: round(prof.edge, 2), surf: prof.surf,
+        ax: round(prof.ax, 2), ay: round(prof.ay, 2) } : null });
     console.log(key.slice(0, 60).padEnd(62), rank.padEnd(9), run.times.map((one) => one.toFixed(2)).join(' '),
       run.dnf ? 'DNF' : '', 'owner best', row.time, ((performance.now() - began) / 1000).toFixed(1) + 's');
   }
