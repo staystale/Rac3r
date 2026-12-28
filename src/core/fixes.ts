@@ -135,6 +135,11 @@ export const FIX = {
   // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
+  // ?flyjoin=1 (needs ?flysharp=1): on the way to the home the weather has moved all the way
+  // to the home's early in the trip and the strips are painted after that, so the ground does not
+  // change shade at the join where the strips take over from the live view
+  flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -742,4 +747,8 @@ export const FIX = {
   // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
   // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
+  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
+  // track day) pauses the game as the || button does, so it waits on the pause menu
+  // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
+  awaypause: atLoad('awaypause'),
 };

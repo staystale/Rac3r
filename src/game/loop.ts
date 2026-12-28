@@ -28,6 +28,7 @@ import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
 import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
+import { FLY_PHASE_NAMES } from '../render/flyview.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
   hitchPlayerTrailer,
@@ -318,7 +319,8 @@ function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
     gpu.mipmaps - (shared.meterMipmaps || 0), shared.mode === 'menu' ? 1 : 0, taps.ignored,
     Math.round(taps.handlerMs), Math.round(shared.warmMs || 0)];
   // (the GPU side, the layers, the fences - ui/gpustat.ts)
-  row.push(...takeFrameStats(shared.renderer.ctx.canvas));
+  row.push(...takeFrameStats(shared.renderer.ctx.canvas),
+    FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase));
   shared.reporter!.add(row);
   shared.warmMs = 0;
   shared.meterUploads = gpu.uploads;

@@ -44,6 +44,7 @@ import { noteBodies } from "./render/leafpop.ts";
 import { onGround } from "./world/crossinggeo.ts";
 import { LEVEL } from "./world/state.ts";
 import { trackCanvas } from './core/memorybudget.ts';
+import { comeBackHelpers } from './render/comeback.ts';
 import { createFlyLayers, NO_FLY_LAYERS, FLY_STATS } from './render/flylayers.ts';
 import type { FlyLayers } from './render/flylayers.ts';
 import { timeLayers } from './render/layerclock.ts';
@@ -745,8 +746,8 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get ctx() { return mainCtx; },
     get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
-    resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
-    setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
+    ...comeBackHelpers(ctx, () => resizeRenderer(ctx)), setHudKeepout: ctx.setHudKeepout,
+    setScene: ctx.setScene, setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
     flyView: flyViewHelpers(ctx, (game: RenderGame) => drawFrame(ctx, game, 0,
       performance.now() / 1000)),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>

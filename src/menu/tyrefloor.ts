@@ -2,6 +2,7 @@
 // the car, drawn with its own sprite (menu.api.carSprite), and the tyres in a row, each the game's
 // own tyre stack sprite (render/tyresprite.ts) with its brand strip and tread; eight to a page.
 // A tap on a stack picks it (the canvas hit-tests: nothing is laid over the stacks).
+import { trackCanvas } from '../core/memorybudget.ts';
 import { tyreOf } from '../cars.ts';
 import { stackLook } from '../game/hubrack.ts';
 import { tyreSprite } from '../render/tyresprite.ts';
@@ -31,7 +32,7 @@ const sprites = new Map<string, { c: HTMLCanvasElement; size: number }>();
 const make: MakeSprite = (key, size, paint) => {
   let sprite = sprites.get(key + '|' + size);
   if (!sprite) {
-    const canvas = document.createElement('canvas');
+    const canvas = trackCanvas(document.createElement('canvas'));
     canvas.width = canvas.height = size;
     paint(canvas.getContext('2d')!, size);
     sprite = { c: canvas, size };

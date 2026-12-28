@@ -5,6 +5,8 @@
 // (the card's picture used to be fetched again every time it was painted). The boot bar waits for
 // this (game/bootbar.ts), no longer than its own cap.
 
+import { onPicturesLost } from '../core/comeback.ts';
+
 // the scenery pictures' ids start with this in art/index.json
 const SCENERY_PREFIX = 'hw-';
 
@@ -16,6 +18,14 @@ interface ArtState {
 }
 
 const art: ArtState = { index: {}, blobs: new Map(), bitmaps: new Map(), loading: null };
+
+// (the decoded pictures go with the canvases when the page is away: decoded again from the blobs)
+onPicturesLost(() => {
+  for (const pictureId of art.bitmaps.keys()) {
+    createImageBitmap(art.blobs.get(pictureId)!, { colorSpaceConversion: 'none' })
+      .then((bitmap) => art.bitmaps.set(pictureId, bitmap), () => art.bitmaps.delete(pictureId));
+  }
+});
 
 /**
  * Fetches one picture's blob into the cache (one that fails is left out: fetched when asked for).

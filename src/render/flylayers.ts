@@ -421,6 +421,11 @@ function dropSet(set: PictureSet) {
   set.under = set.over = set.rub = set.tint = null;
 }
 
+/** The fly-in's pictures are let go (the canvases were lost): the rest of it is drawn live. */
+export function dropFlySets(): void {
+  if (planned) planned.sets.forEach(dropSet);
+}
+
 /**
  * Draws a picture over its world rectangle, smoothed (it is shrunk by up to SET_STEP).
  * @param ctx the painters

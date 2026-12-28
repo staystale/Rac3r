@@ -13,6 +13,7 @@
 import { SPRITE_PPM } from "./shared.ts";
 import type { ArtLayer } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { noteRepainted } from '../core/comeback.ts';
 
 export const TEX_M = 24;        // the repeat distance in metres (owner judges it on the phone)
 export const TEX_PPM = SPRITE_PPM;  // art px per metre of every texture (as the car sprites)
@@ -183,7 +184,7 @@ export type BladeMasks = Map<string, HTMLCanvasElement>;
  * @returns the canvas
  */
 function cpuCanvas(width: number, height: number) {
-  const canvas = trackCanvas(document.createElement('canvas'));
+  const canvas = noteRepainted(trackCanvas(document.createElement('canvas')));
   canvas.width = width;
   canvas.height = height;
   canvas.getContext('2d', { willReadFrequently: true });
@@ -267,7 +268,7 @@ export function fillTexture(gfx: Gfx, tex: HTMLCanvasElement, ppm: number, rect:
  * texture it painted evicted one it had painted, so one was repainted (and uploaded to the GPU
  * again) every 60 ms all session (MEASURED: 19% of the main thread, Spa at CPU x4).
  * @param capacity the most textures kept (~0.7 MB each)
- * @returns get (painted on first use) and has
+ * @returns get (painted on first use), has and clear
  */
 export function createTextureCache(capacity: number) {
   const cache = new Map<string, HTMLCanvasElement>();
@@ -275,7 +276,7 @@ export function createTextureCache(capacity: number) {
     const hit = cache.get(key);
     if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
     const size = Math.round(TEX_M * TEX_PPM);
-    const canvas = trackCanvas(document.createElement('canvas'));
+    const canvas = noteRepainted(trackCanvas(document.createElement('canvas')));
     canvas.width = canvas.height = size;
     // CPU-backed on purpose - the tiles are painted on a CPU scratch, and a GPU texture would be
     // read back on every pattern fill (MEASURED: rally stage tile 24 -> 10 ms at CPU x4).
@@ -285,5 +286,5 @@ export function createTextureCache(capacity: number) {
     while (cache.size > capacity) cache.delete(cache.keys().next().value!);
     return canvas;
   }
-  return { get, has: (key: string) => cache.has(key) };
+  return { get, has: (key: string) => cache.has(key), clear: () => cache.clear() };
 }

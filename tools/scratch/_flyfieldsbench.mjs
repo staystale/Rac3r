@@ -65,7 +65,9 @@ function arm() {
 
 /** PROFILE=1: what ran in the longest task after the level change: the time under each function. */
 function printLongest(profile, origin, tasks, swapAt) {
-  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0];
+  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0]
+    ?? [0, 0];
+  if (!long) return console.log('  no task after the mark');
   const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
   for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
   const under = new Map(), own = new Map(), chains = new Map();
@@ -121,7 +123,10 @@ async function fly(page, label, button, client) {
   const swapAt = marks.find((one) => one[1] === 'level')[0];
   if (process.env.PROFILE) {
     const { profile } = await client.send('Profiler.stop');
-    printLongest(profile, origin, tasks, swapAt);
+    // (PROFILE=live: the longest task after the layer is gone, the live landing; else after the swap)
+    const goneAt = marks.filter((one) => one[1] === 'cover gone').map((one) => one[0]).pop();
+    printLongest(profile, origin, tasks, process.env.PROFILE === 'live' && goneAt ? goneAt - 500
+      : swapAt);
   }
   const swap = tasks.filter(([start, long]) => start <= swapAt && start + long >= swapAt - 400);
   console.log(`${label}: ${until - from} ms, ${gaps.length} frames, median `

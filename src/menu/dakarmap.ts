@@ -13,6 +13,7 @@ import { LEVEL } from '../world/state.ts';
 import { lcg } from '../core/random.ts';
 import type { DakarLandmark, DakarStage } from '../world/dakartypes.ts';
 import { game } from '../game/state.ts';
+import { trackCanvas } from '../core/memorybudget.ts';
 import type { Menu } from '../menu.ts';
 
 /** The art's size in art pixels (drawn small, shown large, pixelated). */
@@ -291,7 +292,7 @@ export function showDakarMap(menu: Menu, back: () => void, resume: () => void): 
     canvas.style.cssText = 'width:100%;image-rendering:pixelated;display:block;margin:4px 0';
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      const art = document.createElement('canvas');
+      const art = trackCanvas(document.createElement('canvas'));
       art.width = MAP_W;
       art.height = MAP_H;
       const artCtx = art.getContext('2d');
