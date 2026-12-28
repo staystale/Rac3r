@@ -150,3 +150,53 @@ if (part === 'phases') {
       + `${fx(o.v[at(longest.end)] * 3.6, 0)}/${fx(a.v[at(longest.end)] * 3.6, 0)} (${Math.round(longest.len)})`);
   }
 }
+
+// ---------------------------------------------------------------------------- legality
+// every stretch where a wheel of his is past the track's edge: where, how far, on what, and for
+// how long; and what the game counts: the recorder's clean flag is "no hit and no reset" only
+if (part === 'legal') {
+  const kinds = (surfs) => [...new Set(surfs)].join('+');
+  for (const context of ai) {
+    if (filter && !context.key.includes(filter)) continue;
+    const { laps, flying } = ownerOf(context);
+    console.log(`\n=== ${context.level} ${context.car} ${context.weather}: ${laps.length} laps of his (${flying.length} flying)`);
+    for (const lap of [...laps].sort((a, b) => a.time - b.time)) {
+      const p = lap.prof, spans = [];
+      let open = null;
+      for (let m = 0; m < p.n; m++) {
+        if (p.edge[m] > 0) {
+          if (!open) open = { from: m, to: m, far: 0, surf: [] };
+          open.to = m; open.far = Math.max(open.far, p.edge[m]); open.surf.push(p.surf[m]);
+        } else if (open && m - open.to > 6) { spans.push(open); open = null; }
+      }
+      if (open) spans.push(open);
+      const long = spans.filter((s) => s.to - s.from >= 5);
+      const secs = long.reduce((acc, s) => acc + (p.t[s.to] - p.t[s.from]), 0);
+      const grass = long.filter((s) => s.surf.some((x) => /grass|gravel|mud|dirt|sand/.test(x)));
+      console.log(`  lap ${lap.time}${lap.flying ? '' : ' (standing)'}: ${long.length} stretches past the edge, ${fx(secs, 1)} s in all, `
+        + `${grass.length} on grass or looser; furthest ${fx(Math.max(0, ...long.map((s) => s.far)))} m`);
+      console.log('     ' + long.map((s) => `${s.from}-${s.to} m ${fx(s.far, 1)} m out on ${kinds(s.surf)}`).join(' | '));
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------- what a cut gives
+// per corner over his laps of a context: the unit's time against how far a wheel went past the edge
+if (part === 'cutgain') {
+  for (const context of ai) {
+    if (filter && !context.key.includes(filter)) continue;
+    const { laps } = ownerOf(context);
+    if (laps.length < 3) continue;
+    const ref = laps[0], units = unitsOf(ref.corners, ref.total);
+    for (const u of units) u.to0Next = u.to0;
+    console.log(`\n=== ${context.level} ${context.car} ${context.weather}: ${laps.length} laps of his; per corner the unit time against how far out he went`);
+    for (const u of units.slice(1)) {
+      const rows = laps.map((lap) => { const s = cornerStats(lap.prof, u); return { time: s.unitTime, out: s.furthest, lap: lap.time }; });
+      const n = rows.length, mt = sum(rows.map((r) => r.time)) / n, mo = sum(rows.map((r) => r.out)) / n;
+      let cov = 0, vo = 0;
+      for (const r of rows) { cov += (r.time - mt) * (r.out - mo); vo += (r.out - mo) ** 2; }
+      const slope = vo > 0.01 ? cov / vo : NaN;
+      console.log(`#${u.n} R${u.minR} | out per lap (m) ${rows.map((r) => fx(r.out, 1)).join(' ')} | unit time ${rows.map((r) => fx(r.time, 2)).join(' ')} | s per metre out ${fx(slope, 2)}`);
+    }
+  }
+}
