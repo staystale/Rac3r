@@ -4,24 +4,27 @@
 // order (the clear cards' own parts); START runs the type's own path with one round.
 import { addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { addFact, carToDrive } from './storyhwrun.ts';
-import { pane, rowButton } from './storyscreens.ts';
-import { addClearButtons, addRoundRows, carCanvas, clearPane, roundLaps, twoColumns }
-  from './clearcards.ts';
+import { carToDrive, runForecast, runRow } from './storyhwrun.ts';
+import { rowButton } from './storyscreens.ts';
+import { carCanvas, roundLaps, venueTitle } from './clearcards.ts';
+import { showOneCard } from './onecard.ts';
+import type { OneRow } from './onecard.ts';
+import { changeCarOf } from './pickcar.ts';
+import { roundForecasts } from './forecastrows.ts';
 import { addSpecBlock } from './clearmore.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pounds } from './storystrip.ts';
-import { MENU_COL } from './palette.ts';
 import { storyDress } from './storycars.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import {
-  FIRST_LINE, GO_WORDS, LINES, challengeEvent, challengesOf, moneyOfChallenge, stateOfChallenge,
+  FIRST_LINE, GO_WORDS, LINES, challengeEvent, challengesOf, hashOf, moneyOfChallenge,
+  stateOfChallenge,
 } from '../story/challenge.ts';
 import { challengeField } from '../story/challengefield.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
-import { carReasonOf } from '../story/runcosts.ts';
-import { lockReasonOf, poolOf } from '../story/events.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
+import { bracketWords, lockReasonOf, poolOf } from '../story/events.ts';
 import { bandKeyOf } from '../story/eventladder.ts';
 import { dealSeedOf, eventVersionOf, gridSlotOf } from '../story/eventrun.ts';
 import { groundOf } from '../story/carpace.ts';
@@ -36,6 +39,7 @@ import type { Menu } from '../menu.ts';
 import type { OwnedCar } from '../story/save.ts';
 import type { ChallengeDef } from '../story/challenge.ts';
 import type { StoryEvent } from '../story/events.ts';
+import type { StreetVersion } from '../story/streetrace.ts';
 
 /** A type of event the challenges sit in: its list's name, its events and when its first opens. */
 export interface ChallengeType {
@@ -119,13 +123,15 @@ export function addChallengeRows(menu: Menu, panel: HTMLElement, type: Challenge
 }
 
 /**
- * A car in the card: its sprite, its name and whose it is.
+ * The rival's car in the card: its sprite, its name and who drives it.
  * @param menu the menu context
- * @param box the box
- * @param car the car
- * @param whose YOUR CAR, or the driver's name
+ * @param panel the column
+ * @param car the car the race deals
+ * @param whose the driver's name (or names)
  */
-function addDriver(menu: Menu, box: HTMLElement, car: OwnedCar, whose: string): void {
+function addRivalCar(menu: Menu, panel: HTMLElement, car: OwnedCar, whose: string): void {
+  const box = addElement(panel, 'div', '', 'picker');
+  if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px';
   row.appendChild(carCanvas(menu, car));
@@ -133,17 +139,7 @@ function addDriver(menu: Menu, box: HTMLElement, car: OwnedCar, whose: string): 
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', ROSTER.find((each) => each.id === car.carId)?.name ?? car.carId)
     .style.cssText = 'font-size:15px;line-height:1.3';
-  addElement(text, 'div', whose, 'sub');
-}
-
-/**
- * One fact with its figure in gold on the right.
- * @param box the facts box
- * @param name the label
- * @param value the figure
- */
-function addGold(box: HTMLElement, name: string, value: string): void {
-  addFact(box, name, value).style.color = MENU_COL.gold;
+  addElement(text, 'div', 'RIVAL · ' + whose, 'sub');
 }
 
 /**
@@ -164,9 +160,23 @@ function eventOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar): StoryEv
 }
 
 /**
- * The card, in the circuit card's order: the name and the locals' line, the race row with its
- * weather, the grid and the rivals' rank, your car and theirs, ENTRY and WIN in gold, then START,
- * BACK and MORE INFO (class, limits and the ENGINE and BODY bars below).
+ * The card's one race row: the type's track with its weather, or the street's road.
+ * @param event the event
+ * @param version the street race (none: an event of laps or a stage)
+ * @returns the row
+ */
+function rowOf(event: StoryEvent, version: StreetVersion | undefined): OneRow {
+  if (version) return runRow(version, runForecast(version, 'street'));
+  const record = { season: 1, paid: false, dealt: 0, places: [], pts: [], best: [], bonus: false,
+    rv: [] };
+  return { label: '', words: venueTitle(event.venues[0]), isNext: true,
+    forecast: roundForecasts(event, record)[0] };
+}
+
+/**
+ * The challenge's card, the one card every event has (menu/onecard.ts): its name and the locals'
+ * line, the race row with weather, the grid and the rivals' rank, the rival's car, your car with
+ * ENTRY and WIN, SHOW THEM, UPGRADES, CHANGE CAR; MORE INFO holds the class and all five stats.
  * @param menu the menu context
  * @param type the type
  * @param def the challenge
@@ -176,35 +186,30 @@ function eventOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar): StoryEv
  */
 export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedCar,
   back: () => void, isMore = false): void {
-  const save = storyStore().save!, panel = pane(menu, true), event = eventOf(type, def, car);
-  const money = moneyOfChallenge(save, def);
-  clearPane(panel);
-  const [left, right] = twoColumns(panel);
-  addElement(left, 'h2', 'CHALLENGE · ' + def.rank);
+  const save = storyStore().save!, event = eventOf(type, def, car);
+  const money = moneyOfChallenge(save, def), field = fieldOf(type, def, car, event);
+  const version = type.events.length ? undefined : streetChallengeOf(def, save,
+    clockNow().hour);
+  const reason = carReason(type, def, car), rival = field.front.pool?.[0] ?? car.carId;
   const isFirst = !Object.values(save.challenges ?? {}).some((each) => each.won);
-  addElement(left, 'div', isFirst ? FIRST_LINE : LINES[def.slug], 'sub');
-  addRoundRows(left, event, { season: 1, paid: false, dealt: 0, places: [], pts: [], best: [],
-    bonus: false, rv: [] });
-  const grid = addElement(left, 'div', '', 'picker');
-  addFact(grid, 'GRID SIZE', def.rivals + 1 + ' CARS');
-  addFact(grid, 'RIVALS', fieldWords(def));
-  const cars = addElement(right, 'div', '', 'picker');
-  if (isCompactMenu()) cars.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
-  addDriver(menu, cars, car, 'YOUR CAR');
-  const field = fieldOf(type, def, car, event);
-  const rival = field.front.pool?.[0] ?? car.carId;
-  addDriver(menu, cars, { ...car, id: 'rival', carId: rival }, def.names.join(' · '));
-  addFact(cars, 'ENTRY', 'FREE');
-  addGold(cars, 'WIN', pounds(money.prize));
-  addGold(cars, 'REP', '+' + money.rep);
-  const reason = carReason(type, def, car);
-  addClearButtons(menu, right, { text: GO_WORDS + ' ▶', run: () => startChallenge(menu, type, def,
-    car, event), blocked: reason }, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
-    more: () => showChallenge(menu, type, def, car, back, !isMore) });
-  if (!isMore) return;
-  const more = addElement(panel, 'div', '');
-  more.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
-  addSpecBlock(more, event, car);
+  const again = (more: boolean) => {
+    const now = carToDrive();
+    if (now) showChallenge(menu, type, def, now, back, more);
+    else back();
+  };
+  showOneCard(menu, { name: 'CHALLENGE · ' + def.rank, line: isFirst ? FIRST_LINE
+    : LINES[def.slug], rows: [rowOf(event, version)],
+  grid: { entry: bracketWords(event).toUpperCase(), cars: def.rivals + 1,
+    rivals: fieldWords(def) },
+  rival: (panel) => addRivalCar(menu, panel, { ...car, id: 'rival', carId: rival },
+    def.names.join(' · ')),
+  save, car, words: reason || 'FITS', canTyre: !isLocked(car),
+  money: [['ENTRY', 'FREE'], ['WIN', pounds(money.prize)], ['REP', '+' + money.rep]],
+  start: { text: GO_WORDS + ' ▶', run: () => startChallenge(menu, { type, def, car, event,
+    field, version }), blocked: reason, isQuiet: !!reason },
+  change: changeCarOf(menu, save, car, { again: () => again(isMore),
+    reasonOf: (each) => carReason(type, def, each) }),
+  back, again, more: (box) => addSpecBlock(box, event, car) }, isMore);
 }
 
 /**
@@ -218,33 +223,34 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
 function fieldOf(type: ChallengeType, def: ChallengeDef, car: OwnedCar, event: StoryEvent) {
   const save = storyStore().save!;
   return challengeField(def.rank, def.rivals, car, { rep: save.rep, bands: event.bands,
-    diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)),
+    diff: Math.max(0, DIFF_ORDER.indexOf(save.diff)), seed: hashOf(def.id),
     ground: type.events.length ? groundOf(event) : 'tarmac',
     pool: type.events.length ? poolOf(event) : undefined });
+}
+
+/** What a start needs. */
+interface Start {
+  type: ChallengeType; def: ChallengeDef; car: OwnedCar; event: StoryEvent;
+  field: ReturnType<typeof challengeField>; version: StreetVersion | undefined;
 }
 
 /**
  * Starts the race on the type's own path: a street race on the highway, or one round of an event
  * (laps, or a stage run).
  * @param menu the menu context
- * @param type the type
- * @param def the challenge
- * @param car your car
- * @param event the event
+ * @param start the challenge, your car, the event and the rivals
  */
-function startChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedCar,
-  event: StoryEvent): void {
-  const save = storyStore().save;
+function startChallenge(menu: Menu, start: Start): void {
+  const { def, car, event, field, version } = start, save = storyStore().save;
   if (!save) return;
-  const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff)), field = fieldOf(type, def, car, event);
+  const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const common = { ai: def.rivals, diff, aiCars: 'class', aiTune: field.tune,
     aiFront: field.front, aiPool: field.front.pool, levels: car.levels,
     tyre: setOnCar(car).tyre, livery: storyDress(menu, car.carId, car.id) ?? undefined,
     ...(FIX.rivallooks ? { aiTypes: field.types } : {}) };
   autoSave();
   hideMenu(menu);
-  if (!type.events.length) {
-    const version = streetChallengeOf(def, save, clockNow().hour);
+  if (version) {
     menu.api.launch(STREET_LEVEL, car.carId, { ...common, road: version.road,
       scenery: version.scenery, traffic: version.traffic, litter: version.litter,
       finish: version.finishCode, time: null,

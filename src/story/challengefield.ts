@@ -52,12 +52,14 @@ export function climbOfRank(rank: Rank): number {
  * @param setup.ground the ground it is raced on
  * @param setup.bands the classes no rival's build leaves
  * @param setup.pool the cars to deal from (none: your class's)
+ * @param setup.seed picks the one model the rivals drive (the challenge's number)
  * @returns the dials, the cars' rule and the look of each
  */
 export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
-  setup: { diff: number; rep: number; ground: Ground; bands: string[]; pool?: string[] }):
+  setup: { diff: number; rep: number; ground: Ground; bands: string[]; pool?: string[];
+    seed: number }):
   ChallengeField {
-  const { diff, rep, ground, bands } = setup, centre = climbOfRank(rank);
+  const { diff, rep, ground, bands, seed } = setup, centre = climbOfRank(rank);
   const kwPerTonne = specAt(car.carId, car.levels)?.kwPerTonne ?? 0;
   const figure = paceFigure(roadIdOf(car.carId), kwPerTonne, ground);
   const { engine, body } = car.levels;
@@ -65,7 +67,9 @@ export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
   const rule: AiFront = { slots: [], quick: [], pick: [], engine, body, restEngine: engine,
     restBody: body, bands, ground };
   const kept = mates.filter((entry) => (carRangeOf(rule, entry)?.[0] ?? 0) <= figure * OVER_FIGURE);
-  const pool = kept.length ? kept : mates.slice();
+  // (one model for the whole field, steady for the challenge: the card shows the car the race deals)
+  const choice = (kept.length ? kept : mates)[seed % (kept.length || mates.length)];
+  const pool = [choice];
   const kinds = Array.from({ length: rivals }, (unused, place): KindDials => ({
     own: { ...climbDials(diff, centre + GROUP_SPREAD * (place - (rivals - 1) / 2)),
       spread: OWN_SPREAD } }));

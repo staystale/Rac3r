@@ -58,15 +58,40 @@ for (const type of TYPES.filter((t) => t.events.length)) {
   const def = C.challengesOf(type.slug, type.name, 0)[1];
   const event = C.challengeEvent(def, type.events, car);
   if (!event) { console.log('note ' + type.name + ': the Coarsa fits none of its events'); continue; }
-  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands });
+  const field = F.challengeField(def.rank, def.rivals, car, { diff: 1, rep: 259, ground: groundOf(event), bands: event.bands, seed: C.hashOf(def.id) });
   const figure = paceFigure(roadIdOf(car.carId), specAt(car.carId, car.levels).kwPerTonne, groundOf(event));
   check(type.name + ' field: aims all at your figure, one dial set a rival',
     field.front.aims.every((a) => a === figure) && field.tune.kinds.length === def.rivals);
   const own = new Set(classMates(car.carId, car.levels).map(roadIdOf));
+  check(type.name + ' field is one model of your class', field.front.pool.length === 1);
   check(type.name + ' field pool is of your class', field.front.pool.every((c) => own.has(roadIdOf(c))), field.front.pool.join(','));
   worst++;
 }
 check('some type was checked', worst > 0);
+
+// the prize follows the challenge, never the player's rep
+const early = newSave(), late = newSave();
+late.rep = 1300;
+const chalDefs = C.challengesOf('grass', 'GRASS TRACK', 0);
+check('the prize does not move with the player rep', chalDefs.every((d) => C.moneyOfChallenge(early, d).prize === C.moneyOfChallenge(late, d).prize));
+check('VETERAN and EXPERT pay once the field prize, the rest twice', C.CHALLENGE_TABLE.payTimes.VETERAN === 1 && C.CHALLENGE_TABLE.payTimes.EXPERT === 1 && C.CHALLENGE_TABLE.payTimes.PRO === 2);
+
+// street wins on the real offers against the best challenge open at that rep
+const Q = await import('../src/story/streetrace.ts');
+console.log('rep | best street win | best open challenge');
+for (const rep of [20, 100, 150, 259, 399, 400, 699, 700, 899, 900, 1099, 1100, 1300]) {
+  const sv = newSave();
+  sv.rep = rep;
+  let best = 0;
+  for (let slot = 0; slot < 600; slot++) {
+    const when = 86400000 * 40 + slot * 3600000 * 1.37;
+    best = Math.max(best, Q.streetVersionOf(when, slot % 3, sv, { hour: 12, isNight: false }).ladder[0]);
+  }
+  const open = chalDefs.filter((d) => d.openRep <= rep).map((d) => C.moneyOfChallenge(sv, d).prize);
+  const top = Math.max(0, ...open);
+  console.log(rep + ' | ' + best + ' | ' + top);
+  check('rep ' + rep + ': the best street win is under the best open challenge', best < top, best + ' vs ' + top);
+}
 
 // the save: a record survives a round trip; junk and old saves are safe
 const def = C.challengesOf('grass', 'GRASS TRACK', 0)[0], paySave = newSave();

@@ -4,7 +4,7 @@
 // after (money, rep, the challenge record, the bank line) and pictures of the lists, the card and
 // the result at 390x844 and 844x390 go to PICS_DIR.
 // CHECK_PORT=8191 PICS_DIR=dir node tools/scratch/_challengeplay.mjs street|grass|circuit|stage
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const mode = process.argv[2] || 'laps';
 const OUT = (process.env.PICS_DIR || 'tools/scratch/challengeplay') + '/';
@@ -13,12 +13,13 @@ const E = await import('../../src/story/events.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
 addStageLevels();
 const KIND = { street: null, grass: 'grass', circuit: 'circuit', stage: 'hill', stock: 'stock',
-  rally: 'rally' }[mode];
+  rally: 'rally', rx: 'rx' }[mode];
 const event = KIND ? E.EVENTS.find((each) => each.kind === KIND) : null;
 const GROUP = { street: 'STREET RACES', grass: 'GRASS TRACK', circuit: 'CIRCUIT RACING',
-  stage: 'HILL CLIMBS', stock: 'STOCK CARS', rally: 'RALLIES' }[mode];
+  stage: 'HILL CLIMBS', stock: 'STOCK CARS', rally: 'RALLIES', rx: 'RALLYCROSS' }[mode];
+const NEEDS_CAR = ['stage', 'rally', 'rx'].includes(mode);
 // (his 259 rep Coarsa on every path it fits; a stage needs a car of the hill climb's bracket)
-const car = mode === 'stage' ? null : { carId: 'coarsa-c', levels: { engine: 1, body: 1,
+const car = NEEDS_CAR ? null : { carId: 'coarsa-c', levels: { engine: 1, body: 1,
   suspension: 1, drivetrain: 1, quality: 3 } };
 async function pickCar() {
   const { ROSTER } = await import('../../src/cars.ts');
@@ -34,15 +35,15 @@ async function pickCar() {
 }
 const chosen = car ?? await pickCar();
 console.log('MODE', mode, 'GROUP', GROUP, 'CAR', JSON.stringify(chosen));
-const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
-  + 'storypaint hwbonus homeclock worldweather eventforecast challenges clearcards ranks rivallooks')
-  .split(' ').map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0';
+// (the owner's morning link list plus ?challenges, and ?evlaps=1 so a round is short)
+const LIST = readFileSync(new URL('./_n31q10.txt', import.meta.url), 'utf8').trim();
+const LINK = '&' + LIST.replace(/,/g, '&') + '&challenges=1&evlaps=1&menu=1&loadscreen=0';
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const SAVE = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(259,
-  mode === 'stage' ? event.rep : 0), licences: ['driving'], owned: [{ id: 'c1', carId: chosen.carId,
+  NEEDS_CAR ? event.rep : 0), licences: ['driving', 'ards'], owned: [{ id: 'c1', carId: chosen.carId,
   condition: 'good', levels: chosen.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
 market: { seed: 4242, bought: [], saved: [] } };
 let bad = 0;

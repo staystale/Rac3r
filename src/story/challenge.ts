@@ -19,7 +19,10 @@ import type { OwnedCar, StorySave } from './save.ts';
 
 /** The one table of the money and rep (the owner has not confirmed any of it). */
 export const CHALLENGE_TABLE = {
-  payTimes: 2,   // x the first prize of that type at that rep
+  // x the first prize of a field of its size at the rank's OWN open rep (never the player's: an
+  // easy challenge is no money later); VETERAN and EXPERT pay it once, the rest twice
+  payTimes: { ROOKIE: 2, AMATEUR: 2, 'SEMI-PRO': 2, PRO: 2, VETERAN: 1, EXPERT: 1 } as
+    Record<string, number>,
   rematchShare: 0.5,   // of the pay and the rep, for a win after the first
   winRep: 30, lossRep: -3, entry: 0,
   round: 5,   // pounds
@@ -119,8 +122,8 @@ export function stateOfChallenge(save: StorySave, def: ChallengeDef): ChallengeS
 export interface ChallengeMoney { prize: number; rep: number; lossRep: number; isRematch: boolean }
 
 /**
- * The pay and rep of a challenge: the usual first prize of a field of its size at the rep (or the
- * rep it opens at) times payTimes; a rematch pays and gives half.
+ * The pay and rep of a challenge: the usual first prize of a field of its size at the rep the
+ * challenge opens at, times payTimes; a rematch pays and gives half.
  * @param save the save
  * @param def the challenge
  * @returns the figures
@@ -128,9 +131,9 @@ export interface ChallengeMoney { prize: number; rep: number; lossRep: number; i
 export function moneyOfChallenge(save: StorySave, def: ChallengeDef): ChallengeMoney {
   const isRematch = !!recordOfChallenge(save, def.id)?.won;
   const share = isRematch ? CHALLENGE_TABLE.rematchShare : 1;
-  const first = payoutOf(Math.max(save.rep, def.openRep), def.rivals + 1).ladder[0];
+  const first = payoutOf(def.openRep, def.rivals + 1).ladder[0];
   const step = CHALLENGE_TABLE.round;
-  return { prize: Math.round(first * CHALLENGE_TABLE.payTimes * share / step) * step,
+  return { prize: Math.round(first * CHALLENGE_TABLE.payTimes[def.rank] * share / step) * step,
     rep: Math.round(CHALLENGE_TABLE.winRep * share), lossRep: CHALLENGE_TABLE.lossRep, isRematch };
 }
 
