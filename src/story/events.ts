@@ -508,7 +508,8 @@ export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep
  * @param driverMix the mix
  * @returns the words
  */
-export const mixWords = (driverMix: DriverMix): string => [driverMix.base,
+export const mixWords = (driverMix: DriverMix): string => [
+  ...(isManner(driverMix.base) ? [] : [driverMix.base]),
   ...driverMix.extra.filter(([kind]) => !isManner(kind))
     .map(([kind, count]) => '+' + count + ' ' + kind)].join(' ');
 

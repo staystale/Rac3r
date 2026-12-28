@@ -58,5 +58,5 @@ export function kindsOfField(driverMix: DriverMix, count: number, seed: number):
 export function kindDialsOfField(driverMix: DriverMix, count: number, seed: number):
 (KindDials | null)[] {
   return kindsOfField(driverMix, count, seed).map((kind) => (
-    Object.keys(KIND_DIALS[kind]).length ? KIND_DIALS[kind] : null));
+    Object.keys(KIND_DIALS[kind]).length && !isManner(kind) ? KIND_DIALS[kind] : null));
 }

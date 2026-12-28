@@ -276,7 +276,7 @@ export function blendOfField(event: StoryEvent, rep: number, seed: number,
     for (let i = 0; i < many; i++) {
       const place = open[next++], along = (i + 0.5 + (rnd() - 0.5) * STRAY) / many;
       field[place] = { level, point: drawn(from + (upto - from) * along),
-        manner: MANNERS.includes(kinds[place]) ? kinds[place] : null };
+        manner: MANNERS.includes(kinds[place]) && !FIX.packstyle ? kinds[place] : null };
     }
   });
   const head = headAt(event, rep);
