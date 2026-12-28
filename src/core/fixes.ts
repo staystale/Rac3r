@@ -15,6 +15,9 @@ export const FIX = {
   // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
   // near it (world/zones.ts), the same answer as asking them all
   wheelcache: atLoad('wheelcache'),
+  // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
+  // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
+  halflight: atLoad('halflight'),
   // ?rainpaint=1 (owner 12-28): the ground's squares of a puddle drying away are repainted in a
   // batch every 0.75 s, not each tick (world/liquids.ts, render/tilesWear.ts)
   rainpaint: atLoad('rainpaint'),
