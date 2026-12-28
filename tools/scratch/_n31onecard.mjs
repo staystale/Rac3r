@@ -309,6 +309,49 @@ if (process.env.WALK) {
       .slice(0, 300));
   }
 }
+if (process.env.SELL) {
+  // selling the car a season is locked to: the question first; BACK keeps everything; SELL IT
+  // bails out of the season and the money arrives once
+  const { ROSTER } = await import('../../src/cars.ts');
+  const wrong = ROSTER.find((row) => row.cls === 'road' && stockLevels(row.id) && row.id !== CAR
+    && !E.fitsEvent(circuit, row.id, stockLevels(row.id)))?.id;
+  for (const [label, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+    await freshPage({ ...first, pick: wrong, events: { [circuit.id]: { season: 1, paid: true,
+      dealt: 30, places: [2], pts: [12], best: [], bonus: false, rv: [8, 9, 10], top: 0, last: 0,
+      carUid: 'c1' } }, owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: stockLevels(CAR) },
+      { id: 'c2', carId: wrong, condition: 'good', levels: stockLevels(wrong) }] });
+    await page.setViewportSize({ width, height });
+    await page.goto(`${server.url}/?touch=1${LINK}`);
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+    await page.waitForTimeout(2500);
+    await tap(/^STORY$/, 1500);
+    const read = () => page.evaluate(async (id) => {
+      const save = (await import('/src/story/store.ts')).storyStore().save;
+      const record = save.events[id];
+      return { cars: save.owned.length, money: save.money, places: record?.places.length,
+        season: record?.season };
+    }, circuit.id);
+    const before = await read();
+    await page.evaluate(async () => {
+      const { showSell } = await import('/src/menu/storyflogger.ts');
+      showSell(window.__game.menu, { home() {} });
+    });
+    await page.waitForTimeout(800);
+    await tap(/COARSA/, 800);
+    await tap(/SELL FOR/, 900);
+    await page.screenshot({ path: OUT + '/' + TAG + '-sellask-' + label + '.png' });
+    console.log('SELL question', label, (await page.evaluate(() => document.querySelector('#menu')
+      .innerText)).replace(/\s+/g, ' ').slice(0, 160));
+    await tap(/^BACK$/, 800);
+    const kept = await read();
+    console.log('SELL BACK keeps', JSON.stringify(before) === JSON.stringify(kept) ? 'everything'
+      : 'CHANGED ' + JSON.stringify([before, kept]));
+    await tap(/SELL FOR/, 900);
+    await tap(/SELL IT/, 1200);
+    const after = await read();
+    console.log('SELL IT', JSON.stringify(before), '->', JSON.stringify(after));
+  }
+}
 if (process.env.ENDS) {
   // an offer ends while its card is open: the clock jumps a day, the card must say so (or show the
   // fresh offer), and START must not start the old one

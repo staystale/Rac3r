@@ -351,7 +351,8 @@ export function addTyreButton(menu: Menu, panel: HTMLElement,
 export function addTyresAndUpgrades(menu: Menu, panel: HTMLElement,
   info: { save: StorySave; car: OwnedCar; again: () => void; upgrade: () => void }): void {
   const grid = addElement(panel, 'div', '');
-  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:'
+    + (FIX.onecard && isCompactMenu() ? 6 : 10) + 'px';
   const count = info.save.rack?.length ?? 0;
   rowButton(menu, grid, 'TYRES', count ? count + (count === 1 ? ' SET' : ' SETS') : 'NO SETS',
     () => showSeriesTyres(menu, info.car, info.again));
@@ -407,13 +408,15 @@ export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
   others: { back: () => void; more: () => void; moreWords: string;
     between?: (row: HTMLElement) => void }): void {
   const row = addElement(panel, 'div', '');
-  row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  // (?onecard on a short wide screen: tighter, so the whole card stays in the pane)
+  const gap = FIX.onecard && isCompactMenu() ? 6 : 10;
+  row.style.cssText = 'display:flex;flex-direction:column;gap:' + gap + 'px';
   const isGrey = !!start.blocked && !start.isAsk;
   addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey,
     start.isQuiet ? '' : start.blocked);
   others.between?.(row);
   const small = addElement(row, 'div', '');
-  small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:' + gap + 'px';
   const back = addButton(menu, small, '◀ BACK', others.back);
   const more = addButton(menu, small, others.moreWords, others.more);
   // (two across on a phone: the label must fit on one line)
@@ -445,7 +448,7 @@ export function twoColumns(panel: HTMLElement): [HTMLElement, HTMLElement] {
   const make = (): HTMLElement => {
     const column = addElement(panel, 'div', '');
     column.style.cssText = 'display:flex;flex-direction:column;gap:'
-      + (FIX.onecard ? 6 : 10) + 'px;min-width:0';
+      + (FIX.onecard ? (isCompactMenu() ? 4 : 6) : 10) + 'px;min-width:0';
     return column;
   };
   return [make(), make()];

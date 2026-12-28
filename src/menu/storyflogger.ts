@@ -26,6 +26,8 @@ import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
 import { offerFor, roundOffer, sellCar } from '../story/sell.ts';
+import { bailOut, seasonsHoldingCar } from '../story/eventbail.ts';
+import { popQuestion } from './milestonecard.ts';
 import { repairedOffer } from '../story/carworth.ts';
 import { bringForward } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
@@ -377,6 +379,22 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
 
 /** Sells it (once): the money arrives through the bank, the car leaves, the home shows the rest. */
 function confirmSell(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void): void {
+  // (?onecard: a car locked in a championship under way asks first; selling it bails out of it)
+  const held = FIX.onecard ? seasonsHoldingCar(saveOf(), car.id) : [];
+  if (held.length) {
+    popQuestion(menu, 'SELL THIS CAR?', ['THIS CAR IS IN ' + held.map((each) => each.event.name)
+      .join(' AND ') + '.', 'SELL IT AND YOU BAIL OUT' + (held.length > 1 ? ' OF EACH.' : '.')],
+    { safe: 'BACK', risky: 'SELL IT', onRisky: () => {
+      held.forEach((each) => bailOut(saveOf(), each.event));
+      sellNow(menu, ways, car, leave);
+    } });
+    return;
+  }
+  sellNow(menu, ways, car, leave);
+}
+
+/** Sells it now: the car leaves, the money arrives once, the home shows the rest. */
+function sellNow(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void): void {
   if (sellCar(saveOf(), car.id, roadName(car.carId)) === null) {
     showSell(menu, ways, leave);
     return;
