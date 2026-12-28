@@ -47,11 +47,11 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
       [56, -172], [48, -146], [78, -126], [118, -112], [104, -92], [50, -86], [-40, -92],
       [-96, -104], [-130, -126], [-160, -104], [-150, -60], [-176, -20], [-190, 38],
       [-186, 78]] },
-  b: { key: 'b', name: 'THROUGH THE CASTLE', start: [0, 100], gaps: { north: -23.5, west: -12 },
+  b: { key: 'b', name: 'THROUGH THE CASTLE', start: [0, 100], gaps: { north: -23.5, west: -11.5 },
     points: [[-110, 100], [-30, 100], [60, 100], [128, 90], [172, 46], [182, -26], [158, -96],
       [120, -124], [96, -142], [62, -122], [28, -142], [0, -122], [-12, -98], [-23.5, -76],
-      [-23.5, -50], [-23.5, -34], [-24.5, -26], [-28, -19], [-35, -13.5], [-50, -12.5],
-      [-64, -12.5],
+      [-23.5, -50], [-23.5, -32], [-24, -23], [-27, -16], [-32, -12], [-38, -11], [-50, -11.5],
+      [-64, -12],
       [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]] },
   c: { key: 'c', name: 'THE SNAKE', start: [78, 10], gaps: {},
     points: [[78, 40], [82, 10], [78, -20], [80, -45], [72, -66], [50, -78], [10, -78],
@@ -69,7 +69,7 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
 export const TRACK_FACTS: Record<CarstleTrackKey, { lengthM: number; corners: number;
   lapS: number; words: string }> = {
   a: { lengthM: 1330, corners: 8, lapS: 59, words: 'FAST AND FLOWING' },
-  b: { lengthM: 1060, corners: 7, lapS: 47, words: 'ROUND THE KEEP' },
+  b: { lengthM: 1060, corners: 7, lapS: 46, words: 'ROUND THE KEEP' },
   c: { lengthM: 930, corners: 11, lapS: 49, words: 'TIGHT, TWO HAIRPINS' },
 };
 
