@@ -18,8 +18,10 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 1000, 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-const context = await browser.newContext({ viewport: { width: 440, height: 746 },
-  deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+// (SMALL=1: a small page runs about as fast as the game does; the pictures need the phone's)
+const SMALL = process.env.SMALL === '1';
+const context = await browser.newContext({ viewport: SMALL ? { width: 320, height: 200 }
+  : { width: 440, height: 746 }, deviceScaleFactor: SMALL ? 1 : 2, isMobile: !SMALL, hasTouch: !SMALL });
 await context.addInitScript((data) => localStorage.setItem('carsim.story.v1', JSON.stringify(data)),
   store);
 const page = await context.newPage();
@@ -113,7 +115,7 @@ for (;;) {
       console.log('after lap 1', JSON.stringify(now));
     }
   }
-  if (now.lap >= 3 || Date.now() - began > 560000) {
+  if (now.lap >= 3 || Date.now() - began > 780000) {
     console.log('after lap 2', JSON.stringify(now));
     break;
   }
