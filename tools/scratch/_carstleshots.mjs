@@ -41,6 +41,40 @@ const cost = (page) => page.evaluate((seconds) => new Promise((done) => {
   }, seconds * 1000);
 }), SECONDS);
 
+/** Throws the car at the lane out's gate position at 15 m/s and reports where it ends. */
+const gateTest = (page, gateX, laneY) => page.evaluate(([gx, ly]) => new Promise((done) => {
+  const game = window.__game, car = game.car;
+  game.input.update = () => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0,
+    shiftUp: false, shiftDown: false });
+  car.x = gx - 14;
+  car.y = ly;
+  car.heading = 0;
+  car.vx = 15;
+  car.vy = 0;
+  car.yawRate = 0;
+  game.renderer.snap(car);
+  setTimeout(() => done({ x: +car.x.toFixed(1), speed: +Math.hypot(car.vx, car.vy).toFixed(1) }),
+    2500);
+}), [gateX, laneY]);
+
+/** Puts the car off the road, resets it, reports how far from the road line it stands. */
+const resetTest = (page) => page.evaluate(() => new Promise((done) => {
+  const game = window.__game, car = game.car;
+  car.x += 70;
+  car.y += 55;
+  car.heading += 2;
+  car.vx = 0;
+  car.vy = 0;
+  game.reset();
+  setTimeout(() => {
+    let gap = Infinity;
+    for (const point of game.level.subtrack.pts) {
+      gap = Math.min(gap, Math.hypot(point.x - car.x, point.y - car.y));
+    }
+    done({ fromRoadLineM: +gap.toFixed(1), speed: +Math.hypot(car.vx, car.vy).toFixed(2) });
+  }, 1500);
+}));
+
 for (const key of KEYS) {
   const id = `storyhub-carstle-${key}-track`;
   for (const [mode, extra] of [['day', '&night=0'], ['night', '&night=1'], ['rain', '&night=0&rain=1']]) {
@@ -52,9 +86,18 @@ for (const key of KEYS) {
         return window.__game.renderer.thumbnail(1280).toDataURL();
       });
       writeFileSync(`${OUT}${key}-above.png`, Buffer.from(data.split(',')[1], 'base64'));
+      const gate = await page.evaluate(() => (window.__game.level.barriers || [])
+        .find((barrier) => barrier.kind === 'fence')?.pts[0]);
+      console.log(id, 'reset', JSON.stringify(await resetTest(page)));
+      console.log(id, 'gate', gate ? JSON.stringify(await gateTest(page, gate[0], 22)) : 'none');
       if (process.env.FRAMES === '1') console.log(id, 'frame', JSON.stringify(await cost(page)));
     });
   }
+  await visit(`storyhub-carstle-${key}`, '&night=0', async (page) => {
+    const lane = await page.evaluate(() => window.__game.level.lanes[0].pts[0][0]);
+    console.log(`storyhub-carstle-${key}`, 'open lane: gate would stand at', lane + 14, JSON.stringify(
+      await gateTest(page, lane + 14, 22)));
+  });
   console.log('shots', key);
 }
 if (process.env.FRAMES === '1') {
