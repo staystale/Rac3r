@@ -42,7 +42,7 @@ function walk(playerName, policy, withDeals, seed) {
       const roll = random();
       const place = roll < win ? 1 : roll < podium ? 2 + Math.floor(random() * 2) : 4 + Math.floor(random() * 4);
       const band = BANDS.findIndex(([from, to]) => save.rep >= from && save.rep < to);
-      const row = out[Math.max(0, band)];
+      const row = out[band < 0 ? BANDS.length - 1 : band];
       const prize = payoutOf(save.rep, 8).ladder[place - 1] ?? 0;
       save.money += prize;
       row.prize += prize; row.events += 1;
