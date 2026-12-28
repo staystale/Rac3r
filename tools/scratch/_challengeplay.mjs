@@ -94,7 +94,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     console.log('CONTROL page errors:', errors.length);
     process.exit(0);
   }
-  await tap(/CHALLENGE · /);
+  await tap(/^CHALLENGE/);
   await shot('card');
   console.log(tag, 'CARD:', await text());
   if (!isMain) {
