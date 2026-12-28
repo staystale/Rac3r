@@ -79,7 +79,7 @@ export function stepRaceWatch(cars: GameCar[]): void {
   const flow = game.flow;
   if (!isReporting() || !flow || !('entries' in flow) || flow.state === 'done'
     || !game.start.green) return;
-  watchedFlow = flow;
+  watchedFlow = flow as RaceFlow;
   isRaceOn = true;
   SCENE.now = flow.t;
   SCENE.lapLength = LEVEL.subtrack ? LEVEL.subtrack.totalDist : 1;
