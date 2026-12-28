@@ -377,6 +377,9 @@ function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: 
   return { zone, count };
 }
 
+/** @returns what the BANK row says is in there */
+const bankWords = (): string => (FIX.homebuy ? 'LOANS · MORTGAGES' : 'LOANS');
+
 /** Renders the home's screen. */
 function renderHome(menu: Menu): void {
   ensureHubStyle();
@@ -414,8 +417,7 @@ function renderHome(menu: Menu): void {
     : showNext(menu, 'BUY & SELL', 'FLOGGER AND THE DEALERS', way));
   rowButton(menu, menuBox, FIX.buycars ? 'BUY CARS' : 'BUY & SELL', FIX.buycars
     ? 'FLOGGER · DEALERS · SELL YOURS' : 'FLOGGER', shop);
-  const bankWords = FIX.homebuy ? 'LOANS · MORTGAGES' : 'LOANS';
-  rowButton(menu, menuBox, 'BANK', bankWords, () => (FIX.storybank ? showBank(menu, way)
+  rowButton(menu, menuBox, 'BANK', bankWords(), () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   const moreRow = rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
   addDealsRibbon(moreRow);
