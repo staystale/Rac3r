@@ -32,9 +32,20 @@ async function open(size, rep) {
   await page.waitForTimeout(800);
   return { page, context };
 }
-const typeButton = (page, type) => page.locator('#menu button', { hasText: type }).first().evaluate((el) => el.click());
+async function typeButton(page, type) {
+  const words = type.split(' ')[0];
+  for (let tryN = 0; tryN < 3; tryN++) {
+    await page.evaluate((word) => { const hit = [...document.querySelectorAll('#menu button')].find((b) => b.innerText.toUpperCase().includes(word) && !b.innerText.startsWith('◀')); hit?.scrollIntoView({ block: 'center' }); hit?.click(); }, words);
+    await page.waitForTimeout(1200);
+    const title = await page.evaluate(() => document.querySelector('#menu h2')?.innerText ?? '');
+    console.log('h2 after click:', title);
+    if (title.toUpperCase().includes(words)) return;
+  }
+}
 
-if (MODE !== 'boxes') for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) for (const size of SIZES) {
+if (MODE !== 'boxes') const WANT = process.env.CASES ? process.env.CASES.split(',') : null;
+for (const type of ['FOLK RACE', 'GRASS TRACK']) for (const rep of [5, 564, 900]) for (const size of SIZES) {
+  if (WANT && !WANT.includes(type.split(' ')[0] + '-' + rep + '-' + size[0])) continue;
   const { page, context } = await open(size, rep);
   await typeButton(page, type); await page.waitForTimeout(900);
   const total = await page.evaluate(() => { const pane = document.querySelector('#menu .tpn') || document.querySelector('#menu'); return { h: pane.scrollHeight, c: pane.clientHeight }; });
