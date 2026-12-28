@@ -189,7 +189,9 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
     const heat = index < event.venues.length - 1 ? 'HEAT' : 'FINAL';
     const words = FIX.mixrounds && hasHeats(event) ? heat + ' · ' + roundLaps(event, index)
       + ' LAPS' : venueTitle(venueId);
-    addCardRow(list, { label: event.venues.length > 1 || !FIX.onecard ? 'R' + (index + 1) : '', words, forecast: forecasts[index - next],
+    // (?onecard: a single race has no round mark)
+    const label = event.venues.length > 1 || !FIX.onecard ? 'R' + (index + 1) : '';
+    addCardRow(list, { label, words, forecast: forecasts[index - next],
       isDone: index < next, place: record.places[index], isNext: index === next });
   });
 }

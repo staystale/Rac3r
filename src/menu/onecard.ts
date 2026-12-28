@@ -94,7 +94,9 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', card.name);
-  addStrip(left, card.rows.length > 1 ? card.rows : card.rows.map((row) => ({ ...row, label: '' })));
+  // (a single race has no round mark)
+  const isSingle = card.rows.length === 1;
+  addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
   if (card.grid) addFieldBox(left, card.grid);
   addFactsBox(menu, isCompactMenu() ? left : right, { save, car, words: card.words, tip: card.tip,
     isMore, standing: '', old: undefined, rows: card.money });
