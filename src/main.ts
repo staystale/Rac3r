@@ -21,6 +21,7 @@ import {
 import { createMeter } from './ui/meter.ts';
 import { createReporter } from './ui/report.ts';
 import { runInfo } from './ui/reportrun.ts';
+import { sendRacePartial } from './ui/reportrace.ts';
 import type { HudGame } from './hud/hudtypes.ts';
 import { createFramePacer } from './game/pacing.ts';
 import { createChurn } from './core/churn.ts';
@@ -417,9 +418,13 @@ shared.reporter = shared.settings.report
 // the last part-batch goes too when the page is left (a short run used to send nothing)
 const reporter = shared.reporter;
 if (reporter) {
-  addEventListener('pagehide', () => reporter.flush());
+  const leave = () => {
+    sendRacePartial();
+    reporter.flush();
+  };
+  addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) reporter.flush();
+    if (document.hidden) leave();
   });
 }
 shared.churn = shared.settings.churn ? createChurn(shared.settings.churn) : null;   // ?churn= only

@@ -29,6 +29,7 @@ import {
 } from './physics/posthit.ts';
 import { CORNER_OF_WHEEL, hasNoWheel } from './world/wheels.ts';
 import { railGive } from './world/armcodent.ts';
+import { noteRaceHit } from './ui/racerecord.ts';
 import { ripWheel, rollRipWheels, takeWheelHit, wheelShares, type WheelHit }
   from './physics/openwheel.ts';
 // the roll's crunch: a body hit's size as a crash's m/s is this base plus this per rad/s of spin
@@ -408,6 +409,7 @@ export function hit(
   const post = takePost(car), wheelHit = takeWheelHit(car);
   const dvx = car.vx - vx0, dvy = car.vy - vy0, deltaV = Math.hypot(dvx, dvy);
   noteTouch(car, deltaV);
+  if (deltaV >= SCRAPE_DV) noteRaceHit(car, hitKind);
   // (a car's impulse on a trailer, which its own small speed change hides)
   const struck = takeStruck(car as never);
   const struckLoad = () => loadStruck(car as never, dvx, dvy, struck, rnd, { vx: vx0, vy: vy0 });
