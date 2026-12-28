@@ -123,6 +123,23 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
   followOldSeasons(() => false);
 }
 
+// the rivals line up slowest first (story/gridplace.ts), each at most two places off its own
+{
+  const { rivalLine } = await import('../src/story/gridplace.ts');
+  let far = 0, broken = 0, same = 0;
+  for (let nth = 1; nth <= 300; nth++) {
+    const many = 1 + nth % 20, points = Array.from({ length: many }, (unused, i) => (i * 7 % many)
+      / many), line = rivalLine(points, nth);
+    if (line.slice().sort((one, two) => one - two).join() !== points.map((unused, i) => i).join()
+      || line.join() !== rivalLine(points, nth).join()) broken++;
+    const own = points.map((point) => points.filter((other) => other < point).length);
+    far = Math.max(far, ...line.map((place, i) => Math.abs(place - own[i])));
+    if (many > 4 && line.join() === own.join()) same++;
+  }
+  check('the rivals line up slowest first, a retry alike, not always the same ladder', !broken
+    && far <= 2 && same < 150, 'at most ' + far + ' places off, ' + same + ' of 300 exact');
+}
+
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
   env: { ...process.env, STATLIMITSOFF: '1', STATLIMITS: '' } });
 process.stdout.write(off.stdout + off.stderr);
