@@ -370,16 +370,16 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
  * @param spec.traffic the traffic slider
  * @param spec.litter the litter slider
  * @param spec.isNight a night run
- * @param km the run's length (?runrep lifts a long run to RUN_REP_BY_KM's rep)
+ * @param length the run's km (?runrep lifts a long run to RUN_REP_BY_KM's rep)
  * @returns rep points
  */
 export function repOf(spec: { traffic: number; litter: number; isNight: boolean },
-  km?: number): number {
+  length?: number): number {
   const hardness = Math.min(1, spec.traffic / TRAFFIC_TOP) * HARD_TRAFFIC
     + Math.min(1, spec.litter / LITTER_TOP) * HARD_LITTER + (spec.isNight ? HARD_NIGHT : 0);
   const own = offTrackRep(Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness))));
-  if (!FIX.runrep || km === undefined) return own;
-  const floor = RUN_REP_BY_KM.filter(([from]) => km >= from).map(([, rep]) => rep);
+  if (!FIX.runrep || length === undefined) return own;
+  const floor = RUN_REP_BY_KM.filter(([from]) => length >= from).map(([, rep]) => rep);
   return Math.max(own, ...floor);
 }
 

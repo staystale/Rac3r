@@ -52,9 +52,9 @@ export function streetRangeAt(rep: number, step: EventStep): StreetRange {
 
 // WHAT A STREET WIN PAYS (owner 12-28: "prize money jumps ... it should ramp throughout, maybe with
 // tiny boosts at rep point markers"): one small table. The win is its start plus the climb to the
-// top by a power of the share of the way to the top rank (a slow rise early, the steeper part late),
-// times a boost that begins at each rank's mark and fades to nothing by the next one. The last mark's
-// boost stays (the pay never falls as rep rises).
+// top by a power of the share of the way to the top rank (a slow rise early, the steeper part
+// late), times a boost that begins at each rank's mark and fades to nothing by the next one. The
+// last mark's boost stays (the pay never falls as rep rises).
 export const STREET_WIN = { start: 790, top: 87500, topRep: 1350, power: 3.5,
   boost: 0.04, marks: [150, 400, 700, 900, 1100, 1350] };
 
