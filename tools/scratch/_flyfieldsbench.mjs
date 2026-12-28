@@ -4,11 +4,11 @@
 // seeded dice picks (SEEDS), so a run can be repeated.
 // node tools/scratch/_flyfieldsbench.mjs   env: CPU=4  SIZES=390x844,844x390  SEEDS=3,5  EXTRA=&x=1
 // GPU=1: the machine's own graphics (default: software)
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const CPU = Number(process.env.CPU) || 4, SEEDS = (process.env.SEEDS || '3,5').split(',').map(Number);
 const SIZES = (process.env.SIZES || '390x844,844x390').split(',').map((one) => one.split('x').map(Number));
-const EXTRA = process.env.EXTRA || '';
+const EXTRA = (process.env.EXTRA || '') + extraQuery();
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&menu=1&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0'
@@ -65,7 +65,9 @@ function arm() {
 
 /** PROFILE=1: what ran in the longest task after the level change: the time under each function. */
 function printLongest(profile, origin, tasks, swapAt) {
-  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0];
+  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0]
+    ?? [0, 0];
+  if (!long) return console.log('  no task after the mark');
   const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
   for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
   const under = new Map(), own = new Map(), chains = new Map();
@@ -121,7 +123,10 @@ async function fly(page, label, button, client) {
   const swapAt = marks.find((one) => one[1] === 'level')[0];
   if (process.env.PROFILE) {
     const { profile } = await client.send('Profiler.stop');
-    printLongest(profile, origin, tasks, swapAt);
+    // (PROFILE=live: the longest task after the layer is gone, the live landing; else after the swap)
+    const goneAt = marks.filter((one) => one[1] === 'cover gone').map((one) => one[0]).pop();
+    printLongest(profile, origin, tasks, process.env.PROFILE === 'live' && goneAt ? goneAt - 500
+      : swapAt);
   }
   const swap = tasks.filter(([start, long]) => start <= swapAt && start + long >= swapAt - 400);
   console.log(`${label}: ${until - from} ms, ${gaps.length} frames, median `

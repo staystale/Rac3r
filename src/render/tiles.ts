@@ -19,6 +19,7 @@ import type {
 // ZOOM_MIN: read only inside functions (draw time), so the import cycle is harmless
 import { ZOOM_MIN } from "../render.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { noteRepainted } from '../core/comeback.ts';
 import { stepForZoom } from "./tilesSteps.ts";
 import {
   drawDensity, keepPlan, paintPlan, planFly, planLeft, tileLimit, uploadPlan,
@@ -70,6 +71,8 @@ interface TilesState extends TileState {
   seenEpoch: number;
   /** the Story fly is readying its landing: the planned tiles are kept (?flylive) */
   landing: boolean;
+  /** the tiles were lost (core/comeback.ts): the next frame paints every one in view */
+  isRepaintDue: boolean;
 }
 
 /** what every moved function of the tile cache reads: the view, camera, settings and state */
@@ -177,7 +180,8 @@ function startTile(tcx: TilesCtx, step: number, i: number, j: number): TileJob {
   const startedAt = performance.now();      // start of the layers stage
   const tileWidth = TILE_PX / (view.PPM * zOfStep(step));     // world metres per tile
   const size = Math.round(TILE_PX * view.dpr);
-  const canvas = trackCanvas(document.createElement('canvas')); canvas.width = canvas.height = size;
+  const canvas = noteRepainted(trackCanvas(document.createElement('canvas')));
+  canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   return {
@@ -479,7 +483,9 @@ function drawGround(tcx: TilesCtx, wallDt = 0, car: CamCar | null = null) {
     drawFlyOverview(tcx, sink, overview!, car);
     return;
   }
-  drawDensity(tcx, tcx.ops, sink, tileBudget(), fly, ZOOM_MIN);
+  drawDensity(tcx, tcx.ops, sink, state.isRepaintDue ? { n: Infinity, first: true } : tileBudget(),
+    fly, ZOOM_MIN);
+  state.isRepaintDue = false;
   evictTiles(tcx, tileLimit(tcx, TILE_MAX, ZOOM_MIN));
 }
 
@@ -511,7 +517,7 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
     tileLevel: null, tileDpr: 0, tilePPM: 0, tileLayout: 0, tileTint: null,
     paletteLUT: null,           // the pixel-mode palette lookup, built on first use
     grassRef: null,
-    wearDrainT: 0, seenEpoch: -1, landing: false,
+    wearDrainT: 0, seenEpoch: -1, landing: false, isRepaintDue: false,
   };
   const ops: DensityOps = {
     blitStep: (sink, step, budget) => blitStep(tcx, sink, step, budget),

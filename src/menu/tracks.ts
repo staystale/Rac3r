@@ -26,6 +26,7 @@ import { MENU_COL } from './palette.ts';
 import { isHomeLevel } from '../story/homes.ts';
 import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { addLapRecorderRow } from './laprecmenu.ts';
 
 export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 'CIRCUIT',
   thruston: 'UK CIRCUIT',
@@ -72,7 +73,8 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'dakar-3': 'DAKAR STAGE',
   'dakar-4': 'DAKAR STAGE', 'dakar-5': 'DAKAR STAGE', 'dakar-6': 'DAKAR STAGE',
   killder: 'RALLY STAGE · FOREST', 'slidden-hill': 'RALLYCROSS', 'grass-track': 'AUTOGRASS',
-  'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
+  'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', 'grassoval-meet': 'AUTOGRASS',
+  'grassoval-speedway': 'OVAL · SHALE SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
   'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT', ebisoo: 'DRIFT TRACK',
   'mayhem-drift': 'DRIFT TRACK', 'slidden-drift': 'DRIFT TRACK',
   'knobhill-drift': 'DRIFT TRACK', 'fudji-drift': 'DRIFT TRACK',
@@ -304,6 +306,8 @@ export function showTrackSelect(menu: Menu) {
     addElement(text, 'span', category.sub, 'k');
     addElement(button, 'span', String(cardCount(lvs)), 'n');
   }
+  // (?laprec: the lap recorder's five tracks, menu/laprecmenu.ts)
+  addLapRecorderRow(menu, panel, () => showTrackSelect(menu));
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ BACK', () => showMainMenu(menu));
 }

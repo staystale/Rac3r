@@ -67,7 +67,7 @@ const AS_RAIN: Partial<Record<WeatherKind, WeatherKind>> = { flurry: 'drizzle', 
  * Winter's air range at its two ends and in its middle, C: a mild British winter with frost and
  * snow in its depths, so snow stays a little rare
  */
-const WINTER_END_C = [3, 10], WINTER_DEEP_C = [-2, 8];
+const WINTER_END_C = [3, 10], WINTER_DEEP_C = [0, 8];
 
 /**
  * The spell of a number, a wet one as rain or as snow by how cold the middle of it is (one answer

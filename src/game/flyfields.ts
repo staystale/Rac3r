@@ -18,21 +18,29 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
+import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
+  from './flydensework.ts';
+import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
+import { applySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
-import type { Land, LandLine } from '../world/countryside.ts';
+import type { LandLine } from '../world/countryside.ts';
+import type { FieldsPlan, Phase, Spot, Trip } from './flytrip.ts';
+
+export type { FieldsPlan } from './flytrip.ts';
 import type { RenderGame } from '../render/types.ts';
-import type { StripSize } from '../render/flyview.ts';
-import type { FieldLayer } from './fieldlayer.ts';
-import type { FieldPath } from './fieldpath.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
 const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
+// ?flyjoin: the share of the trip's way to the join by which the weather has moved to the home's
+const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
+// the longest the cruise waits for its strips (a slow device), then the level is changed plainly
+const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
 const LINE_AHEAD_S = 0.8;
 // ms the new level's light comes in over the same fields, and the least of it when the join is near
@@ -57,78 +65,10 @@ const HOLD_S = 0.5;
 // more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
-// the zoom under which the ground drawn is the sheets (render/camera.ts FLY_HANDOVER)
-const SHEETS_FROM_ZOOM = 0.28;
+// ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
+// slow frame moves the camera as far as the time it took
+const PAUSE_MAX_MS = 1000;
 
-/** A view: its centre, m. */
-interface Spot { x: number; y: number }
-/** The camera over a share of the climb or the landing: m south of the view, the zoom. */
-type PathPlace = (share: number) => { offset: number; zoom: number };
-
-/** What the trip takes from the fly (game/hubscene.ts). */
-export interface FieldsPlan {
-  way: number;
-  peakZoom: number;
-  /** css px / s at real speed */
-  cruise: number;
-  slow: number;
-  liftMs: number;
-  landMs: number;
-  /** the share of the landing at which the menu's pieces rock in */
-  rockAt: number;
-  /** the views of the climb and the landing whose tiles are readied */
-  climbViews: () => (Spot & { zoom: number })[];
-  landViews: (place: PathPlace) => (Spot & { zoom: number })[];
-  zoomNow: () => number;
-  basePpm: () => number;
-  /** the level's own view now */
-  view: () => Spot;
-}
-
-type Phase = 'ready' | 'climb' | 'cruise' | 'leaving' | 'look' | 'joining' | 'over' | 'landing';
-
-/** A trip under way. */
-interface Trip {
-  plan: FieldsPlan;
-  size: StripSize;
-  path: FieldPath;
-  layer: FieldLayer;
-  phase: Phase;
-  arrived: () => void;
-  rock: ((delayMs: number) => void) | null;
-  /** fly on without the fields (a turned screen, no countryside, no GPU) */
-  plain: (() => void) | null;
-  /** m / s on the wall clock at the peak */
-  speed: number;
-  /** m along the trip (live phases), ms of the last frame, ms since the phase began */
-  metres: number;
-  lastMs: number;
-  phaseMs: number;
-  /** the climb's middle of the follow camera */
-  from: Spot;
-  /** the first strip, and the next one to be painted */
-  firstStrip: number;
-  nextStrip: number;
-  landFrom: Land;
-  /** the level flown to: its view, the metres there; the metres the live camera takes over at */
-  home: Spot;
-  homeMetres: number;
-  takeOver: number;
-  landing: number[];
-  /** the trip's line is laid (once the climb's tiles are ready: the car drives on till then) */
-  isAimed: boolean;
-  isPrepLeft: boolean;
-  /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
-  oldReach: number;
-  /** m along the trip where the two lands meet */
-  joinAt: number;
-  isJoined: boolean;
-  isPumping: boolean;
-  isBroken: boolean;
-  isUncovering: boolean;
-  /** the level is being changed, or was */
-  isLeft: boolean;
-}
 let trip: Trip | null = null;
 const isLive = (one: Trip): boolean => !shared.flyCovers && !one.isBroken;
 
@@ -154,14 +94,19 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const path = createFieldPath(flyView, size, plan.way);
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
-    layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
+    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView),
+    phase: 'ready', cruiseAt: 0, rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
+    denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
-    sideSlackM: Infinity, phase: 'ready' });
+    sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
+    phase: 'ready' });
+  const home = plan.way > 0 ? homeSky() : null;
+  if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
@@ -191,6 +136,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   if (!one) return false;
   one.rock = rock;
   one.plain = plain;
+  if (one.sky) applySky(one.sky.to, true);
   shared.flyHold = true;
   if (one.isBroken || !isCountryOn() || !shared.renderer.flyView.canPaint()) {
     breakOff(one);
@@ -234,6 +180,28 @@ function finish(): void {
   shared.renderer.flyView.stats.phase = '';
   removeEventListener('resize', noteTurn);
   document.removeEventListener('visibilitychange', noteHidden);
+  document.removeEventListener('pointerdown', noteTailTap, true);
+}
+
+/** A tap while the veil is fading (the home is up): the veil goes in a moment. */
+function noteTailTap(): void {
+  const one = trip;
+  if (!one || one.tapMs >= 0) return;
+  one.tapVeil = veilAt(one, SHEETS_FROM_ZOOM);
+  one.tapMs = one.phaseMs;
+}
+
+/**
+ * The trip's tail is ended at once: a new fly is starting (hubscene.ts flyOut), or the level is
+ * going to change, while the veil of a landing still fades.
+ */
+export function settleFlyTail(): void {
+  const one = trip;
+  if (!one || one.phase !== 'landing' || one.phaseMs < one.plan.landMs * one.plan.slow) return;
+  shared.renderer.flyPrep.end();
+  shared.renderer.setLift(null);
+  one.path.enter(one.path.leg());
+  finish();
 }
 
 /** The trip cannot go on over the fields: the level is changed at once, or landed on plainly. */
@@ -284,7 +252,7 @@ function noteHidden(): void {
 function step(now: number): void {
   const one = trip;
   if (!one) return;
-  const dt = Math.min(FRAME_MAX_MS, Math.max(0, now - one.lastMs));
+  const dt = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, now - one.lastMs));
   one.lastMs = now;
   one.phaseMs += dt;
   if (one.phase === 'ready') stepReady(one);
@@ -294,9 +262,25 @@ function step(now: number): void {
   else if (one.phase === 'landing') stepLanding(one);
   else stepCovered(one, dt);
   if (trip !== one) return;
+  stepSky(one);
   note(one);
   if (!shared.flyCovers) one.path.dropBehind(one.metres);
   pumpSoon(one);
+}
+
+/**
+ * ?flysharp, the way to the home: the weather moves from the level left to the home's by the
+ * trip's progress (all of it by the earliest metres the level can be changed at), and is the
+ * home's from then on.
+ * @param one the trip
+ */
+function stepSky(one: Trip): void {
+  // (after the level is changed the home's own weather goes on from the sky it was given)
+  if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
+  const whole = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const end = FIX.flyjoin ? whole * SKY_DONE_SHARE : whole;
+  const metres = one.phase === 'ready' ? 0 : one.metres;
+  moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
 }
 
 /** Writes where the camera is, for the tools. */
@@ -333,11 +317,15 @@ function stepClimb(one: Trip, dt: number): void {
   const zoom = zoomBetween(plan.zoomNow(), plan.peakZoom, smooth(share));
   one.metres += plan.cruise * share * share / plan.slow * (dt / 1000) / (plan.basePpm() * zoom);
   const left = 1 - smooth(share);
-  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(),
+  const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
+    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
+  if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
+  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
     { shareX: left, shareY: left, south: -plan.way * one.metres });
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
+  one.cruiseAt = one.lastMs;
   setPhase(one, 'cruise');
 }
 
@@ -367,6 +355,7 @@ const coveredFrom = (one: Trip, index: number): number =>
 function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
+  if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   const inHand = one.nextStrip - Math.floor(one.metres / one.size.stepM + 0.5);
   if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= stripsAhead(one)) return;
   one.layer.start(one.metres);
@@ -433,30 +422,30 @@ function stepOver(one: Trip, dt: number): void {
   one.rock!(plan.rockAt * plan.landMs * plan.slow);
 }
 
-/** @returns the camera at a share of the landing: m south of the view, the zoom */
-function landingPlace(one: Trip, share: number): { offset: number; zoom: number } {
-  const { landing, plan } = one;
-  const index = Math.min(1, share) * TRAVEL_STEPS;
-  const low = Math.min(TRAVEL_STEPS - 1, Math.floor(index));
-  const done = landing[low] + (landing[low + 1] - landing[low]) * (index - low);
-  return { offset: plan.way * (landing[TRAVEL_STEPS] - done),
-    zoom: zoomBetween(plan.zoomNow(), plan.peakZoom, 1 - smooth(share)) };
-}
 
 /** The landing: the camera slows and comes down onto the level's own (moving) view. */
 function stepLanding(one: Trip): void {
   const share = Math.min(1, one.phaseMs / (one.plan.landMs * one.plan.slow));
-  if (share >= 1) {
+  const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
+  one.metres = one.homeMetres - Math.abs(offset);
+  // (?flysharp: the denser sheet stays up past the landing's end while the veil fades)
+  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset },
+    Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow() * VEIL_TOP_SHARE));
+  const sheet = one.path.ground(look);
+  const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
+  shared.renderer.flyView.stats.veil = veil;
+  if (share >= 1 && veil > 0 && one.tapMs < 0) {
+    document.addEventListener('pointerdown', noteTailTap, { capture: true, once: true });
+  }
+  if (share >= 1 && veil <= 0) {
     shared.renderer.flyPrep.end();
     shared.renderer.setLift(null);
     one.path.enter(one.path.leg());
     finish();
     return;
   }
-  const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
-  one.metres = one.homeMetres - Math.abs(offset);
-  shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(),
-    { shareX: taken, shareY: taken, south: offset });
+  shared.renderer.flyView.hold({ ...one.home, zoom }, sheet,
+    { shareX: taken, shareY: taken, south: offset }, veil);
   noteSlack(one.home, taken, zoom, one);
 }
 
@@ -514,13 +503,16 @@ function paintAhead(one: Trip, first: number, count: number): boolean {
 function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
-  if (one.phase === 'over') return false;
+  if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
+  if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
+  // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)
+  if (FIX.flyjoin && one.sky && !one.sky.isHome && !one.isLeft) return false;
   return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
 function workReady(one: Trip): boolean {
-  if (one.isAimed) return paintAhead(one, 0, 2);
+  if (one.isAimed) return paintAhead(one, 0, 2) || paintDense(one, 'climb');
   one.isPrepLeft = shared.renderer.flyPrep.step(LIVE_SLICE_MS);
   return one.isPrepLeft;
 }
@@ -532,8 +524,16 @@ function workJoined(one: Trip, here: number): boolean {
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
-  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2);
+  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2)
+    || paintDense(one, 'landing') || warmHome(one);
 }
+
+
+
+
+
+
+
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {

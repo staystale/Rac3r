@@ -24,6 +24,7 @@ export interface FloorModel {
   picked: Pick | null;
   liftAt: number;   // wall clock ms the picked stack starts to rise
   cage: CageSet[];
+  onCar: string;   // the tyre on the chosen car: its stack carries ON YOUR CAR
 }
 
 /** What the floor tells the screen. */
@@ -64,6 +65,8 @@ const KEEP_ART = 100;
 const STACK_RADIUS = 8.5;
 // the words on a cage place whose set is sold
 const SOLD_WORDS = 'SOLD';
+// the word on the stack of the tyre already on the chosen car
+const ON_CAR_WORDS = 'ON CAR';
 // the brands whose names are too long for a stack's width
 const SHORT_NAMES: Record<string, string> = { tomson: 'M. TOMSON', goodwrench: 'BF WRENCH' };
 
@@ -118,7 +121,7 @@ function standsOf(state: FloorState): Stand[] {
 function lookOf(state: FloorState, stand: Stand): StackLook {
   const model = state.model(), fit = model.fitOf(stand.tyre);
   const isOther = model.brand !== 'all' && tyreOf(stand.tyre).brand !== model.brand;
-  return { tyre: stand.tyre, wear: stand.wear, isGrey: fit === 'none', mark: fit === 'other',
+  return { tyre: stand.tyre, wear: stand.wear, isGrey: fit === 'none',
     fade: stand.pick.kind === 'new' && isOther ? 0.4 : 1 };
 }
 
@@ -223,6 +226,10 @@ function addTaps(state: FloorState): void {
       w: CELL, h: CELL + 2 });
     tap.setAttribute('aria-label', tyreOf(item.tyre).name);
     tap.addEventListener('click', () => state.calls.onPick({ kind: 'new', tyre: item.tyre }));
+    if (item.tyre === model.onCar) {
+      place('whoncar', 'div', { x: item.x - CELL / 2, y: item.y + 1, w: CELL, h: 6 }).textContent =
+        ON_CAR_WORDS;
+    }
   }
   for (const set of model.cage) {
     const spot = floor.cage.spots[set.place];

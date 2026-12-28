@@ -3,12 +3,13 @@ import { paintLockReason } from './paintlock.ts';
 import { reliabilityRow } from '../tyres2.ts';
 import { COL } from '../world/colours.ts';
 import {
-  ROSTER, CLASSES, classOf, PALETTE, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
+  ROSTER, CLASSES, classOf, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
   fittedTyre, stockPaint,
 } from '../cars.ts';
-import { RIM_FINISH, rimColour, TYRE_LOOK } from '../carpaint.ts';
+import { rimColour, TYRE_LOOK } from '../carpaint.ts';
+import { PAINT_PICKS, RIM_PICKS, SPOKE_PICKS } from '../liverypicks.ts';
 import {
-  drawWheelFace, SPOKES, STOCK_RIM, OLD_WHEEL, realWheel, faceSize, type WheelGeo,
+  drawWheelFace, STOCK_RIM, OLD_WHEEL, realWheel, faceSize, type WheelGeo,
 } from '../render/wheelface.ts';
 import { SPRITE_PPM } from '../render/shared.ts';
 import { realScale } from '../carreal.ts';
@@ -23,7 +24,8 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import {
-  activeCarOf, levelsStoreOf, paintOfOwned, paintedCarOf, storyDress, tyreSetOf,
+  activeCarOf, levelsStoreOf, hurtOfModel, paintOfOwned, paintedCarOf, storyDress,
+  tyreSetOf,
 } from './storycars.ts';
 import { addPaintBuy } from './paintbuy.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
@@ -33,6 +35,7 @@ import { showPartWorn } from './spumshop.ts';
 import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -82,6 +85,13 @@ function setSpec(profile: Menu['profile'], carId: string, build: string | null,
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
+}
+
+/** @returns the Story car's engine and class line, as an advert tells it ('' in Test) */
+function ownedEngineLine(menu: Menu, carId: string): string {
+  const save = menu.storyCar ? storyStore().save : null;
+  const car = save ? ownedOfModel(save, carId) : undefined;
+  return car ? engineClassLine(carId, car.levels) : '';
 }
 
 /**
@@ -153,6 +163,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   };
   const lbl = row('CAR', MENU_COL.fg, moveCar(-1), moveCar(1));
   lbl.classList.add('car');
+  const engineLine = menu.storyCar ? addElement(panel, 'div', '', 'sub') : null;
+  if (engineLine) engineLine.style.color = MENU_COL.fg;
   const paint = () => {
     const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
@@ -164,6 +176,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     setBuildPicked(menu.profile, car.id, picked);
     const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
+    if (engineLine) engineLine.textContent = ownedEngineLine(menu, car.id);
     onPick(car);
   };
   paint();
@@ -268,7 +281,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
     const worn = menu.storyCar ? storyDress(menu, car.id) : (menu.profile.livery || {})[car.id];
-    drawLift(lift, menu.api.carSprite(car.id, worn));
+    drawLift(lift, menu.api.carSprite(car.id, worn, false, hurtOfModel(menu, car.id)));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
@@ -363,10 +376,6 @@ function addTrailerRow(menu: Menu, panel: HTMLElement): () => void {
 type ShopLivery = Livery & {
   paint: string; trim: string; third: string; rims: string; spokes: string; num: number;
 };
-// CHROME and GOLD on the line below the palette for every part (owner 11-07: "can chrome
-// and gold be for every colour body second n 3rd too"), the rims also STOCK (the car's own)
-const PAINT_PICKS = [...PALETTE, RIM_FINISH.chrome, RIM_FINISH.gold];
-const RIM_PICKS = [...PAINT_PICKS, ''];
 
 /**
  * One row of colour swatches in the paint shop: its label and the 16 palette colours (
@@ -500,7 +509,7 @@ function spokesRow(menu: Menu, right: HTMLElement, pick: (choice: string) => voi
   addElement(right, 'div', 'SPOKES', 'sub');
   const grid = addElement(right, 'div', '');
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px';
-  return ['', ...SPOKES].map((choice) => {
+  return SPOKE_PICKS.map((choice) => {
     const button = addButton(menu, grid, choice ? choice.toUpperCase() : 'STEEL',
       () => pick(choice));
     button.dataset.c = choice;

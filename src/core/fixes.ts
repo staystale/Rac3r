@@ -1,145 +1,27 @@
 // core/fixes.ts - FIXES UNDER TEST: each behind its own ?switch for the owner's phone test. On the
 // owner's OK a fix becomes the default, its flag here and the old path are deleted (one system).
-// (The 11-01 round - wheelgone, heavywet, menureset, menucar, ainumbers, markage, treenight,
-// hwsnow - the driving root fix (wheelspin), evenlap, flatsize and the realism round - the K13
-// dials, pedalramp, lockfade, spinmarks, smokefade, dustlinger, musclegears - and smokeover,
-// heatease, flatgrip, towplus passed 11-02;
-// aicool, smokeearly, airfx, smokelinger, aidust, realcars, jokerhint, puffpool, pitsolid,
-// muscletyres, namefix, bhbridges,
-// menustyle, testgarage, ai10, k12, resetin, belly, agtyre, ai20, aifast, aisafe passed 11-03;
-// drycover, rimsoft, bushmark, leafpop, aireact, skillband,
-// bhquiet, aiweave, jokerflow, aisliders, hudlean, aibands, puffroom, aigrip,
-// aidodge, ailines, ailook, dodgefar, markjump passed 11-04; credits, bigbrands, crossings,
-// fencedrag, tyresleep, burstcap, stackvary, linewall, tallfence, rollway, castlecumvenue,
-// rollover, rollbody, snotterton, sidedraft passed 11-08; oultonpork, sillystone, runoff, laplen,
-// oncoming, oultonrails, cadwallop, malarkey, medians, twoway, clearance, passcare, gantry,
-// anglesleazy, goodwoody, croughed, jerseyover, shoulder, laybys, farlaybys, barrierends,
-// hwpick, desertroom, spa, offaim passed 11-09; nordschlep, worldcat, hwfinish,
-// roundit, monza, spaforest, holdoncoming, lemans, suzuka, fences, desertjunk, knobhillvenue,
-// dieatona, thrustonvenue, roofflaps, yasmarina, rocklook, badwood, hudon, resethazard, sticksize,
-// bushflat passed 11-10; trafficeven, speeders, breakdowns, vergereset, desertmore, bathurst,
-// medianlamps, hwstations, desertroads, drivebridges passed 11-11; roadparity, bridgecars,
-// railbridges, roadtunnels, wobbly, stadeprance, police, trainlights, moveover, roadrage,
-// stationstops, carcache, carcull, coverlight passed 11-12; nighthw, exitpuns, hjfirs, rollhold,
-// stuckreset, croughedrx, tiledensity, aipace (its live pause-menu dials removed), aislide passed
-// 11-15; gpustat (now always with ?report=1), hwtrips, pembreezy, and the new cars porch,
-// seven, transfit, trophy, civvic, defunder, focust and launchramp passed 11-16; then focustlook,
-// cleo (as the Clio III Cup), cleoroad, transfitlwb, transfitswb, saxo, strange, saxovtr,
-// fuelcarry and rollguard passed 11-16; then ts010 (with its PROTOTYPE class), tesla,
-// routemonster and m4gt3 passed 11-16; then corolla, reversefix, f1menu, r13, ibiza and a4avant
-// passed 11-16; lowrange, dmgmore, transitcustom, e36peak and schoolbus passed 11-17; dmgmore2,
-// marktrack, scanyah (the tractor) and tipping passed 11-17; resetclean, lamps, fpshud, marksage
-// blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen and hwfan passed 11-21;
-// hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
-// contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
-// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
-// pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22; debrisgrid, venuegrid,
-// prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
-// dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
-// spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
-// hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
-// crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
-// resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
-// sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
-// hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
-// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
-// gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
-// passed 12-01; pittiming passed 12-01; aisight passed 12-01; upgradelooks, rustgrade, paintlock,
-// springcolours, upgradeprice, roadversions, hairpinfollow, pitstuck, cooldownplain and the car
-// batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
-// coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
-// puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
-// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
-// crowdwind, tyreliquid, aiengines,
-// crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06; moresounds, limiter and aisqueal passed 12-07; the car batches'
-// switches - batch 8
-// (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
-// alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
-// aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
-// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
-// barelimbs, f1teams, localseason, seasongrass, tapstart2,
-// soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
-// (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
-// Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
-// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
-// bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
-// mf8s, nova500, renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll,
-// truckdebris, rollsound, bentarms, wrcshade,
-// stepfade passed 12-12; morestones, rigpull, finishplace, trafficgone, car batch 13 (i20n,
-// see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar, dakarhint, turini,
-// turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst, ttfeel, jingleclear
-// and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
-// dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
-// hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13; walkstyle and
-// car batch 14 (pickanto, tiposw, a3t, rs2avant, manta400, pug206, xsarakit, polorx) passed
-// 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
-// chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
-// ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
-// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
-// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions,
-// conekerb, ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then
-// tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
-// startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
-// fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
-// (8 % of the vehicles you see), loosesurf, picload and loadall passed 12-20.)
-import { envValue } from './debug.ts';
+// The switches that passed are listed in docs/fixes-history.md. The readers of ?name=1 and ?name=5
+// are in core/atload.ts.
+import { atLoad, decimalAtLoad, numberAtLoad, wordAtLoad } from './atload.ts';
 
-/**
- * A switch read as this module loads: the circuits are traced as their level modules load,
- * before main.ts copies the settings in. The page's ?name=1, or NAME=1 for the node tools.
- * @param name the switch
- * @returns true when on
- */
-export function atLoad(name: string): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get(name) === '1'
-    || envValue(name.toUpperCase()) === '1';
-}
-
-/**
- * A whole number read as the page loads (?name=5, or NAME=5 for the node tools), 0 when absent.
- * @param name the parameter
- * @returns the number, 0 or more
- */
-function numberAtLoad(name: string): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  return Math.max(0, Math.floor(Number(text) || 0));
-}
-
-/**
- * A word read as the page loads (?name=flat, or NAME=flat for the node tools), '' when absent.
- * @param name the parameter
- * @returns the word, lower case
- */
-function wordAtLoad(name: string): string {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  return /^[a-z]{1,12}$/i.test(text ?? '') ? String(text).toLowerCase() : '';
-}
-
-/**
- * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
- * @param name the parameter
- * @param fallback the value when it is absent or not a number
- * @returns the number
- */
-function decimalAtLoad(name: string, fallback: number): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  const value = text === null || text === undefined || text === '' ? NaN : Number(text);
-  return Number.isFinite(value) ? value : fallback;
-}
+export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?evenpace=1 (owner 12-28, the highway judder at night in rain): a phone that cannot hold 60
+  // shows at 19-21 ms a frame, off the refresh grid; the game clock then follows the real frame
+  // time (game/pacing.ts); on the grid it is exactly the old pacer
+  evenpace: atLoad('evenpace'),
+  // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
+  // near it (world/zones.ts), the same answer as asking them all
+  wheelcache: atLoad('wheelcache'),
+  // ?warmcars=1 (owner 12-28): the rivals' and traffic cars' pictures are made behind the loading
+  // screen, not the first frame each comes near the view (render/warmcars.ts)
+  warmcars: atLoad('warmcars'),
+  // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
+  // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
+  // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
+  grassovals: atLoad('grassovals'),
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
   // size, traced from OpenStreetMap - GURSTON FROWN (Wiltshire, 968 m, starts downhill), HAIRWOOD
   // HILL (Yorkshire, 1,432 m) and LOTION PARK (Shropshire, 1,346 m) - and one long European climb
@@ -206,6 +88,13 @@ export const FIX = {
   // at its end as a "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns
   // from you; off, nothing is sampled or posted
   driftrec: atLoad('driftrec'),
+  // ?laprec=1 (with ?report=1; a DEV TOOL for a test link, not part of the game): in TEST MODE
+  // each clean lap of a circuit is recorded 60 times a second (game/laprec.ts: place, speed, yaw,
+  // steering, pedals, gear, wheels off the track), kept on the device (game/lapstore.ts) and
+  // sent one post a lap by SEND REPORT on the pause menu; TEST MODE gets a LAP RECORDER list of
+  // five tracks (menu/laprecmenu.ts); tools/laprecread.mjs reads the log; off, nothing is
+  // sampled, kept, posted or listed
+  laprec: atLoad('laprec'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
@@ -255,6 +144,16 @@ export const FIX = {
   // of that land, painted by the game itself, travel over the screen on the compositor while the
   // level changes under them (game/flyfields.ts); off, the live fly as it was
   flyfields: atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
+  // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
+  // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
+  flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
+    && atLoad('story'),
+  // ?flyjoin=1 (needs ?flysharp=1): on the way to the home the weather has moved all the way
+  // to the home's early in the trip and the strips are painted after that, so the ground does not
+  // change shade at the join where the strips take over from the live view
+  flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -395,12 +294,35 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player
+  // would be refused in (a rally car in a hatch cup): story/legalbuild.ts; off, nothing changes
+  inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
   // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
   // late), their aggression and defence rise with rep by event type (most for circuits and
   // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
   // (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
+  // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
+  fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
+  // ?allblend=1 (needs ?fieldblend; owner 12-27 "all races should have gradiented driver skill and
+  // car upgrade levels"): every event with rivals, and the street races, not only BLEND_CARS'
+  allblend: atLoad('allblend') && atLoad('fieldblend') && atLoad('rivalmix2')
+    && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight
+  evenfront: atLoad('evenfront'),
+  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, rims and stickers, all
+  // of the player's own shops, come from its driver's name, how good it is and the event - rookies
+  // one dull colour, amateurs two and a sponsor, pros three and a sticker on every spot; none on
+  // the road (rivallooks.ts, game/grid.ts liveriesOfField); off, the grid's liveries as they were
+  rivallooks: atLoad('rivallooks') && atLoad('stickers'),
+  // ?ranklooks=1 (needs ?rivallooks; owner 12-27 "sponsored rivals should get better sponsors the
+  // better their rank"): the three looks become the six ranks of story/ranks.ts, at every track,
+  // event, street race and track day - the rank alone sets how many sponsors and how big, the
+  // scene only which brand of that size; street cars wear them too (rivallooks.ts); off, as now
+  ranklooks: atLoad('ranklooks') && atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
@@ -665,27 +587,67 @@ export const FIX = {
   // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
-  // ?advlicence=1 (owner 12-25, needs ?story and ?storyhub): LICENCES > ADVANCED LICENCE opens its
-  // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
-  // drive); ticked only when really done; 15 rep once all four; off, the row as before
+  // ?advlicence=1 (owner 12-25, needs ?story, ?storyhub): LICENCES > ADVANCED LICENCE, four lessons
   advlicence: atLoad('advlicence'),
-  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt so each says what to
-  // do, step by step and how the car should end up, and coaches by what the car does (skid control:
-  // a wet stop after a white line, then two caught slides; handbrake turns: left and right in a
-  // coned box against the clock; drift control: a wider ring; night and wet: a timed lap of the
-  // roads with the turns called early); off, the lessons as before
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt: each says what to do
+  // and how the car should end up, and coaches by what the car does; off, the lessons as before
   advlessons2: atLoad('advlessons2'),
-  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
-  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
-  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
-  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
-  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  // ?licflow=1 (owner 12-26, needs ?story, ?storyhub): LICENCES has a submenu for each; RESET and
+  // RESTART start the attempt again with its prompt; the end sheet is PASSED or NOT YET, ACCEPT or
+  // RETRY; the licences held show as symbols, and ADVANCED as a stamp on the driving licence
   licflow: atLoad('licflow'),
+  // ?rolledit=1: a car that ends on its side or roof fails a licence mission: YOU ROLLED IT; one
+  // that lands on its wheels drives on (missions/rolled.ts); off, a roll fails as a hit
+  rolledit: atLoad('rolledit'),
+  // ?lessontips=1: drift control says to go in slowly; the ring lap allows 2 s off the road, not 1
+  lessontips: atLoad('lessontips'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
   // no places, no race result; off, a track day is alone and the test starts from the grid
   opentrack: atLoad('opentrack'),
+  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, between-rounds
+  // and final cards and the results' costs drawn clearer: a big name, a strip of rounds with
+  // weather symbols and chances, your car with a tick or a cross, the fee and the win, START always
+  // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
+  // lighter backing (menu/clearcards.ts); off, the cards are as before
+  clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
+  // ?cleartests=1 (owner 12-27): Test Centre tests clear: others' cones and paint away, arrows
+  cleartests: atLoad('cleartests'),
+  // ?lessonpath=1 (owner 12-27, needs ?advlessons2): lesson 1 is a path of cones with 35 mph at the
+  // line, brakes after it and a cone cluster to dodge; lessons 2 to 4 one step at a time (missions/
+  // lessonlay.ts, lessonskid.ts); off, the lessons as they are
+  lessonpath: atLoad('lessonpath'),
+  // ?praise=1 (owner 12-27): a line of encouragement while it is going well in the ARDS test, the
+  // driving test and the advanced lessons; none said at a pass; off, as before
+  praise: atLoad('praise'),
+  // ?clearlessons=1 (owner 12-27; needs ?lessonpath, ?advlessons2 and ?cleartests): the four
+  // advanced
+  // lessons rebuilt as a training course: each has an area, leaving it or hitting anything
+  // restarts;
+  // 1 weaves a second set of cones, 2 is one coned lane into one box with a painted arrow, one
+  // turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block with calls
+  // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
+  clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
+    && atLoad('cleartests'),
+  // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
+  // it has got (a label, a value, a bar read from what the game judges by) and the minimap's
+  // orange bar is hidden; the start cards point at it once; off, as is (missions/testprogress.ts)
+  testprogress: atLoad('testprogress'),
+  // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
+  // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
+  // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
+  // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts)
+  newevents: atLoad('storyevents') && atLoad('newevents'),
+  // ?mixrounds=1 (needs ?earlyevents and what it needs; owner 12-27): no championship runs the same
+  // race every round: other tracks, or on grass short heats and a longer final (story/mixrounds.ts)
+  mixrounds: atLoad('mixrounds') && atLoad('earlyevents') && atLoad('moreevents')
+    && atLoad('storyevents') && atLoad('morecircuits'),
+  // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
+  ranks: atLoad('ranks'),
+  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
+  // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
+  challenges: atLoad('challenges') && atLoad('streetraces'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -705,6 +667,26 @@ export const FIX = {
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
   // (TOO FAST FOR THIS ONE); off, only the class decides
   eventlimit: atLoad('eventlimit') && atLoad('storyevents'),
+  // ?clearlimits=1 (needs ?clearcards and ?eventlimit): MORE INFO draws the car's ENGINE and BODY
+  // blocks (allowed, blocked, how many more), the card's red line says which stat is too high and
+  // names the car of yours that fits, the strongest fitting car is the one offered, and the garage
+  // warns for the last event card opened (story/carlimits.ts)
+  clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
+    && numberAtLoad('clearcards') > 0,
+  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
+  // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
+  // the rivals are at the top, not under MORE INFO; off, the cards are as before
+  onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
+  // could only upgrade to the same limits of the class", "progressive limits"): an event has one
+  // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
+  // levels over the class's best stock car the later it opens (story/events.ts LEVELS_OVER_STOCK);
+  // rivals get SUSPENSION and DRIVETRAIN levels too, and more of them are upgraded late than early
+  // (story/fieldblend.ts BUILD_BY_REP); QUALITY has no limit
+  statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
+    && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
+    && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),
@@ -740,6 +722,9 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
+  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
   // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
@@ -751,11 +736,23 @@ export const FIX = {
   // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
   // (story/repscale.ts); off, the first points
   repladder: atLoad('repladder'),
+  // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
+  // rep / not enough street races / grass track / stock car events to pick from"): twelve more
+  // grass track and stock car events for the classes that had none (six at the start, six at a
+  // new rung at 50 rep, two of them for UPGRADED small hatches), five street race offers in place
+  // of three (the highway runs stay at three), and a street race win gives three quarters of the
+  // rep it gave before ?repladder in place of half (story/earlyevents.ts)
+  earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
+    && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
   // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
   trophyset: atLoad('trophyset'),
+  // ?trophyhome=1 (owner 12-26; with ?trophyset): a new best at ACCEPT, the trophy room, ACCOLADES
+  trophyhome: atLoad('trophyhome'),
+  // ?topthree=1 (owner 12-27; with ?trophyset): only a podium finish lights and counts a trophy
+  topthree: atLoad('topthree'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before
@@ -763,4 +760,31 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
+  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
+  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
+  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
+  // home shuts every event
+  damagelook: atLoad('damagelook'),
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
+  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
+  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
+  // no place, and the results' REP line says what was really lost; off, as before
+  ticketlog: atLoad('ticketlog'),
+  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0; a warning on
+  // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
+  // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
+  repfloor: atLoad('repfloor'),
+  // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
+  // never lifts onto two wheels by its grip alone (physics/tip.ts); kicks, landings, ramps and
+  // slides on loose ground or a kerb still roll it; off, as before
+  lowstay: atLoad('lowstay'),
+  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
+  // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  fairtouch: atLoad('fairtouch'),
+  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
+  // track day) pauses the game as the || button does, so it waits on the pause menu
+  // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
+  awaypause: atLoad('awaypause'),
 };

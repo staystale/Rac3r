@@ -152,6 +152,15 @@ export function startEventClock(hour: number | null): void {
 }
 
 /**
+ * Sets the sky for the weather as it is now, between the clock's own four-a-second updates (the
+ * Story fly moves the weather every frame; the sky goes with it).
+ * @param cloud how overcast / rainy, 0..1 (weather.ts rain)
+ */
+export function refreshSky(cloud: number): void {
+  if (CLOCK.isOn) setSky(skyNow(cloud));
+}
+
+/**
  * Runs the clock one sim step: the global time and this event's move on together while racing;
  * the sky follows four times a second (racing or not: the menu shows the time it is).
  * @param dt real (sim) seconds

@@ -16,10 +16,17 @@ import type { Standing, Yard } from '../story/yardpark.ts';
 import { selectCar } from './controls.ts';
 import { screenAt } from './hubscene.ts';
 import { game, shared } from './state.ts';
+import { wearLook } from '../hurtwear.ts';
 import type { Livery } from '../menu/profile.ts';
+import type { HurtLook } from '../story/hurtlook.ts';
 
-/** A car you own, in the order it stands: its model, its paint, and what its wonkiness is from. */
-export interface HomeCar { carId: string; livery: Livery | null; key: string; uses: number }
+/**
+ * A car you own, in the order it stands: its model, its paint, what its wonkiness is from, and
+ * the damage it shows (none: whole).
+ */
+export interface HomeCar {
+  carId: string; livery: Livery | null; key: string; uses: number; hurt?: HurtLook | null;
+}
 
 // m: a trailer's kingpin sits this far in over the tractor's rear (story/homes.ts)
 const KINGPIN_OVERLAP_M = 1;
@@ -85,6 +92,7 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
     reset(game.car, mineAt.x, mineAt.y, mineAt.heading);
     shared.renderer.snap?.(game.car);
   }
+  wearLook(game.car, mine.hurt ?? null);
   // (the car at home is the one with its engine running: exhaust, lights, idle voice)
   parkCar(game.car, { request: true }, 'hub');
   game.car.exhaustFloor = HOME_EXHAUST_SHARE;
@@ -95,7 +103,7 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
     const place = places[index];
     return index === atHome || !place ? []
       : [{ bay: { ...place, len: 0, wid: 0, kind: 'forward' as const, lot: 'home',
-        carId: car.carId }, livery: car.livery }];
+        carId: car.carId }, livery: car.livery, hurt: car.hurt }];
   }));
 }
 

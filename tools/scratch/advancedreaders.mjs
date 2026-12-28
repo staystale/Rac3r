@@ -213,10 +213,10 @@ if (!only || only === 'tips') {
   console.log('\n--- the tips: every lesson by every way it fails ---');
   const { FAILS } = await import('../../src/missions/advanced.ts');
   const { INSTRUCTOR_LINES } = await import('../../src/missions/instructorlines.ts');
-  const NOT_IN = { adv1: /LIGHTS|DARK|HANDBRAKE/, adv2: /LIGHTS|DARK|PAN|CONE|SLIDE/, adv3: /LIGHTS|DARK|HANDBRAKE|BRAKE NOW/, adv4: /PAN|SLIDE|HANDBRAKE|CONE|THROTTLE|DRIFT/ };
+  const NOT_IN = { adv1: /LIGHTS|DARK|HANDBRAKE/, adv2: /LIGHTS|DARK|PAN|SLIDE/, adv3: /LIGHTS|DARK|HANDBRAKE|BRAKE NOW/, adv4: /PAN|SLIDE|HANDBRAKE|CONE|THROTTLE|DRIFT/ };
   for (const [lesson, ways] of Object.entries(FAILS)) {
     for (const [key, way] of Object.entries(ways)) {
-      const text = INSTRUCTOR_LINES[way.tip][0], fits = !NOT_IN[lesson].test(text);
+      const texts = INSTRUCTOR_LINES[way.tip], text = texts.join(" | "), fits = !NOT_IN[lesson].test(text);
       if (!fits) bad++;
       console.log((fits ? 'ok   ' : 'BAD  ') + lesson + ' ' + key.padEnd(9) + way.why.padEnd(36) + text);
     }

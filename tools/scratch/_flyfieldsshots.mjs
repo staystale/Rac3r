@@ -4,26 +4,29 @@
 // strips, difference). film: screenshots of the whole fly, every one near a change of phase, some
 // between. track: every frame's place and phase at real speed (steps between frames).
 // node tools/scratch/_flyfieldsshots.mjs [compare|film|track|all]
+// CLOCK=n: the game clock runs from n game s (no ?night=, so the world's weather and sky run)
 // env: SIZES  SEEDS  SLOW (film) 10  CPU 1  EXTRA  WAYS=1,-1  TAG  LEVEL (the menu's track)
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const OUT = new URL('./flyfields-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all', want = (name) => part === 'all' || part === name;
 const { env } = process, SLOW = Number(env.SLOW) || 10, CPU = Number(env.CPU) || 1;
 const SIZES = (env.SIZES || '390x844,844x390').split(',').map((one) => one.split('x').map(Number));
-const SEEDS = (env.SEEDS || '3').split(',').map(Number), EXTRA = env.EXTRA || '', TAG = env.TAG || '';
+const SEEDS = (env.SEEDS || '3').split(',').map(Number), EXTRA = (env.EXTRA || '') + extraQuery(), TAG = env.TAG || '';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&menu=1&loadscreen=0&hubcar=hatch-rwd'
-  + (EXTRA.includes('night=') ? '' : '&night=0') + EXTRA;
+  + (EXTRA.includes('night=') || env.CLOCK ? '' : '&night=0') + EXTRA;
 const server = await startServer();
 const browser = await launchBrowser({ args: env.GPU ? [] : ['--disable-gpu'] });
 const errors = [];
 
 /** Before the page's own scripts: the save, the seeded dice. */
-function prepare([store, seed, levelId]) {
+function prepare([store, seed, levelId, clock]) {
+  // (CLOCK=n: the game clock starts at n game seconds, to choose the home's weather)
+  if (clock) localStorage.setItem('carsim.clock.v1', String(clock));
   // (LEVEL: the menu's own pick, menuflow.ts menuLevel, has that level alone to choose from, so
   // the fly back lands on it too)
   const { filter } = Array.prototype;
@@ -146,18 +149,50 @@ function arm() {
       wasPhase = stats.phase;
     }
     phase = stats.phase;
+    // (columns 6..: the sky as the game holds it: rain, snow, wetness, darkness, level)
+    const sky = window.__game.weather, dark = window.__game.daylight;
     if (phase) kept.rows.push([now, phase, stats.metres, stats.y, renderer.drawnZoom,
-      stats.isCovered ? 1 : 0]);
+      stats.isCovered ? 1 : 0, +sky.rain.toFixed(3), +sky.snow.toFixed(3),
+      +sky.wetness.toFixed(3), +dark.darkness.toFixed(3), window.__game.level.id,
+      renderer.shadeStats.chunks, +renderer.shadeStats.ms.toFixed(1),
+      renderer.gpuCounts.uploads, renderer.groundRenders]);
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
+}
+
+/** PROF=1: the time under each function over the frames' gaps that were longest (a fly's worst frames). */
+function printWorst(profile, origin, rows, count) {
+  const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
+  for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
+  const gaps = rows.slice(1).map((row, at) => [row[0] - rows[at][0], rows[at][0], row[0], row[1]])
+    .sort((one, two) => two[0] - one[0]).slice(0, count);
+  for (const [gap, from, to, phase] of gaps) {
+    const own = new Map(), chains = new Map();
+    let now = 0;
+    profile.samples.forEach((id, index) => {
+      now += profile.timeDeltas[index] / 1000;
+      const at = origin + now;
+      if (at < from || at > to) return;
+      const took = profile.timeDeltas[index] / 1000, path = [];
+      for (let each = id; each && path.length < 8; each = parents.get(each)) {
+        path.push(nodes.get(each).callFrame.functionName || '?');
+      }
+      own.set(path[0], (own.get(path[0]) || 0) + took);
+      const key = path.join(' < ');
+      chains.set(key, (chains.get(key) || 0) + took);
+    });
+    const top = (map, many) => [...map].sort((one, two) => two[1] - one[1]).slice(0, many)
+      .map(([name, ms]) => name + ' ' + Math.round(ms)).join(' | ');
+    console.log(`  worst gap ${Math.round(gap)} ms into ${phase}: own ${top(own, 6)}\n    by callers ${top(chains, 6)}`);
+  }
 }
 
 /** Opens the game with a Story save on the menu race. */
 async function open(size, seed, query) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
     isMobile: true, hasTouch: true, deviceScaleFactor: Number(env.DPR) || 2 });
-  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '']);
+  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '', Number(env.CLOCK) || 0]);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);   // (a busy PC)
   page.on('pageerror', (err) => errors.push(`${size}: ${err.stack || err}`));
@@ -200,6 +235,9 @@ async function report(page, label) {
     return kept;
   });
   if (!rows.length) return;
+  // (ROWS=dir: every frame's row [ms, phase, m, y, zoom, covered] kept, for the numbers)
+  if (env.ROWS) writeFileSync(`${env.ROWS}/${TAG}rows-${label.replace(/[^\w-]+/g, '_')}.json`,
+    JSON.stringify(rows));
   const phases = [];
   for (const row of rows) {
     const last = phases[phases.length - 1];
@@ -254,6 +292,20 @@ async function film(page) {
     shots[index + by] && shots[index + by].phase !== shot.phase));
 }
 
+/** @returns six frames of the landing, evenly spread from zoom 0.26 to the end of it */
+function fadeFrames(shots) {
+  const landing = shots.filter((shot) => shot.phase === 'landing' && shot.zoom >= 0.26);
+  if (!landing.length) return [];
+  // (the veil's own value when there is one: the frames nearest 1, .8 .. 0 of it)
+  const veiled = landing.filter((shot) => shot.veil > 0);
+  if (veiled.length > 5) {
+    return [1, 0.8, 0.6, 0.4, 0.2, 0.02].map((want) => veiled.reduce((best, shot) =>
+      (Math.abs(shot.veil - want) < Math.abs(best.veil - want) ? shot : best)));
+  }
+  return Array.from({ length: 6 }, (unused, at) =>
+    landing[Math.min(landing.length - 1, Math.round(at * (landing.length - 1) / 5))]);
+}
+
 /** Contact sheets of a film, 24 pictures each. */
 async function sheets(shots, name) {
   const context = await browser.newContext({ viewport: { width: 400, height: 300 } });
@@ -289,6 +341,69 @@ async function sheets(shots, name) {
 
 const phaseIs = (page, name) => page.waitForFunction((wanted) =>
   window.__game.renderer.flyView.stats.phase === wanted, name, { timeout: 60000, polling: 'raf' });
+
+/**
+ * TAPWALK (env TAPS=EVENTS,MAIN MENU  DELAYS=0,100,350 ms after the landing's end): one fresh
+ * game and one fly to the home for each; a tap on the home menu that long after arrival; what
+ * the menu showed before and after (did the tap work), the fly's state, the layer left over.
+ */
+async function tapwalk(size, seed, label) {
+  for (const target of (env.TAPS || 'EVENTS,MAIN MENU').split(',')) {
+    for (const delay of (env.DELAYS || '0,100,350').split(',').map(Number)) {
+      const { page, context } = await open(size, seed, '');
+      await tap(page, 1);
+      await phaseIs(page, 'landing');
+      await page.waitForFunction(() => window.__game.renderer.drawnZoom >= 0.299, null,
+        { timeout: 60000, polling: 'raf' });
+      await page.waitForTimeout(delay);
+      const menuText = () => page.evaluate(() => document.getElementById('menu').innerText
+        .replace(/\s+/g, ' ').slice(0, 90));
+      const before = await menuText(), began = Date.now();
+      const clicked = await page.locator('#menu button', { hasText: new RegExp(target) }).first()
+        .click({ timeout: 3000 }).then(() => true, () => false);
+      await page.waitForTimeout(800);
+      if (target === 'MAIN MENU') await over(page);
+      const after = await menuText(), now = await stats(page);
+      const layer = await page.evaluate(() => !!document.querySelector(
+        'body > div[style*="z-index: 15"]'));
+      console.log(`${label} tap ${target} ${delay} ms after arrival: clicked ${clicked}, menu changed `
+        + `${before !== after}, phase "${now.phase}", level ${now.level}, layer left ${layer}, `
+        + `zoom ${now.zoom?.toFixed(2)}, took ${Date.now() - began} ms`);
+      await page.screenshot({ path: `${OUT}${TAG}tap-${target.replace(' ', '')}-${delay}.png` });
+      await context.close();
+    }
+  }
+}
+
+/**
+ * HOMESKY: one fly to the home at real speed, then screenshots back to back from the landing's
+ * end for HOLD ms (default 1500), each with the weather, the cover field's levels, the veil and
+ * what the HUD's clock card says: what the home shows and says a moment after landing.
+ */
+async function homesky(size, seed, label) {
+  const { page, context } = await open(size, seed, '');
+  await tap(page, 1);
+  await phaseIs(page, 'landing');
+  await page.waitForFunction(() => window.__game.renderer.drawnZoom >= 0.299, null,
+    { timeout: 60000, polling: 'raf' });
+  const began = Date.now();
+  for (let shot = 0; Date.now() - began < (Number(env.HOLD) || 1500); shot++) {
+    const state = await page.evaluate(() => {
+      const sky = window.__game.weather, field = window.__game.coverField;
+      const fly = window.__game.renderer.flyView.stats;
+      return { veil: +fly.veil.toFixed(2), chunksMissing: fly.fieldMissing,
+        missingAtVeil: fly.fieldMissingAtVeil, kind: sky.kind,
+        rain: +sky.rain.toFixed(2), snow: +sky.snow.toFixed(2), wet: +sky.wetness.toFixed(2),
+        airC: +sky.tempC.toFixed(1), trackC: +sky.trackC.toFixed(1),
+        field: Object.values(field).map((one) => +one.toFixed(2)).join('/'),
+        hud: [...document.querySelectorAll('div,span')].map((one) => one.innerText || '')
+          .filter((text) => /\d\d:\d\d/.test(text) && text.length < 60).slice(0, 1) };
+    });
+    console.log(`${label} +${Date.now() - began} ms ${JSON.stringify(state)}`);
+    writeFileSync(`${OUT}${TAG}home-${shot}.jpg`, await page.screenshot({ type: 'jpeg', quality: 85, scale: 'css' }));
+  }
+  await context.close();
+}
 
 /** Taps in the middle of the fly; the page hidden and back; the phone turned: each ends landed. */
 async function safety(size, seed, label) {
@@ -353,20 +468,43 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     const { page, context } = await open(size, seed, '');
     const track = (await stats(page)).level;
     console.log(label, track);
+    const client = env.PROF ? await context.newCDPSession(page) : null;
     for (const way of [1, -1]) {
+      let origin = 0;
+      if (client) {
+        await client.send('Profiler.enable');
+        await client.send('Profiler.setSamplingInterval', { interval: 250 });
+        await client.send('Profiler.start');
+        origin = await page.evaluate(() => performance.now());
+      }
       await tap(page, way);
       await over(page);
+      if (client) {
+        const { profile } = await client.send('Profiler.stop');
+        const rows = await page.evaluate(() => window.__kept.rows);
+        printWorst(profile, origin, rows, 4);
+      }
       await report(page, `${label}-${track}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(2500);
     }
     await context.close();
   }
   if (want('safety')) await safety(size, seed, label);
+  if (part === 'tapwalk') await tapwalk(size, seed, label);
+  if (part === 'homesky') await homesky(size, seed, label);
   if (want('film')) {
     const { page, context } = await open(size, seed, '&flyslow=' + SLOW);
     for (const way of [1, -1]) {
       await tap(page, way);
       const shots = await film(page);
+      // (FULL=1: whole frames through the landing's fade, 6 from the tiles' hand-over zoom 0.26 to
+      // the level's own zoom: FADE=1; else the frames where the sheets give way to the tiles)
+      if (env.FULL) {
+        const kept = env.FADE ? fadeFrames(shots) : shots.filter((shot) => shot.zoom > 0.15
+          && shot.zoom < 0.32);
+        kept.forEach((shot, at) => writeFileSync(`${OUT}${TAG}full-${label}-${way > 0 ? 'story'
+          : 'menu'}-${shot.phase}-${(shot.zoom).toFixed(3)}-${at}.jpg`, shot.picture));
+      }
       await report(page, `film-${label}-${way > 0 ? 'story' : 'menu'}`);
       await sheets(shots, `${label}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(3000);

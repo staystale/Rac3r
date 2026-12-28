@@ -17,12 +17,12 @@ import { FIX } from "../core/fixes.ts";
 import { openCorners } from "./wideLine.ts";
 import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
-import { groundAt } from "../world/wear.ts";
+import { groundAt, layersAt } from "../world/wear.ts";
 import { tyreGripOn } from "../physics/tyres.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
 import { coverEpoch } from "../world/coverfield.ts";
-import { planPatches } from "./patchPlan.ts";
+import { bareMu, planPatches } from "./patchPlan.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { hairpinLimits, coneLimits, wallLimits, looseLimits, isLoose } from "./lineLimits.ts";
 import type { LineCtx } from "./lineLimits.ts";
@@ -114,13 +114,26 @@ export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total
   for (const point of pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
   return { pts, n: count, closed, total, sp: step, prof: {}, wetEpoch: groundEpoch() };
 }
+/**
+ * The grip the line's SHAPE is laid by: the level's own ground, not what the weather has put on it
+ * (its snow, ice and frost come and go, but the line is made once a level: made on a snowy day, it
+ * swung round patches that were gone by the next race). The speed plan and the driver's feel
+ * handle what lies there now (ai/patchPlan.ts).
+ * @param x m
+ * @param y m
+ * @returns mu
+ */
+function shapeMu(x: number, y: number): number {
+  const { cover, area, fixed } = layersAt(x, y);
+  return cover && !area && !fixed ? bareMu(x, y) : lineMu(x, y);
+}
 /** Grip across the road at every point, smoothed along the track, and the best of each row. */
 function gripMap(ctx: LineCtx) {
   const { sub, centre, count, reach } = ctx;
   // grip across the road at every point (1 m lateral steps): mu of whatever is there
   const lat: number[] = [];
   for (let offset = -reach; offset <= reach + 1e-6; offset += 1) lat.push(+offset.toFixed(2));
-  const rawGrip = centre.map((point) => lat.map((offset) => lineMu(point.x + point.nx * offset,
+  const rawGrip = centre.map((point) => lat.map((offset) => shapeMu(point.x + point.nx * offset,
     point.y + point.ny * offset)));
   // SMOOTHED ALONG THE TRACK (+-MU_SMOOTH m) before the surface bias reads it (requirement: Slidden
   // Hill dirt to tarmac, the AI still slows down!!). Where a surface edge crosses the road at an

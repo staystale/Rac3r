@@ -206,7 +206,9 @@ def said(words):
 
 def role_lines(base, spec, out_dir):
     """Every line of tools/instructorlines.mjs (role, clip id, written, spoken) as an mp3 in its
-    role's own voice, and the manifest the game reads (missions/instructorvoice.ts)."""
+    role's own voice, and the manifest the game reads (missions/instructorvoice.ts). A line whose
+    clip is there keeps it (delete the file to say it again); a clip no line uses is deleted. The
+    manifest holds each clip's length, durS: the next words wait for it (missions/voicehold.ts)."""
     import json
     global LENGTH_SCALE
     LENGTH_SCALE = LINES_LENGTH_SCALE
@@ -214,19 +216,29 @@ def role_lines(base, spec, out_dir):
     found, total = [], 0
     for role in ROLE_SPEAKERS:
         (out_dir / role).mkdir(parents=True, exist_ok=True)
-        for old in (out_dir / role).glob("*.mp3"):
+    rows = [row.split("\t") for row in spec.read_text(encoding="utf8").splitlines()]
+    wanted = {(role, clip_id) for role, clip_id, _, _ in rows}
+    listing = out_dir / "manifest.json"
+    lengths = {(clip["role"], clip["id"]): clip["durS"]
+               for clip in json.loads(listing.read_text())["clips"]} if listing.exists() else {}
+    for old in out_dir.glob("*/*.mp3"):
+        if (old.parent.name, old.stem) not in wanted:
             old.unlink()
-    for row in spec.read_text(encoding="utf8").splitlines():
-        role, clip_id, _, words = row.split("\t")
+    for role, clip_id, _, words in rows:
+        note = {"role": role, "id": clip_id}
+        found.append(note)
+        if (out_dir / role / f"{clip_id}.mp3").exists() and (role, clip_id) in lengths:
+            note["durS"] = lengths[role, clip_id]
+            continue
         pcm = clip_pcm(*render(base, said(words), ids[ROLE_SPEAKERS[role]]), radio=False)
         data = encode_mp3(pcm)
         (out_dir / role / f"{clip_id}.mp3").write_bytes(data)
-        found.append({"role": role, "id": clip_id})
         total += len(data)
+        note["durS"] = round(len(pcm) / CLIP_RATE, 2)
         print(f"{role} {len(pcm) / CLIP_RATE:.1f} s  {said(words)}")
-    (out_dir / "manifest.json").write_text(json.dumps({"clips": found}, indent=1) + "\n",
+    listing.write_text(json.dumps({"clips": found}, indent=1) + "\n",
         newline="\n")
-    print(f"{len(found)} clips, {total / 1024:.0f} KB")
+    print(f"{len(found)} clips, {total / 1024:.0f} KB of new ones")
 
 
 def part_rows(level_id):

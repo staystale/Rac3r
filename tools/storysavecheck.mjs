@@ -1,14 +1,18 @@
 // storysavecheck.mjs - node test of the Story save (src/story/save.ts): the code round trip, bad
 // codes, an old and a newer version, a hand-edited blocked name, the gate table, a restart, a
 // broken store. node tools/storysavecheck.mjs
-import * as S from '../src/story/save.ts';
+import * as Save from '../src/story/save.ts';
+import * as SaveCode from '../src/story/savecode.ts';
 import * as B from '../src/story/bank.ts';
 import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
 import * as Worth from '../src/story/carworth.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
-import { TYRES } from '../src/cars.ts';
+import { TYRES, applyTyre, tyreFits } from '../src/cars.ts';
+import { lendTyre } from '../src/missions/lenttyre.ts';
+import { chooseTyre } from '../src/ai/tyrechoice.ts';
+import { SURFACES } from '../src/lab.ts';
 import { HOMES } from '../src/story/homes.ts';
 import { parkInYard } from '../src/story/yardpark.ts';
 import { homeYard } from '../src/world/levels/homes/scene.ts';
@@ -19,18 +23,20 @@ import * as H from '../src/story/highwayrun.ts';
 import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
+import * as Look from '../src/story/hurtlook.ts';
 import * as Q from '../src/story/streetrace.ts';
 import { startSlotByRep } from '../src/story/gridplace.ts';
 import { racesNow, rivalBuilds } from '../src/story/elusive.ts';
 import { FIX } from '../src/core/fixes.ts';
 import * as Pay from '../src/story/payout.ts';
 import * as Ramp from '../src/story/careerramp.ts';
+import * as Ranks from '../src/story/ranks.ts';
 import { tuneOf } from '../src/ai/tune.ts';
 import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
-import { CAR_VALUES } from '../src/carvalues.ts';
+import { carValueOf } from '../src/upgradeprice.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 import * as T from '../src/stickers.ts';
 import * as D from '../src/story/stickerdeals.ts';
@@ -38,6 +44,7 @@ import { existsSync } from 'node:fs';
 import * as W from '../src/story/hwbonus.ts';
 import * as A from '../src/story/ards.ts';
 import { ARDS_LEGS, ARDS_MISSIONS } from '../src/missions/ardsdata.ts';
+const S = { ...Save, ...SaveCode };
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
@@ -246,7 +253,7 @@ for (let step = 0; step < 400; step++) {
     if (!(l.startS <= at && at < l.endS)) rangeOk = false;
     const hours = (l.endS - l.startS) / 3600;
     if (hours < 0 || hours > life[1] + 0.001) lifeOk = false;
-    const used = CAR_VALUES[l.carId].used, spec = M.CONDITION_SPEC[l.condition];
+    const used = carValueOf(l.carId).used, spec = M.CONDITION_SPEC[l.condition];
     if (l.price < used * spec.price[0] - 100 || l.price > used * (spec.price[1] + 0.3) + 100) {
       levelOk = false;
     }
@@ -264,9 +271,9 @@ check('market: listingByKey finds the same advert', JSON.stringify(M.listingByKe
   first[3].key)) === JSON.stringify(first[3]) && M.listingByKey('flogger', market, '99.1') === null);
 const odd = [];
 for (let seed = 1; seed < 40; seed++) for (const l of M.listingsAt('flogger', { seed, bought: [],
-  saved: [] }, NOW)) if (l.condition === 'tired' && CAR_VALUES[l.carId].used > 12000) odd.push(l.carId);
+  saved: [] }, NOW)) if (l.condition === 'tired' && carValueOf(l.carId).used > 12000) odd.push(l.carId);
 check('market: the odd tired race car turns up (' + [...new Set(odd)].join(' ') + ')', odd.length > 0
-  && odd.every((id) => CAR_VALUES[id].used <= 20000));
+  && odd.every((id) => carValueOf(id).used <= 20000));
 
 // buying
 const buyer = S.newSave('real');
@@ -933,6 +940,65 @@ check('costs: REPAIR pays only when the money covers it, writes the bank line, u
     return R.repairOwed(broke.made, broke.car);
   })() && !R.isLocked(broke.car) && broke.made.money === 300
   && broke.made.payments[0].what === 'Repairs - outstanding' && broke.car.hurt === undefined);
+// ?damagelook: the damage kept on a car that owes repairs, as it looked
+{
+  const wasOn = FIX.damagelook;
+  FIX.damagelook = true;
+  const HIT = { dmg: [0.7, 0.2, 0, 0], crushL: [0.6, 0.1, 0, 0], crushS: [0.3, 0, 0, 0],
+    roofDmg: 0.2, wheelOff: [true, false, false, false], suspOff: [5, 0, 0, 0],
+    tearSize: [0.5, 0, 0, 0], tyreP: [1, 0.4, 0, 1], onRim: [false, false, true, false],
+    partLost: 'bumper:0,wing:0,drop:exhaust:3', partsOff: 17,
+    lampSim: { dead: [true, false, false, false] } };
+  const LATER = { dmg: [0, 0, 0.4, 0], crushL: [0, 0, 0.3, 0], partLost: 'bumper:2,wing:0' };
+  const damaged = (hits, money = 0) => {
+    const { made, car, version } = costSave(), ledger = R.newLedger();
+    made.money = money;
+    for (const hit of hits) R.noteDamage(ledger, car, hit);
+    R.acceptRun(made, version, ledger, car, 'crashout');
+    return { made, car };
+  };
+  const { made, car } = damaged([HIT, LATER]), look = Look.lookOfOwned(car);
+  const near = (one, two) => one.every((share, at) => Math.abs(share - two[at]) < 0.06);
+  check('damage look: a run that cannot be paid keeps the worst of each corner and every part lost, '
+    + 'in ' + car.dents.length + ' characters (' + car.dents + ')',
+  car.dents.length <= 40 && near(look.dmg, [0.7, 0.2, 0.4, 0]) && near(look.crushL,
+    [0.6, 0.1, 0.3, 0]) && near(look.tyreP, [1, 0.4, 0, 1]) && look.wheelOff.join()
+    === 'true,false,false,false' && look.onRim[2] && look.lampDead[0] && !look.lampDead[1]
+    && look.suspOff[0] === 5 && look.partLost === 'bumper:0,wing:0,drop:exhaust:3,bumper:2');
+  const plain = S.encodeSave({ ...made, owned: [{ ...car, dents: undefined }] });
+  const code = S.encodeSave(made), back = S.decodeSave(code).save.owned[0];
+  check('damage look: it survives the save code (' + (code.length - plain.length) + ' characters '
+    + 'more), the same look every time', back.dents === car.dents
+    && JSON.stringify(Look.lookOfOwned(back)) === JSON.stringify(look)
+    && Look.packLook(look) === car.dents);
+  const older = S.decodeSave(plain).save.owned[0], made1 = Look.lookOfOwned(older);
+  check('damage look: a car locked before there was a record gets a look of its own, always the same',
+    older.owed > 0 && !older.dents && made1.crushL.some((share) => share > 0.1)
+    && JSON.stringify(made1) === JSON.stringify(Look.lookOfOwned({ ...older })));
+  const read = (dents, owed = car.owed) => S.decodeSave(S.encodeSave({ ...made,
+    owned: [{ ...car, owed, dents }] })).save.owned[0];
+  check('damage look: a broken record is dropped and the car kept, a car that owes nothing has none',
+    [7, 'zz', car.dents + '<b>', 'Z'.repeat(27), car.dents + 'b9', null, { a: 1 }].every((bad) =>
+      read(bad).dents === undefined && read(bad).owed === car.owed)
+    && read(car.dents, 0).dents === undefined);
+  const dearer = Look.lookOfOwned({ ...older, hurt: [1, 1, 1, 1] });
+  const scrape = Look.lookOfOwned({ ...older, hurt: [0, 0.004, 0, 0.03] });
+  check('damage look: a heavy bill looks worse than a light one, a scrape still shows a dent, only '
+    + 'fines shows none', Math.max(...dearer.dmg) > Math.max(...scrape.dmg)
+    && dearer.wheelOff.every(Boolean) && Math.max(...scrape.crushL) >= 0.1
+    && Look.lookOfOwned({ ...older, hurt: [0, 0, 0, 0] }) === null);
+  const paid = damaged([HIT], 90000), retry = costSave();
+  R.noteDamage(R.newLedger(), retry.car, HIT);
+  check('damage look: a bill paid at ACCEPT and a RETRY leave no record; REPAIR clears it',
+    !paid.car.dents && !paid.car.owed && !retry.car.dents && Look.lookOfOwned(retry.car) === null
+    && (() => {
+      made.money = 90000;
+      return R.repairOwed(made, car) && !('dents' in car) && Look.lookOfOwned(car) === null;
+    })());
+  FIX.damagelook = false;
+  check('damage look: with the switch off nothing is recorded', !damaged([HIT]).car.dents);
+  FIX.damagelook = wasOn;
+}
 const loaned = costSave();
 loaned.made.money = 0;
 B.takeLoan(loaned.made, 'short');
@@ -985,9 +1051,9 @@ const streetA = streetSave('game', 20);
 const windowNow = 5000;
 const streetOffersA = Q.streetOffers(atSlot(windowNow), streetA, DAYNOW);
 check('street: three offers, the same in a slot, a slot later others; names differ in a slot',
-  streetOffersA.length === 3 && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
+  streetOffersA.length === H.STREET_SLOTS && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
     DAYNOW)) && JSON.stringify(Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW)) !== JSON.stringify(streetOffersA)
-  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === 3);
+  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === H.STREET_SLOTS);
 let seenLong = 0, seenAll = 0, seenRivals = new Set();
 for (let slot = 0; slot < 300; slot++) for (const v of Q.streetOffers(atSlot(slot), streetA, DAYNOW)) {
   seenAll++;
@@ -1015,7 +1081,7 @@ check('street: 2nd place pays its rung, the rep of the table, a BANK line, and t
   && paySave.rep === repP + offerP.repLadder[1]
   && paySave.street.done.includes(offerP.key)
   && JSON.stringify(Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0]) !== JSON.stringify(offerP)
-  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === 3);
+  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === H.STREET_SLOTS);
 {
   const winSave = streetSave('game', 20), entered = Q.streetOffers(atSlot(windowNow), winSave, DAYNOW)[0];
   Q.takeFee(winSave, entered);
@@ -1115,13 +1181,13 @@ check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0],
   for (let day = 0; day < 60; day++) for (let slot = 0; slot < 3; slot++) {
     for (const now of [at(day, 23.76), at(day + 1, 0), at(day + 1, 0.24)]) {
       const list = racesNow(atSlot(day * 3 + slot), specSave, now);
-      always &&= !!meet(list); first &&= list[0] === meet(list); three &&= list.length === 3;
+      always &&= !!meet(list); first &&= list[0] === meet(list); three &&= list.length === H.STREET_SLOTS;
     }
     for (let hour = 0.26; hour < 23.75; hour += 0.7) {
       never &&= !meet(racesNow(atSlot(day * 3 + slot), specSave, at(day, hour)));
     }
   }
-  check('elusive: MIDNIGHT MEETUP heads the three races on every night, 23:45 to 00:15', always && first && three);
+  check('elusive: MIDNIGHT MEETUP heads the races on every night, 23:45 to 00:15', always && first && three);
   check('elusive: it is never on at another time', never);
   const night = racesNow(atSlot(5), specSave, at(9, 23.8)), one = meet(night);
   const after = meet(racesNow(atSlot(5) + 30000, specSave, at(10, 0.1)));
@@ -1147,7 +1213,7 @@ check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0],
   const full = structuredClone(specSave); full.money = 99999;
   for (const each of racesNow(atSlot(5), full, at(9, 20))) Q.takeFee(full, each);
   const all = racesNow(atSlot(5), full, at(9, 23.8));
-  check('elusive: races you paid for are kept beside it', !!meet(all) && all.length === 4);
+  check('elusive: races you paid for are kept beside it', !!meet(all) && all.length === H.STREET_SLOTS + 1);
   [FIX.elusive, FIX.careerramp] = wasOn;
 }
 // the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
@@ -1239,6 +1305,12 @@ const rankOf = (text) => ranks.indexOf(text.split(' ')[0] === 'HOT' ? 'HOT SHOTS
 check('ramp: GAME rep 0 is a beginner field, rep 1000 a harder one, each step never easier',
   rankOf(labels[0]) <= 1 && rankOf(labels[0]) < rankOf(labels[2]) && rankOf(labels[0])
   <= rankOf(labels[1]) && rankOf(labels[1]) <= rankOf(labels[2]));
+check('ranks: six, each beginning above the last; the cuts; the words slowest first, in order',
+  Ranks.RIVAL_RANKS.length === 6 && Ranks.RIVAL_RANKS.every((each, i, all) => !i || each.from > all[i - 1].from)
+  && Ranks.rankAt(0) === 'ROOKIE' && Ranks.rankAt(0.72) === 'AMATEUR' && Ranks.rankAt(0.99)
+  === 'SEMI-PRO' && Ranks.rankAt(1) === 'PRO' && Ranks.rankAt(1.45) === 'VETERAN'
+  && Ranks.rankAt(2) === 'EXPERT' && Ranks.rankWords(['PRO', 'ROOKIE', 'PRO'])
+  === '1\u00a0ROOKIE · 2\u00a0PROS');
 const skillAt = (diff, rep) => Ramp.rampTune(diff, rep, 5).skill;
 check('ramp: at rep 1000 the field is the chosen difficulty (skill within the event variation)',
   [0, 1, 2, 3, 4].every((diff) => Math.abs(skillAt(diff, 1000) - tuneOf(diff).skill) <= 0.051));
@@ -1564,6 +1636,19 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
     ARDS_LEGS.length === 3 && ARDS_MISSIONS.length === 3 && ARDS_MISSIONS.every((one) => one.lent
     && one.goal.kind === 'lap' && one.goal.targetS > 0 && one.rules.cuts && one.rules.reset
     && one.rules.contact));
+  // (the lent car alone wears its race set: bought, the WRZ and the 911 are refused theirs, and no
+  // rival's choice of tyre ever lands on them)
+  const road = { surfaces: [SURFACES.tarmac], trackC: 18 };
+  for (const leg of ARDS_LEGS) {
+    const row = ROSTER.find((each) => each.id === leg.car), tyre = TYRES.find((each) => each.id === leg.tyre);
+    const lent = lendTyre({ id: leg.car }, leg.tyre), own = applyTyre({ id: leg.car }, leg.tyre);
+    check('ards: the lent ' + leg.car + ' wears its ' + leg.tyre, !!tyre && lent.tyre === tyre);
+    if (leg.car === 'bmv-em5') continue;   // (its set is in the shop for it)
+    const picks = Array.from({ length: 200 }, (none, seed) =>
+      chooseTyre(leg.car, 'pre-spun', (seed % 11) / 10, seed, road));
+    check('ards: a bought ' + leg.car + ' is refused it, and no rival fits it', !tyreFits(tyre, row)
+      && own.tyre === null && !picks.includes(leg.tyre));
+  }
   check('ards: shut without the driving licence', A.ardsLockedReason(fresh(50, []))
     === 'AFTER THE DRIVING LICENCE');
   check('ards: shut below rep 20, open at 20 with the licence',

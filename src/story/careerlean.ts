@@ -3,10 +3,10 @@
 // and the lists of cars an advert slot may draw from - the ones you could nearly afford, the ones
 // that also fit an event open at that step, the ones the step leans to. No DOM, no clock; node
 // tests it (tools/buycarscheck.mjs). The ladder's rungs are read, never copied.
-import { RUNGS } from './eventladder.ts';
+import { CAREER_RUNGS } from './eventladder.ts';
 import { EVENTS, fitsEvent } from './events.ts';
 import { START_MONEY } from './save.ts';
-import { CAR_VALUES } from '../carvalues.ts';
+import { carValueOf } from '../upgradeprice.ts';
 import { engineLitresOf, stockLevels } from '../carlevels.ts';
 import { LEAN, TYRE_RESERVE } from './sitedata.ts';
 import type { Lean } from './sitedata.ts';
@@ -26,7 +26,7 @@ export type SlotRole = 'fits' | 'afford' | 'plain';
  */
 export function stepOf(rep: number): number {
   let step = 0;
-  RUNGS.forEach((rung, index) => {
+  CAREER_RUNGS.forEach((rung, index) => {
     if (rep >= rung.rep) step = index;
   });
   return step;
@@ -74,7 +74,7 @@ export function fitsOpenAtStep(step: number, carId: string, levels:
   const key = step + '|' + carId + '|' + Object.values(levels).join(',');
   const known = FITS.get(key);
   if (known !== undefined) return known;
-  const rung = RUNGS[Math.min(RUNGS.length - 1, step)].rep;
+  const rung = CAREER_RUNGS[Math.min(CAREER_RUNGS.length - 1, step)].rep;
   const fits = EVENTS.some((event) => !event.coming && event.licence === 'driving'
     && event.rep <= rung
     && fitsEvent(event, carId, levels));
@@ -102,7 +102,7 @@ export function leanCars(siteId: string, base: string[], career: Career, role: S
   const lean = leanOf(career.step);
   const small = (carId: string): boolean => !lean.litres || !engineLitresOf(carId)
     || engineLitresOf(carId) <= lean.litres;
-  let list = base.filter((carId) => small(carId) && (CAR_VALUES[carId]?.used ?? Infinity)
+  let list = base.filter((carId) => small(carId) && (carValueOf(carId)?.used ?? Infinity)
     <= (role === 'plain' ? lean.ceiling : career.budget / floor));
   if (role === 'fits') {
     list = list.filter((carId) => fitsOpenAtStep(career.step, carId, stockLevels(carId)!));

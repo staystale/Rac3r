@@ -113,6 +113,7 @@ export const mansionScene: HomeScene = {
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
   hedge: () => [],
+  house: { x: 0, y: -46, w: 52, h: 16 },
   stand: STAND,
   view: { x: 0, y: -8, wantW: 124, wantH: 88, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

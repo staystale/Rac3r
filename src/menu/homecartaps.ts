@@ -4,8 +4,9 @@
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { homeRackSpots } from '../world/levels/homes/scene.ts';
+import { homeRackSpots, homeScene } from '../world/levels/homes/scene.ts';
 import type { Menu } from '../menu.ts';
+import type { FlickerShape } from './tyreflicker.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
 const TOUCH_PX = 44;
@@ -130,4 +131,39 @@ export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): voi
   const bottom = Math.max(...spots.map((spot) => spot.y)) + radius;
   placeTap(zone, { x: (left + right) / 2, y: (top + bottom) / 2 },
     { w: Math.max(GROUP_TOUCH_PX, right - left), h: Math.max(GROUP_TOUCH_PX, bottom - top) });
+}
+
+/**
+ * ?trophyhome: a tap over your house, which opens the trophy room.
+ * @param menu the menu context
+ * @param open what a tap does
+ * @returns the zone
+ */
+export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
+  const house = addButton(menu, menu.root, '', open, 'htap');
+  house.setAttribute('aria-label', 'Trophy room');
+  return house;
+}
+
+/**
+ * Your house as the flicker outlines it, read again each frame.
+ * @param menu the menu context
+ * @returns gives the box of the house's footprint
+ */
+export const houseOutline = (menu: Menu) => (): FlickerShape => {
+  const hub = menu.api.hub!, home = homeScene().house, box = hub.screenAt(home.x, home.y);
+  const metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
+  return { box, half: { x: home.w * metre / 2, y: home.h * metre / 2 } };
+};
+
+/**
+ * Lays the house tap over the house's footprint (at least the touch size each way).
+ * @param menu the menu context
+ * @param house the zone
+ */
+export function placeHouseTap(menu: Menu, house: HTMLElement): void {
+  const hub = menu.api.hub!, home = homeScene().house;
+  const spot = hub.screenAt(home.x, home.y), metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
+  placeTap(house, spot, { w: Math.max(TOUCH_PX, home.w * metre),
+    h: Math.max(TOUCH_PX, home.h * metre) });
 }

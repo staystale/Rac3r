@@ -97,6 +97,7 @@ export const detachedScene: HomeScene = {
   bays: () => [],
   hedge: () => hedgeRing(PLOT, 1.7, [{ x0: GATE.x0, x1: GATE.x1, y0: PLOT.y1 - 1,
     y1: PLOT.y1 + 1 }]),
+  house: { x: -20, y: -24, w: 22, h: 13 },
   stand: STAND,
   view: { x: 0, y: 0, wantW: 96, wantH: 68, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

@@ -22,7 +22,8 @@ interface FlyViewCtx {
   cam: Cam;
   camState: CamState;
   canvas: HTMLCanvasElement;
-  gpu: { canvas: HTMLCanvasElement; active: boolean };
+  gpu: { canvas: HTMLCanvasElement; active: boolean;
+    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }) => number };
   state: { blockPx: number; isStrip?: boolean };
   paintFlat: PaintBand;
   drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
@@ -109,6 +110,9 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     size: (zoom: number) => stripSize(ctx, zoom),
     /** false while the GPU ground's context is lost (no strip can be painted) */
     canPaint: () => ctx.gpu.active,
+    /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
+    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }): number =>
+      ctx.gpu.warmField(rect),
     startSheet,
     /**
      * Paints the next band of a sheet.
@@ -127,9 +131,10 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
      * @param blend.shareX the share across
      * @param blend.shareY the share down
      * @param blend.south m
+     * @param veil how much of the sheets still lies over the live ground, 0..1 (?flysharp)
      */
     hold(place: FlyPlace, sheets: Overview | null,
-      blend: { shareX: number; shareY: number; south: number }): void {
+      blend: { shareX: number; shareY: number; south: number }, veil = 0): void {
       const lift = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
       const hold = lift.hold ??= { x: 0, y: 0, shareX: 0, shareY: 0 };
       hold.x = place.x;
@@ -140,6 +145,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
+      lift.veil = veil;
     },
     /**
      * Paints a strip: a frame of the game at a place, copied.
@@ -175,9 +181,15 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
   };
 }
 
+/** The Story fly's phases in the order the phone report numbers them (0: no fly). */
+export const FLY_PHASE_NAMES = ['', 'ready', 'climb', 'cruise', 'leaving', 'look', 'joining',
+  'over', 'landing'];
+
 /** Where the Story fly over the fields is and what it used (written there, read by the tools). */
 export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
-  mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0 };
+  mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
+  denseSkipped: 0, veil: 0, fieldMissing: -1,
+  fieldMissingAtVeil: -1 };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;

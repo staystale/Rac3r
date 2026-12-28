@@ -34,6 +34,40 @@ export function climbShare(rep: number): number {
 const EVENT_VARY = 0.05;
 
 /**
+ * The dials a share of the way along the climb, straight lines from the beginners' floor to the
+ * chosen difficulty and on to the next one's.
+ * @param diff the difficulty, 0..4
+ * @param along 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
+ * @returns the dials, with the row they ride on and the ceiling's pace
+ */
+export function climbDials(diff: number, along: number): AiTune {
+  if (along > 1) return climbTune(diff, along - 1);
+  const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
+  const lerp = (floor: number, goal: number) => floor + (goal - floor) * along;
+  const row = Object.fromEntries((Object.keys(FLOOR_ROW) as (keyof RowDials)[]).map((name) => [
+    name, lerp(FLOOR_ROW[name], top[name])])) as unknown as RowDials;
+  return { ...ceiling, row, ceilPace: top.pace, custom: true,
+    skill: lerp(FLOOR_SKILL + FLOOR_SKILL_STEP * diff, ceiling.skill),
+    pace: lerp(FLOOR_PACE, ceiling.pace ?? 0.5),
+    mistakes: lerp(FLOOR_MISTAKES, ceiling.mistakes),
+    aggression: lerp(FLOOR_AGGRESSION, ceiling.aggression), risk: lerp(FLOOR_RISK, ceiling.risk) };
+}
+
+/**
+ * Where on the climb a skill sits (the inverse of climbDials' and climbTune's skill): a driver's
+ * rank is read from it where no rank was dealt (?ranklooks).
+ * @param diff the difficulty, 0..4
+ * @param skill the driver's skill, 0..1
+ * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
+ */
+export function climbOfSkill(diff: number, skill: number): number {
+  const row = Math.max(0, Math.min(4, diff | 0)), floor = FLOOR_SKILL + FLOOR_SKILL_STEP * row;
+  const ceiling = tuneOf(row).skill, next = tuneOf(Math.min(4, row + 1)).skill;
+  if (skill <= ceiling) return Math.max(0, (skill - floor) / Math.max(1e-6, ceiling - floor));
+  return next > ceiling ? Math.min(2, 1 + (skill - ceiling) / (next - ceiling)) : 1;
+}
+
+/**
  * The field a street race or event at this rep is dealt.
  * @param diff the owner's difficulty, 0 (mobile) .. 4 (real): the ceiling
  * @param rep the rep the event was set up at
@@ -44,7 +78,6 @@ const EVENT_VARY = 0.05;
  */
 export function rampTune(diff: number, rep: number, key: number, start = 0,
   bent = false): AiTune {
-  const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
   const plain = Math.min(1, Math.max(0, careerPoint(rep)) / REP_CEILING);
   const along = climbShare(rep);
   const share = bent ? Math.min(1, along) : start + (1 - start) * plain;
@@ -56,17 +89,10 @@ export function rampTune(diff: number, rep: number, key: number, start = 0,
     return { ...past, custom: true, skill: Math.min(1, Math.max(0, past.skill + vary0(1))),
       pace: Math.min(1, Math.max(0, (past.pace ?? 0.5) + vary0(2))) };
   }
-  const lerp = (floor: number, goal: number) => floor + (goal - floor) * share;
-  const vary = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000 - 0.5)
-    * 2 * EVENT_VARY;
+  const dials = climbDials(diff, share);
   const unit = (value: number) => Math.max(0, Math.min(1, value));
-  const row = Object.fromEntries((Object.keys(FLOOR_ROW) as (keyof RowDials)[]).map((name) => [
-    name, lerp(FLOOR_ROW[name], top[name])])) as unknown as RowDials;
-  return { ...ceiling, row, ceilPace: top.pace, custom: true,
-    skill: unit(lerp(FLOOR_SKILL + FLOOR_SKILL_STEP * diff, ceiling.skill) + vary(1)),
-    pace: unit(lerp(FLOOR_PACE, ceiling.pace ?? 0.5) + vary(2)),
-    mistakes: lerp(FLOOR_MISTAKES, ceiling.mistakes),
-    aggression: lerp(FLOOR_AGGRESSION, ceiling.aggression), risk: lerp(FLOOR_RISK, ceiling.risk) };
+  return { ...dials, skill: unit(dials.skill + vary0(1)),
+    pace: unit((dials.pace ?? 0.5) + vary0(2)) };
 }
 
 // the field's skill words by its place on its own difficulty's ramp (equal sevenths), and its

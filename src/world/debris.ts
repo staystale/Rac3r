@@ -203,7 +203,7 @@ function partOff(car: DebrisCar, corner: number, add: number, endW: number,
  * @param corner the damage corner
  * @returns no door there
  */
-function hasNoDoor(car: DebrisCar, kind: string, corner: number): boolean {
+export function hasNoDoor(car: DebrisCar, kind: string, corner: number): boolean {
   const carId = car.spec?.id || '', row = doorsOf(carId);
   if (kind === 'panel') return doorAt(carId, corner) === null;
   // (a towed body's nose has no wings: its wheels are at the back - its mudguards)

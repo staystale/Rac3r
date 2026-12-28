@@ -18,6 +18,7 @@ import { pitInput } from './pitstop.ts';
 import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
+import { stepLapRec } from './laprec.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow, registerWarmFrame } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
@@ -27,6 +28,7 @@ import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
 import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
+import { FLY_PHASE_NAMES } from '../render/flyview.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
   hitchPlayerTrailer,
@@ -34,7 +36,7 @@ import {
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
 import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts';
-import { syncInstructionSilence } from '../missions/guidepause.ts';
+import { missionWaitsForCards, syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
@@ -159,6 +161,8 @@ function stepPlayerPart(inp: CarInput) {
   if (LEVEL.dakar) stepGates();   // the checkpoint gates (game/gates.ts)
   // GHOST CARS: record the lap / run, place the best's ghost (game/ghostrun.ts)
   stepGhost();
+  // ?laprec: the lap recorder reads the step (game/laprec.ts)
+  stepLapRec(inp);
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything
   // remembered as a road distance moves with it
   if (LEVEL.endless && !stepEndlessHighway()) return false;
@@ -224,6 +228,17 @@ const mayStep = (steps: number, simT0: number) => shared.acc >= PHYSICS_STEP_SEC
 export interface Frame { now: number; wallDt: number; frameMs: number; meterSim: number }
 
 /**
+ * Whether the sim stands still this frame: a card up, the pause menu, the fly-in's hold, a held
+ * race, or a mission waiting for its cards.
+ * @param held the loading screen or fly-in holds the race
+ * @returns true to take no step
+ */
+function isSimStopped(held: boolean): boolean {
+  return shared.guide.active || shared.paused || !!shared.flyHold
+    || (held && !rollsOnThroughFlyIn()) || missionWaitsForCards();
+}
+
+/**
  * The fixed-step sim loop: drains the accumulator in physics steps, up to MAX_STEPS.
  * @param inp this frame's input
  * @param wallDt the clamped wall-clock frame time in seconds
@@ -236,8 +251,7 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   const held = holdRace();
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
-  const stopped = shared.guide.active || shared.paused || shared.flyHold
-    || (held && !rollsOnThroughFlyIn());
+  const stopped = isSimStopped(held);
   // (a mission's instruction cards stand the game still, and silent: ?tcmissions2)
   syncInstructionSilence();
   if (stopped) shared.acc = 0;
@@ -306,7 +320,9 @@ function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
     gpu.mipmaps - (shared.meterMipmaps || 0), shared.mode === 'menu' ? 1 : 0, taps.ignored,
     Math.round(taps.handlerMs), Math.round(shared.warmMs || 0)];
   // (the GPU side, the layers, the fences - ui/gpustat.ts)
-  row.push(...takeFrameStats(shared.renderer.ctx.canvas));
+  row.push(...takeFrameStats(shared.renderer.ctx.canvas),
+    FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase),
+    shared.pacer.mode === 'free' ? 1 : 0);
   shared.reporter!.add(row);
   shared.warmMs = 0;
   shared.meterUploads = gpu.uploads;
@@ -333,7 +349,7 @@ export function renderFrame(frame: Frame) {
   const drawT0 = performance.now();
   try {
     shared.renderer.frame(game as unknown as RenderGame, frame.wallDt, frame.now / 1000);
-    if (shared.mode !== 'menu' && !shared.settings.skipLayers.has('hud')) {
+    if (shared.mode !== 'menu' && !game.calm && !shared.settings.skipLayers.has('hud')) {
       const hudT0 = statNow();
       shared.hud.draw(shared.renderer.ctx, game as unknown as HudGame, shared.renderer.W,
         shared.renderer.H,

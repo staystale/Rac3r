@@ -6,6 +6,7 @@
 // here move, all of them move together and an early event keeps its early pay and rivals however
 // long you spend on its step. Pure: no save, no DOM; node tests it (tools/repscalecheck.mjs).
 import { FIX } from '../core/fixes.ts';
+import { balanceRep } from './repfloor.ts';
 
 /**
  * The ladder's points: [the point of the career, the rep it comes at]. THE OWNER'S TO CHANGE. The
@@ -20,6 +21,8 @@ const END = 1000;
 const LINE: [number, number][] = [[0, 0], ...Object.values(REP_POINTS), [END, END]];
 // the reps worked out between the ladder's points are rounded to this
 const REP_ROUND = 10;
+// the share of the old rep a street race gives with ?earlyevents (the highway runs keep a half)
+const STREET_SHARE = 0.75;
 
 /**
  * A value read off the table, in straight lines between its points; past the end it runs on.
@@ -40,7 +43,8 @@ function readLine(value: number, from: 0 | 1): number {
  * @param rep the player's rep, or the rep an event opens at
  * @returns 0 the start .. 1000 the end game
  */
-export const careerPoint = (rep: number): number => (FIX.repladder ? readLine(rep, 1) : rep);
+export const careerPoint = (rep: number): number => (FIX.repladder
+  ? readLine(balanceRep(rep), 1) : balanceRep(rep));
 
 /**
  * The rep a point of the career comes at (for the numbers written on the first scale).
@@ -58,3 +62,12 @@ export const repAtPoint = (point: number): number => (FIX.repladder
  */
 export const offTrackRep = (rep: number): number => (FIX.repladder && rep > 0
   ? Math.max(1, Math.round(rep / 2)) : rep);
+
+/**
+ * The rep a street race gives: three quarters of the rep by the old rule with ?earlyevents (a win
+ * 5 to 8), else offTrackRep's half. The highway runs keep offTrackRep. A loss stays whole.
+ * @param rep the rep by the old rule
+ * @returns the rep given, at least 1 for any gain
+ */
+export const streetRep = (rep: number): number => (FIX.earlyevents && rep > 0
+  ? Math.max(1, Math.round(rep * STREET_SHARE)) : offTrackRep(rep));

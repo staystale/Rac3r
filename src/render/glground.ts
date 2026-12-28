@@ -353,6 +353,12 @@ function fieldCalls(parts: () => GlParts, state: SinkState) {
      */
     updateField(view: ShadeRect, widest: ShadeRect) { parts().field.update(view, widest); },
     /**
+     * Computes the field's missing chunks over a rectangle within its budget, drawing nothing.
+     * @param rect the rectangle, m
+     * @returns how many chunks of it are still missing
+     */
+    warmField(rect: ShadeRect): number { return parts().field.warm(rect); },
+    /**
      * The wear cells over a rectangle changed: the field's mask follows.
      * @param rect the rectangle, m
      */
@@ -494,6 +500,14 @@ export function createGlGround(screen: HTMLCanvasElement) {
       if (!state.frame) return;
       parts.painter.paint(state.frame, camera, { patches, count, palette });
       state.painted = true;
+    },
+    /** Lets go of all that was made from a 2D canvas (blank ones may have been handed over). */
+    dropPictures() {
+      for (const entry of parts.textures.values()) webgl.deleteTexture(entry.tex);
+      parts.textures.clear();
+      parts.painter.dropPictures();
+      colours.rgba.clear();
+      colours.probe = null;
     },
     ...shadeCalls(current, state),
     ...fieldCalls(current, state),

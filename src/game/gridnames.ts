@@ -3,6 +3,7 @@
 import { lcg } from '../core/random.ts';
 import { FIX } from '../core/fixes.ts';
 import { DRIVER_NAMES, STREET_NAMES } from '../drivernames.ts';
+import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
 
 /**
@@ -13,6 +14,9 @@ import type { GameCar } from './state.ts';
  * @returns the names, in grid order
  */
 export function dealDriverNames(count: number, seed: number): string[] {
+  // (?challenges: the names the card told, whole)
+  const told = shared.aiFront?.names;
+  if (told?.length) return Array.from({ length: count }, (unused, i) => told[i % told.length]);
   const rnd = lcg((seed * 13 + 7) >>> 0), out: string[] = [];
   // (?streetraces: the everyday street names join the pool)
   const all = FIX.streetraces ? [...DRIVER_NAMES, ...STREET_NAMES] : [...DRIVER_NAMES];
@@ -30,5 +34,7 @@ export function dealDriverNames(count: number, seed: number): string[] {
  * @param name its name, or undefined
  */
 export function giveDriverName(car: GameCar, name: string | undefined): void {
-  if (name) car.driverName = name;
+  if (!name) return;
+  car.driverName = name;
+  car.nameWhole = !!shared.aiFront?.names;
 }

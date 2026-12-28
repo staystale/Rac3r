@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { FIX } from '../core/fixes.ts';
 import { careerPoint } from './repscale.ts';
+import { moveRep, repAfter } from './repfloor.ts';
 import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
@@ -15,11 +16,17 @@ import { isEvent, payEvent, planRound, pointsOf, standingOf } from './eventrun.t
 import { noFacts } from './diamond.ts';
 import type { RoundFacts } from './diamond.ts';
 import { EVENTS } from './events.ts';
+import { isChallengeId, liveChallenge, moneyOfChallenge, noteChallenge, payChallenge }
+  from './challenge.ts';
+import type { ChallengeDef } from './challenge.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
 import type { EventVersion } from './eventrun.ts';
+import { addTickets } from './tickets.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
+import { lookOf, packLook, unpackLook, worseLook } from './hurtlook.ts';
+import type { HurtLook, LookRead } from './hurtlook.ts';
 import type { HighwayVersion } from './highwayrun.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
@@ -80,11 +87,15 @@ export function endOf(why: string | undefined, place: number, isStreetRace: bool
 }
 
 /** One fine, as its card said it: what it was and the pounds. */
-export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
+export interface Fine {
+  kind: 'camera' | 'bust'; what: string; amount: number; stars?: number;
+  mph?: number; why?: string[];   // ?ticketlog: a camera's speed, a bust's offences
+}
 
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
+  look: HurtLook | null;   // ?damagelook: the worst of each corner so far, as it looked
   mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   place: number;   // a street race's finishing place, 1-based (0: none)
   // a championship round: each rival's place by driver slot (0: did not finish)
@@ -93,12 +104,14 @@ export interface RunLedger {
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
   // a championship round: the diamond's facts (story/diamond.ts)
   facts: RoundFacts;
+  tickets: string[];   // ?ticketlog: the fines' tickets, in the order given (story/tickets.ts)
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
-  hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts() });
+  hurt: [0, 0, 0, 0], fines: [], stars: 0, look: null,
+  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts(),
+  tickets: [] });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -107,12 +120,14 @@ export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
  * @param car the owned car out
  * @param damage the car's damage fields
  */
-export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead): void {
+export function noteDamage(ledger: RunLedger, car: OwnedCar,
+  damage: DamageRead & LookRead): void {
   const hurt = hurtOf(damage);
   const cost = repairCost(car.carId, car.levels, hurt);
   ledger.repairs += cost;
   if (cost > 0) ledger.mends.push(cost);
   ledger.hurt = mostHurt(ledger.hurt, hurt);
+  if (FIX.damagelook) ledger.look = worseLook(ledger.look, lookOf(damage));
 }
 
 /**
@@ -183,6 +198,15 @@ function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize
 }
 
 /**
+ * The rep a run really moves: a loss stops at a rep of 0 (?repfloor: story/repfloor.ts).
+ * @param save the save
+ * @param rep the rep the run gives (minus: takes)
+ * @returns the rep it moves (?ticketlog and ?repfloor off: as asked)
+ */
+const repMoved = (save: StorySave, rep: number): number => (FIX.ticketlog
+  || FIX.repfloor ? repAfter(save.rep, rep) - save.rep : rep);
+
+/**
  * The settlement of a run, worked out and nothing changed.
  * @param save the save
  * @param version the run
@@ -207,9 +231,23 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  return { end, pay, loanShare, rep, ...timing,
+  return { end, pay, loanShare, rep: repMoved(save, rep), ...timing,
     repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
+}
+
+/**
+ * What a challenge pays for a place, as a round's plan.
+ * @param save the save
+ * @param def the challenge
+ * @param place your place, 1-based; 0 = did not finish
+ * @returns the prize and the rep
+ */
+function challengePlan(save: StorySave, def: ChallengeDef, place: number):
+{ prize: number; bonus: number; rep: number } {
+  const money = moneyOfChallenge(save, def);
+  return { prize: place === 1 ? money.prize : 0, bonus: 0,
+    rep: place === 1 ? money.rep : money.lossRep };
 }
 
 /**
@@ -222,14 +260,16 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
  */
 function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedger,
   end: RunEnd): Settlement {
-  const event = EVENTS.find((each) => each.id === version.eventId);
-  const plan = event ? planRound(save, event, version.round, ledger.place) : null;
+  const live = isChallengeId(version.eventId) ? liveChallenge(version.eventId) : undefined;
+  const event = live?.event ?? EVENTS.find((each) => each.id === version.eventId);
+  const plan = live ? challengePlan(save, live.def, ledger.place)
+    : event ? planRound(save, event, version.round, ledger.place) : null;
   const pay = end === 'finish' && plan ? plan.prize + plan.bonus : 0;
   const loanShare = loanCut(save, pay);
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  const series = event && plan ? seriesLines(save, event, version, ledger) : undefined;
+  const series = event && plan && !live ? seriesLines(save, event, version, ledger) : undefined;
   return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
     timeS: 0, targetS: 0, repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines,
     fineTotal, owed, after: owed ? money : money - cost, series };
@@ -288,15 +328,21 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
   if (version.isFirst) noteFirstTried(save);
+  // (the fines are charged now, paid or owed on the car: their tickets are kept)
+  if (ledger.tickets.length) save.tickets = addTickets(save.tickets, ledger.tickets);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
-    else if (isStreet(version)) payStreet(save, version, ledger.place);
+    else if (isStreet(version)) {
+      payStreet(save, version, ledger.place);
+      if (version.challenge) noteChallenge(save, version.challenge, ledger.place);
+    }
     else if (!isTrackDay(version)) payRun(save, version, ledger.timeS);
   }
-  else save.rep = Math.max(0, save.rep + settled.rep);
+  else moveRep(save, settled.rep);
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;
     car.hurt = mostHurt(car.hurt, ledger.hurt);
+    if (ledger.look) car.dents = packLook(worseLook(unpackLook(car.dents), ledger.look));
     return settled;
   }
   const cameras = ledger.fines.filter((fine) => fine.kind === 'camera');
@@ -315,6 +361,11 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
  * @param ledger the ledger (the places)
  */
 function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger): void {
+  const live = isChallengeId(version.eventId) ? liveChallenge(version.eventId) : undefined;
+  if (live) {
+    payChallenge(save, live.def, ledger.place);
+    return;
+  }
   const event = EVENTS.find((each) => each.id === version.eventId);
   if (event) {
     payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces, ledger.raceS,
@@ -348,5 +399,6 @@ export function repairOwed(save: StorySave, car: OwnedCar): boolean {
   moveMoney(save, 'Repairs - outstanding', -owed);
   delete car.owed;
   delete car.hurt;
+  delete car.dents;
   return true;
 }

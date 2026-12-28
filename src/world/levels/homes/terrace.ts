@@ -138,6 +138,7 @@ export const terraceScene: HomeScene = {
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...houses(), ...gardens(), ...neighbours(), ...trees()], barriers, lamps,
   bays: neighbourBays, hedge: () => [],
+  house: { x: -7.8, y: -17.5, w: 5.2, h: 9 },
   stand: STAND,
   view: { x: 0, y: 2, wantW: 64, wantH: 50, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

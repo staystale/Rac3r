@@ -5,6 +5,7 @@
 // it) or still going; the cues it wants are handed to the instructor (missions/instructor.ts).
 // THE NUMBERS are in the one table NUM below; those marked CHOICE are the owner's to set, the
 // others are the game's own (ai/driftScore.ts, ai/driftRun.ts, render/lamptypes.ts, measured).
+import { FIX } from '../core/fixes.ts';
 import type { CueIdea } from './instructorlines.ts';
 
 /** The four lessons' ids (the marks in save.done). */
@@ -41,27 +42,37 @@ export const NUM = {
   // fails); a dark object shows at SIGHT_M m (the lamps' reach, lamptypes.ts); the speed that
   // stops inside it on wet road with 1 s to react (measured 49 km/h); the nose stops between
   // STOP_NEAR_M and STOP_FAR_M behind the parked car's tail
-  LIGHTS_S: 5, LIGHTS_OFF_MAX_S: 1.5, SIGHT_M: 32, SAFE_MPS: 49 / 3.6, STOP_NEAR_M: 1,
+  LIGHTS_S: 5, LIGHTS_OFF_MAX_S: FIX.lessonpath ? 0.1 : 1.5,
+  SIGHT_M: 32, SAFE_MPS: 49 / 3.6, STOP_NEAR_M: 1,
   STOP_FAR_M: 14,
   // THE REBUILT LESSONS (?advlessons2), all CHOICE unless marked. SKID: at the white line at least
   // this fast, m/s (34 mph; the AE86 flat out from the top of the road is 39.6 mph there,
   // measured), the pedal over BRAKE_PEDAL within REACT_S after it, braking over this speed before
   // the line counts as too early, slides to catch
-  L1_LINE_MPS: 34 * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
+  // (?lessonpath: 35 mph, the one figure every line, card and sheet of the lesson says)
+  L1_LINE_MPS: (FIX.lessonpath ? 35 : 34) * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
   // HANDBRAKE: through the gate at least this fast, m/s (21 mph; the AE86 needs about 10 m/s to
   // turn 140 deg, measured), the handbrake counts over L2_PULL_MPS; the turn between L2_MIN_RAD
   // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line,
   // rad (60 deg); from the pull to the gate line out, s; the time for both turns, s; cones that
   // may fall; the s before the end the clock is called
-  L2_GATE_MPS: 9.5, L2_PULL_MPS: 9, L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
+  // (?lessonpath: 20 mph for both, the one figure the lesson says: a proper pull turns the AE86
+  // from 20 to 30 mph, measured, tools/scratch/n61-entry.mjs)
+  L2_GATE_MPS: FIX.lessonpath ? 20 * 0.44704 : 9.5,
+  L2_PULL_MPS: FIX.lessonpath ? 20 * 0.44704 : 9,
+  L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
   L2_OUT_S: 12, L2_TIME_S: 70, L2_CONES_MAX: 2, L2_WARN_S: 10,
   // DRIFT: the slide counts from this speed, m/s (30 km/h, as the first lesson's: in the real game
   // the S13 slides round the wider ring at 9 to 10 m/s, and with 40 km/h as the least the chain
   // held 1.2 to 2.0 s of the 4 in four tries), the cones that may fall of the 25
-  L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2,
+  // a car stood still this many s part-way round has stopped
+  L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2, L3_STALL_S: 1.5,
   // NIGHT LAP: the time allowed, s (1.15 times the game's own driver's clean lap), cones that may
-  // fall, m off the route that is lost, the box's size, m
-  L4_TIME_S: 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8, L4_BOX_WID_M: 4, L4_WARN_S: 20,
+  // fall, m off the route that is lost, the box's size, m past the box that is too far, m
+  // (?clearlessons: 120 s for the 600 m lap: calm 79 s, normal 67 s, quick 61 s in node)
+  L4_TIME_S: FIX.clearlessons ? 120 : 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8,
+  L4_BOX_WID_M: 4, L4_WARN_S: 20,
+  L4_PAST_BOX_M: 6,
 };
 
 /** Where things are on the Test Centre (m): the wet pan, the stop, the dark car. */
@@ -85,6 +96,10 @@ export interface LessonSample {
   dt: number; x: number; y: number; heading: number; vx: number; vy: number; yawRate: number;
   throttle: number; brake: number; handbrake: number; carLenM: number;
   lightsOn: boolean; isDark: boolean;
+  // (?lessonpath) the front axle's distance ahead of the car's middle, m
+  frontM?: number;
+  // (?clearlessons) the touches the car has had in the game (any hit of its body, however slow)
+  touches?: number;
   // (?advlessons2) the front wheels are locked by the brake
   frontLocked?: boolean;
   knocked: boolean[];   // the lesson's cones, in the order they are laid: you knocked it
@@ -93,8 +108,8 @@ export interface LessonSample {
 /** One line of the lesson's result. */
 export interface LessonLine { label: string; value: string; ok: boolean }
 
-/** Why a lesson failed, and the line the instructor says next. */
-export interface LessonFail { key: string; why: string; tip: CueIdea }
+/** Why a lesson was missed: the rule with its figures, the rule alone, the next try's tip. */
+export interface LessonFail { key: string; why: string; rule: string; tip: CueIdea }
 
 /** A lesson in progress. */
 export interface LessonState {
@@ -135,10 +150,13 @@ function held(state: LessonState, key: string, isOn: boolean, dt: number): numbe
   return state.mem[key];
 }
 
+// (the engine's rule: on its side or roof, missions/rolled.ts)
+const ROLLED: { why: string; tip: CueIdea } = { why: 'YOU ROLLED IT', tip: 'advRolled' };
+
 /**
  * ALL THE WAYS A LESSON FAILS, with what the sheet says and the tip the instructor opens the next
- * try with: one table, a tip for each lesson and each key (contact and reset are the engine's
- * rules).
+ * try with: one table, a tip for each lesson and each key (contact, reset and rolled are the
+ * engine's rules).
  */
 export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea }>> = {
   adv1: { spin: { why: 'YOU SPUN', tip: 'advSpun' },
@@ -146,27 +164,29 @@ export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea 
     late: { why: 'THE BRAKE CAME TOO LATE', tip: 'advLate' },
     cone: { why: 'YOU HIT A CONE', tip: 'advHitCone' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitSkid' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv2: { spun: { why: 'YOU SPUN ROUND', tip: 'advHbSpun' },
     short: { why: 'NOT ROUND AND AWAY', tip: 'advHbShort' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitHb' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv3: { spin: { why: 'YOU SPUN', tip: 'advSpun' }, lost: { why: 'YOU LOST IT', tip: 'advSpun' },
     cones: { why: 'TOO MANY CONES DOWN', tip: 'advDriftCones' },
     short: { why: 'THE SLIDE WAS NOT HELD LONG ENOUGH', tip: 'advDriftShort' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHitDrift' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
   adv4: { lights: { why: 'LIGHTS OFF', tip: 'advNoLights' },
     fast: { why: 'TOO FAST FOR YOUR LIGHTS', tip: 'advTooFast' },
     passed: { why: 'YOU DROVE PAST IT', tip: 'advPassed' },
     contact: { why: 'YOU HIT SOMETHING', tip: 'advHit' },
-    reset: { why: 'YOU USED RESET', tip: 'advReset' } },
+    reset: { why: 'YOU USED RESET', tip: 'advReset' }, rolled: ROLLED },
 };
 
 /** Ends the lesson as failed (the key is one of the lesson's in FAILS). */
 function fail(state: LessonState, key: string): void {
   const way = FAILS[state.id][key];
-  if (!state.fail && !state.done) state.fail = { key, why: way.why, tip: way.tip };
+  if (!state.fail && !state.done) {
+    state.fail = { key, why: way.why, rule: way.why, tip: way.tip };
+  }
 }
 
 /** Asks for a cue (the same idea at most once a second: the instructor has its own manners). */
@@ -203,7 +223,7 @@ function stepSlide(state: LessonState, sample: LessonSample, slip: number, speed
   if (calmS >= NUM.SKID_CALM_S) {
     mem.caught = 1;
     cue(state, 'advCaught');
-    cue(state, mem.stopped === 1 ? 'advAll' : 'advLine');
+    if (mem.stopped !== 1) cue(state, 'advLine');
   } else if (slideS >= NUM.SKID_LONG_S) {
     fail(state, mem.peak >= NUM.SPIN_RAD ? 'spin' : 'notcaught');
   } else forgetStall(state, speed, sample.dt);
@@ -249,7 +269,7 @@ function stepWetStop(state: LessonState, sample: LessonSample, speed: number): v
     mem.stopped = 1;
     mem.armed = 0;
     cue(state, mem.passed === 1 ? 'advStopOk' : 'advStopShort');
-    cue(state, mem.caught === 1 ? 'advAll' : 'advSlideNow');
+    if (mem.caught !== 1) cue(state, 'advSlideNow');
   }
 }
 

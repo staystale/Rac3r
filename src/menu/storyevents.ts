@@ -5,23 +5,28 @@ import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
-import { storyStore } from '../story/store.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { isNewEvent, markOpened, newCountOf } from '../story/newevents.ts';
+import { addNewRibbon } from './newribbon.ts';
 import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
 import {
   RUNG_ARDS, RUNG_GT, gateRepOf, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
-import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
+import { finishesOf, isSeasonDone, nextSeasonOf, recordOf } from '../story/eventrun.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
+import { isBlended } from '../story/fieldblend.ts';
 import { addEventTrophy } from './trophy.ts';
 import { carToDrive } from './storyhwrun.ts';
-import { carReasonOf } from '../story/runcosts.ts';
+import { groupReasonOf, shutReasonOf, suitableCars } from '../story/eventcar.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
-import { showSeriesCard, suitableCars } from './eventcard.ts';
+import { isTrophyHome } from './trophyhome.ts';
+import { driverWords, showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
+import { addChallengeRows } from './challengecard.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -37,7 +42,8 @@ const TRACK_DAYS: EventGroup = { name: 'TRACK DAY', kinds: ['trackday'],
 const GROUPS: EventGroup[] = [
   TRACK_DAYS,
   { name: 'GRASS TRACK', kinds: ['grass'], what: 'CHEAP CARS · MUD' },
-  { name: 'STOCK CARS', kinds: ['stock'], what: 'TARMAC OVALS · CONTACT' },
+  { name: 'STOCK CARS', kinds: ['stock'],
+    what: (FIX.grassovals ? '' : 'TARMAC ') + 'OVALS · CONTACT' },
   { name: 'HILL CLIMBS', kinds: ['hill'], what: 'SMALL ENGLISH HILLS' },
   { name: 'RALLIES', kinds: ['rally'], what: 'LOCAL FOREST STAGES FIRST' },
   { name: 'RALLYCROSS', kinds: ['rx'], what: 'CLUB RACES FIRST' },
@@ -95,15 +101,13 @@ const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolea
   !rowReasonOf(event, save) && !suitableCars(event, save?.owned ?? []).length;
 
 /**
- * Why an event's row is greyed: the licence, then the rep, then no car at all, then a car that
- * owes repairs (one reason, the same order as every other card; a car that does not fit is not
- * a reason: the row stays open with its tag).
+ * Why an event's row is greyed (story/eventcar.ts), for the car at home.
  * @param event the event
  * @param save the save
  * @returns the reason, or ''
  */
 const rowReasonOf = (event: StoryEvent, save: StorySave | null | undefined): string =>
-  lockReasonOf(event, save?.licences ?? [], gateRepOf(save)) || carReasonOf(carToDrive());
+  shutReasonOf(event, save, carToDrive());
 
 /**
  * The mark of an event none of your cars suits, on a row.
@@ -162,12 +166,18 @@ function roundsLine(event: StoryEvent): string {
  * An event button's lines, ONE FACT A LINE: rounds, bracket, field, entry, prize.
  * @param event the event
  * @param rep the player's rep
+ * @param save the save (none: a blended event's drivers go unnamed)
  * @returns the lines, one per \n
  */
-export function eventNoteOf(event: StoryEvent, rep: number): string {
+export function eventNoteOf(event: StoryEvent, rep: number, save?: StorySave | null): string {
   if (event.coming) return 'COMING';
   const money = eventMoney(event, rep), lines = [roundsLine(event), bracketWords(event)];
-  if (event.rivals) lines.push(event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  // (a blended event's drivers are dealt by round: ?allblend names the next one's, as its card)
+  if (event.rivals) {
+    const drivers = !isBlended(event) ? mixWords(event.mix)
+      : FIX.allblend && save ? driverWords(event, nextSeasonOf(save, event)) : '';
+    lines.push(event.rivals + ' RIVALS' + (drivers && ' · ' + drivers));
+  }
   if (!money.pay) {
     lines.push(event.kind === 'trackday' ? 'NO FEE · NO PRIZE · DAMAGE BILLED' : 'NO FIELD');
   } else lines.push('ENTRY ' + pounds(money.fee), 'WIN ' + pounds(money.pay.ladder[0]));
@@ -179,13 +189,14 @@ export function eventNoteOf(event: StoryEvent, rep: number): string {
  * @param group the type
  * @param list its events
  * @param save the save
+ * @param isShut the row is greyed
  * @returns the lines, one per \n
  */
 function groupNoteOf(group: EventGroup, list: StoryEvent[],
-  save: StorySave | null | undefined): string {
+  save: StorySave | null | undefined, isShut: boolean): string {
   const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const open = list.filter((each) => !rowReasonOf(each, save)).length;
+  const open = isShut ? 0 : list.filter((each) => !rowReasonOf(each, save)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -225,13 +236,14 @@ export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void)
 function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
   const save = storyStore().save;
   const list = eventsOf(group);
-  const reasons = list.map((each) => rowReasonOf(each, save));
-  const locked = reasons.every((why) => why) ? reasons[0] : '';
-  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
+  const locked = groupReasonOf(list, save, carToDrive());
+  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save, !!locked),
     () => showEventGroup(menu, group, list, back), locked);
-  // (the type is marked when not one of its open events has a car)
-  const open = list.filter((each) => !rowReasonOf(each, save));
-  if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
+  // (the type is marked when no car of yours, whole or damaged, suits an event you may enter)
+  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gateRepOf(save)));
+  if (!locked && open.every((each) => lacksCar(each, save))) markNoCar(row);
+  const fresh = FIX.newevents ? newCountOf(save, list) : 0;
+  if (fresh) addNewRibbon(row, fresh);
 }
 
 /**
@@ -264,16 +276,22 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   const panel = pane(menu, true), save = storyStore().save, rep = save?.rep ?? 0;
   addElement(panel, 'h2', group.name);
   addElement(panel, 'div', group.what + '. PICK ONE FOR ITS FULL CONDITIONS.', 'sub');
+  // (?challenges: the locals' challenges first, in the types that have them)
+  if (FIX.challenges && list.length && !group.kinds.includes('skill')) {
+    addChallengeRows(menu, panel, { name: group.name, slug: list[0].kind, events: list,
+      firstRep: Math.min(...list.map(opensAt)) }, () => showEventGroup(menu, group, list, back));
+  }
   for (const event of list) {
     const record = save ? recordOf(save, event.id) : undefined;
     const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
-    const note = eventNoteOf(event, rep) + (past.top ? '\nYOUR BEST P' + past.top
+    const note = eventNoteOf(event, rep, save) + (past.top ? '\nYOUR BEST P' + past.top
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
       rowReasonOf(event, save));
     if (lacksCar(event, save)) markNoCar(row);
     addEventTrophy(row, past.top, event, 'big');
+    if (FIX.newevents && isNewEvent(save, event)) addNewRibbon(row);
   }
   addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);
@@ -292,7 +310,9 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
   if (!save || !record) return false;
   if (isSeasonDone(record, event)) {
     // (the series' trophy is presented first; ?trophyset)
-    presentSeasonEnd(menu, event.id, () => showFinalCard(menu, event, record, home));
+    // (?trophyhome showed it at ACCEPT already)
+    const final = () => showFinalCard(menu, event, record, home);
+    if (isTrophyHome()) final(); else presentSeasonEnd(menu, event.id, final);
     return true;
   }
   const series = activeSeries(save);
@@ -307,18 +327,22 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
  * @param eventId the event
  * @param back EVENTS again
  * @param home shows the home (?onerun: where the final card of a finished series goes)
+ * @returns the final card of a finished series is shown (or its trophy, then it)
  */
 export function openEventCard(menu: Menu, eventId: string, back: () => void,
-  home?: () => void): void {
+  home?: () => void): boolean {
   const event = EVENTS.find((each) => each.id === eventId);
-  if (FIX.onerun && event && afterRound(menu, event, home ?? back)) return;
+  if (FIX.onerun && event && afterRound(menu, event, home ?? back)) {
+    return !activeSeries(storyStore().save!);
+  }
   const group = GROUPS.find((each) => event && each.kinds.includes(event.kind));
   if (!event || !group) {
     back();
-    return;
+    return false;
   }
   const list = eventsOf(group);
   showEventDetail(menu, event, () => showEventGroup(menu, group, list, back));
+  return false;
 }
 
 /**
@@ -329,6 +353,8 @@ export function openEventCard(menu: Menu, eventId: string, back: () => void,
  * @param back EVENTS again
  */
 export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void): void {
+  // (the ribbon goes for good once the card is opened, from any way in)
+  if (FIX.newevents && markOpened(storyStore().save, event.id)) autoSave();
   if (event.kind === 'trackday') showTrackDay(menu, back);
   else showSeriesCard(menu, event, back);
 }

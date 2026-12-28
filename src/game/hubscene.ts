@@ -5,6 +5,7 @@
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
 import { homeScene, homeRackSpots } from '../world/levels/homes/scene.ts';
+import { wearLook } from '../hurtwear.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
@@ -12,7 +13,7 @@ import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
 import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
-import { canFlyFields, dropFields, flyInFields, flyOutFields } from './flyfields.ts';
+import { canFlyFields, dropFields, flyInFields, flyOutFields, settleFlyTail } from './flyfields.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 
 /** A rectangle of the screen, css px. */
@@ -237,6 +238,7 @@ export function endHub(): void {
   free = null;
   put(null);
   game.car.exhaustFloor = undefined;
+  wearLook(game.car, null);
   releaseCar(game.car);
 }
 
@@ -351,6 +353,7 @@ function worldEdgePx(way: number, centreY: number, ppm: number): number {
  * @param arrived called when the scenery covers the screen
  */
 export function flyOut(way: number, arrived: () => void): void {
+  settleFlyTail();
   if (canFlyFields()) {
     flyOutFields(fieldsPlan(way), arrived);
     return;

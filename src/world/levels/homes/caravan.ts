@@ -3,8 +3,8 @@
 // storyhubdress.ts; this file adds the pitches' pads and kerbs, the paint, the puddles and the
 // hump, and hands the lot to the shared builder as one HomeScene.
 import { SURFACES } from '../../surfaces.ts';
-import { ISLAND_Y, SITE, EXIT, PARK_FLOOR, siteRoad, myPitch, southRowX, northRowX, islandRowX,
-  rackSpots, homeYard } from '../storyhubmap.ts';
+import { ISLAND_Y, SITE, STATIC, EXIT, PARK_FLOOR, siteRoad, myPitch, southRowX, northRowX,
+  islandRowX, rackSpots, homeYard } from '../storyhubmap.ts';
 import { hedgeBeds, neighbourBays, parkLamps, parkProps } from '../storyhubdress.ts';
 import type { Barrier, Cover, Paint, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
@@ -69,6 +69,8 @@ export const caravanScene: HomeScene = {
   zones, paint, covers: COVERS,
   bumps: () => [{ kind: 'table', x: -20, y: SITE.y1, rot: 0, len: 3, wid: SITE.widthM, h: 0.1 }],
   props: parkProps, barriers: kerbs, lamps: parkLamps, bays: neighbourBays, hedge: hedgeBeds,
+  house: { get x() { return myPitch().caravan.x; }, get y() { return myPitch().caravan.y; },
+    w: STATIC.long, h: STATIC.wide },
   stand: { get noseX() { return myPitch().noseX; }, get y() { return myPitch().y; } },
   view: { get x() { return myPitch().pad.x + LOOK_EAST_M; }, get y() { return myPitch().pad.y; },
     wantW: WANT_M.w, wantH: WANT_M.h },

@@ -1,50 +1,105 @@
 // missions/lessoncore.ts - WHAT THE REBUILT LESSONS' READERS SHARE (?advlessons2): the counters,
 // the cue asker, the ways a lesson fails (each with the tip the next try opens with) and the
-// reading of the car's slide. PURE: no imports from the game (the node check runs the readers).
-import type { LessonFail, LessonSample, LessonState } from './advanced.ts';
+// reading of the car's slide. PURE: numbers only are imported (the node check runs the readers).
+import { FIX } from '../core/fixes.ts';
+import { NUM } from './advanced.ts';
+import type { LessonSample, LessonState } from './advanced.ts';
 import type { CueIdea } from './instructorlines.ts';
 import type { LessonId } from './advanced.ts';
 
-/** ALL THE WAYS A REBUILT LESSON FAILS: what the sheet says and the tip the next try opens with. */
-export const LESSON_FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea }>> = {
-  adv1: { early: { why: 'YOU BRAKED BEFORE THE LINE', tip: 'lesTipEarly' },
-    slow: { why: 'TOO SLOW AT THE LINE', tip: 'lesTipSlow' },
-    late: { why: 'THE BRAKE CAME TOO LATE', tip: 'lesTipLate' },
-    cone: { why: 'YOU HIT THE CONE', tip: 'lesTipCone' },
-    barrier: { why: 'YOU WENT PAST THE BARRIER', tip: 'lesTipBarrier' },
-    spin: { why: 'YOU SPUN', tip: 'lesTipSpun' },
-    notcaught: { why: 'THE SLIDE WAS NOT CAUGHT', tip: 'lesTipCaught' },
-    contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
-    reset: { why: 'YOU USED RESET', tip: 'lesTipReset' } },
-  adv2: { way: { why: 'THE WRONG WAY ROUND', tip: 'lesTipWay' },
-    spun: { why: 'YOU SPUN TOO FAR', tip: 'lesTipSpun' },
-    out: { why: 'NOT OUT OF THE GATE', tip: 'lesTipOut' },
-    time: { why: 'OUT OF TIME', tip: 'lesTipTime' },
-    cones: { why: 'TOO MANY CONES DOWN', tip: 'lesTipCone' },
-    contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
-    reset: { why: 'YOU USED RESET', tip: 'lesTipReset' } },
-  adv3: { spin: { why: 'YOU SPUN', tip: 'lesTipLost' },
-    lost: { why: 'YOU LOST IT', tip: 'lesTipLost' },
-    cones: { why: 'TOO MANY CONES DOWN', tip: 'lesTipCone' },
-    short: { why: 'THE SLIDE WAS NOT HELD LONG ENOUGH', tip: 'lesTipShort' },
-    contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
-    reset: { why: 'YOU USED RESET', tip: 'lesTipReset' } },
-  adv4: { lights: { why: 'LIGHTS OFF', tip: 'lesTipLights' },
-    time: { why: 'OUT OF TIME', tip: 'lesTipTime' },
-    cones: { why: 'TOO MANY CONES DOWN', tip: 'lesTipCone' },
-    lost: { why: 'OFF THE ROUTE', tip: 'lesTipTime' },
-    box: { why: 'PAST THE BOX', tip: 'lesTipBox' },
-    contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
-    reset: { why: 'YOU USED RESET', tip: 'lesTipReset' } },
+/** One way a lesson fails: the rule broken, its figure (the card and the sheet show both). */
+interface FailWay { why: string; limit?: string; tip: CueIdea }
+
+const DEG_PER_RAD = 180 / Math.PI;
+/** m/s in a mile an hour. */
+export const MPS_PER_MPH = 0.44704;
+
+// the ways the engine's own rules end any lesson
+const TOUCH_FAILS: Record<string, FailWay> = {
+  contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
+  reset: { why: 'YOU USED RESET', tip: 'lesTipReset' },
+  rolled: { why: 'YOU ROLLED IT', tip: 'lesTipRolled' },
+  // (?clearlessons: every lesson ends at once outside its area, missions/lessonarea.ts)
+  ...(FIX.clearlessons ? { area: { why: 'YOU LEFT THE AREA', tip: 'lesTipArea' as const } } : {}),
 };
 
-/** @returns the lesson's fail of a key (the table above), for the tip the engine's rules give */
-export const failOf = (lessonId: LessonId, key: string): LessonFail => ({ key,
-  why: LESSON_FAILS[lessonId][key].why, tip: LESSON_FAILS[lessonId][key].tip });
+/**
+ * ALL THE WAYS A REBUILT LESSON FAILS: the rule in plain words with its limit from the numbers
+ * the reader judges by, and the tip the next try opens with when nothing nearer was seen.
+ */
+export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
+  adv1: { early: { why: 'YOU BRAKED BEFORE THE LINE', tip: 'lesTipEarly' },
+    slow: { why: 'TOO SLOW AT THE LINE', limit: 'MIN ' + Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH)
+      + ' MPH', tip: FIX.lessonpath ? 'lesTipPathSlow' : 'lesTipSlow' },
+    late: { why: 'THE BRAKE CAME TOO LATE', limit: 'MAX ' + NUM.REACT_S + ' S AFTER THE LINE',
+      tip: 'lesTipLate' },
+    cone: { why: FIX.clearlessons ? 'YOU HIT A CONE' : FIX.lessonpath ? 'YOU HIT THE CONES'
+      : 'YOU HIT THE CONE', tip: FIX.lessonpath
+      ? 'lesTipPathCone' : 'lesTipCone' },
+    ...(FIX.lessonpath ? { path: { why: 'YOU LEFT THE PATH', tip: 'lesTipPath' as const } } : {}),
+    barrier: { why: 'YOU WENT PAST THE BARRIER', tip: 'lesTipBarrier' },
+    spin: { why: 'YOU SPUN', tip: 'lesTipSpun' },
+    notcaught: { why: 'THE SLIDE WAS NOT CAUGHT', limit: 'MAX ' + NUM.SKID_LONG_S + ' S',
+      tip: 'lesTipCaught' }, ...TOUCH_FAILS },
+  adv2: { way: { why: 'THE WRONG WAY ROUND', tip: 'lesTipWay' },
+    spun: { why: 'YOU SPUN TOO FAR', limit: 'MAX ' + Math.round(NUM.L2_MAX_RAD * DEG_PER_RAD)
+      + ' DEG', tip: 'lesTipTooFar' },
+    out: { why: 'NOT OUT OF THE GATE', limit: 'MAX ' + NUM.L2_OUT_S + ' S FROM THE PULL',
+      tip: 'lesTipOut' },
+    nose: { why: 'NOT OUT NOSE FIRST', limit: 'MAX ' + Math.round(NUM.L2_OUT_RAD * DEG_PER_RAD)
+      + ' DEG OFF', tip: 'lesTipNose' },
+    time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.L2_TIME_S + ' S', tip: 'lesTipHbTime' },
+    cones: { why: 'TOO MANY CONES DOWN', limit: 'MAX ' + NUM.L2_CONES_MAX, tip: 'lesTipHbCone' },
+    ...TOUCH_FAILS },
+  adv3: { spin: { why: 'YOU SPUN', limit: 'MAX ' + NUM.DRIFT_SPIN_S + ' S', tip: 'lesTipLost' },
+    lost: { why: 'YOU STOPPED', limit: 'MAX ' + NUM.L3_STALL_S + ' S', tip: 'lesTipStall' },
+    cones: { why: 'TOO MANY CONES DOWN', limit: 'MAX ' + NUM.L3_CONES_MAX,
+      tip: 'lesTipDriftCone' },
+    short: { why: 'THE SLIDE WAS NOT HELD LONG ENOUGH', limit: 'MIN ' + NUM.DRIFT_CHAIN_S + ' S',
+      tip: 'lesTipShort' },
+    time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.DRIFT_TIMEOUT_S + ' S',
+      tip: 'lesTipDriftTime' }, ...TOUCH_FAILS },
+  adv4: { lights: { why: 'LIGHTS OFF', limit: 'ON BY ' + NUM.LIGHTS_S + ' S', tip: 'lesTipLights' },
+    time: { why: 'OUT OF TIME', limit: 'MAX ' + NUM.L4_TIME_S + ' S',
+      tip: FIX.clearlessons ? 'lesLapTime' : 'lesTipTime' },
+    cones: { why: 'TOO MANY CONES DOWN', limit: 'MAX ' + NUM.L4_CONES_MAX,
+      tip: 'lesTipNightCone' },
+    lost: { why: 'OFF THE ROUTE', limit: 'MAX ' + NUM.L4_LOST_M + ' M', tip: 'lesTipRoute' },
+    box: { why: 'PAST THE BOX', limit: 'MAX ' + NUM.L4_PAST_BOX_M + ' M', tip: 'lesTipBox' },
+    ...TOUCH_FAILS },
+};
 
-/** Ends the lesson as failed (the first way counts). */
-export function failLesson(state: LessonState, key: string): void {
-  if (!state.fail && !state.done) state.fail = failOf(state.id, key);
+// (?clearlessons: the ways the rebuilt lessons no longer have: lesson 1's slides and barrier, the
+// path, lesson 4's cones and stray)
+if (FIX.clearlessons) {
+  for (const key of ['late', 'notcaught', 'barrier', 'spin', 'path']) delete LESSON_FAILS.adv1[key];
+  for (const key of ['cones', 'lost']) delete LESSON_FAILS.adv4[key];
+}
+
+/**
+ * A way of failing as the card and the end sheet write it.
+ * @param lessonId the lesson
+ * @param key the way
+ * @param got what the run did against the limit, with its unit (the sheet's; none on the card)
+ * @returns the rule, then what was done, then the limit
+ */
+export const failText = (lessonId: LessonId, key: string, got?: string): string => {
+  const { why, limit } = LESSON_FAILS[lessonId][key];
+  return [why, got, limit].filter(Boolean).join(' \u00b7 ');
+};
+
+/**
+ * Ends the lesson as failed (the first way counts).
+ * @param state the lesson (changed)
+ * @param key the way, of LESSON_FAILS
+ * @param nearTip the tip for a run that had part of it right, or null for the way's own
+ * @param got what the run did against the limit, with its unit
+ */
+export function failLesson(state: LessonState, key: string, nearTip: CueIdea | null = null,
+  got?: string): void {
+  if (state.fail || state.done) return;
+  const way = LESSON_FAILS[state.id][key];
+  state.fail = { key, why: failText(state.id, key, got), rule: way.why, tip: nearTip ?? way.tip };
 }
 
 /**
@@ -60,6 +115,18 @@ export function say(state: LessonState, idea: CueIdea, isUrgent = false, againS 
   state.mem[key] = state.t;
   state.cues.push({ idea, isUrgent });
 }
+
+// s before a coaching line is asked for again while the car still shows it
+const COACH_AGAIN_S = 1;
+
+/**
+ * Asks for a COACHING line (part of it is right: what is, and the one next thing), again each
+ * COACH_AGAIN_S while it still holds: the instructor says it when he is free, or not at all.
+ * @param state the lesson (its cues grow)
+ * @param idea the line (lesNear...)
+ */
+export const coach = (state: LessonState, idea: CueIdea): void =>
+  say(state, idea, false, COACH_AGAIN_S);
 
 /**
  * Counts a time a condition holds in a row.

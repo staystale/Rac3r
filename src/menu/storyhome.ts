@@ -8,12 +8,16 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
+import { showUnlocks } from './unlockcard.ts';
+import { showCareerOver, showRepWarning } from './repcards.ts';
+import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, followView, placeCarTaps, placeGroupTap, placeTap } from
-  './homecartaps.ts';
+import { addCarTaps, addHouseTap, followView, houseOutline, placeCarTaps, placeGroupTap,
+  placeHouseTap, placeTap } from './homecartaps.ts';
+import { showTrophyRoom } from './trophyroom.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { allStackRings, carOutline } from './tyremiddle.ts';
 import { showTyreScreen } from './tyrescreen.ts';
@@ -27,6 +31,9 @@ import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
 import { showBetweenRounds } from './betweenrounds.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
+import { EVENTS } from '../story/events.ts';
+import { newCountOf } from '../story/newevents.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { startHome } from '../story/homes.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
@@ -36,7 +43,8 @@ import type { HomeWays } from './storyscreens.ts';
 let homeRefit: (() => void) | null = null;
 
 /** What story.ts gives the home: its two screens that are not the home's own. */
-export interface HomeMore { code: () => void; restart: () => void }
+// (startAgain: a new career at once, after CAREER OVER)
+export interface HomeMore { code: () => void; restart: () => void; startAgain: () => void }
 
 // px: the caption's height (it sits under the scene's free area), the strip's
 const CAPTION_PX = 58;
@@ -51,7 +59,7 @@ function ways(menu: Menu): HomeWays {
   const mine = held!;
   return { home: () => {
     renderHome(menu);
-    showMilestone(menu);
+    tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };
 }
 
@@ -86,18 +94,41 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     const card = menu.eventCard;
     menu.eventCard = null;
     comeHome(menu, () => {
-      if (advert) advert();
+      let isFinal = false;
+      if (isCareerOver(storyStore().save)) renderHome(menu);
+      else if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
       else if (dest === 'driving' || dest === 'advanced' || dest === 'ards') {
         showLicenceSub(menu, ways(menu), dest);
       }
       else if (dest === 'event' && card) {
-        openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
+        isFinal = openEventCard(menu, card, () => showEvents(menu, ways(menu)), ways(menu).home);
       } else renderHome(menu);
-      showMilestone(menu);
+      // (a series' last card first: its DONE goes home, and the news is told there)
+      if (!isFinal) tellNews(menu);
     }, false);
   };
-  comeHome(menu, () => renderHome(menu));
+  comeHome(menu, () => {
+    renderHome(menu);
+    showRepWarning(menu);
+  });
+}
+
+/**
+ * The news of the career over the screen now shown: what has unlocked (with a career step in the
+ * same card), else a milestone; a rep below 0 after them, never on top of the unlock card.
+ * (?onerun, ?newevents) A championship under way holds the news until it is over: nothing is
+ * marked as told, so the next call tells all of it. A rep below 0 does not wait.
+ */
+function tellNews(menu: Menu): void {
+  const save = storyStore().save;
+  if (FIX.newevents && FIX.onerun && save && activeSeries(save)) {
+    showRepWarning(menu);
+    return;
+  }
+  if (FIX.newevents && showUnlocks(menu, ways(menu))) return;
+  showMilestone(menu);
+  showRepWarning(menu);
 }
 
 /**
@@ -156,7 +187,7 @@ function addCaption(menu: Menu): HTMLElement {
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null }): void {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -178,6 +209,10 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   const hub = menu.api.hub!, spot = shownCar() ? hub.vehicleAt() : middle;
   placeTap(pieces.tap, spot, TAP_CAR);
   placeCarTaps(menu, pieces.carTaps);
+  if (pieces.house) {
+    placeHouseTap(menu, pieces.house);
+    pieces.house.hidden = pieces.house.hidden || overlapsBox(pieces.house, pieces.menuBox);
+  }
   if (pieces.stack) {
     placeGroupTap(menu, pieces.stack.zone, pieces.stack.count);
     pieces.stack.zone.hidden = pieces.stack.zone.hidden
@@ -194,8 +229,9 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
 
 /**
  * The taps over the scene: your vehicle (or, with ?homecars, every parked car), and with
- * ?tyrescreens one over the group of tyre stacks that opens the TYRE RACK; cars and stacks flicker
- * white when tapped, then act (the flicker is 0.2 s). Zones show nothing at rest or pressed.
+ * ?tyrescreens one over the group of tyre stacks that opens the TYRE RACK, and with
+ * ?trophyhome one over the house (the trophy room); each flickers white when tapped, then acts
+ * (the flicker is 0.2 s). Zones show nothing at rest or pressed.
  * @param menu the menu context
  * @param ways what the home opens and whether a car stands
  * @param ways.garage opens the garage
@@ -206,7 +242,7 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
  */
 function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; hasCar: boolean;
   menuBox: HTMLElement }): { tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null } {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null } {
   const isNew = FIX.tyrescreens;
   const flicker = isNew ? addFlickerLayer(menu.root, () => opts.menuBox.isConnected) : null;
   if (isNew) ensureTyreStyle();
@@ -229,7 +265,10 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
   }) : [];
   if (isNew) carTaps.forEach((zone) => zone.classList.add('tytap'));
   if (carTaps.length) tap.remove();
-  return { tap, carTaps, stack };
+  const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () =>
+    flickerThen(houseOutline(menu), () => showTrophyRoom(menu, () => renderHome(menu)))) : null;
+  if (isNew) house?.classList.add('tytap');
+  return { tap, carTaps, stack, house };
 }
 
 /**
@@ -257,9 +296,15 @@ function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: 
 function renderHome(menu: Menu): void {
   ensureHubStyle();
   // (?onerun: a championship under way is the only screen until it is finished or bailed out)
-  const save = storyStore().save, series = FIX.onerun && save ? activeSeries(save) : null;
+  const save = storyStore().save;
+  // (?repfloor: a career that has ended has no home, only a new career)
+  if (isCareerOver(save)) {
+    showCareerOver(menu, held!.more.startAgain, held!.out);
+    return;
+  }
+  const series = FIX.onerun && save ? activeSeries(save) : null;
   if (series) {
-    showBetweenRounds(menu, series, () => renderHome(menu));
+    showBetweenRounds(menu, series, ways(menu).home);
     return;
   }
   const hub = menu.api.hub!, mine = held!;
@@ -273,8 +318,10 @@ function renderHome(menu: Menu): void {
     hub.zoomOut();
     comeHome(menu, () => renderHome(menu));
   }));
-  rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way),
-    'cat go big pick');
+  const eventsRow = rowButton(menu, menuBox, 'EVENTS', eventsNext(),
+    () => showEvents(menu, way), 'cat go big pick');
+  const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
+  if (fresh) addNewRibbon(eventsRow, fresh, true);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
@@ -292,7 +339,7 @@ function renderHome(menu: Menu): void {
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
   const tap = taps.tap, carTaps = taps.carTaps;
-  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack };
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house: taps.house };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));

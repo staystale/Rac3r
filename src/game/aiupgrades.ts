@@ -16,13 +16,24 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
+import { roadIdOf } from '../raceversions.ts';
+import { heldToBands, strongestBuild } from '../story/legalbuild.ts';
+import type { Build } from '../story/legalbuild.ts';
+import type { LimitStat } from '../story/events.ts';
+import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
+import { kwAtFigure, paceFigure, partsWorth } from '../story/carpace.ts';
+import type { Ground } from '../story/carpace.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
+import type { RivalLivery } from '../rivallooks.ts';
 
-/** A field's upgrades: each car's steps over stock, and how many (from the front) have one more. */
-export interface AiUp { steps: number; ahead: number }
+/**
+ * A field's upgrades: each car's steps over stock, how many (from the front) have one more, and
+ * whether a car's ENGINE is held where one more level would make it a car of another class.
+ */
+export interface AiUp { steps: number; ahead: number; inClass?: boolean }
 
 /**
  * A field's FRONT RUNNERS (?frontrunners; story/frontrunners.ts): the places they hold, the quicker
@@ -32,8 +43,20 @@ export interface AiUp { steps: number; ahead: number }
 export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
+  suspension?: number;   // ?statlimits: the event's limits on these two (instead of steps)
+  drivetrain?: number;
+  aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
+  ground?: Ground;   // ?allblend: aims are figures on this ground (story/carpace.ts), not kW
+  pool?: string[];   // ?allblend: the cars the field is dealt from
+  bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
+  names?: string[];   // ?challenges: the field's driver names, by place, as the card told them
+  liveries?: RivalLivery[];   // ?challenges: their looks, and their race numbers, as the card shows
+  nums?: number[];
 }
+
+// the stats an even build raises together
+const LIMIT_STATS: readonly LimitStat[] = ['engine', 'body', 'suspension', 'drivetrain'];
 
 /** An event's spec: the levels it allows, bottom and top, for the stats it limits. */
 export type EventSpec = Partial<Record<StatName, [number, number]>>;
@@ -101,6 +124,18 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 }
 
 /**
+ * A car's levels with its ENGINE lowered until it is still a car of its own road class.
+ * @param carId the roster id
+ * @param levels its levels
+ * @returns the levels
+ */
+export function heldInClass(carId: string, levels: CarLevels): CarLevels {
+  const least = stockLevels(carId)?.engine ?? LEVEL_MIN, held = { ...levels };
+  while (held.engine > least && racingClassOf(carId, held) !== carClassOf(carId)) held.engine--;
+  return held;
+}
+
+/**
  * A car's levels with extra SUSPENSION and DRIVETRAIN levels (?rivalmix2).
  * @param levels the levels
  * @param steps the levels added (none: as they are)
@@ -131,6 +166,139 @@ function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels
   return levels;
 }
 
+// (a road car is a series' car only upgraded: seriesspec.ts fitsBand)
+const leastRoad = (stock: CarLevels): CarLevels => ({ ...stock,
+  engine: Math.min(LEVEL_MAX, stock.engine + 1) });
+
+/**
+ * The power to weight at which a car meets a place's aim.
+ * @param front the field
+ * @param carId the roster id
+ * @param aim the aim
+ * @returns kW per tonne
+ */
+const kwOf = (front: AiFront, carId: string, aim: number): number => (front.ground
+  ? kwAtFigure(carId, aim, front.ground) : aim);
+
+/**
+ * A road-car field's levels for one car: a front runner's up to the series band's top, the rest
+ * stock; ?allblend: every car up to its own figure in the band.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param index the car's place in the field
+ * @returns the levels, or null (its stock)
+ */
+function roadLevelsFor(front: AiFront, carId: string, stock: CarLevels, index: number):
+  CarLevels | null {
+  const isFront = front.slots.includes(index), steps = isFront ? front.steps : 0;
+  if (front.aims) {
+    const most = Math.min(front.bandHigh!, kwOf(front, carId, front.aims[index]));
+    return withSteps(fitToBand(carId, leastRoad(stock), most), steps);
+  }
+  return isFront ? withSteps(fitToBand(carId, stock, front.bandHigh!), steps) : null;
+}
+
+/**
+ * A blended field's build of a car (?fieldblend): the strongest up to a power to weight that is
+ * within the event's limit and still one of its classes.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param most kW per tonne at most
+ * @returns the build (none: its stock)
+ */
+const blendBuild = (front: AiFront, carId: string, stock: CarLevels, most: number) =>
+  strongestBuild(carId, stock, { bands: front.bands ?? [], engine: front.engine ?? 0,
+    body: front.body ?? 0, most })
+    ?? { levels: stock, kwPerTonne: specAt(carId, stock)?.kwPerTonne ?? 0 };
+
+// how many levels past the even part ENGINE and BODY may go to make up the last of a figure
+const PAST_EVEN = 1;
+
+/**
+ * The highest DRIVETRAIN level a rival may have: the event's limit, held under the one at which the
+ * car would get its race version's driven wheels (another class of car on the same grid).
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param limit the event's limit
+ * @returns the level
+ */
+function drivetrainTop(carId: string, stock: CarLevels, limit: number): number {
+  const driveAt = (drivetrain: number) => specAt(carId, { ...stock, drivetrain })?.drive;
+  let top = Math.max(stock.drivetrain, limit);
+  while (top > stock.drivetrain && driveAt(top) !== driveAt(stock.drivetrain)) top--;
+  return top;
+}
+
+/** One step from stock to an event's limit: the levels all four stats are at, what the last two
+ * are worth and the figure of the strongest build of the event's classes inside them. */
+interface EvenStep { tops: CarLevels; worth: number; figure: number }
+// each car's steps for an event's limits (a figure costs a few ms on a phone, so they are kept)
+const EVEN_STEPS = new Map<string, EvenStep[]>();
+
+/**
+ * A car's strongest build with ENGINE and BODY no higher than a step's levels.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param tops the step's levels
+ * @param most kW per tonne at most
+ * @returns the build, or null when none is one of the event's classes
+ */
+const buildWithin = (front: AiFront, carId: string, stock: CarLevels, tops: CarLevels,
+  most: number): Build | null => strongestBuild(carId, stock, { bands: front.bands ?? [],
+  engine: tops.engine, body: tops.body, most });
+
+/**
+ * A car's steps from stock to an event's limit, all four stats the same part of their way.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @returns the steps, stock first
+ */
+function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
+  const { engine = 0, body = 0, suspension = 0, drivetrain = 0, ground = 'tarmac' } = front;
+  const key = [carId, engine, body, suspension, drivetrain, ground, ...front.bands ?? []].join();
+  const kept = EVEN_STEPS.get(key);
+  if (kept) return kept;
+  const limit: CarLevels = { ...stock, engine, body, suspension,
+    drivetrain: drivetrainTop(carId, stock, drivetrain) };
+  const roomOf = (stat: LimitStat) => Math.max(0, limit[stat] - stock[stat]);
+  const many = Math.max(1, ...LIMIT_STATS.map(roomOf));
+  const steps = Array.from({ length: many + 1 }, (unused, step): EvenStep => {
+    const tops = { ...stock };
+    for (const stat of LIMIT_STATS) tops[stat] += Math.round(roomOf(stat) * step / many);
+    const worth = partsWorth(carId, tops, ground);
+    const kwPerTonne = buildWithin(front, carId, stock, tops, Infinity)?.kwPerTonne
+      ?? specAt(carId, stock)?.kwPerTonne ?? 0;
+    return { tops, worth, figure: paceFigure(carId, kwPerTonne, ground) * worth };
+  });
+  EVEN_STEPS.set(key, steps);
+  return steps;
+}
+
+/**
+ * A graded field's build of a car with all four limited stats (?statlimits): all of them the same
+ * part of the way from stock to the event's limit, as far as the figure allows, ENGINE and BODY a
+ * little past that to meet it; within the event's classes.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param aim the figure to meet
+ * @returns the levels
+ */
+function evenBuild(front: AiFront, carId: string, stock: CarLevels, aim: number): CarLevels {
+  const steps = evenSteps(front, carId, stock);
+  let nth = steps.length - 1;
+  while (nth > 0 && steps[nth].figure > aim) nth--;
+  const { tops, worth } = steps[nth], past = steps[Math.min(steps.length - 1, nth + PAST_EVEN)];
+  const met = buildWithin(front, carId, stock, past.tops,
+    kwAtFigure(carId, aim / worth, front.ground ?? 'tarmac'))
+    ?? buildWithin(front, carId, stock, tops, Infinity);
+  return { ...met?.levels ?? stock, suspension: tops.suspension, drivetrain: tops.drivetrain };
+}
+
 /**
  * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
  * between the car's stock and the usual rivals' top (?frontrunners).
@@ -144,17 +312,105 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   CarLevels | null {
   const stock = stockLevels(carId);
   if (!stock) return null;
-  if (front.bandHigh !== undefined) {
-    return front.slots.includes(index) ? withSteps(fitToBand(carId, stock, front.bandHigh),
-      front.steps) : null;
-  }
+  if (front.bandHigh !== undefined) return roadLevelsFor(front, carId, stock, index);
   if (front.engine === undefined || front.restEngine === undefined) return null;
-  if (front.slots.includes(index)) {
-    return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
-      body: Math.max(stock.body, front.body ?? 0) }, front.steps);
+  if (front.aims && front.bands) {
+    if (front.suspension !== undefined) {
+      return evenBuild(front, carId, stock, front.aims[index]);
+    }
+    const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);
+    return blendBuild(front, carId, from, kwOf(front, carId, front.aims[index])).levels;
   }
-  return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
-    body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  const dealt = front.slots.includes(index)
+    ? withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) }, front.steps)
+    : aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
+      body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  return dealt && front.bands ? heldToBands(carId, stock, dealt, front.bands) : dealt;
+}
+
+/**
+ * How quick a car may be in a graded field (?allblend): its figure at its least and at its
+ * strongest build the field allows.
+ * @param front the field
+ * @param entry the car
+ * @returns [least, most], or null for a fixed-spec car
+ */
+export function carRangeOf(front: AiFront, entry: string): [number, number] | null {
+  const carId = roadIdOf(entry), stock = stockLevels(carId), ground = front.ground ?? 'tarmac';
+  if (!stock) return null;
+  const figureAt = (levels: CarLevels) => paceFigure(carId, specAt(carId, levels)?.kwPerTonne ?? 0,
+    ground);
+  // (a road-car field: its band's top, which any car of the band can be built up to)
+  if (front.bandHigh !== undefined) {
+    return [figureAt(leastRoad(stock)), paceFigure(carId, front.bandHigh, ground)];
+  }
+  if (front.suspension !== undefined) {
+    const steps = evenSteps(front, carId, stock);
+    return [figureAt(stock), steps[steps.length - 1].figure];
+  }
+  return [figureAt(stock),
+    paceFigure(carId, blendBuild(front, carId, stock, Infinity).kwPerTonne, ground)];
+}
+
+/**
+ * Who drives what in a graded field (?allblend): from the slowest driver up, each gets a car that
+ * can be built to its aim and is not quicker than it at stock, of those the one with the least to
+ * give; the cars and drivers left over are paired in order of pace. The front runners keep theirs.
+ * @param dealt the field's cars by place
+ * @param front the field
+ * @param aims each place's figure
+ * @returns the cars by place
+ */
+function carsByFigure(dealt: string[], front: AiFront, aims: number[]): string[] {
+  const cars = dealt.slice();
+  const places = cars.map((unused, place) => place).filter((place) => !front.slots.includes(place))
+    .sort((one, two) => aims[one] - aims[two]);
+  const left = places.map((place) => ({ entry: dealt[place],
+    range: carRangeOf(front, dealt[place]) ?? [aims[place], aims[place]] }));
+  const without = places.filter((place) => {
+    const fits = left.filter(({ range }) => range[0] <= aims[place] && range[1] >= aims[place])
+      .sort((one, two) => one.range[1] - two.range[1])[0];
+    if (!fits) return true;
+    cars[place] = fits.entry;
+    left.splice(left.indexOf(fits), 1);
+    return false;
+  });
+  left.sort((one, two) => one.range[1] - two.range[1]);
+  without.forEach((place, order) => { cars[place] = left[order].entry; });
+  return cars;
+}
+
+/**
+ * Who drives what in a blended field (?fieldblend): from the quickest driver down, one whose car
+ * cannot reach its power to weight at the event's limit swaps with the next slower driver whose
+ * car can (none can: with the slower driver whose car comes nearest). The same cars stay on the
+ * grid; the front runners keep theirs.
+ * @param dealt the field's cars by place
+ * @param front the field's front runners and aims
+ * @returns the cars by place
+ */
+export function carsByDriver(dealt: string[], front: AiFront): string[] {
+  const { aims, slots } = front;
+  if (aims && front.ground) return carsByFigure(dealt, front, aims);
+  if (!aims || front.bandHigh !== undefined) return dealt;
+  const cars = dealt.slice();
+  const reachOf = (entry: string) => {
+    const carId = roadIdOf(entry), stock = stockLevels(carId);
+    return stock ? blendBuild(front, carId, stock, Infinity).kwPerTonne : 0;
+  };
+  const reach = cars.map(reachOf);
+  const order = cars.map((unused, place) => place).filter((place) => !slots.includes(place))
+    .sort((one, two) => aims[two] - aims[one]);
+  order.forEach((place, rank) => {
+    if (reach[place] >= aims[place]) return;
+    const slower = order.slice(rank + 1);
+    const other = slower.find((each) => reach[each] >= aims[place])
+      ?? slower.reduce((best, each) => (reach[each] > reach[best] ? each : best), place);
+    [cars[place], cars[other]] = [cars[other], cars[place]];
+    [reach[place], reach[other]] = [reach[other], reach[place]];
+  });
+  return cars;
 }
 
 /**
@@ -172,12 +428,17 @@ export function aiBuildFor(car: GameCar, carId: string, seed: number, index: num
   const fronted = front ? frontLevelsFor(front, carId, seed, index) : null;
   if (fronted) {
     applyAiLevels(car, carId, fronted);
+    // (?statlimits: it plans its corners for the grip SUSPENSION gives it, as a race build does)
+    if (front!.suspension !== undefined && car.mods.gripLat !== 1) {
+      car.spec.planGrip = car.mods.gripLat;
+    }
     return fronted;
   }
   const spec = raceSpec();
   const field = shared.aiUp;
   const steps = field ? field.steps + (index < field.ahead ? 1 : 0) : 0;
-  const levels = spec ? aiLevelsFor(carId, spec, seed, index) : steps ? stepUp(carId, steps) : null;
+  let levels = spec ? aiLevelsFor(carId, spec, seed, index) : steps ? stepUp(carId, steps) : null;
+  if (levels && field?.inClass) levels = heldInClass(carId, levels);
   if (levels) applyAiLevels(car, carId, levels);
   return levels;
 }

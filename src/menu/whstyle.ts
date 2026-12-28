@@ -22,6 +22,8 @@ const WAREHOUSE_CSS = `
   white-space: nowrap; overflow: hidden; pointer-events: none; letter-spacing: 0;
   padding-left: 2px; box-sizing: border-box; }
 #menu .whtape.fade { opacity: .35; }
+#menu .whoncar { position: absolute; font: 400 13px/1 R3Small, monospace; color: #4fd8ff;
+  text-align: center; pointer-events: none; background: rgba(12,11,16,.85); }
 #menu .whsold { position: absolute; font: 400 14px/1 R3Small, monospace; color: #ff6a5a;
   text-align: center; pointer-events: none; }
 #menu .tpn .hd button.car { min-height: 30px; font: 400 15px/1 R3Small, monospace;
@@ -35,7 +37,7 @@ const WAREHOUSE_CSS = `
 #menu .tpn .st button { flex: 0 0 38px; }
 #menu .tpn .st > div { font-size: 13px; white-space: nowrap; overflow: hidden; }
 #menu .tpn .row > .usedbtn { flex: 0 0 100px; font-size: 11px; padding: 0 2px; }
-#menu .tpn.wide .row > .usedbtn { flex: 0 0 96px; }
+#menu .tpn.wide .row > .usedbtn { flex: 0 0 108px; }
 #menu .tpn .row > .carbtn { flex: 0 0 128px; font-size: 10px; padding: 0 2px; white-space: nowrap;
   overflow: hidden; }
 #menu .tpn .row > .carbtn[disabled] { opacity: 1; }

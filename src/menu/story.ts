@@ -12,8 +12,8 @@ import { FIX } from '../core/fixes.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { DIFFICULTIES } from '../ai/traits.ts';
 import { MENU_COL } from './palette.ts';
-import { START_MONEY, STORY_DIFFS, CODE_WHY_TEXT, newSave, restartSave, encodeSave, decodeSave }
-  from '../story/save.ts';
+import { START_MONEY, STORY_DIFFS, newSave, restartSave } from '../story/save.ts';
+import { CODE_WHY_TEXT, decodeSave, encodeSave } from '../story/savecode.ts';
 import { markBackedOut, markTried, setSave, storyStore, autoSave } from '../story/store.ts';
 import type { StoryDiff } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
@@ -136,7 +136,10 @@ function showHub(menu: Menu, out: () => void): void {
   // (?storyhub: YOUR HOME, no placeholder in between)
   if (FIX.storyhub) {
     showHome(menu, out, { code: () => showCode(menu, out, () => showHub(menu, out)),
-      restart: () => showRestart(menu, out) });
+      restart: () => showRestart(menu, out), startAgain: () => {
+        setSave(restartSave(save, save.diff));
+        showHub(menu, out);
+      } });
     return;
   }
   const panel = addPane(menu, false);

@@ -16,6 +16,7 @@ import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, buyPartWornForRack, todaysStock } from '../story/spum.ts';
 import { buySetForRack, isRackBuy, meanWear, setPrice } from '../story/tyrebuy.ts';
 import { fitInfo } from '../story/tyrefit.ts';
+import { onTheCar } from './tyredata.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { ensureTyreStyle } from './tyrestyle.ts';
@@ -24,6 +25,7 @@ import { BAYS } from './whdata.ts';
 import { createFloor } from './whfloor.ts';
 import { ensureWarehouseStyle } from './whstyle.ts';
 import { addButton, addElement } from './widgets.ts';
+import type { TopModel } from './tyrebars.ts';
 import type { FlickerLayer } from './tyreflicker.ts';
 import type { Floor, FloorModel, Pick } from './whfloor.ts';
 import type { TyreEntry } from './tyredata.ts';
@@ -35,7 +37,8 @@ export interface WarehouseOptions {
   carId: string;
   /** opens at the used cage, the first set looked at */
   showUsed: boolean;
-  back: () => void;
+  /** where BACK goes, told the car last chosen in the shop */
+  back: (carId: string) => void;
 }
 
 /** Everything one open warehouse holds. */
@@ -53,7 +56,7 @@ interface Warehouse {
   flicker: FlickerLayer;
   floor: Floor;
   isOpen: boolean;
-  back: () => void;
+  back: (carId: string) => void;
   turned: () => void;
 }
 
@@ -88,7 +91,8 @@ const fitOf = (warehouse: Warehouse, tyre: string) => fitInfo(warehouse.save,
 /** @returns the floor's model */
 function floorModel(warehouse: Warehouse): FloorModel {
   return { fitOf: (tyre) => fitOf(warehouse, tyre).kind, brand: warehouse.brand,
-    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse) };
+    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse),
+    onCar: onTheCar(warehouse.carId, warehouse.save, {}).tyre };
 }
 
 /** @returns the bay's id looked at (the one in view) */
@@ -103,7 +107,6 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
   const entry = entryOf(warehouse), picked = warehouse.picked;
   if (!entry || !picked) return { words: 'BUY', locked: true };
   const fit = fitOf(warehouse, entry.tyre);
-  if (fit.kind === 'none') return { words: 'NO FIT', locked: true };
   const price = picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked);
   if (picked.kind === 'used' && boughtToday(warehouse.save, storyDay()).includes(picked.place)) {
     return { words: 'SOLD', locked: true };
@@ -116,24 +119,41 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
     : { words: `BUY £${price.toLocaleString('en-GB')}`, locked: false };
 }
 
+/** @returns how full the rack is, e.g. "5 OF 20" */
+const rackCount = (warehouse: Warehouse): string =>
+  `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
+
+/** @returns the line under the tyre: what was bought, or why it does not fit (none: it fits) */
+function noteOf(warehouse: Warehouse, entry: TyreEntry | null): TopModel['fitNote'] {
+  if (warehouse.bought) {
+    // (landscape: one short line, so the floor keeps its height)
+    const words = isTallNow() ? warehouse.bought : 'BOUGHT ✓ RACK ' + rackCount(warehouse);
+    return { words, isBad: false, isGood: true };
+  }
+  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
+  if (!fit || fit.kind === 'fits') return undefined;
+  return fit.kind === 'none' ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
+    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
+      + carWords(fit.otherCar!), isBad: false };
+}
+
 /** Paints the top band. */
 function paintTop(warehouse: Warehouse): void {
   const entry = entryOf(warehouse), picked = warehouse.picked, isTall = isTallNow();
-  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  const note = warehouse.bought ? { words: warehouse.bought, isBad: false }
-    : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
-    ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
-    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
-      + carWords(fit.otherCar!), isBad: false };
+  const note = noteOf(warehouse, entry);
   const sold = !!picked && picked.kind === 'used'
     && boughtToday(warehouse.save, storyDay()).includes(picked.place);
+  const onCar = onTheCar(warehouse.carId, warehouse.save, {});
+  // (landscape, just bought and fitted: the tyre looked at is the one on the car, told once)
+  const isToldTwice = !isTall && !!warehouse.bought && onCar.tyre === entry?.tyre;
   paintWarehouseTop(warehouse.menu, warehouse.top, { mode: picked?.kind === 'used' ? 'used'
     : 'shop', carName: carWords(warehouse.carId), money: warehouse.save.money, entry,
   fits: true, price: !picked ? 0 : picked.kind === 'new' ? setPrice(picked.tyre)
     : priceOf(picked), isSold: sold, isTall, fitNote: note,
-  hint: `${bay.words}: ${count} TYRES · TAP A STACK` },
+  hint: `${bay.words}: ${count} TYRES · TAP A STACK`,
+  onCar: isToldTwice ? undefined : onCar },
   ownedModels(warehouse.save).length > 1, () => switchCar(warehouse));
 }
 
@@ -245,7 +265,7 @@ function switchCar(warehouse: Warehouse): void {
  */
 function finishBuy(warehouse: Warehouse, isDone: boolean, isForRack: boolean): void {
   if (!isDone) return;
-  const sets = `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
+  const sets = rackCount(warehouse);
   warehouse.bought = isForRack ? `BOUGHT ✓ ON YOUR RACK · ${sets}`
     : `BOUGHT ✓ ON YOUR CAR · OLD SET ON THE RACK · ${sets}`;
   autoSave();
@@ -253,13 +273,14 @@ function finishBuy(warehouse: Warehouse, isDone: boolean, isForRack: boolean): v
   paintAll(warehouse);
 }
 
-/** The question before a set for another car of yours is bought for the rack. */
+/** The question before a set that does not fit the car looked at is bought for the rack. */
 function askForRack(warehouse: Warehouse, entry: TyreEntry, price: number): void {
   const fit = fitOf(warehouse, entry.tyre), root = warehouse.menu.root;
   const cover = addElement(root, 'div', '', 'whask');
   const box = addElement(cover, 'div', '', 'box');
-  addElement(box, 'div', `THESE WON'T FIT YOUR ${carWords(warehouse.carId)}. THEY FIT YOUR `
-    + `${carWords(fit.otherCar!)}. BUY THEM FOR THE RACK?`, 'words');
+  addElement(box, 'div', (fit.otherCar ? `THESE WON'T FIT YOUR ${carWords(warehouse.carId)}. `
+    + `THEY FIT YOUR ${carWords(fit.otherCar)}.` : 'THESE FIT NONE OF YOUR CARS.')
+    + ' BUY THEM FOR THE RACK?', 'words');
   const row = addElement(box, 'div', '', 'row');
   addButton(warehouse.menu, row, `BUY £${price.toLocaleString('en-GB')}`, () => {
     cover.remove();
@@ -270,13 +291,12 @@ function askForRack(warehouse: Warehouse, entry: TyreEntry, price: number): void
   addButton(warehouse.menu, row, 'CANCEL', () => cover.remove());
 }
 
-/** BUY: as the old shop for a tyre that fits the car; a question first for another car's. */
+/** BUY: as the old shop for a tyre that fits the car; a question first for one that does not. */
 function buy(warehouse: Warehouse): void {
   const entry = entryOf(warehouse), picked = warehouse.picked;
   if (!entry || !picked) return;
   const fit = fitOf(warehouse, entry.tyre);
-  if (fit.kind === 'none') return;
-  if (fit.kind === 'other') {
+  if (fit.kind !== 'fits') {
     askForRack(warehouse, entry, picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked));
     return;
   }
@@ -292,7 +312,7 @@ function leave(warehouse: Warehouse): void {
   warehouse.floor.end();
   removeEventListener('resize', warehouse.turned);
   warehouse.menu.api.hub?.focusCar();
-  warehouse.back();
+  warehouse.back(warehouse.carId);
 }
 
 /**
@@ -310,8 +330,8 @@ export function showWarehouse(menu: Menu, options: WarehouseOptions): void {
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
   const warehouse: Warehouse = { menu, save, carId, brand: 'all', picked: null, bought: '',
-    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected), isOpen: true,
-    back: options.back,
+    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected),
+    isOpen: true, back: options.back,
     floor: createFloor(menu.root, () => floorModel(warehouse), {
       onPick: (pick) => pickStack(warehouse, pick), onScroll: () => scrolled(warehouse) }),
     turned: () => (bottom.isConnected ? paintAll(warehouse)

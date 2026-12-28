@@ -4,6 +4,7 @@
 import { ROSTER } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { FIX } from '../core/fixes.ts';
+import { balanceRep } from './repfloor.ts';
 import { TRACTOR_IDS } from '../physics/trailer.ts';
 
 /** One home: its words, the plot caption, the rep it opens at and the cars it holds. */
@@ -76,8 +77,9 @@ export const isHomeLevel = (levelId: string): boolean => levelId === 'storyhub'
  * @returns the next home (null at the top) and the bar's numbers
  */
 export function nextHome(rep: number): { home: Home | null; have: number; need: number } {
-  const home = HOMES.find((entry) => entry.rep > rep) ?? null;
-  return { home, have: Math.min(rep, home ? home.rep : rep), need: home ? home.rep : rep };
+  const from = balanceRep(rep);
+  const home = HOMES.find((entry) => entry.rep > from) ?? null;
+  return { home, have: Math.min(from, home ? home.rep : from), need: home ? home.rep : from };
 }
 
 // m: the room left round a parked vehicle at each end of its pitch

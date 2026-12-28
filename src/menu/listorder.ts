@@ -53,7 +53,8 @@ const TRACK_SECTIONS: Record<string, TrackSection[]> = {
   drift: [{ name: '', ids: ['slidden-drift', 'knobhill-drift', 'mayhem-drift', 'ebisoo',
     'fudji-drift'] }],
   ovals: [
-    { name: 'SHORT OVALS', ids: ['grass-track', 'stock-car', 'oldwobbly'] },
+    { name: 'SHORT OVALS', ids: ['grass-track', 'stock-car', 'oldwobbly', 'grassoval-meet',
+      'grassoval-speedway'] },
     { name: 'NAFFCAR SPEEDWAYS', ids: ['naffcar', 'dieatona', 'dieatona-road'] },
   ],
   test: [{ name: '', ids: ['testcentre', 'test-track', 'sandbox', 'bowling-alley', 'rough-patch',

@@ -46,6 +46,8 @@ export interface HomeScene {
   bays: () => Bay[];
   /** bush spots of its hedges */
   hedge: () => Point[];
+  /** your house: its middle and size, m (the tap over it opens the trophy room) */
+  house: { x: number; y: number; w: number; h: number };
   /** where the player's vehicle stands: its nose end (x) and its middle line (y) */
   stand: { noseX: number; y: number };
   view: HomeView;

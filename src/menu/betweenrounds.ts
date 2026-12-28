@@ -5,21 +5,30 @@
 // card while a series is under way (menu/storyhome.ts), so these are the only ways on. Built from
 // the series card's own rows (eventcard.ts), the tyre screen, the stat sections and the menu's
 // question pop-up; nothing is a second version of any of them.
-import { addButton, addElement, lockButton } from './widgets.ts';
+import { placeWord } from './placewords.ts';
+import { addButton, addElement } from './widgets.ts';
 import { carToDrive, fitShortScreen } from './storyhwrun.ts';
-import { addStatSections } from './statsections.ts';
-import { showUpgrades } from './upgrades.ts';
-import { showTyreScreen } from './tyrescreen.ts';
+import { showSeriesUpgrade } from './cardupgrade.ts';
+import { showSeriesTyres } from './seriestyres.ts';
 import { popQuestion } from './milestonecard.ts';
-import { addRounds, addRow, addStanding, startRound, suitableCars } from './eventcard.ts';
+import { addClearMore } from './clearmore.ts';
+import { addGridUp, addRounds, addRow, addStanding, carForSeries, factsColumn, moreDrivers,
+  startRound } from './eventcard.ts';
+import { suitableCars } from '../story/eventcar.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
 import { MENU_COL } from './palette.ts';
-import { switchHomeCar } from './storycars.ts';
+import { standHomeCars, switchHomeCar } from './storycars.ts';
+import { markRepair } from './garagerepair.ts';
+import { FIX } from '../core/fixes.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
+import {
+  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, clearPane, isClear, roundLaps,
+  twoColumns,
+} from './clearcards.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
@@ -32,7 +41,7 @@ import type { Menu } from '../menu.ts';
 import type { ActiveSeries } from '../story/eventbail.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
-import type { OwnedCar } from '../story/save.ts';
+import type { OwnedCar, StorySave } from '../story/save.ts';
 
 /**
  * Why a car out of the bracket is out: over its fastest class, or under its slowest (classes run
@@ -80,43 +89,6 @@ function askBailOut(menu: Menu, series: ActiveSeries, home: () => void): void {
 }
 
 /**
- * The car's upgrade screen for the series: its stat sections, each opening the stat's own upgrade
- * screen, BACK landing on the series card (never the garage or the home).
- * @param menu the menu context
- * @param car the car you drive
- * @param again the series card
- */
-function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void): void {
-  const panel = pane(menu, true), row = ROSTER.find((each) => each.id === car.carId);
-  addElement(panel, 'h2', 'UPGRADE');
-  addElement(panel, 'div', (row ? row.name.toUpperCase() : car.carId.toUpperCase())
-    + ' · PARTS COST MONEY', 'sub');
-  const box = addElement(panel, 'div', '', 'garage widepick upgr');
-  const stats = addElement(box, 'div', '');
-  const paint = () => addStatSections(menu, stats, car.carId, {
-    open: (stat) => showUpgrades(menu, car.carId, () => showSeriesUpgrade(menu, car, again), stat),
-    repaint: () => {
-      if (stats.isConnected) paint();
-    } });
-  paint();
-  addButton(menu, panel, '◀ BACK TO THE SERIES', again);
-}
-
-/**
- * CHANGE TYRES: the tyre rack for this car in the home scene, BACK landing on the series card.
- * @param menu the menu context
- * @param car the car you drive
- * @param again the series card
- */
-function showSeriesTyres(menu: Menu, car: OwnedCar, again: () => void): void {
-  const hub = menu.api.hub!;
-  hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: car.carId, back: () => {
-    hub.zoomOut();
-    again();
-  } }));
-}
-
-/**
  * A button that brings forward another of your cars that fits, when the one you drive does not
  * (a half-done series from before ?onerun, or a part that took your car out of its class).
  * @param menu the menu context
@@ -125,6 +97,8 @@ function showSeriesTyres(menu: Menu, car: OwnedCar, again: () => void): void {
  * @param again the series card
  */
 function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: () => void): void {
+  // (?onecard: the car is locked once a round has counted: no other car is offered)
+  if (FIX.onecard) return;
   const car = carToDrive(), save = storyStore().save!;
   if (car && fitsEvent(event, car.carId, car.levels)) return;
   const other = suitableCars(event, save.owned).find((each) => each !== car);
@@ -145,30 +119,87 @@ function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: ()
  * @param ways the card again, and the home
  */
 function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
-  ways: { again: () => void; home: () => void }): void {
-  const { event, record } = series, car = carToDrive(), save = storyStore().save!;
+  ways: Ways): void {
+  const { event, record } = series, save = storyStore().save!;
+  const car = carForSeries(save, record);
   const blocked = blockedBy(event, car);
-  addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
-    if (car) startRound(menu, event, car);
-  }, 'go', !!blocked, blocked);
+  // (?clearcards: a damaged car's main button is REPAIR, lit; the damage is said once, by the car)
+  const isMended = isClear() && !!car && isLocked(car);
+  if (isMended) addRepairMain(menu, panel, { save, car: car!, again: ways.again });
+  else {
+    addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
+      if (car) startRound(menu, event, car);
+    }, 'go', !!blocked, isClear() ? '' : blocked);
+  }
   addCarSwap(menu, panel, event, ways.again);
+  addActionGrid(menu, panel, series, { ways, isMended });
+}
+
+/**
+ * CHANGE TYRES, UPGRADE, REPAIR (when it is not already the main button) and BAIL OUT, in a grid.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param series the series under way
+ * @param more the card again and the home, and whether REPAIR is the main button
+ */
+function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
+  more: { ways: Ways; isMended: boolean }): void {
+  const { ways, isMended } = more, save = storyStore().save!;
+  const car = carForSeries(save, series.record);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
-  const columns = isCompactMenu() ? (car && isLocked(car) ? 4 : 3) : 2;
+  const columns = isCompactMenu() && !FIX.clearcards ? (car && isLocked(car) ? 4 : 3) : 2;
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
-  if (car) {
-    addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
-    addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
-  }
-  if (car && isLocked(car)) {
-    const owed = car.owed ?? 0, repair = addButton(menu, grid, 'REPAIR ' + pounds(owed), () => {
-      if (repairOwed(save, car)) autoSave();
-      ways.again();
-    }, 'go');
-    lockButton(repair, save.money < owed);
+  if (car) addTyresAndUpgrade(menu, grid, { save, car, again: ways.again });
+  if (car && isLocked(car) && !isMended) {
+    addRepairMain(menu, grid, { save, car, again: ways.again });
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
-  if (!(car && isLocked(car)) && columns === 2) bail.style.gridColumn = '1 / -1';
+  if (ways.more) {
+    // (two across on a phone: the words must fit on one line)
+    const moreButton = addButton(menu, grid, ways.more.words, ways.more.run);
+    moreButton.style.cssText += ';padding:12px 8px;font-size:14px';
+  }
+  const isAlone = isMended || !(car && isLocked(car));
+  if (isAlone && columns === 2 && !ways.more) bail.style.gridColumn = '1 / -1';
+}
+
+/** What the card's buttons need: the card again, the home, and (?onecard) MORE INFO. */
+interface Ways { again: () => void; home: () => void; more?: { words: string; run: () => void } }
+
+/**
+ * The tyres and UPGRADE buttons: the clear cards say TYRES on one line, as the event card does.
+ * @param menu the menu context
+ * @param grid the buttons' grid
+ * @param info the save, the car and the card again
+ */
+function addTyresAndUpgrade(menu: Menu, grid: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const { car, again } = info;
+  if (isClear()) addTyreButton(menu, grid, info);
+  else addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, again));
+  addButton(menu, grid, FIX.onecard ? 'UPGRADES' : 'UPGRADE',
+    () => showSeriesUpgrade(menu, car, again));
+}
+
+/**
+ * REPAIR £x for the damaged car: it keeps its glow and says how much is short when it cannot be
+ * paid (menu/garagerepair.ts markRepair).
+ * @param menu the menu context
+ * @param parent where the button goes
+ * @param info the save, the car and the card again
+ */
+function addRepairMain(menu: Menu, parent: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const { save, car } = info, owed = car.owed ?? 0;
+  const repair = addButton(menu, parent, 'REPAIR ' + pounds(owed), () => {
+    if (repairOwed(save, car)) {
+      autoSave();
+      if (FIX.damagelook) standHomeCars(menu);
+    }
+    info.again();
+  }, 'go');
+  markRepair(repair, owed - save.money);
 }
 
 /**
@@ -191,13 +222,21 @@ function addTyreWarning(facts: HTMLElement, event: StoryEvent, record: EventReco
  * @param series the series under way
  * @param home shows the home (free again, after a bail out)
  */
-export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void): void {
-  const { event, record } = series, car = carToDrive(), panel = pane(menu, true);
+export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void,
+  isMore = false): void {
+  const { event, record } = series, panel = pane(menu, true);
+  const car = carForSeries(storyStore().save!, record);
   const again = () => {
     const save = storyStore().save, now = save ? activeSeries(save) : null;
-    if (now) showBetweenRounds(menu, now, home);
+    if (now) showBetweenRounds(menu, now, home, isMore);
     else home();
   };
+  if (isClear()) {
+    const more = FIX.onecard ? { words: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+      run: () => showBetweenRounds(menu, series, home, !isMore) } : undefined;
+    showClearBetween(menu, series, { again, home, more }, isMore);
+    return;
+  }
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', 'ROUND ' + record.places.length + ' OF ' + event.venues.length
     + ' DONE · ' + (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
@@ -244,11 +283,15 @@ function addTopThree(box: HTMLElement, event: StoryEvent, record: EventRecord): 
 export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord,
   home: () => void): void {
   const panel = pane(menu, true), rank = finishesOf(record, event).last;
+  if (isClear()) {
+    showClearFinal(menu, { event, record, rank }, home);
+    return;
+  }
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
   const facts = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) fitShortScreen(panel, facts);
-  addEventTrophy(addRow(facts, 'YOU FINISHED', 'P' + rank + ' OF ' + (event.rivals + 1)), rank,
+  addEventTrophy(addRow(facts, 'YOU FINISHED', placeWord(rank) + ' PLACE'), rank,
     event, 'big');
   addTopThree(facts, event, record);
   const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
@@ -256,4 +299,71 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
     + ' ROUNDS');
   addRow(facts, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE');
   addButton(menu, panel, 'DONE ▶', home, 'go');
+}
+
+/**
+ * Between rounds the clear way (?clearcards): a row a round with your places and the next one's
+ * weather, your car with the set on it and the standing, a gold tyre line when it matters, then
+ * the same buttons.
+ * @param menu the menu context
+ * @param series the series under way
+ * @param ways the card again, and the home
+ */
+function showClearBetween(menu: Menu, series: ActiveSeries, ways: Ways, isMore: boolean): void {
+  const { event, record } = series, panel = pane(menu, true);
+  const car = carForSeries(storyStore().save!, record);
+  clearPane(panel);
+  const [left, right] = twoColumns(panel);
+  addElement(left, 'h2', event.name);
+  addRoundRows(left, event, record);
+  addGridUp(left, event, record);
+  const standing = standingOf(record, event), reason = blockedBy(event, car);
+  addFactsBox(menu, factsColumn(left, right), { save: storyStore().save!, event, car,
+    old: undefined,
+    standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
+    words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
+  addTyreStopper(right, event, record, car);
+  addButtons(menu, right, series, ways);
+  if (isMore) addBetweenMore(panel, series, car);
+}
+
+/**
+ * MORE INFO between rounds (?onecard): the same block as the card before round 1, so the limits
+ * stay in view while you upgrade (the grid and the rivals are on top of the card).
+ * @param panel the pane
+ * @param series the series under way
+ * @param car the car the season is run in
+ */
+function addBetweenMore(panel: HTMLElement, series: ActiveSeries, car: OwnedCar | undefined):
+void {
+  const { event, record } = series;
+  addClearMore(panel, { save: storyStore().save!, event, car, shown: record, seasonWords: '',
+    laps: event.venues.map((unused, index) => roundLaps(event, index)),
+    drivers: moreDrivers(event, record), isFieldUp: true });
+}
+
+/**
+ * The final card the clear way: your place and cup as the one big thing, then the top three, the
+ * prizes and the bonus in the card's own rows.
+ * @param menu the menu context
+ * @param season the event, the finished season and your place
+ * @param home shows the home
+ */
+function showClearFinal(menu: Menu, season: { event: StoryEvent; record: EventRecord;
+  rank: number }, home: () => void): void {
+  const { event, record, rank } = season, panel = pane(menu, true);
+  clearPane(panel);
+  const [left, right] = twoColumns(panel);
+  addElement(left, 'h2', event.name);
+  const big = addElement(left, 'div', placeWord(rank) + ' PLACE');
+  big.style.cssText = 'font-size:28px;display:flex;align-items:center;gap:12px;color:'
+    + (rank === 1 ? MENU_COL.gold : MENU_COL.fg);
+  addEventTrophy(big, rank, event, 'big');
+  const facts = addElement(right, 'div', '', 'picker');
+  addTopThree(facts, event, record);
+  const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
+  addRow(facts, 'PRIZES', pounds(prizesWon(record, event)) + ' OVER ' + event.venues.length
+    + ' ROUNDS');
+  addRow(facts, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE');
+  addButton(menu, right, 'DONE ▶', home, 'go');
 }

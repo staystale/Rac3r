@@ -5,11 +5,13 @@
 // story/streetrace.ts (fee, ladder, loan share through story/bank.ts, rep). No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
+import { FIX } from '../core/fixes.ts';
 import { diamondKeyOf, earnsDiamond, isDiamondRound, noFacts } from './diamond.ts';
 import type { RoundFacts } from './diamond.ts';
 import { eventMoney } from './events.ts';
 import { freshRecord } from './eventsave.ts';
 import { payoutOf } from './payout.ts';
+import { moveRep } from './repfloor.ts';
 import { RIVALS_MAX, RIVALS_MIN, repAt } from './streetrace.ts';
 import type { EventRecord } from './eventsave.ts';
 import type { StoryEvent } from './events.ts';
@@ -36,6 +38,14 @@ export interface EventVersion extends HighwayVersion {
  */
 export const isEvent = (version: HighwayVersion): version is EventVersion =>
   (version as EventVersion).event === true;
+
+/**
+ * The series card a round's ACCEPT goes back to (a challenge has none: it goes home).
+ * @param version any Story run's version
+ * @returns the event's id, or undefined
+ */
+export const eventCardOf = (version: HighwayVersion): string | undefined => (isEvent(version)
+  && !version.eventId.startsWith('chal-') ? version.eventId : undefined);
 
 /**
  * RAC3R points for a place: 1 per car beaten, 1 for finishing, +2 for a win, +1 for second, none
@@ -104,8 +114,19 @@ export function takeEventFee(save: StorySave, event: StoryEvent): boolean {
   if (save.money < fee) return false;
   moveMoney(save, `Event fee - ${event.name}`, -fee);
   save.events = { ...save.events, [event.id]: { ...record, paid: true,
-    dealt: Math.max(save.rep, event.rep) } };
+    dealt: Math.max(save.rep, event.rep), ...(FIX.statlimits ? { four: true } : {}) } };
   return true;
+}
+
+/**
+ * Whether the season under way of an event was entered before ?statlimits (its fee paid then).
+ * @param save the save (none: no season)
+ * @param event the event
+ * @returns true until its last round is done or it is bailed out
+ */
+export function isSeasonBeforeLimits(save: StorySave | null, event: StoryEvent): boolean {
+  const record = save ? recordOf(save, event.id) : null;
+  return !!record && record.paid && !record.four && !isSeasonDone(record, event);
 }
 
 /** What a round pays and gives, worked out and nothing changed. */
@@ -188,8 +209,8 @@ export interface EventPay { paid: number; loanShare: number; rep: number; bonus:
 
 /**
  * Pays an ACCEPTED round: the prize and the bonus (less a loan's share) as BANK lines, the rep
- * (never below 0), the round's place and points and the rivals' points written down; on the last
- * round the event id goes into the done list.
+ * (story/repfloor.ts says how low), the round's place and points and the rivals' points written
+ * down; on the last round the event id goes into the done list.
  * @param save the save, changed in place (the fee must have been taken)
  * @param event the event
  * @param round the round, 0-based
@@ -212,7 +233,7 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   if (plan.prize > 0) addPayment(save, `Event - ${event.name} R${round + 1}`, plan.prize);
   if (plan.bonus > 0) addPayment(save, `Series bonus - ${event.name}`, plan.bonus);
   save.money += kept;
-  save.rep = Math.max(0, save.rep + plan.rep);
+  moveRep(save, plan.rep);
   const places = [...record.places], pts = [...record.pts], best = [...record.best];
   while (places.length < round) {
     places.push(0);

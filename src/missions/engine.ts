@@ -9,6 +9,7 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteStruck } from './theirhit.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -18,17 +19,23 @@ import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
+import { restartCards } from './guidepause.ts';
 import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
+import { clearTests, standTestsBack } from './cleartests.ts';
 import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
   from './ardscones.ts';
 import { isOffGround } from './instructorplan.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
+import { contactHits, lyingWord, rollNow } from './rolled.ts';
+import { roadGraceS } from './goalfails.ts';
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
-import { beginInstructor, endInstructor, instructorLine, stepInstructor }
+import { voiceLeftS } from './instructorvoice.ts';
+import { beginInstructor, sayFail, instructorLine, stepInstructor }
   from './instructorglue.ts';
+import { teacherNear } from './teachernear.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
@@ -44,8 +51,6 @@ const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
 const CONE_MOVED_M = 1;
 // s: over the limit this long in all is worth an advisory; a wheel off the road this long too
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
-// km/h: a car under this was standing still: a hit on it was the other one's doing
-const STANDING_KMH = 2;
 // m/s: a learner slower than this is standing still
 const STANDING_MPS = 1;
 // km/h in a mile an hour
@@ -82,7 +87,7 @@ let run: Run | null = null;
  */
 export function setMission(missionId: string | null | undefined): void {
   chosen = missionId ? missionById(missionId) : null;
-  if (!chosen) run = null;
+  if (!chosen) { run = null; standTestsBack(); }
 }
 
 /** @returns the mission chosen (a launch's), or null */
@@ -99,7 +104,7 @@ export const missionById = (missionId: string): Mission | null =>
     ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent
+export const missionKey = (): string | null => (chosen && (!chosen.lent || FIX.advlessons2)
   && (!chosen.advanced || FIX.advlessons2) && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
@@ -125,7 +130,7 @@ export function startMission(): void {
   shared.cutsJudged = false;
   game.coneTally = undefined;
   clearArdsCones();
-  clearLesson();
+  clearLesson(); clearTests(chosen);
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
   const { x, y, heading } = mission.start;
@@ -138,14 +143,7 @@ export function startMission(): void {
   run = newRun(mission);
   if (mission.advanced) run.lesson = beginLesson(mission.id as LessonId);
   if (FIX.instructor) beginInstructor(mission);
-  if (again && wantsStartCards(mission)) shared.rulesPending = mission.id;
-}
-
-/** @returns a restarted driving mission brings its start cards up again (?tcmissions2) */
-function wantsStartCards(mission: Mission): boolean {
-  const setting = shared.settings.rules;
-  const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  return FIX.tcmissions2 && !mission.lent && !mission.advanced && wantsCards;
+  if (again) shared.rulesPending = restartCards(mission) ?? shared.rulesPending;
 }
 
 /**
@@ -155,10 +153,10 @@ function wantsStartCards(mission: Mission): boolean {
  */
 function newRun(mission: Mission): Run {
   const { x, y } = mission.start;
-  return { mission, t: 0, cuts0: game.car._cuts || 0, lapS: 0, hits0: game.car.dmgHits || 0,
+  return { mission, t: 0, cuts0: game.car._cuts || 0, lapS: 0, hits0: contactHits(game.car),
     touches0: game.car.dmgTouches || 0,
     coneBase: new Set(movedCones()), resets: 0, still: 0, share: 0, fast: 0, slow: 0, off: 0,
-    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
+    offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: contactHits(game.car), prevKmh: 0,
     struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(), lesson: null,
@@ -197,6 +195,8 @@ export const missionProgress = (): { step: number; share: number; angleDeg: numb
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
+/** @returns the advanced lesson's state, or null (tools) */
+export const lessonStateNow = (): LessonState | null => run?.lesson ?? null;
 /** @returns the seconds the run has been going, in sim time (tools) */
 export const missionSeconds = (): number => (run ? run.t : 0);
 
@@ -240,8 +240,8 @@ function finish(why: MissionWhy): void {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
   }
   if (run.lesson) run.praise = endLesson(run.lesson, why);
+  else if (FIX.instructor) run.praise = sayFail(run.mission, why);
   run.sheet = makeSheet(run, why, isLicence);
-  if (FIX.instructor) endInstructor(run.mission, why);
   run.doneAt = performance.now();
 }
 
@@ -264,12 +264,12 @@ function conesFail(active: Run): boolean {
  */
 function brokenRule(active: Run): MissionWhy | null {
   const { rules } = active.mission, car = game.car;
-  if (rules.contact && (car.dmgHits || 0) > active.hits0) return 'contact';
+  if (rules.contact && contactHits(car) > active.hits0) return 'contact';
   if (conesFail(active)) return 'cones';
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.cuts && (car._cuts || 0) > active.cuts0) return 'cut';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
-  if (rules.road && active.off > rules.road.graceS) return 'road';
+  if (rules.road && active.off > roadGraceS(active.mission)) return 'road';
   return brokenLaterRule(active);
 }
 
@@ -307,21 +307,6 @@ function isLapTooSlow(active: Run): boolean {
   const goal = active.mission.goal;
   return goal.kind === 'lap' && goal.targetS !== undefined
     && (shared.lapState.lastTime ?? Infinity) > goal.targetS;
-}
-
-/**
- * A hit on a car that was standing still is the other car's doing: it is not counted against the
- * run (an advisory on the sheet says so).
- * @param active the run
- */
-function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
-  if (hitsNow <= active.hitsSeen) return;
-  if (active.prevKmh < STANDING_KMH) {
-    active.struck += hitsNow - active.hitsSeen;
-    active.hits0 += hitsNow - active.hitsSeen;
-  }
-  active.hitsSeen = hitsNow;
 }
 
 /**
@@ -471,7 +456,8 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
-    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help });
+    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help,
+      airS: voiceLeftS(), near: teacherNear(active.mission, active, signalCar) });
 }
 
 /**
@@ -488,6 +474,17 @@ function stepLessonRun(active: Run, dt: number): MissionWhy | null {
   return lesson.fail ? 'lesson' : null;
 }
 
+/** @returns the rule this step broke: the mission's, the lesson's or the step in hand's, or null */
+function judge(active: Run, dt: number): MissionWhy | null {
+  const { goal } = active.mission;
+  return brokenRule(active) ?? stepLessonRun(active, dt)
+    ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
+}
+
+/** @returns the sheet's row for a car on its side or roof */
+const rolledLine = (why: MissionWhy): SheetLine[] => (why === 'rolled'
+  ? [{ label: 'THE CAR', value: lyingWord(game.car), ok: false }] : []);
+
 /**
  * One sim step of the running mission.
  * @param dt the step, s
@@ -499,12 +496,13 @@ export function stepMission(dt: number): void {
   if (active.mission.rules.courseCones) {
     game.coneTally = { hits: stepArdsCones(shared.lapState.lap, dt), allowed: conesAllowed() };
   }
-  const { goal } = active.mission;
-  const broken = brokenRule(active) ?? stepLessonRun(active, dt)
-    ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
+  const roll = rollNow(game.car);
+  const broken = roll ? null : judge(active, dt);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
   if (FIX.instructor && !active.lesson) stepInstructor(active.mission, dt, active.exam.say);
-  if (broken) finish(broken);
+  if (roll === 'over') finish('rolled');
+  else if (broken) finish(broken);
+  else if (roll) return;
   else if (goalMet(active)) finishMet(active);
   else hint(active);
 }
@@ -525,6 +523,7 @@ const HEADLINE: Record<MissionWhy, string> = {
   weave: 'FAILED: YOU DID NOT WEAVE THE CONES', minors: 'FAILED: TOO MANY MINOR FAULTS',
   wrongside: 'FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD',
   cut: 'FAILED: TRACK LIMITS', slow: 'FAILED: TOO SLOW', lesson: 'NOT YET',
+  rolled: 'FAILED: YOU ROLLED IT',
 };
 
 // (the race licence test's own words where the driving test's do not fit)
@@ -544,7 +543,7 @@ const headlineOf = (mission: Mission, why: MissionWhy): string =>
  */
 function touchLines(active: Run, why: MissionWhy): SheetLine[] {
   const { rules, goal } = active.mission;
-  const hits = (game.car.dmgHits || 0) - active.hits0, cones = conesTouched(active).knocked;
+  const hits = contactHits(game.car) - active.hits0, cones = conesTouched(active).knocked;
   const touch: SheetLine[] = [];
   if (rules.contact) touch.push({ label: 'HITS', value: String(hits || 'NONE'), ok: !hits });
   if (rules.cones) touch.push({ label: 'CONES', value: String(cones || 'NONE'), ok: !cones });
@@ -572,7 +571,7 @@ function touchAdvice(active: Run): string[] {
   const { rules } = active.mission, out: string[] = [];
   const touched = (game.car.dmgTouches || 0) > active.touches0;
   if (rules.contact && active.struck) out.push('HIT WHILE STANDING STILL: NOT COUNTED');
-  else if (rules.contact && touched && (game.car.dmgHits || 0) === active.hits0) {
+  else if (rules.contact && touched && contactHits(game.car) === active.hits0) {
     out.push('A LIGHT TOUCH');
   }
   const { brushed } = conesTouched(active);
@@ -694,6 +693,7 @@ function lessonSheetLines(active: Run, why: MissionWhy): SheetLine[] {
     out.push({ label: why === 'reset' ? 'RESET' : 'HITS', value: why === 'reset' ? 'USED' : 'YES',
       ok: false });
   }
+  out.push(...rolledLine(why));
   if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   return out;
 }
@@ -709,14 +709,14 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (active.lesson) return lessonSheetLines(active, why);
   const { rules, goal } = active.mission, out: SheetLine[] = [];
   out.push(...goalLines(active, why));
-  out.push(...touchLines(active, why));
+  out.push(...rolledLine(why), ...touchLines(active, why));
   out.push(...cutLines(active, why));
   // (a test shows the road and speed rows only when one of them failed it: room for the minors)
   const isTest = rules.minors !== undefined;
   if (rules.road && (!isTest || why === 'road')) {
     out.push({ label: rules.road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD',
       value: active.offMax.toFixed(1) + ' S (MAX '
-      + rules.road.graceS + ' S)', ok: why !== 'road' });
+      + roadGraceS(active.mission) + ' S)', ok: why !== 'road' });
   }
   if (rules.speed && (!isTest || why === 'speed')) {
     out.push({ label: 'OVER ' + mphOf(rules.speed.failKmh) + ' MPH',
@@ -729,6 +729,8 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  // (what the teacher, the examiner or the instructor says of a failed run)
+  if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   // (gentle advice on signalling: shown, never counted)
   out.push(...active.signals.advice.map((text) => ({ label: 'ADVICE', value: text, ok: true,
     advisory: true })));

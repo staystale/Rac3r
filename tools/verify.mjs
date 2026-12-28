@@ -97,6 +97,8 @@ const checks = [
   ["stations by road", "tools/hwstationcheck.mjs", ["5", "4"], { STATIONFIX: "1" }],
   ["tyre symmetry", "tools/tyresymcheck.mjs", []],
   ["story events", "tools/storyeventscheck.mjs", []],
+  ["rivals' looks", "tools/rivallookscheck.mjs", []],
+  ["early events", "tools/earlyeventscheck.mjs", []],
   // (the places to buy a car: same seed same adverts, never empty, prices in range, who sells what)
   ["buy cars", "tools/buycarscheck.mjs", []],
   ["rep scale", "tools/repscalecheck.mjs", []],
@@ -106,6 +108,8 @@ const checks = [
   ["more circuits", "tools/circuitrowscheck.mjs", []],
   ["garage figures", "tools/figurescheck.mjs", []],
   ["first run", "tools/firstruncheck.mjs", []],
+  ["police tickets", "tools/ticketcheck.mjs", []],
+  ["rep below zero", "tools/repfloorcheck.mjs", []],
   ["spaced dressing", "tools/spaceoutbake.mjs", ["check"]],
 ];
 const failedChecks = checks.filter(([name, script, args, env]) => !runPart(name, script, args, env))

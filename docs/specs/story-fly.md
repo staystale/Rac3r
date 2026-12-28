@@ -44,6 +44,55 @@ D. The endless layer, the swap and the join, both ways, both phone shapes; frame
 E. The pauses longer than the strips in hand cannot happen: cap, and hold the cruise until ready.
 F. Afterwards, if wanted: a few cars on the road outside the park.
 
+## Sharper ground and an even clock (?flysharp, needs ?flyfields)
+- The sheets are painted at the peak's scale (zoom about 0.115), the live tiles take over under
+  zoom 0.28: for the end of the climb and the start of the landing the sheet is shown up to 2.4 x
+  larger than painted, and the swap to tiles shows. A DENSER SHEET (`game/flydense.ts`,
+  `createDenseSheet`) is painted as finely as the tiles are at 0.28 over the ground the camera
+  shows between 0.28 and 0.19 (`DENSE_FROM_ZOOM`; the sheets are stretched at most 1.65 x below
+  that), drawn over the ordinary sheets in those frames only (`FieldPath.ground(look)`: it must
+  hold the whole screen's ground, else the ordinary sheets show). No blend, no fade: it is the same
+  density as the tiles, so there is nothing to blend.
+- It is painted in the work slices after the sheets the camera needs (climb: after the first
+  sheets, in the climb's own slices; landing: after the strips and sheets of the join, and while
+  live over the new land). If it is not whole in time the ordinary sheet shows (`stats.denseMissed`);
+  the trip is never held for it. One at a time: the climb's goes when the camera is under 0.19 or
+  the leg changes (`FieldPath.enter`), the landing's when the tiles take over. Memory:
+  `stats.denseMb` (about 2.3 MB measured at 390x844 and 844x390), refused over `DENSE_MOST_MB`.
+- The trip's clock: with the switch on a slow frame moves the camera as far as the time it took
+  (the step is cut only at `PAUSE_MAX_MS`, a hidden page), where it was cut at 100 ms (slow motion,
+  then a jump to the layer's speed). Only `step()` reads that step. The camera is still held back
+  when the ground ahead is not painted (`liveMetres`), so a machine that paints slower than the
+  camera flies waits, as before.
+- THE SKY on the way to the home (game/flysky.ts): the rain, snow, wetness, air and track
+  temperature and the field's levels (the water and snow lying) move from the menu race's to the
+  home's by the trip's progress and are the home's by the earliest metres the level can be changed
+  at; they are applied again after the change, over what the home's start dealt. The home's are the
+  world weather at the game clock and the levels as a start deals them with the dice at the middle
+  of each range (`world/coverfield.ts startLevels`, the rule a real start uses). The layer's rain
+  follows the weather at once (no easing). The way back is not moved: the menu race's weather is
+  dealt after the change.
+- MEASURED AND NOT KEPT: keeping the GPU field (the water and snow lying) and the hill shading
+  over the sheets. Their cells are CPU chunks: about 1.5 to 2 s of CPU a sheet for the field alone
+  (a trip of 67 s that never reached the change, 0 strips, the camera held 108 times) against about
+  1.1 s of flight a sheet at the cruise. So the water, snow and shading still arrive with the live
+  tiles at the hand-over zoom 0.28.
+- THE VEIL (render/flyveil.ts): from the zoom the tiles take over at (0.28) the denser sheet stays
+  drawn over the live ground, over the tiles AND their shading and field, and fades 1 to 0 over
+  `VEIL_MS` 500 ms, so the stripes, water, ice and snow come up as it fades; the cars, props and
+  HUD are on the 2D canvas above it and never doubled. It fades by time because the home's own zoom
+  is only 0.304 (the landing has about 80 ms left past 0.28): the trip stays up about 0.42 s after
+  the landing. It is drawn only when the denser sheet holds the whole screen. A tap in the tail
+  takes it off in 100 ms; a new fly ends the tail at once (`settleFlyTail`). Not mirrored on the
+  way out (the denser sheet is rarely ready at the start).
+- THE HOME'S COVER FIELD ahead of the landing (`warmHome`, `FlyView.warmField`): the field's
+  chunks (the water, snow and ice lying) over the home's view at 0.28 are made in the covered phases
+  at the field's own 2 ms a frame budget, so they do not fill in over the second after the landing.
+  Chunks made: 0 missing at the veil's start (`stats.fieldMissingAtVeil`).
+- The sky on the way moves 4 a second (`moveSky`), the field's levels and the light only at the
+  home's: moving the levels every step cost the cruise a frame in two (measured: median 50 to 67 ms,
+  p95 100 to 150), and nothing draws them before the tiles.
+
 ## What would count as wrong
 A line between two lands, a jump in speed or position, trees or hedges popping, a freeze, a blur or a
 fade that shows, the home arriving before it is drawn.

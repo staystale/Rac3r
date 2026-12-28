@@ -18,6 +18,7 @@ import { guardStages } from './render/framesafe.ts';
 import type { Settings } from "./core/settings.ts";
 import { landingHelpers } from "./render/landing.ts";
 import { flyViewHelpers } from './render/flyview.ts';
+import { drawFlyVeil } from './render/flyveil.ts';
 import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
 import { createCarDamage } from "./render/cardamage.ts";
@@ -43,6 +44,7 @@ import { noteBodies } from "./render/leafpop.ts";
 import { onGround } from "./world/crossinggeo.ts";
 import { LEVEL } from "./world/state.ts";
 import { trackCanvas } from './core/memorybudget.ts';
+import { comeBackHelpers } from './render/comeback.ts';
 import { createFlyLayers, NO_FLY_LAYERS, FLY_STATS } from './render/flylayers.ts';
 import type { FlyLayers } from './render/flylayers.ts';
 import { timeLayers } from './render/layerclock.ts';
@@ -240,6 +242,7 @@ function drawWorldLayers(ctx: RenderCtx, game: RenderGame, lock: ViewLock, wallT
     ctx.gpu.drawField(ctx.gpuCamera);
     ctx.gpu.drawShade(ctx.gpuCamera);
   }
+  drawFlyVeil(ctx);
   // (zoomed out in the fly-in: the still layers from one picture; the arrows pulse
   // and the marks stay live, over it)
   const isPictured = ctx.flyLayers.under(game);
@@ -528,8 +531,9 @@ function paintFlat(
  */
 function makeDebugTools(ctx: RenderCtx) {
   timeLayers(ctx);
-  const { view, camState } = ctx;
+  const { view, camState, cam } = ctx;
   return {
+    debugView: () => ({ x: cam.x, y: cam.y, ppm: view.PPM * view.zoom, w: view.W, h: view.H }),
     // (not a debug tool - the menu flow sets it) the menu race on (true) or a session (false): the
     // camera's framing (CamState.menuView)
     setMenuView(menu: boolean) { camState.menuView = menu; },
@@ -742,8 +746,8 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get ctx() { return mainCtx; },
     get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
-    resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
-    setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
+    ...comeBackHelpers(ctx, () => resizeRenderer(ctx)), setHudKeepout: ctx.setHudKeepout,
+    setScene: ctx.setScene, setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
     flyView: flyViewHelpers(ctx, (game: RenderGame) => drawFrame(ctx, game, 0,
       performance.now() / 1000)),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>

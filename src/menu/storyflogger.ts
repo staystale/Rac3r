@@ -9,7 +9,7 @@
 // car on the endless highway, nothing kept. No haggling yet.
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { pounds } from './storystrip.ts';
+import { pounds, poundsShort } from './storystrip.ts';
 import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storyadvert.ts';
 import { showLoans } from './storybank.ts';
 import { celebratePurchase } from './buycelebration.ts';
@@ -20,11 +20,14 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listingsAt, marketOf,
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
 import { careerOf } from '../story/careerlean.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import type { Career } from '../story/careerlean.ts';
 import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
 import { offerFor, roundOffer, sellCar } from '../story/sell.ts';
+import { bailOut, seasonsHoldingCar } from '../story/eventbail.ts';
+import { popQuestion } from './milestonecard.ts';
 import { repairedOffer } from '../story/carworth.ts';
 import { bringForward } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
@@ -136,7 +139,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   const saved = savedOf(market, site);
   const fresh = listingsAt(site.id, market, nowS, careerNow()).filter((listing) =>
     !passed.has(listing.key) && !market.saved.includes(listing.key));
-  const panel = sitePane(menu, site, fresh.length + ' NEW · ' + saved.length + ' SAVED');
+  const panel = sitePane(menu, site, fresh.length + ' TO SEE · ' + saved.length + ' SAVED');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   const again = () => showSite(menu, visit);
   addButton(menu, buttons, leaveWords(visit), leaveAct(visit), 'fb-home');
@@ -171,7 +174,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   addButton(menu, buttons, 'PASS', pass, 'fpass fb-pass');
   addButton(menu, buttons, 'SAVE', save, 'fsave fb-save');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing, again), 'fb-saved');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     again), 'go fb-buy');
   keepFresh(card, left, listing, again);
 }
@@ -236,7 +239,7 @@ function showSavedAdvert(menu: Menu, visit: Visit, listing: Listing): void {
     autoSave();
     back();
   }, 'fpass fb-pass');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     () => showSavedAdvert(menu, visit, listing)), 'go fb-buy');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing,
     () => showSavedAdvert(menu, visit, listing)), 'fb-saved');
@@ -358,6 +361,8 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
   const box = addElement(panel, 'div', '', 'fcard');
   addElement(box, 'span', carNameOf(car.carId), 'fname');
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
+  const engine = engineClassLine(car.carId, car.levels);
+  if (engine) addElement(box, 'span', engine, 'fclass');
   const offer = offerFor(car), money = saveOf().money;
   if (car.owed) {
     sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));
@@ -374,6 +379,22 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
 
 /** Sells it (once): the money arrives through the bank, the car leaves, the home shows the rest. */
 function confirmSell(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void): void {
+  // (?onecard: a car locked in a championship under way asks first; selling it bails out of it)
+  const held = FIX.onecard ? seasonsHoldingCar(saveOf(), car.id) : [];
+  if (held.length) {
+    popQuestion(menu, 'SELL THIS CAR?', ['THIS CAR IS IN ' + held.map((each) => each.event.name)
+      .join(' AND ') + '.', 'SELL IT AND YOU BAIL OUT' + (held.length > 1 ? ' OF EACH.' : '.')],
+    { safe: 'BACK', risky: 'SELL IT', onRisky: () => {
+      held.forEach((each) => bailOut(saveOf(), each.event));
+      sellNow(menu, ways, car, leave);
+    } });
+    return;
+  }
+  sellNow(menu, ways, car, leave);
+}
+
+/** Sells it now: the car leaves, the money arrives once, the home shows the rest. */
+function sellNow(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void): void {
   if (sellCar(saveOf(), car.id, roadName(car.carId)) === null) {
     showSell(menu, ways, leave);
     return;

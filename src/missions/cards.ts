@@ -3,9 +3,11 @@
 // (carsim.rulesSeen tc1 .. tc5), replayed from the pause menu, and a card or two opened mid-run
 // when the car nears the goal. They point at the controls with the guide's own highlight; no
 // banner, no new HUD.
+import { withProgressCards } from './progresscards.ts';
 import { FIX } from '../core/fixes.ts';
 import { missionNumber } from './testcentre.ts';
 import { LESSON_BRIEFS } from './lessonbrief.ts';
+import { withGoalCards } from './goalcards.ts';
 import { ADV_LESSONS } from './advancedata.ts';
 import type { GuideCard, GuideScene } from '../guide.ts';
 
@@ -34,6 +36,8 @@ const lesson = (missionId: string): string => 'MISSION ' + missionNumber(mission
  * @returns the cards
  */
 function lessonCards(lessonId: keyof typeof LESSON_BRIEFS): GuideCard[] {
+  // (?clearlessons: the start card is the goal card alone, one headline and one line)
+  if (FIX.clearlessons) return [];
   const brief = LESSON_BRIEFS[lessonId];
   const title = ADV_LESSONS.find((one) => one.id === lessonId)!.title;
   const steps = brief.slice(0, -1), ending = brief[brief.length - 1];
@@ -108,7 +112,8 @@ const RAW_RULES: Record<string, GuideCard[]> = {
       target: (scene: GuideScene) => scene.L.lap },
     { title: FAILS,
       text: () => 'Hitting anything (a car, a post, a cone), using RESET, or a wheel off the '
-        + 'tarmac for more than a second fails it. A light touch or a wheel off for a moment '
+        + 'tarmac for more than ' + (FIX.lessontips ? '2 seconds' : 'a second')
+        + ' fails it. A light touch or a wheel off for a moment '
         + 'is only an advisory. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],
@@ -303,6 +308,9 @@ function licflowWords(text: string): string {
 }
 
 /** The decks, by the mission's id (guide.ts RULES keys). */
+const GOALED = FIX.advlessons2 ? withGoalCards(RAW_RULES) : RAW_RULES;
+// (?testprogress) the card that rings the progress box comes after each goal card
+const DECKS = FIX.testprogress && FIX.advlessons2 ? withProgressCards(GOALED) : GOALED;
 export const MISSION_RULES: Record<string, GuideCard[]> = Object.fromEntries(
-  Object.entries(RAW_RULES).map(([key, cards]) => [key, cards.map((card) => (card.text
+  Object.entries(DECKS).map(([key, cards]) => [key, cards.map((card) => (card.text
     ? { ...card, text: (scene: GuideScene) => licflowWords(card.text!(scene)) } : card))]));

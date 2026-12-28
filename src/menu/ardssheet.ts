@@ -57,7 +57,8 @@ export function showArdsList(menu: Menu, back: () => void): void {
 const ARDS_DIFF = 1;
 
 /**
- * ?opentrack: the lent car's class lapping round you from the pits (game/opentrack.ts).
+ * ?opentrack: the lent car's class lapping round you from the pits (game/opentrack.ts), upgraded
+ * in step with the lent car (game/aiupgrades.ts stepUp).
  * @param leg the circuit
  * @returns the launch options, none when the switch is off
  */
@@ -65,7 +66,8 @@ function openTrackOf(leg: ArdsLeg): LaunchOpts {
   const level = LEVELS.find((one) => one.id === leg.levelId);
   if (!FIX.opentrack || !level || !isOpenTrackLevel(level)) return {};
   return { openTrack: true, aiCars: 'class', diff: ARDS_DIFF,
-    aiTune: openTuneOf(ARDS_DIFF) };
+    aiTune: openTuneOf(ARDS_DIFF),
+    aiUp: { steps: leg.trafficSteps, ahead: 0, inClass: true } };
 }
 
 /**
@@ -78,8 +80,9 @@ function startLeg(menu: Menu, leg: ArdsLeg): void {
   autoSave();
   markTried();
   hideMenu(menu);
-  // (a lent car: a test drive on stock levels, nothing it does is kept or billed)
+  // (a lent car: a test drive on the leg's own levels and tyre, nothing it does is kept or billed)
   menu.api.launch(leg.levelId, leg.car, { mission: leg.id, testDrive: true, time: ARDS_HOUR,
+    levels: leg.levels, tyre: leg.tyre,
     ...openTrackOf(leg) });
 }
 
@@ -110,7 +113,8 @@ export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void
   const isOpen = !!LEVELS.find((one) => one.id === leg.levelId && isOpenTrackLevel(one))
     && FIX.opentrack;
   const fails = addElement(panel, 'div', (isOpen ? 'LEAVE THE PITS INTO TRAFFIC, THEN A LAP FROM '
-    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'ANY CONTACT, 2 SECONDS OFF THE '
+    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'ANY CONTACT, '
+    + (FIX.rolledit ? 'ROLLING IT, ' : '') + '2 SECONDS OFF THE '
     + 'TRACK, A CUT, RESET OR OVER ' + conesAllowed() + ' CONES IN A LAP FAILS IT. RETRIES ARE '
     + 'FREE.', 'sub');
   fails.style.cssText = 'white-space:normal;line-height:1.2';

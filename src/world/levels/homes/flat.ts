@@ -107,6 +107,7 @@ export const flatScene: HomeScene = {
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...buildings(), ...trees()], barriers, lamps, bays: neighbourBays, hedge,
+  house: { x: 0, y: -14.5, w: 44, h: 13 },
   stand: STAND,
   view: { x: 0, y: 5, wantW: 56, wantH: 40, minZoom: 0.2 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

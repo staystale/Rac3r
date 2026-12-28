@@ -12,6 +12,7 @@ import { takePostStats, watchDeviceHints } from "./gpustat.ts";
 import { takeCarDrawStats } from "../render/cardrawstat.ts";
 import { takePuffStats } from "../render/puffstat.ts";
 import { takeReportSfx } from "../audiosfx.ts";
+import { getSoundApi } from "../audiogroups.ts";
 import { takeReportSounds, watchReportSounds } from "../reportsound.ts";
 import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
@@ -38,6 +39,22 @@ function weatherNow() {
  * since the last frame (ms, main.ts). */
 export type ReportFrame = [number, number, number, number, number, number, number, number, number,
   number, number, number, number];
+
+/**
+ * Posts one recorded lap (?laprec, game/lapstore.ts) as a post of its own, no frames (the readers
+ * skip it), read by tools/laprecread.mjs. Not keepalive: a lap is large.
+ * @param head the post's own fields (the reporter's next())
+ * @param lap the lap: its facts and its packed tape
+ * @returns true when the server answered OK
+ */
+export async function postLap(head: object, lap: object): Promise<boolean> {
+  const body = JSON.stringify({ ...head, kind: 'lap', lap, frames: [] });
+  try {
+    return (await fetch('/__report', { method: 'POST', body })).ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Creates the reporter.
@@ -82,6 +99,8 @@ export function createReporter(query: string, level: () => string,
       // (the crash / part / liquid sounds asked for, each: ms, family, what, size m/s, heard 1 / 0,
       // why not, how many times - reportsound.ts)
       sound: takeReportSounds(),
+      // (the audio itself: running or not, its clock, the rebuilds, the silent switch's setting)
+      audio: getSoundApi()?.phoneFacts,
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
       // (the page's errors since the last post, each counted - ui/pageerrors.ts)
@@ -121,5 +140,8 @@ export function createReporter(query: string, level: () => string,
         run: run(), weather: weatherNow(), trace, frames: [] });
       fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
     },
+    /** @returns the fields every special post starts with, and the next part number */
+    next: () => ({ session, part: part++, query, level: level(), run: run(),
+      weather: weatherNow() }),
   };
 }

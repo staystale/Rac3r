@@ -172,7 +172,7 @@ try {
   check('fits: bought for ' + price + ', on the car, old set on the rack', after.money === before.money
     - Number(price) && after.sets.startsWith('hatch-rwd=' + fits) && after.rackCount === before.rackCount + 1,
   `money ${before.money}->${after.money} sets ${after.sets} rack ${before.rackCount}->${after.rackCount}`);
-  check('fits: now ON THE CAR (locked)', /ON THE CAR/.test((await read(page)).buy));
+  check('fits: bought, and a spare can be', /BUY|SPARE/.test((await read(page)).buy), (await read(page)).buy);
   // another car: question, CANCEL, then BUY
   await pickTyre(page, other);
   before = await read(page);
@@ -207,14 +207,21 @@ try {
   await pickTyre(page, none);
   before = await read(page);
   say('picked none:', before.top.slice(0, 160), '|', before.buy);
-  check('none: FITS NONE OF YOUR CARS, button NO FIT locked', /FITS NONE OF YOUR CARS/.test(before.top)
-    && /NO FIT.*locked/.test(before.buy));
+  check('none: FITS NONE OF YOUR CARS, BUY live', /FITS NONE OF YOUR CARS/.test(before.top)
+    && /BUY £/.test(before.buy) && !/locked/.test(before.buy));
   await shot(page, '7-picked-none');
   await page.locator('#menu .tpn.bot button.go').first().evaluate((el) => el.click());
-  await page.waitForTimeout(500);
+  await page.waitForSelector('.whask', { timeout: 60000 });
+  await page.waitForTimeout(700);
+  const askNone = await page.evaluate(() => document.querySelector('.whask').innerText);
+  check('none: the question says it fits none', /FIT NONE OF YOUR CARS.*RACK\?/.test(askNone), askNone);
+  await shot(page, '7b-question-none');
+  await press(page, /^BUY £/, '.whask button');
+  await page.waitForTimeout(800);
   after = await read(page);
-  check('none: nothing bought', after.money === before.money && after.rack === before.rack
-    && (await page.locator('.whask').count()) === 0);
+  check('none: BUY pays, goes to the rack, no car changes', after.money < before.money
+    && after.rackCount === before.rackCount + 1 && after.rack.endsWith(none)
+    && after.sets === before.sets, `money ${before.money}->${after.money} rack ${after.rack}`);
   // used today
   await press(page, /^USED TODAY$/, '#menu .tpn.bot button');
   await page.waitForTimeout(1200);

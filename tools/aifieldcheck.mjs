@@ -2,9 +2,13 @@
 // per car its persona, laps done, best lap; for the field: contact-seconds (time any pair is touching), contact EVENTS (new touches),
 // overtakes (order changes on track), stuck resets, seconds off the road. Difficulty and seed decide the mix.
 // node tools/aifieldcheck.mjs [level] [car] [diff 0-4] [n 1-6] [seed] [laps]
+// LEVELS=engine,body,suspension,drivetrain,quality TYRE=id: every car at those upgrade levels and on that tyre, fitted as the game's launch does a mission's lent car
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { lapReadOf } from './lib/lapread.mjs';
+import { lendTyre } from '../src/missions/lenttyre.ts';
+import { STAT_NAMES, levelMods } from '../src/carlevels.ts';
+import { levelSpecOf } from '../src/levelspec.ts';
 import { carContact } from '../src/contact.ts';
 import { clampWorld } from '../src/world/crossings.ts';
 import { sameLevel } from '../src/world/crossinggeo.ts';
@@ -21,9 +25,12 @@ const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7',
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
 L.setLevel(lv); L.clearWear();
 const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
+const LENT = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',').map((level, i) => [STAT_NAMES[i], +level])) : null;
 const field = [];
 for (let i = 0; i < N; i++) {
   const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
+  if (process.env.TYRE) lendTyre(car.spec, process.env.TYRE);
+  if (LENT) { Object.assign(car.mods, levelMods(carId, LENT)); Object.assign(car.spec, levelSpecOf(carId, LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
   const row = Math.floor(i / 2), side = NEW ? (i % 2 ? lat : -lat) : (i % 2 ? 3 : -3), bk = NEW ? i * 7 : row * 9 + (i % 2 ? 4.5 : 0);
@@ -65,7 +72,7 @@ while (t < 200 + LAPS * 120) {
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
-    if (f.stuck > 3 || f.drv.state.giveUp) { putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
+    if (f.stuck > 3 || f.drv.state.giveUp) { if (process.env.RESETLOG) { const q = L.querySubtrack(sub, c.x, c.y); console.log(`PUTBACK #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} lapdist ${q.trackDist.toFixed(0)} off ${(q.side === "left" ? 1 : -1) * q.dist | 0} at ${c.x.toFixed(0)},${c.y.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} giveUp ${!!f.drv.state.giveUp}`); } putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; f.inc = (f.inc || 0) + 1; }
     { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = t; inc.spin++; f.inc = (f.inc || 0) + 1; } } }
     // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
     // crosses itself on the ground - tools/lib/lapread.mjs)
