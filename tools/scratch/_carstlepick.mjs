@@ -66,19 +66,25 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
     null, { timeout: 120000 });
   await page.waitForTimeout(9000);
   const data = LAYOUTS.map((row) => {
-    const figures = measure(row.points), step = Math.ceil(figures.line.length / 90);
-    return { key: row.key, name: row.name.slice(2), line: figures.line.filter((u, i) => i % step === 0),
+    const figures = measure(row.points), step = Math.ceil(figures.line.length / 120);
+    return { key: row.key, name: row.name.slice(2).replace(/^LONG/, 'THE LONG'),
+      start: row.start, line: figures.line.filter((unused, i) => i % step === 0),
       length: Math.round(figures.lengthM / 10) * 10, corners: figures.corners,
       lap: Math.floor(figures.lapS / 60) + ':' + String(Math.round(figures.lapS % 60)).padStart(2, '0') };
   });
-  const LINES = { A: 'FAST AND FLOWING', B: 'OVER A BRIDGE, ROUND THE KEEP',
-    C: 'SHORT AND TIGHT' };
-  const mock = async (step, pickKey) => page.evaluate(([rows, lines, mode, key]) => {
+  const LINES = { A: 'FAST AND FLOWING', B: 'ROUND THE KEEP', C: 'TIGHT, TWO HAIRPINS' };
+  const mock = async (mode, pickKey) => page.evaluate(([rows, lines, mode, key]) => {
     const box = document.querySelector('.hmenu');
     box.innerHTML = '';
     for (const node of document.querySelectorAll('#menu .hcap')) {
       if (node.parentElement !== box) node.style.display = 'none';
     }
+    // (nothing of the old scene behind the cards: it is none of the three)
+    document.getElementById('pickback')?.remove();
+    const back = document.createElement('div');
+    back.id = 'pickback';
+    back.style.cssText = 'position:fixed;left:0;right:0;top:96px;bottom:0;background:#14161b';
+    box.parentElement.insertBefore(back, box);
     const el = (parent, tag, text, cls) => {
       const node = document.createElement(tag);
       if (text) node.textContent = text;
@@ -86,58 +92,100 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
       parent.appendChild(node);
       return node;
     };
-    const gold = (node) => { node.style.color = '#ffc83c'; };
+    const small = (node, px) => node.style.setProperty('font-size', px + 'px', 'important');
     const row = (info, left, right) => {
       const line = el(info, 'div', '', 'hrow');
-      el(line, 'span', left);
-      gold(el(line, 'span', right));
+      small(el(line, 'span', left), 9);
+      const value = el(line, 'span', right);
+      small(value, 9);
+      value.style.color = '#ffc83c';
     };
-    const thumb = (parent, one) => {
+    // the outline: cropped to the track with the castle in it, thick, the start marked
+    const thumb = (parent, one, wide, high) => {
       const canvas = el(parent, 'canvas');
-      canvas.width = 120;
-      canvas.height = 80;
-      canvas.style.setProperty('cssText', '');
-      for (const [name, value] of [['float', 'left'], ['width', '84px'], ['height', '56px'],
-        ['margin', '2px 8px 2px 0'], ['image-rendering', 'pixelated']]) {
+      canvas.width = wide * 2;
+      canvas.height = high * 2;
+      for (const [name, value] of [['width', wide + 'px'], ['height', high + 'px'],
+        ['image-rendering', 'auto'], ['flex', 'none']]) {
         canvas.style.setProperty(name, value, 'important');
       }
       const g = canvas.getContext('2d');
       g.fillStyle = '#4d7a3c';
-      g.fillRect(0, 0, 120, 80);
-      const at = (x, y) => [(x + 230) / 460 * 120, (y + 200) / 360 * 80];
-      g.fillStyle = '#4a7a9e';
-      g.fillRect(...at(-50, -65), 100 / 460 * 120, 76 / 360 * 80);
-      g.fillStyle = '#a8a69e';
-      g.fillRect(...at(-35, -54), 70 / 460 * 120, 54 / 360 * 80);
-      g.strokeStyle = '#ffc83c';
-      g.lineWidth = 2;
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      const xs = one.line.map((point) => point[0]), ys = one.line.map((point) => point[1]);
+      const x0 = Math.min(-50, ...xs) - 12, x1 = Math.max(50, ...xs) + 12;
+      const y0 = Math.min(-68, ...ys) - 12, y1 = Math.max(60, ...ys) + 12;
+      const scale = Math.min(canvas.width / (x1 - x0), canvas.height / (y1 - y0));
+      const at = (x, y) => [(x - x0) * scale + (canvas.width - (x1 - x0) * scale) / 2,
+        (y - y0) * scale + (canvas.height - (y1 - y0) * scale) / 2];
+      const box2 = (x, y, w, h, colour) => {
+        g.fillStyle = colour;
+        g.fillRect(...at(x - w / 2, y - h / 2), w * scale, h * scale);
+      };
+      box2(0, -30.5, 100, 75, '#4a7a9e');
+      box2(0, -27, 70, 54, '#a8a69e');
+      box2(0, 31.5, 69.6, 35, '#b4a078');
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.strokeStyle = '#14161b';
+      g.lineWidth = 11;
       g.beginPath();
       one.line.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...at(x, y)));
       g.closePath();
       g.stroke();
+      g.strokeStyle = '#ffc83c';
+      g.lineWidth = 6;
+      g.stroke();
+      let nearest = 0, best = 1e9;
+      one.line.forEach(([x, y], i) => {
+        const gap = Math.hypot(x - one.start[0], y - one.start[1]);
+        if (gap < best) { best = gap; nearest = i; }
+      });
+      const [ax, ay] = one.line[nearest], [bx, by] = one.line[(nearest + 3) % one.line.length];
+      const turn = Math.atan2(by - ay, bx - ax) + Math.PI / 2, [px, py] = at(ax, ay);
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(px - Math.cos(turn) * 12, py - Math.sin(turn) * 12);
+      g.lineTo(px + Math.cos(turn) * 12, py + Math.sin(turn) * 12);
+      g.stroke();
+    };
+    const headline = (text) => {
+      const head = el(box, 'div', '', 'hcap hnext hview big');
+      el(head, 'div', text);
     };
     if (mode === 'pick') {
+      headline('PICK YOUR TRACK');
       for (const one of rows) {
         const info = el(box, 'div', '', 'hcap hnext hview big');
-        thumb(info, one);
-        el(info, 'div', one.key + ' ' + one.name);
-        row(info, one.length + ' M', one.corners + ' CORNERS');
-        row(info, lines[one.key], one.lap);
+        info.style.cssText += ';display:flex;gap:10px;align-items:center;padding:6px';
+        thumb(info, one, 196, 112);
+        const side = el(info, 'div');
+        side.style.cssText = 'flex:1;min-width:0';
+        const name = el(side, 'div', one.name);
+        small(name, 11);
+        name.style.setProperty('letter-spacing', '0', 'important');
+        name.style.setProperty('text-align', 'left', 'important');
+        row(side, 'LENGTH', one.length + ' M');
+        row(side, 'CORNERS', String(one.corners));
+        row(side, 'LAP', one.lap);
+        const note = el(side, 'div', lines[one.key]);
+        small(note, 8);
+        note.style.setProperty('text-align', 'left', 'important');
       }
       el(box, 'button', '◀ BACK', 'big');
     } else {
       const one = rows.find((each) => each.key === key);
+      headline(one.name);
       const info = el(box, 'div', '', 'hcap hnext hview big');
-      thumb(info, one);
-      el(info, 'div', 'YOUR TRACK: ' + one.name);
-      row(info, one.length + ' M', one.corners + ' CORNERS');
+      info.style.cssText += ';padding:6px';
+      thumb(info, one, 396, 230);
       const warn = el(box, 'div', '', 'hcap hnext hview big');
       el(warn, 'div', "THIS CAN'T BE CHANGED");
-      row(warn, 'THE TRACK STAYS FOR THIS CAREER', '');
       el(box, 'button', 'LOCK IT IN', 'go big');
       el(box, 'button', '◀ BACK', 'big');
     }
-  }, [data, LINES, step, pickKey]);
+  }, [data, LINES, mode, pickKey]);
   await mock('pick', null);
   await shot('pick-1');
   await mock('confirm', 'C');

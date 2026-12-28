@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { encodePng } from '../lib/png.mjs';
 import { writeText } from '../lib/pixfont.mjs';
-import { LAYOUTS, measure, spline } from './_carstlelayouts.mjs';
+import { LAYOUTS, measure, spline, directionOf } from './_carstlelayouts.mjs';
 
 const OUT = resolve(process.argv[2] || 'carstleplan');
 mkdirSync(OUT, { recursive: true });
@@ -41,14 +41,15 @@ function disc(pic, x, y, radius, colour) {
 /** The grounds: parkland, castle, moat, apron, bailey, lorry bay, lake, trees. */
 function grounds(pic) {
   for (let i = 0; i < pic.rgba.length; i += 4) pic.rgba.set([92, 132, 70, 255], i);
-  rect(pic, 0, -27, 100, 76, [74, 122, 158, 255]);
+  rect(pic, 0, -30.5, 100, 75, [74, 122, 158, 255]);
   rect(pic, 0, -27, 70, 54, [168, 166, 158, 255]);
   rect(pic, 0, -27, 30, 30, [120, 126, 120, 255]);
   for (const [x, y] of [[-35, -54], [35, -54], [-35, 0], [35, 0]]) disc(pic, x, y, 5, [128, 136, 150, 255]);
-  rect(pic, 0, 26, 72, 38, [180, 160, 120, 255]);
-  rect(pic, -56, 26, 24, 16, [180, 160, 120, 255]);
-  rect(pic, 50.5, 14.5, 23, 4.2, [150, 150, 150, 255]);
-  rect(pic, 62, -38, 20, 12, [74, 122, 158, 255]);
+  rect(pic, 0, 31.5, 69.6, 35, [180, 160, 120, 255]);
+  rect(pic, -55.9, 26.2, 28, 20, [180, 160, 120, 255]);
+  rect(pic, 53, 14.5, 33, 6.2, [150, 150, 150, 255]);
+  rect(pic, 162, 22, 152, 5.5, [150, 150, 150, 255]);
+  rect(pic, 60, -38, 17, 11, [74, 122, 158, 255]);
   for (let i = 0; i < 70; i++) {
     const x = ((i * 97) % 440) - 220, y = ((i * 61) % 340) - 190;
     if (Math.abs(x) < 85 && y > -80 && y < 60) continue;
@@ -85,7 +86,7 @@ function drawLayout(layoutRow) {
   writeText(pic, name, 12, 10, 3, [255, 255, 255, 255]);
   writeText(pic, 'ABOUT ' + Math.round(figures.lengthM / 10) * 10 + ' M - ' + figures.corners
     + ' CORNERS - LAP ABOUT ' + lap, 12, 40, 2, [255, 255, 255, 255]);
-  writeText(pic, '9 M WIDE - CLOCKWISE - START AND FINISH: WHITE BAR', 12, 62, 2, [230, 230, 220, 255]);
+  writeText(pic, '9 M WIDE - ' + directionOf(figures.line) + ' - START AND FINISH: WHITE BAR', 12, 62, 2, [230, 230, 220, 255]);
   names.forEach(([x, y, label], index) => writeText(pic, (index + 1) + ' ' + label,
     12 + (index % 2) * 440, HIGH * PPM + 12 + Math.floor(index / 2) * 22, 2, [255, 220, 120, 255]));
   let at = HIGH * PPM + 12 + 22 * Math.ceil(names.length / 2) + 6;

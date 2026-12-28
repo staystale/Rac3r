@@ -3,9 +3,13 @@
 // length, its corners, the room it leaves round every obstacle and a rough lap in a middling car.
 
 /** Obstacles the line must stay clear of: [name, middle x, middle y, wide, high] in metres. */
+// (from the scene's own data, world/levels/homes/carstle.ts: the moat's outer edges, the car yard's
+// rows, the cage's gravel, the lorry bay's zone, the lake, and the lane out: it leaves the track at
+// y 22 eastward and is kept clear from the east leg's outer edge on)
 export const OBSTACLES = [
-  ['the moat', 0, -27, 100, 76], ['the car yard', 0, 26, 72, 38], ['the tyre cage', -56, 26, 24, 16],
-  ['the lorry bay', 50.5, 14.5, 23, 4.2], ['the lake', 62, -38, 20, 12], ['the keep', 0, -27, 30, 30],
+  ['the moat', 0, -30.5, 100, 75], ['the car yard', 0, 31.5, 69.6, 35],
+  ['the tyre cage', -55.9, 26.2, 28, 20], ['the lorry bay', 53, 14.5, 33, 6.2],
+  ['the lake', 60, -38, 17, 11], ['the keep', 0, -27, 30, 30], ['the lane out', 162, 22, 152, 6],
 ];
 export const ROAD_HALF_M = 4.5;
 
@@ -117,12 +121,24 @@ export const LAYOUT_B = { key: 'B', name: 'B THROUGH THE CASTLE', start: [0, 100
   notes: ['THE DRAWBRIDGE AND GATEHOUSE STAY FOR CARS ONLY'] };
 
 // C: short and tight, close round the moat, no crossing
-export const LAYOUT_C = { key: 'C', name: 'C ROUND THE MOAT', start: [-40, 64],
-  points: [[-70, 64], [-20, 64], [40, 64], [72, 60], [90, 40], [84, 12], [94, -14], [92, -48],
-    [76, -82], [40, -94], [12, -82], [-18, -96], [-56, -94], [-84, -78], [-92, -44], [-80, -14],
-    [-92, 16], [-86, 46]],
-  names: [[90, 40, 'RIGHT AFTER THE START'], [89, 0, 'EAST ESSE'], [76, -82, 'NORTH EAST'],
-    [-18, -96, 'NORTH CHICANE'], [-84, -78, 'NORTH WEST'], [-86, 2, 'WEST ESSE']],
-  notes: ['NO CROSSING: AN OVERPASS NEEDS ABOUT 100 M OF STRAIGHT, THE RING IS 150 M ACROSS'] };
+export const LAYOUT_C = { key: 'C', name: 'C THE SNAKE', start: [78, 10],
+  points: [[78, 40], [82, 10], [78, -20], [80, -45], [72, -66], [50, -78], [10, -78], [-25, -78],
+    [-52, -79], [-70, -86], [-72, -100], [-56, -107], [-25, -106], [10, -104], [36, -108],
+    [52, -114], [52, -126], [36, -134], [10, -134], [-30, -132], [-62, -130], [-88, -116],
+    [-92, -82], [-86, -50], [-96, -20], [-92, 14], [-96, 44], [-82, 62], [-56, 70], [-30, 60],
+    [-4, 70], [24, 62], [50, 70], [72, 60]],
+  names: [[72, -66, 'TIGHT RIGHT BY THE MOAT'], [-10, -78, 'ALONG THE MOAT'], [-72, -100, 'HAIRPIN ONE'],
+    [52, -120, 'HAIRPIN TWO'], [-88, -116, 'BACK AROUND'], [-30, 60, 'SOUTH ESSE']],
+  notes: ['NO CROSSING: AN OVERPASS NEEDS ABOUT 100 M OF STRAIGHT, THE GROUNDS ARE TOO SMALL'] };
 
 export const LAYOUTS = [LAYOUT_A, LAYOUT_B, LAYOUT_C];
+
+/** @returns the way round on the page (y down): the sign of the area the line encloses */
+export function directionOf(line) {
+  let area = 0;
+  line.forEach(([x, y], i) => {
+    const [nx, ny] = line[(i + 1) % line.length];
+    area += x * ny - nx * y;
+  });
+  return area > 0 ? 'CLOCKWISE' : 'ANTICLOCKWISE';
+}
