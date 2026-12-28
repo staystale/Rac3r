@@ -69,7 +69,7 @@ export function addRankRow(menu: Menu, panel: HTMLElement, state: SetupState,
   const words = () => (state.rank == null ? 'CUSTOM' : RIVAL_RANKS[state.rank].rank);
   name.textContent = words();
   addSlider(menu, wrap, 'RIVALS', 0, RIVAL_RANKS.length - 1, 1,
-    state.rank ?? DEFAULT_RANK, () => words(), (value) => {
+    state.rank ?? DEFAULT_RANK, () => '', (value) => {
       state.rank = value;
       keepRank(value);
       name.textContent = words();
