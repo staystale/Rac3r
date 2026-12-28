@@ -28,11 +28,16 @@ const storeOf = () => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', mone
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-for (const id of IDS) for (const [width, height] of [[390, 844], [844, 390]]) {
+for (const id of IDS) for (const [width, height] of (process.env.SIZES || '390x844,844x390')
+  .split(',').map((size) => size.split('x').map(Number))) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DSF,
     isMobile: true, hasTouch: true });
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
     JSON.stringify(store)), storeOf());
+  if (process.env.RACENUM) {
+    await context.addInitScript((number) => localStorage.setItem('carsim.profile.v1',
+      JSON.stringify({ raceNum: number, name: 'RACER' })), Number(process.env.RACENUM));
+  }
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${id} ${width}: ${err}`));
