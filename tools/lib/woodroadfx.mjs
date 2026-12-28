@@ -17,7 +17,8 @@ export const WOOD_SOURCES = ['crashlayers/wood-4.wav', 'crashlayers/plywood.wav'
 export const WOOD_LOOP_S = 2, WOOD_KNOCKS_PER_S = 20, WOOD_REF_MPS = 13.9;
 // a knock: how much of the recording is kept (s), its fade-out (s), the low-pass corner (Hz)
 const KNOCK_S = 0.09, KNOCK_FADE_S = 0.05, KNOCK_LOWPASS_HZ = 520;
-// the loop's level: its RMS against the tarmac roll loop's (the knock plays at the roll's level ramp,
+// the loop's level: its RMS against the tarmac roll loop's; the game plays it at the roll's level
+// ramp, capped (src/audiowood.ts), so it is heard over the roll and stays under the engine
 const AGAINST_ROLL = 2.7;
 
 /**
