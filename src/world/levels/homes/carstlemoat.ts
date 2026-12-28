@@ -188,7 +188,7 @@ export function deckSectors(line: Point[], stepM: number, crossings: Crossing[])
     sectors.push({ startDist: inside[0] * stepM, endDist: (inside[inside.length - 1] + 1) * stepM,
       surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
   }
-  return sectors;
+  return sectors.sort((one, two) => one.startDist - two.startDist);   // sectorAt wants them in order
 }
 
 /**
