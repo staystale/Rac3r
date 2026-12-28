@@ -3,7 +3,7 @@
 // the CHALLENGE row, the card, SHOW THEM, the race, the results, ACCEPT; prints the save before and
 // after (money, rep, the challenge record, the bank line) and pictures of the lists, the card and
 // the result at 390x844 and 844x390 go to PICS_DIR.
-// CHECK_PORT=8191 PICS_DIR=dir node tools/scratch/_challengeplay.mjs street|laps|stage [EVENTID]
+// CHECK_PORT=8191 PICS_DIR=dir node tools/scratch/_challengeplay.mjs street|grass|circuit|stage
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 const mode = process.argv[2] || 'laps';
@@ -12,13 +12,14 @@ mkdirSync(OUT, { recursive: true });
 const E = await import('../../src/story/events.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
 addStageLevels();
-const eventId = process.argv[3] || (mode === 'stage' ? 'hill-climb-1' : 'mud-monday');
-const event = mode === 'street' ? null : E.EVENTS.find((each) => each.id === eventId)
-  ?? E.EVENTS.find((each) => each.kind === (mode === 'stage' ? 'hill' : 'grass'));
-const GROUP = mode === 'street' ? 'STREET RACES' : { grass: 'GRASS TRACK', hill: 'HILL CLIMBS',
-  rally: 'RALLIES', circuit: 'CIRCUIT RACING', stock: 'STOCK CARS' }[event.kind];
-const car = mode === 'street' ? { carId: 'coarsa-c', levels: { engine: 1, body: 1, suspension: 1,
-  drivetrain: 1, quality: 3 } } : null;
+const KIND = { street: null, grass: 'grass', circuit: 'circuit', stage: 'hill', stock: 'stock',
+  rally: 'rally' }[mode];
+const event = KIND ? E.EVENTS.find((each) => each.kind === KIND) : null;
+const GROUP = { street: 'STREET RACES', grass: 'GRASS TRACK', circuit: 'CIRCUIT RACING',
+  stage: 'HILL CLIMBS', stock: 'STOCK CARS', rally: 'RALLIES' }[mode];
+// (his 259 rep Coarsa on every path it fits; a stage needs a car of the hill climb's bracket)
+const car = mode === 'stage' ? null : { carId: 'coarsa-c', levels: { engine: 1, body: 1,
+  suspension: 1, drivetrain: 1, quality: 3 } };
 async function pickCar() {
   const { ROSTER } = await import('../../src/cars.ts');
   const ids = [...(event.roadCars ?? []), ...E.poolOf(event)].filter((id) => !id.includes(':')
@@ -41,7 +42,7 @@ setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const SAVE = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(259,
-  event?.rep ?? 0), licences: ['driving'], owned: [{ id: 'c1', carId: chosen.carId,
+  mode === 'stage' ? event.rep : 0), licences: ['driving'], owned: [{ id: 'c1', carId: chosen.carId,
   condition: 'good', levels: chosen.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
 market: { seed: 4242, bought: [], saved: [] } };
 let bad = 0;
