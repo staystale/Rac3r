@@ -114,6 +114,10 @@ for (const [width, height] of (process.env.SIZES || '440x746,844x390').split(','
   await page.waitForFunction("window.__game.level && /^storyhub-carstle-[abc]$/.test(window.__game.level.id) && document.querySelector('.hmenu')",
     null, { timeout: 120000 });
   console.log('after a reload', await page.evaluate(() => window.__game.level.id), await saved());
+  // (the fly-in lands first: the picture is taken when it is over and home is up)
+  await shot('5a-while-flying');
+  await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
+  await page.waitForTimeout(6000);
   await shot('5-after-reload');
   await page.locator('#menu button', { hasText: /^EVENTS/ }).first().click();
   await page.waitForTimeout(1200);
