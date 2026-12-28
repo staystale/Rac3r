@@ -59,7 +59,7 @@ let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
   const mine = held!;
-  return { view: (id) => viewHome(menu, id), home: () => {
+  return { view: (homeId) => viewHome(menu, homeId), home: () => {
     renderHome(menu);
     tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };
@@ -191,15 +191,15 @@ function changeScene(menu: Menu, then: () => void): void {
  * ?homebuy VIEW: looks at a home's scene with its card (BUY, BACK). Looking is in memory only: a
  * reload or leaving the app is your own home again.
  * @param menu the menu context
- * @param id the HOMES id
+ * @param homeId the HOMES id
  */
-function viewHome(menu: Menu, id: string): void {
-  const home = HOMES.find((each) => each.id === id)!, way = ways(menu);
+function viewHome(menu: Menu, homeId: string): void {
+  const home = HOMES.find((each) => each.id === homeId)!, way = ways(menu);
   const ownId = ownedHome().id;
   const view: ViewWays = {
     back: () => {
       setViewedHome(null);
-      if (startHome().id === id) showHomes(menu, way);
+      if (startHome().id === homeId) showHomes(menu, way);
       else changeScene(menu, () => showHomes(menu, way));
     },
     bought: () => {
@@ -209,11 +209,11 @@ function viewHome(menu: Menu, id: string): void {
       renderHome(menu);
     },
   };
-  if (id === ownId) {
+  if (homeId === ownId) {
     showHomeView(menu, home, view);
     return;
   }
-  setViewedHome(id);
+  setViewedHome(homeId);
   changeScene(menu, () => showHomeView(menu, home, view));
 }
 

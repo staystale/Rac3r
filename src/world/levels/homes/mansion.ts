@@ -6,7 +6,7 @@
 // wing for the lorry, and stone gates on the long drive out. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
 import { arcPoints } from '../tcgeo.ts';
-import { edgeSpots, treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
+import { edgeSpots, treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint,
   rackCage, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';

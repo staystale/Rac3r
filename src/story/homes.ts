@@ -70,10 +70,10 @@ export function bindOwnedHome(read: () => string | undefined): void {
 
 /**
  * Looks at a home (the hub shows its scene) or stops looking (none).
- * @param id the HOMES id, or null
+ * @param homeId the HOMES id, or null
  */
-export function setViewedHome(id: string | null): void {
-  viewedId = id;
+export function setViewedHome(homeId: string | null): void {
+  viewedId = homeId;
 }
 
 /** @returns the id of the home being looked at, or null */

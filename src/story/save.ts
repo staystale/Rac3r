@@ -520,6 +520,17 @@ function toCard(value: unknown): LicenceCard | undefined {
 }
 
 /**
+ * The home and its mortgage from anything (a mortgage is kept only with a home).
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function homeFields(data: Record<string, unknown>): Pick<StorySave, 'home' | 'mortgage'> {
+  const home = HOMES.slice(1).find((entry) => entry.id === data.home)?.id;
+  const mortgage = home ? toMortgage(data.mortgage) : undefined;
+  return { ...(home ? { home } : {}), ...(mortgage ? { mortgage } : {}) };
+}
+
+/**
  * Rebuilds a save from anything: every field is checked and clamped, unknown keys dropped.
  * @param raw the parsed value
  * @returns the clean save, or null when it is not a save at all (no valid difficulty)
@@ -537,8 +548,6 @@ export function sanitise(raw: unknown): StorySave | null {
   const licences = held.includes('driving') ? held : held.filter((one) => one !== 'ards');
   const done = toIds(data.done).filter((one) => !one.startsWith('ards')
     || ARDS_PARTS.includes(one) || one === ARDS_FEE_MARK);
-  const home = HOMES.slice(1).find((entry) => entry.id === data.home)?.id;
-  const mortgage = home ? toMortgage(data.mortgage) : undefined;
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: readRep(data.rep, toCount),
@@ -546,7 +555,7 @@ export function sanitise(raw: unknown): StorySave | null {
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
-    ...(home ? { home } : {}), ...(mortgage ? { mortgage } : {}),
+    ...homeFields(data),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
     ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
     ...laterFields(data, owned) };

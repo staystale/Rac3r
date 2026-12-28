@@ -1,5 +1,5 @@
-// menu/homeview.ts - LOOKING AT A HOME AND BUYING IT (?homebuy; docs/specs/home-scenes.md s. 4): the
-// hub shows the home's own scene (the game's held frame for it, no special camera) and a card in
+// menu/homeview.ts - LOOKING AT A HOME AND BUYING IT (?homebuy; docs/specs/home-scenes.md s. 4):
+// the hub shows the home's own scene (the game's held frame for it, no special camera) and a card in
 // the home menu's own place and style: its name, what it costs, what it holds, and BUY and BACK. A
 // home you cannot buy yet can be looked at all the same (its rep in place of BUY). Looking changes
 // nothing and writes nothing: the card is not the home's, it is only on view. BUY opens a sheet
