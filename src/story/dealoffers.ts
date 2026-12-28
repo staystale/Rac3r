@@ -3,8 +3,8 @@
 // sponsor). Headless and seeded: the same Story day (and the same count of finished events) gives
 // the same offers after a reload. The offers wait in the save (DealsState); nothing here pays.
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
-import { DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_DRAW, DEAL_ROWS, DEAL_TYPES, DEAL_WINDOW_READING, DISTANCE_STEPS, WIRED_CODES,
-  HIGHER_PAY_FACTOR, numberAtGrade,
+import { DEAL_DRAW, DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_ROWS, DEAL_TYPES,
+  DEAL_WINDOW_READING, DISTANCE_STEPS, HIGHER_PAY_FACTOR, WIRED_CODES, numberAtGrade,
   splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
 import { careerPoint } from './repscale.ts';

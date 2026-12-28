@@ -173,18 +173,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     for (const spot of STICKER_SPOTS) delete worn[spot.id];
     refresh();
   });
-  let isWarned = false;
-  const tryButton = addButton(menu, buttonRow, 'TRY ✓', () => {
-    // (a sticker painted over a live deal's spot ends that deal: said first, the second tap does it)
-    const ends = FIX.deals ? dealsLostBy(storyStore().save, carId, worn) : [];
-    if (ends.length && !isWarned) {
-      isWarned = true;
-      tryButton.textContent = 'TAP AGAIN · ENDS ' + ends.join(' + ');
-      return;
-    }
-    keepStickers(menu, carId, worn);
-    editor.back();
-  }, 'go');
+  addTryButton(menu, buttonRow, { carId, worn, back: editor.back });
   addButton(menu, buttonRow, '◀ BACK', editor.back);
   refresh();
 }
@@ -201,4 +190,26 @@ function drawThumb(canvas: HTMLCanvasElement, image: HTMLImageElement | null): v
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+}
+
+/**
+ * TRY: keeps the stickers. A sticker painted over a live deal's spot ends that deal: the first tap
+ * says so, the second does it.
+ * @param menu the menu context
+ * @param row the buttons' row
+ * @param pick the car, the stickers to keep and where BACK goes
+ */
+function addTryButton(menu: Menu, row: HTMLElement, pick: { carId: string; worn: CarStickers;
+  back: () => void }): void {
+  let isWarned = false;
+  const button = addButton(menu, row, 'TRY ✓', () => {
+    const ends = FIX.deals ? dealsLostBy(storyStore().save, pick.carId, pick.worn) : [];
+    if (ends.length && !isWarned) {
+      isWarned = true;
+      button.textContent = 'TAP AGAIN · ENDS ' + ends.join(' + ');
+      return;
+    }
+    keepStickers(menu, pick.carId, pick.worn);
+    pick.back();
+  }, 'go');
 }

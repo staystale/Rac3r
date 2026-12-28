@@ -138,7 +138,7 @@ try {
       await tap(/BACK/, 900);
       await tap(/^GARAGE/, 2500);
       await shot('pg-8-garage-' + label);
-      const opened = await page.evaluate(() => { const button = [...document.querySelectorAll('#menu button')].find((el) => el.offsetParent && /UPGRADE/.test(el.innerText) && /DRIVETRAIN/i.test(el.closest('div')?.parentElement?.innerText ?? '')); if (button) button.click(); return !!button; });
+      const opened = await page.evaluate(() => { const buttons = [...document.querySelectorAll('#menu button')].filter((el) => el.offsetParent && /UPGRADE/.test(el.innerText)); const button = buttons[3]; if (button) button.click(); return buttons.length; });
       notes.push(label + ' drivetrain upgrade button ' + opened);
       await page.waitForTimeout(1500);
       await shot('pg-9-parts-' + label);

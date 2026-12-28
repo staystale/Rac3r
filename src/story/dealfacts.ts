@@ -29,14 +29,25 @@ const ENGINE_AT = 0;
 export function factsOfRun(version: HighwayVersion, ledger: RunLedger, ended: string,
   car: OwnedCar | undefined, rep: number): FinishedRun {
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
-  const event = isEvent(version) ? EVENTS.find((each) => each.id === version.eventId) : undefined;
-  const kind = isEvent(version) ? 'event' : isStreet(version) ? 'street'
-    : isTrackDay(version) ? 'trackday' : 'highway';
-  const field = isStreet(version) ? version.rivals + 1 : event ? event.rivals + 1 : 0;
+  const { kind, field } = kindAndField(version);
   return { kind, isFinished: ended === 'finish', isBusted: ended === 'busted',
     place: kind === 'event' || kind === 'street' ? ledger.place : 0, field, km: version.km ?? 0,
     damage: Math.max(0, ...ledger.hurt), engineHurt: ledger.hurt[ENGINE_AT] ?? 0,
     tyreBrand: car ? sponsorOfTyre(tyreOf(setOnCar(car).tyre).brand) : '',
     make: row?.maker ?? '', isNight: !!version.isNight, rep, repairs: ledger.repairs,
-    hurt: [...ledger.hurt], worn: [...new Set(Object.values(cleanStickers(car?.paint?.stickers)))] };
+    hurt: [...ledger.hurt], worn: wornBrands(car) };
+}
+
+/** @returns the sponsors whose sticker a car wears, each once */
+const wornBrands = (car: OwnedCar | undefined): string[] => [...new Set(Object.values(
+  cleanStickers(car?.paint?.stickers)))];
+
+/** @returns the kind of run and the cars in its field (0: not known) */
+function kindAndField(version: HighwayVersion): { kind: FinishedRun['kind']; field: number } {
+  if (isEvent(version)) {
+    const event = EVENTS.find((each) => each.id === version.eventId);
+    return { kind: 'event', field: event ? event.rivals + 1 : 0 };
+  }
+  if (isStreet(version)) return { kind: 'street', field: version.rivals + 1 };
+  return { kind: isTrackDay(version) ? 'trackday' : 'highway', field: 0 };
 }

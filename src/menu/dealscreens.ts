@@ -86,11 +86,13 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
  * @param spec the brand, the grey line, the figure and what a tap does
  */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
-  figure: string; open: () => void }): HTMLButtonElement {
+  figure: string; open: () => void; isNew?: boolean }): HTMLButtonElement {
   const button = addButton(menu, panel, '', spec.open, 'cat');
   const grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;'
     + 'row-gap:2px;align-items:center;width:100%;text-align:left';
+  // (the NEW ribbon lies over the top right corner: the words stay clear of it)
+  if (spec.isNew) grid.style.paddingRight = '40px';
   const image = sponsorImage(spec.brand, 'sticker');
   if (image) {
     const thumb = document.createElement('img');
@@ -155,11 +157,11 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   const rep = save.rep;
   if (state.offers.length) addGroup(panel, 'OFFERS');
   for (const offer of state.offers) {
-    const words = wordsOf(offer, rep);
+    const words = wordsOf(offer, rep), isNew = !state.seen.includes(offer.id);
     const row = addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
-      note: words.doing + ' · ' + daysLeft(offer, today), open: () => showOffer(menu, save,
-        offer.id, again) });
-    if (!state.seen.includes(offer.id)) addNewRibbon(row);
+      note: words.doing + ' · ' + daysLeft(offer, today), isNew,
+      open: () => showOffer(menu, save, offer.id, again) });
+    if (isNew) addNewRibbon(row, 1, true);
   }
   if (state.live.length) addGroup(panel, 'YOUR DEALS');
   for (const deal of state.live) {
