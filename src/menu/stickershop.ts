@@ -8,6 +8,10 @@ import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
 import { autoSave, storyStore } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
+import { dealsLostBy, syncSpots } from '../story/dealends.ts';
+import { DEAL_MIN_REP } from '../story/dealdata.ts';
+import { storyDay } from '../story/storyday.ts';
 import { paintOfOwned, paintedCarOf } from './storycars.ts';
 import { unlockedBrands } from '../story/stickerdeals.ts';
 import { ROSTER } from '../cars.ts';
@@ -58,7 +62,9 @@ export function showStickerShop(menu: Menu, carId: string, back: () => void): vo
   const car = ROSTER.find((row) => row.id === carId)!, panel = addPane(menu, true);
   addElement(panel, 'h2', 'STICKERS · ' + car.name);
   if (inStory && !brands.length) {
-    addElement(panel, 'div', 'STICKERS COME FROM SPONSOR DEALS. YOU HAVE NONE YET.', 'sub');
+    const early = FIX.deals && (storyStore().save?.rep ?? 0) < DEAL_MIN_REP;
+    addElement(panel, 'div', early ? 'NO STICKERS YET'
+      : 'STICKERS COME FROM SPONSOR DEALS. YOU HAVE NONE YET.', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
@@ -80,6 +86,7 @@ function keepStickers(menu: Menu, carId: string, worn: CarStickers): void {
   const owned = menu.storyCar ? paintedCarOf(carId) : undefined;
   if (owned) {
     owned.paint = { ...paintOfOwned(menu, owned), stickers: { ...worn } };
+    if (FIX.deals) syncSpots(storyStore().save!, owned.id, worn, storyDay().day);
     autoSave();
     return;
   }
@@ -166,10 +173,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     for (const spot of STICKER_SPOTS) delete worn[spot.id];
     refresh();
   });
-  addButton(menu, buttonRow, 'TRY ✓', () => {
-    keepStickers(menu, carId, worn);
-    editor.back();
-  }, 'go');
+  addTryButton(menu, buttonRow, { carId, worn, back: editor.back });
   addButton(menu, buttonRow, '◀ BACK', editor.back);
   refresh();
 }
@@ -186,4 +190,26 @@ function drawThumb(canvas: HTMLCanvasElement, image: HTMLImageElement | null): v
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+}
+
+/**
+ * TRY: keeps the stickers. A sticker painted over a live deal's spot ends that deal: the first tap
+ * says so, the second does it.
+ * @param menu the menu context
+ * @param row the buttons' row
+ * @param pick the car, the stickers to keep and where BACK goes
+ */
+function addTryButton(menu: Menu, row: HTMLElement, pick: { carId: string; worn: CarStickers;
+  back: () => void }): void {
+  let isWarned = false;
+  const button = addButton(menu, row, 'TRY ✓', () => {
+    const ends = FIX.deals ? dealsLostBy(storyStore().save, pick.carId, pick.worn) : [];
+    if (ends.length && !isWarned) {
+      isWarned = true;
+      button.textContent = 'TAP AGAIN · ENDS ' + ends.join(' + ');
+      return;
+    }
+    keepStickers(menu, pick.carId, pick.worn);
+    pick.back();
+  }, 'go');
 }

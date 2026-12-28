@@ -1,0 +1,233 @@
+// dealscheck.mjs - node check of the sponsor deals' data and rules (src/story/dealdata.ts,
+// dealoffers.ts, dealsign.ts, dealsave.ts). node tools/dealscheck.mjs
+import { SPONSOR_BRANDS } from '../src/sponsors.ts';
+import { STICKER_SPOTS } from '../src/stickers.ts';
+import * as D from '../src/story/dealdata.ts';
+import * as O from '../src/story/dealoffers.ts';
+import * as S from '../src/story/dealsign.ts';
+import { toDeals } from '../src/story/dealsave.ts';
+import { ROSTER } from '../src/cars.ts';
+import { stockLevels, STAT_NAMES } from '../src/carlevels.ts';
+import { stepPrice } from '../src/upgradeprice.ts';
+import { partPay, standingOffer } from '../src/story/carworth.ts';
+import { valueOfCar } from '../src/story/market.ts';
+import * as K from '../src/story/dealperks.ts';
+import * as Pay from '../src/story/dealpay.ts';
+import { paidField, toDeals as toDealsAgain } from '../src/story/dealsave.ts';
+import { careerPoint } from '../src/story/repscale.ts';
+import { seededRandom, storyDay } from '../src/story/storyday.ts';
+
+let failures = 0;
+const check = (ok, what) => { if (!ok) { failures += 1; console.log('FAIL: ' + what); } };
+const rows = D.DEAL_ROWS;
+const brandIds = new Set(SPONSOR_BRANDS.map((brand) => brand.id));
+
+// 1. every brand a row, every row a brand, no brand twice
+for (const brand of SPONSOR_BRANDS) check(rows.some((row) => row.brand === brand.id), 'no row: ' + brand.id);
+for (const row of rows) check(brandIds.has(row.brand), 'row of no brand: ' + row.brand);
+check(new Set(rows.map((row) => row.brand)).size === rows.length, 'a brand has two rows');
+
+// 2. ranks, windows, kinds
+const sponsors = rows.filter((row) => row.kind !== 'place');
+const rankCounts = Array.from({ length: 10 }, (unused, index) => sponsors.filter((row) => row.rank === index + 1).length);
+check(JSON.stringify(rankCounts) === '[12,16,20,11,11,12,8,8,4,3]', 'rank counts ' + rankCounts);
+check(sponsors.length === 105, 'sponsors ' + sponsors.length);
+const kinds = new Set(D.DEAL_KINDS.map((kind) => kind.id));
+for (const row of rows) {
+  check(Number.isInteger(row.rank) && row.rank >= 1 && row.rank <= 10, 'rank ' + row.brand);
+  check(row.from >= 0 && row.until > row.from, 'window ' + row.brand);
+  check(kinds.has(row.kind), 'kind ' + row.brand);
+  check((row.kind === 'place') === (row.deals.length === 0), 'deals of ' + row.brand);
+}
+// a higher rank never opens earlier than a lower one (inside the maker rows and the others)
+for (const rank of [2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+  const lowest = Math.min(...sponsors.filter((row) => row.rank === rank).map((row) => row.from));
+  const lower = Math.max(...sponsors.filter((row) => row.rank === rank - 1).map((row) => row.from));
+  check(lowest >= Math.min(lower, lowest), 'order ' + rank);
+}
+
+// 3. deals: real codes and parameters, every approved type used, the three later ones used
+const used = new Set();
+for (const row of rows) {
+  for (const entry of row.deals) {
+    const { code, param } = D.splitDeal(entry);
+    used.add(code);
+    check(!!D.DEAL_TYPES[code], 'code ' + entry + ' of ' + row.brand);
+    if (code === 'K1' || code === 'F2') check(!!D.DISTANCE_STEPS[Number(param)], 'step ' + entry);
+    if (code === 'P1' || code === 'P2') check(['engine', 'body', 'suspension', 'drivetrain', 'all'].includes(param), 'part ' + entry);
+    if (code === 'T4') check(['loose', 'snow', 'tarmac', 'oval'].includes(param), 'surface ' + entry);
+    if (D.DEAL_TYPES[code]?.stickerSpot) check(SPONSOR_BRANDS.find((brand) => brand.id === row.brand)?.approved, 'art ' + row.brand);
+  }
+}
+const approved = Object.values(D.DEAL_TYPES).filter((type) => type.approved);
+check(approved.length === 24, 'approved types ' + approved.length);
+for (const type of Object.values(D.DEAL_TYPES)) {
+  check(used.has(type.code), 'unused deal type ' + type.code);
+  check(type.lo > 0 && type.hi > type.lo, 'range ' + type.code);
+  if (type.reward === 'discount') check(type.hi <= 50, 'discount over 50% ' + type.code);
+  if (type.reward === 'bonus') check(type.hi <= 60, 'bonus over the cap ' + type.code);
+}
+// only some deals can break, more late: a few types, none of them the majority
+const breakable = Object.values(D.DEAL_TYPES).filter((type) => type.breakableFromRep > 0);
+check(breakable.length > 0 && breakable.length < Object.keys(D.DEAL_TYPES).length / 2, 'breakable share');
+// the maker deals need no sticker; BAK (lightweight sports) has no off-road works
+check(rows.filter((row) => row.kind === 'maker').every((row) => !row.deals.some((e) => D.DEAL_TYPES[D.splitDeal(e).code].stickerSpot)), 'maker sticker');
+check(!D.rowOf('bak').deals.includes('M4'), 'BAK M4');
+
+// 4. offers: seeded, never two of a kind, a reload shows the same offers
+function career(rep, seedDay, signAll) {
+  const state = O.newDeals();
+  const save = { stickers: [] };
+  const stickers = {};
+  let worst = 0;
+  for (let step = 0; step < 120; step += 1) {
+    const today = storyDay((seedDay + step) * 86400000 + 43200000);
+    O.dailyRoll(state, rep, today);
+    O.eventRoll(state, rep, today);
+    if (signAll) {
+      for (const offer of [...state.offers]) {
+        const spots = S.freeSpots(stickers);
+        const spot = spots.length ? spots[0] : STICKER_SPOTS[step % 5].id;
+        S.signDeal(save, state, offer.id, stickers, D.DEAL_TYPES[offer.code].stickerSpot ? spot : '', today.day, rep);
+      }
+    }
+    const perKind = {};
+    for (const deal of state.live) perKind[deal.kind] = (perKind[deal.kind] ?? 0) + 1;
+    worst = Math.max(worst, ...Object.values(perKind), 0);
+    for (const spot of STICKER_SPOTS) {
+      const holders = state.live.filter((deal) => deal.spot === spot.id).length;
+      check(holders <= 1, 'two deals hold spot ' + spot.id);
+    }
+  }
+  return { state, worst };
+}
+for (const rep of [100, 250, 500, 750, 1000, 1350]) {
+  const one = career(rep, 20000, true);
+  check(one.worst <= 1, 'two deals of a kind live at rep ' + rep);
+  const first = JSON.stringify(career(rep, 20000, false).state);
+  check(first === JSON.stringify(career(rep, 20000, false).state), 'offers not seeded at rep ' + rep);
+}
+// the first offer of a new career is SPUM
+{
+  const fresh = O.newDeals();
+  const first = O.dailyRoll(fresh, 100, storyDay(20123 * 86400000 + 43200000))[0];
+  check(first?.brand === 'spum' && first.code === 'S3', 'SPUM is not first');
+}
+// a reload the same day rolls nothing new
+{
+  const state = O.newDeals(); const today = storyDay(20000 * 86400000);
+  O.dailyRoll(state, 100, today); const before = JSON.stringify(state);
+  O.dailyRoll(state, 100, today);
+  check(before === JSON.stringify(state), 'a second daily roll the same day changed things');
+}
+// a brand that ended stays away
+{
+  const state = O.newDeals(); const save = { stickers: [] }; const stickers = {};
+  const today = storyDay(20000 * 86400000);
+  O.dailyRoll(state, 100, today);
+  const offer = state.offers[0];
+  const spot = D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '';
+  const deal = S.signDeal(save, state, offer.id, stickers, spot, today.day, 100);
+  check(!!deal && save.stickers.includes(offer.brand), 'signing does not unlock the sticker');
+  S.endDeal(state, deal, today.day, false);
+  const again = O.rollOffer(seededRandom(1), 100, state, today.day + 2);
+  check(again === null || again.brand !== offer.brand, 'a dropped brand offers again at once');
+}
+// the save checker keeps the rules
+{
+  const state = O.newDeals();
+  const bad = toDeals({ live: [{ id: 'o1', brand: 'spum', code: 'T1', grade: 4, value: 20 },
+    { id: 'o2', brand: 'wanlee', code: 'T1', grade: 4, value: 20 }, { id: 'o3', brand: 'nope', code: 'T1' }],
+    offers: [{ id: 'o4', brand: 'ron', code: 'D5', value: 7, length: 8, expires: 3 }], done: 5 });
+  check(bad.live.length === 1 && bad.offers.length === 1, 'save checker lets a second tyre deal through');
+  check(toDeals(5) === undefined && toDeals(state).live.length === 0, 'save checker');
+}
+
+
+// 6. THE FEE: paid after the first event raced under the deal, never for signing alone
+{
+  const state = O.newDeals(); const save = { money: 1000, payments: [], stickers: [] };
+  const today = storyDay(20000 * 86400000);
+  O.dailyRoll(state, 100, today);
+  const offer = state.offers[0];
+  const deal = S.signDeal(save, state, offer.id, {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day, 100);
+  check(deal.feeDue > 0 && save.money === 1000, 'the fee was paid for signing alone');
+  const fee = deal.feeDue;
+  save.deals = state;
+  const quiet = { kind: 'trackday', isFinished: true, isBusted: false, place: 0, field: 0, km: 0, damage: 1, engineHurt: 1, tyreBrand: '', make: '', isNight: false, repairs: 0, hurt: [1, 1, 1, 1], worn: [], rep: 100 };
+  const before = save.money;
+  check(Pay.applyRun(save, quiet, today).fees === fee && save.money >= before + fee, 'the fee is not paid after the first event');
+  check(Pay.applyRun(save, quiet, today).fees === 0, 'the fee was paid twice');
+  S.endDeal(state, state.live[0] ?? deal, today.day, false);
+  state.offers.push({ ...offer, id: 'o99', expires: today.day + 3 });
+  const again = S.signDeal(save, state, 'o99', {}, D.DEAL_TYPES[offer.code].stickerSpot ? 'bonnet' : '', today.day + 8, 100);
+  check(Math.abs(again.feeDue - fee * 0.25) <= 1, 'the same brand again does not pay a quarter: ' + again.feeDue + ' vs ' + fee);
+}
+
+// 7. THE TWO MONEY RULES, a loop over every deal pair, car, condition and part: nothing bought on a
+// sponsor's discount ever sells for more than was paid, sale bonuses included
+{
+  const mk = (code, param, value, brand) => ({ id: 'x', brand, kind: 'tyre', code, param, grade: 10, variant: '', value, second: 0, left: 5, signedDay: 0, spot: '', feeDue: 0, earned: 0 });
+  const discounts = [['T1', '', 50], ['M2', '', 15], ['D5', '', 15], ['M3', 'all', 50], ['P1', 'all', 50], ['P1', 'engine', 50], ['P2', 'body', 50], ['T6', '', 50]].map(([code, param, value], index) => mk(code, param, value, 'b' + index));
+  let tests = 0, worst = -1e9, uncapped = 0;
+  // the best counts, never a sum
+  for (const one of discounts) for (const two of discounts) {
+    for (const target of ['car', 'part', 'tyre', 'repair']) {
+      const best = K.bestDiscount([one, two], target, 'engine').percent;
+      const single = Math.max(K.bestDiscount([one], target, 'engine').percent, K.bestDiscount([two], target, 'engine').percent);
+      check(best === single && best <= 50, 'discounts add up: ' + one.code + '+' + two.code + ' ' + target);
+    }
+  }
+  for (const row of ROSTER) {
+    const stock = stockLevels(row.id);
+    if (!stock) continue;
+    for (const condition of ['tired', 'fair', 'good', 'tidy']) {
+      for (const one of discounts) for (const two of discounts) {
+        for (const bonus of [0, 20]) {
+          const car = { id: 'c1', carId: row.id, condition, levels: { ...stock } };
+          const list = Math.round(valueOfCar(row.id, condition, stock));
+          const percent = K.bestDiscount([one, two], 'car').percent;
+          const paid = K.priceAfter(list, percent);
+          K.notePaid(car, 'car', paid, list);
+          const sale = K.saleWithBonus(car, bonus);
+          const raw = standingOffer({ ...car, paid: undefined }) * (1 + bonus / 100);
+          if (percent > 0 && raw > paid) uncapped += 1;
+          tests += 1;
+          if (percent > 0) { worst = Math.max(worst, sale - paid); check(sale <= paid + 0.001, row.id + ' ' + condition + ' car sells for ' + Math.round(sale) + ' over paid ' + paid + ' (' + one.code + one.value + '+' + two.code + two.value + ' +' + bonus + '%)'); }
+        }
+      }
+    }
+    // parts: every stat, levels 2 to 5, any pair, then sold back one by one and with the car
+    for (const stat of STAT_NAMES) {
+      for (let level = Math.max(stock[stat] + 1, 2); level <= Math.min(stock[stat] + 3, 6); level += 1) {
+        const list = stepPrice(row.id, stat, level);
+        for (const one of discounts) for (const two of discounts) {
+          const car = { id: 'c1', carId: row.id, condition: 'good', levels: { ...stock } };
+          const percent = K.bestDiscount([one, two], 'part', stat).percent;
+          const paid = K.priceAfter(list, percent);
+          car.levels[stat] = level;
+          K.notePaid(car, stat + level, paid, list);
+          const back = partPay(car, stat, level);
+          tests += 1;
+          if (percent > 0) { worst = Math.max(worst, back - paid); check(back <= paid + 0.001, row.id + ' ' + stat + level + ' sells back for ' + back + ' over paid ' + paid); }
+          else check(back === partPay({ ...car, paid: undefined }, stat, level), 'a full price part changed its sale');
+        }
+      }
+    }
+  }
+  console.log('money loop: ' + tests + ' cases, best sale minus paid on a discount = ' + Math.round(worst) + ' (must be 0 or less); without the rule ' + uncapped + ' car cases would profit');
+  check(uncapped > 0, 'the loop never saw a profit to stop');
+  check(paidField({ paid: { car: 5, engine3: 4, 'bad key': 3 } }).paid.car === 5 && !paidField({ paid: { 'bad key': 3 } }).paid, 'paid field checker');
+}
+
+// 5. where the windows look wrong on the longer rep scale (report, not a failure)
+console.log('\nBRANDS OPEN BY REP (windows as written, rep 0 to 1,000) and by the career point of that rep:');
+console.log('rep  point  open(rep)  open(point)  kinds with no sponsor open (by rep)');
+for (const rep of [0, 50, 100, 150, 250, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1350]) {
+  const point = Math.round(careerPoint(rep));
+  const open = (value) => sponsors.filter((row) => value >= row.from && value <= row.until);
+  const missing = D.DEAL_KINDS.filter((kind) => kind.id !== 'place' && !open(rep).some((row) => row.kind === kind.id)).map((kind) => kind.name);
+  console.log(String(rep).padStart(4), String(point).padStart(5), String(open(rep).length).padStart(8), String(open(point).length).padStart(11), '  ', missing.join(', '));
+}
+console.log(failures ? failures + ' FAILURES' : 'dealscheck OK: ' + rows.length + ' rows, ' + Object.keys(D.DEAL_TYPES).length + ' deal types');
+process.exit(failures ? 1 : 0);

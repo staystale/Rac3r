@@ -22,12 +22,10 @@ export const FIX = {
   // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
   // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
   grassovals: atLoad('grassovals'),
-  // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
-  // size, traced from OpenStreetMap - GURSTON FROWN (Wiltshire, 968 m, starts downhill), HAIRWOOD
-  // HILL (Yorkshire, 1,432 m) and LOTION PARK (Shropshire, 1,346 m) - and one long European climb
-  // at half size, LES DANGLERS (Saint-Ursanne - Les Rangiers, Switzerland, 2.6 km of the real 5.2)
-  // - listed under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts, rangiers.ts); off,
-  // the three the game has
+  // ?moreclimbs=1 (owner 12-25): three more English hill climbs at full size (GURSTON FROWN,
+  // HAIRWOOD HILL, LOTION PARK) and one long European one at half size (LES DANGLERS), traced
+  // from OpenStreetMap, under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts,
+  // rangiers.ts); off, the three the game has
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
   // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie
@@ -655,6 +653,8 @@ export const FIX = {
     && atLoad('storyevents') && atLoad('morecircuits'),
   // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
   ranks: atLoad('ranks'),
+  // ?deals=1 (needs ?stickers; owner 12-28): the player's sponsor deals (story/dealdata.ts)
+  deals: atLoad('deals') && atLoad('stickers'),
   // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
   // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
   challenges: atLoad('challenges') && atLoad('streetraces'),

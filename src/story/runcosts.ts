@@ -29,6 +29,10 @@ import { lookOf, packLook, unpackLook, worseLook } from './hurtlook.ts';
 import type { HurtLook, LookRead } from './hurtlook.ts';
 import type { HighwayVersion } from './highwayrun.ts';
 import type { OwnedCar, StorySave } from './save.ts';
+import { applyRun, sponsorLines } from './dealpay.ts';
+import { factsOfRun } from './dealfacts.ts';
+import { storyDay } from './storyday.ts';
+import { brandShort } from './dealwords.ts';
 
 // rep lost for a bust at 1, 2 and 3 stars
 export const BUST_REP = [3, 6, 10];
@@ -171,6 +175,10 @@ export interface Settlement {
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
   series?: Series;   // a championship round: the series' own lines
+  // ?deals: what the sponsors' deals paid on top of the prize (PAID is the prize alone) and
+  // what the cap took off
+  sponsors?: { brand: string; amount: number }[];
+  sponsorCut?: number;
 }
 
 /** A championship round's lines: the series bonus, the points and the standing. */
@@ -215,6 +223,22 @@ const repMoved = (save: StorySave, rep: number): number => (FIX.ticketlog
  * @returns the settlement
  */
 export function settlementOf(save: StorySave, version: HighwayVersion, ledger: RunLedger,
+  end: RunEnd, car?: OwnedCar): Settlement {
+  const base = prizeSettlement(save, version, ledger, end);
+  if (!FIX.deals || !save.deals || end !== 'finish') return base;
+  const { lines, cut } = sponsorLines(save, factsOfRun(version, ledger, end, car, save.rep));
+  if (!lines.length) return base;
+  // (the sponsors' money is its own bank lines, not a prize: no loan share is taken from it)
+  const sum = lines.reduce((total, line) => total + line.amount, 0);
+  const money = base.after + (base.owed ? 0 : base.repairs + base.fineTotal) + sum;
+  const cost = base.repairs + base.fineTotal, owed = cost > money ? cost : 0;
+  return { ...base, sponsors: lines.map((line) => ({ brand: brandShort(line.brand)
+      + (line.isFee ? ' SIGNING FEE' : ''), amount: line.amount })),
+    sponsorCut: cut, owed, after: owed ? money : money - cost };
+}
+
+/** The settlement of the prize alone (what a run paid before the deals). */
+function prizeSettlement(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   end: RunEnd): Settlement {
   if (isEvent(version)) return eventSettlement(save, version, ledger, end);
   const street = isStreet(version) ? version : null;
@@ -328,7 +352,8 @@ function payOut(save: StorySave, what: string, amount: number): void {
  */
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
-  const settled = settlementOf(save, version, ledger, end);
+  const settled = settlementOf(save, version, ledger, end, car);
+  const repThen = save.rep;
   if (version.isFirst) noteFirstTried(save);
   // (the fines are charged now, paid or owed on the car: their tickets are kept)
   if (ledger.tickets.length) save.tickets = addTickets(save.tickets, ledger.tickets);
@@ -341,6 +366,9 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
     else if (!isTrackDay(version)) payRun(save, version, ledger.timeS);
   }
   else moveRep(save, settled.rep);
+  // (every deal reports here: the sponsors' lines are paid, the km and events counted, a broken
+  // deal ended; nothing happens without ?deals or a deal)
+  if (FIX.deals) applyRun(save, factsOfRun(version, ledger, end, car, repThen), storyDay());
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;
     car.hurt = mostHurt(car.hurt, ledger.hurt);

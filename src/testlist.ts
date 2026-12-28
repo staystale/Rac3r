@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
+    where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
+    try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
+      + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
+    wrong: 'Two deals of one kind, money paid twice, a part that sells for more than it cost, a '
+      + 'sticker over a race number, anything about sponsors on screen while driving.' },
   { id: 'carstle', added: '2026-12-28', name: 'Buy the Carstle, pick its track (?carstle=1)',
     where: 'Story link + &homebuy=1&carstle=1: MORE, HOMES, THE CARSTLE, BUY (rep 1500, £400,000)',
     try: 'BUY shows PICK YOUR TRACK: three outlines with length, corners and a rough lap. Tap one: '

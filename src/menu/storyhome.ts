@@ -42,6 +42,7 @@ import type { ViewWays } from './homeview.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
+import { unseenCountOf } from './dealscreens.ts';
 
 // the Story home's screen-turned listener, one at a time
 let homeRefit: (() => void) | null = null;
@@ -415,7 +416,8 @@ function renderHome(menu: Menu): void {
     ? 'FLOGGER · DEALERS · SELL YOURS' : 'FLOGGER', shop);
   rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
-  rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
+  const moreRow = rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
+  addDealsRibbon(moreRow);
   addButton(menu, menuBox, '◀ MAIN MENU', mine.out, 'big');
   const cap = addCaption(menu);
   // (a parked vehicle needs no hint; the empty pitch says what to do)
@@ -436,4 +438,10 @@ function renderHome(menu: Menu): void {
   if (homeRefit) removeEventListener('resize', homeRefit);
   homeRefit = refit;
   addEventListener('resize', refit);
+}
+
+/** The NEW ribbon on the MORE tile while a sponsor's offer or news has not been seen (?deals). */
+function addDealsRibbon(moreRow: HTMLElement): void {
+  const unseen = FIX.deals ? unseenCountOf(storyStore().save) : 0;
+  if (unseen) addNewRibbon(moreRow, unseen, true);
 }

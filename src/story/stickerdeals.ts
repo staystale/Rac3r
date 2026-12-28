@@ -37,12 +37,13 @@ export function grantSticker(save: StorySave, brandId: string): boolean {
  * profile's livery is shared with the Test garage, whose stickers are free).
  * @param livery the livery from the profile, or null
  * @param save the save
+ * @param preview brands shown though not yet unlocked (a sponsor's offer before it is signed)
  * @returns the livery to dress the car with
  */
 export function storyLivery<T extends { stickers?: CarStickers }>(livery: T | null | undefined,
-  save: StorySave | null): T | null {
+  save: StorySave | null, preview: string[] = []): T | null {
   if (!livery || !livery.stickers) return livery ?? null;
-  const unlocked = new Set(unlockedBrands(save).map((brand) => brand.id));
+  const unlocked = new Set([...unlockedBrands(save).map((brand) => brand.id), ...preview]);
   const kept: CarStickers = {};
   for (const spot of STICKER_SPOTS) {
     const brandId = livery.stickers[spot.id];
