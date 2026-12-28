@@ -22,7 +22,8 @@ interface CabinetMenu { root: HTMLElement; openedAt: number }
 
 // the cells, the shelf and its plank, in the menu's own dark and its brown
 export const SHELF_CSS = 'display:flex;gap:4px;overflow-x:auto;align-items:flex-end;'
-  + 'background:#0c0b10;padding:8px 4px 0;border:2px solid #000;border-bottom:0;-webkit-overflow-scrolling:touch';
+  + 'background:#0c0b10;padding:8px 4px 0;border:2px solid #000;border-bottom:0;'
+  + '-webkit-overflow-scrolling:touch';
 export const PLANK_CSS = 'flex:none;height:10px;margin-top:-6px;background:#4a3440;'
   + 'border:2px solid #000;box-shadow:inset 0 3px 0 #7a5868,inset 0 -3px 0 #2a1c24';
 const CELL_CSS = 'flex:none;width:104px;display:flex;flex-direction:column;align-items:center;'
