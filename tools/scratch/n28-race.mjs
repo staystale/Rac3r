@@ -160,7 +160,7 @@ function carsOf(track, all, order, front, laps) {
       near = close;
       const isSlow = t > 6 && row[i][1] < 4; if (isSlow && !wasSlow) stops++; wasSlow = isSlow;
     });
-    return { grid: f.grid, rank: f.rank, id, ups: f.levels ? [f.levels.engine, f.levels.body, f.levels.suspension, f.levels.drivetrain].join('/') : '', figure: figure && +figure.toFixed(2), stock: range && +range[0].toFixed(2), top: range && +range[1].toFixed(2), place: order.indexOf(f) + 1, third: placeAt(track[Math.floor(track.length / 3)], i), two: placeAt(track[Math.floor(track.length * 2 / 3)], i), best: f.laps.length ? +Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)).toFixed(2) : null, mean: f.laps.length ? +(f.laps.reduce((sum, lap) => sum + lap, 0) / f.laps.length).toFixed(2) : null, held, slower, tries, made, lost, resets: f.resets, stops, hard: f.big, laps };
+    return { grid: f.grid, rank: f.rank, id, ups: f.levels ? [f.levels.engine, f.levels.body, f.levels.suspension, f.levels.drivetrain].join('/') : '', figure: figure && +figure.toFixed(2), stock: range && +range[0].toFixed(2), top: range && +range[1].toFixed(2), place: order.indexOf(f) + 1, third: placeAt(track[Math.floor(track.length / 3)], i), two: placeAt(track[Math.floor(track.length * 2 / 3)], i), best: f.laps.length ? +Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)).toFixed(2) : null, mean: f.laps.length ? +(f.laps.reduce((sum, lap) => sum + lap, 0) / f.laps.length).toFixed(2) : null, held, slower, tries, made, lost, fin: f.fin && +f.fin.toFixed(1), resets: f.resets, stops, hard: f.big, laps };
   });
 }
 const RANK_ORDER = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
