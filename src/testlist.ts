@@ -303,6 +303,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'evenpace', added: '2026-12-28',
+    name: 'Even motion when the phone cannot hold 60 (?evenpace=1)',
+    where: 'Test link + &evenpace=1: a highway at night in rain, on a phone that struggles there',
+    try: 'Drive the highway at night in heavy rain, once without and once with the switch. The '
+      + 'ground should slide past evenly, not lurch every few frames, and the race clock should '
+      + 'run at the same pace. Elsewhere nothing should look different.',
+    wrong: 'A lurch or a stutter that is worse than without it, the clock running fast or slow, '
+      + 'anything different on a phone that holds 60.' },
   { id: 'flyjoin', added: '2026-12-28',
     name: 'No change of shade at the fly-in join (?flyjoin=1)',
     where: 'Test link + the flysharp switches + &flyjoin=1: STORY from the menu race, in rain, '

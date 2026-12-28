@@ -404,7 +404,7 @@ shared.warmMs = 0;   // ms of texture warm-up since the last frame, for the phon
   shared.warmMs += performance.now() - began;
   if (more) setTimeout(warmTextures, WARM_SLICE_MS);
 })();
-shared.pacer = createFramePacer();   // whole display refreshes (pacing.ts)
+shared.pacer = createFramePacer(FIX.evenpace);   // whole display refreshes (pacing.ts)
 // ?report=1: the meter's frames also go to the test server (ui/report.ts)
 shared.reporter = shared.settings.report
   ? createReporter(location.search, () => (LEVEL ? LEVEL.id : ''), () => shared.loadMs ?? null,
