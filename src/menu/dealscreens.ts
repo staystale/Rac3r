@@ -12,7 +12,7 @@ import { paintOfOwned, paintedCarOf, storyDress } from './storycars.ts';
 import { autoSave } from '../story/store.ts';
 import { homeModel } from '../story/save.ts';
 import type { StorySave } from '../story/save.ts';
-import { DEAL_KINDS, DEAL_TYPES, rowOf } from '../story/dealdata.ts';
+import { DEAL_TYPES } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
 import { planSign, signDeal } from '../story/dealsign.ts';
@@ -30,10 +30,6 @@ type Back = () => void;
 
 /** @returns the brand's name in the menus' capitals */
 const nameOf = (brandId: string): string => brandShort(brandId);
-
-/** @returns the kind's name ('TYRES') */
-const kindName = (brandId: string): string => DEAL_KINDS.find((kind) => kind.id
-  === rowOf(brandId)?.kind)?.name ?? '';
 
 /**
  * The deals state of the save, made on the first visit, with today's daily roll done.

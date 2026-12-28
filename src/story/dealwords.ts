@@ -66,8 +66,8 @@ function discountWords(deal: DealFigures): string {
   return percent + (named[deal.code] ?? ' OFF');
 }
 
-// what a bonus is a share of, for the short figure ('+8% STREET PAY'): by deal code; any other bonus
-// is a share of the prize ('+2.5% PRIZE')
+// what a bonus is a share of, for the short figure ('+8% STREET PAY'): by deal code; any other
+// bonus is a share of the prize ('+2.5% PRIZE')
 const BONUS_OF: Record<string, string> = { D1: 'STREET PAY' };
 // what a discount is off, for the short figure ('5% OFF TYRES'), by deal code
 const OFF_OF: Record<string, string> = { T1: 'TYRES', T6: 'PART-WORNS', M2: 'CARS', D5: 'CARS',
