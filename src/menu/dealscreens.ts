@@ -7,7 +7,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
-import { pane, rowButton } from './storyscreens.ts';
+import { pane } from './storyscreens.ts';
 import { paintOfOwned, paintedCarOf, storyDress } from './storycars.ts';
 import { autoSave } from '../story/store.ts';
 import { homeModel } from '../story/save.ts';
@@ -77,25 +77,34 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
   addElement(row, 'span', figure);
 }
 
-/** @returns the brand's small sticker picture for a row (none when it is not loaded) */
-function addThumb(button: HTMLElement, brandId: string): void {
-  const image = sponsorImage(brandId, 'sticker');
-  if (!image) return;
-  const thumb = document.createElement('img');
-  thumb.src = image.src;
-  thumb.alt = '';
-  thumb.style.cssText = 'width:44px;height:32px;image-rendering:pixelated;margin-right:10px;'
-    + 'flex:none;align-self:center';
-  button.insertBefore(thumb, button.firstChild);
-}
-
-/** @returns a row of the list: a brand's sticker, its name, a grey line, the figure in gold */
+/**
+ * A row of the list: the brand's sticker, its name and, on the right, the figure in gold saying
+ * what it is; one grey line under them, the width of both.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param spec the brand, the grey line, the figure and what a tap does
+ */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
   figure: string; open: () => void }): void {
-  const button = rowButton(menu, panel, nameOf(spec.brand), spec.note, spec.open);
-  const tag = addElement(button, 'span', spec.figure, 'tag');
-  tag.style.color = MENU_COL.gold;
-  addThumb(button, spec.brand);
+  const button = addButton(menu, panel, '', spec.open, 'cat');
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;'
+    + 'row-gap:2px;align-items:center;width:100%;text-align:left';
+  const image = sponsorImage(spec.brand, 'sticker');
+  if (image) {
+    const thumb = document.createElement('img');
+    thumb.src = image.src;
+    thumb.alt = '';
+    thumb.style.cssText = 'width:44px;height:32px;image-rendering:pixelated;grid-row:1 / 3';
+    grid.appendChild(thumb);
+  }
+  const name = addElement(grid, 'span', nameOf(spec.brand), 'nm');
+  name.style.cssText = 'grid-column:2;white-space:normal';
+  const figure = addElement(grid, 'span', spec.figure, 'tag');
+  figure.style.cssText = 'grid-column:3;color:' + MENU_COL.gold + ';text-align:right';
+  const note = addElement(grid, 'span', spec.note, 'k');
+  note.style.cssText = 'grid-column:2 / 4;white-space:normal';
+  button.insertBefore(grid, button.firstChild);
 }
 
 /** @returns a heading of a group in the list */
@@ -155,8 +164,9 @@ function addSign(panel: HTMLElement, brandId: string): void {
   const sign = document.createElement('img');
   sign.src = image.src;
   sign.alt = nameOf(brandId);
-  sign.style.cssText = 'display:block;width:100%;max-width:312px;image-rendering:pixelated;'
-    + 'margin:0 0 4px';
+  // (on a screen on its side it is smaller: the height is short)
+  sign.style.cssText = 'display:block;width:100%;max-width:' + (isCompactMenu() ? 234 : 312)
+    + 'px;image-rendering:pixelated;margin:0 0 4px';
   panel.appendChild(sign);
 }
 
@@ -312,6 +322,6 @@ const spotName = (carId: string, spot: string): string => spotsOnCar(carId).find
 /** Makes the lift's picture lower, for a screen on its side where the height is short. */
 function shrinkLift(column: HTMLElement): void {
   const canvas = column.querySelector('canvas.lift') as HTMLElement | null;
-  if (canvas) canvas.style.cssText += ';max-height:96px;width:auto;max-width:100%;margin:0 auto;'
+  if (canvas) canvas.style.cssText += ';max-height:84px;width:auto;max-width:100%;margin:0 auto;'
     + 'display:block';
 }
