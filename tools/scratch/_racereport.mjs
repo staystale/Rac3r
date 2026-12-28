@@ -1,7 +1,7 @@
 // _racereport.mjs - a real page race with ?report=1&racereport=1 against serve.mjs, then the log read
 // by tools/racereport.mjs. RAC3R_REPORT_LOG: the log (its own file, never a live one). LINKQ: more
 // switches, a=1,b=1. LEVEL, LAPS, AI, STOP (the RIVALS slider's stop), WAIT (s, the race's limit).
-// With LEAVE=1 the race is left (the page closed) after 25 s, to see the partial post.
+// With FORCEROLL=1 a rival is rolled by hand after 40 s. With LEAVE=1 the race is left (the page closed) after 25 s, to see the partial post.
 // node tools/scratch/_racereport.mjs
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -40,10 +40,19 @@ try {
       shiftDown: false });
   });
   const began = Date.now();
+  let isForced = !process.env.FORCEROLL;
   const isDone = () => page.evaluate(() => window.__game.flow?.state === 'done'
     && window.__game.flowReported === true);
   while (!(await isDone()) && (Date.now() - began) / 1000 < WAIT) {
     await page.waitForTimeout(2000);
+    if (!isForced && (Date.now() - began) / 1000 > 40) {
+      // (one rival rolled by hand, to see the roll in the report)
+      isForced = true;
+      await page.evaluate(async () => {
+        const { startRoll } = await import('/src/roll.ts');
+        startRoll(window.__game.ai[0].car, 1, 12);
+      });
+    }
     if (process.env.LEAVE && (Date.now() - began) / 1000 > 25) {
       await page.goto('about:blank');
       break;
