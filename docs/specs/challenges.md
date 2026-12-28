@@ -37,26 +37,36 @@ rep. Built behind `?challenges` (needs `?streetraces`; the event types need `?st
 Open from the rep of the rank below, never before the type's own first event; the open ones and ONE
 locked one with its REP are shown, beaten ones stay (a rematch). Rivals are the rank's drivers.
 
-| Rank | Opens at rep | Rivals | Win at that rep (4 cars max) |
-|---|---|---|---|
-| ROOKIE | 5 (or the type's first event) | 1 | about 1,300 |
-| AMATEUR | 150 | 1 | about 2,500 |
-| SEMI-PRO | 400 | 2 | about 7,900 |
-| PRO | 700 | 1 | about 31,400 |
-| VETERAN | 900 | 2 | about 78,800 |
-| EXPERT | 1100 | 3 | about 125,000 |
+| Rank | Opens at rep | Rivals | Win: no switches | Win: the morning link |
+|---|---|---|---|---|
+| ROOKIE | 5 (100 with ARDS) | 1 | 1,280 | 1,260 (1,370 where ARDS) |
+| AMATEUR | 150 | 1 | 2,500 | 1,480 |
+| SEMI-PRO | 400 | 2 | 7,900 | 2,150 |
+| PRO | 700 | 1 | 31,400 | 7,900 |
+| VETERAN | 900 | 2 | 39,400 | 24,900 |
+| EXPERT | 1100 | 3 | 62,500 | 62,500 |
 
-First event of each type opens at: GRASS TRACK, HILL CLIMBS, RALLIES, RALLYCROSS rep 5 (ROOKIE
-challenge from 5; hill and rally also need the ARDS licence); STREET RACES, STOCK CARS, FOLK RACE,
-CIRCUIT RACING rep 20 (their ROOKIE challenge from 20). Six ranks x eight types = 48 challenges.
+The two columns differ because the pay rule (payout.ts) reads the rep through the career scale
+(?repladder), which the link has on. The prize is fixed by the challenge, never by the player's rep:
+`payoutOf(openRep, rivals + 1).ladder[0]` x `payTimes` (2 for ROOKIE to PRO, 1 for VETERAN and
+EXPERT), so an easy challenge is no free money later. A rematch pays half.
+
+Street offers against the challenges (`tools/challengecheck.mjs`, under the link's switches, the best
+street win over 600 offers at each rep; the challenge column is the best one open at that rep):
+street wins are under the challenge up to rep 259 (1,300 vs 1,480), over it at 399 (1,625 vs 1,480),
+at 699 to 1,300 (7,925 to 147,500 vs 2,150 to 62,500: the street pay curve runs away at the top).
+The owner decides whether the top challenges should follow it.
+
+First event of each type opens at: GRASS TRACK, HILL CLIMBS, RALLYCROSS rep 5; STREET RACES, STOCK
+CARS rep 20; RALLIES, FOLK RACE, CIRCUIT RACING rep 100 (ARDS). Six ranks x eight types = 48.
 
 ## Figures (PROPOSALS, one table: CHALLENGE_TABLE)
 
-- WIN: `payoutOf(rep, rivals + 1).ladder[0]` x 2 (the existing pay rule's first prize for that field
-  at your rep, or at the rep the challenge opens at), rounded to 5.
-- REP: +30 for the first win; a rematch (once a game day, after a win) pays and gives half.
+- WIN: as above. REP: +30 for the first win; a rematch (once a game day, after a win) pays half.
 - ENTRY: free. LOSS: -3 rep, nothing else (damage and fines as any race).
 - Win once, paid once: ACCEPT pays; a retry or a restart pays nothing.
+- The rival drives one model for the whole field, chosen from your class by the challenge's id and
+  built to your car's pace figure within your ENGINE and BODY: the card shows the car the race deals.
 
 ## What is not built
 
