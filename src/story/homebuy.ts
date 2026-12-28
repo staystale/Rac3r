@@ -1,7 +1,7 @@
 // story/homebuy.ts - BUYING A HOME (?homebuy; docs/specs/home-scenes.md section 4): the pure moves
 // on a save, no DOM: why a home cannot be bought now, and paying for it in full. The price is the
 // owner's, in story/homes.ts. Moving is up the ladder only (a smaller home is never offered).
-import { HOMES, LADDER, isBuyable } from './homes.ts';
+import { CARSTLE, CARSTLE_TRACKS, HOMES, LADDER, isBuyable } from './homes.ts';
 import type { Home } from './homes.ts';
 import { moveMoney, takeMortgage } from './bank.ts';
 import type { StorySave } from './save.ts';
@@ -48,11 +48,12 @@ export function homeMortgageWhy(save: StorySave, home: Home): string | null {
  * @param home the home
  * @returns the reason it was not bought, or null when it was
  */
-export function buyHomeOnMortgage(save: StorySave, home: Home): string | null {
-  const why = homeMortgageWhy(save, home);
+export function buyHomeOnMortgage(save: StorySave, home: Home, track?: string): string | null {
+  const why = homeMortgageWhy(save, home) ?? trackWhy(home, track);
   if (why) return why;
   takeMortgage(save, home.price, home.deposit, home.name);
   save.home = home.id;
+  if (track) save.carstleTrack = track;
   return null;
 }
 
@@ -62,10 +63,23 @@ export function buyHomeOnMortgage(save: StorySave, home: Home): string | null {
  * @param home the home
  * @returns the reason it was not bought, or null when it was
  */
-export function buyHome(save: StorySave, home: Home): string | null {
-  const why = homeBuyWhy(save, home);
+export function buyHome(save: StorySave, home: Home, track?: string): string | null {
+  const why = homeBuyWhy(save, home) ?? trackWhy(home, track);
   if (why) return why;
   moveMoney(save, 'Home bought - ' + home.name, -home.price);
   save.home = home.id;
+  if (track) save.carstleTrack = track;
   return null;
+}
+
+/**
+ * The Carstle is bought with its track, written in the same purchase: no track, no Carstle; no
+ * other home has one.
+ * @param home the home
+ * @param track the track's key the buyer locked in
+ * @returns the reason it cannot be bought, or null
+ */
+function trackWhy(home: Home, track?: string): string | null {
+  if (home.id !== CARSTLE.id) return track ? 'NO TRACK AT THIS HOME' : null;
+  return track && CARSTLE_TRACKS.includes(track) ? null : 'PICK A TRACK';
 }

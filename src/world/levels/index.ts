@@ -523,6 +523,9 @@ if (FIX.storyhub) {
   for (const scene of allScenes()) {
     LEVELS.push({ id: scene.levelId, name: HOME_NAME,
       _build: () => buildHomeLevel(scene) } as Level);
+    // (?carstle: the Carstle's track, driven as free laps from home: the same scene, the gate shut)
+    if (scene.track) LEVELS.push({ id: scene.levelId + '-track', name: 'THE CARSTLE',
+      _lap: () => scene.track?.lengthM ?? 0, _build: () => buildHomeLevel(scene, true) } as Level);
   }
 }
 // CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to

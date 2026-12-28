@@ -3,7 +3,8 @@
 // and the accessors the hub reads the current home's numbers through. One builder
 // (homes/build.ts) turns any scene into the level; the caravan park (caravan.ts) and the flat
 // (flat.ts) are the two scenes so far. Metres, y down, nose east (heading 0).
-import { startHome } from '../../../story/homes.ts';
+import { startHome, carstleTrackNow } from '../../../story/homes.ts';
+import { FIX } from '../../../core/fixes.ts';
 import type { Yard } from '../../../story/yardpark.ts';
 import type { Bay } from '../../bays.ts';
 import type { HomeTraffic } from './traffic.ts';
@@ -15,6 +16,7 @@ import { semiScene } from './semi.ts';
 import { detachedScene } from './detached.ts';
 import { mansionScene } from './mansion.ts';
 import { carstleScene } from './carstle.ts';
+import { carstleViewScene, trackScenes } from './carstletracks.ts';
 
 /** The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. */
 export interface HomeExit { fromX: number; y: number; widthM: number }
@@ -61,12 +63,29 @@ export interface HomeScene {
   rack: (count: number) => Point[];
   /** who passes on its road (?homepass); none: nobody does */
   traffic?: HomeTraffic;
+  /** ?carstle: what driving this scene's road as a track needs (the level is built from it) */
+  track?: HomeTrack;
+}
+
+/**
+ * A scene whose road is a circuit driven as free laps: its length, the lap line, the grid behind
+ * it and the gate that shuts the lane out while it is driven.
+ */
+export interface HomeTrack {
+  key: string;
+  lengthM: number;
+  lapLine: Point;
+  grid: { x: number; y: number; heading: number };
+  gateBarriers: Barrier[];
+  gatePosts: Prop[];
 }
 
 /** Every scene, by the HOMES id. */
 const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene,
   terrace: terraceScene, semi: semiScene, detached: detachedScene, mansion: mansionScene,
-  carstle: carstleScene };
+  carstle: FIX.carstle ? carstleViewScene() : carstleScene,
+  ...(FIX.carstle ? Object.fromEntries(trackScenes().map((scene) => ['carstle-'
+    + scene.track?.key, scene])) : {}) };
 
 /**
  * The scene of a home.
@@ -76,7 +95,10 @@ const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatSce
 export const sceneOf = (homeId: string): HomeScene => SCENES[homeId] ?? caravanScene;
 
 /** @returns the scene of the home the player lives in */
-export const homeScene = (): HomeScene => sceneOf(startHome().id);
+export const homeScene = (): HomeScene => {
+  const track = carstleTrackNow();
+  return sceneOf(startHome().id + (startHome().id === 'carstle' && track ? '-' + track : ''));
+};
 
 /** @returns every scene (the level list registers each one) */
 export const allScenes = (): HomeScene[] => Object.values(SCENES);

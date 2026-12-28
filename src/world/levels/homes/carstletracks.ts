@@ -1,0 +1,281 @@
+// world/levels/homes/carstletracks.ts - THE CARSTLE'S THREE TRACKS (?carstle; docs/specs/home-
+// scenes.md s. 3): one closed circuit round the castle each, as data - THE LONG WAY ROUND (fast,
+// all outside the moat), THROUGH THE CASTLE (in over a north bridge, round the keep, out over a
+// west bridge) and THE SNAKE (short, tight, two hairpins in the open ground north of the moat).
+// A track is a list of control points; the scene builder turns it into the home scene with that
+// road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
+// off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
+import { castle, moat, parkland, zones, lamps, COVERS, CAGE, lorryBayPaint, carstleScene }
+  from './carstle.ts';
+import { rackCage, treesAt, edgeSpots } from './parts.ts';
+import { CARSTLE_TRACKS } from '../../../story/homes.ts';
+import type { WallGaps } from './carstle.ts';
+import type { Barrier, Paint, Point, Prop } from '../../types.ts';
+import type { HomeScene } from './scene.ts';
+
+/** The three tracks' keys, as the save keeps them. */
+export type CarstleTrackKey = 'a' | 'b' | 'c';
+
+/** The keys in the order the pick screen shows them. */
+export const TRACK_KEYS = CARSTLE_TRACKS as CarstleTrackKey[];
+
+/** One track. */
+export interface TrackLayout {
+  key: CarstleTrackKey;
+  /** the name on the pick screen */
+  name: string;
+  /** the control points of the closed line, in driving order (the loop is not closed in the list) */
+  points: Point[];
+  /** where the start and finish line crosses the road (m) */
+  start: Point;
+  /** where the line goes through the curtain wall (m along it), none: it stays outside */
+  gaps: WallGaps;
+}
+
+// the road's width (m): a test circuit's, as the old ring was
+export const TRACK_WIDE_M = 9;
+// the gap between the points of the road's own line, m (finer than a car, as the home roads)
+const STEP_M = 2;
+// m: a tree stands no nearer a road's edge than this; other props, this less
+const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+
+/** The tracks (the owner's three, picked at the buying; the names are working names). */
+export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
+  a: { key: 'a', name: 'THE LONG WAY ROUND', start: [-100, 100], gaps: {},
+    points: [[-150, 100], [-70, 100], [-40, 100], [-22, 83], [8, 83], [26, 100],
+      [60, 100], [120, 96], [172, 62], [196, 0], [192, -66], [168, -118], [128, -150], [92, -176],
+      [56, -172], [48, -146], [78, -126], [118, -112], [104, -92], [50, -86], [-40, -92],
+      [-96, -104], [-130, -126], [-160, -104], [-150, -60], [-176, -20], [-190, 38],
+      [-186, 78]] },
+  b: { key: 'b', name: 'THROUGH THE CASTLE', start: [0, 100], gaps: { north: -23.5, west: -11 },
+    points: [[-110, 100], [-30, 100], [60, 100], [128, 90], [172, 46], [182, -26], [158, -96],
+      [120, -124], [96, -142], [62, -122], [28, -142], [0, -122], [-12, -98], [-23.5, -76],
+      [-23.5, -50], [-23.5, -30], [-25, -21], [-30, -14], [-38, -11], [-50, -11], [-64, -11],
+      [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]] },
+  c: { key: 'c', name: 'THE SNAKE', start: [78, 10], gaps: {},
+    points: [[78, 40], [82, 10], [78, -20], [80, -45], [72, -66], [50, -78], [10, -78],
+      [-25, -78], [-52, -79], [-70, -86], [-72, -100], [-56, -107], [-25, -106], [10, -104],
+      [36, -108], [52, -114], [52, -126], [36, -134], [10, -134], [-30, -132], [-62, -130],
+      [-88, -116], [-92, -82], [-86, -50], [-96, -20], [-92, 14], [-96, 44], [-82, 62],
+      [-56, 70], [-30, 60], [-4, 70], [24, 62], [50, 70], [72, 60]] },
+};
+
+/**
+ * A closed Catmull-Rom curve through the points, sampled every STEP_M metres: the road's own
+ * centre line (the last point is not the first).
+ * @param points the control points
+ * @returns the line's points
+ */
+export function trackLine(points: Point[]): Point[] {
+  const count = points.length, curve: Point[] = [];
+  for (let i = 0; i < count; i++) {
+    const [p0, p1, p2, p3] = [points[(i + count - 1) % count], points[i], points[(i + 1) % count],
+      points[(i + 2) % count]];
+    const steps = Math.max(4, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
+    for (let step = 0; step < steps; step++) {
+      const t = step / steps, t2 = t * t, t3 = t2 * t;
+      const at = (axis: number): number => 0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t
+        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2
+        + (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * t3);
+      curve.push([at(0), at(1)]);
+    }
+  }
+  return resampleEvery(curve, STEP_M);
+}
+
+/**
+ * A closed line resampled so its points lie STEP apart along it.
+ * @param line the closed line
+ * @param gap the gap between points, m
+ * @returns the new points
+ */
+export function resampleEvery(line: Point[], gap: number): Point[] {
+  const out: Point[] = [line[0]];
+  let carried = 0;
+  for (let i = 0; i < line.length; i++) {
+    const [ax, ay] = line[i], [bx, by] = line[(i + 1) % line.length];
+    const whole = Math.hypot(bx - ax, by - ay);
+    let rest = whole, from = 0;
+    while (whole > 0 && carried + rest >= gap) {
+      from += gap - carried;
+      rest -= gap - carried;
+      carried = 0;
+      out.push([ax + (bx - ax) * from / whole, ay + (by - ay) * from / whole]);
+    }
+    carried += rest;
+  }
+  return out;
+}
+
+/**
+ * The line's two edges: the lines the road's kerbs run along.
+ * @param line the road's centre line (closed)
+ * @param offsetM the distance from the centre, m (positive: to the left of the way it runs)
+ * @returns the edge's points, closed
+ */
+export function edgeLine(line: Point[], offsetM: number): Point[] {
+  const count = line.length;
+  const out = line.map(([x, y], i): Point => {
+    const [px, py] = line[(i + count - 1) % count], [nx, ny] = line[(i + 1) % count];
+    const length = Math.hypot(nx - px, ny - py) || 1;
+    return [x - (ny - py) / length * offsetM, y + (nx - px) / length * offsetM];
+  });
+  return [...out, out[0]];
+}
+
+/**
+ * The road's heading at a point of the line.
+ * @param line the closed line
+ * @param index the point
+ * @returns radians, 0 = east, y down
+ */
+function headingAt(line: Point[], index: number): number {
+  const [ax, ay] = line[index], [bx, by] = line[(index + 1) % line.length];
+  return Math.atan2(by - ay, bx - ax);
+}
+
+/**
+ * The index of the line's point nearest a place.
+ * @param line the line
+ * @param at the place
+ * @returns the index
+ */
+function nearestIndex(line: Point[], at: Point): number {
+  let best = 0, gap = Infinity;
+  line.forEach(([x, y], i) => {
+    const away = Math.hypot(x - at[0], y - at[1]);
+    if (away < gap) [best, gap] = [i, away];
+  });
+  return best;
+}
+
+/**
+ * Whether a place is clear of a line by more than a distance.
+ * @param line the line
+ * @param x the place's x, m
+ * @param y its y, m
+ * @param roomM the distance, m
+ * @returns true when no point of the line is nearer
+ */
+function isClearOf(line: Point[], x: number, y: number, roomM: number): boolean {
+  return line.every(([lx, ly]) => Math.hypot(lx - x, ly - y) > roomM);
+}
+
+/**
+ * The bridges: where the road crosses the moat, a plank deck over the water across the road.
+ * @param line the road's centre line
+ * @returns the decks (props)
+ */
+function bridgesOf(line: Point[]): Prop[] {
+  // (the moat's outer edges: west x -50, east x 50, north y -68; its bands 9 and 10 m thick)
+  const decks: Prop[] = [];
+  const wideM = TRACK_WIDE_M + 1.6;
+  line.forEach(([x, y], i) => {
+    const [nx, ny] = line[(i + 1) % line.length], turn = headingAt(line, i);
+    const crossNorth = y > -68 === ny <= -68 && Math.abs(x) < 50;
+    const crossWest = x > -50 === nx <= -50 && y > -68 && y < 7;
+    const crossEast = x < 50 === nx >= 50 && y > -68 && y < 7;
+    if (crossNorth) decks.push({ kind: 'drawbridge', x, y: -63.5, rot: turn - Math.PI / 2,
+      w: wideM, h: 13 });
+    if (crossWest) decks.push({ kind: 'drawbridge', x: -45, y, rot: turn - Math.PI / 2,
+      w: wideM, h: 14 });
+    if (crossEast) decks.push({ kind: 'drawbridge', x: 45, y, rot: turn - Math.PI / 2,
+      w: wideM, h: 14 });
+  });
+  return decks;
+}
+
+/**
+ * The props of the parkland and trees that stand clear of the road (the rest are dropped), and
+ * a tree line a little outside the road's edge.
+ * @param line the road's centre line
+ * @returns the props
+ */
+function groundsFor(line: Point[]): Prop[] {
+  const roadHalf = TRACK_WIDE_M / 2;
+  const clear = parkland().filter((prop) => isClearOf(line, prop.x, prop.y,
+    roadHalf + PROP_ROOM_M + Math.max(prop.w ?? 0, prop.h ?? 0) / 2));
+  const spots: Point[] = [];
+  for (let i = 0; i < line.length; i += 14) {
+    const [x, y] = line[i], turn = headingAt(line, i);
+    spots.push([x + Math.sin(turn) * (roadHalf + 16), y - Math.cos(turn) * (roadHalf + 16)]);
+  }
+  const trees = treesAt([...edgeSpots(-90), ...spots], 250, 8).filter((tree) => isClearOf(line,
+    tree.x, tree.y, roadHalf + TREE_ROOM_M));
+  return [...clear, ...trees];
+}
+
+/**
+ * The gate across the lane out (shut while the track is driven): two stone posts and a barrier
+ * between them.
+ * @param exit the lane out
+ * @returns the gate's barriers and posts
+ */
+function gateOf(exit: HomeScene['exit']): { barriers: Barrier[]; posts: Prop[] } {
+  const gateX = exit.fromX + 14, half = exit.widthM / 2 + 0.8;
+  return { barriers: [{ kind: 'fence', pts: [[gateX, exit.y - half], [gateX, exit.y + half]] }],
+    posts: [{ kind: 'pillar', x: gateX, y: exit.y - half, s: 1.2, w: 1.2, h: 1.2 },
+      { kind: 'pillar', x: gateX, y: exit.y + half, s: 1.2, w: 1.2, h: 1.2 }] };
+}
+
+/**
+ * The lane out's start: the road's east side where it crosses the lane's line.
+ * @param line the road's centre line
+ * @param laneY the lane's y, m
+ * @returns the x, m
+ */
+function laneJoinX(line: Point[], laneY: number): number {
+  let best = -Infinity;
+  line.forEach(([x, y], i) => {
+    const [nx, ny] = line[(i + 1) % line.length];
+    if (x > 0 && y > laneY === ny <= laneY) best = Math.max(best, x);
+  });
+  return best;
+}
+
+/**
+ * One track's home scene: the Carstle with this track as its road.
+ * @param layout the track
+ * @returns the scene (its drive extras: the lap line, the grid and the gate)
+ */
+export function carstleTrackScene(layout: TrackLayout): HomeScene {
+  const line = trackLine(layout.points), roadHalf = TRACK_WIDE_M / 2;
+  const startAt = nearestIndex(line, layout.start), turn = headingAt(line, startAt);
+  const exit = { fromX: laneJoinX(line, carstleScene.exit.y), y: carstleScene.exit.y,
+    widthM: carstleScene.exit.widthM };
+  const gate = gateOf(exit), xs = line.map((point) => point[0]), ys = line.map((point) => point[1]);
+  const grid = line[(startAt + line.length - 6) % line.length];
+  const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
+    pts: edgeLine(line, side * roadHalf) });
+  const paint = (): Paint[] => [...lorryBayPaint(), { kind: 'chequered', x: line[startAt][0],
+    y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn + Math.PI / 2, tone: 1 }];
+  const bridges = bridgesOf(line);
+  return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
+    road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
+    floor: { x0: Math.min(-110, ...xs) - 30, x1: Math.max(124, ...xs) + 40,
+      y0: Math.min(-100, ...ys) - 30, y1: Math.max(100, ...ys) + 30 },
+    zones, paint, covers: COVERS,
+    props: () => [...moat(), ...bridges, ...castle(layout.gaps), ...groundsFor(line)],
+    barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps,
+    track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
+      grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
+      gatePosts: gate.posts } };
+}
+
+/**
+ * The Carstle before the pick (VIEW): the grounds with no road of its own (a stub loop far south,
+ * out of frame) and the three tracks as faint lines on the ground.
+ * @returns the scene
+ */
+export function carstleViewScene(): HomeScene {
+  const stub: Point[] = trackLine([[-12, 380], [12, 380], [12, 404], [-12, 404]]);
+  const faint = (key: CarstleTrackKey): Paint => ({ kind: 'line', x: 0, y: 0, lw: 1.2,
+    ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
+  return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
+    floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
+    paint: () => [...lorryBayPaint(), ...TRACK_KEYS.map(faint)] };
+}
+
+/** Every track's scene, by key. */
+export const trackScenes = (): HomeScene[] => TRACK_KEYS.map((key) => carstleTrackScene(
+  TRACKS[key]));

@@ -4,6 +4,7 @@
 // the hub scene (game/hubscene.ts) parks your vehicle on its stand and holds the camera there.
 import { SURFACES } from '../../surfaces.ts';
 import { createSubtrack } from '../../subtrack.ts';
+import { startLapAt } from '../../lapstart.ts';
 import { solidsFromProps } from '../../barriers.ts';
 import { prepBumps } from '../../terrain.ts';
 import { lineSteps } from '../tcgeo.ts';
@@ -70,23 +71,30 @@ function plateOf(scene: HomeScene): Prop[] {
 /**
  * Builds a home's level (on first use: world/load.ts buildLevel).
  * @param scene the home
+ * @param isDriven ?carstle: the level the track is driven on: the lane out shut by its gate, the
+ *   car on the grid behind the lap line (the same scene, drawn the same)
  * @returns the level
  */
-export function buildHomeLevel(scene: HomeScene): Level {
-  const road = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
+export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
+  const { track } = scene;
+  const made = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
+  const road = track ? startLapAt(made, track.lapLine[0], track.lapLine[1]) : made;
   road.noLines = true;
-  const props = [...scene.props(), ...plateOf(scene), ...(FIX.flyfields ? [] : fieldTrees())];
+  const gate = isDriven && track ? track : null;
+  const props = [...scene.props(), ...plateOf(scene), ...(gate ? gate.gatePosts : []),
+    ...(FIX.flyfields ? [] : fieldTrees())];
   return {
-    id: scene.levelId, name: HOME_NAME, base: SURFACES.grassShort, subtrack: road,
+    id: isDriven ? scene.levelId + '-track' : scene.levelId, name: isDriven ? 'THE CARSTLE'
+      : HOME_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
     bumps: prepBumps(scene.bumps()),
     paint: scene.paint(), boards: [], seams: false, cones: [], props, covers: scene.covers,
     solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
       ? { ...prop, kind: 'block' } : prop))),
-    barriers: scene.barriers(), lamps: scene.lamps(), bays: scene.bays(),
+    barriers: [...scene.barriers(), ...(gate ? gate.gateBarriers : [])], lamps: scene.lamps(), bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
-    spawn: { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
+    spawn: gate ? gate.grid : { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
     ...ground(scene),
     ...(FIX.homepass && scene.traffic ? { learners: homeLearners(scene.traffic) } : {}),
   };

@@ -15,20 +15,42 @@ const BAYS = { eastX: 34.8, slots: 24, slotM: 2.9, rearY: 14, rowDeepM: 7, rows:
 // the private track's loop (the ring road): its centre line, corner and width
 const TRACK = { x0: -74, x1: 74, y0: -76, y1: 52 };
 const TRACK_CORNER_M = 20, TRACK_WIDE_M = 9;
-const CAGE = { x0: -68, x1: -43.8, y0: 18, y1: 34.4 };
-const RACK_FIRST: Point = [-66.5, 19.5];
-const STAND = { noseX: 60, y: 14.5 };
+export const CAGE = { x0: -68, x1: -43.8, y0: 18, y1: 34.4 };
+export const RACK_FIRST: Point = [-66.5, 19.5];
+export const STAND = { noseX: 60, y: 14.5 };
 // the curtain wall: its corners' centres (x west, east; y north, south), its thickness, the gate
-const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6 };
+export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6 };
+
+/** Where a track goes through the curtain wall: the middle (m) along the north and west sides. */
+export interface WallGaps { north?: number; west?: number }
+// the half width of a gap in the wall for a track through it, m (the road's half and room)
+const GAP_HALF_M = 6;
+
+/**
+ * A straight stretch of wall, in pieces round a gap.
+ * @param from the stretch's start along its axis, m
+ * @param to its end, m
+ * @param gap the gap's middle along the axis (none: whole)
+ * @param piece makes one piece's prop from its middle and length along the axis
+ * @returns the pieces
+ */
+function wallPieces(from: number, to: number, gap: number | undefined,
+  piece: (middle: number, length: number) => Prop): Prop[] {
+  if (gap === undefined) return [piece((from + to) / 2, to - from)];
+  const low = gap - GAP_HALF_M, high = gap + GAP_HALF_M;
+  return [piece((from + low) / 2, low - from), piece((high + to) / 2, to - high)];
+}
 
 /** @returns the castle: keep, curtain wall, towers, gatehouse and drawbridge */
-function castle(): Prop[] {
+export function castle(gaps: WallGaps = {}): Prop[] {
   const { x0, x1, y0, y1, thickM, gateHalfM } = WALL;
   const side = (length: number) => ({ w: length, h: thickM, s: 1.2 });
   return [
     { kind: 'keep', x: 0, y: -30, w: 30, h: 30, s: 1.8 },
-    { kind: 'stonewall', x: 0, y: y0, ...side(x1 - x0) },
-    { kind: 'stonewall', x: x0, y: (y0 + y1) / 2, rot: Math.PI / 2, ...side(y1 - y0) },
+    ...wallPieces(x0, x1, gaps.north, (middle, length) => ({ kind: 'stonewall', x: middle, y: y0,
+      ...side(length) })),
+    ...wallPieces(y0, y1, gaps.west, (middle, length) => ({ kind: 'stonewall', x: x0, y: middle,
+      rot: Math.PI / 2, ...side(length) })),
     { kind: 'stonewall', x: x1, y: (y0 + y1) / 2, rot: Math.PI / 2, ...side(y1 - y0) },
     { kind: 'stonewall', x: (x0 - gateHalfM) / 2, y: y1, ...side(x1 - gateHalfM) },
     { kind: 'stonewall', x: (x1 + gateHalfM) / 2, y: y1, ...side(x1 - gateHalfM) },
@@ -42,7 +64,7 @@ function castle(): Prop[] {
 }
 
 /** @returns the moat: west, north and east of the wall, and the pool before the gate */
-function moat(): Prop[] {
+export function moat(): Prop[] {
   return [
     { kind: 'water', look: 'moat', x: -45, y: -30, w: 10, h: 78, seed: 1 },
     { kind: 'water', look: 'moat', x: 45, y: -30, w: 10, h: 78, seed: 2 },
@@ -53,7 +75,7 @@ function moat(): Prop[] {
 }
 
 /** @returns the parkland: a lake, a bench by it, the orchard rows and the courtyard's well */
-function parkland(): Prop[] {
+export function parkland(): Prop[] {
   return [
     { kind: 'water', x: 60, y: -38, w: 17, h: 11, seed: 8 },
     { kind: 'bench', x: 52, y: -30, rot: 0.2 },
@@ -66,7 +88,7 @@ function parkland(): Prop[] {
 }
 
 /** @returns the zones: the courtyard's flags, the gravel apron, the lorry bay and the bailey */
-function zones(): Zone[] {
+export function zones(): Zone[] {
   return [
     { x: 0, y: -27, w: 66, h: 52, surface: SURFACES.concrete, wear: 0 },
     { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete, wear: 0 },
@@ -77,8 +99,11 @@ function zones(): Zone[] {
   ];
 }
 
+/** @returns the paint of the lorry bay by the gate */
+export const lorryBayPaint = (): Paint[] => lorryPaint(lorryBayAt(STAND.noseX, STAND.y));
+
 /** @returns the paint: the lorry bay by the gate and the track's chequered start line */
-const paint = (): Paint[] => [...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)),
+const paint = (): Paint[] => [...lorryBayPaint(),
   { kind: 'chequered', x: TRACK.x1, y: -12, len: 1.6, wid: TRACK_WIDE_M, rot: Math.PI / 2,
     tone: 1 }];
 
@@ -94,7 +119,7 @@ function barriers(): Barrier[] {
 }
 
 /** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
-function lamps(): Prop[] {
+export function lamps(): Prop[] {
   return [lampAt(-11, 7.2, [-9, 7.2]), lampAt(11, 7.2, [9, 7.2]), lampAt(-37.3, 12, [-35, 12]),
     lampAt(37.3, 12, [35, 12]), lampAt(-37.3, 40, [-35, 40]), lampAt(37.3, 40, [35, 40]),
     lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
@@ -114,7 +139,7 @@ function trees(): Prop[] {
 }
 
 /** The puddles: the apron's low spot. */
-const COVERS: Cover[] = [{ x: 4, y: 30, w: 7, h: 3, cover: 'wet', shape: 'ellipse' }];
+export const COVERS: Cover[] = [{ x: 4, y: 30, w: 7, h: 3, cover: 'wet', shape: 'ellipse' }];
 
 /** The Carstle. */
 export const carstleScene: HomeScene = {

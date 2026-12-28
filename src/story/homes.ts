@@ -44,10 +44,13 @@ export const HOMES: Home[] = [
     rep: HOME_REPS[4], cars: 100, rack: 100, price: 165000, deposit: 82500 },
 ];
 
-// THE CARSTLE (the top of the ladder, not in HOMES: it is only shown, ?homeshow=carstle): the
-// proposals of docs/specs/home-scenes.md
+// THE CARSTLE (the top of the ladder, not in HOMES: shown, and bought with ?carstle): the figures
+// of docs/specs/home-scenes.md
 export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
   rep: 1500, cars: 100, rack: 150, price: 400000, deposit: 200000 };
+
+/** The Carstle's tracks, as the save keeps them (world/levels/homes/carstletracks.ts). */
+export const CARSTLE_TRACKS: readonly string[] = ['a', 'b', 'c'];
 
 /** Every home from the bottom of the ladder to the top, the Carstle last. */
 export const LADDER: Home[] = [...HOMES, CARSTLE];
@@ -56,8 +59,9 @@ export const LADDER: Home[] = [...HOMES, CARSTLE];
 // for looking at until ?carstle)
 const BUYABLE = ['flat', 'terrace', 'semi', 'detached', 'mansion'];
 
-/** @returns whether a home can be bought now (?homebuy) */
-export const isBuyable = (home: Home): boolean => BUYABLE.includes(home.id);
+/** @returns whether a home can be bought now (?homebuy; the Carstle with ?carstle) */
+export const isBuyable = (home: Home): boolean => BUYABLE.includes(home.id)
+  || (FIX.carstle && home.id === CARSTLE.id);
 
 // the id of the home the save holds (set by story/store.ts: this file does not read the store) and
 // the home being looked at (in memory only: nothing is written, a reload is home again)
@@ -84,8 +88,30 @@ export function setViewedHome(homeId: string | null): void {
 export const viewedHome = (): string | null => (FIX.homebuy ? viewedId : null);
 
 /** @returns the home the save holds (?homebuy; the caravan when none was bought) */
-export const ownedHome = (): Home => (FIX.homebuy ? HOMES.find((home) => home.id
-  === ownedHomeId()) ?? HOMES[0] : HOMES[0]);
+export const ownedHome = (): Home => (FIX.homebuy ? (FIX.carstle ? LADDER : HOMES).find((home) =>
+  home.id === ownedHomeId()) ?? HOMES[0] : HOMES[0]);
+
+// the track the save holds for the Carstle (set by story/store.ts, as the home's id is)
+let ownedTrackKey: () => string | undefined = () => undefined;
+
+/**
+ * Tells this file where the save keeps the Carstle's track (story/store.ts, once).
+ * @param read gives the track's key, or undefined
+ */
+export function bindOwnedTrack(read: () => string | undefined): void {
+  ownedTrackKey = read;
+}
+
+/**
+ * The Carstle's track the scene shows: ?homeshow=carstle-b (for the pictures), else the one your
+ * save holds when the Carstle is yours; none before the pick.
+ * @returns the key ('a', 'b', 'c'), or undefined
+ */
+export function carstleTrackNow(): string | undefined {
+  if (!FIX.carstle) return undefined;
+  if (FIX.homeshow.startsWith('carstle-')) return FIX.homeshow.slice(8);
+  return isOwnHome() && startHome().id === 'carstle' ? ownedTrackKey() : undefined;
+}
 
 /**
  * The home the hub shows and every home number follows: ?homeshow's (for looking at the scenes),
@@ -94,7 +120,7 @@ export const ownedHome = (): Home => (FIX.homebuy ? HOMES.find((home) => home.id
  * @returns the home
  */
 export const startHome = (): Home => LADDER.find((home) => home.id
-  === (FIX.homeshow || viewedHome() || ownedHome().id)) ?? HOMES[0];
+  === (FIX.homeshow.split('-')[0] || viewedHome() || ownedHome().id)) ?? HOMES[0];
 
 // your house number as the scene's plate reads it (set by the menu: the race number)
 let houseNumber: () => number = () => 0;
@@ -144,8 +170,10 @@ export const isOwnHome = (): boolean => startHome().id === ownedHome().id;
  * @param homeId the HOMES id (the player's home when none is given)
  * @returns the level id
  */
-export const homeLevelId = (homeId: string = startHome().id): string =>
-  (homeId === 'caravan' ? 'storyhub' : 'storyhub-' + homeId);
+export const homeLevelId = (homeId: string = startHome().id): string => {
+  const track = homeId === 'carstle' ? carstleTrackNow() : undefined;
+  return homeId === 'caravan' ? 'storyhub' : 'storyhub-' + homeId + (track ? '-' + track : '');
+};
 
 /**
  * Whether a level is a home's scene (the hub's levels: never raced, never listed).
