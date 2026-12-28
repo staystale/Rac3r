@@ -340,9 +340,8 @@ const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
   opts.trafficStyle ?? (FIX.hwtraffic ? opts.story?.version.style : undefined) ?? '';
 
 /**
- * ?worldweather: the weather plan of a Story place at home (the UK climate): the world's weather
- * at the game clock, which the event or the hub starts in and follows. Abroad, Test mode, or no
- * clock: none.
+ * ?worldweather: a Story place's weather plan at home (UK climate): the world's at the game clock,
+ * which the event or the hub starts in and follows. Abroad, Test mode or no clock: none.
  * @param levelId the level
  * @param isStory true for a Story event or the Story hub
  * @returns the plan, or null
@@ -366,6 +365,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
+  shared.aiLine = opts.aiLine ?? null;
   shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
 

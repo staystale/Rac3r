@@ -287,12 +287,35 @@ const OPEN_REP = 750;
  * @param event the event
  * @returns whole levels
  */
-function levelsOver(event: StoryEvent): number {
-  if (event.rep >= OPEN_REP) return STAT_LEVEL_MAX;
-  const rows = LEVELS_OVER_STOCK, next = rows.findIndex((row) => event.rep <= row.rep);
+const levelsOver = (event: StoryEvent): number => (event.rep >= OPEN_REP ? STAT_LEVEL_MAX
+  : levelsAtRep(event.rep) + (event.boost ?? 0));
+
+/**
+ * The levels over the best stock car at a rep (LEVELS_OVER_STOCK).
+ * @param rep the rep
+ * @returns whole levels
+ */
+function levelsAtRep(rep: number): number {
+  if (rep >= OPEN_REP) return STAT_LEVEL_MAX;
+  const rows = LEVELS_OVER_STOCK, next = rows.findIndex((row) => rep <= row.rep);
   const high = rows[next < 0 ? rows.length - 1 : next], low = rows[next - 1] ?? high;
-  const along = high.rep > low.rep ? (event.rep - low.rep) / (high.rep - low.rep) : 1;
-  return Math.round(low.over + (high.over - low.over) * along) + (event.boost ?? 0);
+  const along = high.rep > low.rep ? (rep - low.rep) / (high.rep - low.rep) : 1;
+  return Math.round(low.over + (high.over - low.over) * along);
+}
+
+/**
+ * How far rivals build their cars where only the class limits a build (?statlimits: a street race,
+ * a folk race's SUSPENSION and DRIVETRAIN): as far as an event of the same rep would let them.
+ * @param cars the class's cars
+ * @param rep the rep the race is for
+ * @returns the highest level of each stat
+ */
+export function classTops(cars: readonly string[], rep: number): Required<EventLimit> {
+  const stocks = cars.map((carId) => stockLevels(roadIdOf(carId))).filter((levels) => !!levels);
+  const top = (stat: LimitStat) => Math.min(STAT_LEVEL_MAX, levelsAtRep(rep)
+    + Math.max(1, ...stocks.map((levels) => levels![stat])));
+  return { engine: top('engine'), body: top('body'), suspension: top('suspension'),
+    drivetrain: top('drivetrain') };
 }
 
 /**
