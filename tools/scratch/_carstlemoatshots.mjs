@@ -67,7 +67,7 @@ if (WEATHER !== 'dry') {
     weather: { mode, season: mode === 'snow' ? 3 : 2 }, time: 12 }), [WEATHER]);
   await ref.waitForTimeout(4000);
 }
-for (const [label, x, y, heading, kmh] of [['ford-reference', 60, 205, 0, 18]]) {
+for (const [label, x, y, heading, kmh] of [['ford-reference', 66, 205, 0, 18]]) {
   await ref.evaluate(([px, py, head, speed]) => {
     const game = window.__game, car = game.car;
     game.input.update = () => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0,
@@ -76,7 +76,7 @@ for (const [label, x, y, heading, kmh] of [['ford-reference', 60, 205, 0, 18]]) 
     car.vx = Math.cos(head) * speed / 3.6; car.vy = Math.sin(head) * speed / 3.6;
     game.renderer.snap(car);
   }, [x, y, heading, kmh]);
-  await ref.waitForTimeout(1500);
+  await ref.waitForTimeout(2600);
   await ref.screenshot({ path: `${OUT}killder-${WEATHER}-${label}.png` });
   console.log('shot killder', WEATHER, label);
 }
