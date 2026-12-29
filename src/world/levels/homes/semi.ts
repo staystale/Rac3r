@@ -72,7 +72,10 @@ function paint(): Paint[] {
 function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
     wid: 2.4, kind: 'forward', lot: 'semi', carId });
-  return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza')];
+  const visitor: Bay = { x: 16, y: -23.4, heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward',
+    lot: 'semi' };
+  // (?homepass: a free bay on the next pair's hardstanding, where a visitor stops now and then)
+  return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza'), ...(FIX.homepass ? [visitor] : [])];
 }
 
 /**

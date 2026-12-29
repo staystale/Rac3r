@@ -41,6 +41,8 @@ export interface Learners {
   soundScale?: number;
   policeShare?: number;
   copSirenScale?: number;
+  // (optional) how many cars are on the move when the traffic starts (else moving's draw)
+  startMoving?: number;
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
 }

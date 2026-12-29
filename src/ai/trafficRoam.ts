@@ -527,7 +527,7 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
       wakes: 0, selfWakes: 0, legs: 0, parkLegs: 0, noBay: 0,
       passes: new Uint16Array(graph.nodes.length),
       movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
-  const count = moving[0] + Math.floor(ctx.rnd() * (moving[1] - moving[0] + 1));
+  const count = data.startMoving ?? moving[0] + Math.floor(ctx.rnd() * (moving[1] - moving[0] + 1));
   const placed: { x: number; y: number }[] = [level.spawn];
   for (let made = 0; made < count; made++) {
     const node = farthestNode(graph, ctx.rnd, placed);

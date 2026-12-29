@@ -26,6 +26,10 @@ export interface HomeTraffic {
   copSirenScale?: number;
   /** the share of the usual level the passing cars' engines sound at (the ladder up the homes) */
   soundScale?: number;
+  /** a car that now and then parks in a free bay of the home and stands there with its engine
+   * off (share of the legs that end in a bay, seconds it stands), then drives on: a street that
+   * a ring road lies wholly in view of, where a car cannot leave the view */
+  parks?: { share: number; waitS: [number, number] };
 }
 
 // m/s: 20 and 30 mph, the pace a street is driven at (a cul-de-sac's is slower: PASSERS)
@@ -59,8 +63,8 @@ export const PASSERS: Record<string, HomeTraffic> = {
   semi: { carIds: ['renolt-cleo5', 'coarsa-f', 'fjord-fokuss', 'kiya-seed', 'gulf-mk2',
     'pollo-gti6c', 'novice-gte', 'hiyundai-velostar', 'octayevia-mk3', 'civvic-tourer',
     'fyat-tiposw', 'estate-4x4', 'cashcow-j11', 'sportsage-ql', 'citrone-berlingoh',
-    'transfit-custom'], paceMps: [6.7, 8.9], visitGapS: [60, 90],
-    soundScale: 0.2 },
+    'transfit-custom'], paceMps: [6.7, 8.9],
+    parks: { share: 0.4, waitS: [60, 90] }, soundScale: 0.2 },
   detached: { carIds: ['bmv-g20', 'bmv-em5', 'mershady-aye', 'tesla-m3', 'levvorg-gt',
     'toyoter-chasah', 'octayevia-mk3', 'lend-discoverer', 'strange-l322', 'sportsage-ql',
     'cashcow-j11', 'toyoter-gt86', 'nissun-350zed'], visitGapS: [150, 210], soundScale: 0.1 },
@@ -85,10 +89,13 @@ export function isQuietHour(): boolean {
 export function homeLearners(traffic: HomeTraffic): Learners {
   return {
     carIds: traffic.carIds, plateShare: 0, paceMps: traffic.paceMps ?? PACE_MPS,
-    moving: [traffic.moving ?? 1, traffic.moving ?? 1], visitGapS: traffic.visitGapS,
+    moving: traffic.parks ? [0, 1] : [traffic.moving ?? 1, traffic.moving ?? 1],
+    startMoving: traffic.parks ? 1 : undefined, visitGapS: traffic.visitGapS,
     policeShare: traffic.policeShare, copSirenScale: traffic.copSirenScale,
-    soundScale: traffic.soundScale, parkShare: 0,
-    waitS: [600, 900], selfWakeShare: 0, wakeAfterS: [600, 900], keepLeftM: traffic.keepLeftM,
+    soundScale: traffic.soundScale, parkShare: traffic.parks?.share ?? 0,
+    waitS: traffic.parks?.waitS ?? [600, 900], selfWakeShare: traffic.parks ? 1 : 0,
+    // (a parked visitor wakes nobody else: the neighbours' cars stay where they are)
+    wakeAfterS: traffic.parks ? [1e7, 1e7 + 1] : [600, 900], keepLeftM: traffic.keepLeftM,
     paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
   };

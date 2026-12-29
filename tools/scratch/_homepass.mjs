@@ -35,13 +35,15 @@ async function takeShot(page, id) {
     await page.screenshot({ path: `shots/homepass-${id}${tag}.png` });
     return;
   }
-  const want = process.env.SHOTCOP ? 'cop' : 'any';
+  const want = process.env.SHOTPARKED ? 'parked' : process.env.SHOTCOP ? 'cop' : 'any';
   for (let tries = 0; tries < 800; tries++) {
     const ready = await page.evaluate((kind) => {
       const game = window.__game, world = game.traffic.roamWorld && game.traffic.roamWorld();
       const view = game.renderer;
       return !!world && world.cars.some((roam) => {
         const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
+        if (kind === 'parked') return roam.parkedAt > 0 && !roam.isLeaving && x > 0 && x < view.W
+          && y > 0.1 * view.H && y < 0.62 * view.H;
         if (kind === 'cop') return roam.isCop && roam.car.blues && x > 0 && x < view.W
           && y > 0.1 * view.H && y < 0.62 * view.H;
         return x > 40 && x < view.W - 40 && y > 0.14 * view.H && y < 0.6 * view.H;
@@ -103,8 +105,8 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       const env = process.env;
       const moving = env.MOVING ? `[${env.MOVING}, ${env.MOVING}]` : '[traffic.moving ?? 1, traffic.moving ?? 1]';
       const gap = env.GAP ? (env.GAP === '0' ? 'undefined' : '[' + env.GAP + ']') : 'traffic.visitGapS';
-      let body = (await res.text()).replace(/moving: \[[^\]]*\],\s*visitGapS: [^,]*,/,
-        `moving: ${moving}, visitGapS: ${gap},`);
+      let body = (await res.text()).replace(/moving: [^\n]*\n\s*startMoving: [^,]*,\s*visitGapS: [^,]*,/,
+        `moving: ${moving}, startMoving: undefined, visitGapS: ${gap},`);
       if (env.POLICE) {
         body = body.replace(/policeShare: [^,]*,/g, `policeShare: ${process.env.POLICE},`);
       }
@@ -142,7 +144,8 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
     window.__work.length = 0;
     const seen = new Map(), entries = [], trace = [];
     let most = 0, slowest = Infinity, closest = Infinity, samples = 0, closestRack = Infinity;
-    let standing = 0, clock0 = null, lastClock = 0, finished = false;
+    let standing = 0, clock0 = null, lastClock = 0, finished = false, parkedS = 0, parks = 0;
+    const wasParked = new Map();
     const timer = setInterval(() => {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       const clockNow = world ? world.clock : 0, stepS = clockNow - lastClock;
@@ -151,6 +154,10 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       const roamers = world ? world.cars : [];
       let inView = 0;
       for (const roam of roamers) {
+        const nowParked = roam.parkedAt > 0 && !roam.isLeaving;
+        if (nowParked) parkedS += stepS;
+        if (nowParked && !wasParked.get(roam)) parks++;
+        wasParked.set(roam, nowParked);
         const car = roam.car, x = renderer.toScreenX(car.x), y = renderer.toScreenY(car.y);
         const isIn = x > 0 && x < renderer.W && y > 0 && y < renderer.H;
         const was = seen.get(roam) || false;
@@ -160,8 +167,8 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
           inView++;
           const speed = Math.hypot(car.vx, car.vy);
           slowest = Math.min(slowest, speed);
-          // (a car standing in view for more than the first 5 s: a passer must never)
-          if (speed < 0.3 && samples > 100) standing += stepS;
+          // (a car standing in view for more than the first 5 s, other than one parked in a bay)
+          if (speed < 0.3 && samples > 100 && !nowParked) standing += stepS;
         }
         for (const spot of rack) {
           closestRack = Math.min(closestRack, Math.hypot(car.x - spot[0], car.y - spot[1]));
@@ -188,7 +195,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       done({ roamers: world ? world.cars.length : 0, entries: entries.length,
         gapsS: entries.slice(1).map((time, i) => Math.round((time - entries[i]) / 100) / 10),
         trace,
-        gameS: Math.round(lastClock - clock0), standingInViewS: +standing.toFixed(1), mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
+        gameS: Math.round(lastClock - clock0), standingInViewS: +standing.toFixed(1), parks, parkedS: Math.round(parkedS), mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
         closestM: closest === Infinity ? null : +closest.toFixed(1),
         closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
         stats: world ? { holds: world.stats.holds, putBacks: world.stats.stuckPutBacks,
