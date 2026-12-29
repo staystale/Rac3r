@@ -34,8 +34,8 @@ function share(first: number, second: number, salt: number): number {
 
 // m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
-// the tone: m across its repeat, px a metre of it, the m a cell is across, how far the wave must
-// go from 0 for a cell to be lighter or darker, and the alpha of a step
+// the tone: m across its repeat, px a metre of it, the m a cell is across, how far the wave must go
+// from 0 for a cell to be lighter or darker, and the alpha of a step
 const TONE_M = 512, TONE_PPM = 0.5, TONE_CELL_M = 32, TONE_STEP = 0.9;
 const TONE_ALPHA = 0.07;
 // the share of the game texture's own stripes and speckle that is laid down
@@ -116,6 +116,19 @@ function kindShown(zone: Zone, artId: string): string {
 }
 
 const skipped = new WeakMap<Patch[], Set<Patch>>();
+const fieldOf = (patch: Patch): number => (patch as { field?: number }).field ?? 0;
+
+/** @returns true when another field's hedge square near this one belongs to a longer hedge */
+function isBeaten(patch: Patch, near: Patch[], count: Map<number, number>): boolean {
+  const mine = fieldOf(patch), mineCount = count.get(mine) ?? 0;
+  for (const other of near) {
+    const theirs = fieldOf(other), theirCount = count.get(theirs) ?? 0;
+    const apart = Math.hypot(other.x - patch.x, other.y - patch.y);
+    if (theirs === mine || apart > HEDGE_PAIR_M) continue;
+    if (theirCount > mineCount || (theirCount === mineCount && theirs < mine)) return true;
+  }
+  return false;
+}
 
 /**
  * The squares of a cell's hedges not to draw: where the hedges of two fields run side by side
@@ -128,7 +141,6 @@ export function hedgeSkips(bushes: Patch[]): Set<Patch> {
   const known = skipped.get(bushes);
   if (known) return known;
   const count = new Map<number, number>(), grid = new Map<string, Patch[]>();
-  const fieldOf = (patch: Patch) => (patch as { field?: number }).field ?? 0;
   const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
   for (const patch of bushes) {
     count.set(fieldOf(patch), (count.get(fieldOf(patch)) ?? 0) + 1);
@@ -137,15 +149,11 @@ export function hedgeSkips(bushes: Patch[]): Set<Patch> {
   }
   const out = new Set<Patch>();
   for (const patch of bushes) {
-    const mine = fieldOf(patch), mineCount = count.get(mine) ?? 0;
-    for (let dx = -1; dx <= 1 && !out.has(patch); dx++) for (let dy = -1; dy <= 1; dy++) {
-      for (const other of grid.get(cellOf(patch.x) + dx + ',' + (cellOf(patch.y) + dy)) ?? []) {
-        const theirs = fieldOf(other), theirCount = count.get(theirs) ?? 0;
-        const apart = Math.hypot(other.x - patch.x, other.y - patch.y);
-        if (theirs === mine || apart > HEDGE_PAIR_M) continue;
-        if (theirCount > mineCount || (theirCount === mineCount && theirs < mine)) out.add(patch);
-      }
+    const near: Patch[] = [];
+    for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
+      near.push(...(grid.get(cellOf(patch.x) + across + ',' + (cellOf(patch.y) + down)) ?? []));
     }
+    if (isBeaten(patch, near, count)) out.add(patch);
   }
   skipped.set(bushes, out);
   return out;
@@ -196,7 +204,7 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number, isBanded: boole
  */
 function toneCanvas(): HTMLCanvasElement {
   if (tone) return tone;
-  const cells = TONE_M / TONE_CELL_M, px = TONE_PPM * TONE_CELL_M;
+  const cells = TONE_M / TONE_CELL_M, cellPx = TONE_PPM * TONE_CELL_M;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = TONE_M * TONE_PPM;
   const gfx = canvas.getContext('2d')!, turn = Math.PI * 2 / cells;
@@ -206,7 +214,7 @@ function toneCanvas(): HTMLCanvasElement {
       + 0.6 * Math.sin(turn * (2 * col + 3 * row) + 4.2);
     if (Math.abs(wave) < TONE_STEP) continue;
     gfx.fillStyle = `rgba(${wave > 0 ? '255,250,190' : '18,40,8'},${TONE_ALPHA})`;
-    gfx.fillRect(col * px, row * px, px, px);
+    gfx.fillRect(col * cellPx, row * cellPx, cellPx, cellPx);
   }
   tone = canvas;
   return canvas;
