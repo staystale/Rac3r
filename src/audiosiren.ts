@@ -40,7 +40,7 @@ export interface SirenVoice {
 
 /** A voice's car this frame: whether it sounds, where, m from the listener (world axes), and its
  * share of the level (1: a chasing car; a police car passing a home: less). */
-export interface SirenSpot { isOn: boolean; dx: number; dy: number; level: number }
+export interface SirenSpot { isOn: boolean; dx: number; dy: number; level?: number }
 
 /**
  * Builds one siren voice, silent: the loop, started partway in.
@@ -168,7 +168,7 @@ export function updateSirenVoices(voices: SirenVoice[], spots: SirenSpot[], now:
     // (the shared law, the siren at SIREN_DB)
     const heard = gainAt(Math.hypot(spot.dx, spot.dy), SIREN_DB, undefined, HEARD);
     const nearness = heard.gain;
-    voice.level.gain.setTargetAtTime(SIREN_GAIN * spot.level * nearness, now, FOLLOW_TC_S);
+    voice.level.gain.setTargetAtTime(SIREN_GAIN * (spot.level ?? 1) * nearness, now, FOLLOW_TC_S);
     voice.isSounding = nearness > 0;
     voice.tone.frequency.setTargetAtTime(heard.cutoffHz, now, FOLLOW_TC_S);
     if (voice.pan) {
