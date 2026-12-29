@@ -191,6 +191,13 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
   return { rails, railed };
 }
 
+/** The point a distance off the road beside one road point (+1 left of the way it runs). */
+function edgePoint(line: Point[], here: number, side: number, awayM: number): Point {
+  const count = line.length;
+  return sideLine([line[(here + count - 1) % count], line[here], line[(here + 1) % count]], side,
+    awayM)[1];
+}
+
 /**
  * The depth of the trap beside one road point, m past its inner edge: the full depth in the
  * bend's middle, easing to nothing at its two ends (as the finished circuits' traps do), then
@@ -211,8 +218,7 @@ function trapDepthAt(line: Point[], bend: Bend, i: number, side: number,
   const ease = edgeK >= 1 ? 1 : Math.sin(Math.max(edgeK, 0) * Math.PI / 2);
   const outCap = bend.radius < TRAP_STACK_RADIUS_M ? TRAP_OUT_STACKS_M : TRAP_OUT_M;
   let depth = Math.min(TRAP_DEPTH_M, outCap - ROAD_HALF_M - TRAP_IN_M) * ease;
-  const lean = (away: number): Point => sideLine([line[(here + count - 1) % count], line[here],
-    line[(here + 1) % count]], side, away)[1];
+  const lean = (away: number): Point => edgePoint(line, here, side, away);
   const clear = (away: number): boolean => {
     const [x, y] = lean(away);
     if (Math.abs(x) < RING.halfX + 8 && y > RING.north - 8 && y < RING.south + 8) return false;
@@ -261,10 +267,10 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
       let last = from;
       while (last + 1 < depths.length && depths[last + 1] > 0) last++;
       if (last - from + 1 >= TRAP_MIN_PTS) {
-        const run = depths.slice(from, last + 1).map((unused, k) => (bend.start + from + k + count)
-          % count);
-        const outer = run.map((here, k) => sideLine(line, side, ROAD_HALF_M + TRAP_IN_M
-          + depths[from + k])[here]);
+        const run = depths.slice(from, last + 1).map((unused, offset) => (bend.start + from
+          + offset + count) % count);
+        const outer = run.map((here, offset) => edgePoint(line, here, side, ROAD_HALF_M
+          + TRAP_IN_M + depths[from + offset]));
         zones.push(outlineZone([...run.map((here) => inner[here]), ...outer.reverse()],
           SURFACES.gravel));
       }
