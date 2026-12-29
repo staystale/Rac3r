@@ -38,6 +38,45 @@ node tools/carstlecheck.mjs (road, solids, bridges, gate, grid, the card figures
 on each '-track' level. The tracks' lap and corner figures are measured by
 tools/scratch/_carstlelayouts.mjs measure(); TRACK_FACTS must equal them.
 
+THE MOAT, THE DECKS AND WOOD (12-29, as built and run): the moat is the game's own water in a very
+steep ditch. world/levels/homes/carstlemoat.ts: one terrain bump of kind 'ring' (world/terrain.ts:
+the outline of a rectangle dug in, flat floor 1.6 m from the middle line, sin^2 walls up to the lip
+at 3.4 m, 1.5 m deep, flat cuts where a crossing lies, easing over 2.5 m; a cut with a 5th number is
+a RAMP: the floor rises to the ground over that many metres), the water as scenery water covers
+(water: true, permanent like the fords', 2 m either side of the middle line) along the ring's four
+sides and four rounded corners, crossings as flat strips whose ends lie on road points (so the
+road's wood sectors and the deck begin and end together; distances are the road's own chord sums),
+with wood zones (SURFACES.wood, ground art woodY / woodX) and wood sectors on the road, the side
+beams as the 'drawbridge' prop with look 'beams'. A ramp (rampsFor) lies in each stretch of ditch
+between decks and the front's corner towers: a rolling car climbs out, one from rest in the water
+does not (the water drags it), RESET always works. carstlebank.ts: the ditch walls are stone
+courses painted lip to water in the castle's stone colours (lit side lighter, the side away from the
+props' light, which falls from the top left, a step darker, upright joints staggered), a dark line
+at the water, and the bed is dark asphalt (SURFACES.tarmac zones under the water, so a tyre's wake
+shows a dark bed, not grass). SURFACES.wood (world/surfaces.ts):
+hard, mu 0.88, rough 0.010, plough 0, no mark, no spray; WET_MU wood damp 0.62 / puddle 0.50
+(tarmac 0.72 / 0.58, concrete 0.68 / 0.56). Where a surface id is named: cars.ts SURF_GROUP (wood:
+tarmac group: tyre grip, wear, heat), audioroad.ts HARD_SURFACES (hard: the roll and squeal) and
+audiowood.ts (the plank knock, variants 1 and 3 of assets/sound/woodroad, matched by the knock
+alone), ai/sideRoom.ts HARD, ai/lineLimits.ts isLoose (wood is not loose), world/countryband.ts
+MAN_MADE, render/glfield.ts ROAD_IDS, render/ground/covers.ts puddle tints, render/ground/art.ts
+(wood, woodY, woodX) and render/textures.ts 'planks'. roll.ts PCT has no wood row: it falls to
+PCT_HARD (0.5) as concrete does.
+
+BESIDE THE TRACKS (carstlerunoff.ts, 12-29): the road's edge lines are painted (not soft barriers),
+cut at the moat's bank; armco only where a car leaving the road would reach the castle's stone or
+the moat (8 m on a straight, 0.6 x radius + 12 m, cap 45 m, outside a bend) and along both sides of
+every deck; a gravel trap (1.5 m lawn, 4 m gravel) outside each bend tighter than 45 m that has no
+rail; trees keep the kerb's width and the crown's radius off the road; the lap's lamps are the
+circuits' plan (world/lampplan.ts) where a lamp may stand; the castle's stone is 'rock' to hit
+(build.ts solidsOf). TEST MODE (?carstle): menu/tracks.ts lists the Carstle track the Story save
+holds (story/homes.ts ownedCarstleTrackLevel) as YOUR CIRCUIT; only the Story's own laps reach
+the cabinet (game/carstlelap.ts needs shared.testDrive). A 20-car grid is clear of the decks, the
+lane and the moat on all three tracks (carstlecheck): track C's start line is on its long straight
+for that. The lake in the grounds is a scenery-water cover. Checks: tools/carstlecheck.mjs; field
+runs tools/scratch/_carstlefield.mjs (19 AI, 3 laps); picture tools _carstlemoatshots,
+_carstlebeside, _carstleowner.
+
 # HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
 Worker GHS, branch worker/homescenes, step 1 of N: read and propose. src/ is untouched. Sources:

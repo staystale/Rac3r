@@ -461,7 +461,7 @@ const SNOW_EDGE_SWITCH = 0.9;
 // the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
 // a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
 // road) is road wherever the level has a subtrack (isRoadAt)
-const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb']);
+const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb', 'wood']);
 // the ribbon query's hit, reused (no allocation per square)
 const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
 // directions probed around a square

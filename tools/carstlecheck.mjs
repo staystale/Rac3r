@@ -6,6 +6,7 @@
 // STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 node tools/carstlecheck.mjs [a b c]
 import * as L from '../src/lab.ts';
 import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
+import { DITCH, RING, loopSpan, ringAt, rampsFor } from '../src/world/levels/homes/carstlemoat.ts';
 import { LAYOUTS, measure } from './scratch/_carstlelayouts.mjs';
 
 const KEYS = process.argv.length > 2 ? process.argv.slice(2) : ['a', 'b', 'c'];
@@ -78,11 +79,81 @@ for (const key of KEYS) for (const driven of [false, true]) {
     }
   }
   report(barrierHits.length === 0, tag + 'no solid barrier point on the road' + (barrierHits.length ? ': ' + barrierHits.slice(0, 6).join(' ') : ''));
-  // bridges: where the road is over the moat, a deck lies under it
-  const decks = (level.props || []).filter((prop) => prop.kind === 'drawbridge' && prop.rot !== undefined && prop.w > 9);
-  const inMoat = (x, y) => (y > -68 && y < -59 && Math.abs(x) < 50) || (Math.abs(x) > 40 && Math.abs(x) < 50 && y > -68 && y < 7);
-  const bare = points.filter((point) => inMoat(point.x, point.y) && !decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.h, h: deck.w, rot: (deck.rot || 0) + Math.PI / 2 }, point.x, point.y) === 0));
-  report(bare.length === 0, tag + 'the road over the moat is all on a deck (' + decks.length + ' decks, ' + bare.length + ' points bare)');
+  // the moat is ONE closed ring of the game's own water (covers, permanent) in ONE ditch (a ring
+  // bump), unbroken but under the decks; every deck reaches both banks; the road over the ditch is
+  // on a deck
+  const ringBump = (level.bumps || []).find((bump) => bump.kind === 'ring');
+  const moatWaters = (level.covers || []).filter((cover) => cover.water && cover.cover === 'wet');
+  const outline = (px, py) => {
+    const gapX = Math.abs(px) - RING.halfX, gapY = Math.abs(py - (RING.north + RING.south) / 2)
+      - (RING.south - RING.north) / 2;
+    return Math.abs(Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0)) + Math.min(Math.max(gapX, gapY), 0));
+  };
+  const inCover = (cover, px, py) => cover.shape === 'ellipse'
+    ? Math.hypot(px - cover.x, py - cover.y) <= cover.w / 2 + 0.05
+    : Math.abs(px - cover.x) <= cover.w / 2 + 0.05 && Math.abs(py - cover.y) <= cover.h / 2 + 0.05;
+  const decks = (level.props || []).filter((prop) => prop.kind === 'drawbridge');
+  const onDeck = (px, py) => decks.some((deck) => boxGap({ x: deck.x, y: deck.y, w: deck.w, h: deck.h, rot: deck.rot || 0 }, px, py) === 0);
+  const ringPoints = [];
+  const loop = [[-45, RING.north], [45, RING.north], [45, RING.south], [-45, RING.south]];
+  loop.forEach(([fx, fy], i) => {
+    const [tx, ty] = loop[(i + 1) % 4], steps = Math.round(Math.hypot(tx - fx, ty - fy));
+    for (let step = 0; step < steps; step++) ringPoints.push([fx + (tx - fx) * step / steps, fy + (ty - fy) * step / steps]);
+  });
+  const dry = ringPoints.filter(([px, py]) => !moatWaters.some((cover) => inCover(cover, px, py)) && !onDeck(px, py));
+  report(!!ringBump && moatWaters.length >= 8 && dry.length === 0, tag + 'the moat is one closed ring: ' + moatWaters.length
+    + ' water covers and one ditch bump, ' + dry.length + ' points of its middle line neither water nor under a deck'
+    + (dry.length ? ' (first ' + dry.slice(0, 3).map((point) => point.map(Math.round).join(',')).join(' ') + ')' : ''));
+  const reaches = decks.every((deck) => {
+    const ends = deck.rot ? [[deck.x - deck.h / 2, deck.y], [deck.x + deck.h / 2, deck.y]] : [[deck.x, deck.y - deck.h / 2], [deck.x, deck.y + deck.h / 2]];
+    return ends.every(([ex, ey]) => outline(ex, ey) >= DITCH.lipM - 0.01);
+  });
+  report(decks.length >= 1 && reaches, tag + 'every deck (' + decks.length + ') reaches past both lips');
+  const wet = points.filter((point) => outline(point.x, point.y) < DITCH.lipM && !onDeck(point.x, point.y));
+  report(wet.length === 0, tag + 'the road over the ditch is all on a deck (' + wet.length + ' points off one)');
+  // the road is WOOD exactly where it is on a deck (the road's own sectors: the wheels feel it)
+  // (a point ON a deck's edge, within 5 cm, is either: the boundary belongs to neither side)
+  const beams = decks.filter((deck) => deck.look === 'beams' && deck.w < 12
+    && !(Math.abs(deck.x) < 4 && deck.y > 0));
+  const onBeams = (point, grow) => beams.some((deck) => boxGap({ x: deck.x, y: deck.y,
+    w: deck.w + grow, h: deck.h + grow, rot: deck.rot || 0 }, point.x, point.y) === 0);
+  const wrongWood = points.filter((point) => {
+    const isWood = level.subtrack.sectorAt(point.dist).surface.id === 'wood';
+    if (onBeams(point, 0.1) && !onBeams(point, -0.1)) return false;
+    return isWood !== onBeams(point, -0.1);
+  });
+  const first = wrongWood[0];
+  report(wrongWood.length === 0, tag + 'the road is wood exactly on its decks (' + wrongWood.length
+    + ' points wrong ' + JSON.stringify(wrongWood.map((point) => [Math.round(point.x * 10) / 10, Math.round(point.y * 10) / 10, Math.round(point.dist), level.subtrack.sectorAt(point.dist).surface.id])) + JSON.stringify(decks.map((deck) => [deck.x, deck.y, deck.w, deck.h])) + (first ? ', first at ' + Math.round(first.x) + ',' + Math.round(first.y) + ' dist '
+      + Math.round(first.dist) : '') + ')');
+  // no car can be stuck for good: walk the ditch's floor a metre at a time; a stretch a car can be
+  // shut into (between decks and the front's corner towers) has a ramp whose slope it can reach
+  const crossings = decks.map((deck) => (deck.rot
+    ? { x: deck.x, y: deck.y, halfX: deck.h / 2, halfY: deck.w / 2, travel: 'x' }
+    : { x: deck.x, y: deck.y, halfX: deck.w / 2, halfY: deck.h / 2, travel: 'y' }));
+  const spans = crossings.map(loopSpan);
+  for (const tower of [-35, 35]) spans.push([RING.halfX - tower - 5.5, RING.halfX - tower + 5.5]);
+  const loopM = 180 + 2 * (RING.south - RING.north);
+  const blocked = (dist) => spans.some(([from, to]) => [0, loopM, -loopM].some((shift) =>
+    dist + shift >= from && dist + shift <= to));
+  const ramps = rampsFor(crossings);
+  let stretch = [], shut = 0, runs = 0;
+  const closeRun = () => {
+    if (stretch.length < 3) { stretch = []; return; }
+    runs++;
+    if (!ramps.some((ramp) => stretch.some((dist) => Math.abs(((dist - ramp.dist) % loopM + loopM) % loopM) < 0.51
+      || Math.abs(((ramp.dist - dist) % loopM + loopM) % loopM) < 0.51))) shut++;
+    stretch = [];
+  };
+  let origin = 0;
+  while (origin < loopM && !blocked(origin)) origin++;   // (start at a block: no stretch wraps)
+  for (let step = 0; step < loopM; step++) {
+    const dist = (origin + step) % loopM;
+    if (blocked(dist)) closeRun(); else stretch.push(dist);
+  }
+  closeRun();
+  report(shut === 0 && runs > 0, tag + 'no car can be stuck for good: every stretch of the ditch ('
+    + runs + ') has a ramp (' + shut + ' without)');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
   const crosses = lane && points.some((point) => Math.abs(point.y - lane.pts[0][1]) < lane.width / 2 && point.x > lane.pts[0][0]);
@@ -98,14 +169,17 @@ for (const key of KEYS) for (const driven of [false, true]) {
   // lake and the road; cones and boards off the road and its run-off)
   const rectGap = (rect, x, y) => Math.hypot(Math.max(Math.abs(x - rect.x) - rect.w / 2, 0), Math.max(Math.abs(y - rect.y) - rect.h / 2, 0));
   const structures = (level.solids || []).filter((solid) => solid.kind !== 'tree' && solid.kind !== 'gantry');
-  const waters = (level.props || []).filter((prop) => prop.kind === 'water');
+  const waters = [...(level.props || []).filter((prop) => prop.kind === 'water'),
+    ...(level.covers || []).filter((cover) => cover.water && outline(cover.x, cover.y) > 6)];
   const hardZones = (level.zones || []).filter((zone) => ['gravel', 'concrete'].includes(zone.surface.id));
   const badTrees = [];
   for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
     const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
-    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3);
+    const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < DITCH.lipM + 3;
     const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
-    const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y) < ROAD_HALF_M + 2);
+    // (a trunk 3 m off the road's edge and no crown over the tarmac)
+    const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y)
+      < ROAD_HALF_M + Math.max(3, (tree.s ?? 8) / 2));
     if (onStructure || onWater || onZone || onRoad) badTrees.push(Math.round(tree.x) + ',' + Math.round(tree.y));
   }
   report(badTrees.length === 0, tag + 'every tree stands 3 m off the castle, moat, lake, yard, bay, cage and 6.5 m off the road'
@@ -116,10 +190,50 @@ for (const key of KEYS) for (const driven of [false, true]) {
     + (badStuff.length ? ': ' + badStuff.length + ' too near' : ''));
   const gantry = (level.props || []).find((prop) => prop.kind === 'gantry');
   report(!!gantry && (level.subtrack.curvedKerbs || []).length > 0, tag + 'a start gantry and ' + (level.subtrack.curvedKerbs || []).length + ' kerbs');
+  // the chequered line lies ACROSS the road, square to it (its rot is the road's heading, as the
+  // Test Track's), and the FINISH board stands clear of the gantry's feet
+  const chequered = (level.paint || []).find((mark) => mark.kind === 'chequered');
+  const near = chequered && points.reduce((best, point) => (Math.hypot(point.x - chequered.x,
+    point.y - chequered.y) < Math.hypot(best.x - chequered.x, best.y - chequered.y) ? point : best));
+  const turnGap = chequered ? Math.abs(Math.sin(chequered.rot - near.heading)) : 1;
+  report(!!chequered && turnGap < 0.1 && chequered.wid >= level.subtrack.width,
+    tag + 'the chequered line lies across the full road width (its direction is the road\'s: '
+    + (chequered ? turnGap.toFixed(3) : 'none') + ' off)');
+  const post = (level.props || []).find((prop) => prop.kind === 'gantry');
+  const finish = (level.boards || []).find((board) => board.label === 'FINISH');
+  const feet = post ? [-1, 1].map((side) => [post.x + side * post.wid / 2 * Math.cos(post.rot),
+    post.y + side * post.wid / 2 * Math.sin(post.rot)]) : [];
+  report(!finish || feet.every(([fx, fy]) => Math.hypot(finish.x - fx, finish.y - fy) > 5),
+    tag + 'the FINISH board stands 5 m clear of the gantry\'s feet');
   // the grid
   const spawn = level.spawn;
   const spawnGap = Math.min(...points.map((point) => Math.hypot(point.x - spawn.x, point.y - spawn.y)));
   report(driven ? spawnGap < 1 : true, tag + 'the car stands ' + spawnGap.toFixed(1) + ' m from the road line' + (driven ? ' (on the grid)' : ' (the home: at its stand)'));
+  // a full 20-car grid (game/grid.ts: slot k is 7 m back along the road from the spawn, columns
+  // 3.2 m either side in turn): every slot clear of the decks (6 m), the lane's crossing (10 m)
+  // and the moat's bank (lip + 2 m); says how many slots are clear before the first that is not
+  if (driven) {
+    const here = points.reduce((best, point) => (Math.hypot(point.x - spawn.x, point.y - spawn.y)
+      < Math.hypot(best.x - spawn.x, best.y - spawn.y) ? point : best), points[0]);
+    const total = level.subtrack.totalDist, laneAt = (level.lanes || [])[0];
+    const joins = points.filter((point) => laneAt && Math.abs(point.y - laneAt.pts[0][1]) < 1.5 && point.x > laneAt.pts[0][0] - 60);
+    const slotPoint = (slot) => {
+      const want = ((here.dist - slot * 7) % total + total) % total;
+      const at = points.reduce((best, point) => (Math.abs(point.dist - want) < Math.abs(best.dist - want) ? point : best), points[0]);
+      const side = (slot % 2 ? 1 : -1) * 3.2;
+      return [at.x + at.nx * side, at.y + at.ny * side];
+    };
+    let clearSlots = 0;
+    for (let slot = 0; slot < 20; slot++) {
+      const [px, py] = slotPoint(slot);
+      const bad = crossings.some((one) => Math.abs(px - one.x) < one.halfX + 6 && Math.abs(py - one.y) < one.halfY + 6)
+        || joins.some((join) => Math.hypot(join.x - px, join.y - py) < 10)
+        || outline(px, py) < DITCH.lipM + 2;
+      if (bad) break;
+      clearSlots++;
+    }
+    report(clearSlots === 20, tag + 'a 20-car grid is clear of the decks, the lane and the moat (' + clearSlots + ' slots clear)');
+  }
 }
 console.log(failed ? 'carstlecheck: ' + failed + ' FAILED' : 'carstlecheck: all ok');
 process.exit(failed ? 1 : 0);

@@ -231,7 +231,7 @@ export function stockPaint(carId: string) {
 export const TYRE_SURFS = [['tarmac', 'TARMAC'], ['wet', 'WET'], ['gravel', 'GRAVEL'], ['dirt',
   'DIRT'], ['grass', 'GRASS'], ['mud', 'MUD'], ['sand', 'SAND'], ['snow', 'SNOW'], ['ice', 'ICE']];
 export const SURF_GROUP = { lab: 'tarmac', racetarmac: 'tarmac', tarmac: 'tarmac', kerb: 'tarmac',
-  broken: 'tarmac', concrete: 'tarmac', wet: 'wet',
+  broken: 'tarmac', concrete: 'tarmac', wood: 'tarmac', wet: 'wet',
   gravel: 'gravel', dirt: 'dirt', salt: 'dirt',
   saltlake: 'dirt', grass: 'grass', grassShort: 'grass',
   grassLong: 'grass',

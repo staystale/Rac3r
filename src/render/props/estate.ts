@@ -337,10 +337,13 @@ export function drawStoneWall(propCtx: PropCtx, prop: Prop, ppm: number): void {
  */
 export function drawDrawbridge(propCtx: PropCtx, prop: Prop, ppm: number): void {
   const paint = painterOf(propCtx, ppm), wide = prop.w ?? 6, long = prop.h ?? 9;
-  paint(-wide / 2 + 0.2, -long / 2 + 0.3, wide, long, SHADOW);
-  paint(-wide / 2, -long / 2, wide, long, '#6b4a2c');
-  for (let plank = 0; plank * 0.7 < long; plank++) paint(-wide / 2 + 0.2, -long / 2 + plank * 0.7,
-    wide - 0.4, 0.55, plank % 2 ? '#8a6a42' : '#9a7a50');
+  // (look 'beams': the deck's planks are the ground's own art, the prop is only its side beams)
+  if (prop.look !== 'beams') {
+    paint(-wide / 2 + 0.2, -long / 2 + 0.3, wide, long, SHADOW);
+    paint(-wide / 2, -long / 2, wide, long, '#6b4a2c');
+    for (let plank = 0; plank * 0.7 < long; plank++) paint(-wide / 2 + 0.2, -long / 2 + plank * 0.7,
+      wide - 0.4, 0.55, plank % 2 ? '#8a6a42' : '#9a7a50');
+  }
   paint(-wide / 2, -long / 2, 0.3, long, '#3a2a1c');
   paint(wide / 2 - 0.3, -long / 2, 0.3, long, '#3a2a1c');
 }

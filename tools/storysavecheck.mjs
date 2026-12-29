@@ -1625,6 +1625,28 @@ if (process.env.CARSTLE === '1' && process.env.HOMEBUY === '1' && process.env.ST
   check('carstle: on a mortgage too, the track written with it', HB.buyHomeOnMortgage(mort, castle,
     'c') === null && mort.carstleTrack === 'c' && mort.home === 'carstle' && !!mort.mortgage
     && mort.money === 0);
+  // the best lap: only the owner of the Carstle, on the locked track, a whole lap, the faster one
+  const BEST = await import('../src/story/carstlebest.ts');
+  const lapper = S.newSave('game');
+  check('carstle: no best lap without the Carstle, or on another track',
+    !BEST.noteCarstleLap(lapper, 'storyhub-carstle-b-track', 60, 'hatch-rwd')
+    && !BEST.noteCarstleLap(rich, 'storyhub-carstle-a-track', 60, 'hatch-rwd') && !rich.carstleBest);
+  check('carstle: a lap is kept when there is none, when faster, not when slower or equal, and a '
+    + 'lap that cannot be one is not', BEST.noteCarstleLap(rich, 'storyhub-carstle-b-track', 61.234,
+    'hatch-rwd') && rich.carstleBest.timeS === 61.23 && !BEST.noteCarstleLap(rich,
+    'storyhub-carstle-b-track', 61.23, 'x') && !BEST.noteCarstleLap(rich, 'storyhub-carstle-b-track',
+    70, 'x') && BEST.noteCarstleLap(rich, 'storyhub-carstle-b-track', 59.5, 'rally-4x4')
+    && rich.carstleBest.carId === 'rally-4x4' && !BEST.noteCarstleLap(rich,
+    'storyhub-carstle-b-track', 3, 'x') && !BEST.noteCarstleLap(rich, 'storyhub-carstle-b-track',
+    NaN, 'x') && !BEST.noteCarstleLap(rich, 'storyhub-carstle-b-track', 59, ''));
+  const bestBack = S.decodeSave(S.encodeSave(rich, { name: 'Ann', raceNum: 7 }));
+  check('carstle: the best lap survives the save code; junk is cleaned (a time out of range, a '
+    + 'car id of odd letters, a best with no Carstle)', 'save' in bestBack
+    && bestBack.save.carstleBest.timeS === 59.5 && bestBack.save.carstleBest.carId === 'rally-4x4'
+    && !cleaned({ carstleBest: { timeS: 1, carId: 'x' } }).carstleBest
+    && !cleaned({ carstleBest: { timeS: 60, carId: 'A B!' } }).carstleBest
+    && !cleaned({ home: 'flat', carstleBest: { timeS: 60, carId: 'x' } }).carstleBest
+    && cleaned({ carstleBest: { timeS: 60.004, carId: 'hatch-rwd' } }).carstleBest.timeS === 60);
   const old = S.newSave('game'), oldBack = S.decodeSave(S.encodeSave(old, { name: 'Ann', raceNum: 7 }));
   check('carstle: an old save (no home) loads unchanged', 'save' in oldBack
     && JSON.stringify(oldBack.save) === JSON.stringify(S.sanitise(JSON.parse(JSON.stringify(old)))));

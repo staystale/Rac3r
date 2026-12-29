@@ -66,7 +66,7 @@ export const PUDDLE_TINT: Record<string, string> = {
   // on hard ground, water is a dark mirror, not blue (user: puddles on tarmac looked
   // wrong)
   tarmac: 'rgba(16,19,26,0.62)', racetarmac: 'rgba(12,14,20,0.62)',
-  broken: 'rgba(30,33,42,0.60)', lab: 'rgba(120,128,142,0.45)',
+  broken: 'rgba(30,33,42,0.60)', lab: 'rgba(120,128,142,0.45)', wood: 'rgba(36,26,18,0.60)',
   // water on grass reads BLUE (it vanished into the grass as dark green)
   grass: 'rgba(74,104,150,0.62)', grassShort: 'rgba(74,104,150,0.62)',
   grassLong: 'rgba(66,96,140,0.64)',
@@ -79,7 +79,7 @@ export const PUDDLE_TINT: Record<string, string> = {
 const HARD_WATER = 'rgba(78,100,140,0.58)';
 export const PUDDLE_WATER: Record<string, string> = {
   ...PUDDLE_TINT, tarmac: HARD_WATER, racetarmac: HARD_WATER, broken: HARD_WATER,
-  concrete: HARD_WATER, kerb: HARD_WATER, lab: HARD_WATER,
+  concrete: HARD_WATER, kerb: HARD_WATER, lab: HARD_WATER, wood: HARD_WATER,
 };
 
 /**

@@ -17,8 +17,11 @@ const TIGHT_RADIUS_M = 28;
 const HAIRPIN_RADIUS_M = 20;
 // m: boards stand this far before a hairpin; a stack and a board this far off the road's centre
 const BOARD_BEFORE_M = [100, 50], STACK_OUT_M = 9.5, BOARD_OUT_M = 8.5;
+// m: the FINISH board stands this far off the road's centre, clear of the gantry's feet
+const FINISH_OUT_M = 13.5;
 // m: a kerb runs this far either side of its bend; its width and height (m) as the Test Track's
 const KERB_PAD_M = 8, KERB_WIDE_M = 2.4, KERB_HIGH_M = 0.11;
+const KERB_DECK_GAP_M = 2;
 
 /** The dressing of one track. */
 export interface TrackDress {
@@ -29,7 +32,7 @@ export interface TrackDress {
 }
 
 /** One bend of the line: where it starts and ends (indices), which way it turns, how tight. */
-interface Bend { start: number; end: number; apex: number; turn: number; radius: number }
+export interface Bend { start: number; end: number; apex: number; turn: number; radius: number }
 
 /**
  * The line's bends: runs of tight curvature that turn a car enough to matter.
@@ -37,7 +40,7 @@ interface Bend { start: number; end: number; apex: number; turn: number; radius:
  * @param step m between points
  * @returns the bends, in order
  */
-function bendsOf(line: Point[], step: number): Bend[] {
+export function bendsOf(line: Point[], step: number): Bend[] {
   const count = line.length, span = 4, bends: Bend[] = [];
   const heading = (i: number): number => Math.atan2(line[(i + 1) % count][1] - line[i][1],
     line[(i + 1) % count][0] - line[i][0]);
@@ -75,22 +78,48 @@ const isOff = (line: Point[], x: number, y: number, roomM: number): boolean => l
   ([lineX, lineY]) => Math.hypot(lineX - x, lineY - y) > roomM);
 
 /**
+ * A stretch of road with the decks (and a margin of KERB_DECK_GAP_M each side) cut out.
+ * @param span the stretch's start and end distance
+ * @param decks the deck stretches
+ * @returns what is left of it, in order (those under 3 m dropped)
+ */
+function keptSpans(span: [number, number], decks: { startDist: number; endDist: number }[]):
+  [number, number][] {
+  let parts: [number, number][] = [span];
+  for (const deck of decks) {
+    const from = deck.startDist - KERB_DECK_GAP_M, stop = deck.endDist + KERB_DECK_GAP_M;
+    parts = parts.flatMap(([start, end]): [number, number][] => (end <= from || start >= stop
+      ? [[start, end]] : [[start, Math.min(end, from)], [Math.max(start, stop), end]]));
+  }
+  return parts.filter(([start, end]) => end - start >= 3);
+}
+
+/**
  * Dresses a track.
  * @param line the road's closed centre line, a point every `step` m
  * @param step m between points
  * @param startIndex the point the start line is at
+ * @param decks the road's stretches on a deck, as distances (no kerb runs over one)
  * @returns the kerbs, cones, boards and the gantry
  */
-export function dressTrack(line: Point[], step: number, startIndex: number): TrackDress {
+export function dressTrack(line: Point[], step: number, startIndex: number,
+  decks: { startDist: number; endDist: number }[] = []): TrackDress {
   const count = line.length, bends = bendsOf(line, step);
+  // the road's own distance is the sum of its chords (a little under `step` on a curve)
+  const chord: number[] = [0];
+  line.forEach(([x, y], i) => {
+    const [nextX, nextY] = line[(i + 1) % count];
+    chord.push(chord[i] + Math.hypot(nextX - x, nextY - y));
+  });
   const normalAt = (i: number): Point => {
     const [fromX, fromY] = line[i], [toX, toY] = line[(i + 1) % count];
     const length = Math.hypot(toX - fromX, toY - fromY) || 1;
     return [-(toY - fromY) / length, (toX - fromX) / length];
   };
-  const kerbs = bends.map((bend): CurvedKerb => ({ side: bend.turn > 0 ? 'left' : 'right',
-    startDist: Math.max(0, bend.start * step - KERB_PAD_M), endDist: bend.end * step + KERB_PAD_M,
-    width: KERB_WIDE_M, h: KERB_HIGH_M }));
+  const kerbs = bends.flatMap((bend): CurvedKerb[] => keptSpans(
+    [Math.max(0, chord[bend.start] - KERB_PAD_M), chord[bend.end] + KERB_PAD_M], decks)
+    .map(([startDist, endDist]) => ({ side: bend.turn > 0 ? 'left' : 'right', startDist, endDist,
+      width: KERB_WIDE_M, h: KERB_HIGH_M })));
   const stacks: Cone[] = [], boards: Board[] = [];
   const offRoad = ROAD_HALF_M + RUN_OFF_M;
   for (const bend of bends.filter((each) => each.radius < TIGHT_RADIUS_M)) {
@@ -109,7 +138,8 @@ export function dressTrack(line: Point[], step: number, startIndex: number): Tra
     }
   }
   const [startX, startY] = line[startIndex], [sideX, sideY] = normalAt(startIndex);
-  boards.push({ x: startX + sideX * BOARD_OUT_M, y: startY + sideY * BOARD_OUT_M,
+  // (beyond the gantry's feet, which stand 8 m off the line's middle)
+  boards.push({ x: startX + sideX * FINISH_OUT_M, y: startY + sideY * FINISH_OUT_M,
     label: 'FINISH' });
   const room = (list: { x: number; y: number }[]) => clearOfGrounds(list as Prop[], RUN_OFF_M)
     .filter((item) => isOff(line, item.x, item.y, offRoad));

@@ -5,13 +5,18 @@
 // A track is a list of control points; the scene builder turns it into the home scene with that
 // road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
-import { castle, moat, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
+import { castle, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
   lorryBayPaint, carstleScene } from './carstle.ts';
+import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
+  DITCH } from './carstlemoat.ts';
+import { bankPaint, bedZones } from './carstlebank.ts';
+import { SURFACES } from '../../surfaces.ts';
+import { deckRailsFor, edgePaint, lampPlaceOk, railsFor, trapsFor } from './carstlerunoff.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
 import type { WallGaps } from './carstle.ts';
-import type { Barrier, Paint, Point, Prop } from '../../types.ts';
+import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 /** The three tracks' keys, as the save keeps them. */
@@ -38,7 +43,13 @@ export const TRACK_WIDE_M = 9;
 // the gap between the points of the road's own line, m (finer than a car, as the home roads)
 const STEP_M = 2;
 // m: a tree stands no nearer a road's edge than this; other props, this less
-const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+const TREE_ROOM_M = 6, PROP_ROOM_M = 2, KERB_ROOM_M = 2.4;
+// the lake in the grounds, as the game's own standing water (the flat 'water' prop is left out)
+const pondCovers = (): Cover[] => parkland().filter((prop) => prop.kind === 'water').map(
+  (prop): Cover => ({ x: prop.x, y: prop.y, w: prop.w ?? 10, h: prop.h ?? 7, cover: 'wet',
+    water: true, shape: 'ellipse' }));
+// the castle's props a stray car would hit (not its bridges)
+const STONE_KINDS = new Set(['stonewall', 'keep', 'roundtower']);
 // m: and a tree's trunk stands no nearer the castle, moat, yard, bay, cage or lake than this
 const TREE_GROUND_M = 5;
 
@@ -52,11 +63,12 @@ export const TRACKS: Record<CarstleTrackKey, TrackLayout> = {
       [-186, 78]] },
   b: { key: 'b', name: 'THROUGH THE CASTLE', start: [0, 100], gaps: { north: -23.5, west: -11.5 },
     points: [[-110, 100], [-30, 100], [60, 100], [128, 90], [172, 46], [182, -26], [158, -96],
-      [120, -124], [96, -142], [62, -122], [28, -142], [0, -122], [-12, -98], [-23.5, -76],
-      [-23.5, -50], [-23.5, -32], [-24, -23], [-27, -16], [-32, -12], [-38, -11], [-50, -11.5],
-      [-64, -12],
+      [120, -124], [96, -142], [62, -122], [28, -142], [0, -122], [-12, -98], [-23.5, -88],
+      [-23.5, -76], [-23.5, -66], [-23.5, -58], [-23.5, -50], [-23.5, -32], [-24, -23],
+      [-27, -16], [-32, -12],
+      [-38, -11.5], [-44, -11.5], [-50, -11.5], [-64, -11.5],
       [-110, -12], [-160, -8], [-192, 22], [-180, 58], [-146, 70]] },
-  c: { key: 'c', name: 'THE SNAKE', start: [78, -26], gaps: {},
+  c: { key: 'c', name: 'THE SNAKE', start: [-25, -78], gaps: {},
     points: [[78, 40], [82, 10], [78, -20], [80, -45], [72, -66], [50, -78], [10, -78],
       [-25, -78], [-52, -79], [-70, -86], [-72, -100], [-56, -107], [-25, -106], [10, -104],
       [36, -108], [52, -114], [52, -126], [36, -134], [10, -134], [-30, -132], [-62, -130],
@@ -180,38 +192,15 @@ function isClearOf(line: Point[], x: number, y: number, roomM: number): boolean 
 }
 
 /**
- * The bridges: where the road crosses the moat, a plank deck over the water across the road.
- * @param line the road's centre line
- * @returns the decks (props)
- */
-function bridgesOf(line: Point[]): Prop[] {
-  // (the moat's outer edges: west x -50, east x 50, north y -68; its bands 9 and 10 m thick)
-  const decks: Prop[] = [];
-  const wideM = TRACK_WIDE_M + 1.6;
-  line.forEach(([x, y], i) => {
-    const [nextX, nextY] = line[(i + 1) % line.length], turn = headingAt(line, i);
-    const crossNorth = y > -68 === nextY <= -68 && Math.abs(x) < 50;
-    const crossWest = x > -50 === nextX <= -50 && y > -68 && y < 7;
-    const crossEast = x < 50 === nextX >= 50 && y > -68 && y < 7;
-    if (crossNorth) decks.push({ kind: 'drawbridge', x, y: -63.5, rot: turn - Math.PI / 2,
-      w: wideM, h: 13 });
-    if (crossWest) decks.push({ kind: 'drawbridge', x: -45, y, rot: turn - Math.PI / 2,
-      w: wideM, h: 14 });
-    if (crossEast) decks.push({ kind: 'drawbridge', x: 45, y, rot: turn - Math.PI / 2,
-      w: wideM, h: 14 });
-  });
-  return decks;
-}
-
-/**
  * The props of the parkland and trees that stand clear of the road (the rest are dropped), and
  * a tree line a little outside the road's edge.
  * @param line the road's centre line
  * @returns the props
  */
-function groundsFor(line: Point[]): Prop[] {
+function groundsFor(line: Point[], traps: Zone[]): Prop[] {
   const roadHalf = TRACK_WIDE_M / 2;
-  const clear = parkland().filter((prop) => isClearOf(line, prop.x, prop.y,
+  const clear = parkland().filter((prop) => prop.kind !== 'water' && isClearOf(line, prop.x,
+    prop.y,
     roadHalf + PROP_ROOM_M + Math.max(prop.w ?? 0, prop.h ?? 0) / 2));
   const spots: Point[] = [];
   for (let i = 0; i < line.length; i += 14) {
@@ -219,8 +208,13 @@ function groundsFor(line: Point[]): Prop[] {
     spots.push([x + Math.sin(turn) * (roadHalf + 16), y - Math.cos(turn) * (roadHalf + 16)]);
   }
   const planted = [...trees(), ...treesAt([...edgeSpots(-90), ...spots], 250, 8)];
+  // (a trunk's room: the kerb's width, 3 m and the crown's radius, so no crown is over the tarmac)
+  const room = (tree: Prop) => roadHalf
+    + Math.max(TREE_ROOM_M, KERB_ROOM_M + (tree.s ?? 8) / 2 + 0.5);
+  const inTrap = (tree: Prop) => traps.some((trap) => Math.hypot(tree.x - trap.x, tree.y - trap.y)
+    < Math.max(trap.w, trap.h) / 2 + 4);
   const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
-    tree.x, tree.y, roadHalf + TREE_ROOM_M));
+    tree.x, tree.y, room(tree)) && !inTrap(tree));
   return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
 }
 
@@ -260,49 +254,81 @@ function serviceRoad(): HomeScene['exit'] {
 }
 
 /**
+ * @returns the zones without the concrete strip that lay where the ditch is now, and the car
+ *   yard's gravel starting at the ditch's front lip (it began 1.5 m inside the gatehouse's deck,
+ *   and the gravel won over the wood there)
+ */
+const dryZones = (): Zone[] => zones().filter((zone) => !(zone.x === 0 && zone.y === 9)).map(
+  (zone) => {
+    const front = RING.south + DITCH.lipM, north = zone.y - zone.h / 2;
+    return zone.surface === SURFACES.gravel && zone.w > 60 && north < front
+      ? { ...zone, y: (front + zone.y + zone.h / 2) / 2, h: zone.y + zone.h / 2 - front } : zone;
+  });
+
+/** @returns the lamps without those that stood where the ditch is now */
+const dryLamps = (): Prop[] => lamps().filter((lamp) => !(lamp.y > 0 && lamp.y < 11
+  && Math.abs(lamp.x) < 50));
+
+/**
  * One track's home scene: the Carstle with this track as its road.
  * @param layout the track
  * @returns the scene (its drive extras: the lap line, the grid and the gate)
  */
 export function carstleTrackScene(layout: TrackLayout): HomeScene {
-  const line = trackLine(layout.points), roadHalf = TRACK_WIDE_M / 2;
+  const line = trackLine(layout.points);
   const startAt = nearestIndex(line, layout.start), turn = headingAt(line, startAt);
   // (the lane out is a service road from the lorry bay's east end, through the road)
   const exit = serviceRoad();
   const gate = gateOf(exit, laneJoinX(line, exit.y)), allX = line.map((point) => point[0]);
   const allY = line.map((point) => point[1]);
   const grid = line[(startAt + line.length - 6) % line.length];
-  const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
-    pts: edgeLine(line, side * roadHalf) });
   const paint = (): Paint[] => [...lorryBayPaint(), { kind: 'chequered', x: line[startAt][0],
-    y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn + Math.PI / 2, tone: 1 }];
-  const bridges = bridgesOf(line);
+    y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn, tone: 1 }];
+  const crossings = crossingsOf(line), sectors = deckSectors(line, crossings);
+  // what lies beside the road (rails where a stray car reaches stone or the moat, gravel traps
+  // outside the bends that need one), found once, when first asked
+  const stone = castle(layout.gaps, true).filter((prop) => STONE_KINDS.has(prop.kind));
+  let beside: { rails: Barrier[]; traps: Zone[] } | null = null;
+  const aside = () => (beside ??= (() => {
+    const { rails, railed } = railsFor(line, STEP_M, stone, crossings);
+    return { rails: [...rails, ...deckRailsFor(line, crossings)],
+      traps: trapsFor(line, STEP_M, railed, stone, crossings) };
+  })());
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
-    zones, paint, covers: COVERS,
-    props: () => [...moat(), ...bridges, ...castle(layout.gaps), ...groundsFor(line)],
-    barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps,
+    zones: () => [...dryZones(), ...aside().traps, ...bedZones(crossings), ...deckZones(crossings)],
+    paint: () => [...paint(), ...bankPaint(crossings), ...edgePaint(line)],
+    covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
+    bumps: () => [ditchBump(crossings)],
+    props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
+      ...groundsFor(line, aside().traps)],
+    barriers: () => [...rackCage(CAGE, 3.2), ...aside().rails], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
-      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt) } };
+      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt, sectors), sectors,
+      lampOk: (atX, atY) => lampPlaceOk(stone, crossings, aside().traps)(atX, atY) } };
 }
 
 /**
  * The Carstle before the pick (VIEW): the grounds with no road of its own (a stub loop far south,
- * out of frame) and the three tracks as faint lines on the ground.
+ * out of frame): no track lines, none can cross the moat where there is no deck.
  * @returns the scene
  */
 export function carstleViewScene(): HomeScene {
   const stub: Point[] = trackLine([[-12, 380], [12, 380], [12, 404], [-12, 404]]);
-  const faint = (key: CarstleTrackKey): Paint => ({ kind: 'line', x: 0, y: 0, lw: 1.2,
-    ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
+  const crossings = crossingsOf([]);
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
-    props: () => [...moat(), ...castle(), ...parkland(), ...clearOfGrounds(trees(), TREE_GROUND_M)],
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
-    paint: () => [...lorryBayPaint(), ...TRACK_KEYS.map(faint)] };
+    zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
+    covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
+    bumps: () => [ditchBump(crossings)], lamps: dryLamps,
+    props: () => [...deckProps(crossings), ...castle({}, true),
+      ...parkland().filter((prop) => prop.kind !== 'water'),
+      ...clearOfGrounds(trees(), TREE_GROUND_M)],
+    paint: () => [...lorryBayPaint(), ...bankPaint(crossings)] };
 }
 
 /** Every track's scene, by key. */

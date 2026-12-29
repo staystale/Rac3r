@@ -69,6 +69,14 @@ function addPuddleLook(SURFACE_ART: Record<string, SurfaceArt | null>) {
  *
  * @returns the rows
  */
+/**
+ * The plank art: boards 0.7 m wide with dark seams, over a worn brown.
+ * @param across 0 boards lie across y (the way along y), 1 across x
+ * @returns the art
+ */
+const PLANK_ART = (across: number): SurfaceArt => ({ base: '#8f7048', layers: [
+  ['planks', '#3a2a1c', 0.7, 0.07, across], ['grain', '#7a5c38', 0.9, 0.10]] });
+
 function makeHardArt(): Record<string, SurfaceArt | null> {
   return {
     lab: null,                                   // the lab surface IS the floor colour already
@@ -94,6 +102,9 @@ function makeHardArt(): Record<string, SurfaceArt | null> {
         ['grain', '#a3a5ad', 1.0, 0.10],
       ],
     },
+    // WOOD (bridge decks): boards laid across the way a car goes; 'wood' (the surface's own look)
+    // and woodY (boards across y: for a car going along y), woodX (across x: going along x)
+    wood: PLANK_ART(0), woodY: PLANK_ART(0), woodX: PLANK_ART(1),
     // pale slabs, faint joints
     concrete: {
       base: '#a9a7a0',

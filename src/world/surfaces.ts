@@ -7,7 +7,7 @@ const MUD_PLOUGH = 0.35, THICK_MUD_PLOUGH = 0.9;
 export type SurfaceId =
   | "lab" | "racetarmac" | "tarmac" | "dirt" | "gravel" | "grass" | "grassShort" | "grassLong"
   | "kerb" | "ice" | "packedSnow" | "snow" | "wet" | "mud" | "thickMud" | "broken" | "concrete"
-  | "sand" | "bush" | "salt" | "saltlake";
+  | "wood" | "sand" | "bush" | "salt" | "saltlake";
 const COL_GRAVEL_TRACK = '150,134,106';   // rgb of a rut ploughed through gravel — warm, not black
 const COL_GRASS_SCUFF  = '92,112,66';     // rgb of torn turf
 // =============================================================================================
@@ -207,6 +207,11 @@ export const SURFACES: Record<SurfaceId, Surface> = {
   // than good tarmac, smooth, hard.
   concrete: { id: 'concrete', label: 'CONCRETE', mu: 0.90, peakK: 1.00, longK: 1.00, plough: 0,
     rough: 0.004, mark: null, spray: null, hard: true },
+  // WOOD (the Carstle's bridge decks, ?carstle): planks over a bridge. Hard, so it does not
+  // plough, rut, wear away or take a mark; a touch under concrete's grip (mu 0.88 against 0.90),
+  // rougher than concrete (planks, 0.010) and smoother than broken tarmac (0.022). Wet: WET_MU.
+  wood: { id: 'wood', label: 'WOOD', mu: 0.88, peakK: 1.00, longK: 1.00, plough: 0,
+    rough: 0.010, mark: null, spray: null, hard: true },
   sand:   { id: 'sand', label: 'SAND', mu: 0.55, peakK: 2.20, longK: 0.92, plough: 1.90,
     rough: 0.008, mark: MARK_SAND, spray: SPRAY_SAND },
   // A BUSH (owner D; world/bushplan.ts places them, world/bushes.ts the scrapes and punctures):
@@ -253,6 +258,8 @@ export const WET_MU: Record<SurfaceId, { damp: number; puddle: number }> = {
   tarmac: { damp: 0.72, puddle: 0.58 },
   wet: { damp: 0.72, puddle: 0.58 },
   concrete: { damp: 0.68, puddle: 0.56 },
+  // wood: wet planks are slicker than wet tarmac (0.72 / 0.58) and than concrete
+  wood: { damp: 0.62, puddle: 0.50 },
   broken: { damp: 0.69, puddle: 0.56 },
   kerb: { damp: 0.45, puddle: 0.40 },
   gravel: { damp: 0.59, puddle: 0.50 },

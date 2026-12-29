@@ -19,6 +19,7 @@ import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
 import { stepLapRec } from './laprec.ts';
+import { stepCarstleLap } from './carstlelap.ts';
 import { stepResults } from './menuflow.ts';
 import { holdRace, loadingNow, registerWarmFrame } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
@@ -165,6 +166,8 @@ function stepPlayerPart(inp: CarInput) {
   stepGhost();
   // ?laprec: the lap recorder reads the step (game/laprec.ts)
   stepLapRec(inp);
+  // ?carstle: a clean lap on your own castle track is kept when it is the best (game/carstlelap.ts)
+  stepCarstleLap();
   // THE ENDLESS HIGHWAY: build ahead / drop behind; when the window moves, everything
   // remembered as a road distance moves with it
   if (LEVEL.endless && !stepEndlessHighway()) return false;

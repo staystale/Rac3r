@@ -5,6 +5,7 @@
 import { addElement, addButton } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { startCard, addInfo, saleRows } from './homeview.ts';
+import { askMortgage } from './moneyterms.ts';
 import type { ViewWays } from './homeview.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy } from '../story/homebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -189,6 +190,7 @@ function showTrackLock(menu: Menu, home: Home, ways: ViewWays, key: CarstleTrack
   addButton(menu, box, 'LOCK IT IN · PAY ' + pounds(home.price), done(buyHome), 'go big', !!full,
     full ?? '');
   addButton(menu, box, 'LOCK IT IN · MORTGAGE ' + pounds(home.deposit),
-    done(buyHomeOnMortgage), 'go big', !!mortgage, mortgage ?? '');
+    () => askMortgage(menu, save, home, done(buyHomeOnMortgage)), 'go big', !!mortgage,
+    mortgage ?? '');
   addButton(menu, box, '◀ BACK', back, 'big');
 }

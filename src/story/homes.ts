@@ -177,6 +177,17 @@ export const homeLevelId = (homeId: string = startHome().id): string => {
 };
 
 /**
+ * The level of the Carstle's track you own, driven as free laps: Test mode lists it under its
+ * own name while the Story save holds the Carstle (and its chosen track), and not otherwise.
+ * @returns the level id, or null
+ */
+export function ownedCarstleTrackLevel(): string | null {
+  if (!FIX.carstle || ownedHome().id !== 'carstle') return null;
+  const key = ownedTrackKey();
+  return key ? 'storyhub-carstle-' + key + '-track' : null;
+}
+
+/**
  * Whether a level is a home's scene (the hub's levels: never raced, never listed).
  * @param levelId the level's id
  * @returns true for a home

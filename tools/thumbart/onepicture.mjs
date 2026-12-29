@@ -17,6 +17,9 @@ export const SAME_TRACK = {
   'slidden-hill': 'slidden', 'slidden-drift': 'slidden',
   // the Knobhill menu entry and its circuit
   knobhill: 'knobhill', 'knobhill-circuit': 'knobhill', 'knobhill-drift': 'knobhill',
+  // the three tracks round the Carstle (one castle, one picture)
+  'storyhub-carstle-a-track': 'carstle', 'storyhub-carstle-b-track': 'carstle',
+  'storyhub-carstle-c-track': 'carstle',
 };
 
 /**

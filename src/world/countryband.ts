@@ -61,7 +61,7 @@ function solidCells(side: number, row: number): number {
 }
 
 // the grounds a road or a slab is made of: they end at the floor's edge, they do not carry on
-const MAN_MADE = new Set(['tarmac', 'racetarmac', 'concrete', 'broken', 'kerb', 'lab']);
+const MAN_MADE = new Set(['tarmac', 'racetarmac', 'concrete', 'broken', 'kerb', 'lab', 'wood']);
 
 // the grounds that are grass: on a biome level the band does not carry these on (a green stripe
 // between the floor and a desert), it carries the biome's own edge ground

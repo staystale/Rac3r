@@ -29,7 +29,10 @@ const note = (what) => console.log('ok  ', what);
 // crust's until ?saltsplit)
 const laneSurfaces = ALLEY_LANES.flatMap((lane) => [lane.surface, lane.id]);
 // (one water: WET TARMAC is the WATER lane's tarmac under its water, not a lane of its own)
-const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id) && id !== 'wet');
+// (WOOD is the Carstle's decks' ground only, ?carstle: the alley keeps its 24 lanes, its look as the
+// original)
+const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id) && id !== 'wet'
+  && id !== 'wood');
 for (const id of noLane) fail('surface with no lane: ' + id);
 if (!noLane.length) note(`every one of the ${Object.keys(SURFACES).length} surfaces has a lane`);
 const LIQUIDS = ['oil', 'fuel', 'milk'];

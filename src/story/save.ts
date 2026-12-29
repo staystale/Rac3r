@@ -17,6 +17,8 @@ import { dentsField } from './hurtlook.ts';
 import { ticketsField } from './tickets.ts';
 import { readRep } from './repfloor.ts';
 import { CARSTLE, CARSTLE_TRACKS, LADDER } from './homes.ts';
+import { toCarstleBest } from './carstlebest.ts';
+import type { CarstleBest } from './carstlebest.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -117,6 +119,7 @@ export interface StorySave {
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   home?: string;   // ?homebuy: the id of the home you bought (story/homes.ts; none: the caravan)
   carstleTrack?: string;   // ?carstle: the Carstle's track, locked in with the buying (a, b or c)
+  carstleBest?: CarstleBest;   // ?carstle: your best clean lap on it, and the car that did it
   mortgage?: StoryMortgage;   // ?homebuy: the mortgage held on it, if any (story/bank.ts)
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
   // the car brought forward of a model you own more than once: car ids, at most one a model
@@ -533,15 +536,17 @@ function toCard(value: unknown): LicenceCard | undefined {
  * @returns the fields that are present
  */
 function homeFields(data: Record<string, unknown>):
-  Pick<StorySave, 'home' | 'mortgage' | 'carstleTrack'> {
+  Pick<StorySave, 'home' | 'mortgage' | 'carstleTrack' | 'carstleBest'> {
   const home = LADDER.slice(1).find((entry) => entry.id === data.home)?.id;
   const mortgage = home ? toMortgage(data.mortgage) : undefined;
   // (a track only with the Carstle, and the Carstle only with a track: neither is kept alone)
   const track = CARSTLE_TRACKS.find((key) => key === data.carstleTrack);
   const isCarstle = home === CARSTLE.id && !!track;
+  const best = isCarstle ? toCarstleBest(data.carstleBest) : undefined;
   return { ...(home && (home !== CARSTLE.id || isCarstle) ? { home } : {}),
     ...(mortgage && (home !== CARSTLE.id || isCarstle) ? { mortgage } : {}),
-    ...(isCarstle ? { carstleTrack: track } : {}) };
+    ...(isCarstle ? { carstleTrack: track } : {}),
+    ...(best ? { carstleBest: best } : {}) };
 }
 
 /**
