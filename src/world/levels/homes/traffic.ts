@@ -43,7 +43,7 @@ const WHITE_VANS = ['fjord-connectt', 'transfit-van', 'transfit-custom', 'sprint
 export const PASSERS: Record<string, HomeTraffic> = {
   caravan: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11',
     'nissun-mikra13', 'pugoat-106', 'renolt-twingo1', 'vaxhaul-vectrah', 'renolt-lagoona',
-    'fjord-mondayo', 'fjord-connectt', 'routemonster'], moving: 2, policeShare: 1 / 13,
+    'fjord-mondayo', 'fjord-connectt', 'routemonster'], moving: 3, policeShare: 1 / 13,
     copSirenScale: 0.6 },
   flat: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11', 'nissun-mikra13',
     'pugoat-106', 'renolt-twingo1', 'citrone-zx16v', 'vaxhaul-vectrah', 'renolt-lagoona',
