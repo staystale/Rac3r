@@ -237,12 +237,24 @@ export const awareOf = (state: { fcAware?: number }): number => state.fcAware ??
 
 /**
  * The push of a battle, held back while backing off.
- * @param care this think's care, or null with the switch off
+ * @param back the backing off now, 0..1
  * @param push the push the battle gives
  * @returns the push
  */
-export const carePush = (care: Care | null, push: number): number => (care && care.back > 0
-  ? 1 + (push - 1) * Math.max(0, 1 - 2 * care.back) : push);
+export const carePush = (back: number, push: number): number => (back > 0
+  ? 1 + (push - 1) * Math.max(0, 1 - 2 * back) : push);
+
+/**
+ * The care this think with the switch on, else none.
+ * @param drv the driver
+ * @param car my car
+ * @param others the other cars
+ * @param prof my speed plan
+ * @param dt the step, s
+ * @returns the care, or null with the switch off
+ */
+export const openingCare = (drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfile,
+  dt: number): Care | null => (FIX.firstcorner ? careStep(drv, car, others, prof, dt) : null);
 
 /**
  * The speed share the care gives up: the corner pace cut and the cold tyres' allowance.

@@ -9,7 +9,7 @@ import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
-import { backOf } from "./firstcorner.ts";
+import { backOf, carePush } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -271,9 +271,9 @@ export function battleStep(drv: Drv, car: AiCar, others: AiCar[]) {
   // BATTLING (requirement: scrabbling for victory): a car within 25 m -> push a little harder, and
   // err a little more
   state.pushing = others.some((other) => Math.hypot(other.x - car.x, other.y - car.y) < 25);
-  return (state.pushing ? 1 + 0.02 * traits.aggression : 1) * (
+  return carePush(backOf(state), (state.pushing ? 1 + 0.02 * traits.aggression : 1) * (
       state.atk ? 1 + 0.02 * traits.aggression : 1) * (
-      1 + HARDER * Math.min(1, (state.behindT || 0) / HARDER_T));
+      1 + HARDER * Math.min(1, (state.behindT || 0) / HARDER_T)));
 }
 
 /**

@@ -23,8 +23,7 @@ import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { FIX } from "../core/fixes.ts";
-import { careStep, carePush, careSpeed } from "./firstcorner.ts";
+import { openingCare, careSpeed } from "./firstcorner.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -306,9 +305,8 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
     : Math.max(0, Math.min(path.n - 1, pos)));
   let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
   const others = ctx.cars || [];
-  // (?firstcorner: the opening's care, ai/firstcorner.ts)
-  const care = FIX.firstcorner ? careStep(drv, car, others, prof, dt) : null;
-  const push = carePush(care, battleStep(drv, car, others));
+  const care = openingCare(drv, car, others, prof, dt);
+  const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
   // speeder's most)
   // ---- PIT STOPS (?pitstops): decide at the branch, the limiter, the stop in its box
@@ -320,8 +318,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
-  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill)
-  vMul *= careSpeed(care);
+  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill) * careSpeed(care)
   const thrForce = mistakes.thrForce;
 
   // ---- the line and the start lane
