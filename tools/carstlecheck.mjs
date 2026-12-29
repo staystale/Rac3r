@@ -206,6 +206,31 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const spawn = level.spawn;
   const spawnGap = Math.min(...points.map((point) => Math.hypot(point.x - spawn.x, point.y - spawn.y)));
   report(driven ? spawnGap < 1 : true, tag + 'the car stands ' + spawnGap.toFixed(1) + ' m from the road line' + (driven ? ' (on the grid)' : ' (the home: at its stand)'));
+  // a full 20-car grid (game/grid.ts: slot k is 7 m back along the road from the spawn, columns
+  // 3.2 m either side in turn): every slot clear of the decks (6 m), the lane's crossing (10 m)
+  // and the moat's bank (lip + 2 m); says how many slots are clear before the first that is not
+  if (driven) {
+    const here = points.reduce((best, point) => (Math.hypot(point.x - spawn.x, point.y - spawn.y)
+      < Math.hypot(best.x - spawn.x, best.y - spawn.y) ? point : best), points[0]);
+    const total = level.subtrack.totalDist, laneAt = (level.lanes || [])[0];
+    const joins = points.filter((point) => laneAt && Math.abs(point.y - laneAt.pts[0][1]) < 1.5 && point.x > laneAt.pts[0][0] - 60);
+    const slotPoint = (slot) => {
+      const want = ((here.dist - slot * 7) % total + total) % total;
+      const at = points.reduce((best, point) => (Math.abs(point.dist - want) < Math.abs(best.dist - want) ? point : best), points[0]);
+      const side = (slot % 2 ? 1 : -1) * 3.2;
+      return [at.x + at.nx * side, at.y + at.ny * side];
+    };
+    let clearSlots = 0;
+    for (let slot = 0; slot < 20; slot++) {
+      const [px, py] = slotPoint(slot);
+      const bad = crossings.some((one) => Math.abs(px - one.x) < one.halfX + 6 && Math.abs(py - one.y) < one.halfY + 6)
+        || joins.some((join) => Math.hypot(join.x - px, join.y - py) < 10)
+        || outline(px, py) < DITCH.lipM + 2;
+      if (bad) break;
+      clearSlots++;
+    }
+    report(clearSlots === 20, tag + 'a 20-car grid is clear of the decks, the lane and the moat (' + clearSlots + ' slots clear)');
+  }
 }
 console.log(failed ? 'carstlecheck: ' + failed + ' FAILED' : 'carstlecheck: all ok');
 process.exit(failed ? 1 : 0);
