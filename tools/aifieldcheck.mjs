@@ -31,6 +31,7 @@ const scaled = (dials) => Object.fromEntries(Object.entries(dials).map(([key, va
 // STAGE=2.4: a pair side by side (middles that far apart, from the pole row) with the same driver
 // (traits and random stream), run STAGE_T s: the room kept, touches, hard hits, spins, damage (DMG=1)
 const STAGE = +(process.env.STAGE || 0), STAGE_T = +(process.env.STAGE_T || 22);
+const ACT_FROM = STAGE ? 1 : 12;
 const tuneOfRun = (diff, index) => { const base = RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
   const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
@@ -129,11 +130,11 @@ while (t < 200 + LAPS * 120) {
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     const A = field[a].car, B = field[b].car; if (Math.hypot(A.x - B.x, A.y - B.y) > 7) continue;
     const ddx = B.x - A.x, ddy = B.y - A.y, fwdAB = ddx * Math.cos(A.heading) + ddy * Math.sin(A.heading), latAB = -ddx * Math.sin(A.heading) + ddy * Math.cos(A.heading), roomAB = Math.abs(latAB) - 1.8;
-    if (t > 12 && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; field[k].acts.minRoom = Math.min(field[k].acts.minRoom ?? 9, roomAB); }
+    if (t > ACT_FROM && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; field[k].acts.minRoom = Math.min(field[k].acts.minRoom ?? 9, roomAB); }
     // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b;
-    if (t > 12) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(latAB) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; }
+    if (t > ACT_FROM) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(latAB) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; }
     if (!wasTouch.has(key)) { events++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);
       kinds[t < START_S ? 'start' : Math.abs(l) < 1.6 ? 'noseTail' : 'side']++; }
