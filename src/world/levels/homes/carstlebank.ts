@@ -32,7 +32,7 @@ const LIT_DOT = 0.3;
 // through a tyre's wake)
 const BED = { surface: SURFACES.tarmac, wear: 0 };
 // m: a wall's courses lie between the water's edge and the lip
-const STEP_M = 0.25;
+const STEP_M = 0.25, CHUNK_PTS = 100;
 
 /**
  * The way the wall at a place faces (a unit vector pointing to the water's middle line).
@@ -108,9 +108,13 @@ function courseAt(offset: number, widthM: number, pick: (kind: string) => string
   // (a joint every JOINT_EVERY_M along the course, the course's own start shifted by stagger)
   let travelled = Math.max(0, stagger) * JOINT_EVERY_M;
   let run: Point[] = [], kind = '';
+  // (a run is laid in pieces of CHUNK_PTS points: the renderer culls a painted line by its whole
+  // box, so one long line was stroked whenever any of it was near)
   const flush = () => {
-    if (run.length > 1) lines.push({ kind: 'line', x: 0, y: 0, lw: widthM, ink: pick(kind),
-      pts: run });
+    for (let at = 0; at < run.length - 1; at += CHUNK_PTS) {
+      lines.push({ kind: 'line', x: 0, y: 0, lw: widthM, ink: pick(kind),
+        pts: run.slice(at, at + CHUNK_PTS + 1) });
+    }
     run = [];
   };
   for (const point of loopAt(offset)) {

@@ -13,6 +13,7 @@ import type { Barrier, Paint, Point, Prop, Zone } from '../../types.ts';
 
 // m: the road's half width; a rail stands this far off its edge; the painted edge line's width
 const ROAD_HALF_M = 4.5, RAIL_OFF_M = 1.7, EDGE_LW = 0.25, EDGE_INK = '#c8302c', EDGE_STEP_M = 0.25;
+const EDGE_CHUNK_PTS = 100;
 // m: a hard thing this close to the edge is reached by a car on a straight; on the outside of a
 // bend the reach is a share of the radius plus a margin, to a cap
 const STRAIGHT_REACH_M = 8, BEND_REACH_K = 0.6, BEND_REACH_PLUS_M = 12, BEND_REACH_CAP_M = 45;
@@ -83,9 +84,12 @@ export function edgePaint(line: Point[]): Paint[] {
   for (const side of [1, -1]) {
     const edge = sideLine(line, side, ROAD_HALF_M);
     let run: Point[] = [];
+    // (in pieces: the renderer culls a painted line by its whole box)
     const flush = () => {
-      if (run.length > 1) out.push({ kind: 'line', x: 0, y: 0, lw: EDGE_LW, ink: EDGE_INK,
-        pts: run });
+      for (let at = 0; at < run.length - 1; at += EDGE_CHUNK_PTS) {
+        out.push({ kind: 'line', x: 0, y: 0, lw: EDGE_LW, ink: EDGE_INK,
+          pts: run.slice(at, at + EDGE_CHUNK_PTS + 1) });
+      }
       run = [];
     };
     // (a point every 0.25 m, so a line ends within that of the bank's lip: it stops at the moat's
