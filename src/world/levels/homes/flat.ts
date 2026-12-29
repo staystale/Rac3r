@@ -24,6 +24,8 @@ const RACK_FIRST: Point = [-24.5, -4.5];
 // ?racksbycars: the rack stands on tarmac east of the first bays, six stacks across, five deep
 const RACK_BY: Point = [28, -6];
 const RACK_PAD = { x: 31.5, y: -3, w: 11, h: 9 };
+// ...and the garage's view then takes in your bays and the whole rack (x -8.5 to 37.5)
+const VIEW_BY_RACK = { x: 14.5, y: 3, wantW: 46, wantH: 33, minZoom: 0.2 };
 // where the rig's nose stands in its bay, and its middle line
 const STAND = { noseX: 26, y: 15.5 };
 
@@ -118,7 +120,7 @@ export const flatScene: HomeScene = {
   plate: { x: -2.8, y: -25 },
   house: { x: 0, y: -14.5, w: 44, h: 13 },
   stand: STAND,
-  view: { x: 0, y: 5, wantW: 56, wantH: 40, minZoom: 0.2 },
+  view: FIX.racksbycars ? VIEW_BY_RACK : { x: 0, y: 5, wantW: 56, wantH: 40, minZoom: 0.2 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => FIX.racksbycars ? gridRack(count, RACK_BY, 6)
     : gridRack(count, RACK_FIRST, 5),
