@@ -8,7 +8,7 @@
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
-  + '&storybank=1&storyevents=1&menu=1&loadscreen=0&noaudio=1&tyrewarmer=1&rivallooks=1&ranklooks=1&careerramp=1&allblend=1&eventmix=1';
+  + '&storybank=1&storyevents=1&menu=1&loadscreen=0&noaudio=1&tyrewarmer=1&rivallooks=1&ranklooks=1&careerramp=1&allblend=1&eventmix=1&morecircuits=1&moreevents=1&earlyevents=1&mixrounds=1';
 const levels = { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 };
 const WHICH = (process.argv[2] || 'ABC').split('');
 const SCENES = {
