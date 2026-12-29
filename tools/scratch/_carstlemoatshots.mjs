@@ -37,7 +37,7 @@ for (const key of KEYS) {
     await page.evaluate(([levelId, mode]) => window.__game.launch(levelId, 'hatch-rwd', { ai: 0,
       weather: { mode, season: mode === 'snow' ? 0 : 2, snowy: mode === 'snow', seed: 3 },
       time: 12 }), [id, WEATHER]);
-    await page.waitForTimeout(mode === 'snow' ? 30000 : 4000);
+    await page.waitForTimeout(WEATHER === 'snow' ? 30000 : 4000);
   }
   for (const [label, x, y, heading, kmh] of PLACES) {
     await page.evaluate(([px, py, head, speed]) => {
