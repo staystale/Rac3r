@@ -47,14 +47,22 @@ const STATES = {
   'warm-owned': { rep: 250, money: 5000, warmer: 60 },
   'warm-hot': { rep: 250, money: 5000, warmer: 90, set: { tyre: 'semi-slick',
     wear: WORN(0.1) } },
-  detached: { home: 'detached', rep: 400, money: 9000 },
+  detached: { home: 'detached', rep: 400, money: 9000, set: { tyre: 'pre-spun',
+    wear: WORN(0.45) }, pick: 'ROAD SPORT' },
+  mansion: { home: 'mansion', rep: 2000, money: 90000, sets: 30, pick: 'GRAVEL' },
+  card: { car: 'coarsa-c', rep: 1300, money: 90000, card: 'cheap-hatch-cup' },
+  test: { test: true },
 };
 const state = (name) => STATES[name];
+const GROUP = { circuit: 'CIRCUIT RACING', stock: 'STOCK CARS', rx: 'RALLYCROSS' };
+const { stockLevels } = await import('../../src/carlevels.ts');
+const { EVENTS } = await import('../../src/story/events.ts');
 const storeOf = (own) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game',
   money: own.money ?? 4200, rep: own.rep ?? 24, licences: ['driving', 'ards'],
   done: ['tc5', 'hw-first'], tried: true, started: true,
   ...(own.warmer ? { warmer: own.warmer } : {}), ...(own.home ? { home: own.home } : {}),
-  owned: [{ id: 'c0', carId: own.car ?? 'hatch-rwd', condition: 'good', levels,
+  owned: [{ id: 'c0', carId: own.car ?? 'hatch-rwd', condition: 'good',
+    levels: own.car === 'coarsa-c' ? stockLevels('coarsa-c') : levels,
     ...(own.set ? { set: own.set } : {}) },
   { id: 'c1', carId: 'wrz-awd', condition: 'good', levels }],
   rack: own.rack ?? rackOf(own.sets ?? 8) } });
@@ -90,6 +98,7 @@ const openPage = async (width, height, own) => {
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
+  if (own.test) return page;
   await tap(page, /^STORY$/, 1000);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(2500);
@@ -98,14 +107,56 @@ const openPage = async (width, height, own) => {
 const shot = (page, name, width, height) => page.screenshot({
   path: `${OUT}/${name}-${IS_NEW ? 'new' : 'old'}-${width}x${height}.png` });
 
+/** Goes from the main menu to Test's TYRES screen. */
+async function toTestTyres(page) {
+  await tap(page, /^TEST MODE/);
+  for (let n = 0; n < 4; n++) {
+    const names = await page.evaluate(() => [...document.querySelectorAll('#menu button')]
+      .filter((b) => b.offsetParent).map((b) => b.innerText.trim()));
+    if (names.some((word) => /^GARAGE/.test(word))) break;
+    await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) =>
+      b.offsetParent && !/BACK|SETTINGS/.test(b.innerText))[0].click());
+    await page.waitForTimeout(1500);
+  }
+  await tap(page, /^GARAGE/);
+  await tap(page, /^TYRES/, 1800);
+}
+
+/** The event card, its TYRES, and BACK to the card. */
+async function openCard(page, cardId, name, [width, height]) {
+  const event = EVENTS.find((each) => each.id === cardId);
+  await tap(page, /^EVENTS/);
+  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+    { hasText: GROUP[event.kind] }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.waitForTimeout(1200);
+  await tap(page, new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\const wanted =')));
+  await page.waitForTimeout(800);
+  await shot(page, name + '-1card', width, height);
+  await tap(page, /^TYRES/, 2500);
+  await page.waitForTimeout(1500);
+  await shot(page, name + '-2tyres', width, height);
+  await tap(page, /BACK/, 2000);
+  await shot(page, name + '-3back', width, height);
+  console.log(name, width + 'x' + height, 'back at card:', await page.evaluate(() =>
+    document.querySelector('#menu')?.innerText.includes('START') ?? false));
+  await page.context().close();
+}
+
 const wanted = (process.env.ONLY || Object.keys(STATES).join(',')).split(',');
 for (const name of wanted) {
   const own = state(name);
   if (!own) continue;
   for (const [width, height] of SIZES) {
     const page = await openPage(width, height, own);
-    await tap(page, /^GARAGE/);
-    await tap(page, /TYRE RACK/, 1800);
+    if (own.card) {
+      await openCard(page, own.card, name, [width, height]);
+      continue;
+    }
+    if (own.test) await toTestTyres(page);
+    else {
+      await tap(page, /^GARAGE/);
+      await tap(page, /TYRE RACK/, 1800);
+    }
     if (own.pick) await pickTyre(page, own.pick);
     if (own.press) await tap(page, own.press, 900);
     await page.waitForTimeout(2200);
