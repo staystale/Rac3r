@@ -110,6 +110,52 @@ try {
       say('boards pictures taken, sponsor of the event on the page: ' + await page.evaluate(async () => { const m = await import('/src/sponsorboards.ts'); return String(m.eventBoardBrand({ x: 1, y: 1 }, 'a')) + '/' + [...Array(40).keys()].filter((i) => m.eventBoardBrand({ x: i * 7, y: i * 3 }, 'knobhill')).length + ' of 40'; }));
       break;
     }
+    if (process.env.FAST) {
+      // (a real race runs at a quarter of its speed on the proof machine, so the results are
+      // made the way the game makes them: the settlement of a finished run, then ACCEPT)
+      say('before ' + JSON.stringify(await saved()));
+      const shown = await page.evaluate(async () => {
+        const R = await import('/src/story/runcosts.ts');
+        const S = await import('/src/story/storyrun.ts');
+        const { storyStore } = await import('/src/story/store.ts');
+        const { addCostLines } = await import('/src/menu/storyresults.ts');
+        const { addElement } = await import('/src/menu/widgets.ts');
+        const save = storyStore().save, car = save.owned[0];
+        const version = { isFirst: false, key: 7, expires: 0, name: 'NIGHT RUN', mood: '', finishCode: 'km6', km: 6, road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.5, isNight: true, hour: 22, style: '', pay: 400, rep: 4 };
+        S.beginStoryRun({ carUid: car.id, version });
+        const run = S.storyRunNow();
+        const settled = R.settlementOf(save, version, run.ledger, 'finish', car);
+        const panel = document.querySelector('#menu .pane');
+        panel.innerHTML = '';
+        addElement(panel, 'h2', 'RESULTS');
+        addCostLines(panel, settled);
+        window.__n33 = { version, carId: car.id };
+        return { moneyNow: save.money, predictedAfter: settled.after, sponsors: settled.sponsors };
+      });
+      say('RESULTS shown (not accepted) ' + JSON.stringify(shown));
+      await shot('results-' + label);
+      // the app closed on RESULTS: a reload, the same money and counts
+      await open(width, height, true);
+      say('after closing on RESULTS ' + JSON.stringify(await saved()));
+      // RETRY clears what the run had, ACCEPT pays once, a second ACCEPT of the same run pays nothing
+      const paid = await page.evaluate(async () => {
+        const S = await import('/src/story/storyrun.ts');
+        const { storyStore, autoSave } = await import('/src/story/store.ts');
+        const save = storyStore().save, car = save.owned[0], { version } = window.__n33 ?? {
+          version: { isFirst: false, key: 7, expires: 0, name: 'NIGHT RUN', mood: '', finishCode: 'km6', km: 6, road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.5, isNight: true, hour: 22, style: '', pay: 400, rep: 4 } };
+        S.beginStoryRun({ carUid: car.id, version });
+        S.noteStoryRestart();
+        const before = save.money;
+        S.storyRunNow().ended = 'finish';
+        const first = S.acceptStoryRun(), second = S.acceptStoryRun();
+        autoSave();
+        return { paidOnce: save.money - before, firstAccepted: !!first, secondAcceptedNothing: second === null };
+      });
+      say('ACCEPT after RETRY ' + JSON.stringify(paid) + ' ' + JSON.stringify(await saved()));
+      await open(width, height, true);
+      say('after reload ' + JSON.stringify(await saved()));
+      continue;
+    }
     say('before ' + JSON.stringify(await saved()));
     await tap(/START ROUND 1/, 500);
     await raceToResults('race1-results-' + label);
