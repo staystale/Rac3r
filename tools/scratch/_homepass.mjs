@@ -140,6 +140,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
     window.__work.length = 0;
     const seen = new Map(), entries = [], trace = [];
     let most = 0, slowest = Infinity, closest = Infinity, samples = 0, closestRack = Infinity;
+    let standing = 0;
     const timer = setInterval(() => {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       const roamers = world ? world.cars : [];
@@ -152,7 +153,10 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
         seen.set(roam, isIn);
         if (isIn) {
           inView++;
-          slowest = Math.min(slowest, Math.hypot(car.vx, car.vy));
+          const speed = Math.hypot(car.vx, car.vy);
+          slowest = Math.min(slowest, speed);
+          // (a car standing in view for more than the first 5 s: a passer must never)
+          if (speed < 0.3 && samples > 100) standing++;
         }
         for (const spot of rack) {
           closestRack = Math.min(closestRack, Math.hypot(car.x - spot[0], car.y - spot[1]));
@@ -176,7 +180,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       done({ roamers: world ? world.cars.length : 0, entries: entries.length,
         gapsS: entries.slice(1).map((time, i) => Math.round((time - entries[i]) / 100) / 10),
         trace,
-        mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
+        standingInViewS: +(standing * 0.05).toFixed(1), mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
         closestM: closest === Infinity ? null : +closest.toFixed(1),
         closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
         stats: world ? { holds: world.stats.holds, putBacks: world.stats.stuckPutBacks,
