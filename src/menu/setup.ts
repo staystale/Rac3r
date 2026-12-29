@@ -266,22 +266,24 @@ function paintCarButtons(state: SetupState) {
  */
 function paintSetupOpponents(state: SetupState) {
   const wid = state.ui as Required<SetupUi>;
+  // (all but SOLO / VS AI show with rivals only)
+  const display = state.opponents ? '' : 'none';
   wid.bSolo.classList.toggle('on', state.opponents === 0);
   wid.bAI.classList.toggle('on', state.opponents > 0);
-  wid.nRow.style.display = state.opponents ? '' : 'none';
-  if (wid.rRow) wid.rRow.style.display = state.opponents ? '' : 'none';
+  wid.nRow.style.display = display;
+  if (wid.rRow) wid.rRow.style.display = display;
   wid.rPaint?.();
   wid.lPaint?.();
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
-  if (wid.dHead) wid.dHead.style.display = state.opponents ? '' : 'none';
-  wid.dRow.style.display = state.opponents ? '' : 'none';
-  wid.dName.style.display = state.opponents ? '' : 'none';
+  if (wid.dHead) wid.dHead.style.display = display;
+  wid.dRow.style.display = display;
+  wid.dName.style.display = display;
   wid.dBtns.forEach((button, i) => button.classList.toggle('on', i === state.diff));
   wid.dName.textContent = 'AI: ' + DIFF[state.diff][1];
   paintCarButtons(state);
   if (wid.tRow) {
-    wid.tRow.style.display = state.opponents ? '' : 'none';
-    wid.tLine!.style.display = state.opponents ? '' : 'none';
+    wid.tRow.style.display = display;
+    wid.tLine!.style.display = display;
     wid.tLine!.textContent = tuneLine(state.diff, state.aiTune || null);
   }
 }
