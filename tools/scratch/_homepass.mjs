@@ -3,7 +3,7 @@
 // watch of SECONDS: how often a car comes into view, most in view at once, the least speed while in
 // view, the closest it came to a parked car or yours (m between middles), the roaming stats.
 // node tools/scratch/_homepass.mjs [ids flat,terrace,semi,detached,caravan] [seconds 90]
-// env: CARS=6 EXTRA=&night=1 SIZE=390x844; ONLY_ON=1 skips the switch-off run; MOVING=n and GAP=min,max (s, or 0) rewrite the cars on the
+// env: GAME=1 counts SECONDS in the game's own clock (a slow PC runs it slower than the wall), CARS=6 EXTRA=&night=1 SIZE=390x844; ONLY_ON=1 skips the switch-off run; MOVING=n and GAP=min,max (s, or 0) rewrite the cars on the
 // move and the rest out of view for this run only (the numbers of PASSERS otherwise)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -135,30 +135,33 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
   if (process.env.SHOT && on) await takeShot(page, id);
-  const report = await page.evaluate((seconds) => new Promise(async (done) => {
+  const report = await page.evaluate(([seconds, byGame]) => new Promise(async (done) => {
     const scene = (await import('/src/world/levels/homes/scene.ts')).homeScene();
     const rack = scene.rack(30);
     const game = window.__game, renderer = game.renderer;
     window.__work.length = 0;
     const seen = new Map(), entries = [], trace = [];
     let most = 0, slowest = Infinity, closest = Infinity, samples = 0, closestRack = Infinity;
-    let standing = 0;
+    let standing = 0, clock0 = null, lastClock = 0, finished = false;
     const timer = setInterval(() => {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
+      const clockNow = world ? world.clock : 0, stepS = clockNow - lastClock;
+      lastClock = clockNow;
+      if (clock0 === null) clock0 = clockNow;
       const roamers = world ? world.cars : [];
       let inView = 0;
       for (const roam of roamers) {
         const car = roam.car, x = renderer.toScreenX(car.x), y = renderer.toScreenY(car.y);
         const isIn = x > 0 && x < renderer.W && y > 0 && y < renderer.H;
         const was = seen.get(roam) || false;
-        if (isIn && !was) entries.push(performance.now());
+        if (isIn && !was) entries.push(clockNow * 1000);
         seen.set(roam, isIn);
         if (isIn) {
           inView++;
           const speed = Math.hypot(car.vx, car.vy);
           slowest = Math.min(slowest, speed);
           // (a car standing in view for more than the first 5 s: a passer must never)
-          if (speed < 0.3 && samples > 100) standing++;
+          if (speed < 0.3 && samples > 100) standing += stepS;
         }
         for (const spot of rack) {
           closestRack = Math.min(closestRack, Math.hypot(car.x - spot[0], car.y - spot[1]));
@@ -174,15 +177,18 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       }
       most = Math.max(most, inView);
       samples++;
+      if (byGame && clockNow - clock0 >= seconds) finish();
     }, 50);
-    setTimeout(() => {
+    const finish = () => {
+      if (finished) return;
+      finished = true;
       clearInterval(timer);
       const work = [...window.__work].sort((a, b) => a - b);
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       done({ roamers: world ? world.cars.length : 0, entries: entries.length,
         gapsS: entries.slice(1).map((time, i) => Math.round((time - entries[i]) / 100) / 10),
         trace,
-        standingInViewS: +(standing * 0.05).toFixed(1), mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
+        gameS: Math.round(lastClock - clock0), standingInViewS: +standing.toFixed(1), mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
         closestM: closest === Infinity ? null : +closest.toFixed(1),
         closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
         stats: world ? { holds: world.stats.holds, putBacks: world.stats.stuckPutBacks,
@@ -190,8 +196,9 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
         cops: world.cop ? { visits: world.cop.visits, made: world.cop.cops } : null,
         frames: work.length, meanMs: +(work.reduce((a, b) => a + b, 0) / work.length).toFixed(2),
         p95Ms: +work[Math.floor(work.length * 0.95)].toFixed(2) });
-    }, seconds * 1000);
-  }), SECONDS);
+    };
+    setTimeout(finish, seconds * 1000 * (byGame ? 8 : 1));
+  }), [SECONDS, !!process.env.GAME]);
   if (!process.env.TRACE) delete report.trace;
   console.log(id, on ? 'pass ON ' : 'pass OFF', JSON.stringify(report));
   await context.close();
