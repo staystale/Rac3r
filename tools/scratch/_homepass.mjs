@@ -64,7 +64,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
     const rack = scene.rack(30);
     const game = window.__game, renderer = game.renderer;
     window.__work.length = 0;
-    const seen = new Map(), entries = [];
+    const seen = new Map(), entries = [], trace = [];
     let most = 0, slowest = Infinity, closest = Infinity, samples = 0, closestRack = Infinity;
     const timer = setInterval(() => {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
@@ -87,6 +87,11 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
           closest = Math.min(closest, Math.hypot(car.x - other.x, car.y - other.y));
         }
       }
+      if (samples % 40 === 0) {
+        trace.push(roamers.map((roam) => [Math.round(roam.car.x), Math.round(roam.car.y),
+          +Math.hypot(roam.car.vx, roam.car.vy).toFixed(1), roam.holding ? 'H' : '',
+          roam.blocked ? 'B' : '']).join(' '));
+      }
       most = Math.max(most, inView);
       samples++;
     }, 50);
@@ -96,6 +101,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       done({ roamers: world ? world.cars.length : 0, entries: entries.length,
         gapsS: entries.slice(1).map((time, i) => Math.round((time - entries[i]) / 100) / 10),
+        trace,
         mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
         closestM: closest === Infinity ? null : +closest.toFixed(1),
         closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
@@ -105,6 +111,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
         p95Ms: +work[Math.floor(work.length * 0.95)].toFixed(2) });
     }, seconds * 1000);
   }), SECONDS);
+  if (!process.env.TRACE) delete report.trace;
   console.log(id, on ? 'pass ON ' : 'pass OFF', JSON.stringify(report));
   await context.close();
 }
