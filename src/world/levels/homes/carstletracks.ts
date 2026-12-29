@@ -265,7 +265,7 @@ const dryLamps = (): Prop[] => lamps().filter((lamp) => !(lamp.y > 0 && lamp.y <
  * @returns the scene (its drive extras: the lap line, the grid and the gate)
  */
 export function carstleTrackScene(layout: TrackLayout): HomeScene {
-  const line = trackLine(layout.points), roadHalf = TRACK_WIDE_M / 2;
+  const line = trackLine(layout.points);
   const startAt = nearestIndex(line, layout.start), turn = headingAt(line, startAt);
   // (the lane out is a service road from the lorry bay's east end, through the road)
   const exit = serviceRoad();

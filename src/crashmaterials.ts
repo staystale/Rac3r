@@ -200,6 +200,11 @@ export const VARIANT_KIND_MATERIAL: Record<string, MaterialId> = {
   rod: 'carpart', shaft: 'carpart',
 };
 // (a podium is a loose object: its layer comes from its own hit, not the car's)
+// ?carstle: the castle's stone is stone (rock-heavy), not silent
+if (FIX.carstle) {
+  Object.assign(CRASH_MATERIAL, { stonewall: 'rockheavy', roundtower: 'rockheavy',
+    keep: 'rockheavy' });
+}
 if (FIX.soundvariants) {
   for (const [material, keys] of Object.entries(VARIANT_LAYER_KEYS)) {
     MATERIAL_LAYER[material as MaterialId].keys.push(...keys);
