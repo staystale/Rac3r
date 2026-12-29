@@ -15,7 +15,7 @@ const PLACES = [
   ['north-deck', -24.3, -75, Math.PI / 2, 0],
   ['gate-bridge', 0, 12, -Math.PI / 2, 0],
   ['car-in-water', -45, -45, -Math.PI / 2, 18],
-  ['west-deck', -62, -11.2, 0, 0],
+  ['west-deck', -53, -11.2, 0, 0],
   ['ramp-east', 52, -12, -Math.PI / 2, 0],
 ];
 const server = await startServer();
@@ -35,8 +35,9 @@ for (const key of KEYS) {
   await page.waitForTimeout(2500);
   if (WEATHER !== 'dry') {
     await page.evaluate(([levelId, mode]) => window.__game.launch(levelId, 'hatch-rwd', { ai: 0,
-      weather: { mode, season: mode === 'snow' ? 3 : 2 }, time: 12 }), [id, WEATHER]);
-    await page.waitForTimeout(4000);
+      weather: { mode, season: mode === 'snow' ? 0 : 2, snowy: mode === 'snow', seed: 3 },
+      time: 12 }), [id, WEATHER]);
+    await page.waitForTimeout(mode === 'snow' ? 30000 : 4000);
   }
   for (const [label, x, y, heading, kmh] of PLACES) {
     await page.evaluate(([px, py, head, speed]) => {
@@ -62,7 +63,7 @@ await ref.mouse.click(220, 370);
 await ref.waitForTimeout(2500);
 if (WEATHER !== 'dry') {
   await ref.evaluate(([mode]) => window.__game.launch('killder', 'hatch-rwd', { ai: 0,
-    weather: { mode, season: mode === 'snow' ? 3 : 2 }, time: 12 }), [WEATHER]);
+    weather: { mode, season: mode === 'snow' ? 0 : 2, snowy: mode === 'snow' }, time: 12 }), [WEATHER]);
   await ref.waitForTimeout(4000);
 }
 for (const [label, x, y, heading, kmh] of [['ford-reference', 66, 205, 0, 18]]) {
