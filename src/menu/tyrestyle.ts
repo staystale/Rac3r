@@ -20,6 +20,21 @@ const SHORT_PX = 780;
 export const shapeOf = (isTall: boolean): string => (!isTall ? 'wide'
   : innerHeight < SHORT_PX ? 'tall short' : 'tall');
 
+/**
+ * The free band for the scene: between the bands upright, and right of the top band's column and
+ * above the bottom band on its side (?tyresimple).
+ * @param top the top band
+ * @param bottom the bottom band
+ * @returns the band, css px
+ */
+export function sceneRectOf(top: HTMLElement, bottom: HTMLElement): DOMRect {
+  const above = top.getBoundingClientRect(), below = bottom.getBoundingClientRect();
+  if (above.width < innerWidth - 1) {
+    return new DOMRect(above.right, 0, innerWidth - above.right, Math.max(1, below.top));
+  }
+  return new DOMRect(0, above.bottom, innerWidth, Math.max(1, below.top - above.bottom));
+}
+
 const TYRE_CSS = `
 #menu .tfloor { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: auto;
   image-rendering: pixelated; }

@@ -60,3 +60,21 @@ fails when a tyre in TYRES has no entry.
 - A pick flickers, then the stack rises and turns as the rack's do (render/rackstack.ts).
 - SHOP and USED in the rack screen and BUY TYRES in the garage open it; BACK returns where you came
   from. The driveway never shows shop tyres.
+
+## The simple screen (?tyresimple, with ?tyrescreens)
+
+- One layout for the Story rack (from the garage and from an event card's TYRES) and Test's TYRES.
+  The old layout is untouched with the switch off; the shop warehouse keeps its own bands.
+- Top: ON YOUR CAR (the car, its tyre, how worn, what it is for), then LOOKING AT: the set picked
+  against it on five things (dry grip, wet grip, loose ground, wear rate, best heat), better blue and
+  worse red as the garage colours upgrades (menu/tycompare.ts, tysimple.ts). Upright the five are
+  chips and the count and money lie in the scene's corner; on its side the top is a column down the
+  left with the table, and the scene fills the rest.
+- Bottom: the arrows (a backup for tapping the stacks), FILTER (a sheet: the nine conditions and the
+  brand), MORE INFO (a sheet: all nine grounds with the car's figure as a tick), the tyre warmer's
+  row (COOL, WARM, HOT; one line to its page when for sale or locked: menu/warmerrack.ts), FIT THESE
+  (orange), SELL, SHOP, BACK. The garage's own TYRE WARMER button goes.
+- From the detached house up (detached, mansion, carstle) and in Test the middle is the garage floor
+  (menu/tyrefloor.ts): your cars, the one at home with headlights and exhaust, this page of sets,
+  the one picked raised and turning (menu/tyrefloorfx.ts); tap a car or a set to pick it.
+- Check: node tools/tysimplecheck.mjs (a browser job); pictures: tools/scratch/_n48shots.mjs.

@@ -168,6 +168,18 @@ for (const key of KEYS) for (const driven of [false, true]) {
   // trees and the dressing stand off what they must (trees off the castle, moat, yard, bay, cage,
   // lake and the road; cones and boards off the road and its run-off)
   const rectGap = (rect, x, y) => Math.hypot(Math.max(Math.abs(x - rect.x) - rect.w / 2, 0), Math.max(Math.abs(y - rect.y) - rect.h / 2, 0));
+  // (an outlined zone, a bend's gravel trap, by its outline: 0 inside)
+  const outlineGap = (poly, x, y) => {
+    let inside = false, least = Infinity;
+    poly.forEach(([ax, ay], i) => {
+      const [bx, by] = poly[(i + 1) % poly.length], dx = bx - ax, dy = by - ay;
+      if ((ay > y) !== (by > y) && x < ax + dx * (y - ay) / dy) inside = !inside;
+      const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      least = Math.min(least, Math.hypot(x - ax - along * dx, y - ay - along * dy));
+    });
+    return inside ? 0 : least;
+  };
+  const zoneGap = (zone, x, y) => (zone.poly ? outlineGap(zone.poly, x, y) : rectGap(zone, x, y));
   const structures = (level.solids || []).filter((solid) => solid.kind !== 'tree' && solid.kind !== 'gantry');
   const waters = [...(level.props || []).filter((prop) => prop.kind === 'water'),
     ...(level.covers || []).filter((cover) => cover.water && outline(cover.x, cover.y) > 6)];
@@ -176,7 +188,7 @@ for (const key of KEYS) for (const driven of [false, true]) {
   for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
     const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
     const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < DITCH.lipM + 3;
-    const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
+    const onZone = hardZones.some((zone) => zoneGap(zone, tree.x, tree.y) < 3);
     // (a trunk 3 m off the road's edge and no crown over the tarmac)
     const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y)
       < ROAD_HALF_M + Math.max(3, (tree.s ?? 8) / 2));

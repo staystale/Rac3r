@@ -13,9 +13,9 @@ const PICK_RING = '#ffd23a', PICK_RING_PX = 2, PICK_GAP_PX = 3;
 
 // a picked stack's lift: ms it takes, how much bigger it looks raised, and how much further its
 // shadow falls, sprite px
-const LIFT_MS = 160, LIFT_GROW = 0.14, LIFT_SHADOW_PX = 3.5;
+export const LIFT_MS = 160, LIFT_GROW = 0.14, LIFT_SHADOW_PX = 3.5;
 // its turn: ms a round, in this many steps (pixel art turns in steps)
-const ROUND_MS = 1800, ROUND_STEPS = 24;
+export const ROUND_MS = 1800, ROUND_STEPS = 24;
 
 /**
  * How far a stack is raised now.

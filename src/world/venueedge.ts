@@ -776,7 +776,7 @@ function trapTyres(run: Point[], loops: Subtrack[], traps: Zone[],
  * @param reach metres
  * @returns true when near
  */
-function nearTrap(traps: Zone[], x: number, y: number, reach: number): boolean {
+export function nearTrap(traps: Zone[], x: number, y: number, reach: number): boolean {
   return traps.some((zone) => Math.abs(x - zone.x) <= zone.w / 2 + reach
     && Math.abs(y - zone.y) <= zone.h / 2 + reach
     && (insidePolygon(zone.poly!, x, y)
