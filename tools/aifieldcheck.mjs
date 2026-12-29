@@ -28,8 +28,13 @@ const { tuneOf } = await import('../src/ai/tune.ts');
 // STEPK=2: every dial of the style x2 (the curve beyond today's step; tool only)
 const STEPK = +(process.env.STEPK || 1);
 const scaled = (dials) => Object.fromEntries(Object.entries(dials).map(([key, value]) => [key, value * STEPK]));
+// STAGE=2.4: a pair side by side (middles that far apart, from the pole row) with the same driver
+// (traits and random stream), run STAGE_T s: the room kept, touches, hard hits, spins, damage (DMG=1)
+const STAGE = +(process.env.STAGE || 0), STAGE_T = +(process.env.STAGE_T || 22);
 const tuneOfRun = (diff, index) => { const base = RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
-  return PSTYLE ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, () => scaled(styleDials(PSTYLE))) } : base; };
+  const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
+  // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
+  return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
 for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
@@ -47,11 +52,12 @@ for (let i = 0; i < N; i++) {
   if (LENT) { Object.assign(car.mods, levelMods(carId, LENT)); Object.assign(car.spec, levelSpecOf(carId, LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
-  const row = Math.floor(i / 2), side = NEW ? (i % 2 ? lat : -lat) : (i % 2 ? 3 : -3), bk = NEW ? i * 7 : row * 9 + (i % 2 ? 4.5 : 0);
+  const row = Math.floor(i / 2), jitter = STAGE ? (Math.random() - 0.5) * 0.4 : 0, flip = process.env.SWAP ? -1 : 1;
+  const side = STAGE ? flip * (i % 2 ? 1 : -1) * STAGE / 2 + jitter : NEW ? (i % 2 ? lat : -lat) : (i % 2 ? 3 : -3), bk = STAGE ? 0 : NEW ? i * 7 : row * 9 + (i % 2 ? 4.5 : 0);
   const d0 = NEW ? L.querySubtrack(sub, sp.x, sp.y).trackDist : total - 15;
   if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * bk - sh * side, sp.y - sh * bk + ch * side, sp.heading); }
   else { const p = L.onTrack(sub, ((d0 - bk) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
-  field.push({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, i, N, seed, tuneOfRun(+d, i))); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
+  field.push({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, STAGE ? 0 : i, N, seed, tuneOfRun(+d, STAGE ? 0 : i))); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
 }
 // PUT-BACKS as the game's (game/ai.ts aiReset, behind): RESET_BACK m behind where the car was last
 // on the road, out of any stretch under the track, on the road's edge on its side, nose turned back
@@ -123,7 +129,7 @@ while (t < 200 + LAPS * 120) {
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     const A = field[a].car, B = field[b].car; if (Math.hypot(A.x - B.x, A.y - B.y) > 7) continue;
     const ddx = B.x - A.x, ddy = B.y - A.y, fwdAB = ddx * Math.cos(A.heading) + ddy * Math.sin(A.heading), latAB = -ddx * Math.sin(A.heading) + ddy * Math.cos(A.heading), roomAB = Math.abs(latAB) - 1.8;
-    if (t > 12 && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; }
+    if (t > 12 && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; field[k].acts.minRoom = Math.min(field[k].acts.minRoom ?? 9, roomAB); }
     // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b;
@@ -145,10 +151,12 @@ while (t < 200 + LAPS * 120) {
     if (ahead !== P.ahead) { P.ahead = ahead; P.since = t; }
     if (P.ahead !== P.held && t - P.since >= 3) { P.held = P.ahead; passes++; }
   }
+  if (STAGE && t > STAGE_T) break;
   if (field.every((f) => f.prog != null && f.prog >= total * LAPS)) break;
 }
 console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | EDGE-RETURN s ${(edgeSteps.all * PHYSICS_STEP_SECONDS).toFixed(1)} avoiding ${(edgeSteps.avoid * PHYSICS_STEP_SECONDS).toFixed(1)} beside ${(edgeSteps.beside * PHYSICS_STEP_SECONDS).toFixed(1)} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
-console.log('ACTS ' + JSON.stringify({ minutes: (t - 12) / 60 * N, cars: field.map((f) => ({ ...f.acts, lastMist: undefined, lastCover: undefined, lastAtk: undefined, lap: f.laps[1] ?? null })) }));
+console.log('ACTS ' + JSON.stringify({ minutes: (t - 12) / 60 * N, cars: field.map((f) => ({ ...f.acts, lastMist: undefined, lastCover: undefined, lastAtk: undefined, lap: f.laps[1] ?? null, bill: Math.round(f.car.dmgBill || 0), done: f.prog == null ? 0 : f.prog / total })) }));
+if (STAGE) console.log('STAGE ' + JSON.stringify({ hard: inc.hit, spins: inc.spin, off: inc.off, events, light: events - inc.hit, touchT }));
 if (PROFILE) console.log('PROFILE ' + JSON.stringify(PROFILE.speed.map((s, i) => [Math.round(100 * s / PROFILE.count[i]) / 100, Math.round(100 * PROFILE.brake[i] / PROFILE.count[i]) / 100])));
 if (process.env.SURF) for (const [k, S] of Object.entries(surf).sort((x, y) => y[1].t - x[1].t)) console.log(`  SURF ${k.padEnd(11)} mu ${S.mu} | ${S.t.toFixed(0)} car-s | v ${(S.v / S.t).toFixed(1)} vs target ${(S.vT / S.t).toFixed(1)} | braking ${(100 * S.brk / S.t).toFixed(0)} % lifting ${(100 * S.lift / S.t).toFixed(0)} % front-slip>0.14 ${(100 * S.under / S.t).toFixed(0)} %`);
 for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${RANKMIX ? 'along ' + RANKMIX[field.indexOf(f) % RANKMIX.length] + ' ' : ''}${f.drv.traits.persona.padEnd(10)} pace ${f.drv.traits.pace.toFixed(3)} skill ${f.drv.traits.skill.toFixed(2)} | laps ${f.laps.length} [${f.laps.map((x) => x.toFixed(1)).join(', ')}] | off ${f.off.toFixed(1)} s | inc ${f.inc || 0} | resets ${f.resets} dmgR ${f.dmgResets || 0} bill ${Math.round(f.car.dmgBill || 0)} | near ${(f.drv.state.nearT || 0).toFixed(0)} s atk ${f.drv.state.nAtk || 0} | done ${(f.prog / total).toFixed(2)}`);
