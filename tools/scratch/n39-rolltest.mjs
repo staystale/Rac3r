@@ -12,6 +12,7 @@ const { applyTyre } = await import('../../src/cars.ts');
 const { levelMods, stockLevels } = await import('../../src/carlevels.ts');
 const { levelSpecOf } = await import('../../src/levelspec.ts');
 const { tipPoint, stepTipping } = await import('../../src/physics/tip.ts');
+const { stanceOf } = await import('../../src/physics/rollstance.ts');
 const MPH = 0.44704, G = 9.81;
 const CARS = (process.env.CARS || 'transfit-van,strange-l322,estate-4x4,volvoh-850t5r,mxfiver-na').split(',');
 
@@ -116,10 +117,12 @@ if (mode === 'seventy') {
 }
 if (mode === 'table') {
   for (const id of CARS) {
-    console.log(id, 'level | tip g | grip g | tip/grip');
+    console.log(id, 'level | tip g | grip g | tip/grip | cg m | track m');
     for (let level = 1; level <= 10; level++) {
       const tip = tipPoint(make(id, level)) / G, hold = grip(id, level);
-      console.log(' ', String(level).padStart(2), tip.toFixed(3), hold.toFixed(3), (tip / hold).toFixed(3));
+      const stance = stanceOf(make(id, level).spec);
+      console.log(' ', String(level).padStart(2), tip.toFixed(3), hold.toFixed(3), (tip / hold).toFixed(3),
+        stance.high.toFixed(3), stance.track.toFixed(3));
     }
   }
 }
