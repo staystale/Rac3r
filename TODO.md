@@ -1,4 +1,33 @@
 # RAC3R - open work
+
+## THE BOARD (foreman keeps it current: every new ask goes on it the moment it arrives; a line leaves only when it is on a link or the owner drops it; the detail is in the blocks below)
+
+**Being built now**
+1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
+2. Calmer first corners (n45-firstcorner2): AI link first
+3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first. Owner 12-29: gap 2.9 % / 4.4 % "I'll accept"; basic testing only now, the big test runs saved for later
+4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
+5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
+6. Home sounds, every one to the owner to hear first; then how often cars pass each home (n52-homesounds)
+
+**Done, waiting for the next normal link**
+- Flat: garage view moved right, the tyre rack in view (picture still to look at)
+- Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
+
+**Queued, in this order**
+1. Passing cars at the homes on the link (?homepass is built; phone cost first)
+2. The limo: picture first; circles the mansion roundabout, barely heard; later leads weddings on the highway
+3. Tyre rack from the DETACHED house up: Test mode's garage floor look
+4. Main copy on GitHub: explain the small picture shift on Safari and Whaanga, then push
+5. Plan only: copy a Story event into Test mode
+6. Five failing tyre checks (burnout and drift times)
+7. Notion pages brought up to date
+- Longer list: QUEUED NEW FEATURES and sections 3 and 4 below
+
+**Waiting for the owner**
+- Look: tyre rack zoom at the flat; does any pop-up still sound during loading
+- Older open questions: section 5 and the HANDOVER block
+
 - 12-29 RACKS BY CARS (?racksbycars=1, worker/n47-homeracks): the flat's and semi's tyre stacks stand beside the first bays, cage gone; pictures to the owner before it goes in; off = as before.
 - 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
 - 12-28 RANK LOOKS (?ranklooks=1, needs ?rivallooks; worker/n31-ranklooks): the three looks become the six ranks of story/ranks.ts at every track, event, street race and track day. STICKERS tell the rank (0,1,2,3,4,5 spots, bigger brands); paint is varied at every rank. Pictures in G\n31-pics (s4, g10) to the owner BEFORE it goes in. Off = the same liveries (digest equal to the base).
@@ -101,6 +130,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
 
+- PASSING CARS, HOW OFTEN (owner 12-29): caravan high, flat as high, terraced lower, semi lower again (detached lowest of all; mansion and castle none). ?homepass has one car a lap for every home today (every 20 to 30 s): a number per home in homes/traffic.ts; phone cost measured before it goes on.
+- LIMIT CARDS (owner 12-29: "I don't think we should show rivals upgrade limits, because that's just confusing. You're just restricted personally on your car"): the RIVALS row and the red mark are gone with ?statlimits. Some cars may stay a little quicker: "advantages to be found, but subtle" (worker/n46-balance).
 - HOME SOUNDS, PLAN APPROVED (owner 12-29 "I like it for the sounds plan"; worker/n52-homesounds; EVERY SOUND TO HIM BEFORE IT GOES IN): caravan birds, wind, distant dog, muffled voices, passing cars "kind of loud", a RARE owl at night; flat distant traffic, a door, muffled voices; terraced and semi birds, dog, mower by day, voices quieter step by step; detached, mansion, castle NO voices or traffic: birds, breeze (detached), fountain, gravel (mansion), wind, crows (sound only), moat water, an owl EVERY night, now and then quiet spooky ghost sounds (castle). Crickets at night grow from home to home, most at detached, mansion, castle. "nothing ridiculous ever": you feel the place change with the quality of the house. Rain sounds like rain. LIMO: circles the mansion roundabout now and then and leaves; "you can barely hear it"; same car for the wedding convoys later; picture first. Not started.
 - OWNER 12-29 15:30 (after 5 fly-ins on 7a5594bca): fly-in "still jerky" (worker/n51-flyjerk: the live game is woken in view, and the layer runs on the compositor ahead of the canvas); the fields "a bit of a different style to our game" (n51 lists what differs, pictures first). HOMES: subtle ambient sound per home in the hub, occasional dog bark etc (PLAN to him first); passing cars = ?homepass is BUILT, not on his link, phone cost not measured; private drives empty, but a LIMO may circle the mansion roundabout and leave (no limo exists; the wedding limo is planned under PROCESSIONS: one car for both). FLAT: garage view moved right so the tyre rack is in view and can be tapped.
 - 12-29 13:50 BOTH LINKS serve 7a5594bca (step back: normal 16f342b21 + newfull16, AI 9119c9f2e). Verify OK, an old save of his loads, 0 errors.

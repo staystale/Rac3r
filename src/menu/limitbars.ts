@@ -154,15 +154,18 @@ function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | nu
 }
 
 /**
- * The rivals' line under the bars: the most they usually have in ENGINE and BODY.
+ * The rivals' line under the bars: the most they usually have in ENGINE and BODY. Not with
+ * ?statlimits: the limits on the card are your car's own, and nothing is said of the rivals'.
  * @param box the bars' box
  * @param rivals the rivals' levels
+ * @param isSame whether theirs are the event's limits for you
  */
 function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number>>,
   isSame = false): void {
+  if (FIX.statlimits) return;
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-  // (?statlimits: the rivals' limits are yours: one row says so, the list only where it differs)
+  // (one row says so where they are the same, the list only where they differ)
   addElement(row, 'div', isSame ? 'RIVALS' : 'RIVALS UP TO', 'sub').style.flex = 'none';
   const words = addElement(row, 'div', isSame ? 'SAME LIMITS' : LIMIT_STATS
     .filter((stat) => rivals[stat] !== undefined)
@@ -179,10 +182,9 @@ function addRivalsLine(box: HTMLElement, rivals: Partial<Record<StatName, number
  */
 export function addRivalBars(panel: HTMLElement, levels: CarLevels,
   rivals: Partial<Record<StatName, number>> | null): void {
-  const box = addElement(panel, 'div', ''), isSame = FIX.statlimits;
-  // (?statlimits: their limits are yours, so none is shown for them)
-  addStatBars(box, levels, null, isSame ? {} : rivals ?? {});
-  if (rivals) addRivalsLine(box, rivals, isSame);
+  const box = addElement(panel, 'div', '');
+  addStatBars(box, levels, null, FIX.statlimits ? {} : rivals ?? {});
+  if (rivals) addRivalsLine(box, rivals);
 }
 
 /**
@@ -265,8 +267,7 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
     .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
   const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
     || rule[stat]!.top === rule[stat]!.aiTop);
-  // (their limits are yours, so none is marked for them)
-  addStatBars(box, car.levels, limits, isSame ? {} : rivals);
+  addStatBars(box, car.levels, limits, isSame || FIX.statlimits ? {} : rivals);
   addRivalsLine(box, rivals, isSame);
   return true;
 }
