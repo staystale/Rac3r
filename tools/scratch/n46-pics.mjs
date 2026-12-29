@@ -54,6 +54,14 @@ async function openEvent() {
       { hasText: process.env.GROUP || 'CIRCUIT RACING' }) }).first().click({ timeout: 8000,
       noWaitAfter: true });
   } catch (err) {
+    console.log('WHY', JSON.stringify(await page.evaluate(async (eventId) => {
+      const E = await import('/src/story/events.ts');
+      const { storyStore } = await import('/src/story/store.ts');
+      const car = storyStore().save.owned[0], event = E.EVENTS.find((one) => one.id === eventId);
+      return { car: car.carId, levels: car.levels, fits: E.fitsEvent(event, car.carId, car.levels),
+        bracket: E.fitsBracket(event, car.carId, car.levels),
+        reason: E.limitReasonOf(event, car.carId, car.levels), folk: E.isFolkLimited(event) };
+    }, event.id)));
     console.log('NO GROUP | menu says:', (await page.evaluate(() => document.querySelector('#menu')
       ?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 700));
   }
