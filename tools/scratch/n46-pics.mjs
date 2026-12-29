@@ -68,11 +68,21 @@ async function openEvent() {
   }
   await page.waitForTimeout(1200);
 }
+/** The nearest build of a car that fits the event (a folk race takes upgraded road cars). */
+function fitting(car) {
+  const stock = stockLevels(car);
+  for (let power = 0; power <= 6; power++) for (let engine = stock.engine; engine <= 10; engine++) {
+    const levels = { ...stock, engine, body: Math.min(10, stock.body + power) };
+    if (E.fitsEvent(event, car, levels)) return levels;
+  }
+  return stock;
+}
 for (const [place, car] of [['quick', process.env.QUICK], ['slow', process.env.SLOW]]) {
   if (!car) continue;
   const save = { v: 1, diff: 'game', money: 90000, rep: +(process.env.REP || 300),
     licences: ['driving', 'ards', 'circuit'], pick: 'c1',
-    owned: [{ id: 'c1', carId: car, condition: 'good', levels: stockLevels(car) }],
+    owned: [{ id: 'c1', carId: car, condition: 'good',
+      levels: process.env.FITBUILD ? fitting(car) : stockLevels(car) }],
     done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] } };
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await freshPage(save);
