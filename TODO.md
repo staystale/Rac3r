@@ -5,7 +5,7 @@
 **Being built now**
 1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
 2. Calmer first corners (n45-firstcorner2): AI link first
-3. Fairer upgrades (?ownlimits, n46-balance): BUILT and merged, picture sent to the owner 12-29 16:30. Three cars driven: hatch cup 5.7 s to 0.36 s, Big Badge Brawl 12.1 s to 2.4 s. ASKED: go on the AI link? the EVEN PACE button in Test (not asked for: hidden until he wants it)? the cars that do not suit their class (list in the n46 note)? Still wide: both Mortgage series 11.3 %, Sixteen Valve 10.5, Nerd Run 9.6, Big Hatch 9.2, Hot Hatch 7.7
+3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
 6. Home sounds, ROUND 2 (n52-homesounds): owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in. Then how often cars pass each home
