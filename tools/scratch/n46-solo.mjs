@@ -54,7 +54,7 @@ const { steerLockOf } = await import('../../src/levelspec.ts');
 const { specAt } = await import('../../src/seriesspec.ts');
 const { applyTyre, fittedTyre, ROSTER } = await import('../../src/cars.ts');
 const { conditionTyreFitter } = await import('../../src/ai/tyrechoice.ts');
-const DIFF = 2, SEED = 4;
+const DIFF = Number(process.env.DIFF ?? 2), SEED = 4;
 /** The best lap of three (a stage: its one run), s; null when it never got round. */
 function drive({ event, track, id, place, build, levels, figure }) {
   let state = 1;
