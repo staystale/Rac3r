@@ -96,6 +96,8 @@ function noteCare(row, entry, field, exitDist) {
   }
   row.saw = !!state.fcSawAccident;
   row.win = state.fcWin || row.win;
+  row.first = state.fcFirst ?? row.first;
+  row.i0 = row.i0 ?? state.i;
   row.atk = state.nAtk || 0;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let ahead = 99;
@@ -132,7 +134,7 @@ export function makeOpening(ctx) {
   const rows = field.map((entry, place) => ({ place, solo: solo[place], x1: null, x2: null, end: null,
     dmg: 0, spin: [0, 0, 0, 0], off: [0, 0, 0, 0], hit: [0, 0, 0, 0], touch: [0, 0, 0, 0],
     reset: [0, 0, 0, 0], care: { from: null, to: null, backSum: 0, awareSum: 0, n: 0, peak: 0 },
-    win: null, gapMin: 99, gapSum: 0, gapN: 0, sideMin: 99, atk: 0, saw: false, stopped: 0, stopSince: null, stoppedNow: false }));
+    win: null, first: null, i0: null, gapMin: 99, gapSum: 0, gapN: 0, sideMin: 99, atk: 0, saw: false, stopped: 0, stopSince: null, stoppedNow: false }));
   const pairs = [], lastTouch = new Map();
   let now = 0;
   const zone = (index) => (field[index].prog == null ? 0 : zoneOf(corners, field[index].prog));

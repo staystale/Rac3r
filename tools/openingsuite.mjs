@@ -116,6 +116,9 @@ for (let at = 0; at < jobs.length; at += PAR) {
 }
 for (const one of done.filter((each) => !each.result)) console.log('FAILED', JSON.stringify(one.job), one.error);
 const digests = done.filter((one) => one.result).map(digest);
+if (process.env.DEBUGWIN) for (const one of done.filter((each) => each.result).slice(0, 1)) {
+  for (const row of one.result.rows) console.log(`WIN slot ${row.place} first ${row.first} i0 ${row.i0} win ${JSON.stringify(row.win)} care ${row.care.from?.toFixed(0)}..${row.care.to?.toFixed(0)}`);
+}
 const groups = new Map();
 for (const one of digests) {
   const key = `${one.job.track} d${one.job.diff} n${one.job.count} stop ${one.job.stop}`;
