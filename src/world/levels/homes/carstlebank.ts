@@ -34,17 +34,17 @@ const STEP_M = 0.25;
  * @returns the facing
  */
 function facingAt(point: Point): Point {
-  const [px, py] = point;
-  const gaps = [px + RING.halfX, RING.halfX - px, py - RING.north, RING.south - py];
-  const outside = Math.abs(px) > RING.halfX || py < RING.north || py > RING.south;
-  const nearX = Math.min(Math.max(px, -RING.halfX), RING.halfX);
-  const nearY = Math.min(Math.max(py, RING.north), RING.south);
+  const [atX, atY] = point;
+  const gaps = [atX + RING.halfX, RING.halfX - atX, atY - RING.north, RING.south - atY];
+  const outside = Math.abs(atX) > RING.halfX || atY < RING.north || atY > RING.south;
+  const nearX = Math.min(Math.max(atX, -RING.halfX), RING.halfX);
+  const nearY = Math.min(Math.max(atY, RING.north), RING.south);
   let toward: Point;
-  if (outside) toward = [nearX - px, nearY - py];
+  if (outside) toward = [nearX - atX, nearY - atY];
   else {
     const side = gaps.indexOf(Math.min(...gaps));
-    toward = [[-RING.halfX - px, 0], [RING.halfX - px, 0], [0, RING.north - py],
-      [0, RING.south - py]][side] as Point;
+    toward = [[-RING.halfX - atX, 0], [RING.halfX - atX, 0], [0, RING.north - atY],
+      [0, RING.south - atY]][side] as Point;
   }
   const length = Math.hypot(toward[0], toward[1]) || 1;
   return [toward[0] / length, toward[1] / length];

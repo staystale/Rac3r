@@ -176,7 +176,7 @@ export function deckZones(crossings: Crossing[]): Zone[] {
  * @returns the sectors (art says which way the boards lie)
  */
 export function deckSectors(line: Point[], crossings: Crossing[]): Sector[] {
-  // the road's own distance is the sum of its chords (a curve's chords are a little under the step);
+  // the road's own distance is the sum of its chords (a curve's are a little under the step);
   // a deck's ends lie on road points (crossingsOf), so its wood is from the first to the last
   const along: number[] = [0];
   line.forEach((point, i) => {

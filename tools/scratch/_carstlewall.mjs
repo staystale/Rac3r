@@ -1,5 +1,5 @@
 // _carstlewall.mjs - A CAR AT REST ON THE DITCH'S WALL (?carstle): set down still, nose up the
-// wall, no input, on the west side's outer and inner wall at several distances from the middle
+// wall, no input, on the north side's outer and inner wall at several distances from the middle
 // line (the lip is at 3.4): 5 s each: how far it moves, its top speed, its peak yaw rate and
 // whether it sets (speed under 0.3 km/h and no yaw) - "must not shake or creep"; then RESET.
 // node tools/scratch/_carstlewall.mjs [track b]
@@ -18,8 +18,9 @@ await page.mouse.click(160, 100);
 await page.waitForTimeout(2000);
 const PLACES = [];
 for (const r of [2.0, 2.5, 3.0, 3.4, 3.8]) {
-  PLACES.push([`outer wall, centre ${r} m out, nose up the wall`, -45 - r, -40, Math.PI]);
-  PLACES.push([`inner wall, centre ${r} m in, nose up the wall`, -45 + r, -40, 0]);
+  // (the north side, x 20: no deck or ramp near)
+  PLACES.push([`outer wall, centre ${r} m out, nose up the wall`, 20, -63.5 - r, Math.PI / 2 * -1]);
+  PLACES.push([`inner wall, centre ${r} m in, nose up the wall`, 20, -63.5 + r, Math.PI / 2]);
 }
 for (const [label, x, y, heading] of PLACES) {
   const out = await page.evaluate(async ([px, py, head]) => {
