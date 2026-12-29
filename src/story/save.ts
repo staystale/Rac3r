@@ -60,7 +60,7 @@ export const CONDITION_IDS = ['tired', 'fair', 'good', 'tidy'] as const;
 export type ConditionId = typeof CONDITION_IDS[number];
 
 /** A set of tyres: which tyre, and the wear of each (FL FR RL RR, 0-1). */
-export interface TyreSet { tyre: string; wear: number[] }
+export interface TyreSet { tyre: string; wear: number[]; gift?: boolean }
 // the most street offers a slot's record keeps (finished, paid)
 const STREET_KEPT = 40;
 // pounds: the most a car's owed repairs may read, and the parts it keeps hurt shares of
@@ -313,7 +313,7 @@ function toSet(value: unknown): TyreSet | undefined {
     const each = Number(raw[i]);
     return Number.isFinite(each) ? Math.round(Math.min(1, Math.max(0, each)) * 1000) / 1000 : 0;
   });
-  return { tyre: data.tyre, wear };
+  return data.gift === true ? { tyre: data.tyre, wear, gift: true } : { tyre: data.tyre, wear };
 }
 
 /**

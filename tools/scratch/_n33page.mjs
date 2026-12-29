@@ -21,7 +21,7 @@ const { storyDay, seededRandom } = await import('../../src/story/storyday.ts');
 const state = O.newDeals(), day = storyDay(Date.now()).day, random = seededRandom(11);
 state.day = day;
 const make = (brand, entry) => O.buildOffer(random, D.rowOf(brand), entry, state, day);
-const live = (offer, extra) => ({ ...offer, kind: D.rowOf(offer.brand).kind, left: offer.length, signedDay: day - 3, spot: '', car: '', km: 0, strikes: 0, feeDue: 0, earned: 0, ...extra });
+const live = (offer, extra) => ({ ...offer, kind: D.rowOf(offer.brand).kind, left: offer.length, signedDay: day - 3, spot: '', car: '', km: 0, strikes: 0, bonusDue: 0, earned: 0, ...extra });
 const street = make('dodgydave', 'D1');
 state.live = [live(street, { earned: 40 })];
 state.offers = [make('ron', 'S3'), make('vaxhaul', 'M1'), make('slippypistons', 'P1:drivetrain')];
@@ -50,7 +50,7 @@ async function open(width, height, keep) {
   await page.waitForTimeout(2500);
   await tap(/^STORY$/, 1000);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(6500);
 }
 async function tap(words, wait = 900) {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
@@ -59,7 +59,7 @@ async function tap(words, wait = 900) {
   await page.waitForTimeout(wait);
 }
 const ribbons = () => page.evaluate(() => [...document.querySelectorAll('#menu .nribbon')].map((el) => el.parentElement.innerText.split('\n')[0].slice(0, 14) + ':' + el.innerText));
-const saved = () => page.evaluate(async () => { const { storyStore } = await import('/src/story/store.ts'); const save = storyStore().save; return { money: save.money, live: save.deals.live.map((d) => d.brand + ':' + d.left + ':' + d.earned + ':' + d.feeDue), offers: save.deals.offers.length, seen: save.deals.seen.length, news: save.deals.news.length, payments: (save.payments ?? []).slice(0, 4).map((p) => p.what + ' ' + p.amount) }; });
+const saved = () => page.evaluate(async () => { const { storyStore } = await import('/src/story/store.ts'); const save = storyStore().save; return { money: save.money, live: save.deals.live.map((d) => d.brand + ':' + d.left + ':' + d.earned + ':' + d.bonusDue), offers: save.deals.offers.length, seen: save.deals.seen.length, news: save.deals.news.length, payments: (save.payments ?? []).slice(0, 4).map((p) => p.what + ' ' + p.amount) }; });
 async function shot(name) { await page.screenshot({ path: OUT + '/' + name + '.png' }); console.log('shot', name); }
 
 try {

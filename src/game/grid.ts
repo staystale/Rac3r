@@ -30,7 +30,8 @@ import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
 import { canBeRival, classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
-import { levelsOf, faultMods, levelMods, rallyLevels } from '../carlevels.ts';
+import { levelsOf, faultMods, levelMods, rallyLevels, stockLevels } from '../carlevels.ts';
+import { noteRaceBuild } from '../ui/reportrace.ts';
 import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { raceTyreOf, planGripOf } from '../racegrip.ts';
@@ -638,6 +639,7 @@ export function makeRacer(deal: FieldDeal, i: number) {
   // (its own levels when the race's event has a spec, before its fuel -
   // game/aiupgrades.ts; a road version in a rally class at its rally build)
   const levels = rallyBuild(car, ids[i], dealt[i], rallyField, aiBuildFor(car, ids[i], seed, i));
+  noteRaceBuild(car, levels ?? stockLevels(ids[i]));
   // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
   fillForRace(car, startFuelLap(drv));
   car.mods.power *= drv.traits.power ?? 1;

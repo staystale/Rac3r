@@ -152,6 +152,31 @@ export function isOldBanner(board: { kind: string; label?: string; signW?: numbe
   return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
 }
 
+// the sponsor of the Story event running, set by the Story launch (none in Test mode)
+let eventSponsorId: string | null = null;
+// the share of an advert board that carries the event's sponsor (percent; the others stay as laid)
+const EVENT_BOARD_PERCENT = 35;
+
+/**
+ * Sets the sponsor the running event's boards carry.
+ * @param brandId the sponsor's id, or null for none
+ */
+export function setEventSponsor(brandId: string | null): void {
+  eventSponsorId = brandId;
+}
+
+/**
+ * The sponsor of the running event, when this advert board is one of the share that carries it.
+ * @param board the board prop (x, y in metres)
+ * @param levelId the level it stands in
+ * @returns the sponsor's id, or null
+ */
+export function eventBoardBrand(board: { x: number; y: number }, levelId: string): string | null {
+  if (!eventSponsorId) return null;
+  const seed = 'event:' + levelId + ':' + Math.round(board.x) + ':' + Math.round(board.y);
+  return hashText(seed) % 100 < EVENT_BOARD_PERCENT ? eventSponsorId : null;
+}
+
 /**
  * The sponsor a board advertises, kept per board (nothing is built again each frame).
  * @param board the board prop (label, x, y in metres)

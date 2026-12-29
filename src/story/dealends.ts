@@ -22,7 +22,7 @@ export function syncSpots(save: StorySave, carUid: string, worn: CarStickers, da
     if (worn[deal.spot as keyof CarStickers] === deal.brand) continue;
     const moved = STICKER_SPOTS.find((spot) => worn[spot.id] === deal.brand);
     if (moved) deal.spot = moved.id;
-    else endWithNews(state, deal, day, 'ITS STICKER CAME OFF', false);
+    else endWithNews(state, deal, day, 'ENDED, ITS STICKER CAME OFF', false);
   }
 }
 
@@ -51,6 +51,6 @@ export function carSold(save: StorySave, carUid: string, day: number): void {
   const state = save.deals;
   if (!state) return;
   for (const deal of [...state.live].filter((each) => each.car === carUid)) {
-    endWithNews(state, deal, day, 'THE CAR WAS SOLD', false);
+    endWithNews(state, deal, day, 'ENDED, THE CAR WAS SOLD', false);
   }
 }

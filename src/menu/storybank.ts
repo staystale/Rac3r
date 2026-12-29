@@ -1,16 +1,17 @@
 // menu/storybank.ts - BARCLUNKS, THE STORY BANK (?storybank; story/bank.ts): a parody bank in
 // blues and greys, calmer than a real banking app. Two screens, each the hub's own pane with the
 // home strip over it: YOUR PAYMENTS (the balance, the loan held with PAY OFF EARLY, the payments
-// list, LOANS, and MORTGAGES: the HOMES page) and LOANS (the limit set by rep and the three terms,
+// list, LOANS, and MORTGAGES: mortgagelist.ts) and LOANS (the limit set by rep, the three terms,
 // every sum stated up front; moneyterms.ts asks before one is taken). Every BACK goes to the screen
 // before it.
 import { addButton, addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
-import { pane, rowButton, showHomes } from './storyscreens.ts';
+import { pane, rowButton } from './storyscreens.ts';
+import { showMortgages } from './mortgagelist.ts';
 import { askLoan } from './moneyterms.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { canPayOff, canPayOffMortgage, limitOf, offersAt, paymentsOf, payOffEarly, payOffMortgage,
+import { canPayOff, canPayOffMortgage, offersAt, paymentsOf, payOffEarly, payOffMortgage,
   takeLoan } from '../story/bank.ts';
 import { FIX } from '../core/fixes.ts';
 import { LOANS_SHUT, isLoanOpen } from '../story/loanopen.ts';
@@ -145,7 +146,7 @@ export function showBank(menu: Menu, ways: HomeWays): void {
   loanCard(menu, right, ways);
   if (FIX.homebuy) mortgageCard(menu, right, ways);
   addButton(menu, left, 'LOANS ▶', () => showLoans(menu, ways), 'bk-btn o4');
-  if (FIX.homebuy) addButton(menu, left, 'MORTGAGES ▶', () => showHomes(menu, ways,
+  if (FIX.homebuy) addButton(menu, left, 'MORTGAGES ▶', () => showMortgages(menu, ways,
     () => showBank(menu, ways)), 'bk-btn o4');
   addElement(right, 'div', 'YOUR PAYMENTS', 'sub o5');
   const list = addElement(right, 'div', '', 'blist o5');
@@ -178,11 +179,13 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, shut: string
 export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
-  const isOpen = isLoanOpen(save);
-  card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(limitOf(save.rep)),
+  const isOpen = isLoanOpen(save), offers = offersAt(save.rep, save.deals?.live);
+  // (the most any term lends: no offer below is over it)
+  const most = Math.max(...offers.map((offer) => offer.borrowed));
+  card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(most),
     [...(isOpen ? [] : ['LOANS OPEN AFTER YOUR FIRST HIGHWAY RUN.']),
-      'SHORTER TERM: A LITTLE MORE.', 'LONGER TERM: LESS.', 'PAY OFF EARLY ANY TIME.']);
+      'SHORTER TERM: BORROW MORE.', 'LONGER TERM: BORROW LESS.', 'PAY OFF EARLY ANY TIME.']);
   const shut = save.loan ? 'ONE LOAN AT A TIME' : isOpen ? '' : LOANS_SHUT;
-  for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, shut, ways);
+  for (const offer of offers) offerButton(menu, right, offer, shut, ways);
   addButton(menu, panel, '◀ BACK', () => showBank(menu, ways));
 }

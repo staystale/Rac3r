@@ -34,6 +34,10 @@ import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 import { isLoanOpen } from '../story/loanopen.ts';
 import type { Listing } from '../story/market.ts';
+import { carQuote } from '../story/cardeal.ts';
+import { saleBonusOf } from '../story/dealperks.ts';
+import type { CarQuote } from '../story/cardeal.ts';
+import { brandShort } from '../story/dealwords.ts';
 import type { MarketState, OwnedCar, StorySave } from '../story/save.ts';
 
 /** One visit to a place: where HOME goes, the place, and its own way out (the list of places). */
@@ -59,6 +63,12 @@ const passed = new Set<string>();
 
 /** @returns the Story save (FLOGGER is only opened from a home that has one) */
 const saveOf = (): StorySave => storyStore().save!;
+
+/** @returns the percent a sponsor adds to a car sale now (CAR TRADE), else 0 */
+const tradeBonus = (): number => saleBonusOf(saveOf().deals?.live ?? [], 'D2');
+
+/** @returns what the advert's car costs this player: the price asked less a sponsor's share */
+const quoteOf = (listing: Listing): CarQuote => carQuote(saveOf().deals?.live ?? [], listing);
 
 /** @returns seconds since 1970 now (real time: the adverts' shelf life is real hours) */
 const nowSeconds = (): number => Date.now() / 1000;
@@ -174,8 +184,8 @@ export function showSite(menu: Menu, visit: Visit): void {
   addButton(menu, buttons, 'PASS', pass, 'fpass fb-pass');
   addButton(menu, buttons, 'SAVE', save, 'fsave fb-save');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing, again), 'fb-saved');
-  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
-    again), 'go fb-buy');
+  addButton(menu, buttons, 'BUY ' + poundsShort(quoteOf(listing).price), () => showBuy(menu, visit,
+    listing, again), 'go fb-buy');
   keepFresh(card, left, listing, again);
 }
 
@@ -202,8 +212,9 @@ function keepFresh(card: HTMLElement, left: HTMLElement, listing: Listing, redra
 }
 
 /** A saved advert's row words: the price, the condition and the time left or what became of it. */
-const savedNote = (listing: Listing, nowS: number): string => pounds(listing.price) + ' · '
-  + conditionWord(listing) + ' · ' + timeLeftText(listing, nowS);
+const savedNote = (listing: Listing, nowS: number): string =>
+  pounds(quoteOf(listing).price) + ' · ' + conditionWord(listing) + ' · '
+  + timeLeftText(listing, nowS);
 
 /**
  * SAVED: the adverts you saved, each a row (one that has ended says SOLD or TAKEN DOWN).
@@ -239,8 +250,8 @@ function showSavedAdvert(menu: Menu, visit: Visit, listing: Listing): void {
     autoSave();
     back();
   }, 'fpass fb-pass');
-  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
-    () => showSavedAdvert(menu, visit, listing)), 'go fb-buy');
+  addButton(menu, buttons, 'BUY ' + poundsShort(quoteOf(listing).price), () => showBuy(menu, visit,
+    listing, () => showSavedAdvert(menu, visit, listing)), 'go fb-buy');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing,
     () => showSavedAdvert(menu, visit, listing)), 'fb-saved');
 }
@@ -266,15 +277,20 @@ function showBuy(menu: Menu, visit: Visit, listing: Listing, back: () => void): 
   const box = addElement(panel, 'div', '', 'fcard');
   addElement(box, 'span', carNameOf(listing.carId), 'fname');
   addElement(box, 'span', conditionWord(listing) + ' · ' + listing.seller, 'fslogan');
+  const quote = quoteOf(listing);
   sumLine(box, 'PRICE', pounds(listing.price));
+  if (quote.percent > 0) {
+    sumLine(box, brandShort(quote.brand) + ' DEAL', '-' + quote.percent + '% · '
+      + pounds(quote.price));
+  }
   sumLine(box, 'YOU HAVE', pounds(save.money));
   const isGone = nowS >= listing.endS;
-  const shortBy = listing.price - save.money, canLend = FIX.storybank && isLoanOpen(save);
+  const shortBy = quote.price - save.money, canLend = FIX.storybank && isLoanOpen(save);
   if (isGone) addElement(panel, 'div', 'THIS ADVERT HAS ENDED: ' + listing.fate + '.', 'fnote');
   else if (shortBy > 0) {
     addElement(panel, 'div', 'YOU NEED ' + pounds(shortBy) + ' MORE. '
       + (canLend ? 'BARCLUNKS LOANS CAN LEND IT.' : 'COME BACK WITH MORE MONEY.'), 'fnote');
-  } else sumLine(box, 'YOU PAY ' + pounds(listing.price) + ', YOU HAVE', pounds(-shortBy)
+  } else sumLine(box, 'YOU PAY ' + pounds(quote.price) + ', YOU HAVE', pounds(-shortBy)
     + ' LEFT', 'big');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   addButton(menu, buttons, '◀ BACK', back, 'fb-home');
@@ -284,7 +300,7 @@ function showBuy(menu: Menu, visit: Visit, listing: Listing, back: () => void): 
   const isFull = save.owned.length >= carRoom();
   const canBuy = !isGone && shortBy <= 0 && !isFull;
   addButton(menu, buttons, isFull ? 'NO SPACE · SELL A CAR OR MOVE HOME'
-    : 'BUY FOR ' + pounds(listing.price), () => confirmBuy(menu, visit, listing), 'go fb-buy',
+    : 'BUY FOR ' + pounds(quote.price), () => confirmBuy(menu, visit, listing), 'go fb-buy',
     !canBuy);
 }
 
@@ -333,7 +349,7 @@ function startTestDrive(menu: Menu, listing: Listing, back: () => void): void {
 /** A car's name for a row, with its condition and what a buyer offers. */
 const sellNote = (car: OwnedCar): string => CONDITION_SPEC[car.condition].name
   + (car.owed ? ' · DAMAGED' : '') + ' · OFFER '
-  + pounds(offerFor(car));
+  + pounds(offerFor(car, tradeBonus()));
 
 /**
  * SELL: your cars, each a row with a buyer's offer; a tap opens the offer.
@@ -363,7 +379,7 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
   const engine = engineClassLine(car.carId, car.levels);
   if (engine) addElement(box, 'span', engine, 'fclass');
-  const offer = offerFor(car), money = saveOf().money;
+  const offer = offerFor(car, tradeBonus()), money = saveOf().money;
   if (car.owed) {
     sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));
     sumLine(box, 'REPAIRS IT OWES', pounds(car.owed));

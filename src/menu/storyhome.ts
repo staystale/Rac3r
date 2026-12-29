@@ -62,7 +62,11 @@ let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
   const mine = held!;
-  return { view: (homeId) => viewHome(menu, homeId), home: () => {
+  const movedIn = () => changeScene(menu, () => {
+    renderHome(menu);
+    veilUntilPainted(menu);
+  });
+  return { view: (homeId) => viewHome(menu, homeId), movedIn, home: () => {
     renderHome(menu);
     tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };

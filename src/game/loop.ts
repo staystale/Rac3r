@@ -37,6 +37,7 @@ import {
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
 import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts';
+import { talkNow } from '../story/chaltalk.ts';
 import { missionWaitsForCards, syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepDriftRun } from './driftqual.ts';
@@ -49,6 +50,7 @@ import { isHomeLevel } from '../story/homes.ts';
 import type { Tractor } from '../physics/trailer.ts';
 import type { HudGame } from '../hud/hudtypes.ts';
 import type { ReportFrame } from '../ui/report.ts';
+import { sendRacePartial } from '../ui/reportrace.ts';
 
 // 5 -> 12 (high-speed judder). MEASURED: frames over ~42 ms hit the 5-step cap and
 // THREW AWAY sim time, so the car fell behind real time and hitched (drawn car vs a smooth path:
@@ -317,6 +319,8 @@ export function drawMeter(frame: Frame & { drawT0: number }) {
  */
 function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
   const gpu = shared.renderer.gpuCounts || { uploads: 0, mipmaps: 0 };
+  // (a race left for the menu is posted as far as it went)
+  sendRacePartial(true);
   const taps = takeMenuTaps();
   const row: ReportFrame = [frame.frameMs, frame.meterSim, draw, game.stepsLastFrame, tiles,
     slide, shared.renderer.PPM, gpu.uploads - (shared.meterUploads || 0),
@@ -377,6 +381,19 @@ export function renderFrame(frame: Frame) {
 }
 
 /**
+ * The teacher's, examiner's or instructor's box, and (?chaltalk) the challenger's in it.
+ * @param view the renderer
+ */
+function drawSay(view: typeof shared.renderer): void {
+  if (!(FIX.tcexaminer || FIX.instructor || FIX.advlicence || FIX.chaltalk)) return;
+  const talk = FIX.chaltalk ? talkNow(!game.start.on || game.start.green) : null;
+  const mission = examinerLine();
+  shared.guide.say(view.ctx, mission ?? talk?.text ?? null,
+    mission === null && talk ? talk.name : examinerTitle(),
+    shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
+}
+
+/**
  * One animation frame: input, the fixed-step sim, audio, then the draw.
  * @param now the requestAnimationFrame timestamp in ms
  */
@@ -426,10 +443,7 @@ export function loop(now: number) {
   const view = shared.renderer;
   shared.guide.draw(view.ctx, game, shared.hud.layout(view.W, view.H), view.W, view.H, wallDt,
     view);
-  if (FIX.tcexaminer || FIX.instructor || FIX.advlicence) {
-    shared.guide.say(view.ctx, examinerLine(), examinerTitle(),
-      shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
-  }
+  drawSay(view);
   // one car sprite built since read back now, not in the frames of the crash that dents it
   // (render/spritepixels.ts); counted with the texture warm-up in the phone report
   const readT0 = performance.now();

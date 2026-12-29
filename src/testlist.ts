@@ -14,7 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
+  { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
+    where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
+    try: 'Race as usual; nothing shows. The report log gets one more block with the results '
+      + '(tools/racereport.mjs prints it).',
+    wrong: 'Anything on screen or different to drive, a slower frame, a page error.' },
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
@@ -400,24 +405,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off.',
   },
   {
+    id: 'chaltalk',
+    name: 'Challenges through the lists, the challenger speaks (?chaltalk)',
+    added: '2026-12-28',
+    where: 'Story link + &challenges=1&chaltalk=1: a type\'s list, then a challenge race',
+    try: 'Challenges stand among the events in the order they open; start one: its name and a line '
+      + 'show in the teacher\'s box once the race is away.',
+    wrong: 'Challenges bunched on top, the box over the lights or the controls, one line twice.',
+  },
+  {
     id: 'streetclimb',
     name: 'One steady prize climb, street fields by rank (?streetclimb)',
     added: '2026-12-28',
     where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
-    try: 'Prizes on every tile and offer rise steadily with rep (about 840 to 87,500) with a small '
-      + 'boost at each rank mark; street fields hold your rank and the one under it.',
-    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before, a run '
-      + 'out of step with a street race, anything different with the switch off.',
+    try: 'Prizes on every tile and offer rise steadily with rep (840 to 87,500), a small boost at '
+      + 'each rank mark; street fields hold your rank and the one under it.',
+    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before.',
   },
   {
     id: 'runrep',
     name: 'Longer highway runs give more rep (?runrep)',
     added: '2026-12-28',
     where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
-    try: 'The offers on the highway card: a run of 7 km or more shows 3 rep, 11 km or more 4; '
-      + 'a short one shows what it did. Finish one: the results and the REP in the corner match.',
-    wrong: 'A long run that shows one rep and pays another, a short run giving less than before, '
-      + 'the first run changed, the pay changed, anything different with the switch off.',
+    try: 'Highway offers: a run of 7 km or more shows 3 rep, 11 km or more 4; the results match.',
+    wrong: 'A long run showing one rep and paying another, a short run giving less, pay changed.',
   },
   {
     id: 'streetraces',
@@ -784,12 +795,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];

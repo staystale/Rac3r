@@ -104,12 +104,13 @@ export function standingOffer(car: OwnedCar): number {
 /**
  * The most a car bought on a sponsor's discount may ever sell for: what was paid for it, and for
  * the parts bought since (the price paid where it was discounted, else the list price). A car or
- * part bought at full price has no record and no limit here.
+part bought at full price has no record and no limit here.
  * @param car the car
- * @returns pounds (Infinity: the car was not bought on a discount)
+ * @param key the record to read: 'car' (a discounted buy) or 'bought' (what any buy cost)
+ * @returns pounds (Infinity: there is no such record)
  */
-export function saleCap(car: OwnedCar): number {
-  const carPaid = car.paid?.car;
+export function saleCap(car: OwnedCar, key: 'car' | 'bought' = 'car'): number {
+  const carPaid = car.paid?.[key];
   if (carPaid === undefined) return Infinity;
   const came = cameWith(car);
   let total = carPaid;

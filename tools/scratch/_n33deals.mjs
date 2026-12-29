@@ -30,14 +30,14 @@ const day = storyDay(Date.now()).day, random = seededRandom(7);
 state.day = day;
 const make = (brand, entry) => O.buildOffer(random, D.rowOf(brand), entry, state, day);
 const live = (offer, extra) => ({ ...offer, kind: D.rowOf(offer.brand).kind, left: offer.length,
-  length: offer.length, signedDay: day - 4, spot: '', km: 0, feeDue: 0, earned: 0, ...extra });
+  length: offer.length, signedDay: day - 4, spot: '', km: 0, bonusDue: 0, earned: 0, ...extra });
 const street = make('dodgydave', 'D1'), wanlee = make('wanlee', 'K1:10');
 wanlee.variant = 'low';
 wanlee.value = Math.round(D.numberAtGrade(D.DEAL_TYPES.K1, wanlee.grade) / D.rowOf('wanlee').kmEvent * 100) / 100;
-const fee = (offer) => V.signingFee(REP, offer.grade, offer.brand);
+const bonus = (offer) => V.signingBonus(REP, offer.grade, offer.brand);
 const payment = V.winBaseAt(REP) * wanlee.value / 100 * 10;
-state.live = [live(street, { left: street.length - 3, earned: fee(street) + Math.round(V.eventValue(street, REP).pounds) }),
-  live(wanlee, { left: wanlee.length - 1, km: 14, earned: fee(wanlee) + Math.round(payment) })];
+state.live = [live(street, { left: street.length - 3, earned: bonus(street) + Math.round(V.eventValue(street, REP).pounds) }),
+  live(wanlee, { left: wanlee.length - 1, km: 14, earned: bonus(wanlee) + Math.round(payment) })];
 state.offers = [make('spum', 'T1'), make('vaxhaul', 'M1'), make('autograss', 'P4')];
 state.offers[1].expires = day + 1;
 state.offers[2].expires = day;

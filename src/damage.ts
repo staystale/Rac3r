@@ -29,6 +29,7 @@ import {
 } from './physics/posthit.ts';
 import { CORNER_OF_WHEEL, hasNoWheel } from './world/wheels.ts';
 import { railGive } from './world/armcodent.ts';
+import { noteRaceHit } from './ui/racerecord.ts';
 import { ripWheel, rollRipWheels, takeWheelHit, wheelShares, type WheelHit }
   from './physics/openwheel.ts';
 // the roll's crunch: a body hit's size as a crash's m/s is this base plus this per rad/s of spin
@@ -379,9 +380,13 @@ function noteContactSounds(car: DamageCar, size: number, kind: string | null,
  * Counts a step of contact (a scrape too) on the car, for the Test Centre missions' advisories.
  * @param car the car
  * @param deltaV the collision's velocity change, m/s
+ * @param hitKind what it hit
  */
-function noteTouch(car: DamageCar, deltaV: number): void {
-  if (deltaV >= SCRAPE_DV) car.dmgTouches = (car.dmgTouches || 0) + 1;
+function noteTouch(car: DamageCar, deltaV: number, hitKind: string | null): void {
+  if (deltaV < SCRAPE_DV) return;
+  car.dmgTouches = (car.dmgTouches || 0) + 1;
+  // (?racereport: the race's notebook)
+  noteRaceHit(car, hitKind);
 }
 /**
  * One resolved collision: the velocity change since (vx0, vy0) becomes a scrape or an impact.
@@ -407,7 +412,7 @@ export function hit(
   // spot it struck
   const post = takePost(car), wheelHit = takeWheelHit(car);
   const dvx = car.vx - vx0, dvy = car.vy - vy0, deltaV = Math.hypot(dvx, dvy);
-  noteTouch(car, deltaV);
+  noteTouch(car, deltaV, hitKind);
   // (a car's impulse on a trailer, which its own small speed change hides)
   const struck = takeStruck(car as never);
   const struckLoad = () => loadStruck(car as never, dvx, dvy, struck, rnd, { vx: vx0, vy: vy0 });

@@ -36,5 +36,4 @@ export function dealDriverNames(count: number, seed: number): string[] {
 export function giveDriverName(car: GameCar, name: string | undefined): void {
   if (!name) return;
   car.driverName = name;
-  car.nameWhole = !!shared.aiFront?.names;
 }

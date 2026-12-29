@@ -35,6 +35,8 @@ const TEST_CENTRE = 'testcentre';
 export interface HomeWays {
   /** ?homebuy: looks at a home (its scene and card), given its id */
   view?: (id: string) => void;
+  /** ?homebuy: you own another home now: its scene, then the hub */
+  movedIn?: () => void;
   home: () => void;
   code: () => void;
   restart: () => void;

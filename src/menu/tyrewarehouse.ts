@@ -13,8 +13,8 @@ import { storyDay } from '../story/storyday.ts';
 import { startHome } from '../story/homes.ts';
 import { ownedModels } from '../story/save.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { boughtToday, buyPartWornForRack, todaysStock } from '../story/spum.ts';
-import { buySetForRack, isRackBuy, meanWear, setPrice } from '../story/tyrebuy.ts';
+import { boughtToday, buyPartWornForRack, partWornPay, todaysStock } from '../story/spum.ts';
+import { buySetForRack, isRackBuy, meanWear, setQuote } from '../story/tyrebuy.ts';
 import { fitInfo } from '../story/tyrefit.ts';
 import { onTheCar } from './tyredata.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
@@ -81,8 +81,8 @@ function entryOf(warehouse: Warehouse): TyreEntry | null {
 }
 
 /** @returns what the picked tyre costs here */
-const priceOf = (picked: Pick): number => (picked.kind === 'new' ? 0
-  : todaysStock(storyDay().seed)[picked.place].price);
+const priceOf = (save: StorySave, picked: Pick): number => (picked.kind === 'new' ? 0
+  : partWornPay(save, todaysStock(storyDay().seed)[picked.place]).price);
 
 /** @returns how the tyre or set picked stands with your cars */
 const fitOf = (warehouse: Warehouse, tyre: string) => fitInfo(warehouse.save,
@@ -107,7 +107,8 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
   const entry = entryOf(warehouse), picked = warehouse.picked;
   if (!entry || !picked) return { words: 'BUY', locked: true };
   const fit = fitOf(warehouse, entry.tyre);
-  const price = picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked);
+  const price = picked.kind === 'new'
+    ? setQuote(warehouse.save, entry.tyre).price : priceOf(warehouse.save, picked);
   if (picked.kind === 'used' && boughtToday(warehouse.save, storyDay()).includes(picked.place)) {
     return { words: 'SOLD', locked: true };
   }
@@ -150,8 +151,9 @@ function paintTop(warehouse: Warehouse): void {
   const isToldTwice = !isTall && !!warehouse.bought && onCar.tyre === entry?.tyre;
   paintWarehouseTop(warehouse.menu, warehouse.top, { mode: picked?.kind === 'used' ? 'used'
     : 'shop', carName: carWords(warehouse.carId), money: warehouse.save.money, entry,
-  fits: true, price: !picked ? 0 : picked.kind === 'new' ? setPrice(picked.tyre)
-    : priceOf(picked), isSold: sold, isTall, fitNote: note,
+  fits: true, price: !picked ? 0 : picked.kind === 'new'
+    ? setQuote(warehouse.save, picked.tyre).price : priceOf(warehouse.save, picked),
+  isSold: sold, isTall, fitNote: note,
   hint: `${bay.words}: ${count} TYRES · TAP A STACK`,
   onCar: isToldTwice ? undefined : onCar },
   ownedModels(warehouse.save).length > 1, () => switchCar(warehouse));
@@ -297,7 +299,8 @@ function buy(warehouse: Warehouse): void {
   if (!entry || !picked) return;
   const fit = fitOf(warehouse, entry.tyre);
   if (fit.kind !== 'fits') {
-    askForRack(warehouse, entry, picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked));
+    askForRack(warehouse, entry, picked.kind === 'new'
+      ? setQuote(warehouse.save, entry.tyre).price : priceOf(warehouse.save, picked));
     return;
   }
   const isForRack = picked.kind === 'new'

@@ -4,7 +4,8 @@
 // do not. The buying itself is story/tyrebuy.ts.
 import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { startHome } from '../story/homes.ts';
-import { fitFromRack, isRackBuy, isRackFull, meanWear, sellFromRack, setPrice, setValue, setOnCar }
+import { fitFromRack, isRackBuy, isRackFull, meanWear, sellFromRack, setQuote, setValue, setOnCar,
+  tyreSellBonus }
   from '../story/tyrebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -27,7 +28,7 @@ import type { OwnedCar, StorySave } from '../story/save.ts';
  */
 export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
   { words: string; locked: boolean } {
-  const price = setPrice(tyreId), isSame = setOnCar(car).tyre === tyreId;
+  const price = setQuote(save, tyreId).price, isSame = setOnCar(car).tyre === tyreId;
   const isSpare = isRackBuy(car, tyreId);
   if (isSpare && isRackFull(save)) return { words: 'RACK FULL', locked: true };
   if (price > save.money) return { words: `${pounds(price)} · TOO DEAR`, locked: true };
@@ -73,7 +74,7 @@ function addRackRow(menu: Menu, host: HTMLElement,
   const fit = addButton(menu, row, fits ? 'FIT' : 'NO FIT', () => {
     if (fitFromRack(save, carId, index)) done(repaint);
   }, '', !fits);
-  const value = setValue(set);
+  const value = setValue(set, tyreSellBonus(save));
   const sell = addButton(menu, row, value > 0 ? `SELL +${pounds(value)}` : 'WORN OUT', () => {
     if (sellFromRack(save, index) !== null) done(repaint);
   }, '', value <= 0);
