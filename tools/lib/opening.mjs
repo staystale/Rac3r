@@ -74,6 +74,47 @@ function soloTime(make, place, lab, step, exitDist) {
 }
 
 /**
+ * One step of a car's care and its room: where its care ran, the gap to the car ahead and the
+ * room beside while in the opening.
+ * @param row the car's row
+ * @param entry the car's field entry
+ * @param field every entry
+ * @param exitDist the road distance that ends the opening
+ */
+function noteCare(row, entry, field, exitDist) {
+  const prog = entry.prog;
+  if (prog == null || prog >= exitDist) return;
+  const state = entry.drv.state, car = entry.car;
+  const back = state.fcBack || 0, aware = state.fcAware || 0;
+  if (back > 0 || aware > 0) {
+    row.care.from ??= prog;
+    row.care.to = prog;
+    row.care.backSum += back;
+    row.care.awareSum += aware;
+    row.care.n++;
+    row.care.peak = Math.max(row.care.peak, back);
+  }
+  row.saw = !!state.fcSawAccident;
+  row.atk = state.nAtk || 0;
+  const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
+  let ahead = 99;
+  for (const other of field) {
+    if (other === entry) continue;
+    const dx = other.car.x - car.x, dy = other.car.y - car.y;
+    const fwd = dx * cosH + dy * sinH, across = Math.abs(-dx * sinH + dy * cosH);
+    if (fwd > 0 && across < car.spec.wid) ahead = Math.min(ahead, fwd - car.spec.len);
+    if (Math.abs(fwd) < car.spec.len * 0.7 && across < 6) {
+      row.sideMin = Math.min(row.sideMin, across - car.spec.wid);
+    }
+  }
+  if (ahead < 20) {
+    row.gapMin = Math.min(row.gapMin, ahead);
+    row.gapSum += ahead;
+    row.gapN++;
+  }
+}
+
+/**
  * The opening's recorder.
  * @param ctx lab, startDist (the spawn road distance), field, make (entry builder), step, rankOf (rank name of a slot)
  * @returns the recorder: tick, note, contact, report
@@ -89,7 +130,8 @@ export function makeOpening(ctx) {
   const solo = field.map((entry, place) => soloTime(ctx.make, place, lab, ctx.step, exitDist));
   const rows = field.map((entry, place) => ({ place, solo: solo[place], x1: null, x2: null, end: null,
     dmg: 0, spin: [0, 0, 0, 0], off: [0, 0, 0, 0], hit: [0, 0, 0, 0], touch: [0, 0, 0, 0],
-    reset: [0, 0, 0, 0], stopped: 0, stopSince: null, stoppedNow: false }));
+    reset: [0, 0, 0, 0], care: { from: null, to: null, backSum: 0, awareSum: 0, n: 0, peak: 0 },
+    gapMin: 99, gapSum: 0, gapN: 0, sideMin: 99, atk: 0, saw: false, stopped: 0, stopSince: null, stoppedNow: false }));
   const pairs = [], lastTouch = new Map();
   let now = 0;
   const zone = (index) => (field[index].prog == null ? 0 : zoneOf(corners, field[index].prog));
@@ -111,6 +153,7 @@ export function makeOpening(ctx) {
     /** Once a step: the times the exits are passed, cars standing still, the lap-1 order. */
     tick(time) {
       now = time;
+      field.forEach((entry, index) => noteCare(rows[index], entry, field, exitDist));
       field.forEach((entry, index) => {
         const row = rows[index], prog = entry.prog;
         if (prog == null) return;

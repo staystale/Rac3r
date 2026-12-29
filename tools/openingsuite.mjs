@@ -22,6 +22,7 @@ for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS
 const runOne = (job) => new Promise((resolve) => {
   const env = { ...process.env, OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
     UNTIL: LAPS === '1' ? 'lead1' : '' };
+  if (process.env.RANKMIX) delete env.RANKSTOP;
   execFile('node', ['tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
     const text = (out || '').split('\n').find((each) => each.startsWith('OPEN '));
@@ -95,10 +96,14 @@ function perRank(digests) {
     const bad = cars.map(({ row }) => zones(row, 'spin') + zones(row, 'off') + zones(row, 'reset'));
     const best = cars.map(({ drive }) => Math.min(...drive.laps)).filter(Number.isFinite);
     const lapMean = cars.map(({ drive }) => mean(drive.laps)).filter(Number.isFinite);
+    const care = cars.filter(({ row }) => row.care.n > 0);
+    const careText = care.length ? ` | care ${care.length}/${cars.length} from ${fix(mean(care.map(({ row }) => row.care.from)), 0)} to ${fix(mean(care.map(({ row }) => row.care.to)), 0)} m, back ${fix(mean(care.map(({ row }) => row.care.backSum / row.care.n)), 2)} peak ${fix(mean(care.map(({ row }) => row.care.peak)), 2)} aware ${fix(mean(care.map(({ row }) => row.care.awareSum / row.care.n)), 2)}, saw ${cars.filter(({ row }) => row.saw).length}` : ' | care none';
+    const gaps = cars.filter(({ row }) => row.gapN > 0);
+    const gapText = ` | gap ahead mean ${fix(mean(gaps.map(({ row }) => row.gapSum / row.gapN)), 2)} min ${fix(mean(gaps.map(({ row }) => row.gapMin)), 2)} m, beside min ${fix(mean(cars.map(({ row }) => row.sideMin)), 2)} m, attacks ${fix(mean(cars.map(({ row }) => row.atk)), 2)}`;
     out.push(`    ${rank.padEnd(8)} cars ${String(cars.length).padStart(3)} | lost s ${fix(mean(lost), 2)}`
       + ` | spin+off+reset per car ${fix(mean(bad), 2)}`
       + ` | touches per car ${fix(mean(cars.map(({ row }) => zones(row, 'touch'))), 2)}`
-      + (best.length ? ` | best lap ${fix(mean(best), 2)} mean lap ${fix(mean(lapMean), 2)}` : ''));
+      + careText + gapText + (best.length ? ` | best lap ${fix(mean(best), 2)} mean lap ${fix(mean(lapMean), 2)}` : ''));
   }
   return out.join('\n');
 }
