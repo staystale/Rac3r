@@ -314,7 +314,6 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const jCap = Math.min(jokerStep(drv, car, ctx, path, nearIdx, lap, laps), capOf(ctx),
     pitWant.cap, park.cap);
   ({ path, nearIdx, prof } = afterSwitch(drv, spec, { path, nearIdx, prof }));
-
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
