@@ -76,8 +76,7 @@ export function refreshMinimap() {
  */
 function hudActions() {
   const hud = shared.hud, mode = shared.aiDiff;
-  // the minimap and its bar; the track temperature gauge (the minimap's rule per mode) and the
-  // units
+  // the minimap and its bar; the track temperature gauge (the minimap's rule per mode); the units
   const mapItems = () => [
     { id: 'minimap', label: 'MINIMAP', ...minimapSetting(mode) },
     { id: 'progress', label: 'PROGRESS BAR', on: progressSetting(mode), locked: false },
