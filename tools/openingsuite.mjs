@@ -2,7 +2,7 @@
 // parallel: runs tools/aifieldcheck.mjs OPENING=1 and prints, per set-up, the first lap up to the
 // exit of the second real corner (incidents by zone, time lost to a clear run, places moved,
 // damage) and per rank. The switches of the child runs come from this process's environment.
-// CARS=a,b LIMITS=10,10,10,10 ROLLS=1 TRACE=1 as tools/aifieldcheck.mjs (race limits, rolls, traces)
+// TRACE=1 prints, per set-up, the road leavings by cause and zone and each roll. CARS=a,b LIMITS=10,10,10,10 ROLLS=1 TRACE=1 as tools/aifieldcheck.mjs (race limits, rolls, traces)
 // TRACKS=snotterton-100,thruston COUNTS=7,20 STOPS=0,5,10 SEEDS=1,2,3 DIFF=4 CAR=hatch-rwd LAPS=1
 //   [OUT=file.json] [PAR=4] node tools/openingsuite.mjs
 import { execFile } from 'node:child_process';
@@ -20,6 +20,7 @@ for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS
   }
 }
 
+const traces = [];
 const runOne = (job) => new Promise((resolve) => {
   const env = { ...process.env, RSEED: String(job.seed), OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
     UNTIL: LAPS === '1' ? 'lead1' : '' };
@@ -27,6 +28,11 @@ const runOne = (job) => new Promise((resolve) => {
   execFile('node', ['--import', './tools/lib/seedmath.mjs', 'tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
     const text = (out || '').split('\n').find((each) => each.startsWith('OPEN '));
+    // (TRACE=1: the runs' TRACE lines, kept for the summary at the end)
+    for (const each of (out || '').split('\n').filter((row) => row.startsWith('TRACE '))) {
+      const [, kind, json] = each.match(/^TRACE (\w+) (.*)$/);
+      traces.push({ job, kind, ...JSON.parse(json) });
+    }
     resolve({ job, result: text ? JSON.parse(text.slice(5)) : null,
       error: text ? null : String(error).slice(0, 300) });
   });
@@ -111,6 +117,21 @@ function perRank(digests) {
   return out.join('\n');
 }
 
+/** TRACE=1: the road leavings by zone and cause (per race), the first car of each, and the rolls. */
+function printTraces(list, runs) {
+  const first = runs[0], zone = (prog) => (prog < first.corners[0].start ? 'runup' : prog < first.corners[0].end ? 'c1'
+    : prog < first.exitDist ? 'c1-c2' : 'later');
+  const races = runs.length, table = {};
+  for (const one of list.filter((each) => each.kind === 'OFF')) {
+    const key = zone(one.prog) + ' ' + one.cause;
+    table[key] = (table[key] || 0) + 1;
+  }
+  console.log('ROAD LEAVINGS per race (all, >0.5 m past the edge, to 40 s) by zone and cause: '
+    + Object.entries(table).sort().map(([key, count]) => key + ' ' + fix(count / races, 2)).join(' | '));
+  const rolls = list.filter((each) => each.kind === 'ROLL');
+  console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');
+  for (const roll of rolls) console.log('  ' + JSON.stringify({ ...roll, job: roll.job.seed }));
+}
 const done = [];
 for (let at = 0; at < jobs.length; at += PAR) {
   done.push(...await Promise.all(jobs.slice(at, at + PAR).map(runOne)));
@@ -136,6 +157,7 @@ for (const [key, group] of groups) {
   console.log(`    zones (run-up / corner 1 / to corner 2 exit) per race: touches ${zoneMean((one) => one.touchZone)}, big hits ${zoneMean((one) => one.hitZone)}; drive ms ${fix(mean(group.map((one) => one.driveMs)), 0)}, loop s ${fix(mean(group.map((one) => one.wallS)), 1)}`);
   console.log(perRank(group));
 }
+if (process.env.TRACE) printTraces(traces, digests);
 const all = [...groups.values()].flat();
 console.log(line('ALL', all));
 console.log(perRank(all));
