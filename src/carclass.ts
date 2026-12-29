@@ -351,6 +351,7 @@ export const classBeforeFit = (carId: string): CarClass | undefined =>
 function moveFitted(classes: CarClass[]): CarClass[] {
   if (!FIX.classfit) return classes;
   for (const [carId, [type, band]] of Object.entries(CLASSFIT_MOVES)) {
+    if ((process.env.N46_SKIP ?? '').split(',').includes(carId)) continue;
     const from = classes.find((each) => each.family === 'road' && each.cars.includes(carId));
     const target = classes.find((each) => each.family === 'road' && each.type === type
       && each.band === band);
