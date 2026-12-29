@@ -29,7 +29,16 @@ const report = await page.evaluate(([levelId, ai, laps]) => new Promise(async (d
   game.input.update = () => driver.drive(game.car);
   const decks = game.level.props.filter((prop) => prop.kind === 'drawbridge');
   const nearDeck = (car) => decks.some((deck) => Math.hypot(car.x - deck.x, car.y - deck.y) < 9);
-  const events = [], slow = new Map(), air = new Map(), seen = new Set();
+  const events = [], slow = new Map(), seen = new Set(), prog = new Map(), done_ = new Map();
+  const pts = game.level.subtrack.pts;
+  const along = (car) => {
+    let best = 0, gap = Infinity;
+    for (const point of pts) {
+      const away = Math.hypot(point.x - car.x, point.y - car.y);
+      if (away < gap) [best, gap] = [point.dist, away];
+    }
+    return best;
+  };
   const started = performance.now(), total = game.level.subtrack.totalDist;
   const timer = setInterval(() => {
     const cars = [['player', game.car], ...game.ai.map((entry, i) => ['ai' + i, entry.car])];
@@ -45,11 +54,18 @@ const report = await page.evaluate(([levelId, ai, laps]) => new Promise(async (d
       } else slow.set(name, 0);
       if ((car.air || 0) > 0.45 && nearDeck(car)) flag('THROWN');
     }
-    const lapsNow = cars.map(([name, car]) => (car.lap ?? 0));
-    if (game.finished || performance.now() - started > 780000) {
+    for (const [name, car] of cars) {
+      const at = along(car), before = prog.get(name);
+      if (before !== undefined && before > total * 0.8 && at < total * 0.2) {
+        done_.set(name, (done_.get(name) || 0) + 1);
+      }
+      prog.set(name, at);
+    }
+    const finishers = cars.filter(([name]) => (done_.get(name) || 0) >= laps).length;
+    if (finishers >= cars.length * 0.85 || performance.now() - started > 780000) {
       clearInterval(timer);
-      done({ events, seconds: +CLOCK.globalS.toFixed(0), finished: !!game.finished,
-        lapsOf: Object.fromEntries(cars.map(([name, car]) => [name, car.lap ?? null])), total });
+      done({ events, seconds: +CLOCK.globalS.toFixed(0), cars: cars.length, finishers,
+        lapsOf: Object.fromEntries(cars.map(([name]) => [name, done_.get(name) || 0])), total });
     }
   }, 500);
 }), [id, AI, LAPS]);
