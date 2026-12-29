@@ -29,10 +29,13 @@ for (const key of KEYS) {
       const p = pts[best], q = pts[(best + 1) % pts.length];
       return [p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x)];
     };
-    const deck = trackKey === 'b' ? at(-24.3, -75) : [0, 12, -Math.PI / 2];
+    // (B's best place is its north deck; A and C show their own road at the start line, the gantry
+    // ahead, the grid's pole spot)
+    const sp = level.spawn;
+    const deck = trackKey === 'b' ? at(-24.3, -75) : [sp.x, sp.y, sp.heading];
     const traps = (level.zones || []).filter((zone) => zone.surface.id === 'gravel' && zone.rot);
     const trap = traps[Math.min(traps.length - 1, Math.floor(traps.length / 3))];
-    return [['1-deck', ...deck], ...(trap ? [['2-bend', ...at(trap.x, trap.y)]] : [])];
+    return [[trackKey === 'b' ? '1-deck' : '1-start', ...deck], ['3-gate', 0, 12, -Math.PI / 2], ...(trap ? [['2-bend', ...at(trap.x, trap.y)]] : [])];
   }, key);
   for (const [label, x, y, heading] of spots) {
     await page.evaluate(([px, py, head]) => {
