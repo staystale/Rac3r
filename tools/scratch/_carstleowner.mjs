@@ -32,7 +32,11 @@ for (const key of KEYS) {
     // (B's best place is its north deck; A and C show their own road at the start line, the gantry
     // ahead, the grid's pole spot)
     const sp = level.spawn;
-    const deck = trackKey === 'b' ? at(-24.3, -75) : [sp.x, sp.y, sp.heading];
+    const gantry = level.props.find((prop) => prop.kind === 'gantry');
+    // (6 m before the gantry, so its legs, the chequered line and the kerbs are in the picture)
+    const start = [gantry.x - Math.cos(sp.heading) * 6, gantry.y - Math.sin(sp.heading) * 6,
+      sp.heading];
+    const deck = trackKey === 'b' ? at(-24.3, -75) : start;
     const traps = (level.zones || []).filter((zone) => zone.surface.id === 'gravel' && zone.rot);
     const trap = traps[Math.min(traps.length - 1, Math.floor(traps.length / 3))];
     return [[trackKey === 'b' ? '1-deck' : '1-start', ...deck], ['3-gate', 0, 12, -Math.PI / 2], ...(trap ? [['2-bend', ...at(trap.x, trap.y)]] : [])];
