@@ -176,7 +176,7 @@ async function renderSirenPass(): Promise<number[]> {
   const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
   const loop = await grabSound(ctx, SOUND_BASE, manifest.siren.file);
   const voices = buildSirens(ctx, ctx.destination, loop);
-  const spots = [{ isOn: true, dx: 0, dy: 0 }, { isOn: false, dx: 0, dy: 0 }];
+  const spots = [{ isOn: true, dx: 0, dy: 0, level: 1 }, { isOn: false, dx: 0, dy: 0, level: 1 }];
   for (let time = 0; time < seconds; time += 1 / 60) {
     spots[0].dx = (time - seconds / 2) * SIREN_PASS_MPS;
     spots[0].dy = SIREN_PASS_LANE_M;

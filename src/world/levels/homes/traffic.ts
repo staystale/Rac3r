@@ -20,6 +20,10 @@ export interface HomeTraffic {
   /** s a car stays out of view between visits, the least and the most (unset: none, it comes
    * round every lap) */
   visitGapS?: [number, number];
+  /** the chance that a visit is followed by a police car passing (ai/roamCop.ts) and its siren's
+   * share of the chase siren's level (unset: no police) */
+  policeShare?: number;
+  copSirenScale?: number;
 }
 
 // m/s: 20 and 30 mph, the pace a street is driven at (a cul-de-sac's is slower: PASSERS)
@@ -39,20 +43,23 @@ const WHITE_VANS = ['fjord-connectt', 'transfit-van', 'transfit-custom', 'sprint
 export const PASSERS: Record<string, HomeTraffic> = {
   caravan: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11',
     'nissun-mikra13', 'pugoat-106', 'renolt-twingo1', 'vaxhaul-vectrah', 'renolt-lagoona',
-    'fjord-mondayo', 'fjord-connectt', 'routemonster'] },
+    'fjord-mondayo', 'fjord-connectt', 'routemonster'], moving: 2, policeShare: 1 / 13,
+    copSirenScale: 0.6 },
   flat: { carIds: ['fjord-kar', 'renolt-cleo12', 'fjord-fiestah', 'fyat-uno11', 'nissun-mikra13',
     'pugoat-106', 'renolt-twingo1', 'citrone-zx16v', 'vaxhaul-vectrah', 'renolt-lagoona',
-    'fjord-mondayo', 'fjord-connectt', 'routemonster'] },
+    'fjord-mondayo', 'fjord-connectt', 'routemonster'], moving: 2, policeShare: 1 / 13,
+    copSirenScale: 0.45 },
   terrace: { carIds: ['fyat-uno11', 'pugoat-106', 'fjord-fokuss', 'madza-free', 'pugoat-306est',
     'pugoat-406est', 'fjord-mondayoest', 'folks-passatt20', 'volvoh-240folk', 'citrone-berlingoh',
-    'fjord-connectt', 'vaxhaul-vivarro', 'routemonster'], keepLeftM: 0 },
+    'fjord-connectt', 'vaxhaul-vivarro', 'routemonster'], keepLeftM: 0,
+    visitGapS: [20, 35], policeShare: 1 / 13, copSirenScale: 0.3 },
   semi: { carIds: ['renolt-cleo5', 'coarsa-f', 'fjord-fokuss', 'kiya-seed', 'gulf-mk2',
     'pollo-gti6c', 'novice-gte', 'hiyundai-velostar', 'octayevia-mk3', 'civvic-tourer',
     'fyat-tiposw', 'estate-4x4', 'cashcow-j11', 'sportsage-ql', 'citrone-berlingoh',
-    'transfit-custom'], paceMps: [6.7, 8.9] },
+    'transfit-custom'], paceMps: [6.7, 8.9], visitGapS: [60, 90] },
   detached: { carIds: ['bmv-g20', 'bmv-em5', 'mershady-aye', 'tesla-m3', 'levvorg-gt',
     'toyoter-chasah', 'octayevia-mk3', 'lend-discoverer', 'strange-l322', 'sportsage-ql',
-    'cashcow-j11', 'toyoter-gt86', 'nissun-350zed'] },
+    'cashcow-j11', 'toyoter-gt86', 'nissun-350zed'], visitGapS: [150, 210] },
 };
 
 /**
@@ -75,7 +82,7 @@ export function homeLearners(traffic: HomeTraffic): Learners {
   return {
     carIds: traffic.carIds, plateShare: 0, paceMps: traffic.paceMps ?? PACE_MPS,
     moving: [traffic.moving ?? 1, traffic.moving ?? 1], visitGapS: traffic.visitGapS,
-    parkShare: 0,
+    policeShare: traffic.policeShare, copSirenScale: traffic.copSirenScale, parkShare: 0,
     waitS: [600, 900], selfWakeShare: 0, wakeAfterS: [600, 900], keepLeftM: traffic.keepLeftM,
     paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },

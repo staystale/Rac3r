@@ -35,12 +35,17 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       try { cb(now); } finally { window.__work.push(performance.now() - began); }
     });
   }, store);
-  if (process.env.MOVING || process.env.GAP) {
+  if (process.env.MOVING || process.env.GAP || process.env.POLICE) {
     await context.route('**/homes/traffic.ts*', async (route) => {
       const res = await route.fetch();
-      const gap = process.env.GAP && process.env.GAP !== '0' ? '[' + process.env.GAP + ']' : 'undefined';
-      const body = (await res.text()).replace(/moving: \[[^\]]*\],\s*visitGapS: [^,]*,/,
-        `moving: [${process.env.MOVING || 1}, ${process.env.MOVING || 1}], visitGapS: ${gap},`);
+      const env = process.env;
+      const moving = env.MOVING ? `[${env.MOVING}, ${env.MOVING}]` : '[traffic.moving ?? 1, traffic.moving ?? 1]';
+      const gap = env.GAP ? (env.GAP === '0' ? 'undefined' : '[' + env.GAP + ']') : 'traffic.visitGapS';
+      let body = (await res.text()).replace(/moving: \[[^\]]*\],\s*visitGapS: [^,]*,/,
+        `moving: ${moving}, visitGapS: ${gap},`);
+      if (env.POLICE) {
+        body = body.replace(/policeShare: [^,]*,/, `policeShare: ${process.env.POLICE},`);
+      }
       await route.fulfill({ response: res, body });
     });
   }
@@ -107,6 +112,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
         closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
         stats: world ? { holds: world.stats.holds, putBacks: world.stats.stuckPutBacks,
           yields: world.stats.yields, wakes: world.stats.wakes } : null,
+        cops: world.cop ? { visits: world.cop.visits, made: world.cop.cops } : null,
         frames: work.length, meanMs: +(work.reduce((a, b) => a + b, 0) / work.length).toFixed(2),
         p95Ms: +work[Math.floor(work.length * 0.95)].toFixed(2) });
     }, seconds * 1000);

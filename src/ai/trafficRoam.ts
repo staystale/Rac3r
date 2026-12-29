@@ -13,6 +13,7 @@ import { aheadCap, parkMarked, parkStateOf, planPark, startParkIn } from './driv
 import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import { isResting } from './roamRest.ts';
+import { stepCop } from './roamCop.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
 import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYield }
@@ -478,6 +479,22 @@ function farthestNode(graph: RoadGraph, draw: () => number, placed: { x: number;
 }
 
 /**
+ * A place for a passing police car: a road point far from you and every car, and the way along.
+ * @param world the roaming traffic
+ * @param player where you are
+ * @returns the place, or null
+ */
+function copSpot(world: RoamWorld, player: { x: number; y: number }):
+  { x: number; y: number; heading: number } | null {
+  const placed = [player, ...world.cars.map((roam) => roam.car)];
+  const node = farthestNode(world.graph, world.draw, placed);
+  const edge = node?.out.find((out) => !out.link);
+  if (!node || !edge) return null;
+  const next = world.graph.nodes[edge.to];
+  return { x: node.x, y: node.y, heading: Math.atan2(next.y - node.y, next.x - node.x) };
+}
+
+/**
  * Starts the roaming traffic of a level (none without Level.learners): its cars spread over the
  * roads, clear of where you start.
  * @param ctx the traffic
@@ -543,6 +560,7 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle,
   if (!world) return;
   beginLod(world, ctx, player, visible);
   world.clock += dt;
+  stepCop(ctx, world, player, visible, copSpot);
   const cars = world.scratch;
   cars.length = 0;
   cars.push(player, ...ctx.cars);

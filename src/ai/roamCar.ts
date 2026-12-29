@@ -43,6 +43,20 @@ export interface RoamCar {
   // the clock a rest out of view lasts to (Learners.visitGapS), and whether it was in view
   restUntil: number;
   wasInView: boolean;
+  // a police car passing (ai/roamCop.ts), and whether a visit was in view
+  isCop: boolean;
+  visitSeen: boolean;
+}
+
+/** The passing police's state: visits counted, whether the last passer was police, one due. */
+export interface CopState {
+  visits: number;
+  cops: number;
+  lastWasCop: boolean;
+  pending: boolean;
+  car: RoamCar | null;
+  seen: boolean;
+  bornAt: number;
 }
 
 /** What the tools read of the roaming traffic. */
@@ -96,6 +110,8 @@ export interface RoamWorld {
   // the legs that may still be chosen this step (a leg is a route search: 30 cars all
   // choosing in one frame at the start stalled it)
   legBudget: number;
+  // the passing police (ai/roamCop.ts)
+  cop?: CopState;
 }
 
 /**
@@ -131,7 +147,7 @@ export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehi
   return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
     vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
     blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0,
-    restUntil: 0, wasInView: false };
+    restUntil: 0, wasInView: false, isCop: false, visitSeen: false };
 }
 
 /**

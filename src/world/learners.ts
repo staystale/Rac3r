@@ -34,6 +34,11 @@ export interface Learners {
   // comes into view again (a quiet street: the road is a loop, so without it a car comes round
   // every lap)
   visitGapS?: [number, number];
+  // (optional) the chance that a car's visit is followed by a police car passing (it only drives
+  // by: lights, a siren and a higher pace; never two in a row), and its siren level, 0..1, of
+  // the chase siren's
+  policeShare?: number;
+  copSirenScale?: number;
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
 }
