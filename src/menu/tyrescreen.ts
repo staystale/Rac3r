@@ -165,8 +165,8 @@ function simpleViewOf(screen: Screen, list: TyreEntry[]): SimpleView {
     carId: screen.carId }, entry);
   const brand = TYRE_BRANDS.find((each) => each.id === screen.brand);
   const rack = screen.save?.rack?.length ?? 0;
-  const main = { ...buttons[0], words: screen.mode === 'rack' && !buttons[0].locked ? 'FIT THESE'
-    : buttons[0].words.replace(' ✓', '') };
+  const isFit = screen.mode === 'rack' && (!entry || !buttons[0].locked);
+  const main = { ...buttons[0], words: isFit ? 'FIT THESE' : buttons[0].words.replace(' ✓', '') };
   return { model, words: { place: entry ? `${screen.index + 1} OF ${list.length}` : '',
     count: screen.mode === 'rack' && screen.save ? `${rack} OF ${startHome().rack} SETS`
       : undefined },
