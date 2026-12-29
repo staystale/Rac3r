@@ -216,14 +216,14 @@ if (!FIX.ownlimits) {
 // stock levels, never a build outside the class, no build over the event's target figure, the four
 // stats within two levels of each other, a season entered before them finished under the old ones
 if (FIX.ownlimits) {
-  const { targetOf, paceWordsOf } = await import('../src/story/ownlimits.ts');
+  const { targetOf, paceWordsOf, reachOf } = await import('../src/story/ownlimits.ts');
   const { groundOf, paceFigure, partsWorth } = await import('../src/story/carpace.ts');
   const { specAt } = await import('../src/seriesspec.ts');
   const { frontOf } = await import('../src/story/frontrunners.ts');
   const { followOldSeasons } = await import('../src/story/events.ts');
   const figure = (id, levels, ground) => paceFigure(id, specAt(id, levels)?.kwPerTonne ?? NaN,
     ground) * partsWorth(id, levels, ground);
-  let cars = 0, under = 0, outside = 0, over = 0, apart = 0, shut = 0, differ = 0, tops = 0;
+  let cars = 0, high = 0, under = 0, outside = 0, over = 0, apart = 0, shut = 0, differ = 0, tops = 0;
   for (const event of events) {
     const ground = groundOf(event), target = targetOf(event), front = frontOf(event, 1, 0, event.rep);
     for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
@@ -233,6 +233,9 @@ if (FIX.ownlimits) {
       const top = { ...stock };
       for (const stat of LIMIT_STATS) top[stat] = Math.max(stock[stat], limit[stat]);
       if (LIMIT_STATS.some((stat) => limit[stat] < stock[stat] || limit[stat] > LEVEL_MAX)) under++;
+      const reach = reachOf(event);
+      if (reach && LIMIT_STATS.some((stat) => limit[stat] > Math.max(stock[stat],
+        Math.min(LEVEL_MAX, stock[stat] + reach.most)))) high++;
       const isStockIn = fitsBracket(event, id, stock);
       if (isStockIn && !fitsEvent(event, id, stock)) shut++;
       if (isStockIn && !fitsBracket(event, id, top)) outside++;
@@ -248,6 +251,8 @@ if (FIX.ownlimits) {
     }
   }
   check('own limits: never under stock, never past the top level', cars > 0 && !under, cars + ' cars');
+  check('own limits: before rep 750 no car is over its MOST levels over its own stock', !high,
+    high + ' cars');
   check('own limits: a stock car of the class is never refused', !shut, shut + ' shut out');
   check('own limits: the build at the limits is still of the class', !outside, outside + ' out');
   check('own limits: no build over the event\'s target figure', !over, over + ' over');
