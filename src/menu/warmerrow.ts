@@ -16,10 +16,10 @@ export function addWarmerRow(menu: Menu, panel: HTMLElement): void {
   const row = addElement(panel, 'div', '', 'row');
   const label = addElement(row, 'div', 'WARMERS');
   label.style.cssText = 'width:120px;font-size:12px;align-self:center';
-  const off = addButton(menu, row, 'OFF', () => choose(false));
-  const on = addButton(menu, row, 'ON', () => choose(true));
+  const offButton = addButton(menu, row, 'OFF', () => choose(false));
+  const onButton = addButton(menu, row, 'ON', () => choose(true));
   const paint = () => {
-    off.classList.toggle('on', !testWarmersOn());
+    offButton.classList.toggle('on', !testWarmersOn());
     on.classList.toggle('on', testWarmersOn());
   };
   const choose = (isOn: boolean) => {

@@ -76,6 +76,17 @@ function rivalWarm(event: StoryEvent, place: number): boolean {
 }
 
 /**
+ * The heat your own car starts at: the warmer you bought, or the one an event provides.
+ * @param event the event the race is a round of, if any
+ * @returns degrees C, or undefined (no warmer)
+ */
+function yourHeat(event: StoryEvent | undefined): number | undefined {
+  const own = storyStore().save?.warmer;
+  if (own !== undefined) return own;
+  return event && eventGivesWarmers(event.rep) ? suitingHeat(game.car.spec) : undefined;
+}
+
+/**
  * Puts the grid's warm tyres on, as a race is laid out (after the cars are reset on their
  * places).
  */
@@ -83,17 +94,10 @@ export function warmTheGrid(): void {
   if (!FIX.tyrewarmer || game.openTrack) return;
   const run = storyRunNow(), hasGrid = game.ai.length > 0 || !!game.aiDone?.length;
   if (run ? !hasGrid : !testGrid) return;
-  const event = eventNow(), save = run ? storyStore().save : null;
-  if (run && save) {
-    const own = save.warmer ?? (event && eventGivesWarmers(event.rep)
-      ? suitingHeat(game.car.spec) : undefined);
-    if (own !== undefined) heatTyres(game.car, own);
-  } else if (testGrid) {
-    heatTyres(game.car, suitingHeat(game.car.spec));
-  }
+  const event = eventNow(), you = run ? yourHeat(event) : suitingHeat(game.car.spec);
+  if (you !== undefined) heatTyres(game.car, you);
   for (const { car } of game.ai) {
-    if (run ? event && rivalWarm(event, car._dealIx ?? 0) : testGrid) {
-      heatTyres(car, suitingHeat(car.spec));
-    }
+    const isWarm = run ? !!event && rivalWarm(event, car._dealIx ?? 0) : testGrid;
+    if (isWarm) heatTyres(car, suitingHeat(car.spec));
   }
 }
