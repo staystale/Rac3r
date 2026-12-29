@@ -109,7 +109,7 @@ export function reachOf(event: StoryEvent): { over: number; most: number } | nul
   const high = rows[next < 0 ? rows.length - 1 : next], low = rows[next - 1] ?? high;
   const span = high.rep - low.rep;
   const along = span > 0 ? Math.min(1, (event.rep - low.rep) / span) : 1;
-  const step = (from: number, to: number) => Math.round(from + (to - from) * along)
+  const step = (from: number, until: number) => Math.round(from + (until - from) * along)
     + (event.boost ?? 0);
   return { over: step(low.over, high.over), most: step(low.most, high.most) };
 }
