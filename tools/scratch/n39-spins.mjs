@@ -25,12 +25,12 @@ if (process.env.SPINS) for (const row of rows) {
     const id = car.id.split('#')[0], m = models[id] || (models[id] = { cars: 0, spins: 0, sec: 0, touched: 0, ratio: [], over: 0 });
     m.cars++; m.spins += car.spins; m.sec += car.secRace || 0; m.ratio.push(car.ratio || 0); m.over += car.overT || 0;
   }
-  for (const e of row.run.spinEvents) if (e.touch) models[e.car.split('#')[0]].touched++;
+  for (const e of row.run.spinEvents || []) if (e.touch) models[e.car.split('#')[0]].touched++;
   for (const [id, m] of Object.entries(models)) {
     console.log(id.padEnd(16), 'cars', m.cars, 'spins', m.spins, 'race s', m.sec.toFixed(0), 'spins/car-min', (m.spins / (m.sec / 60 || 1)).toFixed(2),
       'touched<2s', m.touched, 'speed/plan', mean(m.ratio).toFixed(3), 'over5% s/car', (m.over / m.cars).toFixed(1));
   }
   const places = {};
-  for (const e of row.run.spinEvents) places[(Math.floor(e.corner * 20) / 20).toFixed(2)] = (places[(Math.floor(e.corner * 20) / 20).toFixed(2)] || 0) + 1;
+  for (const e of row.run.spinEvents || []) places[(Math.floor(e.corner * 20) / 20).toFixed(2)] = (places[(Math.floor(e.corner * 20) / 20).toFixed(2)] || 0) + 1;
   console.log('spin places (lap share): ' + Object.entries(places).sort().map(([k, v]) => `${k}:${v}`).join(' '));
 }
