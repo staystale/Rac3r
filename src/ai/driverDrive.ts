@@ -23,7 +23,7 @@ import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { careBrakeCut, carePace, openingCare } from "./firstcorner.ts";
+import { openingCare } from "./firstcorner.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -284,10 +284,7 @@ function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearId
  */
 function planOn(drv: Drv, path: AiPath, spec: AiCar["spec"]) {
   const { main, traits } = drv;
-  const kBrake = planBrakeOf(path, traits);
-  const cut = kBrake === undefined ? 0 : careBrakeCut(drv.state);
-  return profileOf(path, spec, main, kBrake === undefined ? kBrake : kBrake - cut, traits.paceK,
-    traits.tipShare);
+  return profileOf(path, spec, main, planBrakeOf(path, traits), traits.paceK, traits.tipShare);
 }
 
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
@@ -341,7 +338,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
     path === main ? drv.line.hw - 1 : 1);
-  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx) * carePace(state);
+  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx);
   latT += cool.lat + pitWant.lat;
 
   const traffic = trafficStep(drv, car, ctx, path, nearIdx, idx, speed, dt, lineOff, startK,

@@ -54,10 +54,9 @@ const POINTS = process.env.RANKSTOP == null ? null : (() => {
 const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 1)[0]), kinds: POINTS.map((point) => ({ own: { ...climbDials(+d, point), spread: OWN_SPREAD } })) });
 // CARS=a,b,c: the cars of the field by place (cycled); LIMITS=e,b,s,d: the Test setup's race limits, every rival built up
 // under them as the game does (game/testlimits.ts limitedBuildFor); ROLLS=1: rolls and the two-wheel state are stepped;
-// TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
+// NOPLANGRIP=1: the plan ignores the suspension's grip. TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
 const CARS = process.env.CARS ? process.env.CARS.split(',') : null;
 const LIMITS = process.env.LIMITS ? Object.fromEntries(['engine', 'body', 'suspension', 'drivetrain'].map((stat, at) => [stat, +process.env.LIMITS.split(',')[at]])) : null;
-if (process.env.FCDIAL) globalThis.__FCDIAL = process.env.FCDIAL;
 const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE, TRACE_FULL = !!process.env.TRACEFULL;
 const { rolling, tripCheck, stepRoll, clearPendingRoll } = await import('../src/roll.ts'), { isTipping, stepTipping, tipEase, tipSave } = await import('../src/physics/tip.ts'), { hitRoll } = await import('../src/damage.ts');
 L.setLevel(lv); L.clearWear();
@@ -73,6 +72,8 @@ const idOf = (i) => (CARS ? CARS[i % CARS.length] : carId);
 const makeEntry = (i) => {
   const car = makeCar(idOf(i)); car.spec = { ...car.spec, id: idOf(i) + '#' + (i + 1) };
   if (LIMITS) car.levelsUsed = LIMITED.limitedBuildFor(car, idOf(i), seed, i);
+  // (NOPLANGRIP=1: the built car's corner plan counts none of its suspension's extra grip, a test of the plan)
+  if (process.env.NOPLANGRIP) delete car.spec.planGrip;
   if (process.env.TYRE) lendTyre(car.spec, process.env.TYRE);
   if (LENT) { Object.assign(car.mods, levelMods(idOf(i), LENT)); Object.assign(car.spec, levelSpecOf(idOf(i), LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout

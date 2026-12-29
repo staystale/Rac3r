@@ -16,7 +16,6 @@ import { lockRelease } from "./lockFeel.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
-import { careSlideBrake } from "./firstcorner.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 
 // throttle kept through a front slide on loose ground (off road, dirt, gravel)
@@ -162,7 +161,7 @@ export function pedals(drv: Drv, speed: number, targetSpeed: number, thrForce: b
   if (under && !looseUnder && speed > targetSpeed) {
     brake = Math.max(brake, UNDER_BRAKE);
   }
-  if (over || drifting) brake = drifting ? 0 : careSlideBrake(drv.state, brake, speed - targetSpeed);
+  if (over || drifting) brake = 0;
   return { throttle, brake };
 }
 
