@@ -5,7 +5,7 @@
 **Being built now**
 1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
 2. Calmer first corners (n45-firstcorner2): AI link first
-3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first. Owner 12-29: gap 2.9 % / 4.4 % "I'll accept"; basic testing only now, the big test runs saved for later
+3. Fairer upgrades (?ownlimits, n46-balance): BUILT and merged, picture sent to the owner 12-29 16:30. Three cars driven: hatch cup 5.7 s to 0.36 s, Big Badge Brawl 12.1 s to 2.4 s. ASKED: go on the AI link? the EVEN PACE button in Test (not asked for: hidden until he wants it)? the cars that do not suit their class (list in the n46 note)? Still wide: both Mortgage series 11.3 %, Sixteen Valve 10.5, Nerd Run 9.6, Big Hatch 9.2, Hot Hatch 7.7
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
 6. Home sounds: 15 demo files SENT to the owner 12-29 16:00, his ear decides (ghost A, B or C; levels; any odd sound); how often cars pass each home is being built (n52-homesounds)
@@ -28,6 +28,7 @@
 - Look: tyre rack zoom at the flat; does any pop-up still sound during loading
 - Older open questions: section 5 and the HANDOVER block
 
+- 12-29 CAR LIMITS (?ownlimits=1, needs ?statlimits ?onecard; worker/n46-balance): each car has its own four limits in an event, the levels that bring it to the middle car's figure (story/ownlimits.ts, carLimitOf in story/events.ts); the same for you and a rival in that car (AiFront.own); a season entered before keeps the event's one limit (eventsave own). Checks: tools/statlimitscheck.mjs, tools/carlimitscheck.mjs (OWNLIMITS=1 cases); tools: tools/scratch/n46-gap.mjs, n46-lists.mjs, n46-fields.mjs, n46-solo.mjs. Waits for the owner's yes on the pictures. Test mode: EVEN PACE button under the limit rows (game/testlimits.ts evenCapsOf). Owner 12-29 accepts the gaps (BIG BADGE BRAWL 2.9 %, CHEAP HATCH CUP 4.4 % by the figure), no more tuning. FOR LATER (dropped, not run): real races for the finishing gap, solo laps for the other 3 events, estate-4x4 figure 5 % too quick (solo laps), classes that do not suit (n46-lists.mjs), pocket-rocket-cup gap 5.7 > 6.0 % with own limits.
 - 12-29 RACKS BY CARS (?racksbycars=1, worker/n47-homeracks): the flat's and semi's tyre stacks stand beside the first bays, cage gone; pictures to the owner before it goes in; off = as before.
 - 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
 - 12-28 RANK LOOKS (?ranklooks=1, needs ?rivallooks; worker/n31-ranklooks): the three looks become the six ranks of story/ranks.ts at every track, event, street race and track day. STICKERS tell the rank (0,1,2,3,4,5 spots, bigger brands); paint is varied at every rank. Pictures in G\n31-pics (s4, g10) to the owner BEFORE it goes in. Off = the same liveries (digest equal to the base).

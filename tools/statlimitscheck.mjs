@@ -5,10 +5,11 @@
 const isOff = process.env.STATLIMITSOFF === '1';
 for (const name of ['storyevents', 'morecircuits', 'moreevents', 'earlyevents', 'clearcards',
   'eventlimit', 'clearlimits', 'careerramp', 'frontrunners', 'rivalmix2', 'fieldblend',
-  'allblend', ...(isOff ? [] : ['statlimits'])]) process.env[name.toUpperCase()] = '1';
+  'allblend', ...(isOff ? [] : ['statlimits']),
+  ...(isOff || process.env.OWNLIMITS !== '1' ? [] : ['onecard', 'ownlimits'])]) process.env[name.toUpperCase()] = '1';
 import { spawnSync } from 'node:child_process';
 const { FIX } = await import('../src/core/fixes.ts');
-const { EVENTS, LIMIT_STATS, fitsBracket, fitsEvent, limitOf, rawPoolOf } =
+const { EVENTS, LIMIT_STATS, carLimitOf, fitsBracket, fitsEvent, limitOf, rawPoolOf } =
   await import('../src/story/events.ts');
 const { limitsOf } = await import('../src/story/carlimits.ts');
 const { LEVEL_MAX, stockLevels } = await import('../src/carlevels.ts');
@@ -85,7 +86,7 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
   + ' builds, ' + (spent / builds).toFixed(1) + ' ms each, the slowest ' + slowest.toFixed(0));
 // a season entered before the four limits is finished under the ones it was entered with; the next
 // season, and one entered now, has the new ones. And the card's words for the car that is over
-{
+if (!FIX.ownlimits) {
   const { followOldSeasons } = await import('../src/story/events.ts');
   const RUN = await import('../src/story/eventrun.ts');
   const { newSave } = await import('../src/story/save.ts');
@@ -150,7 +151,8 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
         const levels = frontLevelsFor(front, entry, 1, front.slots[order]);
         if (!stock || !levels) return;
         better++;
-        const high = LIMIT_STATS.filter((stat) => levels[stat] > Math.max(limit[stat] ?? LEVEL_MAX,
+        const own = carLimitOf(event, carId) ?? limit;
+        const high = LIMIT_STATS.filter((stat) => levels[stat] > Math.max(own[stat] ?? LEVEL_MAX,
           stock[stat]));
         if (high.length) say(over++, event.id + ' ' + carId + ' over on ' + high.join());
         if (!fitsEvent(event, carId, levels)) say(outside++, event.id + ' ' + carId + ' shut out');
@@ -172,7 +174,8 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
         const stock = stockLevels(carId), levels = frontLevelsFor(front, entry, 1, place);
         if (!stock || !levels || front.slots.includes(place) || !carRangeOf(front, entry)) return;
         places++;
-        if (LIMIT_STATS.some((stat) => levels[stat] > Math.max(limit[stat] ?? LEVEL_MAX,
+        const own = carLimitOf(event, carId) ?? limit;
+        if (LIMIT_STATS.some((stat) => levels[stat] > Math.max(own[stat] ?? LEVEL_MAX,
           stock[stat]))) say(over++, event.id + ' ' + carId + ' over');
         if (!fitsEvent(event, carId, levels)) say(outside++, event.id + ' ' + carId + ' shut out');
       });
@@ -209,9 +212,69 @@ check('the words agree with fitsEvent, the nearest build is the nearest', !bad, 
     + (best / races).toFixed(2) + ' of the line on average, ' + same + ' of 300 in order');
 }
 
+// ?ownlimits: every car has its own limits, the same for you and a rival in it, never under its
+// stock levels, never a build outside the class, no build over the event's target figure, the four
+// stats within two levels of each other, a season entered before them finished under the old ones
+if (FIX.ownlimits) {
+  const { targetOf, paceWordsOf } = await import('../src/story/ownlimits.ts');
+  const { groundOf, paceFigure, partsWorth } = await import('../src/story/carpace.ts');
+  const { specAt } = await import('../src/seriesspec.ts');
+  const { frontOf } = await import('../src/story/frontrunners.ts');
+  const { followOldSeasons } = await import('../src/story/events.ts');
+  const figure = (id, levels, ground) => paceFigure(id, specAt(id, levels)?.kwPerTonne ?? NaN,
+    ground) * partsWorth(id, levels, ground);
+  let cars = 0, under = 0, outside = 0, over = 0, apart = 0, shut = 0, differ = 0, tops = 0;
+  for (const event of events) {
+    const ground = groundOf(event), target = targetOf(event), front = frontOf(event, 1, 0, event.rep);
+    for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
+      const stock = stockLevels(id), limit = carLimitOf(event, id);
+      if (!stock || !limit) continue;
+      cars++;
+      const top = { ...stock };
+      for (const stat of LIMIT_STATS) top[stat] = Math.max(stock[stat], limit[stat]);
+      if (LIMIT_STATS.some((stat) => limit[stat] < stock[stat] || limit[stat] > LEVEL_MAX)) under++;
+      const isStockIn = fitsBracket(event, id, stock);
+      if (isStockIn && !fitsEvent(event, id, stock)) shut++;
+      if (isStockIn && !fitsBracket(event, id, top)) outside++;
+      if (isStockIn && figure(id, top, ground) > Math.max(target, figure(id, stock, ground))
+        * 1.0000001) over++;
+      const raises = LIMIT_STATS.map((stat) => top[stat] - stock[stat]);
+      if (Math.max(...raises) - Math.min(...raises) > 2) apart++;
+      if (front?.own?.[id] && LIMIT_STATS.some((stat) => front.own[id][stat] !== limit[stat])) {
+        differ++;
+      }
+      if (front?.own?.[id]) tops++;
+      paceWordsOf(event, id);
+    }
+  }
+  check('own limits: never under stock, never past the top level', cars > 0 && !under, cars + ' cars');
+  check('own limits: a stock car of the class is never refused', !shut, shut + ' shut out');
+  check('own limits: the build at the limits is still of the class', !outside, outside + ' out');
+  check('own limits: no build over the event\'s target figure', !over, over + ' over');
+  check('own limits: the four stats within two levels of each other', !apart, apart + ' apart');
+  check('own limits: a rival in a car has that car\'s limits', tops > 0 && !differ,
+    tops + ' cars, ' + differ + ' differ');
+  // a season entered before ?ownlimits keeps the event's one limit for every car
+  const cup = EVENTS.find((each) => each.id === 'cheap-hatch-cup');
+  const kar = 'fjord-kar', one = limitOf(cup);
+  const mine = carLimitOf(cup, kar);
+  followOldSeasons(() => false, () => true);
+  const kept = carLimitOf(cup, kar);
+  followOldSeasons(() => false, () => false);
+  check('own limits: a season entered before them keeps the event\'s limits', LIMIT_STATS.every(
+    (stat) => kept[stat] === one[stat]) && LIMIT_STATS.some((stat) => mine[stat] !== one[stat]),
+  JSON.stringify(mine) + ' vs ' + JSON.stringify(kept));
+}
+
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
-  env: { ...process.env, STATLIMITSOFF: '1', STATLIMITS: '' } });
+  env: { ...process.env, STATLIMITSOFF: '1', STATLIMITS: '', OWNLIMITS: '' } });
 process.stdout.write(off.stdout + off.stderr);
 check('the switch-off run', off.status === 0);
+if (!FIX.ownlimits) {
+  const own = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',
+    env: { ...process.env, OWNLIMITS: '1' } });
+  process.stdout.write(own.stdout + own.stderr);
+  check('the own-limits run', own.status === 0);
+}
 console.log(failed ? failed + ' FAILED' : 'ALL OK');
 process.exit(failed ? 1 : 0);

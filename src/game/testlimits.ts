@@ -7,12 +7,16 @@
 // its SUSPENSION gives it, as a race build does.
 import { LEVEL_MAX, LEVEL_MIN, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
+import type { EventLimit } from '../story/events.ts';
 import { aiLevelsFor, applyAiLevels } from './aiupgrades.ts';
 import type { EventSpec } from './aiupgrades.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
 import { climbOfSkill } from '../story/careerramp.ts';
 import { buildParts } from '../story/fieldblend.ts';
+import { FIX } from '../core/fixes.ts';
+import { classMates } from '../carclass.ts';
+import { figureOf, raisedUnder } from '../story/ownlimits.ts';
 import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
 
@@ -20,7 +24,41 @@ import type { GameCar } from './state.ts';
 export const LIMIT_KEYS = ['engine', 'body', 'suspension', 'drivetrain'] as const;
 
 /** The highest level of each limited stat, 1 to 10. */
-export type TestLimits = Record<(typeof LIMIT_KEYS)[number], number>;
+export type LimitLevels = Record<(typeof LIMIT_KEYS)[number], number>;
+
+/** The setup's limits, and (?ownlimits) whether each rival is held to its car's even pace. */
+export type TestLimits = LimitLevels & { even?: boolean };
+
+// the evened caps, kept (a figure costs a few ms on a phone)
+const EVEN_CAPS = new Map<string, LimitLevels>();
+
+/**
+ * The limits one rival's car is built to when the field is EVEN PACE (?ownlimits): the setup's
+ * limits cut down, per car, to the levels that bring it to the pool's middle car's pace at them
+ * (story/ownlimits.ts); a car quicker than that as sold stays at stock.
+ * @param carId the roster id
+ * @param limits the setup's limits
+ * @param pool the cars the field is dealt from
+ * @returns this car's limits
+ */
+export function evenCapsOf(carId: string, limits: TestLimits, pool: readonly string[]):
+  LimitLevels {
+  const key = [carId, ...LIMIT_KEYS.map((stat) => limits[stat]), ...pool].join('/');
+  const known = EVEN_CAPS.get(key);
+  if (known) return known;
+  const caps = Object.fromEntries(LIMIT_KEYS.map((stat) => [stat, limits[stat]])) as EventLimit;
+  const figures = pool.map((entry) => {
+    const levels = raisedUnder(entry, 'tarmac', caps, Infinity);
+    return levels ? figureOf(entry, levels, 'tarmac') : NaN;
+  }).filter((each) => each > 0).sort((one, two) => one - two);
+  const target = figures[figures.length >> 1] ?? Infinity;
+  const levels = raisedUnder(carId, 'tarmac', caps, target);
+  const stock = stockLevels(carId);
+  const own = Object.fromEntries(LIMIT_KEYS.map((stat) => [stat,
+    levels && stock ? Math.max(stock[stat], levels[stat]) : limits[stat]])) as LimitLevels;
+  EVEN_CAPS.set(key, own);
+  return own;
+}
 
 // the rep whose build spread a Test field uses (the career's last row: the front cars near the
 // limit, the slowest at about 0.7 of the way from stock to it); Test has no rep of its own
@@ -84,8 +122,10 @@ export function limitedLevels(carId: string, limits: TestLimits, part: number, p
  */
 export function limitedBuildFor(car: GameCar, carId: string, seed: number, place: number):
   CarLevels | null {
-  const limits = shared.aiLimits;
-  if (!limits) return null;
+  const set = shared.aiLimits;
+  if (!set) return null;
+  const limits = FIX.ownlimits && set.even
+    ? evenCapsOf(carId, set, shared.aiPool ?? classMates(carId)) : set;
   const parts = fieldParts(shared.aiCount, seed);
   const levels = limitedLevels(carId, limits, parts[place] ?? 1, place, seed);
   if (!levels) return null;

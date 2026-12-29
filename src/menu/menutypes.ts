@@ -100,6 +100,7 @@ export interface SetupState {
   rank?: number | null;   // ?rankslider: the mix's stop, 0..10 (null: CUSTOM dials)
   poolClass?: number | null;   // ?testlimits: the rivals' class (CAR_CLASSES index), null: yours
   limits?: number[] | null;   // ?testlimits: ENGINE, BODY, SUSPENSION, DRIVETRAIN tops, null: stock
+  even?: boolean;   // ?ownlimits: Test rivals built only to the class's even pace
   ghost?: boolean;   // the GHOST switch as picked (unset: on solo, off VS AI)
   pits?: boolean;   // ?pitstops: the PIT STOPS switch as picked (unset: by the rules)
 }

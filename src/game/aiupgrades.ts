@@ -46,6 +46,8 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   suspension?: number;   // ?statlimits: the event's limits on these two (instead of steps)
   drivetrain?: number;
+  // ?ownlimits: each car's own limits (by roster id), over the event's one above
+  own?: Record<string, Record<'engine' | 'body' | 'suspension' | 'drivetrain', number>>;
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
   ground?: Ground;   // ?allblend: aims are figures on this ground (story/carpace.ts), not kW
   pool?: string[];   // ?allblend: the cars the field is dealt from
@@ -237,6 +239,19 @@ function drivetrainTop(carId: string, stock: CarLevels, limit: number): number {
   return top;
 }
 
+/**
+ * The levels a car of a field may be built up to: its own limits (?ownlimits), else the field's.
+ * @param front the field
+ * @param carId the roster id
+ * @returns the highest level of each part (a road-car field's ENGINE and BODY: the top)
+ */
+function limitsOfCar(front: AiFront, carId: string): Record<LimitStat, number> {
+  const mine = front.own?.[carId], free = front.bandHigh === undefined ? 0 : LEVEL_MAX;
+  return { engine: mine?.engine ?? front.engine ?? free, body: mine?.body ?? front.body ?? free,
+    suspension: mine?.suspension ?? front.suspension ?? 0,
+    drivetrain: mine?.drivetrain ?? front.drivetrain ?? 0 };
+}
+
 /** One step from stock to an event's limit: the levels all four stats are at, what the last two
  * are worth and the figure of the strongest build of the event's classes inside them. */
 interface EvenStep { tops: CarLevels; worth: number; figure: number; isIn: boolean }
@@ -285,9 +300,8 @@ function isOfClass(front: AiFront, carId: string, levels: CarLevels): boolean {
  * @returns the steps, stock first, as far as the car stays in the field's classes
  */
 function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
-  const { suspension = 0, drivetrain = 0, ground = 'tarmac', bandHigh } = front;
-  const free = bandHigh === undefined ? 0 : LEVEL_MAX;
-  const { engine = free, body = free } = front;
+  const { ground = 'tarmac', bandHigh } = front;
+  const { engine, body, suspension, drivetrain } = limitsOfCar(front, carId);
   const key = [carId, bandHigh, engine, body, suspension, drivetrain, ground,
     ...front.bands ?? []].join();
   const kept = EVEN_STEPS.get(key);

@@ -8,9 +8,8 @@ export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?evenpace=1 (owner 12-28, the highway judder at night in rain): a phone that cannot hold 60
-  // shows at 19-21 ms a frame, off the refresh grid; the game clock then follows the real frame
-  // time (game/pacing.ts); on the grid it is exactly the old pacer
+  // ?evenpace=1 (owner 12-28, highway judder): a phone that cannot hold 60 shows 19-21 ms a
+  // frame, off the refresh grid; the game clock follows the real frame time (game/pacing.ts)
   evenpace: atLoad('evenpace'),
   // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
   // near it (world/zones.ts), the same answer as asking them all
@@ -18,17 +17,15 @@ export const FIX = {
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
   halflight: atLoad('halflight'),
-  // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
-  // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
-  // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
+  // ?grassovals=1 (owner 12-27): two short loose-surface ovals, by level id only
+  // (grassoval-speedway, grassoval-meet), never in a menu (world/levels/grassovals-venue.ts)
   grassovals: atLoad('grassovals'),
   // ?moreclimbs=1 (owner 12-25): three more English hill climbs at full size (GURSTON FROWN,
   // HAIRWOOD HILL, LOTION PARK) and one long European one at half size (LES DANGLERS), traced
   // from OpenStreetMap, under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts,
   // rangiers.ts); off, the three the game has
   moreclimbs: atLoad('moreclimbs'),
-  // ?albertpark=1: Albert Spark, the Albert Park circuit (Melbourne) at 1/2 of real length, round
-  // the lake (5.278 km); listed with the F1 circuits (world/levels/albertpark-venue.ts)
+  // ?albertpark=1: Albert Spark (Melbourne) at 1/2 length (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
   // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
   // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
@@ -675,16 +672,19 @@ export const FIX = {
   // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
   // the rivals are at the top, not under MORE INFO; off, the cards are as before
   onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
-  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
-  // could only upgrade to the same limits of the class", "progressive limits"): an event has one
-  // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
-  // levels over the class's best stock car the later it opens (story/events.ts LEVELS_OVER_STOCK);
-  // rivals get SUSPENSION and DRIVETRAIN levels too, and more of them are upgraded late than early
-  // (story/fieldblend.ts BUILD_BY_REP); QUALITY has no limit
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "progressive limits"):
+  // an event has one limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and
+  // every rival, more levels over the class's best stock car the later it opens (story/events.ts
+  // LEVELS_OVER_STOCK); rivals get all four parts too (story/fieldblend.ts BUILD_BY_REP); QUALITY
+  // has no limit
   statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
+  // ?ownlimits=1 (needs ?statlimits; owner 12-29 "faster cars limited more, slower cars less,
+  // subtle"): each car has its own four limits in an event, the levels that bring it to the middle
+  // car's figure and no further, the same for you and a rival in that car (story/ownlimits.ts)
+  ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),
