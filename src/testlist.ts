@@ -103,9 +103,13 @@ export const TEST_LIST: TestEntry[] = [
   { id: 'linkedbends', added: '2026-12-29',
     name: 'Rivals take linked bends quicker (?linkedbends=1)',
     where: 'AI link + &linkedbends=1&cornerpace=1&careerramp=1: a dry circuit race, SEMI-PRO up',
-    try: 'Watch the higher ranks through chicanes and esses (Croughed 350-410 m): straighter, '
-      + 'wider, later on the brakes; EXPERT most, SEMI-PRO a little.',
+    try: 'Watch the higher ranks through chicanes and esses (Croughed 350-410 m) on clear road: '
+      + 'straighter, wider; EXPERT most, SEMI-PRO a little. In a pack, or to corner 2, as before.',
     wrong: 'Rivals spinning or off on the grass more than before, ROOKIE or AMATEUR changed.' },
+  { id: 'gaptest', added: '2026-12-29', name: 'A rival waits for a real gap (?gaptest=1)',
+    where: 'AI link + &gaptest=1: a circuit race with a full grid, the start to corner 2',
+    try: 'Rivals attack only into a lane with no car in it, and stay behind when there is none.',
+    wrong: 'A queue that never passes, rivals stopped on the grid, more cars off the road.' },
   { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
     where: 'Any link + &pembank=1: Pembreezy, the bend at about 400 m of the lap',
     try: 'Drive the lap: the grass bank and its fence beside that bend are back from the road.',
