@@ -96,7 +96,9 @@ const resetTest = (page) => page.evaluate(() => new Promise((done) => {
 for (const key of KEYS) {
   let gateAt = null;
   const id = `storyhub-carstle-${key}-track`;
-  for (const [mode, extra] of [['day', '&night=0'], ['night', '&night=1'], ['rain', '&night=0&rain=1']]) {
+  const MODES = (process.env.MODES || 'day,night,rain').split(',');
+  for (const [mode, extra] of [['day', '&night=0'], ['night', '&night=1'], ['rain', '&night=0&rain=1']]
+    .filter(([name]) => MODES.includes(name))) {
     await visit(id, extra, async (page) => {
       await page.screenshot({ path: `${OUT}${key}-start-${mode}.png` });
       if (mode !== 'day') return;
