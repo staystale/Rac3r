@@ -122,3 +122,30 @@ export function ownLimitOf(event: StoryEvent, carId: string): EventLimit | null 
   OWN.set(key, limit);
   return limit;
 }
+
+// how many levels over the pool's middle car's (summed over the four stats) a car is told apart at
+const WORDS_APART = 2;
+// the words a card gives a car the limits hold back, and one they let go further
+export const QUICK_CAR_WORDS = 'QUICK CAR · FEWER UPGRADES';
+export const SLOW_CAR_WORDS = 'SLOWER CAR · MORE UPGRADES';
+
+/**
+ * What a card says about how far a car may be upgraded here, against the event's other cars.
+ * @param event the event
+ * @param carId the car's model
+ * @returns QUICK_CAR_WORDS, SLOW_CAR_WORDS, or '' for a car in the middle of its class
+ */
+export function paceWordsOf(event: StoryEvent, carId: string): string {
+  const raiseOf = (id: string): number | null => {
+    const stock = stockLevels(id), limit = ownLimitOf(event, id);
+    return stock && limit ? LIMIT_STATS.reduce((sum, stat) =>
+      sum + (limit[stat] ?? stock[stat]) - stock[stat], 0) : null;
+  };
+  const own = raiseOf(roadIdOf(carId));
+  const raises = [...new Set(poolOf(event).map(roadIdOf))].map(raiseOf)
+    .filter((each): each is number => each !== null).sort((one, two) => one - two);
+  if (own === null || !raises.length) return '';
+  const middle = raises[raises.length >> 1];
+  return own <= middle - WORDS_APART ? QUICK_CAR_WORDS
+    : own >= middle + WORDS_APART ? SLOW_CAR_WORDS : '';
+}

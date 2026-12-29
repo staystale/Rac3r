@@ -674,6 +674,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'ownlimits', added: '2026-12-29', name: 'Each car its own limits (?ownlimits=1)',
+    where: 'Story link + &statlimits=1&onecard=1 (and what they need)&ownlimits=1: EVENTS, any '
+      + 'circuit event, MORE INFO with two cars of one class',
+    try: 'Quick cars of a class have fewer levels to spend, slower ones more, so every car in the '
+      + 'class can reach about the same pace. A quick car says QUICK CAR · FEWER UPGRADES, a slow '
+      + 'one SLOWER CAR · MORE UPGRADES. Rivals in the same car have the same limits. Does a '
+      + 'better car still feel a little better?',
+    wrong: 'A stock car refused, a limit that makes an odd build (ENGINE 10 with BODY 3), a rival '
+      + 'quicker than you could be in the same car, a season under way that changes its limits.' },
   { id: 'statlimits', added: '2026-12-28', name: 'One limit for every part, you and rivals '
       + '(?statlimits=1)',
     where: 'Story link + &clearcards=1&clearlimits=1&allblend=1 (and what they need)'

@@ -10,7 +10,8 @@ import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
-import { LIMIT_STATS, playerLimitOf, specOf } from '../story/events.ts';
+import { LIMIT_STATS, carLimitOf, playerLimitOf, specOf } from '../story/events.ts';
+import { paceWordsOf } from '../story/ownlimits.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { OwnedCar } from '../story/save.ts';
 
@@ -261,11 +262,15 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
     ?? (FIX.onecard ? plainLimits(event, car.levels) : null), rule = specOf(event);
   if (!limits || !rule) return false;
   const box = addElement(panel, 'div', '');
+  // (?ownlimits: a rival in this car has this car's limits, and the card says what that means)
+  const own = FIX.ownlimits ? carLimitOf(event, car.carId) : null;
+  const words = own ? paceWordsOf(event, car.carId) : '';
+  if (words) addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.gold}`;
   const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
-    .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
+    .map((stat) => [stat, own?.[stat] ?? rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
   addStatBars(box, car.levels, limits, rivals);
-  const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
-    || rule[stat]!.top === rule[stat]!.aiTop);
+  const isSame = FIX.onecard && (!!own || LIMIT_STATS.every((stat) => !rule[stat]
+    || rule[stat]!.top === rule[stat]!.aiTop));
   addRivalsLine(box, rivals, isSame);
   return true;
 }

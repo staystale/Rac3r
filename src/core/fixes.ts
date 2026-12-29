@@ -687,7 +687,7 @@ export const FIX = {
   // ?ownlimits=1 (needs ?statlimits; owner 12-29 "faster cars limited more, slower cars less,
   // subtle"): each car has its own four limits in an event, the levels that bring it to the middle
   // car's figure and no further, the same for you and a rival in that car (story/ownlimits.ts)
-  ownlimits: atLoad('ownlimits') && atLoad('statlimits'),
+  ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

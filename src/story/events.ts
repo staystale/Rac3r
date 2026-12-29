@@ -351,14 +351,19 @@ function limitAs(event: StoryEvent, isFour: boolean): EventLimit | null {
 
 // whether the season under way of an event was entered before ?statlimits (followOldSeasons)
 let isOldSeason: (event: StoryEvent) => boolean = () => false;
+// whether it was entered before ?ownlimits
+let isBeforeOwn: (event: StoryEvent) => boolean = () => false;
 
 /**
  * Sets how to tell a season that was entered before ?statlimits (story/eventrun.ts): the player
  * finishes it under the limits it was entered with; the next season has the new ones.
  * @param isOld tells it for an event
+ * @param isBefore tells it for an event of a season entered before ?ownlimits
  */
-export function followOldSeasons(isOld: (event: StoryEvent) => boolean): void {
+export function followOldSeasons(isOld: (event: StoryEvent) => boolean,
+  isBefore: (event: StoryEvent) => boolean = () => false): void {
   isOldSeason = isOld;
+  isBeforeOwn = isBefore;
 }
 
 /**
@@ -379,7 +384,7 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
  */
 export function carLimitOf(event: StoryEvent, carId: string): EventLimit | null {
   const shared = playerLimitOf(event);
-  return shared && FIX.statlimits && FIX.ownlimits && !isOldSeason(event) ? ownLimitOf(event, carId) ?? shared
+  return shared && FIX.ownlimits && !isOldSeason(event) && !isBeforeOwn(event) ? ownLimitOf(event, carId) ?? shared
     : shared;
 }
 
