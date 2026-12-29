@@ -8,7 +8,7 @@
 3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
-6. Home sounds, ROUND 2 (n52-homesounds): owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in. Then how often cars pass each home
+6. Home sounds, ROUND 2 (n52-homesounds): owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in; a couple of different dogs at different volumes, "truly natural and not irritating"; the moat "very repetitive": softly blend between different samples, the same for the other backgrounds. Then how often cars pass each home
 
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
