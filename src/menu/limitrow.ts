@@ -96,7 +96,12 @@ function viewFor(state: SetupState, stat: number, mine: CarLevels): StatView {
   }
   if (state.limits[stat] >= LEVEL_MAX) return viewOf(null, name);
   const tops = Object.fromEntries(LIMIT_KEYS.map((key, i) => [key, state.limits![i]]));
-  return viewOf(limitsAgainst(tops, mine, LIMIT_KEYS), name);
+  const view = viewOf(limitsAgainst(tops, mine, LIMIT_KEYS), name);
+  // (short words that fit this pane on one line: UP TO 8, MAX 4 over it)
+  const top = state.limits[stat], level = mine[name];
+  view.saying = level > top ? { words: 'MAX ' + top, colour: MENU_COL.bad }
+    : { words: level === top ? 'AT THE LIMIT' : 'UP TO ' + top, colour: MENU_COL.gold };
+  return view;
 }
 
 /**
@@ -107,6 +112,15 @@ function viewFor(state: SetupState, stat: number, mine: CarLevels): StatView {
  */
 const isOver = (state: SetupState, mine: CarLevels | null): boolean => !!state.limits && !!mine
   && LIMIT_KEYS.some((stat, i) => mine[stat] > state.limits![i]);
+
+/**
+ * Whether the limits are your own car's levels.
+ * @param state the setup state
+ * @param mine your levels
+ * @returns true when they match
+ */
+const isSameAsMine = (state: SetupState, mine: CarLevels | null): boolean => !!state.limits
+  && !!mine && LIMIT_KEYS.every((key, i) => mine[key] === state.limits![i]);
 
 /**
  * Makes a stat's slot draggable: a press or a drag along it sets the level under the thumb.
@@ -138,7 +152,9 @@ function dragSlot(slot: HTMLElement, set: (level: number) => void): void {
  * @returns the label, repainted with the rest
  */
 function addClassRow(menu: Menu, box: HTMLElement, state: SetupState): HTMLElement {
-  const row = addElement(box, 'div', '', 'row');
+  const wrap = addElement(box, 'div', '');
+  addElement(wrap, 'div', 'CLASS', 'sub');
+  const row = addElement(wrap, 'div', '', 'row');
   const step = (delta: number) => {
     const order = [null, ...CLASS_LIST.map(({ index }) => index)];
     const here = order.indexOf(state.poolClass ?? null);
@@ -150,7 +166,7 @@ function addClassRow(menu: Menu, box: HTMLElement, state: SetupState): HTMLEleme
   const label = addElement(row, 'div', '', 'val');
   label.style.cssText = 'flex:1;text-align:center;align-self:center;font-size:14px';
   addButton(menu, row, '▶', () => step(1)).style.minHeight = THUMB_PX + 'px';
-  state.ui.lClass = row;
+  state.ui.lClass = wrap;
   return label;
 }
 
@@ -188,16 +204,16 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     keep(state);
     state.ui.lPaint!();
   };
-  const buttons = addElement(box, 'div', '', 'row');
-  const same = addButton(menu, buttons, 'SAME AS MY CAR', () => {
+  const same = addButton(menu, addElement(box, 'div', '', 'row'), 'SAME AS MY CAR', () => {
     const mine = myLevels(menu);
     if (mine) set(LIMIT_KEYS.map((stat) => mine[stat]));
   });
-  addButton(menu, buttons, 'NO LIMIT', () => set(LIMIT_KEYS.map(() => LEVEL_MAX)));
-  addButton(menu, buttons, 'STOCK', () => set(null));
-  buttons.querySelectorAll('button').forEach((each) => {
-    each.style.minHeight = THUMB_PX + 'px';
-  });
+  const buttons = addElement(box, 'div', '', 'row');
+  const none = addButton(menu, buttons, 'NO LIMIT', () => set(LIMIT_KEYS.map(() => LEVEL_MAX)));
+  const stock = addButton(menu, buttons, 'STOCK', () => set(null));
+  for (const each of [same, none, stock]) {
+    each.style.cssText += `;flex:1;min-height:${THUMB_PX}px`;
+  }
   state.ui.lRow = box;
   state.ui.lPaint = () => {
     // (shown with VS AI; the CLASS row only while the rivals are class cars)
@@ -205,12 +221,16 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     state.ui.lClass!.style.display = state.aiCars === 'class' ? '' : 'none';
     const mine = myLevels(menu);
     const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
-    classLabelEl.textContent = carClass ? 'CLASS · ' + (carClass.family === 'road' ? ''
-      : carClass.family.toUpperCase() + ' ') + classLabel(carClass) : "CLASS · MY CAR'S CLASS";
+    classLabelEl.textContent = carClass ? (carClass.family === 'road' ? ''
+      : carClass.family.toUpperCase() + ' ') + classLabel(carClass) : 'MY CLASS';
     words.textContent = state.limits ? 'RIVALS UP TO' : 'RIVALS AT STOCK · DRAG A BAR TO LIMIT';
-    warning.textContent = isOver(state, mine) ? 'YOUR CAR IS OVER · YOU CAN STILL RACE' : '';
+    warning.textContent = isOver(state, mine) ? 'YOUR CAR IS OVER · RACE ANYWAY' : '';
     warning.style.display = warning.textContent ? '' : 'none';
     same.classList.toggle('is-locked', !mine);
+    // (the button whose choice the bars show is lit)
+    same.classList.toggle('on', isSameAsMine(state, mine));
+    none.classList.toggle('on', !!state.limits && state.limits.every((each) => each >= LEVEL_MAX));
+    stock.classList.toggle('on', !state.limits);
     slots.forEach((slot, i) => {
       slot.replaceChildren();
       const block = addStatBar(slot, viewFor(state, i, mine ?? ZERO_LEVELS),
