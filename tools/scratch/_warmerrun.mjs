@@ -17,7 +17,7 @@ const SCENES = {
   C: { rep: 300, warmer: 90, pick: 'hill', buy: false },
   D: { rep: 300, warmer: 90, pick: 'rally', buy: false },
 };
-const storeOf = (scene) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 20000,
+const storeOf = (scene) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 900000,
   rep: scene.rep, licences: ['driving', 'ards'], done: ['tc5', 'hw-first'], tried: true,
   started: true, ...(scene.warmer ? { warmer: scene.warmer } : {}),
   owned: [{ id: 'c0', carId: 'hatch-rwd', condition: 'good', levels,
@@ -41,16 +41,18 @@ async function startEvent(page, pick) {
     const { storyStore } = await import('/src/story/store.ts');
     const has = (event) => !event.coming && event.venues.length && event.rivals > 0
       && LEVELS.some((level) => level.id === event.venues[0]);
+    window.__list = EVENTS.filter((event) => event.rep >= 900).map((event) => event.id + ':' + event.kind
+      + ':' + event.rep + ':' + event.venues[0] + ':' + has(event) + ':' + !!event.coming).join(' ');
     const by = {
       mid: EVENTS.filter((event) => has(event) && event.kind === 'circuit' && event.rep >= 100
         && event.rep < 900).sort((one, two) => two.rep - one.rep)[0],
-      high: EVENTS.filter((event) => has(event) && event.kind === 'circuit' && event.rep >= 900)
+      high: EVENTS.filter((event) => has(event) && event.rep >= 900)
         .sort((one, two) => one.rep - two.rep)[0],
       hill: EVENTS.find((event) => has(event) && event.kind === 'hill'),
       rally: EVENTS.find((event) => has(event) && event.kind === 'rally'),
     };
     const event = by[kindOf];
-    if (!event) return { none: kindOf };
+    if (!event) return { none: kindOf, list: window.__list };
     const save = storyStore().save;
     window.__snap = [];
     const state = await import('/src/game/state.ts');
@@ -74,7 +76,8 @@ async function startEvent(page, pick) {
       }
     }, 20);
     const car = save.owned[0];
-    const started = startRound(window.__game.menu, event, car);
+    const menu = { root: document.createElement('div'), api: { launch: window.__game.launch } };
+    const started = startRound(menu, event, car);
     return { event: event.id, kind: event.kind, rep: event.rep, rivals: event.rivals,
       venue: event.venues[0], started };
   }, pick);
