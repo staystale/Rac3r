@@ -82,7 +82,12 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await page.waitForTimeout(1500);
   const tap = async (words) => {
     try {
-      await page.locator('#menu button', { hasText: words }).first().click({ timeout: 15000 });
+      // (clicked in the page: a busy machine can keep a button from being "stable" for a while)
+      await page.waitForFunction((text) => [...document.querySelectorAll('#menu button')]
+        .some((each) => each.offsetParent && each.innerText.includes(text)), words,
+      { timeout: 60000 });
+      await page.evaluate((text) => [...document.querySelectorAll('#menu button')]
+        .find((each) => each.offsetParent && each.innerText.includes(text)).click(), words);
     } catch (err) {
       console.log('NO BUTTON', words, '| menu says:', await page.evaluate(() =>
         (document.getElementById('menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300)));
