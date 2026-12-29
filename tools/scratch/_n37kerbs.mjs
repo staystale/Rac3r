@@ -25,8 +25,8 @@ if (mode === 'under') {
     L.setLevel(row.level);
     const spec = makeCar(row.car).spec, hw = (spec.trackWidth || 1.5) / 2;
     // the lap's samples again from its own file
-    const file = fs.readdirSync('C:/Users/billj/work/ownerlaps').find((n) => n.includes(row.file.split('_').slice(-1)[0]));
-    const lap = JSON.parse(fs.readFileSync('C:/Users/billj/work/ownerlaps/' + file, 'utf8')), tape = lap.samples;
+    const file = fs.readdirSync(process.env.LAPS).find((n) => n.includes(row.file.split('_').slice(-1)[0]));
+    const lap = JSON.parse(fs.readFileSync(process.env.LAPS + '/' + file, 'utf8')), tape = lap.samples;
     const kerbAt = (s, side) => {
       let w = 0;
       for (const k of st.curvedKerbs || []) {
