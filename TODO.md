@@ -10,6 +10,8 @@
 5. Castle gravel (n50): merged; before / after picture SENT 12-29, not on a link before his yes; night, rain and snow looks not looked at yet
 6. Home sounds, ROUND 3 being made (n52, demo3), before the passing cars. Owner 12-29 on round 2: better, "still not happy": real recorded talking, low-passed; owls fine but tinny; only the wind-like ghosts, no music; no footsteps at the mansion; hardly any birdsong before the detached house, quieter there, nicer as the houses get better; dogs = one bark, then a long wait, only the level varies. Before: owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in; a couple of different dogs at different volumes, "truly natural and not irritating"; the moat "very repetitive": softly blend between different samples, the same for the other backgrounds. Then how often cars pass each home
 
+7. Own cards back home for a NEW HOUSE and for NEW SPONSOR OFFERS (n53-newscards, ?owncards; owner 12-29: the house unlock was missed, "Maybe it should be on its own separate one, houses, and sponsors should be on their own separate one too"; today a house is only a + line at the foot of the events card): pictures first
+
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
 - Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
