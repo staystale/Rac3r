@@ -1,5 +1,5 @@
 // n46-pics.mjs - the event card with MORE INFO open for a quick car and a slow car of one class
-// (?ownlimits), at 390x844 and 844x390, and the Test setup's limit rows with EVEN PACE.
+// (?ownlimits), at 390x844 and 844x390.
 // CHECK_PORT=8191 OUT=C:/path EVENT=saloon-series QUICK=jagwar-xtype SLOW=escourt-rs2000 REP=300
 //   node tools/scratch/n46-pics.mjs [test]
 import { mkdirSync, readFileSync } from 'node:fs';
