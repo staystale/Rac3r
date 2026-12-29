@@ -21,7 +21,7 @@ const STRAIGHT_REACH_M = 8, BEND_REACH_K = 0.6, BEND_REACH_PLUS_M = 12, BEND_REA
 const JOIN_POINTS = 6, MIN_POINTS = 5, PAD_POINTS = 3, DECK_CLEAR_M = 0.6;
 // gravel: the verge of lawn then the trap, m; a patch's length along the road; the bend radius a
 // trap serves (a bend tighter than this and the lawn outside it is free)
-const VERGE_M = 1.5, TRAP_M = 4, PATCH_M = 8, TRAP_RADIUS_M = 45;
+const VERGE_M = 1.5, TRAP_M = 4, PATCH_M = 9.5, PATCH_EVERY_M = 6, TRAP_RADIUS_M = 45;
 
 /**
  * Whether a place is something hard: the castle's stone or the moat's bank.
@@ -145,9 +145,10 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
       let pts: Point[] = [];
       for (let i = first; i <= last; i++) {
         const point = rail[(i + count) % count];
+        // (no rail over the moat or the stone, or across a deck's width: it ends at the bank)
         const onDeck = crossings.some((one) => Math.abs(point[0] - one.x)
           < one.halfX + DECK_CLEAR_M && Math.abs(point[1] - one.y) < one.halfY + DECK_CLEAR_M);
-        if (onDeck) {
+        if (onDeck || hard(point[0], point[1])) {
           if (pts.length > 1) rails.push({ kind: 'armco', pts });
           pts = [];
         } else {
@@ -174,7 +175,7 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
 export function trapsFor(line: Point[], step: number, railed: boolean[][], stone: Prop[],
   crossings: Crossing[]): Zone[] {
   const zones: Zone[] = [], count = line.length;
-  const patchEvery = Math.max(1, Math.round(PATCH_M / step));
+  const patchEvery = Math.max(1, Math.round(PATCH_EVERY_M / step));
   const away = ROAD_HALF_M + VERGE_M + TRAP_M / 2;
   const bends: Bend[] = bendsOf(line, step).filter((bend) => bend.radius < TRAP_RADIUS_M);
   for (const bend of bends) {
@@ -186,9 +187,10 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
       const [aheadX, aheadY] = line[(here + 1) % count];
       const [backX, backY] = line[(here + count - 1) % count];
       const rot = Math.atan2(aheadY - backY, aheadX - backX);
-      const corners: Point[] = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([alongK, acrossK]) => [
-        x + Math.cos(rot) * alongK * PATCH_M / 2 - Math.sin(rot) * acrossK * TRAP_M / 2,
-        y + Math.sin(rot) * alongK * PATCH_M / 2 + Math.cos(rot) * acrossK * TRAP_M / 2]);
+      const corners: Point[] = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(
+        ([alongK, acrossK]) => [
+          x + Math.cos(rot) * alongK * PATCH_M / 2 - Math.sin(rot) * acrossK * TRAP_M / 2,
+          y + Math.sin(rot) * alongK * PATCH_M / 2 + Math.cos(rot) * acrossK * TRAP_M / 2]);
       const inside = Math.abs(x) < RING.halfX + 8 && y > RING.north - 8 && y < RING.south + 8;
       if (inside || corners.some(([cornerX, cornerY]) => isHard(stone, crossings, cornerX, cornerY)
         || line.some(([roadX, roadY]) => Math.hypot(roadX - cornerX, roadY - cornerY)
