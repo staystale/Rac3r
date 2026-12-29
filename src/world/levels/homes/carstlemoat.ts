@@ -120,9 +120,10 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
   corner([RING.halfX, RING.south], 0);
   corner([-RING.halfX, RING.south], 90);
   corner([-RING.halfX, RING.north], 180);
-  const inner: Point[] = [[-RING.halfX + reach, RING.north + reach],
+  // (the loop starts mid-side: a start at a corner leaves a notch where its two ends meet)
+  const inner: Point[] = [[0, RING.north + reach],
     [RING.halfX - reach, RING.north + reach], [RING.halfX - reach, RING.south - reach],
-    [-RING.halfX + reach, RING.south - reach]];
+    [-RING.halfX + reach, RING.south - reach], [-RING.halfX + reach, RING.north + reach]];
   const lines: Paint[] = [];
   for (const loop of [outer, inner]) {
     const dense = denseLoop(loop);
@@ -211,9 +212,8 @@ export function deckProps(crossings: Crossing[]): Prop[] {
       h: 2 * one.halfX, rot: Math.PI / 2 }));
 }
 
-// m: a deck is this wide across the road (the road's width and a little), and reaches this far
-// past each lip
-const DECK_WIDE_M = 10.6, DECK_PAST_M = 0;
+// m: a deck is this wide across the road (the road's width and a little)
+const DECK_WIDE_M = 10.6;
 
 /**
  * The crossings of a track: where its road crosses the ring's outline (a deck there), and the
@@ -222,17 +222,27 @@ const DECK_WIDE_M = 10.6, DECK_PAST_M = 0;
  * @returns the crossings
  */
 export function crossingsOf(line: Point[]): Crossing[] {
-  const along = DITCH.lipM + DECK_PAST_M, across = DECK_WIDE_M / 2;
-  const found: Crossing[] = [{ x: 0, y: RING.south, halfX: 3.5, halfY: along, travel: 'y' }];
+  const across = DECK_WIDE_M / 2;
+  const found: Crossing[] = [{ x: 0, y: RING.south, halfX: 3.5, halfY: DITCH.lipM, travel: 'y' }];
+  const count = line.length;
+  const inside = (pointX: number, pointY: number) => Math.abs(pointX) < RING.halfX
+    && pointY > RING.north && pointY < RING.south;
   line.forEach(([x, y], i) => {
-    const [nextX, nextY] = line[(i + 1) % line.length];
-    const inside = (pointX: number, pointY: number) => Math.abs(pointX) < RING.halfX
-      && pointY > RING.north && pointY < RING.south;
+    const [nextX, nextY] = line[(i + 1) % count];
     if (inside(x, y) === inside(nextX, nextY)) return;
     const isSide = Math.abs(Math.abs(x) - RING.halfX) < Math.abs(Math.abs(y - middleY) - highY / 2);
-    found.push(isSide ? { x: Math.sign(x) * RING.halfX, y, halfX: along, halfY: across,
-      travel: 'x' } : { x, y: y < middleY ? RING.north : RING.south, halfX: across, halfY: along,
-      travel: 'y' });
+    // the deck runs from the last road point short of the lip on one side to the first beyond it
+    // on the other: its ends lie ON road points, so the road's wood (sectors, whole segments)
+    // begins and ends exactly where the deck does
+    const ringAt = isSide ? Math.sign(x) * RING.halfX : (y < middleY ? RING.north : RING.south);
+    const gap = (index: number) => Math.abs(line[(index + count) % count][isSide ? 0 : 1] - ringAt);
+    let before = i, after = i + 1;
+    for (let guard = 0; guard < 20 && gap(before) < DITCH.lipM; guard++) before--;
+    for (let guard = 0; guard < 20 && gap(after) < DITCH.lipM; guard++) after++;
+    const [startX, startY] = line[(before + count) % count], [stopX, stopY] = line[after % count];
+    const reach = (isSide ? Math.abs(stopX - startX) : Math.abs(stopY - startY)) / 2 + 0.001;
+    found.push(isSide ? { x: (startX + stopX) / 2, y, halfX: reach, halfY: across, travel: 'x' }
+      : { x, y: (startY + stopY) / 2, halfX: across, halfY: reach, travel: 'y' });
   });
   return found;
 }

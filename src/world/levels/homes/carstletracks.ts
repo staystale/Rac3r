@@ -7,8 +7,9 @@
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
 import { castle, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
   lorryBayPaint, carstleScene } from './carstle.ts';
-import { bankPaint, crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers }
-  from './carstlemoat.ts';
+import { bankPaint, crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
+  DITCH } from './carstlemoat.ts';
+import { SURFACES } from '../../surfaces.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
@@ -237,8 +238,17 @@ function serviceRoad(): HomeScene['exit'] {
     widthM: carstleScene.exit.widthM };
 }
 
-/** @returns the zones without the concrete strip that lay where the ditch is now */
-const dryZones = (): Zone[] => zones().filter((zone) => !(zone.x === 0 && zone.y === 9));
+/**
+ * @returns the zones without the concrete strip that lay where the ditch is now, and the car
+ *   yard's gravel starting at the ditch's front lip (it began 1.5 m inside the gatehouse's deck,
+ *   and the gravel won over the wood there)
+ */
+const dryZones = (): Zone[] => zones().filter((zone) => !(zone.x === 0 && zone.y === 9)).map(
+  (zone) => {
+    const front = RING.south + DITCH.lipM, north = zone.y - zone.h / 2;
+    return zone.surface === SURFACES.gravel && zone.w > 60 && north < front
+      ? { ...zone, y: (front + zone.y + zone.h / 2) / 2, h: zone.y + zone.h / 2 - front } : zone;
+  });
 
 /** @returns the lamps without those that stood where the ditch is now */
 const dryLamps = (): Prop[] => lamps().filter((lamp) => !(lamp.y > 0 && lamp.y < 11
