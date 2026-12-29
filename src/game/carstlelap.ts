@@ -17,7 +17,9 @@ let hitsAtStart = 0, touchesAtStart = 0;
 /** One sim step: judges the lap, and keeps a clean finished lap. */
 export function stepCarstleLap(): void {
   const lap = shared.lapState;
-  if (!FIX.carstle || !/^storyhub-carstle-[abc]-track$/.test(LEVEL.id) || !lap.started) {
+  // (only the Story's own laps, driven from EVENTS as a test drive: Test mode's laps are not kept)
+  if (!FIX.carstle || !/^storyhub-carstle-[abc]-track$/.test(LEVEL.id) || !lap.started
+    || !shared.testDrive) {
     lapNumber = 0;
     prev = null;
     return;
