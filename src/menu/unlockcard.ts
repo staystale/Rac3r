@@ -39,9 +39,10 @@ const STEP_LINE = `color:${MENU_COL.gold};padding-bottom:12px;margin-bottom:14px
  * Sets the headline's look: blue, big, its figures as tall as its letters.
  * @param title the headline's element
  * @param words its words
+ * @param size the headline's size, px
  */
-export function styleHeadline(title: HTMLElement, words: string): void {
-  title.style.cssText = 'font-size:' + HEADLINE_PX + 'px;line-height:' + Math.round(HEADLINE_PX
+export function styleHeadline(title: HTMLElement, words: string, size = HEADLINE_PX): void {
+  title.style.cssText = 'font-size:' + size + 'px;line-height:' + Math.round(size
     * 1.25) + 'px;color:' + MENU_COL.good;
   title.textContent = '';
   for (const part of words.split(/(\d+)/).filter((each) => each)) {

@@ -11,6 +11,7 @@ import { CONFETTI, styleHeadline } from './unlockcard.ts';
 import { MENU_COL } from './palette.ts';
 import { dealsOf, daysLeft, showOffer, showSponsors } from './dealscreens.ts';
 import { pounds } from './storystrip.ts';
+import { isCompactMenu } from './panelrow.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
@@ -31,6 +32,8 @@ const ROW_CSS = 'display:flex;justify-content:space-between;align-items:baseline
 const NAME_CSS = 'font-size:22px;line-height:28px;margin:0 0 10px;color:' + MENU_COL.fg;
 // (a card on a short screen scrolls rather than push its buttons off)
 const SCROLL_CSS = 'max-height:100%;overflow-y:auto;';
+// the headline's size on a screen on its side, px (its words then fit on one line)
+const SIDE_HEADLINE_PX = 20;
 
 /** A row: the words on the left, the figure on the right (gold). */
 function addRow(card: HTMLElement, name: string, figure: string): void {
@@ -43,9 +46,13 @@ function addRow(card: HTMLElement, name: string, figure: string): void {
 /** The card with its headline set and the confetti and sound to come. */
 function openNewsCard(menu: Menu, title: string): { layer: HTMLElement; card: HTMLElement } {
   const opened = openCard(menu, title, []);
-  opened.card.style.cssText += SCROLL_CSS;
+  // (on a screen on its side the card is wider and tighter: the height is short)
+  const isSide = isCompactMenu();
+  opened.card.style.cssText += SCROLL_CSS + (isSide ? 'width:min(560px,100%);padding:12px 20px;'
+    : '');
   const heading = opened.card.querySelector('h2');
-  if (heading) styleHeadline(heading, title);
+  if (heading) styleHeadline(heading, title, isSide ? SIDE_HEADLINE_PX : undefined);
+  if (heading && isSide) heading.style.marginBottom = '8px';
   return opened;
 }
 
@@ -53,14 +60,18 @@ function openNewsCard(menu: Menu, title: string): { layer: HTMLElement; card: HT
 function finishCard(menu: Menu, cardParts: { layer: HTMLElement; card: HTMLElement },
   actions: { show: () => void; later: () => void }, size: 'small' | 'big'): void {
   const { layer, card } = cardParts;
-  addButton(menu, card, 'SHOW ME ▶', () => {
+  // (on a screen on its side the two buttons stand side by side)
+  const isSide = isCompactMenu();
+  const holder = isSide ? addElement(card, 'div', '') : card;
+  if (isSide) holder.style.cssText = 'display:flex;gap:12px';
+  const buttons = [addButton(menu, holder, 'SHOW ME ▶', () => {
     layer.remove();
     actions.show();
-  }, 'go');
-  addButton(menu, card, 'LATER', () => {
+  }, 'go'), addButton(menu, holder, 'LATER', () => {
     layer.remove();
     actions.later();
-  });
+  })];
+  if (isSide) buttons.forEach((each) => each.style.cssText += 'width:auto;flex:1 1 0');
   burst(new Run(1), layer, { x: innerWidth / 2, y: innerHeight * 0.4 },
     [MENU_COL.good, MENU_COL.title, MENU_COL.fg, '#bff4ff'], CONFETTI[size]);
   sfx('upgrade');
@@ -82,9 +93,11 @@ function addHomeLines(card: HTMLElement, homes: Home[]): void {
     row.style.cssText = ROW_CSS + ';font-size:16px;margin-top:8px;color:' + MENU_COL.fg;
     addElement(row, 'span', home.name);
     addElement(row, 'span', pounds(home.price)).style.color = MENU_COL.gold;
-    const room = addElement(card, 'div', home.cars + ' CARS · ' + home.rack + ' TYRE SETS · '
-      + 'DEPOSIT ' + pounds(home.deposit));
-    room.style.cssText = 'font-size:12px;line-height:16px;text-align:left;color:' + MENU_COL.dim;
+    const room = addElement(card, 'div', '');
+    room.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;'
+      + 'line-height:16px;text-align:left;color:' + MENU_COL.dim;
+    addElement(room, 'span', home.cars + ' CARS · ' + home.rack + ' TYRE SETS');
+    addElement(room, 'span', pounds(home.deposit) + ' DEPOSIT').style.color = MENU_COL.gold;
   }
 }
 
