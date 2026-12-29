@@ -53,6 +53,19 @@ for (const key of KEYS) {
   }
   await context.close();
 }
+// the whole castle with its ring: the home VIEW before the pick (the same moat and ground)
+{
+  const wide = await (await browser.newContext({ viewport: { width: 440, height: 746 },
+    deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+  wide.setDefaultTimeout(240000);
+  await wide.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0&story=1`
+    + '&storyhub=1&homebuy=1&carstle=1&flyfields=1&flylive=1&night=0&level=storyhub-carstle');
+  await wide.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
+  await wide.mouse.click(220, 370);
+  await wide.waitForTimeout(6000);
+  await wide.screenshot({ path: `${OUT}view-wide-${WEATHER}.png` });
+  console.log('shot view wide');
+}
 const ref = await (await browser.newContext({ viewport: { width: 440, height: 746 },
   deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
 ref.setDefaultTimeout(240000);
