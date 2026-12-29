@@ -1,7 +1,8 @@
-// story/packstyle.ts - THE STYLE OF A PACK (?packstyle; owner 12-28): an event has at most one or
-// two STYLES, each with a strength 1 to 3, put on EVERY rival as offsets on the AI dials that
-// exist (ai/tune.ts KindDials, dealt per driver by eventmix.ts). It replaces the single "DIRTY /
-// AGGRESSIVE / HOTHEADS" drivers of a mix (they become the base kind, see kindsOfField).
+// story/packstyle.ts - THE STYLE OF A PACK (?packstyle): an event has a CHARACTER (ROUGH, SHARP or
+// TIDY) and its style climbs with the rep its field is dealt at (RAMPS); one or two styles, each
+// with a strength 1 to 3, put on EVERY rival as offsets on the AI dials that exist (ai/tune.ts
+// KindDials, dealt per driver by eventmix.ts). It replaces the single DIRTY / AGGRESSIVE /
+// HOTHEADS drivers of a mix (they become the base kind, see kindsOfField).
 // DIRTY blocks more, leans on you and takes smaller gaps (aggression, defence); NERVOUS makes more
 // mistakes and backs out of moves; CLEAN makes fewer and leaves room; QUICK takes more risk, which
 // is what the AI already turns into later braking and a little more speed (ai/traits.ts kBrake,
@@ -40,6 +41,8 @@ export const STEP: Record<StyleName, KindDials> = {
   QUICK: { risk: 0.08, mistakes: 0.01 },
 };
 const STRONGEST = 3;
+// the rep (the AMATEUR rank) from which a pack is no longer NERVOUS
+const NERVOUS_UNTIL = 400;
 // QUICK's step on the PACE dial: none until the owner picks one (tools set __QPACE to measure it)
 const quickPaceStep = (): number => (debugValue('QPACE') as number | undefined) ?? 0;
 const NAMES = Object.keys(STEP) as StyleName[];
@@ -59,6 +62,16 @@ export function isLegalStyles(styles: readonly PackStyle[]): boolean {
       && Number.isInteger(level))
     && !CLASHES.some(([one, two]) => names.includes(one) && names.includes(two));
 }
+
+/**
+ * Whether the styles are fit for a field dealt at a rep: legal (isLegalStyles) and never NERVOUS
+ * once the field is mostly semi-pros or better.
+ * @param styles the styles
+ * @param rep the rep
+ * @returns true when fit
+ */
+export const isFitStyles = (styles: readonly PackStyle[], rep: number): boolean =>
+  isLegalStyles(styles) && !(rep >= NERVOUS_UNTIL && styles.some(([name]) => name === 'NERVOUS'));
 
 /**
  * The most one dial may move either way: what the strongest single style gives at +3.
@@ -116,99 +129,116 @@ export function withStyle(kinds: (KindDials | null)[], count: number,
   });
 }
 
-// the events' styles by event id (one line an event; none listed: no style)
-export const EVENT_STYLES: Record<string, PackStyle[]> = {
-  'mud-monday': [['DIRTY', 1]],
-  'banger-bash': [['DIRTY', 2]],
-  'deputy-head-dash': [['NERVOUS', 1]],
-  'dog-guard-derby': [['NERVOUS', 1]],
-  'white-van-manure': [['NERVOUS', 1]],
-  'cabbage-patch-cup': [['NERVOUS', 1]],
-  'squalls-sprint': [['NERVOUS', 1]],
-  'lamb-chop-cup': [['NERVOUS', 1]],
-  'folk-friday': [['DIRTY', 1]],
-  'bumper-to-bumper': [['DIRTY', 1]],
-  'spoiler-alert': [['DIRTY', 2]],
-  'crumple-zone-cup': [['DIRTY', 1]],
-  'two-tonne-tussle': [['DIRTY', 1]],
-  'cheap-hatch-cup': [['NERVOUS', 2]],
-  'van-cup': [['NERVOUS', 1]],
-  'folk-sunday-cup': [['DIRTY', 2]],
-  'dirt-cheap': [['DIRTY', 2]],
-  'saloon-series': [['DIRTY', 2]],
-  'wobbly-wallop': [['DIRTY', 3]],
-  'big-hatch-challenge': [['DIRTY', 2], ['QUICK', 1]],
-  'badge-sports-cup': [['QUICK', 2]],
-  'half-and-half': [['DIRTY', 2], ['QUICK', 1]],
-  'sixteen-valve-scrum': [['DIRTY', 3]],
-  'five-to-survive': [['CLEAN', 2]],
-  'rally-replica-rumble': [['DIRTY', 2], ['QUICK', 2]],
-  'nerd-run': [['DIRTY', 1], ['QUICK', 3]],
-  'stadium-slide': [['DIRTY', 3]],
-  'sand-in-your-sandwiches': [['QUICK', 3]],
-  'featherweight-frenzy': [['QUICK', 3]],
-  'second-mortgage-series': [['CLEAN', 1], ['QUICK', 2]],
-  'third-mortgage-world-tour': [['CLEAN', 2], ['QUICK', 2]],
-  'cheese-and-brakes': [['QUICK', 2]],
+/** What an event or a challenger is like: its style climbs with the rep by this. */
+export type Character = 'ROUGH' | 'SHARP' | 'TIDY';
+
+// the events' character by event id (one line an event; none listed: no style)
+export const EVENT_CHARACTER: Record<string, Character> = {
+  'mud-monday': 'ROUGH',
+  'banger-bash': 'ROUGH',
+  'folk-friday': 'ROUGH',
+  'bumper-to-bumper': 'ROUGH',
+  'crumple-zone-cup': 'ROUGH',
+  'spoiler-alert': 'ROUGH',
+  'two-tonne-tussle': 'ROUGH',
+  'folk-sunday-cup': 'ROUGH',
+  'dirt-cheap': 'ROUGH',
+  'saloon-series': 'ROUGH',
+  'wobbly-wallop': 'ROUGH',
+  'sixteen-valve-scrum': 'ROUGH',
+  'stadium-slide': 'ROUGH',
+  'half-and-half': 'ROUGH',
+  'big-hatch-challenge': 'ROUGH',
+  'rally-replica-rumble': 'ROUGH',
+  'nerd-run': 'ROUGH',
+  'squalls-sprint': 'SHARP',
+  'lamb-chop-cup': 'SHARP',
+  'deputy-head-dash': 'SHARP',
+  'dog-guard-derby': 'SHARP',
+  'white-van-manure': 'SHARP',
+  'cabbage-patch-cup': 'SHARP',
+  'van-cup': 'SHARP',
+  'cheap-hatch-cup': 'SHARP',
+  'badge-sports-cup': 'SHARP',
+  'cheese-and-brakes': 'SHARP',
+  'sand-in-your-sandwiches': 'SHARP',
+  'featherweight-frenzy': 'SHARP',
+  'five-to-survive': 'TIDY',
+  'second-mortgage-series': 'TIDY',
+  'third-mortgage-world-tour': 'TIDY',
 };
 
-// the challenges' styles by challenge id (story/challenge.ts), the challenger's manner
-export const CHALLENGE_STYLES: Record<string, PackStyle[]> = {
-  'chal-street-rookie': [['DIRTY', 1]],
-  'chal-street-amateur': [['DIRTY', 1]],
-  'chal-street-semipro': [['DIRTY', 2]],
-  'chal-street-pro': [['DIRTY', 2]],
-  'chal-street-veteran': [['DIRTY', 2], ['QUICK', 1]],
-  'chal-street-expert': [['DIRTY', 3], ['QUICK', 1]],
-  'chal-grass-rookie': [['NERVOUS', 2]],
-  'chal-grass-amateur': [['NERVOUS', 1]],
-  'chal-grass-semipro': [['DIRTY', 1]],
-  'chal-grass-pro': [['DIRTY', 2]],
-  'chal-grass-veteran': [['DIRTY', 2]],
-  'chal-grass-expert': [['DIRTY', 3]],
-  'chal-stock-rookie': [['DIRTY', 1]],
-  'chal-stock-amateur': [['DIRTY', 2]],
-  'chal-stock-semipro': [['DIRTY', 2]],
-  'chal-stock-pro': [['DIRTY', 3]],
-  'chal-stock-veteran': [['DIRTY', 3]],
-  'chal-stock-expert': [['DIRTY', 3]],
-  'chal-hill-rookie': [['QUICK', 1]],
-  'chal-hill-amateur': [['QUICK', 1]],
-  'chal-hill-semipro': [['QUICK', 2]],
-  'chal-hill-pro': [['QUICK', 2]],
-  'chal-hill-veteran': [['QUICK', 3]],
-  'chal-hill-expert': [['QUICK', 3]],
-  'chal-rally-rookie': [['NERVOUS', 1]],
-  'chal-rally-amateur': [['QUICK', 1]],
-  'chal-rally-semipro': [['QUICK', 2]],
-  'chal-rally-pro': [['QUICK', 2]],
-  'chal-rally-veteran': [['CLEAN', 1], ['QUICK', 2]],
-  'chal-rally-expert': [['CLEAN', 2], ['QUICK', 3]],
-  'chal-rx-rookie': [['DIRTY', 1]],
-  'chal-rx-amateur': [['DIRTY', 2]],
-  'chal-rx-semipro': [['DIRTY', 2]],
-  'chal-rx-pro': [['DIRTY', 3]],
-  'chal-rx-veteran': [['DIRTY', 2], ['QUICK', 1]],
-  'chal-rx-expert': [['DIRTY', 3], ['QUICK', 2]],
-  'chal-folk-rookie': [['DIRTY', 1]],
-  'chal-folk-amateur': [['DIRTY', 1]],
-  'chal-folk-semipro': [['DIRTY', 2]],
-  'chal-folk-pro': [['DIRTY', 2]],
-  'chal-folk-veteran': [['DIRTY', 2], ['QUICK', 1]],
-  'chal-folk-expert': [['DIRTY', 3], ['QUICK', 1]],
-  'chal-circuit-rookie': [['NERVOUS', 1]],
-  'chal-circuit-amateur': [['DIRTY', 1]],
-  'chal-circuit-semipro': [['QUICK', 1]],
-  'chal-circuit-pro': [['DIRTY', 2]],
-  'chal-circuit-veteran': [['DIRTY', 2], ['QUICK', 2]],
-  'chal-circuit-expert': [['CLEAN', 2], ['QUICK', 3]],
+// THE RAMP of each character: rows of [the rep it starts at, the styles from there], by the rank
+// steps 0 / 150 / 400 / 700 / 900 / 1100 / 1350 (past 1500 the last row
+// holds); the owner's to scale
+export const RAMPS: Record<Character, [number, PackStyle[]][]> = {
+  ROUGH: [[0, [['DIRTY', 1]]], [400, [['DIRTY', 2]]], [900, [['DIRTY', 2], ['QUICK', 1]]],
+    [1100, [['DIRTY', 3], ['QUICK', 1]]], [1350, [['DIRTY', 3], ['QUICK', 2]]]],
+  SHARP: [[0, [['NERVOUS', 2]]], [150, [['NERVOUS', 1]]], [400, []], [700, [['QUICK', 1]]],
+    [900, [['QUICK', 2]]], [1350, [['QUICK', 3]]]],
+  TIDY: [[0, [['NERVOUS', 1]]], [150, []], [400, [['CLEAN', 1]]], [900, [['CLEAN', 2]]],
+    [1100, [['CLEAN', 2], ['QUICK', 1]]], [1350, [['CLEAN', 3], ['QUICK', 2]]]],
 };
+
+// a challenger always has a style, from its own rank (the rep that rank begins at, ranks.ts RANKS):
+// the same ramps, but a gap is filled so nobody is plain
+const CHALLENGE_RAMPS: Record<Character, [number, PackStyle[]][]> = {
+  ROUGH: RAMPS.ROUGH,
+  SHARP: [[0, [['NERVOUS', 1]]], [400, [['QUICK', 1]]], [900, [['QUICK', 2]]],
+    [1350, [['QUICK', 3], ['CLEAN', 1]]]],
+  TIDY: [[0, [['NERVOUS', 1]]], [400, [['CLEAN', 1]]], [900, [['CLEAN', 2]]],
+    [1100, [['CLEAN', 2], ['QUICK', 1]]], [1350, [['CLEAN', 3], ['QUICK', 2]]]],
+};
+
+// the type of challenge, by its slug (story/challenge.ts), to its character
+const CHALLENGE_CHARACTER: Record<string, Character> = { street: 'ROUGH', grass: 'ROUGH',
+  stock: 'ROUGH', rx: 'ROUGH', folk: 'ROUGH', hill: 'SHARP', rally: 'SHARP', circuit: 'TIDY' };
+// the rep each rank begins at (story/ranks.ts RANKS)
+const REP_OF_RANK: Record<string, number> = { ROOKIE: 150, AMATEUR: 400, 'SEMI-PRO': 700, PRO: 900,
+  VETERAN: 1100, EXPERT: 1350 };
 
 /**
- * The styles of an event or a challenge; none with the switch off.
- * @param key the event or challenge id
+ * A ramp's styles at a rep.
+ * @param ramp the rows
+ * @param rep the rep
+ * @returns the styles of the last row at or below the rep
+ */
+function rowAt(ramp: [number, PackStyle[]][], rep: number): PackStyle[] {
+  return (ramp.filter(([from]) => rep >= from).pop() ?? ramp[0])[1];
+}
+
+/**
+ * The styles of an event for the rep its field is dealt at; none with the switch off.
+ * @param key the event's id
+ * @param rep the rep the field was dealt at (the one the rivals' ranks use)
  * @returns the styles
  */
-export function stylesOf(key: string): readonly PackStyle[] {
-  return FIX.packstyle ? EVENT_STYLES[key] ?? CHALLENGE_STYLES[key] ?? [] : [];
+export function eventStyles(key: string, rep: number): readonly PackStyle[] {
+  const character = EVENT_CHARACTER[key];
+  return FIX.packstyle && character ? rowAt(RAMPS[character], rep) : [];
 }
+
+/**
+ * The styles of a challenge, from its challenger's own rank; none with the switch off.
+ * @param slug the challenge's type (street, grass, hill ...)
+ * @param rank the challenger's rank
+ * @returns the styles
+ */
+export function challengeStyles(slug: string, rank: string): readonly PackStyle[] {
+  const character = CHALLENGE_CHARACTER[slug];
+  return FIX.packstyle && character
+    ? rowAt(CHALLENGE_RAMPS[character], REP_OF_RANK[rank] ?? 0) : [];
+}
+
+/**
+ * The rep an event's field is dealt at, as the card and the race both read it: the record's once
+ * the fee is paid, else the player's now (never below where the event opens).
+ * @param record the season's record: paid or not, and the rep it was dealt at
+ * @param record.paid the fee is taken
+ * @param record.dealt the rep it was dealt at
+ * @param rep the player's rep now
+ * @param opensAt the rep the event opens at
+ * @returns the rep
+ */
+export const styleRepOf = (record: { paid: boolean; dealt: number }, rep: number,
+  opensAt: number): number => (record.paid ? record.dealt : Math.max(rep, opensAt));

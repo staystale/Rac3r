@@ -70,7 +70,7 @@ export function climbOfRank(rank: Rank): number {
  * @param setup.yours your car's body colour (the rivals keep clear of it)
  * @param setup.isNumbered the cars wear race numbers (not on the highway)
  * @param setup.seed picks the one model the rivals drive (the challenge's number)
- * @param setup.styles the challenger's pack style (story/packstyle.ts stylesOf), none by default
+ * @param setup.styles the challenger's pack style (story/packstyle.ts challengeStyles), none by default
  * @returns the dials, the cars' rule and the look of each
  */
 export function challengeField(rank: Rank, rivals: number, car: OwnedCar,
