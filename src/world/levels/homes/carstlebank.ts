@@ -111,9 +111,9 @@ function courseAt(offset: number, widthM: number, pick: (kind: string) => string
   // (a run is laid in pieces of CHUNK_PTS points: the renderer culls a painted line by its whole
   // box, so one long line was stroked whenever any of it was near)
   const flush = () => {
-    for (let at = 0; at < run.length - 1; at += CHUNK_PTS) {
+    for (let from = 0; from < run.length - 1; from += CHUNK_PTS) {
       lines.push({ kind: 'line', x: 0, y: 0, lw: widthM, ink: pick(kind),
-        pts: run.slice(at, at + CHUNK_PTS + 1) });
+        pts: run.slice(from, from + CHUNK_PTS + 1) });
     }
     run = [];
   };

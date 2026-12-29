@@ -99,7 +99,7 @@ for (const level of LEVELS) {
 }
 fs.writeFileSync(OUT, JSON.stringify(shapes) + '\n');
 const bytes = fs.statSync(OUT).size;
-const missing = all.filter((level) => !shapes[level.id]).map((level) => level.id);
+const missing = LEVELS.filter((level) => !shapes[level.id]).map((level) => level.id);
 const free = Object.keys(shapes).filter((id) => shapes[id].free);
 console.log(`shapes: ${Object.keys(shapes).length} levels, ${bytes} bytes; none for: `
   + missing.join(' ') + '\nFREE ROAM (arrows): ' + free.join(' '));

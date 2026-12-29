@@ -86,9 +86,9 @@ export function edgePaint(line: Point[]): Paint[] {
     let run: Point[] = [];
     // (in pieces: the renderer culls a painted line by its whole box)
     const flush = () => {
-      for (let at = 0; at < run.length - 1; at += EDGE_CHUNK_PTS) {
+      for (let from = 0; from < run.length - 1; from += EDGE_CHUNK_PTS) {
         out.push({ kind: 'line', x: 0, y: 0, lw: EDGE_LW, ink: EDGE_INK,
-          pts: run.slice(at, at + EDGE_CHUNK_PTS + 1) });
+          pts: run.slice(from, from + EDGE_CHUNK_PTS + 1) });
       }
       run = [];
     };
