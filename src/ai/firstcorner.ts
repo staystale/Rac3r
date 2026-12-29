@@ -1,14 +1,12 @@
 // ai/firstcorner.ts - ?firstcorner: the first corner of a circuit race, driven with care. Two
 // values per driver, both by its place on the career climb (story/careerramp.ts): AWARENESS (looks
 // further and reacts sooner, the clear side is chosen early) rises with rank; BACKING OFF (a gap
-// kept, room beside, no dive, no push, a little less pace into the corner) is a hump: none for a
+// kept, room beside, no dive, no push) is a hump: none for a
 // rookie, most for a semi-pro, almost none for an expert, who still takes a gap that fits. The
 // pack scales both (a clear road asks little), the drivers differ a little from each other so no
-// queue forms, and it ends for good once the second real corner is behind. Tyre grip not warm
-// yet is the other part (tyrecare.ts), apart from this.
+// queue forms, and it ends for good once the second real corner is behind. No pace is given up:
+// MEASURED, a 2.5 % cut into the corner cost 0.2 s and bought nothing the behaviour did not.
 import { FIX } from '../core/fixes.ts';
-import { debugValue } from '../core/debug.ts';
-import { tyreGrip } from '../vehicle.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, SpeedProfile, Traits } from './types.ts';
 
@@ -34,33 +32,6 @@ const AFTER_ACCIDENT = 0.5;
 // a car that slides this far across its own way (rad) at speed, or stands this slow (m/s) after
 // the start, is an accident to the drivers who see it (m)
 const SLID_RAD = 1.0, SLID_MIN_V = 4, STOPPED_V = 2, ACCIDENT_SEE_M = 90, ACCIDENT_AFTER_S = 1.5;
-// the most of the corner pace a driver gives with full backing off (tools' dial FC_CUT; 0 is the
-// behaviour alone), and how much less a gap-seeking driver (aggression) gives
-const PACE_CUT = 0.025;
-
-// the grip factor of a tyre at the start of its working window (vehicle.ts tyreGrip): a warm tyre
-// is at or over it, so a warm car is allowed nothing
-const WARM_GRIP = 0.97;
-
-/** The tyres' heat as the physics keeps it, on a car the driver reads. */
-interface HeatCar { tyreT?: number[]; spec: Parameters<typeof tyreGrip>[1] }
-
-/**
- * The speed share a careful driver keeps for the grip its tyres have now, from their heat: the
- * square root of the grip over a warm tyre's (corner speed goes with it); 1 with warm tyres.
- * @param car the car
- * @param share how far this driver plans for it, 0..1 (its awareness)
- * @returns the factor, at most 1
- */
-function coldFactor(car: AiCar, share: number): number {
-  const heat = car as unknown as HeatCar;
-  if (!heat.tyreT || !(share > 0)) return 1;
-  const mean = heat.tyreT.reduce((sum, temp) => sum + tyreGrip(temp, heat.spec), 0)
-    / heat.tyreT.length;
-  const full = Math.sqrt(Math.min(1, mean / WARM_GRIP));
-  return 1 - share * (1 - full) * ((debugValue('FC_COLD') as number | undefined) ?? 1);
-}
-
 const lerpTable = (table: [number, number][], along: number): number => {
   for (let i = 1; i < table.length; i++) {
     if (along <= table[i][0]) {
@@ -84,11 +55,8 @@ export function careTraits(along: number | undefined): Partial<Traits> {
 }
 
 /** What a driver does with its care this think. */
-export interface Care { back: number; aware: number; cold: number }
-const NONE: Care = { back: 0, aware: 0, cold: 1 };
-
-/** The pace share cut at full backing off (tools may set the dial FC_CUT). */
-export const paceCut = (): number => (debugValue('FC_CUT') as number | undefined) ?? PACE_CUT;
+export interface Care { back: number; aware: number }
+const NONE: Care = { back: 0, aware: 0 };
 
 const quickSpeeds = new WeakMap<SpeedProfile, number>();
 
@@ -226,7 +194,7 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfi
   const aware = (traits.careAware ?? 0) * share * own * (0.5 + 0.5 * pack);
   state.fcBack = back;
   state.fcAware = aware;
-  return { back, aware, cold: coldFactor(car, (traits.careAware ?? 0) * share) };
+  return { back, aware };
 }
 
 /** The backing off a driver does now, 0 when off or ended (read by the traffic and racecraft). */
@@ -255,11 +223,3 @@ export const carePush = (back: number, push: number): number => (back > 0
  */
 export const openingCare = (drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfile,
   dt: number): Care | null => (FIX.firstcorner ? careStep(drv, car, others, prof, dt) : null);
-
-/**
- * The speed share the care gives up: the corner pace cut and the cold tyres' allowance.
- * @param care this think's care, or null with the switch off
- * @returns the factor on the target speed, 1 when none
- */
-export const careSpeed = (care: Care | null): number => (care && care.back > 0
-  ? (1 - paceCut() * care.back) * care.cold : care ? care.cold : 1);
