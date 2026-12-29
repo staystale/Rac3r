@@ -19,7 +19,8 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const closeAll = async (code) => {
-  try { await browser.close(); } catch { /* (gone) */ }
+  // (a browser that will not close must not keep the process: it is given 5 s)
+  await Promise.race([browser.close().catch(() => {}), new Promise((done) => setTimeout(done, 5000))]);
   try { server.stop?.(); } catch { /* (gone) */ }
   process.exit(code);
 };

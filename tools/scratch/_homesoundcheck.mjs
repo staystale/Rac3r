@@ -24,7 +24,8 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy
 // and the process exits by itself, HARD_S seconds at the most (default 540), so no leftover
 // holds the job's port
 const closeAll = async (code) => {
-  try { await browser.close(); } catch { /* (gone) */ }
+  // (a browser that will not close must not keep the process: it is given 5 s)
+  await Promise.race([browser.close().catch(() => {}), new Promise((done) => setTimeout(done, 5000))]);
   try { server.stop?.(); } catch { /* (gone) */ }
   process.exit(code);
 };
