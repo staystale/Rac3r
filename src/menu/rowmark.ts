@@ -37,5 +37,7 @@ export function addRepMark(row: HTMLElement, rep: number, own: number): void {
   const reason = row.querySelector('.tag');
   if (reason?.textContent === 'REP ' + rep) reason.remove();
   if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
+  // (the last line leaves the corner free: it wraps when it would run under the mark)
+  row.querySelector('.tx')?.lastElementChild?.classList.add('repside');
   addElement(row, 'span', 'REP ' + rep, own < rep ? 'repmark short' : 'repmark');
 }

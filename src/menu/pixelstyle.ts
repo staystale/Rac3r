@@ -127,6 +127,7 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 /* the rep an event opens at (menu/rowmark.ts): bottom right; gold until you have it */
 #menu .cat .repmark { position: absolute; right: 12px; bottom: 14px;
   font: 400 14px/1 R3Small, monospace; color: inherit; text-shadow: none; }
+#menu .cat .repside::after { content: ''; display: inline-block; width: 78px; height: 1px; }
 #menu .cat .repmark.short { color: ${MENU_COL.gold}; }
 /* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */
 #menu .cat.pick:not(.big) { padding-bottom: 16px; }
