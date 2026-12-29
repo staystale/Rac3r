@@ -29,6 +29,7 @@ export interface AiTune {
   row?: RowDials;   // ?careerramp: the difficulty row's dials this field rides on
   along?: number;   // where on the career climb these dials sit (careerramp.ts), 0 .. 2
   ceilPace?: number;   // ?careerramp: the chosen difficulty's base pace (the ramp's ceiling)
+  stop?: number;   // ?rankslider: the RIVALS stop this field was dealt at (the race report)
   kinds?: (KindDials | null)[];   // ?eventmix: each driver's own offsets, by its place in the field
 }
 

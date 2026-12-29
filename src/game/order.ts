@@ -19,6 +19,7 @@ import { shared, game } from './state.ts';
 import { firstFree, lapAhead, lapStepBack } from './resetspot.ts';
 import { noteDriven, restartDriven } from './drivenspot.ts';
 import type { GameCar, CutRun } from './state.ts';
+import { stepRaceWatch } from '../ui/reportrace.ts';
 
 export const resetCar = reset;
 // START LIGHTS (requirement: all races started by lights that clearly go red to green, maybe a
@@ -293,4 +294,5 @@ export function stepOrder() {
   // (a stage's place from the times so far - game/stagepos.ts)
   if (LEVEL.stage && game.flow)
     game.position = stagePosition(game.flow as RaceFlow);
+  stepRaceWatch(all);
 }

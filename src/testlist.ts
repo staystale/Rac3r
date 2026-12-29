@@ -21,6 +21,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'on an event without one; the old +1 DIRTY words are gone.',
     wrong: 'A rival braking less for a car ahead, the style on the wrong event, a word split over '
       + 'two lines, the style felt as one driver only.' },
+  { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
+    where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
+    try: 'Race as usual; nothing shows. The report log gets one more block with the results '
+      + '(tools/racereport.mjs prints it).',
+    wrong: 'Anything on screen or different to drive, a slower frame, a page error.' },
   { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
@@ -407,24 +412,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off.',
   },
   {
+    id: 'chaltalk',
+    name: 'Challenges through the lists, the challenger speaks (?chaltalk)',
+    added: '2026-12-28',
+    where: 'Story link + &challenges=1&chaltalk=1: a type\'s list, then a challenge race',
+    try: 'Challenges stand among the events in the order they open; start one: its name and a line '
+      + 'show in the teacher\'s box once the race is away.',
+    wrong: 'Challenges bunched on top, the box over the lights or the controls, one line twice.',
+  },
+  {
     id: 'streetclimb',
     name: 'One steady prize climb, street fields by rank (?streetclimb)',
     added: '2026-12-28',
     where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
-    try: 'Prizes on every tile and offer rise steadily with rep (about 840 to 87,500) with a small '
-      + 'boost at each rank mark; street fields hold your rank and the one under it.',
-    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before, a run '
-      + 'out of step with a street race, anything different with the switch off.',
+    try: 'Prizes on every tile and offer rise steadily with rep (840 to 87,500), a small boost at '
+      + 'each rank mark; street fields hold your rank and the one under it.',
+    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before.',
   },
   {
     id: 'runrep',
     name: 'Longer highway runs give more rep (?runrep)',
     added: '2026-12-28',
     where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
-    try: 'The offers on the highway card: a run of 7 km or more shows 3 rep, 11 km or more 4; '
-      + 'a short one shows what it did. Finish one: the results and the REP in the corner match.',
-    wrong: 'A long run that shows one rep and pays another, a short run giving less than before, '
-      + 'the first run changed, the pay changed, anything different with the switch off.',
+    try: 'Highway offers: a run of 7 km or more shows 3 rep, 11 km or more 4; the results match.',
+    wrong: 'A long run showing one rep and paying another, a short run giving less, pay changed.',
   },
   {
     id: 'streetraces',
@@ -776,19 +787,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'outside of the home is as it always was.',
     wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
       + 'Story, a name cut short on a plaque, a slow home.' },
-  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
-    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
-    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
-      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
-      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
-      + 'results show no place, and REP takes only what you had.',
-    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
-      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
-  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
-    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
-    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
-      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
-      + 'with what you won. START AGAIN keeps your licences.',
-    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
-      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
 ];

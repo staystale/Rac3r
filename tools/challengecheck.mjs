@@ -121,5 +121,12 @@ check('a rematch is half pay and half rep', re.isRematch && re.prize === Math.ro
 const money = paySave.money, rep = paySave.rep;
 C.payChallenge(paySave, def, 3);
 check('a loss costs its rep and no money', paySave.money === money && paySave.rep === rep - 3 && paySave.challenges[def.id].won, `${paySave.rep - rep}`);
+// ?chaltalk: the spread through the lists and the challenger's lines (tools/chaltalkcheck.mjs, its own switches)
+{
+  const { spawnSync } = await import('node:child_process');
+  const run = spawnSync(process.execPath, ['tools/chaltalkcheck.mjs'], { encoding: 'utf8' });
+  console.log((run.status === 0 ? 'ok   ' : 'FAIL ') + 'chaltalkcheck: ' + (run.stdout.trim().split('\n').pop() ?? ''));
+  if (run.status !== 0) { console.log(run.stdout); failed++; }
+}
 console.log(failed ? failed + ' FAILED' : 'all ok');
 process.exit(failed ? 1 : 0);
