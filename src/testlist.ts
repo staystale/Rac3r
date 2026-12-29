@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'owncards', added: '2026-12-29', name: 'A new home and new offers get their own card (?owncards=1)',
+    where: 'Story link + the newevents, homebuy and deals switches + &owncards=1: earn the rep for '
+      + 'a home, or wait for a sponsor offer, then come home from a race',
+    try: 'After the events card (LATER) a NEW HOME card shows its name, PRICE, DEPOSIT, CARS and '
+      + 'TYRE SETS; then a SPONSOR OFFER card. SHOW ME opens the home or the offer; LATER closes. '
+      + 'Each is told once; the ribbon under MORE stays until you open the offer.',
+    wrong: 'The home still a line on the events card, a card told twice, a card over a race or '
+      + 'results, a clipped word, a button under 44 px, anything different without the switch.' },
   { id: 'flywarm', added: '2026-12-29', name: 'A smoother fly-in join and landing (?flywarm=1)',
     where: 'Test link + the flyjoin switches + &flywarm=1 (&report=1): STORY from the menu race',
     try: 'The same fly as before. Watch the moment the live game takes over from the fields (about '

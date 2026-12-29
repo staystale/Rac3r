@@ -120,7 +120,7 @@ function addGroup(panel: HTMLElement, words: string): void {
 }
 
 /** @returns the days an offer has left, in words */
-function daysLeft(offer: Offer, today: number): string {
+export function daysLeft(offer: Offer, today: number): string {
   const days = offer.expires - today;
   if (days <= 0) return 'LAST DAY';
   return days + '\u00a0' + (days === 1 ? 'DAY\u00a0LEFT' : 'DAYS\u00a0LEFT');
