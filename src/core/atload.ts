@@ -1,6 +1,20 @@
 // core/atload.ts - THE READERS OF THE SWITCHES (?name=1, ?name=5, ?name=0.3; or NAME=1 for the node
 // tools), as the page loads: core/fixes.ts lists the switches.
 import { envValue } from './debug.ts';
+import { STANDARD } from './standard.ts';
+
+/**
+ * A setting's text: the page's ?name=, else NAME= for the node tools, else '1' in a page for a
+ * switch that is part of the game (core/standard.ts).
+ * @param name the setting
+ * @returns the text, or null when absent
+ */
+function textAtLoad(name: string): string | null {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const given = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  return given ?? (where && STANDARD.has(name) ? '1' : null);
+}
 
 /**
  * A switch read as this module loads: the circuits are traced as their level modules load,
@@ -9,9 +23,7 @@ import { envValue } from './debug.ts';
  * @returns true when on
  */
 export function atLoad(name: string): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get(name) === '1'
-    || envValue(name.toUpperCase()) === '1';
+  return textAtLoad(name) === '1';
 }
 
 /**
@@ -20,10 +32,7 @@ export function atLoad(name: string): boolean {
  * @returns the number, 0 or more
  */
 export function numberAtLoad(name: string): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  return Math.max(0, Math.floor(Number(text) || 0));
+  return Math.max(0, Math.floor(Number(textAtLoad(name)) || 0));
 }
 
 /**
