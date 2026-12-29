@@ -39,7 +39,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
     await context.route('**/homes/traffic.ts*', async (route) => {
       const res = await route.fetch();
       const gap = process.env.GAP && process.env.GAP !== '0' ? '[' + process.env.GAP + ']' : 'undefined';
-      const body = (await res.text()).replace(/moving: \[[^\]]*\], visitGapS: [^,]*,/,
+      const body = (await res.text()).replace(/moving: \[[^\]]*\],\s*visitGapS: [^,]*,/,
         `moving: [${process.env.MOVING || 1}, ${process.env.MOVING || 1}], visitGapS: ${gap},`);
       await route.fulfill({ response: res, body });
     });

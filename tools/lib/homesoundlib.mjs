@@ -7,10 +7,12 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { SAMPLE_RATE, biquad } from './dsp.mjs';
+import { biquad } from './dsp.mjs';
 
+/** The masters' sample rate (Hz); the game's files are cut down to GAME_RATE. */
+export const RATE = 44100;
 /** The game's sample rate (Hz). */
-export const RATE = SAMPLE_RATE;
+export const GAME_RATE = 22050;
 
 /**
  * Loads a codec package from the HOMESOUND_LIBS folder.
@@ -272,21 +274,63 @@ export function findEvents(sig, minGapSec, dbAboveFloor) {
 }
 
 /**
+ * A 16-bit mono WAV file at any rate.
+ * @param {Float64Array} sig the signal, -1..1
+ * @param {number} rate the sample rate
+ * @returns {Buffer} the file
+ */
+export function wavAt(sig, rate) {
+  const data = Buffer.alloc(sig.length * 2);
+  for (let i = 0; i < sig.length; i++) {
+    data.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(sig[i] * 32767))), i * 2);
+  }
+  const head = Buffer.alloc(44);
+  head.write('RIFF', 0); head.writeUInt32LE(36 + data.length, 4); head.write('WAVEfmt ', 8);
+  head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(rate, 24); head.writeUInt32LE(rate * 2, 28);
+  head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36);
+  head.writeUInt32LE(data.length, 40);
+  return Buffer.concat([head, data]);
+}
+
+/**
+ * Resamples (linear, after an anti-alias low-pass when going down).
+ * @param {Float64Array} sig the signal
+ * @param {number} from its rate
+ * @param {number} to the new rate
+ * @returns {Float64Array} the new signal
+ */
+export function resample(sig, from, to) {
+  if (from === to) return sig;
+  const src = from > to ? biquad(biquad(sig, bq('lp', to * 0.45, 0.707, from)),
+    bq('lp', to * 0.45, 0.707, from)) : sig;
+  const step = from / to, out = new Float64Array(Math.floor(sig.length / step));
+  for (let i = 0; i < out.length; i++) {
+    const pos = i * step, idx = Math.floor(pos), frac = pos - idx;
+    out[i] = src[idx] * (1 - frac) + (src[idx + 1] ?? src[idx]) * frac;
+  }
+  return out;
+}
+
+/**
  * Encodes a mono signal to mp3 for the demo files.
- * @param {Float64Array} sig the signal at RATE
+ * @param {Float64Array} sig the signal at RATE (the left channel with a right one)
  * @param {number} kbps the bit rate
+ * @param {Float64Array|null} right the right channel (none: mono)
  * @returns {Promise<Buffer>} the mp3 file
  */
-export async function mp3Bytes(sig, kbps = 64) {
+export async function mp3Bytes(sig, kbps = 128, right = null) {
   // the package's bundled build (its src entry misses an import)
   const req = createRequire(process.env.HOMESOUND_LIBS.replace(/[/\\]?$/, '/') + 'x.js');
   const Lame = new Function(readFileSync(req.resolve('lamejs/lame.all.js'), 'utf8')
     + '; return lamejs;')();
-  const enc = new Lame.Mp3Encoder(1, RATE, kbps), parts = [], chunk = 1152;
-  const pcm = new Int16Array(sig.length);
-  for (let i = 0; i < sig.length; i++) pcm[i] = Math.max(-32768, Math.min(32767, Math.round(sig[i] * 32767)));
-  for (let i = 0; i < pcm.length; i += chunk) {
-    const buf = enc.encodeBuffer(pcm.subarray(i, i + chunk));
+  const enc = new Lame.Mp3Encoder(right ? 2 : 1, RATE, kbps), parts = [], chunk = 1152;
+  const toPcm = (arr) => Int16Array.from(arr, (val) => Math.max(-32768, Math.min(32767,
+    Math.round(val * 32767))));
+  const left16 = toPcm(sig), right16 = right ? toPcm(right) : null;
+  for (let i = 0; i < left16.length; i += chunk) {
+    const buf = right16 ? enc.encodeBuffer(left16.subarray(i, i + chunk), right16.subarray(i, i + chunk))
+      : enc.encodeBuffer(left16.subarray(i, i + chunk));
     if (buf.length) parts.push(Buffer.from(buf));
   }
   const tail = enc.flush();

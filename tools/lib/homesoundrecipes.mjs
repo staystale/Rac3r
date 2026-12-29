@@ -1,28 +1,39 @@
-// homesoundrecipes.mjs - how each home sound is cut from its recording: the loops (steady
-// textures), the one-shot variants, the rendered car passes and the synthesised ghost sounds.
-// Every stem comes out mono at the game's rate, trimmed, faded, and levelled to REF_LUFS; the
-// per-home loudness is a gain on top (tools/homesounds.mjs), never baked in.
+// homesoundrecipes.mjs - the helpers that cut and shape the home sounds from their recordings:
+// source reading, filters, levelling, seamless clips, echo and room, a Doppler pass rendered
+// from any sound (the game's engine loops, its siren), grain shuffling (voices through a wall,
+// ghosts). Everything is mono at the masters' RATE (44.1 kHz); a stem is levelled to REF_LUFS and
+// the per-home loudness is a gain on top (tools/lib/homesoundhomes.mjs), never baked in.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { RATE, bq, calmestStart, fade, lufs, makeLoop, readSource } from './homesoundlib.mjs';
+import { RATE, bq, fade, lufs, makeLoop, readSource, resample } from './homesoundlib.mjs';
 import { biquad, readWav, seededRandom } from './dsp.mjs';
 
 /** Loudness every stem is cut to, LUFS (the game's loops sit between -18 and -25). */
 export const REF_LUFS = -23;
-const ENGINE_DIR = fileURLToPath(new URL('../../assets/sound/engine/', import.meta.url));
+const SOUND_DIR = fileURLToPath(new URL('../../assets/sound/', import.meta.url));
 const cache = new Map();
 
 /**
  * A source recording, decoded once.
- * @param {string} id the Mixkit number (for example 2472)
- * @returns {Promise<Float64Array>} mono at the game's rate
+ * @param {string} key the source folder name, for example 'mixkit-2472'
+ * @returns {Promise<Float64Array>} mono at RATE
  */
-export async function src(id) {
-  if (!cache.has(id)) {
-    const dir = process.env.HOMESOUND_SRC;
-    cache.set(id, await readSource(`${dir}/mixkit-${id}/${id}.mp3`));
+export async function src(key) {
+  if (!cache.has(key)) {
+    const dir = `${process.env.HOMESOUND_SRC}/${key}/`;
+    const name = key.replace(/^[a-z]+-/, '') + '.mp3';
+    cache.set(key, await readSource(dir + name));
   }
-  return cache.get(id);
+  return cache.get(key);
+}
+
+/**
+ * One of the game's own sounds (22050 Hz WAV), up to RATE.
+ * @param {string} path the file under assets/sound
+ * @returns {Float64Array} mono at RATE
+ */
+export function gameSound(path) {
+  return resample(readWav(readFileSync(SOUND_DIR + path)), 22050, RATE);
 }
 
 /**
@@ -36,7 +47,17 @@ export function filt(sig, chain) {
 }
 
 /**
- * Scales a stem to REF_LUFS (RMS-matched when it is too short to measure).
+ * What a phone's speaker passes: almost nothing under 450 Hz (12 dB/oct x2) and a gentle top
+ * roll-off.
+ * @param {Float64Array} sig the signal
+ * @returns {Float64Array} the phone version
+ */
+export function phoneOf(sig) {
+  return filt(sig, [['hp', 450], ['hp', 450], ['lp', 9000]]);
+}
+
+/**
+ * Scales a stem to REF_LUFS (peak held at -3 dBFS for transients; RMS-matched when too short).
  * @param {Float64Array} sig the stem
  * @returns {Float64Array} the levelled copy
  */
@@ -49,71 +70,41 @@ export function level(sig) {
   }
   let gain = Math.pow(10, (REF_LUFS - now) / 20), top = 0;
   for (const val of sig) top = Math.max(top, Math.abs(val));
-  // a transient sound is held at a peak of -3 dBFS, so it can sit under its LUFS target
   gain = Math.min(gain, 0.708 / Math.max(top, 1e-9));
   return sig.map((val) => val * gain);
 }
 
 /**
- * A levelled loop from a calm stretch of a recording.
+ * A seamless levelled clip (a bed's part) from a stretch of a recording.
  * @param {Float64Array} sig the recording
- * @param {{sec: number, xfade: number, chain: Array, from?: number}} opt length, cross-fade, filters
- * @returns {Float64Array} the loop
+ * @param {number} from start, seconds
+ * @param {number} len length, seconds (the clip is 1.5 s shorter: the cross-fade)
+ * @param {Array} chain filters
+ * @returns {Float64Array} the clip, a loop
  */
-export function loopOf(sig, opt) {
-  const sec = Math.min(opt.sec, sig.length / RATE - 0.1);
-  const from = opt.from ?? calmestStart(sig, sec);
-  const part = filt(sig.slice(from, from + Math.round(sec * RATE)), opt.chain);
-  return level(makeLoop(part, opt.xfade));
+export function clipOf(sig, from, len, chain) {
+  const start = Math.round(Math.min(from, sig.length / RATE - len - 0.1) * RATE);
+  const part = filt(sig.slice(start, start + Math.round(len * RATE)), chain);
+  return level(makeLoop(part, 1.5));
 }
 
 /**
- * The best non-overlapping windows of a recording for a band of sound (for example bird song).
- * @param {Float64Array} sig the recording
- * @param {number} sec window length
- * @param {number} count how many windows
- * @param {number} hpHz only energy above this counts
- * @returns {number[]} start samples, best first
- */
-export function busiestWindows(sig, sec, count, hpHz) {
-  const bright = filt(sig, [['hp', hpHz], ['hp', hpHz]]), hop = Math.round(RATE / 4), env = [];
-  for (let at = 0; at + hop <= bright.length; at += hop) {
-    let sum = 0;
-    for (let i = at; i < at + hop; i++) sum += bright[i] * bright[i];
-    env.push(sum / hop);
-  }
-  const span = Math.round(sec * 4), scores = [];
-  for (let at = 0; at + span <= env.length; at++) {
-    let sum = 0;
-    for (let i = at; i < at + span; i++) sum += Math.min(env[i], 1e-3);
-    scores.push({ at, sum });
-  }
-  scores.sort((a, b) => b.sum - a.sum);
-  const picked = [];
-  for (const cand of scores) {
-    if (picked.every((was) => Math.abs(was - cand.at) > span)) picked.push(cand.at);
-    if (picked.length === count) break;
-  }
-  return picked.map((at) => at * hop);
-}
-
-/**
- * Cuts, filters, fades and levels one stretch as a one-shot.
+ * Cuts, filters, fades and levels one stretch as a one-shot take.
  * @param {Float64Array} sig the recording
  * @param {number} fromSec start, seconds
  * @param {number} lenSec length, seconds
  * @param {Array} chain filters
  * @param {number[]} fades fade in and out, seconds
- * @returns {Float64Array} the levelled one-shot
+ * @returns {Float64Array} the levelled take
  */
-export function shotOf(sig, fromSec, lenSec, chain, fades = [0.08, 0.25]) {
+export function takeOf(sig, fromSec, lenSec, chain = [], fades = [0.05, 0.25]) {
   const from = Math.max(0, Math.round(fromSec * RATE));
   const part = filt(sig.slice(from, from + Math.round(lenSec * RATE)), chain);
   return level(fade(part, fades[0], fades[1]));
 }
 
 /**
- * A delayed, darker copy mixed in (distance and a hint of open air).
+ * A delayed, darker copy mixed in (distance, open air).
  * @param {Float64Array} sig the sound
  * @param {number} delaySec echo delay
  * @param {number} gain echo gain
@@ -121,24 +112,68 @@ export function shotOf(sig, fromSec, lenSec, chain, fades = [0.08, 0.25]) {
  * @returns {Float64Array} longer sound with the echo
  */
 export function withEcho(sig, delaySec, gain, tailSec) {
-  const out = new Float64Array(sig.length + Math.round(tailSec * RATE));
+  const lag = Math.round(delaySec * RATE), out = new Float64Array(sig.length + Math.round(tailSec * RATE));
   out.set(sig);
-  const echo = filt(sig, [['lp', 1200]]), lag = Math.round(delaySec * RATE);
-  for (let i = 0; i < echo.length; i++) out[i + lag] += echo[i] * gain;
-  for (let i = 0; i < echo.length; i++) out[i + lag * 2] += echo[i] * gain * gain;
+  const echo = filt(sig, [['lp', 2400]]);
+  for (let i = 0; i < echo.length; i++) {
+    if (i + lag < out.length) out[i + lag] += echo[i] * gain;
+    if (i + lag * 2 < out.length) out[i + lag * 2] += echo[i] * gain * gain;
+  }
   return out;
 }
 
 /**
- * A car going past, rendered offline from the game's own baked engine loop: its pitch bends with
- * the Doppler shift, its level follows 1/distance, its brightness the distance, with tyre noise.
- * @param {{loop: string, speed: number, closest: number, seed: string}} opt engine file name
- * (without .wav), metres per second, closest approach metres
+ * A small room's reverb: a few short feedback combs (the sound heard from the next room).
+ * @param {Float64Array} sig the sound
+ * @param {number} wet the reverb's share, 0..1
+ * @returns {Float64Array} the sound with its room
+ */
+export function smallRoom(sig, wet) {
+  const out = new Float64Array(sig.length + Math.round(0.5 * RATE));
+  out.set(sig);
+  for (const [ms, fb] of [[23, 0.6], [31, 0.55], [47, 0.5], [61, 0.45]]) {
+    const lag = Math.round(ms * RATE / 1000), comb = new Float64Array(out.length);
+    for (let i = 0; i < out.length; i++) {
+      comb[i] = (i < sig.length ? sig[i] : 0) + (i >= lag ? comb[i - lag] * fb : 0);
+    }
+    for (let i = 0; i < out.length; i++) out[i] += comb[i] * wet * 0.3;
+  }
+  return out;
+}
+
+/**
+ * Shuffled grains of a recording: short overlapping Hann grains from random places, half of them
+ * reversed, so no word survives (the talk-like rhythm and tone stay).
+ * @param {Float64Array} sig the recording
+ * @param {object} opt seconds long, grain seconds, seed, rate (pitch), spread (seconds of source)
+ * @returns {Float64Array} the shuffled sound
+ */
+export function grains(sig, opt) {
+  const rand = seededRandom(opt.seed), size = Math.round(opt.grain * RATE), hop = size >> 1;
+  const out = new Float64Array(Math.round(opt.seconds * RATE));
+  const range = Math.max(1, Math.min(sig.length, Math.round(opt.spread * RATE)) - size * 2);
+  for (let at = 0; at + size < out.length; at += hop) {
+    const from = opt.from + Math.floor(rand() * range), back = rand() < 0.5;
+    for (let i = 0; i < size; i++) {
+      const pos = from + (back ? size - 1 - i : i) * (opt.rate ?? 1);
+      const idx = Math.floor(pos), frac = pos - idx;
+      const val = (sig[idx] ?? 0) * (1 - frac) + (sig[idx + 1] ?? 0) * frac;
+      out[at + i] += val * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / size));
+    }
+  }
+  return out;
+}
+
+/**
+ * A sound going past, rendered offline: its pitch bends with the Doppler shift, its level follows
+ * 1/distance, its brightness the distance; an optional tyre-noise layer.
+ * @param {Float64Array} loop the sound's loop (the game's baked engine, its siren)
+ * @param {{speed: number, closest: number, half: number, tyre: boolean, seed: string}} opt
+ * metres per second, closest approach m, the road length each side m
  * @returns {Float64Array} the pass (levelled)
  */
-export function carPass(opt) {
-  const loop = readWav(readFileSync(ENGINE_DIR + opt.loop + '.wav'));
-  const half = 45, total = 2 * half / opt.speed, count = Math.round(total * RATE);
+export function dopplerPass(loop, opt) {
+  const total = 2 * opt.half / opt.speed, count = Math.round(total * RATE);
   const rand = seededRandom(opt.seed), out = new Float64Array(count);
   let phase = 0, low = 0, noiseLow = 0;
   for (let i = 0; i < count; i++) {
@@ -149,77 +184,43 @@ export function carPass(opt) {
     const idx = Math.floor(phase), frac = phase - idx;
     const val = loop[idx % loop.length] * (1 - frac) + loop[(idx + 1) % loop.length] * frac;
     const near = Math.min(1, opt.closest / dist);
-    const cutoff = 350 + 5000 * Math.pow(near, 1.6);
+    const cutoff = 450 + 7000 * Math.pow(near, 1.6);
     const coef = 1 - Math.exp(-2 * Math.PI * cutoff / RATE);
-    const tyre = rand() * 2 - 1;
-    noiseLow += 0.06 * (tyre - noiseLow);
-    low += coef * ((val + (noiseLow - 0.0) * 0.5 * (opt.speed / 14)) * near - low);
+    noiseLow += 0.06 * ((rand() * 2 - 1) - noiseLow);
+    const tyre = opt.tyre ? noiseLow * 0.5 * (opt.speed / 14) : 0;
+    low += coef * ((val + tyre) * near - low);
     out[i] = low;
   }
   return level(fade(out, 0.6, 0.8));
 }
 
 /**
- * Candidate A of the ghost sounds: the graveyard wind recording, band-passed into a slow moan.
- * @param {Float64Array} sig the wind recording
- * @param {number} fromSec start
- * @returns {Float64Array} the levelled sound
+ * A sound played at another speed (pitch and length change together).
+ * @param {Float64Array} sig the sound
+ * @param {number} rate 1 = as is, 0.97 = a little lower and longer
+ * @returns {Float64Array} the new sound
  */
-export function ghostWind(sig, fromSec) {
-  const part = filt(sig.slice(Math.round(fromSec * RATE), Math.round((fromSec + 6) * RATE)),
-    [['hp', 220], ['bp', 520, 3], ['lp', 1400]]);
-  return level(withEcho(fade(part, 1.8, 2.2), 0.4, 0.35, 1.2));
-}
-
-/**
- * Candidate B: a hollow, glassy tone with a slow slide and tremolo (synthesised).
- * @param {number} baseHz the note
- * @param {string} seed the random seed
- * @returns {Float64Array} the levelled sound
- */
-export function ghostTone(baseHz, seed) {
-  const rand = seededRandom(seed), count = Math.round(6.5 * RATE), out = new Float64Array(count);
-  const drift = 0.6 + rand() * 0.4;
-  let ph1 = 0, ph2 = 0, ph3 = 0;
-  for (let i = 0; i < count; i++) {
-    const at = i / RATE, slide = 1 - 0.07 * Math.sin(Math.PI * at / 6.5) - 0.02 * at / 6.5 * drift;
-    const vib = 1 + 0.004 * Math.sin(2 * Math.PI * 4.6 * at);
-    const freq = baseHz * slide * vib;
-    ph1 += 2 * Math.PI * freq / RATE;
-    ph2 += 2 * Math.PI * freq * 2.005 / RATE;
-    ph3 += 2 * Math.PI * freq * 3.01 / RATE;
-    const trem = 0.75 + 0.25 * Math.sin(2 * Math.PI * 0.8 * at + 1);
-    out[i] = (Math.sin(ph1) + 0.45 * Math.sin(ph2) + 0.2 * Math.sin(ph3)) * trem;
+export function pitched(sig, rate) {
+  const out = new Float64Array(Math.floor(sig.length / rate));
+  for (let i = 0; i < out.length; i++) {
+    const pos = i * rate, idx = Math.floor(pos), frac = pos - idx;
+    out[i] = sig[idx] * (1 - frac) + (sig[idx + 1] ?? sig[idx]) * frac;
   }
-  return level(withEcho(fade(out, 2.2, 2.6), 0.5, 0.45, 1.6));
+  return out;
 }
 
 /**
- * Candidate C: a slow breath of air through a narrow moving band (synthesised, no voice).
- * @param {string} seed the random seed
- * @returns {Float64Array} the levelled sound
+ * Joins sounds with silences between.
+ * @param {Array<Float64Array|number>} parts sounds, and numbers (seconds of silence)
+ * @returns {Float64Array} the joined sound
  */
-export function ghostBreath(seed) {
-  const rand = seededRandom(seed), count = Math.round(6 * RATE), out = new Float64Array(count);
-  const white = new Float64Array(count);
-  for (let i = 0; i < count; i++) white[i] = rand() * 2 - 1;
-  const blocks = 60, step = Math.floor(count / blocks);
-  for (let blk = 0; blk < blocks; blk++) {
-    const centre = 380 + 420 * Math.sin(Math.PI * blk / blocks) + 60 * Math.sin(blk / 3);
-    const from = blk * step, seg = white.slice(from, from + step + 400);
-    const band = biquad(seg, bq('bp', centre, 9));
-    for (let i = 0; i < step; i++) out[from + i] += band[i] * (i < 400 ? 1 : 1);
-  }
-  return level(withEcho(fade(out, 2.4, 2.6), 0.45, 0.4, 1.4));
-}
-
-/**
- * Owl hoots from the forest recording: the windows where a hoot sits near 650 Hz.
- * @param {Float64Array} sig the recording
- * @returns {Float64Array[]} the levelled hoots
- */
-export function owlHoots(sig) {
-  const marks = [[0.0, 4.2], [23.4, 4.2], [45.3, 7.4], [62.6, 4.4], [77.6, 7.4]];
-  return marks.map(([from, len]) => shotOf(sig, from, len,
-    [['hp', 300], ['hp', 300], ['lp', 1500], ['lp', 1500]], [0.5, 1.2]));
+export function chained(parts) {
+  const lens = parts.map((part) => typeof part === 'number' ? Math.round(part * RATE) : part.length);
+  const out = new Float64Array(lens.reduce((sum, len) => sum + len, 0));
+  let at = 0;
+  parts.forEach((part, idx) => {
+    if (typeof part !== 'number') out.set(part, at);
+    at += lens[idx];
+  });
+  return out;
 }
