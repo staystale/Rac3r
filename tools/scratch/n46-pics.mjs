@@ -64,6 +64,7 @@ async function openEvent() {
     }, event.id)));
     console.log('NO GROUP | menu says:', (await page.evaluate(() => document.querySelector('#menu')
       ?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 700));
+    await tap(new RegExp(process.env.GROUP || 'CIRCUIT RACING')).catch(() => {});
   }
   await page.waitForTimeout(1200);
   try {
