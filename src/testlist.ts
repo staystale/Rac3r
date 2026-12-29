@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
+    where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
+      + 'race, and MAIN MENU from home',
+    try: 'The same fly as before. Watch the moment the fields give way to the live game, and the '
+      + 'moment they come on: the land should keep one even pace, no step back or forward.',
+    wrong: 'A step or hitch in the land at either moment, a longer trip, a gap or a line in the '
+      + 'fields, a page error, anything different without the switch.' },
   { id: 'flywarm', added: '2026-12-29', name: 'A smoother fly-in join and landing (?flywarm=1)',
     where: 'Test link + the flyjoin switches + &flywarm=1 (&report=1): STORY from the menu race',
     try: 'The same fly as before. Watch the moment the live game takes over from the fields (about '

@@ -195,6 +195,10 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
   mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
   denseSkipped: 0, veil: 0, fieldMissing: -1,
-  fieldMissingAtVeil: -1 };
+  fieldMissingAtVeil: -1,
+  // ?flyhand: frames the live game has run under the layer (0: none), the frame lag used (ms),
+  // the layer's lead over the live place (css px), frames at the end of the last hand-over,
+  // capped ones, and whether the layer is up over the live game
+  handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;
