@@ -12,7 +12,7 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { groundOf, paceFigure, partsWorth } from './carpace.ts';
 import type { Ground } from './carpace.ts';
-import { LIMIT_STATS, fitsBracket, limitOf, poolOf } from './events.ts';
+import { LIMIT_STATS, fitsBracket, isBeforeFit, limitOf, poolOf } from './events.ts';
 import type { EventLimit, LimitStat, StoryEvent } from './events.ts';
 
 // how far over the middle car's figure a car's limits may reach (1: not at all)
@@ -36,7 +36,8 @@ export const figureOf = (carId: string, levels: CarLevels, ground: Ground): numb
 // whether a build is one of the event's classes (racingClassOf is slow, so the answers are kept)
 const IN_BRACKET = new Map<string, boolean>();
 const isInBracket = (event: StoryEvent, carId: string, levels: CarLevels): boolean => {
-  const key = [event.id, carId, ...LIMIT_STATS.map((stat) => levels[stat])].join('/');
+  const key = [event.id, carId, ...LIMIT_STATS.map((stat) => levels[stat]),
+    isBeforeFit(event) ? 'old' : ''].join('/');
   let known = IN_BRACKET.get(key);
   if (known === undefined) {
     known = fitsBracket(event, carId, levels);

@@ -145,12 +145,12 @@ export function addStatBar(box: HTMLElement, view: StatView,
  * @param rivals the rivals' level in the parts where it is known
  */
 function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | null,
-  rivals: Partial<Record<StatName, number>>): void {
+  rivals: Partial<Record<StatName, number>>, held: readonly StatName[] = []): void {
   box.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 8 : 12) + 'px';
   // (off ?onecard the card draws ENGINE and BODY only, and no rivals' mark)
   const shown = FIX.onecard ? STAT_NAMES : STAT_NAMES.filter((stat) => limits?.allowed[
     stat as LimitStat]);
-  shown.forEach((stat) => addStatBar(box, viewOf(limits, stat),
+  shown.forEach((stat) => addStatBar(box, held.includes(stat) ? HELD_VIEW : viewOf(limits, stat),
     { stat, level: levels[stat], rival: FIX.onecard ? rivals[stat] : undefined }));
 }
 
@@ -249,6 +249,10 @@ function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
   return limit ? limitsAgainst(limit, levels) : null;
 }
 
+// ENGINE and BODY of a folk race are held by the kW per tonne its class spans (weight counts too)
+const FOLK_HELD: readonly StatName[] = ['engine', 'body'];
+const HELD_VIEW: StatView = { allowed: null,
+  saying: { words: 'HELD BY KW/T', colour: MENU_COL.dim } };
 // the parts a folk race limits
 const FOLK_STATS: readonly LimitStat[] = ['suspension', 'drivetrain'];
 
@@ -291,7 +295,8 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
     .map((stat) => [stat, rule![stat]!.aiTop])) as Partial<Record<StatName, number>>;
   const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule?.[stat]
     || rule![stat]!.top === rule![stat]!.aiTop);
-  addStatBars(box, car.levels, limits, isSame || FIX.statlimits ? {} : rivals);
+  addStatBars(box, car.levels, limits, isSame || FIX.statlimits ? {} : rivals,
+    isFolk ? FOLK_HELD : []);
   addRivalsLine(box, rivals, isSame);
   return true;
 }
