@@ -8,7 +8,7 @@
 3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first. Owner 12-29: gap 2.9 % / 4.4 % "I'll accept"; basic testing only now, the big test runs saved for later
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
-6. Home sounds, every one to the owner to hear first; then how often cars pass each home (n52-homesounds)
+6. Home sounds: 15 demo files SENT to the owner 12-29 16:00, his ear decides (ghost A, B or C; levels; any odd sound); how often cars pass each home is being built (n52-homesounds)
 
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
@@ -25,6 +25,7 @@
 - Longer list: QUEUED NEW FEATURES and sections 3 and 4 below
 
 **Waiting for the owner**
+- Home sounds: which stay, which ghost; the flat garage view: as pictured, or zoomed on your cars and widening as you buy more
 - Look: tyre rack zoom at the flat; does any pop-up still sound during loading
 - Older open questions: section 5 and the HANDOVER block
 
