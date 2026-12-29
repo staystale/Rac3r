@@ -23,8 +23,9 @@ const BACK_BY_ALONG: [number, number][] = [[0, 0], [0.72, 0], [0.8, 0.3], [0.9, 
 const CLEAR_SHARE = 0.2, PACK_FULL = 3, PACK_SMOOTH_S = 0.6;
 const PACK_AHEAD_M = 22, PACK_BEHIND_M = 12, PACK_ACROSS_M = 7;
 // a corner counts when the plan at its apex is under this share of the lap's quick plan speeds
-// (the 90th percentile): a kink taken flat does not; corners this close are one (a chicane)
-const REAL_SHARE = 0.8, JOIN_M = 60;
+// (the 90th percentile) and the road turns at least MIN_TURN_RAD along it: a kink taken flat or a
+// slight bend does not; corners this close are one (a chicane)
+const REAL_SHARE = 0.8, JOIN_M = 60, MIN_TURN_RAD = 0.6;
 // m past the last point of a corner the care goes on, and the care's own end in m from the grid
 const EXIT_M = 20, LONGEST_M = 700;
 // the care left through the second corner after an accident was seen
@@ -78,6 +79,23 @@ function quickSpeed(prof: SpeedProfile): number {
 interface Window { oneEnd: number; twoEnd: number }
 
 /**
+ * How far the road turns along a run of the line, rad (every step's turn counted).
+ * @param line the racing line
+ * @param start the first path index
+ * @param end the last path index
+ * @returns rad, 0 or more
+ */
+function turnOf(line: Drv['line'], start: number, end: number): number {
+  const size = line.n;
+  let turn = 0;
+  for (let at = start; at !== end; at = (at + 1) % size) {
+    const delta = line.pts[(at + 1) % size].h - line.pts[at].h;
+    turn += Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta)));
+  }
+  return turn;
+}
+
+/**
  * The real corners ahead of the grid place and where the first two end (a chicane is one).
  * @param drv the driver
  * @param prof its speed plan
@@ -87,22 +105,25 @@ interface Window { oneEnd: number; twoEnd: number }
 function windowOf(drv: Drv, prof: SpeedProfile, gridIndex: number): Window {
   const { line } = drv, size = line.n, spacing = line.sp, quick = quickSpeed(prof);
   const ahead = (index: number) => ((index - gridIndex + size) % size) * spacing;
-  const runs: { begin: number; finish: number }[] = [];
+  const runs: { begin: number; finish: number; turn: number }[] = [];
   line.corners.forEach((corner, cornerId) => {
     if (prof[corner.apex] >= REAL_SHARE * quick) return;
     let start = corner.start, end = corner.start;
     while (line.cid[(start - 1 + size) % size] === cornerId) start = (start - 1 + size) % size;
     while (line.cid[(end + 1) % size] === cornerId) end = (end + 1) % size;
     const begin = ahead(start), finish = ahead(end);
-    runs.push({ begin: finish < begin ? 0 : begin, finish });
+    runs.push({ begin: finish < begin ? 0 : begin, finish, turn: turnOf(line, start, end) });
   });
   runs.sort((left, right) => left.begin - right.begin);
-  const groups: { begin: number; finish: number }[] = [];
+  const groups: { begin: number; finish: number; turn: number }[] = [];
   for (const run of runs) {
     const last = groups[groups.length - 1];
-    if (last && run.begin - last.finish < JOIN_M) last.finish = Math.max(last.finish, run.finish);
-    else groups.push({ ...run });
+    if (last && run.begin - last.finish < JOIN_M) {
+      last.finish = Math.max(last.finish, run.finish);
+      last.turn += run.turn;
+    } else groups.push({ ...run });
   }
+  groups.splice(0, groups.length, ...groups.filter((group) => group.turn >= MIN_TURN_RAD));
   const oneEnd = groups.length ? groups[0].finish + EXIT_M : 150;
   return { oneEnd, twoEnd: groups.length > 1 ? groups[1].finish + EXIT_M : oneEnd + 150 };
 }
