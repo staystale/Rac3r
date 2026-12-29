@@ -26,7 +26,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
       + '(tools/racereport.mjs prints it).',
     wrong: 'Anything on screen or different to drive, a slower frame, a page error.' },
-  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
+  { id: 'deals', added: '2026-12-28', name: 'Sponsor deals (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',

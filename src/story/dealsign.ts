@@ -2,13 +2,14 @@
 // two tyre brands, no other limit on live deals); a deal that asks for a sticker needs a free
 // sticker spot or replaces the sticker there, WARNED first; a deal with no sticker (a maker's,
 // an insurer's) needs no spot. This round signing only unlocks the brand's sticker and writes the
-// deal down: the signing fee, the pay, the discounts and the breaking come next. No DOM.
+// deal down: the signing bonus, the pay, the discounts and the breaking come next. No DOM.
 import { DEAL_TYPES, rowOf } from './dealdata.ts';
 import type { DealsState, LiveDeal, Offer } from './dealoffers.ts';
+import { creditBroken } from './dealloyalty.ts';
 import { grantSticker } from './stickerdeals.ts';
 import { STICKER_SPOTS } from '../stickers.ts';
 import type { CarStickers } from '../stickers.ts';
-import { FEE_AGAIN_SHARE, signingFee } from './dealvalue.ts';
+import { BONUS_AGAIN_SHARE, signingBonus } from './dealvalue.ts';
 import { brandShort } from './dealwords.ts';
 import type { StorySave } from './save.ts';
 
@@ -68,7 +69,7 @@ export function planSign(state: DealsState, offer: Offer, stickers: CarStickers,
 }
 
 /** @returns the brand has had a deal before (it ended, or events were raced under it) */
-const seenBefore = (state: DealsState, brand: string): boolean => state.ended.some(
+export const seenBefore = (state: DealsState, brand: string): boolean => state.ended.some(
   (each) => each.brand === brand) || state.done.some((each) => each.brand === brand);
 
 /**
@@ -82,7 +83,10 @@ export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: 
   state.live = state.live.filter((each) => each !== deal);
   state.ended = [...state.ended, { brand: deal.brand, day, grade: deal.grade,
     isBroken: broken }].slice(-60);
-  if (broken) state.results = [...state.results, 'broken' as const].slice(-10);
+  if (broken) {
+    state.results = [...state.results, 'broken' as const].slice(-10);
+    creditBroken(state, deal.brand);
+  }
 }
 
 /**
@@ -94,7 +98,7 @@ export function endDeal(state: DealsState, deal: LiveDeal, day: number, broken: 
  * @param stickers the car's stickers, changed in place (the spot)
  * @param spot the spot ('' for none)
  * @param day the Story day
- * @param rep the player's rep (the signing fee is of its win base)
+ * @param rep the player's rep (the signing bonus is of its win base)
  * @param carUid the owned car that wears the sticker (when the deal asks for one)
  * @returns the live deal, or null (the plan said no)
  */
@@ -111,8 +115,9 @@ export function signDeal(save: StorySave, state: DealsState, offerId: string,
     param: offer.param, grade: offer.grade, variant: offer.variant, value: offer.value,
     second: offer.second, left: offer.length, length: offer.length, signedDay: day,
     spot: plan.needsSpot ? spot : '', car: plan.needsSpot ? carUid : '', km: 0, strikes: 0,
-    feeDue: Math.round(signingFee(rep, offer.grade, offer.brand) * (seenBefore(state, offer.brand)
-      ? FEE_AGAIN_SHARE : 1)), earned: 0 };
+    taken: 0,    bonusDue: Math.round(signingBonus(rep, offer.grade, offer.brand)
+      * (seenBefore(state, offer.brand)
+      ? BONUS_AGAIN_SHARE : 1)), earned: 0 };
   state.offers = state.offers.filter((each) => each.id !== offerId);
   state.live.push(deal);
   grantSticker(save, offer.brand);

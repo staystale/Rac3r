@@ -98,7 +98,7 @@ make('S1', 'SHOW DEAL', [SHOW], 'show', [0.5, 3], [8, 8], 'draft',
 make('S2', 'PODIUM DEAL', [PODIUM], 'bonus', [3, 25], [6, 10], 'draft',
   { ends: '5 finishes in a row in the bottom half (warned at 3)', breakableFromRep: 800 });
 // (the sticker's pay: 2 to 5 % of a win an event, by grade; the spot lowers it: SPOT_SHARE)
-make('S3', 'SPOT FEE', [STICKER], 'flat', [2, 5], [8, 12], 'owner', { stickerSpot: true });
+make('S3', 'STICKER PAY', [STICKER], 'flat', [2, 5], [8, 12], 'owner', { stickerSpot: true });
 // MONEY
 make('D1', 'STREET PAY', [STREET], 'bonus', [5, 30], [6, 10], 'draft',
   { ends: 'a police bust (warned first)', breakableFromRep: 1 });
@@ -135,7 +135,7 @@ export const SPOT_SHARE: Record<string, number> = {
 // for a counter or a shop the game does not have yet: show points, classic cars, the surface of
 // an event). Grows as the deals are wired.
 export const WIRED_CODES: string[] = ['M1', 'T3', 'P3', 'P4', 'P5', 'D1', 'S2', 'S3', 'F1', 'F2',
-  'K1', 'P1', 'P2', 'M3'];
+  'K1', 'P1', 'P2', 'M3', 'T1', 'T2', 'T4', 'T5', 'T6', 'M4', 'M2', 'D5', 'D2', 'D3', 'D4'];
 
 // the tyre brand ids the shop uses where the sponsor list has another id (one id, owner 12-24)
 export const TYRE_SPONSOR: Record<string, string> = { tomson: 'mickytomson' };

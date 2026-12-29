@@ -3,7 +3,7 @@
 // its price, and BUY (which fits it, like any other tyre) - greyed with NO FIT where it does not
 // suit this car, or with its price when you cannot pay. The stock changes at your midnight.
 import { ROSTER, TYRE_BRANDS, tyreFits, tyreOf } from '../cars.ts';
-import { buyPartWorn, boughtToday, todaysStock } from '../story/spum.ts';
+import { buyPartWorn, boughtToday, partWornPay, todaysStock } from '../story/spum.ts';
 import type { PartWorn } from '../story/spum.ts';
 import { meanWear } from '../story/tyrebuy.ts';
 import { storyDay } from '../story/storyday.ts';
@@ -41,13 +41,14 @@ function addOffer(menu: Menu, host: HTMLElement, offer: PartWorn,
   const bar = addElement(card, 'div', `<div style="height:100%;width:${tread}%;`
     + `background:${MENU_COL.good}"></div>`);
   bar.style.cssText = 'height:10px;background:#000;border:1px solid #000';
-  addElement(card, 'div', `TREAD ${tread}% · ${pounds(offer.price)}`, 'sub')
+  const price = partWornPay(save, offer).price;
+  addElement(card, 'div', `TREAD ${tread}% · ${pounds(price)}`, 'sub')
     .style.cssText += ';opacity:1';
   const fits = tyreFits(tyre, ROSTER.find((row) => row.id === carId)!);
   const isSold = boughtToday(save, today).includes(offer.place);
-  const isTooDear = offer.price > save.money;
-  const words = isSold ? 'SOLD' : !fits ? 'NO FIT' : isTooDear ? `${pounds(offer.price)} · TOO DEAR`
-    : `BUY ${pounds(offer.price)} ▶`;
+  const isTooDear = price > save.money;
+  const words = isSold ? 'SOLD' : !fits ? 'NO FIT' : isTooDear ? `${pounds(price)} · TOO DEAR`
+    : `BUY ${pounds(price)} ▶`;
   const buy = addButton(menu, card, words, () => {
     if (buyPartWorn(save, carId, today, offer.place) === null) return;
     autoSave();

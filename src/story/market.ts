@@ -19,6 +19,7 @@ import { fitsOpenAtStep, leanCars, leanOf, roleOf } from './careerlean.ts';
 import type { Career, SlotRole } from './careerlean.ts';
 import type { Site } from './sitedata.ts';
 import { moveMoney } from './bank.ts';
+import { carQuote, noteCarPaid } from './cardeal.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { addOwnedCar } from './save.ts';
 import type { ConditionId, MarketState, StorySave } from './save.ts';
@@ -592,13 +593,15 @@ export function buyListing(save: StorySave, listing: Listing, nowS: number,
   carName: string, room = Infinity): BuyWhy | null {
   if (nowS >= listing.endS || !save.market) return 'gone';
   if (save.owned.length >= room) return 'space';
-  if (save.money < listing.price) return 'money';
+  const quote = carQuote(save.deals?.live ?? [], listing);
+  if (save.money < quote.price) return 'money';
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   const shortName = carName.split(' ').slice(0, 2).join(' ');
   const site = SITES[listing.site], name = site.short
     ?? site.name[0] + site.name.slice(1).toLowerCase();
-  moveMoney(save, name + ' - ' + shortName, -listing.price);
-  addOwnedCar(save, listing.carId, listing.condition, listing.levels);
+  moveMoney(save, name + ' - ' + shortName, -quote.price);
+  const car = addOwnedCar(save, listing.carId, listing.condition, listing.levels);
+  noteCarPaid(save, car, quote);
   save.market.bought = [listing.key + '@' + Math.floor(nowS), ...save.market.bought].slice(0, 60);
   save.market.saved = save.market.saved.filter((key) => key !== listing.key);
   return null;

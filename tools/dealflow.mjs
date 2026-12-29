@@ -1,7 +1,7 @@
 // dealflow.mjs - every wired deal code from offer to end: signed, paid by a run that meets its
 // condition, not paid by one that does not, counted down, ended by running out, by a broken
 // condition, by its sticker coming off, by the car being sold, by a new deal of its kind; the cap,
-// the signing fee, the parts discount and the save. node tools/dealflow.mjs   (REPLADDER=1 optional)
+// the signing bonus, the parts discount and the save. node tools/dealflow.mjs   (REPLADDER=1 optional)
 import * as D from '../src/story/dealdata.ts';
 import * as O from '../src/story/dealoffers.ts';
 import * as S from '../src/story/dealsign.ts';
@@ -33,25 +33,27 @@ function signed(code, brandHint) {
   check(!!deal, code + ' signs');
   return { save, deal, row };
 }
-const brandRun = (deal, extra = {}) => ({ ...good, make: deal.brand, tyreBrand: deal.brand, ...extra });
+const brandRun = (deal, extra = {}) => ({ ...good, make: deal.brand, tyreBrand: deal.brand, ground: deal.param === 'tarmac' ? 'tarmac' : 'loose', ...extra });
 
 for (const code of D.WIRED_CODES) {
   const { save, deal } = signed(code);
   const money = save.money;
   const bad = { ...good, damage: 1, engineHurt: 1, isNight: false, place: 9, make: 'nobody', tyreBrand: 'nobody', kind: 'trackday', repairs: 0 };
   const quiet = P.applyRun(save, bad, today);
-  // the signing fee comes after the first raced event, never before
-  check(save.money >= money + (quiet.fees || 0), code + ' money moved down');
-  check(quiet.fees > 0 || deal.feeDue === 0, code + ' fee paid after the first event');
+  // the signing bonus comes after the first raced event, never before
+  check(save.money >= money + (quiet.bonuses || 0), code + ' money moved down');
+  check(quiet.bonuses > 0 || deal.bonusDue === 0, code + ' bonus paid after the first event');
   const before = save.money;
   const paid = P.applyRun(save, brandRun(deal, code === 'D1' ? { kind: 'street' } : {}), today);
   const gain = save.money - before;
   const type = D.DEAL_TYPES[code];
   if (['bonus', 'flat', 'show'].includes(type.reward) || code === 'P2') check(gain > 0, code + ' pays a run that meets its condition: ' + gain);
   if (type.reward === 'perkm') check(deal.km > 0, code + ' counts km');
-  check(save.deals.done.length === 1 && save.deals.done[0].count === 2, code + ' counts events');
+  // (a deal of one event, a free-sets or clear-it deal, ended with the first)
+  const events = deal.length > 1 ? 2 : 1;
+  check(save.deals.done.length === 1 && save.deals.done[0].count === events, code + ' counts events');
   // the pay is under the cap
-  const sum = paid.lines.filter((line) => !line.isFee).reduce((total, line) => total + line.amount, 0);
+  const sum = paid.lines.filter((line) => !line.isBonus).reduce((total, line) => total + line.amount, 0);
   check(sum <= win * 0.6 + 1, code + ' under the 60 % cap');
   // runs out
   let guard = 0;
@@ -66,7 +68,7 @@ for (const [code, run] of [['P4', { damage: 0.5 }], ['P3', { engineHurt: 1 }], [
   const row = D.DEAL_ROWS.find((each) => each.deals.some((entry) => D.splitDeal(entry).code === code));
   if (!row || !D.WIRED_CODES.includes(code)) continue;
   const { save, deal } = signed(code, row.brand);
-  P.applyRun(save, brandRun(deal), today);   // the fee
+  P.applyRun(save, brandRun(deal), today);   // the bonus
   const before = save.money;
   P.applyRun(save, brandRun(deal, run), today);
   check(save.money === before, code + ' paid a run that broke its condition');
@@ -79,7 +81,7 @@ for (const [code, run] of [['P4', { damage: 0.5 }], ['P3', { engineHurt: 1 }], [
   for (const row of top.slice(0, 6)) {
     const entry = row.deals.find((each) => ['S2', 'S3', 'F1'].includes(D.splitDeal(each).code));
     const offer = O.buildOffer(random, row, entry, save.deals, today.day); offer.grade = 10; offer.value = 25;
-    save.deals.live.push({ ...offer, kind: row.kind, left: 9, length: 9, signedDay: 1, spot: 'bonnet', car: 'c1', km: 0, strikes: 0, feeDue: 0, earned: 0 });
+    save.deals.live.push({ ...offer, kind: row.kind, left: 9, length: 9, signedDay: 1, spot: 'bonnet', car: 'c1', km: 0, strikes: 0, bonusDue: 0, earned: 0 });
   }
   const { lines, cut } = P.sponsorLines(save, brandRun(save.deals.live[0]));
   const sum = lines.reduce((total, line) => total + line.amount, 0);
@@ -95,14 +97,16 @@ for (const [code, run] of [['P4', { damage: 0.5 }], ['P3', { engineHurt: 1 }], [
   check(save.deals.live.length === 0 && save.deals.news.length === 1, 'a sticker taken off ends the deal and says so');
   const second = signed('S3');
   carSold(second.save, 'c1', today.day);
-  check(second.save.deals.live.length === 0 && second.save.deals.news[0].why === 'THE CAR WAS SOLD', 'a car sold ends the deal');
+  check(second.save.deals.live.length === 0 && second.save.deals.news[0].why === 'ENDED, THE CAR WAS SOLD', 'a car sold ends the deal');
 }
 // broken condition: three events in a row not in the make ends a works deal, warned at two
 {
   const { save, deal } = signed('M1');
   P.applyRun(save, brandRun(deal), today);
-  for (let each = 0; each < 3; each += 1) P.applyRun(save, brandRun(deal, { make: 'nobody' }), today);
-  check(save.deals.live.length === 0 && save.deals.news.some((item) => item.why.startsWith('WARNING')) && save.deals.news.some((item) => !item.why.startsWith('WARNING')), 'a works deal warns at two and ends at three');
+  for (let each = 0; each < 2; each += 1) P.applyRun(save, brandRun(deal, { make: 'nobody' }), today);
+  check(save.deals.live.length === 1 && save.deals.news.some((item) => item.why.includes('NEXT')), 'a works deal warns at two');
+  P.applyRun(save, brandRun(deal, { make: 'nobody' }), today);
+  check(save.deals.live.length === 0 && save.deals.news.length === 1 && save.deals.news[0].why === 'ENDED, 3 EVENTS IN OTHER MAKES', 'and ends at three, only the newest message stands');
 }
 // a bust ends a street-pay deal
 {

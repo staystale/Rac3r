@@ -36,6 +36,9 @@ const pad = (text, width) => String(text ?? '-').padEnd(width).slice(0, width);
 const fmt = (value) => (value == null ? '-' : value);
 const levelsOf = (levels) => (levels
   ? ['engine', 'body', 'suspension', 'drivetrain'].map((stat) => levels[stat]).join('/') : 'stock');
+// the dealt rank, and the one the final skill reads as when that differs
+const rankOf = (drv) => (drv.rankSkill && drv.rankSkill !== drv.rank
+  ? `${drv.rank} (${drv.rankSkill})` : drv.rank);
 const lapsOf = (laps) => (laps && laps.length ? laps.map((lap) => lap.toFixed(1)).join(' ') : '-');
 
 /**
@@ -47,11 +50,11 @@ function printRace({ post, race }) {
   console.log(`\n${post.level} ${run.event ?? ''} ${race.partial ? 'PARTIAL ' : ''}t=${race.t}s `
     + `diff ${race.difficulty.name} stop ${fmt(race.stop)} (null = Story or CUSTOM) `
     + `ai ${run.ai ?? '-'} laps ${run.laps ?? '-'}`);
-  console.log(pad('id', 3) + pad('driver', 14) + pad('rank', 9) + pad('car', 22)
+  console.log(pad('id', 3) + pad('driver', 14) + pad('rank (by skill)', 17) + pad('car', 22)
     + pad('E/B/S/D', 9) + pad('skill', 6) + pad('pace', 6) + pad('cgain', 6)
     + pad('tch', 4) + pad('spn', 4) + pad('off', 4) + pad('rol', 4) + 'laps (s)');
   for (const drv of race.drivers.slice().sort((one, two) => one.id - two.id)) {
-    console.log(pad(drv.id, 3) + pad(drv.name, 14) + pad(drv.rank, 9) + pad(drv.car, 22)
+    console.log(pad(drv.id, 3) + pad(drv.name, 14) + pad(rankOf(drv), 17) + pad(drv.car, 22)
       + pad(levelsOf(drv.levels), 9) + pad(drv.skill, 6) + pad(drv.pace, 6)
       + pad(drv.cornerGain, 6) + pad(drv.touches, 4) + pad(drv.spins, 4) + pad(drv.offs, 4)
       + pad(drv.rolls, 4) + lapsOf(drv.laps));
