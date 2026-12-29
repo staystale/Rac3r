@@ -50,6 +50,16 @@ function toNumbers(value: unknown, top: number, cap: number): number[] {
 }
 
 /**
+ * The flags that say which limits a season was entered under.
+ * @param data the stored record
+ * @returns the flags that are set
+ */
+function limitFlags(data: Record<string, unknown>): { four?: true; own?: true } {
+  return { ...(data.four === true ? { four: true as const } : {}),
+    ...(data.own === true ? { own: true as const } : {}) };
+}
+
+/**
  * One championship's record from anything.
  * @param value the parsed record
  * @returns the record, or undefined when it is not one
@@ -70,8 +80,7 @@ function toRecord(value: unknown): EventRecord | undefined {
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
-    ...(Array.isArray(data.dia) ? { dia } : {}), ...(data.four === true ? { four: true } : {}),
-    ...(data.own === true ? { own: true } : {}),
+    ...(Array.isArray(data.dia) ? { dia } : {}), ...limitFlags(data),
     ...(typeof data.carUid === 'string' && CAR_UID_SHAPE.test(data.carUid)
       ? { carUid: data.carUid } : {}),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };

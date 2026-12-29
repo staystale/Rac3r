@@ -1,11 +1,11 @@
 // story/ownlimits.ts - EACH CAR HAS ITS OWN LIMITS IN AN EVENT (?ownlimits): quick cars may be
-// upgraded less, slow ones more, so the class races close and a better car is only a little better:
-// one TARGET FIGURE per event (story/carpace.ts: the middle car of the pool built right up to the
-// event's class limits, which climb with the rep), and for every car the levels that bring it to
-// the target and no further, the four stats raised evenly from stock. A car at or over the target as
-// sold has its stock levels as its limits: it is never shut out of its own event. The player and
-// every rival in the same car have the same limits. No DOM: node tests it (tools/statlimitscheck.mjs,
-// tools/carlimitscheck.mjs).
+// upgraded less, slow ones more, so the class races close and a better car is only a little
+// better: one TARGET FIGURE per event (story/carpace.ts: the middle car of the pool built right up
+// to the event's class limits, which climb with the rep), and for every car the levels that bring
+// it to the target and no further, the four stats raised evenly from stock. A car at or over the
+// target as sold has its stock levels as its limits: it is never shut out of its own event. The
+// player and every rival in the same car have the same limits. No DOM: node tests it
+// (tools/statlimitscheck.mjs, tools/carlimitscheck.mjs).
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
@@ -123,12 +123,12 @@ const OWN = new Map<string, EventLimit | null>();
 export function ownLimitOf(event: StoryEvent, carId: string): EventLimit | null {
   const key = event.id + '/' + carId;
   if (OWN.has(key)) return OWN.get(key) ?? null;
-  const target = targetOf(event), id = roadIdOf(carId), stock = stockLevels(id);
+  const target = targetOf(event), road = roadIdOf(carId), stock = stockLevels(road);
   let limit: EventLimit | null = null;
   if (target > 0 && stock) {
     // (no car may go past the highest level of the event's table: LEVEL_MAX)
     const caps = Object.fromEntries(LIMIT_STATS.map((stat) => [stat, LEVEL_MAX])) as EventLimit;
-    const levels = raisedUnder(id, groundOf(event), caps, target, inClass(event, id)) ?? stock;
+    const levels = raisedUnder(road, groundOf(event), caps, target, inClass(event, road)) ?? stock;
     limit = Object.fromEntries(LIMIT_STATS.map((stat) =>
       [stat, Math.max(stock[stat], levels[stat])])) as EventLimit;
   }
@@ -149,8 +149,8 @@ export const SLOW_CAR_WORDS = 'SLOWER CAR · MORE UPGRADES';
  * @returns QUICK_CAR_WORDS, SLOW_CAR_WORDS, or '' for a car in the middle of its class
  */
 export function paceWordsOf(event: StoryEvent, carId: string): string {
-  const raiseOf = (id: string): number | null => {
-    const stock = stockLevels(id), limit = ownLimitOf(event, id);
+  const raiseOf = (model: string): number | null => {
+    const stock = stockLevels(model), limit = ownLimitOf(event, model);
     return stock && limit ? LIMIT_STATS.reduce((sum, stat) =>
       sum + (limit[stat] ?? stock[stat]) - stock[stat], 0) : null;
   };
