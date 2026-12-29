@@ -28,6 +28,10 @@ const rich = fresh(250, 5000);
 check('the buy: one payment line through the bank, set to WARM',
   Warm.buyWarmer(rich) && rich.money === 5000 - Warm.WARMER.price && rich.warmer === 60
   && rich.payments[0].amount === -Warm.WARMER.price && Warm.warmerStateOf(rich) === 'owned');
+const hotBuy = fresh(250, 5000);
+check('the buy can start at the heat that suits the tyres (HOT), a wrong heat falls to WARM',
+  Warm.buyWarmer(hotBuy, 90) && hotBuy.warmer === 90
+  && (() => { const odd = fresh(250, 5000); Warm.buyWarmer(odd, 75); return odd.warmer === 60; })());
 check('not bought twice, nor when too dear, nor locked', !Warm.buyWarmer(rich)
   && !Warm.buyWarmer(fresh(250, 100)) && !Warm.buyWarmer(fresh(10, 9999)));
 check('the heat is one of the three only', Warm.setWarmerHeat(rich, 90) && rich.warmer === 90
