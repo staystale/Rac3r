@@ -94,7 +94,8 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const path = createFieldPath(flyView, size, plan.way);
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
-    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView),
+    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp,
+      isSpread: FIX.flywarm }, flyView),
     phase: 'ready', cruiseAt: 0, rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
@@ -368,6 +369,7 @@ function stepCruise(one: Trip, dt: number): void {
 /** The layer covers the screen: the rain on it, the new look, the change back to live. */
 function stepCovered(one: Trip, dt: number): void {
   const { layer } = one;
+  if (FIX.flywarm) layer.trim();
   layer.drawRain(dt / 1000, { rain: WEATHER.rain, snow: WEATHER.snow,
     darkness: DAYLIGHT.darkness });
   if (one.isUncovering) {
@@ -415,6 +417,9 @@ function stepOver(one: Trip, dt: number): void {
   const start = one.homeMetres - one.landing[TRAVEL_STEPS];
   one.metres = Math.min(start, one.metres + liveMetres(one, one.speed * dt / 1000, dt));
   holdCruise(one);
+  // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a frame later
+  // than the layer's going)
+  if (FIX.flywarm && dt > 0) shared.renderer.flyView.setWarm(one.path.warmPictures());
   if (one.metres < start) return;
   const { plan } = one;
   setPhase(one, 'landing');

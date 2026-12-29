@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'flywarm', added: '2026-12-29', name: 'A smoother fly-in join and landing (?flywarm=1)',
+    where: 'Test link + the flyjoin switches + &flywarm=1 (&report=1): STORY from the menu race',
+    try: 'The same fly as before. Watch the moment the live game takes over from the fields (about '
+      + 'two thirds up) and the start of the landing: the camera should keep an even pace, with '
+      + 'no single long frame (the report counts them).',
+    wrong: 'A hitch at the join or at the start of the landing, anything drawn differently, a '
+      + 'longer trip, a page error, anything different without the switch.' },
   { id: 'packstyle', added: '2026-12-28', name: 'Pack styles (?packstyle=1)',
     where: 'Story link + &packstyle=1: EVENTS > a styled event card, a STYLE line under RIVALS',
     try: 'Read the STYLE line (DIRTY +2, QUICK +1 ...; it climbs with your rep) and race it: '
@@ -395,88 +402,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'shop behind the pumps, and the road runs past them.',
     wrong: 'A shop, canopy or pumps on the road, or anything different with the switch off.' },
   ...OLDER_TESTS,
-  { id: 'tyrebrand', added: '2026-12-22',
-    name: 'Tyre branding SAMPLES: a tyre lying on its side shows its brand (?tyrebrand=1)',
-    where: 'Test link + &tyrebrand=1: a wheel torn off in a race, and with &story=1&storyhub=1&'
-      + 'storybank=1&storymoney=1 your home (the tyre stacks)',
-    try: 'Mounted wheels stay plain. A tyre lying on its side shows a short arc of its brand '
-      + 'colour on the sidewall (SPUM grey, KUM orange, DUNFLOP blue, PIRRELLY yellow ...): at '
-      + 'home each stack of the rack, and a wheel torn off a car lying flat. For looking '
-      + 'only: the owner decides if it goes on.',
-    wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
-      + 'drop in a race, anything different without the switch.' },
-  {
-    id: 'storycosts',
-    name: 'Story run costs: repairs, fines, busted (?storycosts)',
-    added: '2026-12-22',
-    where: 'Story link + &storycosts=1 (with storymoney): EVENTS, HIGHWAY RUN, START RUN',
-    try: 'Crash the car, pass a speed camera over 70 mph, finish: the results list PAID, REPAIRS, '
-      + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
-      + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
-      + 'with no RETRY (in Test too). Leaving from the pause menu is free: no results, nothing '
-      + 'charged. With too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the '
-      + 'garage shows DAMAGED with REPAIR; another car still races.',
-    wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
-      + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
-      + 'anything different with the switch off.',
-  },
-  {
-    id: 'chaltalk',
-    name: 'Challenges through the lists, the challenger speaks (?chaltalk)',
-    added: '2026-12-28',
-    where: 'Story link + &challenges=1&chaltalk=1: a type\'s list, then a challenge race',
-    try: 'Challenges stand among the events in the order they open; start one: its name and a line '
-      + 'show in the teacher\'s box once the race is away.',
-    wrong: 'Challenges bunched on top, the box over the lights or the controls, one line twice.',
-  },
-  {
-    id: 'streetclimb',
-    name: 'One steady prize climb, street fields by rank (?streetclimb)',
-    added: '2026-12-28',
-    where: 'Story link + &streetraces=1&careerramp=1&allblend=1&streetclimb=1: all races',
-    try: 'Prizes on every tile and offer rise steadily with rep (840 to 87,500), a small boost at '
-      + 'each rank mark; street fields hold your rank and the one under it.',
-    wrong: 'A prize that jumps or falls as rep rises, a challenge paying less than before.',
-  },
-  {
-    id: 'runrep',
-    name: 'Longer highway runs give more rep (?runrep)',
-    added: '2026-12-28',
-    where: 'Story link + &storymoney=1&runrep=1: HIGHWAY RUNS',
-    try: 'Highway offers: a run of 7 km or more shows 3 rep, 11 km or more 4; the results match.',
-    wrong: 'A long run showing one rep and paying another, a short run giving less, pay changed.',
-  },
-  {
-    id: 'streetraces',
-    name: 'Story street races (?streetraces)',
-    added: '2026-12-23',
-    where: 'Story link + &storymoney=1&storycosts=1&streetraces=1: EVENTS, STREET RACES',
-    try: 'Up to three offers (rivals, km, paid places, fee, win). Open one: the field and tier, '
-      + 'the declared paid places and prizes, the fee (paid once; quitting keeps the offer, a '
-      + 're-race is free), rep by place. Each offer names its CLASS (or OPEN); a car '
-      + 'outside it is told why (too quick / below the class) and another of your cars can be '
-      + 'picked. START RACE: the rivals are in the same class; finish: the results screen '
-      + 'shows your place, PAID by the ladder, REPAIRS, FINES, REP; ACCEPT moves the money. If the '
-      + 'rivals get away it ends unpaid: RETRY starts again.',
-    wrong: 'A prize that does not match the declared ladder, the fee taken twice for one offer, '
-      + 'rivals of a very different class, a race that never ends, names that are real drivers, '
-      + 'anything different with the switch off.',
-  },
-  {
-    id: 'careerramp',
-    name: 'Career ramp, field words, shared payout (?careerramp)',
-    added: '2026-12-24',
-    where: 'Story link + &storymoney=1&storycosts=1&streetraces=1&careerramp=1: EVENTS, '
-      + 'STREET RACES',
-    try: 'Each offer card has a third line with the field in words (on EVERY difficulty ROOKIES at '
-      + 'rep 0 up to PROS at rep 1000, then CLEAN, '
-      + 'ROUGH or DIRTY). At rep 0 the rivals are slow and sloppy; at rep 1000 they are your '
-      + 'chosen difficulty. The prizes follow the rep: about 500 for a win at rep 0, 5,000 at '
-      + '500, 50,000 at 1000; early nearly all places pay, late the top third, with a podium '
-      + 'bonus. A race you paid the entry for keeps its field when your rep rises.',
-    wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
-      + 'faster at rep 0 than at 1000, any change with the switch off.',
-  },
   { id: 'storyfixes', added: '2026-12-24', name: 'Story fixes: car prices, two of one model',
     where: 'Story link: BUY & SELL, GARAGE, the home',
     try: 'Sell every part of a car, then the car: you lose money. A bought part adds to the '

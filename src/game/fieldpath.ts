@@ -118,6 +118,11 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       relink();
       return job.pictures[0].overview;
     },
+    /** @returns the denser sheet's canvas once it is whole, to have on the GPU early (?flywarm) */
+    warmPictures(): HTMLCanvasElement[] {
+      const denser = dense.canvas();
+      return denser ? [denser] : [];
+    },
     isWhole: (index: number) => !!sheets.get(index)?.isDone,
     /**
      * The ground of a live frame.

@@ -29,13 +29,11 @@ export const FIX = {
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
   // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie
-  // Drive, the lake's north hairpin, Lakeside Drive; listed with the F1 circuits
-  // (world/levels/albertpark-venue.ts)
+  // Drive, the lake's north hairpin, Lakeside Drive; with the F1 circuits (albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
   // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (Sao Paulo, Brazil) at 1/2 of
   // real length (4.309 km): the pit straight down to the Senna S, the Reta Oposta, the Descida do
-  // Lago, the Ferradura and the Juncao up to the line, hilly; listed with the F1 circuits
-  // (world/levels/interlagos-venue.ts)
+  // Lago, the Ferradura, the Juncao up to the line, hilly; F1 circuits (interlagos-venue.ts)
   interlagos: atLoad('interlagos'),
   // ?imola=1: Imolasses, the Imola Grand Prix circuit (Italy) at 1/2 of real length (4.909 km): the
   // pit straight, the Tamburello and Villeneuve chicanes, the Tosa hairpin, the climb to Piratella,
@@ -44,8 +42,7 @@ export const FIX = {
   imola: atLoad('imola'),
   // ?zandvoort=1: Zandvroom, the Circuit Zandvoort Grand Prix circuit (the Netherlands) at 1/2 of
   // real length (4.259 km): Tarzanbocht at the end of the start straight, the banked
-  // Hugenholtzbocht and Arie Luyendykbocht, in the dunes; listed with the F1 circuits
-  // (world/levels/zandvoort-venue.ts)
+  // Hugenholtzbocht and Arie Luyendykbocht, in the dunes; with the F1 circuits (zandvoort-venue.ts)
   zandvoort: atLoad('zandvoort'),
   // ?montreal=1: Notre-Dam, the Circuit Gilles Villeneuve Grand Prix circuit (Ile Notre-Dame,
   // Montreal) at 1/2 of real length (4.361 km): the Senna S, the L'Epingle hairpin, the long back
@@ -152,6 +149,12 @@ export const FIX = {
   // change shade at the join where the strips take over from the live view
   flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
     && atLoad('storyhub') && atLoad('story'),
+  // ?flywarm=1 (needs ?flyjoin=1; the hitches on the phone at the join and landing): the denser
+  // sheet is put on the GPU early, one picture a frame in the live frames over the home's land, and
+  // the strips are taken off the page one by one and freed one a frame, not all in the frame the
+  // live game takes over (game/flyfields.ts, fieldlayer.ts, render/tiles.ts); off, as it was
+  flywarm: atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields')
+    && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -332,8 +335,7 @@ export const FIX = {
   stylemix: atLoad('stylemix'),
   // ?trafficlife=1 (owner 12-22 "traffic mods"): the highway traffic shifts a little with the game
   // clock's hour and the season - drifting and hesitant drivers late at night and in the early
-  // hours, more lorries by day, more vans on the commute (ai/trafficLife.ts); off, the traffic is
-  // as it was
+  // hours, more lorries by day, more vans on the commute (ai/trafficLife.ts); off, as it was
   trafficlife: atLoad('trafficlife'),
   // ?bothways=1: the other way's traffic drives as ours does - past a central reservation it
   // changes lane and overtakes, with every kind of driver (speeders with no racing driver); with
@@ -355,8 +357,7 @@ export const FIX = {
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the
-  // driving test, changed later in ACCOLADES) (menu/licencecard.ts, story/save.ts card); off, as
-  // it was
+  // driving test, changed later in ACCOLADES) (menu/licencecard.ts, story/save.ts); off, as it was
   licacc: atLoad('licacc') && atLoad('story'),
   // ?indcancel=1 (owner 12-21: "it comes off mid-roundabout"): the indicator cancels like a real
   // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
@@ -426,9 +427,8 @@ export const FIX = {
   lagunaseca: atLoad('lagunaseca'),
   // ?harunapass=1 (the must-have list: "a Japanese mountain pass"): HAIRUNA PASS, 1,600 m of Mount
   // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked
-  // hairpins,
-  // timed as the hill climbs are (world/levels/haruna.ts); listed under HILL CLIMBS; off, the
-  // track list is as it was
+  // hairpins, timed as the hill climbs are (world/levels/haruna.ts); listed under HILL CLIMBS; off,
+  // the list as it was
   harunapass: atLoad('harunapass'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
@@ -441,7 +441,7 @@ export const FIX = {
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
   // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
-  // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a tyre stack, a
+  // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a stack, a
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
@@ -450,8 +450,8 @@ export const FIX = {
   // radius is its drawn one (core/tyresize.ts); walls keep their places; a
   // thrown wheel keeps exactly its size on the car, drawn by the same painter with its rim, its
   // spokes, its tread and its fitted tyre's brand strip, and the RIMS screen shows that wheel;
-  // each tyre kind has its own tread, on mounted wheels and lying tyres (render/treadlook.ts); off,
-  // as it was
+  // each kind of tyre has its own tread, on mounted and lying ones (render/treadlook.ts); off, as
+  // it was
   realtyres: atLoad('realtyres'),
   // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
   // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each

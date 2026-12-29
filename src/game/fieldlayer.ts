@@ -25,6 +25,8 @@ export interface LayerPlan {
   speed: number;
   /** ?flysharp: the rain follows the weather as it is, without an easing of its own */
   isSharp?: boolean;
+  /** ?flywarm: strips behind are taken off as they pass and the rest freed one a frame at the end */
+  isSpread?: boolean;
 }
 /** One look of the land (the level left, the level flown to): its strips by index. */
 interface LookGroup { box: HTMLElement; strips: Map<number, HTMLCanvasElement> }
@@ -158,6 +160,15 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
     view.stats.mostStripMb = Math.max(strips * size.widthPx * size.heightPx * 4 / 1e6,
       view.stats.mostStripMb);
   };
+  const retire = (place: number): void => {
+    const behind = place - size.highM * (0.5 + SPARE_SCREENS);
+    for (const { strips } of looks) for (const [index, canvas] of strips) {
+      if ((index + 0.5) * size.stepM >= behind) continue;
+      canvas.remove();
+      strips.delete(index);
+      spare.push(canvas);
+    }
+  };
   return {
     /** The next strips are of another look, unseen as yet (the first one is seen). */
     beginLook(): void {
@@ -181,15 +192,11 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
      * @returns the canvas
      */
     canvas(place: number): HTMLCanvasElement {
-      const behind = place - size.highM * (0.5 + SPARE_SCREENS);
-      for (const { strips } of looks) for (const [index, canvas] of strips) {
-        if ((index + 0.5) * size.stepM >= behind) continue;
-        canvas.remove();
-        strips.delete(index);
-        spare.push(canvas);
-      }
+      retire(place);
       return spare.pop() ?? view.newStrip(size);
     },
+    /** Takes the strips that have left the screen off the page (they wait to be used again). */
+    retire,
     /** Lays a painted strip on the newest look. */
     add(index: number, canvas: HTMLCanvasElement): void {
       const look = looks[looks.length - 1];
@@ -216,11 +223,20 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
         done();
       };
     },
-    /** The memory is given back now, not when the canvases are collected. */
-    free(): void {
-      for (const canvas of [...spare, ...looks.flatMap((look) => [...look.strips.values()])]) {
+    /**
+     * The memory is given back now, not when the canvases are collected.
+     * @param isSpread one canvas a frame, not all in this one
+     */
+    free(isSpread: boolean): void {
+      const all = [...spare, ...looks.flatMap((look) => [...look.strips.values()])];
+      const release = (): void => {
+        const canvas = all.pop();
+        if (!canvas) return;
         canvas.width = canvas.height = 0;
-      }
+        if (isSpread) requestAnimationFrame(release);
+        else release();
+      };
+      release();
     },
   };
 }
@@ -241,7 +257,7 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
   const away = () => {
     motion.stop();
     root.remove();
-    strips.free();
+    strips.free(!!plan.isSpread);
   };
   return {
     placeNow: motion.placeNow,
@@ -251,6 +267,10 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
     isFading: strips.isFading,
     drawRain: createFieldRain(root, view, plan.isSharp ? 0 : RAIN_EASE_S),
     cover: () => coverScreen(root, plan.size),
+    /** ?flywarm: strips behind the screen are taken off the page one by one, as they pass */
+    trim: (): void => {
+      if (motion.isOn()) strips.retire(motion.placeNow());
+    },
     /** Puts the layer up at a place, moving. */
     start(place: number): void {
       document.body.append(root);

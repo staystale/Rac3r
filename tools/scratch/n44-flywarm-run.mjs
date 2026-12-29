@@ -42,7 +42,12 @@ function prepare([store, seed, levelId]) {
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
   const MIN_BYTES = 500000, rows = [], ids = new WeakMap(), seen = new Set();
-  let nextId = 1, frame = 0, phase = '', phaseFrame0 = 0;
+  let nextId = 1, frame = 0, phase = '', phaseFrame0 = 0, inFrame = false;
+  const realRaf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (call) => realRaf((time) => {
+    inFrame = true;
+    try { return call(time); } finally { inFrame = false; }
+  });
   window.__uses = { rows, frame: () => frame, on: false };
   const idOf = (canvas) => {
     if (!ids.has(canvas)) ids.set(canvas, nextId++);
@@ -61,7 +66,7 @@ function prepare([store, seed, levelId]) {
     if (seen.has(key)) return;
     seen.add(key);
     rows.push({ kind, id: idOf(src), mb: +(bytes(src) / 1e6).toFixed(2), phase: ph, pf, frame,
-      extra: extra || '', at: Math.round(performance.now()) });
+      extra: (inFrame ? 'FRAME ' : 'timer ') + (extra || ''), at: Math.round(performance.now()) });
   };
   const draw = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function wrapped(src, ...rest) {
@@ -149,10 +154,11 @@ async function runFly(page, size, seed) {
   for (const row of list) {
     console.log(`  ${row.phase.padEnd(8)} f${String(row.pf).padStart(3)}  ${row.mb} MB  src#${row.id} ${row.extra}`);
   }
-  const heavy = rows.filter((row) => row.kind !== 'use' && ['joining', 'over', 'landing'].includes(row.phase)
+  const heavy = rows.filter((row) => row.kind !== 'use' && row.kind !== 'paint'
+    && ['joining', 'over', 'landing'].includes(row.phase)
     && row.pf < 10).map((row) => `${row.phase} f${row.pf} ${row.kind} #${row.id} ${row.mb}MB ${row.extra}`);
-  console.log(`  paints, sizes, frees in joining / first 10 frames of over, landing (${heavy.length}):`);
-  for (const text of heavy.slice(0, 60)) console.log('    ' + text);
+  console.log(`  sizes and frees in joining / first 10 frames of over, landing (${heavy.length}):`);
+  for (const text of heavy) console.log('    ' + text);
   shots.forEach((one, index) => writeFileSync(`${OUT}${label}-${index}-${one.phase}-${one.metres}.png`,
     one.picture));
 }
