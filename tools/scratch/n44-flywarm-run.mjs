@@ -97,7 +97,13 @@ async function runFly(page, size, seed) {
   const way = env.WAY === 'menu' ? /MAIN MENU/ : /^STORY$/;
   await page.locator('#menu button', { hasText: way }).first().click();
   await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
-    { timeout: 30000, polling: 20 });
+    { timeout: 30000, polling: 20 }).catch(async () => {
+    console.log('NO FLY: ' + JSON.stringify(await page.evaluate(() => ({
+      stats: window.__game.renderer.flyView.stats, level: window.__game.level.id,
+      buttons: [...document.querySelectorAll('#menu button')].map((one) => one.textContent) }))));
+    await page.screenshot({ path: OUT + 'nofly.png' });
+    throw new Error('no fly');
+  });
   const shots = [], began = Date.now();
   let lastPhase = '';
   while (Date.now() - began < (SHOTS ? 400000 : 120000)) {
