@@ -289,13 +289,11 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
 
 /**
  * The Carstle before the pick (VIEW): the grounds with no road of its own (a stub loop far south,
- * out of frame) and the three tracks as faint lines on the ground.
+ * out of frame): no track lines, none can cross the moat where there is no deck.
  * @returns the scene
  */
 export function carstleViewScene(): HomeScene {
   const stub: Point[] = trackLine([[-12, 380], [12, 380], [12, 404], [-12, 404]]);
-  const faint = (key: CarstleTrackKey): Paint => ({ kind: 'line', x: 0, y: 0, lw: 1.2,
-    ink: '#dcdcd0', pts: [...trackLine(TRACKS[key].points), trackLine(TRACKS[key].points)[0]] });
   const crossings = crossingsOf([]);
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
@@ -305,7 +303,7 @@ export function carstleViewScene(): HomeScene {
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,
     props: () => [...deckProps(crossings), ...castle({}, true), ...parkland(),
       ...clearOfGrounds(trees(), TREE_GROUND_M)],
-    paint: () => [...lorryBayPaint(), ...bankPaint(crossings), ...TRACK_KEYS.map(faint)] };
+    paint: () => [...lorryBayPaint(), ...bankPaint(crossings)] };
 }
 
 /** Every track's scene, by key. */

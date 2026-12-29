@@ -19,6 +19,9 @@ const COURSES: Record<string, string[]> = {
   mid: ['#c4c0ae', '#b0ad9f', '#96948a', '#7f7d76'],
   shade: ['#aeaca1', '#96948a', '#7f7d76', '#63615b'],
 };
+// the upright joints between stones, in the wall's darker tone, and how far apart on a course
+const JOINT_INK: Record<string, string> = { lit: '#8a877c', mid: '#76746b', shade: '#4f4d48' };
+const JOINT_LW = 0.07, JOINT_EVERY_M = 4.5;
 // the dark line where the stone meets the water
 const WATERLINE_INK = '#2c2f31', WATERLINE_LW = 0.2;
 // the direction TO the light (unit): the props' shadows fall (0.7, 1.0)
@@ -100,8 +103,10 @@ function loopAt(offset: number): Point[] {
  * @returns the painted lines
  */
 function courseAt(offset: number, widthM: number, pick: (kind: string) => string,
-  crossings: Crossing[]): Paint[] {
+  crossings: Crossing[], stagger = -1): Paint[] {
   const lines: Paint[] = [];
+  // (a joint every JOINT_EVERY_M along the course, the course's own start shifted by stagger)
+  let travelled = Math.max(0, stagger) * JOINT_EVERY_M;
   let run: Point[] = [], kind = '';
   const flush = () => {
     if (run.length > 1) lines.push({ kind: 'line', x: 0, y: 0, lw: widthM, ink: pick(kind),
@@ -112,8 +117,19 @@ function courseAt(offset: number, widthM: number, pick: (kind: string) => string
     // (cut a little inside the deck's edge: the stone runs up under its beams)
     const isCut = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX - 0.15
       && Math.abs(point[1] - one.y) < one.halfY - 0.15);
-    const now = classOf(facingAt(point));
+    const facing = facingAt(point), now = classOf(facing);
     if (isCut) { flush(); continue; }
+    if (stagger >= 0 && run.length) {
+      const [lastX, lastY] = run[run.length - 1];
+      const before = travelled;
+      travelled += Math.hypot(point[0] - lastX, point[1] - lastY);
+      if (Math.floor(before / JOINT_EVERY_M) !== Math.floor(travelled / JOINT_EVERY_M)) {
+        const half = widthM / 2 - 0.02;
+        lines.push({ kind: 'line', x: 0, y: 0, lw: JOINT_LW, ink: JOINT_INK[now], pts: [
+          [point[0] - facing[0] * half, point[1] - facing[1] * half],
+          [point[0] + facing[0] * half, point[1] + facing[1] * half]] });
+      }
+    }
     if (now !== kind) { const keep = run[run.length - 1]; flush(); if (keep) run.push(keep); }
     kind = now;
     run.push(point);
@@ -135,6 +151,8 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
     for (const sign of [1, -1]) {
       lines.push(...courseAt(sign * offset, course + 0.03, (kind) => COURSES[kind][row],
         crossings));
+      lines.push(...courseAt(sign * offset, course + 0.03, (kind) => COURSES[kind][row],
+        crossings, ((row * 0.37) % 1) + 0.01).filter((mark) => mark.lw === JOINT_LW));
     }
   }
   for (const sign of [1, -1]) {
