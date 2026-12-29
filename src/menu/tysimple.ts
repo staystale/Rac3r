@@ -85,10 +85,10 @@ export function simpleTopHtml(model: TopModel, words: { place: string; title?: s
     + (model.entry ? compareHtml(model, words.place) : emptyHtml(model)) + '</div>';
 }
 
-/** @returns one ground's bar: its name, its mark and the change, the car's mark as a tick */
 /** The grips of both sets and the bars to mark best, for one ground. */
 interface Ground { index: number; here: number[]; car: number[]; best: number[] }
 
+/** @returns one ground's bar: its name, its mark and the change, the car's mark as a tick */
 function barHtml(grounds: Ground): string {
   const { index, here, car, best } = grounds, words = TYRE_SURFS[index][1];
   const mark = Math.round(widthOf(here[index])), tick = Math.round(widthOf(car[index]));
