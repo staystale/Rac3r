@@ -44,11 +44,11 @@ interface Work {
  * @param at the point
  * @param out receives the metres [0] and the radius's speed, m/s [1]
  */
-function pointPace(work: Work, at: number, out: Float64Array) {
+function pointPace(work: Work, place: number, out: Float64Array) {
   const { count, span, posX, posY } = work;
-  const back = (at - span + count) % count, ahead = (at + span) % count;
-  const abX = posX[at] - posX[back], abY = posY[at] - posY[back];
-  const bcX = posX[ahead] - posX[at], bcY = posY[ahead] - posY[at];
+  const back = (place - span + count) % count, ahead = (place + span) % count;
+  const abX = posX[place] - posX[back], abY = posY[place] - posY[back];
+  const bcX = posX[ahead] - posX[place], bcY = posY[ahead] - posY[place];
   const acX = posX[ahead] - posX[back], acY = posY[ahead] - posY[back];
   const lenAb = Math.hypot(abX, abY), lenBc = Math.hypot(bcX, bcY), lenAc = Math.hypot(acX, acY);
   const cross = Math.abs(abX * bcY - abY * bcX);
@@ -69,22 +69,22 @@ function pointPace(work: Work, at: number, out: Float64Array) {
 function stretchTime(work: Work, first: number, last: number): number {
   const reach = work.edge, size = last - first + 1 + 2 * reach, pace = work.pace;
   const metres = work.metres, speed = work.speed;
-  for (let k = 0; k < size; k++) {
-    pointPace(work, (first - reach + k + 2 * work.count) % work.count, pace);
-    metres[k] = pace[0];
-    speed[k] = pace[1];
-    work.radii[k] = pace[2];
+  for (let slot = 0; slot < size; slot++) {
+    pointPace(work, (first - reach + slot + 2 * work.count) % work.count, pace);
+    metres[slot] = pace[0];
+    speed[slot] = pace[1];
+    work.radii[slot] = pace[2];
   }
-  for (let k = 1; k < size; k++)
-    speed[k] = Math.min(speed[k], Math.sqrt(speed[k - 1] ** 2 + 2 * PULL * metres[k]));
-  for (let k = size - 2; k >= 0; k--)
-    speed[k] = Math.min(speed[k], Math.sqrt(speed[k + 1] ** 2 + 2 * BRAKE * metres[k]));
+  for (let slot = 1; slot < size; slot++)
+    speed[slot] = Math.min(speed[slot], Math.sqrt(speed[slot - 1] ** 2 + 2 * PULL * metres[slot]));
+  for (let slot = size - 2; slot >= 0; slot--)
+    speed[slot] = Math.min(speed[slot], Math.sqrt(speed[slot + 1] ** 2 + 2 * BRAKE * metres[slot]));
   let sum = 0;
-  for (let k = reach; k < size - reach; k++) {
+  for (let slot = reach; slot < size - reach; slot++) {
     // (a point tighter than the plain line's costs extra: no kinks where the plain line is open)
-    const plain = work.plainRadius[(first - reach + k + 2 * work.count) % work.count];
-    const shortfall = Math.max(0, 1 - work.radii[k] / (KINK_KEEP * plain));
-    sum += metres[k] / speed[k] * (1 + KINK_COST * shortfall);
+    const plain = work.plainRadius[(first - reach + slot + 2 * work.count) % work.count];
+    const shortfall = Math.max(0, 1 - work.radii[slot] / (KINK_KEEP * plain));
+    sum += metres[slot] / speed[slot] * (1 + KINK_COST * shortfall);
   }
   return sum;
 }
@@ -103,11 +103,11 @@ function setBump(work: Work, low: Float64Array, high: Float64Array, from: Float6
   centreAt: number, half: number, height: number) {
   const { count, off, posX, posY, ctx } = work;
   for (let shift = -half; shift <= half; shift++) {
-    const at = (centreAt + shift + count) % count, point = ctx.centre[at];
+    const place = (centreAt + shift + count) % count, point = ctx.centre[place];
     const lift = 0.5 * (1 + Math.cos(Math.PI * shift / (half + 1)));
-    off[at] = Math.max(low[at], Math.min(high[at], from[at] + height * lift));
-    posX[at] = point.x + point.nx * off[at];
-    posY[at] = point.y + point.ny * off[at];
+    off[place] = Math.max(low[place], Math.min(high[place], from[place] + height * lift));
+    posX[place] = point.x + point.nx * off[place];
+    posY[place] = point.y + point.ny * off[place];
   }
 }
 
@@ -127,28 +127,29 @@ export function linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Arra
   const span = Math.max(1, Math.round(RADIUS_SPAN_M / centreStep(sub, count)));
   const edge = Math.round(EDGE_M / centreStep(sub, count)), room = 2 * count;
   const work: Work = { count, span, ctx, off: Float64Array.from(plain), edge,
-    posX: new Float64Array(count), posY: new Float64Array(count), pace: new Float64Array(3), plainRadius: new Float64Array(count), radii: new Float64Array(2 * count),
+    posX: new Float64Array(count), posY: new Float64Array(count), pace: new Float64Array(3),
+    plainRadius: new Float64Array(count), radii: new Float64Array(2 * count),
     metres: new Float64Array(room), speed: new Float64Array(room) };
-  for (let at = 0; at < count; at++) {
-    work.posX[at] = centre[at].x + centre[at].nx * plain[at];
-    work.posY[at] = centre[at].y + centre[at].ny * plain[at];
+  for (let place = 0; place < count; place++) {
+    work.posX[place] = centre[place].x + centre[place].nx * plain[place];
+    work.posY[place] = centre[place].y + centre[place].ny * plain[place];
   }
-  for (let at = 0; at < count; at++) {
-    pointPace(work, at, work.pace);
-    work.plainRadius[at] = work.pace[2];
+  for (let place = 0; place < count; place++) {
+    pointPace(work, place, work.pace);
+    work.plainRadius[place] = work.pace[2];
   }
   const before = new Float64Array(count);
   for (const half of BUMP_HALF) {
     for (let sweep = 0; sweep < SWEEPS; sweep++) {
       for (const height of BUMP_HEIGHT) {
-        for (let at = 0; at < count; at += Math.max(1, half >> 1)) {
+        for (let place = 0; place < count; place += Math.max(1, half >> 1)) {
           for (const sign of [1, -1]) {
             before.set(work.off);
-            const first = at - half - span, last = at + half + span;
+            const first = place - half - span, last = place + half + span;
             const base = stretchTime(work, first, last);
-            setBump(work, low, high, before, at, half, sign * height);
+            setBump(work, low, high, before, place, half, sign * height);
             if (stretchTime(work, first, last) < base - 1e-9) continue;
-            setBump(work, low, high, before, at, half, 0);
+            setBump(work, low, high, before, place, half, 0);
             work.off.set(before);
           }
         }
@@ -156,6 +157,8 @@ export function linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Arra
     }
   }
   const out = new Float64Array(count);
-  for (let at = 0; at < count; at++) out[at] = plain[at] + share * (work.off[at] - plain[at]);
+  for (let place = 0; place < count; place++) {
+    out[place] = plain[place] + share * (work.off[place] - plain[place]);
+  }
   return out;
 }

@@ -42,7 +42,7 @@ const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
   return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;

@@ -33,9 +33,9 @@ export const FIX = {
   // ?interlagos=1: Interlagoon, the Interlagos GP circuit (Sao Paulo) at 1/2 of real length
   // (4.309 km): Senna S down to the Juncao, hilly; with the F1 circuits (interlagos-venue.ts)
   interlagos: atLoad('interlagos'),
-  // ?imola=1: Imolasses, the Imola GP circuit (Italy) at 1/2 of real length (4.909 km): pit straight,
-  // Tamburello, Villeneuve, Tosa, Piratella, Acque Minerali, Variante Alta, Rivazza, hilly, by the
-  // Santerno; with the F1 circuits (imola-venue.ts)
+  // ?imola=1: Imolasses, the Imola GP circuit (Italy) at 1/2 of real length (4.909 km): pit
+  // straight, Tamburello, Villeneuve, Tosa, Piratella, Acque Minerali, Variante Alta, Rivazza,
+  // hilly, by the Santerno; with the F1 circuits (imola-venue.ts)
   imola: atLoad('imola'),
   // ?zandvoort=1: Zandvroom, Circuit Zandvoort (the Netherlands) at 1/2 of real length (4.259 km):
   // Tarzanbocht at the end of the start straight, banked Hugenholtzbocht and Arie Luyendykbocht,
@@ -49,11 +49,11 @@ export const FIX = {
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
   hwcards: atLoad('hwcards'),
-  // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer than
-  // it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold (game/
-  // pitstop.ts inYourBox, as the AI's near-enough stop); a car longer than its box (a bus, a rig
-  // with its trailer) gets a box only where the boxes it lies across are free, none going to
-  // another car (world/pitpick.ts boxSpan); the menu fits a phone (menu/pitmenu.ts); off, as before
+  // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer
+  // than it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold
+  // (game/pitstop.ts inYourBox, as the AI's stop); a car longer than its box (a bus, a rig with
+  // its trailer) gets a box only where the boxes it lies across are free, none going to another
+  // car (world/pitpick.ts boxSpan); the menu fits a phone (menu/pitmenu.ts); off, as before
   pitsall: atLoad('pitsall'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,

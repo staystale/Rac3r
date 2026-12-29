@@ -49,7 +49,8 @@ export function rankTraits(along: number | undefined): Partial<Traits> {
   const traits: Partial<Traits> = { cornerGain: Math.round((1 + gain * scale) * 100) / 100 };
   if (FIX.linkedbends) {
     const own = debugValue("LB_SHARE") as number | undefined;
-    traits.linkShare = own ?? Math.round(onClimb(LINK_BY_ALONG, along) * 20) / 20;
+    const cap = debugValue("LB_CAP") as number | undefined ?? 1;
+    traits.linkShare = own ?? Math.round(Math.min(cap, onClimb(LINK_BY_ALONG, along)) * 20) / 20;
   }
   return traits;
 }

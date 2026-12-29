@@ -16,6 +16,7 @@
 // line it will really be on (ai/rejoin.ts, driverSteps.ts), so a poor line costs its own time.
 // Cheap: each racing-line point's corner window and place in it are worked out once per line; a
 // driver's step is a lookup and a cosine.
+import { debugValue } from '../core/debug.ts';
 import { carGrip } from './line.ts';
 import { GRAVITY } from '../cars.ts';
 import { CAR_STATS } from '../carstats.ts';
@@ -33,8 +34,8 @@ const HABIT_TOP = 0.15, HABIT_WEAK = 0.75, DRAW_TOP = 0.08, DRAW_WEAK = 0.35;
 // g) that is neutral and that gives the full lean
 const CAR_LEAN = 0.35, POWER_MID = 0.35, POWER_SPAN = 0.2;
 // ?linkedbends: the share of the apex shift a driver on the quickest line keeps at the full rank
-// share (MEASURED, 6 EXPERT seeds alone on Croughed: spread across the road in bends 0.72 m with the
-// shift, 0.06 m without, 0.47 m with this; laps 65.4-66.4 s)
+// share (MEASURED, 6 EXPERT seeds alone on Croughed: spread across the road in bends 0.72 m with
+// the shift, 0.06 m without, 0.47 m with this; laps 65.4-66.4 s)
 const LINKED_KEEP = 0.15;
 // b is kept inside this
 const B_MAX = 1.2;
@@ -187,7 +188,7 @@ export function cornerNudge(drv: Drv, car: AiCar, nearIdx: number) {
   }
   // (?linkedbends: the line is the quickest through its bends already; the apex shift gives way to
   // it by the rank's share - along-track shifts of a swinging line threw the car off it)
-  const apexB = (state.clB ?? 0) * (1 - (traits.linkShare ?? 0) * (1 - LINKED_KEEP));
+  const apexB = (state.clB ?? 0) * (1 - (traits.linkShare ?? 0) * (1 - ((debugValue("LB_KEEP") as number | undefined) ?? LINKED_KEEP)));
   const count = line.n, pts = line.pts;
   const nudgeAt = (pos: number) => {
     const cornerId = windows.cid[pos];
