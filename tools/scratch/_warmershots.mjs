@@ -7,7 +7,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
-  + '&storybank=1&menu=1&loadscreen=0&noaudio=1&tyrewarmer=1';
+  + '&storybank=1&menu=1&loadscreen=0&noaudio=1&tyrewarmer=1&storyevents=1&rivallooks=1&ranklooks=1&careerramp=1&allblend=1&eventmix=1';
 const levels = { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 };
 const rack = ['road-sport', 'semi-slick', 'kum-wet'].map((tyre) => ({ tyre,
   wear: [0.2, 0.3, 0.4, 0.2] }));
