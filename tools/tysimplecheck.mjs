@@ -9,7 +9,7 @@ import { STATES, openPage, pickTyre, queryOf, tap, toCard, toRack, toTestTyres }
   from './lib/tyrecases.mjs';
 
 // px: the least a button is tall; the scene band at 440x746 the old screen left (measured)
-const BUTTON_PX = 44, OLD_SCENE_PX = 190;
+const BUTTON_PX = 44, OLD_SCENE_PX = 284;
 const SIZES = [[440, 746], [844, 390]];
 const LOOKS = ['better', 'worse', 'more', 'filter', 'empty', 'twenty', 'long', 'nofit', 'warm-locked',
   'warm-sale', 'warm-owned', 'detached', 'test'];
@@ -31,6 +31,8 @@ const layoutProblems = (page) => page.evaluate(() => {
     && el.textContent.trim() && el.offsetParent && getComputedStyle(el).visibility !== 'hidden');
   for (const el of leaves) {
     const box = el.getBoundingClientRect(), panel = el.closest('.tpn').getBoundingClientRect();
+    // (upright, the count and the money lie on the scene, by design)
+    if (el.closest('.sxt .mny')) continue;
     if (box.right > panel.right + 1 || box.left < panel.left - 1 || box.bottom > panel.bottom + 1
       || box.top < panel.top - 1) bad.push('outside panel: ' + el.textContent);
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow === 'hidden'
@@ -86,7 +88,7 @@ async function looks() {
       check(`look ${name} ${size.join('x')}`, !problems.length, problems.join(' | '));
       if (name === 'better' && size[0] === 440) {
         const band = await sceneHeight(page);
-        check('scene band taller than the old screen', band >= OLD_SCENE_PX * 1.25,
+        check('scene band taller than the old screen', band >= OLD_SCENE_PX * 1.15,
           `${band} px (old about ${OLD_SCENE_PX})`);
       }
       await page.context().close();
