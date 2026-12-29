@@ -1,4 +1,4 @@
-// ai/clearLine.ts - ?linkedbends: THE QUICK LINE ON CLEAR ROAD, THE PACK LINE IN A PACK (owner 12-29).
+// ai/clearLine.ts - ?linkedbends: THE QUICK LINE ON CLEAR ROAD, THE PACK LINE IN A PACK (12-29).
 // A driver above AMATEUR has two lines through the level: the PACK line (the one every driver has
 // today) and the QUICK line (ai/linkedLine.ts, by rank). Alone on the road it takes the quick
 // line; with a car alongside, within PACK_AHEAD_S ahead or PACK_BEHIND_S behind it keeps to the
@@ -21,9 +21,8 @@ const BLEND_UP = 0.4, BLEND_DOWN = 1;
 // the slowest speed the gaps are counted at, m/s; the opening's longest, m
 const MIN_SPEED = 8, OPENING_MAX_M = 700;
 
-/** What the quick line adds this think: lateral m, and the line the speed is read on (or null). */
-export interface QuickView { lat: number; view: RacingLine | null }
-const NONE: QuickView = { lat: 0, view: null };
+/** What the quick line adds this think: lateral m, the line the bends are read on, the plan. */
+export interface QuickView { lat: number; view: RacingLine | null; prof: Float64Array }
 
 /**
  * Whether a car is close enough to hold me on the pack line.
@@ -33,7 +32,8 @@ const NONE: QuickView = { lat: 0, view: null };
  * @returns true when one is
  */
 function isPacked(car: AiCar, speed: number, others: AiCar[]): boolean {
-  const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading), pace = Math.max(MIN_SPEED, speed);
+  const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
+  const pace = Math.max(MIN_SPEED, speed);
   for (const other of others) {
     if (other === car) continue;
     const dx = other.x - car.x, dy = other.y - car.y;
@@ -70,20 +70,22 @@ function inOpening(drv: Drv): boolean {
  * @param nearIdx my place on the line
  * @param speed my speed, m/s
  * @param dt the step, s
- * @returns the lateral target to add (m) and the line to read the plan on
+ * @param packPlan the pack line's speed plan
+ * @returns the lateral target to add (m), the line to read the bends on and the plan
  */
 export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed: number,
-  dt: number): QuickView {
+  dt: number, packPlan: Float64Array): QuickView {
+  const none: QuickView = { lat: 0, view: null, prof: packPlan };
   const { quick, main, state, traits } = drv;
   // (tool dial LB_BLEND0: the quick line never taken, to prove the rest changes nothing)
   if (!quick || state.path !== main || debugValue('LB_BLEND0')) {
     state.qw = 0;
-    return NONE;
+    return none;
   }
   if (inOpening(drv)) {
     state.qClear = 0;
     state.qw = 0;
-    return NONE;
+    return none;
   }
   const clear = state.qClear ?? 0;
   state.qClear = isPacked(car, speed, others) ? Math.max(0, clear - dt / FALL_S)
@@ -95,10 +97,37 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;
-  if (weight <= 0) return NONE;
+  if (weight <= 0) return none;
   const lat = weight * (quick.pts[nearIdx].off! - main.pts[nearIdx].off!) * traits.lineQ;
-  return { lat, view: weight >= 0.5 ? quick : null };
+  return { lat, view: weight >= 0.5 ? quick : null, prof: quickPlan(drv, car.spec, packPlan) };
 }
+
+/**
+ * The line and place the steering reads: on the quick line it steers along ITS heading, to the
+ * same place across the road seen from that line.
+ * @param view the quick line when it is driven, else null
+ * @param path the pack line (the driver's path)
+ * @param nearIdx my place on it
+ * @param lineOff the pack line's offset here, m
+ * @param latT the lateral target on the pack line, m
+ * @returns the path, its offset and the target on it
+ */
+export function quickSteer(view: RacingLine | null, path: RacingLine, nearIdx: number,
+  lineOff: number, latT: number) {
+  if (!view) return { path, lineOff, latT };
+  const viewOff = view.pts[nearIdx].off!;
+  return { path: view, lineOff: viewOff, latT: latT + lineOff - viewOff };
+}
+
+/**
+ * The line the plan's bends are read on: the quick line when driven, else the driver's own.
+ * @param view the quick line or null
+ * @param main the driver's line
+ * @param path the driver's path
+ * @returns the line and the path
+ */
+export const planPair = <P>(view: RacingLine | null, main: RacingLine, path: P) => (
+  (view ? [view, view] : [main, path]) as [RacingLine, P | RacingLine]);
 
 // the lower of two plans, made once for the pair
 const LOWER = new WeakMap<Float64Array, { other: Float64Array; lower: Float64Array }>();

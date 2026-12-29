@@ -5,6 +5,7 @@ import { profileOf } from "./line.ts";
 import { steerAim, profileSpeed } from "./driverSteps.ts";
 import type { AiCar, RacingLine } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
+import { planPair } from "./clearLine.ts";
 import { FIX } from "../core/fixes.ts";
 import { debugValue } from "../core/debug.ts";
 import { footThrottle } from "./driverFoot.ts";
@@ -213,8 +214,9 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ---- SPEED: the profile (it already brakes for what is ahead) x pace x mistakes, capped by
   // the joker approach and traffic
   // (?linkedbends: on the quick line its bends are the plan's, ai/clearLine.ts)
-  let targetSpeed = profileSpeed(scale.view ?? main, car, scale.view ?? path, nearIdx, idx, speed,
-    prof, latT, lineOff, scale.aim);
+  const [planLine, planPath] = planPair(scale.view ?? null, main, path);
+  let targetSpeed = profileSpeed(planLine, car, planPath, nearIdx, idx, speed, prof, latT, lineOff,
+    scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap,
