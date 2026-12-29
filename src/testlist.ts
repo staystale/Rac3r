@@ -30,6 +30,12 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Rivals rolling on a plain corner with nothing touching, rivals crawling in corners, '
       + 'a low car that cannot be rolled by a bad landing or a hard flick, a lorry or bus '
       + 'tipping at a different speed than before.' },
+  { id: 'testlimits', added: '2026-12-28', name: 'Test race limits (?testlimits=1)',
+    where: 'Test link + &testlimits=1: TEST MODE, a track, VS AI: the CLASS and bars under RIVALS',
+    try: 'Drag the four bars: rivals race built up to them (quick ones near the limit). SAME AS '
+      + 'MY CAR, NO LIMIT, STOCK; CLASS picks their cars. Kept after a reload. Race at 3 and 10.',
+    wrong: 'Rivals at stock after a limit was set, a rival over its limit, your car refused, a '
+      + 'bar under 44 px, rows over each other, a page error.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
@@ -761,33 +767,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
     wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
       + 'bunch, the card not matching the race, any other event changed.' },
-  { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
-    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
-    try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
-      + 'passes, late lunges and cars defending the line, most in circuit racing and rallycross. '
-      + 'A folk race has a few upgraded road cars. In a standard car, can you still win late?',
-    wrong: 'A rival that rams or punts you, a pile-up at the start, a stuck car, a stock car '
-      + 'winning every race late, the same field as without the switch.' },
-  { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
-    where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
-    try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '
-      + 'TURNS, DRIFT CONTROL (hold a slide 4 s round the cones), A NIGHT AND WET DRIVE (lights '
-      + 'on, stop behind the dark car). All four: the licence and 15 rep.',
-    wrong: 'A wrong tick, a late stop signal, two boxes at once, the driving test or ARDS '
-      + 'changed.' },
-  { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
-    where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
-    try: 'Every event has its own trophy (3rd worn, 2nd tidy, 1st shiny, glints). A series\' '
-      + 'last round ends on the big trophy (CONTINUE). ACCOLADES: the cabinet, your best only, tap '
-      + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
-    wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
-      + 'diamond for one round.' },
-  { id: 'topthree', added: '2026-12-27', name: 'A trophy for the podium only (?topthree=1)',
-    where: 'Story link + &trophyset=1&topthree=1: MORE > ACCOLADES, the trophy room',
-    try: 'A 1st, 2nd or 3rd is its own trophy, lit and counted ("N OF 16 WON"). A 4th or lower '
-      + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
-      + 'as before.',
-    wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
   { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
     where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
     try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '

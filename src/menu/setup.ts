@@ -29,6 +29,7 @@ import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
 import { addRankRow, launchTune, rankAfterPanel, shownTune } from './rankrow.ts';
+import { addLimitRows, launchLimits } from './limitrow.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -183,6 +184,7 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
     state.paint();
   });
   addRankRow(menu, panel, state, addSetupSlider);
+  addLimitRows(menu, panel, state);
   state.ui.nRow = addElement(panel, 'div', '', 'row');
   // the count is a ticker, 1 .. MAX_AI (owner 11-03; was a button per count)
   const nudge = (delta: number) => {
@@ -244,6 +246,7 @@ function paintSetupOpponents(state: SetupState) {
   wid.nRow.style.display = state.opponents ? '' : 'none';
   if (wid.rRow) wid.rRow.style.display = state.opponents ? '' : 'none';
   wid.rPaint?.();
+  wid.lPaint?.();
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
   wid.dRow.style.display = state.opponents ? '' : 'none';
   wid.dName.style.display = state.opponents ? '' : 'none';
@@ -409,6 +412,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
       { rx: state.rxRace, ai: state.opponents, diff: state.diff, road: state.road,
         scenery: state.scenery ?? null,
         aiCars: state.aiCars, aiTune: launchTune(state, aiPanel(menu)),
+        ...launchLimits(state),
         ...(state.weather ? { weather: state.weather } : {}),
         ...(state.time !== undefined ? { time: state.time } : {}),
         ...learnerOpts(menu, level, state),

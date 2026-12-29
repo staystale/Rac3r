@@ -73,6 +73,8 @@ export interface SetupUi {
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
   rRow?: HTMLElement;   // ?rankslider: the RIVALS slider
   rPaint?: () => void;   // ?rankslider: writes the field in words
+  lRow?: HTMLElement; lClass?: HTMLElement;   // ?testlimits: the limit rows, the CLASS row
+  lPaint?: () => void;   // ?testlimits: repaints them
 }
 
 /** The setup screen's choices (menu/setup.ts showSetup). */
@@ -95,6 +97,8 @@ export interface SetupState {
   time?: number | null;   // the hour the event starts at (null: live; the clock on)
   aiTune?: AiTune | null;   // the AI DRIVERS dials (null: the difficulty's preset)
   rank?: number | null;   // ?rankslider: the mix's stop, 0..10 (null: CUSTOM dials)
+  poolClass?: number | null;   // ?testlimits: the rivals' class (CAR_CLASSES index), null: yours
+  limits?: number[] | null;   // ?testlimits: ENGINE, BODY, SUSPENSION, DRIVETRAIN tops, null: stock
   ghost?: boolean;   // the GHOST switch as picked (unset: on solo, off VS AI)
   pits?: boolean;   // ?pitstops: the PIT STOPS switch as picked (unset: by the rules)
 }

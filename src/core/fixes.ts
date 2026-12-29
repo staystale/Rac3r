@@ -546,24 +546,21 @@ export const FIX = {
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event
   homeclock: atLoad('homeclock'),
   // ?stationfix=1 (petrol stations and garages across the road on Stockholm's single
-  // lane): a station's shop and pumps are turned to face the road by the road's hand, so on a
-  // right-hand road (GETAWAY STOCKHOLM, mirrored) the shop stands behind the forecourt, not on the
-  // carriageway; off, they are turned as for a left-hand road
+  // lane): a station's shop and pumps face the road by the road's hand, so on a right-hand road the
+  // shop stands behind the forecourt, not on the carriageway; off, turned as for a left-hand road
   stationfix: atLoad('stationfix'),
   // ?garageslip=1: the dual carriageway's roadside garages have a slip road out - a lane beside the
   // road the cars leaving build speed along before they join (highway/laybys.ts SLIP_RUN_M,
   // ai/trafficFuel.ts); off, a lay-by's taper
   garageslip: atLoad('garageslip'),
   // ?hwbonus=1 (owner 12-24: a time bonus): each solo Story highway run has a TARGET TIME (shown on
-  // its panel, story/highwayrun.ts targetOf) and a finish under it adds +25 % of the pay, +50 % at
-  // 10 % or more under it, +100 % at 20 % or more under, as its own bank line "Time bonus - NAME"
-  // (story/hwbonus.ts); street races keep their place pay; off, as before
+  // its panel, story/highwayrun.ts targetOf); under it adds +25 % of the pay, +50 % at 10 % under,
+  // +100 % at 20 %, as its own bank line (story/hwbonus.ts); street races as they were; off, none
   hwbonus: atLoad('hwbonus'),
   // ?homecars=1 (needs ?storyhub=1; owner 12-24): every car you own is parked outside your home,
-  // in its own paint, livery and stickers, nose out, as many as the home holds (story/homes.ts;
-  // the better homes paint bays); a tap on any parked car opens that car in the garage; buying
-  // a car when the home is full is refused, "NO SPACE · SELL A CAR OR MOVE HOME"
-  // (story/market.ts buyListing; game/hubcars.ts); off, the one vehicle on the pitch as it was
+  // in its own paint and stickers, nose out, as many as the home holds (story/homes.ts); a tap on
+  // one opens it in the garage; a full home refuses a new car (story/market.ts buyListing;
+  // game/hubcars.ts); off, the one vehicle on the pitch as it was
   homecars: atLoad('homecars') && atLoad('storyhub') && atLoad('story'),
   // ?hitpoint=1: a car-to-car hit turns both cars from where they really touch (physics/
   // contactpoint.ts); off, from halfway between their middles, which is metres out beside a lorry
@@ -574,10 +571,9 @@ export const FIX = {
   ards: atLoad('ards'),
   // ?moveover=1: traffic makes way for a chasing police car better (ai/trafficYield.ts; ready for
   // ambulances and fire engines): a car in its lane with no gap on its left speeds up or eases off
-  // for one, whichever is sooner; one in a nearside lane with little or no hard shoulder slows and
-  // tucks to its nearside; the distance they notice it at grows with its closing speed; oncoming
-  // cars on a two-way road slow and keep in to their own side; aggressive drivers lean to speeding
-  // up, drunk, hesitant and sleeping ones react late or not at all; off, as before
+  // for one, whichever is sooner; a nearside lane with no hard shoulder slows and tucks in;
+  // they notice it further off the faster it closes; oncoming cars on a two-way road slow and keep
+  // in; aggressive drivers speed up, drunk, hesitant and sleeping ones are late; off, as before
   moveover: atLoad('moveover'),
   // ?ardstest=1 (needs ?story and ?storyhub): LICENCES > ARDS RACE LICENCE opens at rep 20 with the
   // driving licence: one clean lap under time at each of three circuits in a lent car; passing all
@@ -767,9 +763,9 @@ export const FIX = {
   // says how much you are short (menu/shortbutton.ts); an event stays open while another whole car
   // of yours suits it (story/eventcar.ts); off, the car looks new, REPAIR greyed, events shut
   damagelook: atLoad('damagelook'),
-  // ?ticketlog=1 (owner 12-26; with ?storycosts, ?trophyhome for the wall): a Story career's last
-  // 10 fines are kept as police tickets (story/tickets.ts), counted on the trophy room's wall and
-  // listed by a tap (menu/ticketlist.ts); a run the police ended shows no place; off, as before
+  // ?ticketlog=1 (with ?storycosts, ?trophyhome): the last 10 fines of a Story career are kept as
+  // police tickets (story/tickets.ts), on the trophy wall and listed by a tap (menu/ticketlist.ts);
+  // a run the police ended shows no place, the results' REP line says what was lost
   ticketlog: atLoad('ticketlog'),
   // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0, a warning on
   // each drop and at -9; from -9 any loss ends the career, START AGAIN keeps the licences
@@ -797,4 +793,6 @@ export const FIX = {
   racereport: atLoad('racereport'),
   // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take corner 1 with care
   firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
+  // ?testlimits=1: the Test setup's CLASS and LIMITS rows under VS AI (menu/limitrow.ts)
+  testlimits: atLoad('testlimits'),
 };

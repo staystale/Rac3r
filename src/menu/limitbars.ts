@@ -53,7 +53,7 @@ function sayingOf(limits: CarLimits, stat: LimitStat): { words: string; colour: 
 }
 
 /** What one part's row says: its allowed levels (none: no limit) and the words on the right. */
-interface StatView {
+export interface StatView {
   allowed: boolean[] | null;
   saying: { words: string; colour: string };
 }
@@ -64,7 +64,7 @@ interface StatView {
  * @param stat the part
  * @returns the view
  */
-function viewOf(limits: CarLimits | null, stat: StatName): StatView {
+export function viewOf(limits: CarLimits | null, stat: StatName): StatView {
   const allowed = (limits?.allowed as Partial<Record<StatName, boolean[]>> | undefined)?.[stat];
   if (!limits || !allowed) {
     return { allowed: null, saying: { words: 'NO LIMIT', colour: MENU_COL.dim } };
@@ -114,9 +114,10 @@ function addPip(bar: HTMLElement, view: StatView,
  * @param box the bars' box
  * @param view the part's limit, or none
  * @param spec the part, your level in it and the rivals' level
+ * @returns the part's block
  */
-function addStatBar(box: HTMLElement, view: StatView,
-  spec: { stat: StatName; level: number; rival?: number }): void {
+export function addStatBar(box: HTMLElement, view: StatView,
+  spec: { stat: StatName; level: number; rival?: number }): HTMLElement {
   const { stat, level } = spec;
   const block = addElement(box, 'div', '');
   block.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 3 : 5) + 'px';
@@ -131,6 +132,7 @@ function addStatBar(box: HTMLElement, view: StatView,
   const bar = addElement(block, 'div', '');
   bar.style.cssText = 'display:flex;gap:2px;padding:3px;background:#000';
   for (let pip = 1; pip <= LEVEL_MAX; pip++) addPip(bar, view, { pip, level, rival: spec.rival });
+  return block;
 }
 
 /**
@@ -210,19 +212,19 @@ export function addNoLimitRows(box: HTMLElement, levels: CarLevels, drawn: StatN
 }
 
 /**
- * The event's own limits read against a car's levels, for a car no build of which fits the event
- * (limitsOf has nothing then): each level up to the limit is allowed.
- * @param event the event
+ * Limits (the highest level of each stat) read against a car's levels: each level up to the limit
+ * is allowed, and a stat over it is told to come down.
+ * @param limit the highest level of each stat
  * @param levels the car's levels
- * @returns the limits, or null when the event limits no part
+ * @param stats the stats that are limited (the event's own by default)
+ * @returns the limits
  */
-function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
-  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
-  if (!limit) return null;
+export function limitsAgainst(limit: Partial<Record<LimitStat, number>>, levels: CarLevels,
+  stats: readonly LimitStat[] = LIMIT_STATS): CarLimits {
   const out = { goal: {}, allowed: {}, more: {}, take: {} } as unknown as {
     goal: Record<string, number>; allowed: Record<string, boolean[]>;
     more: Record<string, number>; take: Record<string, number | null> };
-  for (const stat of LIMIT_STATS) {
+  for (const stat of stats) {
     const top = limit[stat] ?? LEVEL_MAX;
     out.goal[stat] = Math.min(levels[stat], top);
     out.allowed[stat] = Array.from({ length: LEVEL_MAX }, (unused, index) => index < top);
@@ -230,6 +232,18 @@ function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
     out.take[stat] = levels[stat] > top ? top : null;
   }
   return out as unknown as CarLimits;
+}
+
+/**
+ * The event's own limits read against a car's levels, for a car no build of which fits the event
+ * (limitsOf has nothing then).
+ * @param event the event
+ * @param levels the car's levels
+ * @returns the limits, or null when the event limits no part
+ */
+function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
+  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
+  return limit ? limitsAgainst(limit, levels) : null;
 }
 
 /**

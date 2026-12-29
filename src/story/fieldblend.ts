@@ -189,7 +189,7 @@ export const BUILD_BY_REP: BuildStep[] = [
  * @param points the drivers' points (1: the front's)
  * @returns each place's part of the way from stock to the limit
  */
-function buildParts(rep: number, points: readonly number[]): number[] {
+export function buildParts(rep: number, points: readonly number[]): number[] {
   const rows = BUILD_BY_REP, held = Math.min(rows[rows.length - 1].rep, Math.max(0, rep));
   const index = Math.max(1, rows.findIndex((row) => held <= row.rep));
   const low = rows[index - 1], high = rows[index], along = (held - low.rep) / (high.rep - low.rep);

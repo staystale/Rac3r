@@ -572,27 +572,31 @@ export const OLDER_TESTS: TestEntry[] = [
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
       + 'or across a corner, the hairpin cut short, anything different with the switch off.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
-  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
-    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
-    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
-      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
-      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
-      + 'results show no place, and REP takes only what you had.',
-    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
-      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
-  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
-    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
-    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
-      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
-      + 'with what you won. START AGAIN keeps your licences.',
-    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
-      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
+  { id: 'topthree', added: '2026-12-27', name: 'A trophy for the podium only (?topthree=1)',
+    where: 'Story link + &trophyset=1&topthree=1: MORE > ACCOLADES, the trophy room',
+    try: 'A 1st, 2nd or 3rd is its own trophy, lit and counted ("N OF 16 WON"). A 4th or lower '
+      + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
+      + 'as before.',
+    wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
+  { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
+    where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
+    try: 'Every event has its own trophy (3rd worn, 2nd tidy, 1st shiny, glints). A series\' '
+      + 'last round ends on the big trophy (CONTINUE). ACCOLADES: the cabinet, your best only, tap '
+      + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
+    wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
+      + 'diamond for one round.' },
+  { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
+    where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '
+      + 'TURNS, DRIFT CONTROL (hold a slide 4 s round the cones), A NIGHT AND WET DRIVE (lights '
+      + 'on, stop behind the dark car). All four: the licence and 15 rep.',
+    wrong: 'A wrong tick, a late stop signal, two boxes at once, the driving test or ARDS '
+      + 'changed.' },
+  { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
+    try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
+      + 'passes, late lunges and cars defending the line, most in circuit racing and rallycross. '
+      + 'A folk race has a few upgraded road cars. In a standard car, can you still win late?',
+    wrong: 'A rival that rams or punts you, a pile-up at the start, a stuck car, a stock car '
+      + 'winning every race late, the same field as without the switch.' },
 ];

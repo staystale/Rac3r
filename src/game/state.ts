@@ -33,6 +33,7 @@ import type { HwLevel } from '../highway/hwtypes.ts';
 import type { WeatherMode, WeatherPlan } from '../world/weather.ts';
 import { LEVEL } from '../world/state.ts';
 import type { StoryLaunch } from '../story/storyrun.ts';
+import type { TestLimits } from './testlimits.ts';
 
 /** A car in the session: the car, its damage / tyre / engine systems, and what the game tags. */
 export type GameCar = Car & DamageCar & DamageState & {
@@ -103,6 +104,7 @@ export interface LaunchOpts {
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
+  aiLimits?: TestLimits | null;   // ?testlimits: the levels Test rivals are built up to
   aiFront?: AiFront;   // ?frontrunners: the field's front runners (story/frontrunners.ts)
   aiTypes?: (RivalLook | null)[];   // ?rivallooks: how good each event driver is (null: by skill)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
@@ -267,6 +269,7 @@ export interface Shared {
   aiCount: number; aiDiff: number; aiCarMode: string; raceLaps: number; gridSlot: number;
   hwFinish?: string | null;   // the highway's finish code (highway/finish.ts)
   aiTune?: AiTune | null;   // the dials of this session's field
+  aiLimits?: TestLimits | null;   // ?testlimits: Test rivals are built up to these levels
   // a Story championship round: the cars its grid is dealt from (several classes), and the seed
   // that deals it (so a RESTART meets the same field); null: the class and a random seed
   aiPool?: string[] | null; dealSeed?: number | null;
