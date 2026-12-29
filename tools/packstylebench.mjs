@@ -25,7 +25,9 @@ const spread = (list) => Math.sqrt(mean(list.map((value) => (value - mean(list))
 function read({ out }) {
   const lines = out.split('\n'), head = lines[0];
   const all = [], best = [];
+  let attacks = 0;
   for (const line of lines.slice(1)) {
+    attacks += +(line.match(/ atk (\d+)/) || [0, 0])[1];
     const match = line.match(/laps \d+ \[([^\]]*)\]/);
     if (!match || !match[1]) continue;
     const times = match[1].split(',').map(Number);
@@ -35,11 +37,12 @@ function read({ out }) {
   const inc = JSON.parse((head.match(/INCIDENTS \d+ (\{.*?\})/) || [0, '{}'])[1]);
   return { lap: mean(all), best: Math.min(...best), spin: inc.spin || 0, off: inc.off || 0,
     touch: +(head.match(/in (\d+) events/) || [0, 0])[1], pass: +(head.match(/PASSES (\d+)/)
-      || [0, 0])[1], cars: all.length };
+      || [0, 0])[1], side: +(head.match(/"side":(\d+)/) || [0, 0])[1], attack: attacks,
+    cars: all.length };
 }
 console.log(`${level} ${car} diff ${diff} x${n} laps ${laps} RANKMIX ${env.RANKMIX || '-'} seeds ${
   seeds.join(',')} QPACE ${env.QPACE || 0}`);
-console.log('style'.padEnd(18) + 'lap(s) sd | best | spins | off | touch | passes   (per race, mean)');
+console.log('style'.padEnd(18) + 'lap(s) sd | best | spins | off | touch | side | passes | attacks   (per race, mean)');
 for (const style of styles) {
   const rows = results.filter((each) => each.style === style).map(read)
     .filter((each) => isFinite(each.lap));
@@ -47,5 +50,6 @@ for (const style of styles) {
   const col = (key) => mean(rows.map((each) => each[key]));
   console.log((style || 'none').padEnd(18) + `${col('lap').toFixed(2)} ${spread(rows.map((each) =>
     each.lap)).toFixed(2)} | ${col('best').toFixed(2)} | ${col('spin').toFixed(1)} | ${
-    col('off').toFixed(1)} | ${col('touch').toFixed(1)} | ${col('pass').toFixed(1)}  (${rows.length} races)`);
+    col('off').toFixed(1)} | ${col('touch').toFixed(1)} | ${col('side').toFixed(1)} | ${col('pass').toFixed(1)} | ${
+    col('attack').toFixed(1)}  (${rows.length} races)`);
 }
