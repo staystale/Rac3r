@@ -5,7 +5,7 @@
 // ring's middle line. node tools/scratch/_carstleramps.mjs [track b]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
-const KEY = process.argv[2] || 'b';
+const KEY = process.argv[2] || 'b', TRACE = !!process.env.TRACE, NOSTEER = !!process.env.NOSTEER;
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const page = await (await browser.newContext({ viewport: { width: 320, height: 200 } })).newPage();
@@ -43,7 +43,7 @@ for (const mode of ['dry', 'rain']) {
     await page.waitForTimeout(3000);
   }
   for (const kmh of [0, 7]) for (const [label, sx, sy, head, axis, line] of RAMPS) {
-    const out = await page.evaluate(async ([px, py, heading, speed, along, middle]) => {
+    const out = await page.evaluate(async ([px, py, heading, speed, along, middle, TRACE, NOSTEER]) => {
       const terrain = await import('/src/world/terrain.ts');
       const game = window.__game, car = game.car;
       let throttle = 0, steer = 0, brake = 0;
@@ -54,6 +54,7 @@ for (const mode of ['dry', 'rain']) {
       game.renderer.snap(car);
       const start = terrain.heightAt(px, py), want = speed / 3.6;
       let top = -9, slow = 99, steps = 0;
+      const trace = [];
       return await new Promise((done) => {
         const timer = setInterval(() => {
           const now = Math.hypot(car.vx, car.vy);
@@ -64,14 +65,17 @@ for (const mode of ['dry', 'rain']) {
           let turn = car.heading - heading;
           while (turn > Math.PI) turn -= 2 * Math.PI;
           while (turn < -Math.PI) turn += 2 * Math.PI;
-          steer = Math.max(-1, Math.min(1, -0.3 * lat - 1.5 * turn));
+          steer = NOSTEER ? 0 : Math.max(-1, Math.min(1, -0.3 * lat - 1.5 * turn));
+          if (steps % 5 === 0 && steps < 60) trace.push([+car.x.toFixed(1), +car.y.toFixed(1),
+            +(now * 3.6).toFixed(1), +terrain.heightAt(car.x, car.y).toFixed(2), +steer.toFixed(2),
+            +throttle.toFixed(2)]);
           throttle = speed === 0 ? 1 : now < want ? Math.min(1, 0.3 + (want - now) * 0.6) : 0;
           brake = speed !== 0 && now > want + 2 ? 0.3 : 0;
           top = Math.max(top, terrain.heightAt(car.x, car.y));
           slow = Math.min(slow, now * 3.6);
           if (++steps > 140) {
             clearInterval(timer);
-            done({ start: +start.toFixed(2), top: +top.toFixed(2),
+            done({ trace: TRACE ? trace : undefined, start: +start.toFixed(2), top: +top.toFixed(2),
               end: [+car.x.toFixed(1), +car.y.toFixed(1)], endHeight: +terrain.heightAt(car.x, car.y).toFixed(2),
               minKmh: +slow.toFixed(1), endKmh: +(now * 3.6).toFixed(1),
               off: +((car.x - (along === 'x' ? middle : car.x)) * -Math.sin(heading)
@@ -79,7 +83,7 @@ for (const mode of ['dry', 'rain']) {
           }
         }, 100);
       });
-    }, [sx, sy, head, kmh, axis, line]);
+    }, [sx, sy, head, kmh, axis, line, TRACE, NOSTEER]);
     console.log(mode, kmh, 'km/h', label, JSON.stringify(out));
   }
 }
