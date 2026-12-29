@@ -18,9 +18,26 @@ const TAG = process.env.ON === '1' ? 'after' : 'before';
 const server = await startServer();
 const browser = await launchBrowser({ args: [] });
 const errors = [];
+// (a failed run must not leave its server on the port)
+process.on('uncaughtException', (err) => {
+  console.log(String(err));
+  server.stop();
+  process.exit(1);
+});
 
 /** Before the page's scripts: the save, the dice, the menu's level. */
-function prepare([store]) {
+function prepare([store, levelId]) {
+  // (no highway: it has no fields to fly over)
+  const { find } = Array.prototype;
+  Array.prototype.find = function noRoad(test, self) {
+    return /level\.endless/.test(String(test)) ? undefined : find.call(this, test, self);
+  };
+  const { filter } = Array.prototype;
+  Array.prototype.filter = function pick(test, self) {
+    const found = filter.call(this, test, self);
+    if (!found.length || !/MENU_CATS/.test(String(test))) return found;
+    return filter.call(this, (level) => level.id === levelId);
+  };
   localStorage.setItem('carsim.story.v1', JSON.stringify(store));
   let state = 3;
   Math.random = () => {
@@ -34,32 +51,18 @@ function prepare([store]) {
 for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-  await context.addInitScript(prepare, [STORE]);
+  await context.addInitScript(prepare, [STORE, level]);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1${QUERY}&level=${level}`);
-  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text().slice(0, 300)); });
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 })
-    .catch((err) => { console.log('NO MENU ' + err.message + ' ERRORS ' + errors.join(' | ')); throw err; });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 280000 });
   await page.waitForFunction(() => {
     const bar = document.getElementById('bootbar');
     return !bar || bar.className === 'gone';
   }, null, { timeout: 90000 });
   await page.waitForTimeout(8000);
   await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
-  // (no highway menu race from here on: it has no fields to fly over)
-  await page.evaluate((levelName) => {
-    const { find, filter } = Array.prototype;
-    Array.prototype.filter = function pick(test, self) {
-      const found = filter.call(this, test, self);
-      if (!found.length || !/MENU_CATS/.test(String(test))) return found;
-      return filter.call(this, (one) => one.id === levelName);
-    };
-    Array.prototype.find = function noRoad(test, self) {
-      return /level\.endless/.test(String(test)) ? undefined : find.call(this, test, self);
-    };
-  }, level);
   console.log(level + ' level ' + await page.evaluate(() => window.__game.level.id));
   // (the first STORY of a session lands on the home without a fly: out and in again)
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
