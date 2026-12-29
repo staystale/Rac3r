@@ -12,8 +12,9 @@ const laps = env.LAPS || '3', diff = env.DIFF || '2', seeds = (env.SEEDS || '7,3
 // NONONE=1: leave the plain run out (the runs are repeatable: a later job reuses the first one's)
 const styles = [...(env.NONONE ? [] : ['']), ...(env.STYLES || '').split(';').filter(Boolean)];
 const parallel = +(env.PARALLEL || 2);
-const run = (style, seed) => new Promise((done) => execFile('node', ['tools/aifieldcheck.mjs',
-  level, car, diff, n, seed, laps], { maxBuffer: 1e7, env: { ...env, PSTYLE: style } },
+const run = (style, seed) => new Promise((done) => execFile('node', ['--import',
+  './tools/lib/seedmath.mjs', 'tools/aifieldcheck.mjs', level, car, diff, n, seed, laps],
+{ maxBuffer: 1e7, env: { ...env, PSTYLE: style, RSEED: seed } },
 (error, out) => done({ style, seed, out: out || String(error) })));
 const jobs = styles.flatMap((style) => seeds.map((seed) => [style, seed]));
 const results = [];
