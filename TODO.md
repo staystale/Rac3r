@@ -99,6 +99,18 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+- OWNER 12-29 ~11:00, three asks, PLAN FIRST, waiting for his yes on each: (1) CLASS BALANCE: rivals
+  in quicker models are "inordinately quicker"; "faster cars should be limited more on upgrades and
+  slower cars less ... there can still be advantages in owning slightly better cars, but it should be
+  subtle rather than huge"; Story, and check Test. MEASURED (tools/scratch/_classgap.mjs, 25 circuit
+  events, pace table): best to worst car 9.3 % of a lap as sold, 11.8 % at today's shared limits.
+  (2) TYRE WARMER goes in the pre-race TYRES > MY RACK screen too. (3) TYRE RACK: cars and tyres
+  stand apart at every home but caravan and terrace (flat 33-39 m, semi 38-46, detached 51-62,
+  mansion 89-99, castle 78-90; tools/scratch/_homegap.mjs): move the racks beside the cars, view only
+  a bit wider than the caravan's; and the tyre menus simpler, in the game's style, clear what is on
+  the car. Keep the flashes, the lifting spinning tyres, headlights and exhaust: "perfect".
+- NORMAL LINK SWAPPED 12-29 ~10:55 to 16f342b21 + tyrewarmer, flywarm (newfull16; step back
+  6324fbb90 + newfull15).
 - 12-29 10:45: ?flywarm merged (loads and frees at the join and landing spread over frames; proof = the
   phone report before / after). ?tyrewarmer was NOT reachable with ?tyrescreens: it now has a TYRE
   WARMER button and page in the garage. ?testlimits checked in 3 real races (limits 3 / 6 / 10: no
