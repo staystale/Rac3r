@@ -35,7 +35,7 @@ const press = async (page, text) => {
   await page.waitForTimeout(1800);
 };
 try {
-  for (const state of STATES) for (const [width, height] of [[440, 746], [844, 390]]) {
+  for (const state of STATES.filter((each) => !process.env.ONLY || process.env.ONLY.split(',').includes(each[0]))) for (const [width, height] of [[440, 746], [844, 390]]) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
       hasTouch: true });
     await context.addInitScript((arg) => {
