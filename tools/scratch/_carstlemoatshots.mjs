@@ -10,15 +10,13 @@ const KEYS = (process.argv[3] || 'a,b,c').split(',');
 mkdirSync(OUT, { recursive: true });
 // [label, x, y, heading, kmh, lets the car move (else held still)]
 const PLACES = [
-  ['corner-nw', -50, -68, Math.PI / 4, 0],
-  ['ditch-west', -45, -45, -Math.PI / 2, 18],
-  ['gate', 0, 20, -Math.PI / 2, 0],
-  ['gate-bridge', 0, 11, -Math.PI / 2, 0],
-  ['gate-bridge-in', 0, -3, Math.PI / 2, 0],
-  ['north-deck', -24.3, -73, Math.PI / 2, 0],
-  ['north-deck-in', -24.3, -54, -Math.PI / 2, 0],
-  ['west-deck', -45, -11.3, Math.PI, 0],
-  ['ramp-east', 45, -12, -Math.PI / 2, 0],
+  ['ditch-side', -51, -40, -Math.PI / 2, 0],
+  ['corner-nw', -54, -72, -Math.PI / 4, 0],
+  ['north-deck', -24.3, -75, Math.PI / 2, 0],
+  ['gate-bridge', 0, 12, -Math.PI / 2, 0],
+  ['car-in-water', -45, -45, -Math.PI / 2, 18],
+  ['west-deck', -62, -11.2, 0, 0],
+  ['ramp-east', 52, -12, -Math.PI / 2, 0],
 ];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
