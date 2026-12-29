@@ -99,6 +99,16 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+- OWNER 12-29 11:30, ANSWERS: "show me all these things before they go in". (1) CLASS BALANCE GO: own
+  limits per car to one target speed; 1 s a lap best to worst "might be too great, but driver skill
+  should do the rest. If that's just vehicle performance, that's okay" = 1 s is the MOST, less is
+  better (worker n46-balance). (2) RACKS BY THE CARS, yes: "a little bit logical and still look like
+  your cars and tyres are chucked outside your house, with progressive improvements as the houses
+  improve"; from the DETACHED house up the tyre rack is not the zoomed in outside view but the Test
+  mode garage floor (menu/tyrefloor.ts). Order of homes: caravan, flat, terraced, semi, detached,
+  mansion, castle (n47-homeracks: flat and semi). (3) TYRE MENU plan "sounds about right": ON YOUR
+  CAR box first, tap to compare (green / red), FILTER button, one main button FIT, warmer in MY
+  RACK, the style of the garage and event cards (n48-tyremenu, pictures first).
 - OWNER 12-29 11:15 on the AI link: rivals quick, "still seems wild on the first corner". His race:
   Oulton Fosters, 20 rivals, slider full, limits 10: about 18 road leavings and 7 spins at corner 1,
   7 rolls in 51 s. Veterans and experts hardly back off (his rule) and it was only measured in stock
