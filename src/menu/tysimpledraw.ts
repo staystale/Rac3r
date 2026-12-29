@@ -59,8 +59,8 @@ export function paintSimple(parts: SimpleParts, view: SimpleView,
   parts.top.innerHTML = simpleTopHtml(model, view.words);
   // (upright, the warmer is in the bottom band; on its side the left column has the room)
   if (!isTall && warmer) warmer(addElement(parts.top, 'div', '', 'wm'));
-  fillSimpleBottom(parts.menu, parts.bottom, { ...view.bottom, warmer: isTall ? warmer : undefined },
-    calls);
+  const bottom = { ...view.bottom, warmer: isTall ? warmer : undefined };
+  fillSimpleBottom(parts.menu, parts.bottom, bottom, calls);
   const above = parts.top.getBoundingClientRect(), below = parts.bottom.getBoundingClientRect();
   const band = isTall ? { left: 0, top: above.bottom, bottom: below.top }
     : { left: above.right, top: 0, bottom: below.top };

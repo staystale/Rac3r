@@ -238,7 +238,7 @@ function changed(screen: Screen, calls: BottomCalls): void {
 
 /** @returns the buttons' calls */
 function makeCalls(screen: Screen, leave: () => void,
-  to: { shop: (showUsed: boolean) => void; warmer: () => void }): BottomCalls {
+  goTo: { shop: (showUsed: boolean) => void; warmer: () => void }): BottomCalls {
   const redraw = () => draw(screen, calls);
   const context = () => ({ menu: screen.menu, save: screen.save, mode: screen.mode,
     carId: screen.carId });
@@ -246,7 +246,7 @@ function makeCalls(screen: Screen, leave: () => void,
     tab: (mode) => {
       // (?tyrewarehouse: the shop and SPUM's used sets are the warehouse, not a list here)
       if (mode !== 'rack' && FIX.tyrewarehouse && screen.save) {
-        to.shop(mode === 'used');
+        goTo.shop(mode === 'used');
         return;
       }
       Object.assign(screen, { mode, condition: 'all', brand: 'all', index: 0, sheet: 'none' });
@@ -285,7 +285,7 @@ function makeCalls(screen: Screen, leave: () => void,
       screen.sheet = screen.sheet === 'more' ? 'none' : 'more';
       redraw();
     },
-    warmer: to.warmer,
+    warmer: goTo.warmer,
     repaint: redraw,
   };
   return calls;

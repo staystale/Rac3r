@@ -53,7 +53,8 @@ const SIMPLE_CSS = `
 #menu .tpn.sx .views button:not(.arrow) { flex: 1; }
 #menu .tpn.sx .views button:nth-child(2) { flex: 1.3; }
 #menu .tpn.sx button.main { min-height: 50px; font-size: 16px; }
-#menu .tpn.sxw .row.last button.main { flex: 2; min-height: ${SIMPLE_BUTTON_PX}px; font-size: 15px; }
+#menu .tpn.sxw .row.last button.main { flex: 2; min-height: ${SIMPLE_BUTTON_PX}px;
+  font-size: 15px; }
 #menu .tpn.sx .wmrow { display: flex; gap: 6px; align-items: center; }
 #menu .tpn.sx .wmrow .wml { flex: 0 0 76px; font: 400 16px/1.05 R3Small, monospace;
   color: #f6eee6; }
@@ -62,7 +63,8 @@ const SIMPLE_CSS = `
 #menu .tpn.sx .wmrow button.wide { flex: 1 1 100%; }
 #menu .tpn.sheet { z-index: 4; overflow: auto; background: rgba(12,11,16,.98); padding: 8px 12px; }
 #menu .tpn.sheet[hidden] { display: none; }
-#menu .tpn.sheet .cond { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#menu .tpn.sheet .cond { display: grid; gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #menu .tpn.sheet.sxw .cond { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 #menu .tpn.sheet .cond button { border-bottom: 5px solid var(--c, #000); font: 400 16px/1 R3Small,
   monospace; letter-spacing: 0; padding: 0; }
