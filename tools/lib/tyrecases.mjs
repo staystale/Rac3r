@@ -126,7 +126,7 @@ export async function openPage(env, size, own) {
   const isMenuUp = await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first()
     .waitFor({ state: 'attached', timeout: 60000 }).then(() => true, () => false);
   if (!isMenuUp) {
-    await page.reload();
+    await page.reload({ timeout: 180000, waitUntil: 'domcontentloaded' });
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
     await page.waitForTimeout(2500);
   }
