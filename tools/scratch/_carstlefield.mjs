@@ -47,11 +47,22 @@ const report = await page.evaluate(([levelId, ai, laps]) => new Promise(async (d
       const speed = Math.hypot(car.vx, car.vy) * 3.6;
       const flag = (kind) => { const key = name + kind; if (!seen.has(key)) { seen.add(key);
         events.push(`${kind} ${name} at ${car.x.toFixed(0)},${car.y.toFixed(0)} t=${now.toFixed(0)}`); } };
-      if (terrain.heightAt(car.x, car.y) < -0.4) flag('MOAT');
+      const low = terrain.heightAt(car.x, car.y) < -0.4;
+      if (low) flag('MOAT');
+      else if (seen.has(name + 'MOAT') && !seen.has(name + 'OUT')) {
+        seen.add(name + 'OUT');
+        events.push(`OUT-OF-MOAT ${name} at ${car.x.toFixed(0)},${car.y.toFixed(0)} t=${now.toFixed(0)}`);
+      }
       if (now > 20 && speed < 1.8) {
         slow.set(name, (slow.get(name) || 0) + 0.5);
         if (slow.get(name) > 8) flag('STUCK');
-      } else slow.set(name, 0);
+      } else {
+        slow.set(name, 0);
+        if (seen.has(name + 'STUCK') && speed > 15 && !seen.has(name + 'FREE')) {
+          seen.add(name + 'FREE');
+          events.push(`FREE ${name} at ${car.x.toFixed(0)},${car.y.toFixed(0)} t=${now.toFixed(0)}`);
+        }
+      }
       if ((car.air || 0) > 0.45 && nearDeck(car)) flag('THROWN');
     }
     for (const [name, car] of cars) {
