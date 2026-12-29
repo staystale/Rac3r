@@ -73,8 +73,12 @@ for (const size of [{ width: 440, height: 746 }, { width: 844, height: 390 }]) {
     }, spec.save);
     const page = await context.newPage();
     page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') console.log('CONSOLE', msg.text().slice(0, 300));
+    });
+    page.on('requestfailed', (req) => console.log('REQFAIL', req.url().slice(0, 120)));
     await page.goto(`${server.url}/?touch=1${LINK}`);
-    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
     await page.waitForTimeout(3000);
     await tap(page, 'STORY', 800);
     await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
