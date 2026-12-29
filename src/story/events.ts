@@ -384,8 +384,8 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
  */
 export function carLimitOf(event: StoryEvent, carId: string): EventLimit | null {
   const shared = playerLimitOf(event);
-  return shared && FIX.ownlimits && !isOldSeason(event) && !isBeforeOwn(event) ? ownLimitOf(event, carId) ?? shared
-    : shared;
+  const isOwn = FIX.ownlimits && !isOldSeason(event) && !isBeforeOwn(event);
+  return shared && isOwn ? ownLimitOf(event, carId) ?? shared : shared;
 }
 
 /** The words a card gives a car over its event's limit. */

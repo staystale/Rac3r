@@ -1,11 +1,11 @@
-// story/ownlimits.ts - EACH CAR HAS ITS OWN LIMITS IN AN EVENT (?ownlimits; owner 12-29: "faster cars
-// should be limited more on upgrades and slower cars less ... a balance, subtle rather than
-// huge"): one TARGET FIGURE per event (story/carpace.ts: the middle car of the pool built right up
-// to the event's class limits, which climb with the rep), and for every car the levels that bring
-// it to the target and no further, the four stats raised evenly from stock. A car at or over the
-// target as sold has its stock levels as its limits: it is never shut out of its own event. The
-// player and every rival in the same car have the same limits. No DOM: node tests it
-// (tools/ownlimitscheck.mjs).
+// story/ownlimits.ts - EACH CAR HAS ITS OWN LIMITS IN AN EVENT (?ownlimits): quick cars may be
+// upgraded less, slow ones more, so the class races close and a better car is only a little better:
+// one TARGET FIGURE per event (story/carpace.ts: the middle car of the pool built right up to the
+// event's class limits, which climb with the rep), and for every car the levels that bring it to
+// the target and no further, the four stats raised evenly from stock. A car at or over the target as
+// sold has its stock levels as its limits: it is never shut out of its own event. The player and
+// every rival in the same car have the same limits. No DOM: node tests it (tools/statlimitscheck.mjs,
+// tools/carlimitscheck.mjs).
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
