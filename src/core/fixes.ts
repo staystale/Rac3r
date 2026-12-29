@@ -293,11 +293,9 @@ export const FIX = {
     && atLoad('allblend'),
   // ?inclass=1 (Story EVENTS): no rival's build is one the player is refused in (legalbuild.ts)
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
-  // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
-  // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
-  // late), their aggression and defence rise with rep by event type (most for circuits and
-  // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
-  // (story/rivalmix2.ts); off, nothing changes
+  // ?rivalmix2=1 (needs ?careerramp, ?frontrunners; Story EVENTS; owner 12-26): each event's field
+  // is a mix of rookies, amateurs and pros by rep, aggression and defence by event type, front
+  // runners in folk races too (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
   // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
@@ -652,6 +650,8 @@ export const FIX = {
   // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
   // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
   challenges: atLoad('challenges') && atLoad('streetraces'),
+  // ?chaltalk=1 (needs ?challenges): challenges spread through each list, the challenger talks
+  chaltalk: atLoad('chaltalk') && atLoad('challenges'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -777,14 +777,11 @@ export const FIX = {
   // each drop and at -9; from -9 any loss ends the career, START AGAIN keeps the licences
   // (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
   repfloor: atLoad('repfloor'),
-  // ?lowstay=1 (12-27): a car with its centre of gravity at 0.6 m or lower never lifts onto two
-  // wheels by its grip alone (physics/tip.ts); ramps and slides still roll it
+  // ?lowstay=1: a car with its cg at 0.6 m or lower never lifts onto two wheels by grip alone
   lowstay: atLoad('lowstay'),
-  // ?fairtouch=1 (12-27): on an ARDS lap a touch the other car made does not fail you
-  // (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  // ?fairtouch=1: on an ARDS lap a touch the other car made does not fail you (touchfrom.ts)
   fairtouch: atLoad('fairtouch'),
-  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
-  // track day) pauses the game as the || button does (game/comeback.ts); off, it goes on as before
+  // ?awaypause=1: the page left during a drive pauses the game as || does (game/comeback.ts)
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
@@ -797,4 +794,6 @@ export const FIX = {
   // ?rollsense=1: the AI plans and eases corners under its car's tip point, SUSPENSION lowers the
   // car, road cars tip 10 % harder (physics/rollstance.ts, ai/tipplan.ts); off, as before
   rollsense: atLoad('rollsense'),
+  // ?racereport=1 (needs ?report=1): the results post also holds the race's rolls, spins, laps
+  racereport: atLoad('racereport'),
 };

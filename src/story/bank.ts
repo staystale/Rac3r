@@ -5,6 +5,8 @@
 import type { StorySave, StoryLoan, TermId } from './save.ts';
 import { careerPoint } from './repscale.ts';
 import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
+import { clearBonusOf, loanTerms } from './loandeal.ts';
+import type { LiveDeal } from './dealoffers.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
 export const LIMIT_TOP = 100000, LIMIT_START = 2000;
@@ -43,18 +45,28 @@ export function limitOf(rep: number): number {
 }
 
 /** What a term offers at a rep: the sums stated up front. */
-export interface Offer { term: Term; borrowed: number; total: number }
+export interface Offer {
+  term: Term;
+  borrowed: number;
+  total: number;
+  sponsor?: { brand: string; cut: number; rise: number };   // a bank deal's terms (D3)
+}
 
 /**
  * The three offers at a rep, shortest term first.
  * @param rep the player's rep
+ * @param deals the live sponsor deals (a bank's LOAN TERMS cut the interest and raise the limit)
  * @returns the offers
  */
-export function offersAt(rep: number): Offer[] {
-  const limit = limitOf(rep);
+export function offersAt(rep: number, deals: LiveDeal[] = []): Offer[] {
+  const terms = loanTerms(deals), limit = limitOf(rep) * (1 + terms.rise / 100);
+  const sponsor = terms.cut > 0 ? { brand: terms.brand, cut: terms.cut, rise: terms.rise }
+    : undefined;
   return TERMS.map((term) => {
     const borrowed = Math.round(limit * term.borrow);
-    return { term, borrowed, total: Math.round(borrowed * term.repay) };
+    const interest = borrowed * (term.repay - 1) * (1 - terms.cut / 100);
+    return { term, borrowed, total: borrowed + Math.round(interest),
+      ...(sponsor ? { sponsor } : {}) };
   });
 }
 
@@ -97,7 +109,7 @@ export function paymentsOf(save: StorySave): { what: string; amount: number }[] 
  * @returns the loan, or null (a loan is held, or no such term)
  */
 export function takeLoan(save: StorySave, termId: TermId): StoryLoan | null {
-  const offer = offersAt(save.rep).find((entry) => entry.term.id === termId);
+  const offer = offersAt(save.rep, save.deals?.live).find((entry) => entry.term.id === termId);
   if (save.loan || !offer) return null;
   save.loan = { term: termId, borrowed: offer.borrowed, owed: offer.total, share: offer.term.share,
     left: offer.term.events };
@@ -116,7 +128,9 @@ export const canPayOff = (save: StorySave): boolean => !!save.loan && save.money
 export function payOffEarly(save: StorySave): boolean {
   if (!save.loan || !canPayOff(save)) return false;
   moveMoney(save, 'Loan paid off', -save.loan.owed);
+  const wasHeld = save.loan.left < (TERMS.find((term) => term.id === save.loan!.term)?.events ?? 0);
   delete save.loan;
+  payClearBonus(save, wasHeld);
   return true;
 }
 
@@ -185,8 +199,17 @@ function payLoanShare(save: StorySave, prize: number): number {
   loan.owed -= paid;
   loan.left = Math.max(0, loan.left - 1);
   if (paid > 0) addPayment(save, 'Loan share of prize', -paid);
-  if (loan.owed <= 0) delete save.loan;
+  if (loan.owed <= 0) {
+    delete save.loan;
+    payClearBonus(save, true);
+  }
   return paid;
+}
+
+/** Pays a CLEAR-IT BONUS (D4) for a loan just cleared, when the player has that deal. */
+function payClearBonus(save: StorySave, wasHeld: boolean): void {
+  const bonus = clearBonusOf(save, wasHeld);
+  if (bonus) moveMoney(save, 'Clear-it bonus', bonus.pounds);
 }
 
 // THE MORTGAGE on a home (?homebuy; the owner's): what is not paid as a deposit is repaid with this

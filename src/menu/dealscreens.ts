@@ -15,7 +15,9 @@ import type { StorySave } from '../story/save.ts';
 import { DEAL_MIN_REP, DEAL_TYPES } from '../story/dealdata.ts';
 import { dailyRoll, newDeals } from '../story/dealoffers.ts';
 import type { DealsState, LiveDeal, Offer } from '../story/dealoffers.ts';
-import { planSign, signDeal } from '../story/dealsign.ts';
+import { stepOf } from '../story/dealloyalty.ts';
+import { planSign, seenBefore, signDeal } from '../story/dealsign.ts';
+import { BONUS_AGAIN_SHARE, signingBonus } from '../story/dealvalue.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
 import { cleanStickers } from '../stickers.ts';
@@ -86,7 +88,7 @@ function addBar(panel: HTMLElement, label: string, figure: string, share: number
  * @param spec the brand, the grey line, the figure and what a tap does
  */
 function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note: string;
-  figure: string; open: () => void; isNew?: boolean }): HTMLButtonElement {
+  figure: string; step: string; open: () => void; isNew?: boolean }): HTMLButtonElement {
   const button = addButton(menu, panel, '', spec.open, 'cat');
   const grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;'
@@ -101,7 +103,7 @@ function addDealRow(menu: Menu, panel: HTMLElement, spec: { brand: string; note:
     thumb.style.cssText = 'width:44px;height:32px;image-rendering:pixelated;grid-row:1 / 3';
     grid.appendChild(thumb);
   }
-  const name = addElement(grid, 'span', nameOf(spec.brand), 'nm');
+  const name = addElement(grid, 'span', nameOf(spec.brand) + ' · ' + spec.step, 'nm');
   name.style.cssText = 'grid-column:2;white-space:normal';
   const figure = addElement(grid, 'span', spec.figure, 'tag');
   figure.style.cssText = 'grid-column:3;color:' + MENU_COL.gold + ';text-align:right';
@@ -120,7 +122,8 @@ function addGroup(panel: HTMLElement, words: string): void {
 /** @returns the days an offer has left, in words */
 function daysLeft(offer: Offer, today: number): string {
   const days = offer.expires - today;
-  return days <= 0 ? 'LAST DAY' : days + (days === 1 ? ' DAY LEFT' : ' DAYS LEFT');
+  if (days <= 0) return 'LAST DAY';
+  return days + '\u00a0' + (days === 1 ? 'DAY\u00a0LEFT' : 'DAYS\u00a0LEFT');
 }
 
 /** Tells, once, the deals that ended since the player last looked, and in a few words why. */
@@ -159,6 +162,7 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   for (const offer of state.offers) {
     const words = wordsOf(offer, rep), isNew = !state.seen.includes(offer.id);
     const row = addDealRow(menu, panel, { brand: offer.brand, figure: words.short,
+      step: stepOf(state, offer.brand).word,
       note: words.doing + ' · ' + daysLeft(offer, today), isNew,
       open: () => showOffer(menu, save, offer.id, again) });
     if (isNew) addNewRibbon(row, 1, true);
@@ -167,6 +171,7 @@ export function showSponsors(menu: Menu, save: StorySave, back: Back): void {
   for (const deal of state.live) {
     const words = wordsOf(deal, rep), progress = progressOf(deal);
     addDealRow(menu, panel, { brand: deal.brand, figure: words.short,
+      step: stepOf(state, deal.brand).word,
       note: progress.label + ' ' + progress.figure, open: () => showLive(menu, save, deal.id,
         again) });
   }
@@ -207,14 +212,13 @@ interface OfferView { spot: StickerSpot | ''; refresh: () => void }
 function addSpotButtons(menu: Menu, right: HTMLElement, carId: string, worn: CarStickers,
   view: OfferView): HTMLButtonElement[] {
   const row = addElement(right, 'div', '');
-  row.style.cssText = 'display:grid;grid-template-columns:repeat(' + (isCompactMenu() ? 3 : 2)
-    + ',1fr);gap:4px;margin:4px 0';
+  row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0';
   return spotsOnCar(carId).map((spot) => {
     const held = worn[spot.id] ? brandShort(worn[spot.id]!) : '';
     // (on a short screen a free spot is one line: the car shows what is free)
     const second = held ? '<br><span style="font-size:9px;color:#9fdc8a;display:block;'
       + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + held + '</span>'
-      : isCompactMenu() ? '' : '<br><span style="font-size:9px;color:#9fdc8a">FREE</span>';
+      : '';
     const button = addButton(menu, row, spot.name + second, () => {
       view.spot = spot.id;
       view.refresh();
@@ -244,17 +248,21 @@ export function showOffer(menu: Menu, save: StorySave, offerId: string, back: Ba
   addSign(panel, offer.brand);
   // (on a screen on its side the deal's name moves over the facts: the height is short)
   const isSide = isCompactMenu();
-  if (!isSide) addElement(panel, 'div', words.name, 'sub');
+  const stepWord = ' · ' + stepOf(state, offer.brand).word;
+  if (!isSide) addElement(panel, 'div', words.name + stepWord, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
-  if (isSide) addElement(right, 'div', words.name, 'sub');
+  if (isSide) addElement(right, 'div', words.name + stepWord, 'sub');
   const lift = addCarView(menu, left, carId);
-  if (isSide) shrinkLift(left);
+  shrinkLift(left);
   const box = addElement(right, 'div', '', 'picker');
   addFigure(box, 'YOU DO', words.doing, MENU_COL.good);
   addFigure(box, 'YOU GET', words.getting);
   addFigure(box, 'LASTS', words.lasts);
   addFigure(box, 'ENDS', words.ends, MENU_COL.good);
+  const bonus = Math.round(signingBonus(save.rep, offer.grade, offer.brand)
+    * (seenBefore(state, offer.brand) ? BONUS_AGAIN_SHARE : 1));
+  addFigure(box, 'SIGNING BONUS', '£' + bonus.toLocaleString('en-GB') + ' AFTER RACE 1');
   const worn = wornOf(menu, carId), view: OfferView = { spot: '', refresh: () => undefined };
   const buttons = words.needsSpot ? addSpotButtons(menu, left, carId, worn, view) : [];
   const note = addElement(right, 'div', '', 'sub');
@@ -329,7 +337,7 @@ export function showLive(menu: Menu, save: StorySave, dealId: string, back: Back
   if (!deal || !carId) { back(); return; }
   const words = wordsOf(deal, save.rep), panel = pane(menu, true);
   addSign(panel, deal.brand);
-  addElement(panel, 'div', words.name, 'sub');
+  addElement(panel, 'div', words.name + ' · ' + stepOf(dealsOf(save), deal.brand).word, 'sub');
   const { body, left, right } = addTwoColumns(panel);
   body.classList.add('stk');
   addCarView(menu, left, carId).show({ ...(storyDress(menu, carId) ?? {}), num: 0 });
@@ -351,6 +359,7 @@ const spotName = (carId: string, spot: string): string => spotsOnCar(carId).find
 /** Makes the lift's picture lower, for a screen on its side where the height is short. */
 function shrinkLift(column: HTMLElement): void {
   const canvas = column.querySelector('canvas.lift') as HTMLElement | null;
-  if (canvas) canvas.style.cssText += ';max-height:84px;width:auto;max-width:100%;margin:0 auto;'
-    + 'display:block';
+  const height = isCompactMenu() ? 84 : 104;
+  if (canvas) canvas.style.cssText += ';max-height:' + height + 'px;width:auto;max-width:100%;'
+    + 'margin:0 auto;display:block';
 }

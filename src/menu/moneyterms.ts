@@ -9,6 +9,7 @@ import { MORTGAGE } from '../story/bank.ts';
 import type { Offer } from '../story/bank.ts';
 import type { Home } from '../story/homes.ts';
 import type { StorySave } from '../story/save.ts';
+import { brandShort } from '../story/dealwords.ts';
 import type { Menu } from '../menu.ts';
 
 /** What the card says and does. */
@@ -85,7 +86,9 @@ export function askLoan(menu: Menu, save: StorySave, offer: Offer, onYes: () => 
   const { term, borrowed, total } = offer;
   askTerms(menu, { title: term.name + ' LOAN',
     sums: [['YOU GET NOW', pounds(borrowed)], ['YOU PAY BACK', pounds(total)],
-      ['BANK TAKES', term.share + '% OF EACH PRIZE']],
+      ['BANK TAKES', term.share + '% OF EACH PRIZE'],
+      ...(offer.sponsor ? [[brandShort(offer.sponsor.brand) + ' DEAL', '-' + offer.sponsor.cut
+        + '% INTEREST · +' + offer.sponsor.rise + '% LIMIT'] as [string, string]] : [])],
     warnings: ['COSTS ' + pounds(total - borrowed) + ' MORE THAN YOU BORROW.',
       ...bothWarning(term.share, save.mortgage?.share ?? 0, 'MORTGAGE')],
     yes: 'TAKE THE LOAN', onYes });
