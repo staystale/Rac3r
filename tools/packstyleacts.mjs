@@ -40,13 +40,24 @@ function acts(out) {
     lost: sum('atkLost') / Math.max(1, sum('atkStart')), gap: gaps.length ? mean(gaps) : NaN,
     cover: sum('covers') / minutes, along: along / minutes, room: along ? sum('room') / along : NaN,
     touch: sum('touchT') / minutes, side: sum('sideT') / minutes,
+    hard: +((head.match(/"hit":(\d+)/) || [0, 0])[1]), touchEvents: +(head.match(/in (\d+) events/) || [0, 0])[1],
+    playerBill: cars[+(env.PLAYER ?? -1)]?.bill ?? NaN,
+    packBill: mean(cars.filter((each, at) => at !== +(env.PLAYER ?? -1)).map((each) => each.bill)),
+    finishers: cars.filter((each) => each.done >= +laps).length,
     pass: +(head.match(/PASSES (\d+)/) || [0, 0])[1], lap: mean(cars.map((each) => each.lap)
       .filter((value) => value !== null)) };
 }
 const byConfig = (config) => results.filter((each) => each.config === config);
 console.log(`${level} ${car} diff ${diff} x${count} laps ${laps} RANKMIX ${env.RANKMIX || '-'} seeds ${
   seeds.length} CORNERPACE ${env.CORNERPACE || 0}  (cells: mean (sd across seeds), per car-minute)`);
-if (!isAlone) {
+if (!isAlone && env.FIELD) {
+  console.log('config'.padEnd(16) + 'touch events | hard hits | player bill GBP | pack bill GBP (mean a car) | finishers of ' + count);
+  for (const config of configs) {
+    const rows = byConfig(config).map((each) => acts(each.out)).filter(Boolean);
+    const col = (key) => fmt(rows.map((each) => each[key]).filter((value) => isFinite(value)));
+    console.log(config.padEnd(16) + ['touchEvents', 'hard', 'playerBill', 'packBill', 'finishers'].map(col).join(' | ') + `  (${rows.length} runs)`);
+  }
+} else if (!isAlone) {
   console.log('config'.padEnd(16) + 'mist/min | atk/min | lostShare | atkGap m | cover/min | along s/min | room m | touch s/min | side s/min | passes | lap');
   for (const config of configs) {
     const rows = byConfig(config).map((each) => acts(each.out)).filter(Boolean);
