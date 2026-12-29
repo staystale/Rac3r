@@ -18,7 +18,7 @@ const SIMPLE_CSS = `
 #menu .tpn.sxw.bot { left: ${SIDE_COLUMN_PX}px; padding: 7px 12px 9px 10px; }
 #menu .tpn.sx .sh { display: flex; justify-content: space-between; align-items: baseline;
   margin-bottom: 5px; }
-#menu .tpn.sx .boxes { display: grid; gap: 5px; }
+#menu .tpn.sx .boxes { display: grid; gap: 5px; grid-template-columns: minmax(0, 1fr); }
 #menu .tpn.sx .wm { margin-top: 5px; }
 #menu .tpn.sx .mny { display: flex; gap: 8px; }
 #menu .tpn.sxt .sh { height: 0; margin: 0; }
@@ -40,6 +40,8 @@ const SIMPLE_CSS = `
 #menu .tpn.sxw .sn { flex-wrap: wrap; }
 #menu .tpn.sxw .sn .fw { flex: 1 0 100%; margin-left: 0; }
 #menu .tpn .box { background: #17141b; box-shadow: inset 0 0 0 2px #3a2018; padding: 5px 9px 4px; }
+#menu .tpn .box { min-width: 0; overflow: hidden; }
+#menu .tpn .bh .s { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #menu .tpn .box.oncar { border-left: 5px solid #ff5a1a; }
 #menu .tpn .bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
   font: 400 16px/1.1 R3Small, monospace; color: #b3a39b; white-space: nowrap; }
