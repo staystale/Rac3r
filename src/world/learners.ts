@@ -37,6 +37,8 @@ export interface Learners {
   // (optional) the chance that a car's visit is followed by a police car passing (it only drives
   // by: lights, a siren and a higher pace; never two in a row), and its siren level, 0..1, of
   // the chase siren's
+  // the engine sound of the cars passing, 0..1 of the usual level (a quieter street)
+  soundScale?: number;
   policeShare?: number;
   copSirenScale?: number;
   // (optional, read when the traffic starts) true: no learner cars this time

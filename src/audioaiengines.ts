@@ -87,6 +87,8 @@ export interface EngineCandidate {
   isReal: boolean;
   /** m from you */
   distM: number;
+  /** its share of the level (a street's cars at a home: world/learners.ts soundScale; unset: 1) */
+  scale?: number;
 }
 /** What the game says each frame: you, and the cars within hearing. */
 export interface EngineFrame {
@@ -254,7 +256,8 @@ function pickBest(frame: EngineFrame): number {
   for (let i = 0; i < frame.count; i++) {
     const candidate = frame.cars[i];
     if (isEngineDead(candidate.car)) continue;
-    const gain = gainAt(candidate.distM, AI_ENGINE_DB, undefined, HEARD).gain;
+    const heardGain = gainAt(candidate.distM, AI_ENGINE_DB, undefined, HEARD).gain;
+    const gain = heardGain * (candidate.scale ?? 1);
     if (gain <= 0.005) continue;
     const held = VOICES.get(candidate.car);
     const score = gain * (candidate.parked ? PARKED_SHARE : 1)
@@ -355,7 +358,8 @@ function stepVoice(ctx: AudioContext, out: AudioNode, candidate: EngineCandidate
     VOICES.set(car, voice);
   }
   const heard = gainAt(candidate.distM, AI_ENGINE_DB, undefined, HEARD);
-  const target = heard.gain * CEILING * (candidate.parked ? PARKED_SHARE : 1);
+  const share = (candidate.scale ?? 1) * (candidate.parked ? PARKED_SHARE : 1);
+  const target = heard.gain * CEILING * share;
   const input = driveOf(voice, candidate, frameS);
   // the Doppler factor, smoothed and slew-limited
   const raw = dopplerOf(voice, car, frame.listener, candidate.distM);

@@ -102,3 +102,36 @@ export const HOMES = {
       owlB: shot(-24, [70, 140]), ghost: shot(-32, [100, 200]), water: shot(-36, [12, 30]) } },
   },
 };
+
+// the game's table = the table above with the owner's changes after listening (round 3): every
+// bird 3 dB down (songs, chirps and the beds that hold birdsong), crickets 2 dB down, talk 4 dB up
+// (on the phone-filtered level), and no played car or police clips (the real cars sound: the
+// game's engine and siren voices)
+const BIRD_BEDS = new Set(['garden-day', 'formal-day', 'suburb-day']);
+const DROPPED_KINDS = new Set(['car', 'police']);
+// the game's ids of the homes
+const GAME_IDS = { terraced: 'terrace', castle: 'carstle' };
+
+/**
+ * The table the game uses.
+ * @returns {object} homes by the game's ids, each {day, night}
+ */
+export function gameTable() {
+  const out = {};
+  for (const [home, times] of Object.entries(HOMES)) {
+    const entry = {};
+    for (const when of ['day', 'night']) {
+      const beds = times[when].beds.map((row) => ({ pool: row.pool, db: row.db
+        + (BIRD_BEDS.has(row.pool) ? -3 : 0) + (row.pool === 'crickets' ? -2 : 0) }));
+      const shots = {};
+      for (const [kind, row] of Object.entries(times[when].shots)) {
+        if (DROPPED_KINDS.has(kind)) continue;
+        const db = row.db + (kind === 'chirp' || kind === 'song' ? -3 : 0) + (kind === 'voice' ? 4 : 0);
+        shots[kind] = { db, gap: row.gap };
+      }
+      entry[when] = { beds, shots };
+    }
+    out[GAME_IDS[home] ?? home] = entry;
+  }
+  return out;
+}

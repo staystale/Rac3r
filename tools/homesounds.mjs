@@ -14,6 +14,7 @@ import { buildPools, buildTakes } from './lib/homesoundstems.mjs';
 import { HOMES, KINDS, MASTER_DB } from './lib/homesoundhomes.mjs';
 import { renderBeds, renderShots } from './lib/homesoundmix.mjs';
 import { selfSimilarity } from './lib/homesoundsim.mjs';
+import { writeGame } from './lib/homesoundgame.mjs';
 
 const OUT = process.argv[2];
 // a home's day and night stretches (the game's real gaps, nothing forced in), the walk's excerpts
@@ -190,6 +191,12 @@ function bedJump(sig) {
 async function main() {
   mkdirSync(`${OUT}/demo3`, { recursive: true });
   const stuff = { pools: await buildPools(), takes: await buildTakes() };
+  const gameIdx = process.argv.indexOf('--game');
+  if (gameIdx > 0) {
+    const sizes = await writeGame(stuff, process.argv[gameIdx + 1]);
+    console.log(JSON.stringify(sizes, null, 1));
+    if (process.argv.includes('--game-only')) return;
+  }
   const files = await writeCut(stuff);
   const report = { homes: {}, selfSimilarity: {}, bedJumpDb: {}, files };
   const parts = {};

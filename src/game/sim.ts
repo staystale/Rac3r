@@ -48,6 +48,7 @@ import { hitchTrailer, type Tractor } from '../physics/trailer.ts';
 import { ROLL_CLEAR_S, respawnBehind } from './resetspot.ts';
 import { stepSirens } from './sirens.ts';
 import { stepAiEngines } from './aiengines.ts';
+import { stepHomeSounds } from './homesounds.ts';
 import { stepCrashSounds } from './crashsounds.ts';
 import { stepLiquidSounds } from './liquidsounds.ts';
 import { stepMoreSounds } from './moresounds.ts';
@@ -460,6 +461,7 @@ export function updateAudio() {
     shared.audio.update(game.car);
     stepSirens();
     stepAiEngines();
+    stepHomeSounds();
     stepCrashSounds();
     stepLiquidSounds();
     stepMoreSounds();

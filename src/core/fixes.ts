@@ -531,8 +531,7 @@ export const FIX = {
   // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
   // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
-  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road (the game's
-  // own roaming traffic, ai/trafficRoam.ts, one car on the home's road; fewer at night); off, none
+  // ?homepass=1 (needs ?storyhub=1): cars (now and then police) pass your home on its road; off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
   // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
   // mansion's or the Carstle's), your race number in the cars' own digits
@@ -794,7 +793,8 @@ export const FIX = {
   firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
   // ?testlimits=1: the Test setup's CLASS and LIMITS rows under VS AI (menu/limitrow.ts)
   testlimits: atLoad('testlimits'),
-  // ?racksbycars=1 (owner 12-29): the flat's and semi's tyre stacks stand by the parked cars
-  // (homes/flat.ts, semi.ts), the cage gone; off, as before
+  // ?racksbycars=1: the flat's and semi's tyre stacks stand by the parked cars, the cage gone
   racksbycars: atLoad('racksbycars'),
+  // ?homesounds=1 (needs ?storyhub=1): each Story home's ambient sound (audiohomes.ts); off, none
+  homesounds: atLoad('homesounds') && atLoad('storyhub') && atLoad('story'),
 };

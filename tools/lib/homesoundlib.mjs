@@ -317,14 +317,15 @@ export function resample(sig, from, to) {
  * @param {Float64Array} sig the signal at RATE (the left channel with a right one)
  * @param {number} kbps the bit rate
  * @param {Float64Array|null} right the right channel (none: mono)
+ * @param {number} rate the signal's sample rate
  * @returns {Promise<Buffer>} the mp3 file
  */
-export async function mp3Bytes(sig, kbps = 128, right = null) {
+export async function mp3Bytes(sig, kbps = 128, right = null, rate = RATE) {
   // the package's bundled build (its src entry misses an import)
   const req = createRequire(process.env.HOMESOUND_LIBS.replace(/[/\\]?$/, '/') + 'x.js');
   const Lame = new Function(readFileSync(req.resolve('lamejs/lame.all.js'), 'utf8')
     + '; return lamejs;')();
-  const enc = new Lame.Mp3Encoder(right ? 2 : 1, RATE, kbps), parts = [], chunk = 1152;
+  const enc = new Lame.Mp3Encoder(right ? 2 : 1, rate, kbps), parts = [], chunk = 1152;
   const toPcm = (arr) => Int16Array.from(arr, (val) => Math.max(-32768, Math.min(32767,
     Math.round(val * 32767))));
   const left16 = toPcm(sig), right16 = right ? toPcm(right) : null;

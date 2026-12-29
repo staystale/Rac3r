@@ -62,6 +62,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
     wrong: 'Two deals of one kind, money paid twice, a part that sells for more than it cost, a '
       + 'sticker over a race number, anything about sponsors on screen while driving.' },
+  { id: 'homesounds', added: '2026-12-29', name: 'Home sounds (?homesounds=1)',
+    where: 'Story link + &storyhub=1&homebuy=1&homepass=1&homesounds=1: your home on STORY',
+    try: 'Once the home is on screen a quiet ambient sound fades in (wind, birds, the street; by '
+      + 'night crickets, an owl, at the castle ghost wind), cars and the police pass with their '
+      + 'own engine and siren, the garage and tyre rack duck it, leaving fades it out.',
+    wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or doubled'
+      + 'sound after the app was in the background, a bark or call that repeats, voices you can '
+      + 'understand, birdsong early on, a played car clip instead of the real car.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '

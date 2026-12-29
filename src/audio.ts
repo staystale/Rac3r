@@ -12,6 +12,8 @@ import { playLiquid, updateLeaks, flushLiquids, LIQUID_LOG, LEAK_LEVELS }
   from './audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
 import { noteReportSound } from './reportsound.ts';
+import { homeSoundDebug, updateHomeSounds } from './audiohomes.ts';
+import type { HomeSoundFrame } from './audiohomes.ts';
 import { buildSirens, countSounding, silenceSirens, updateSirenVoices }
   from './audiosiren.ts';
 import type { SirenSpot, SirenVoice } from './audiosiren.ts';
@@ -406,6 +408,17 @@ function updateSirens(state: AudioState, spots: SirenSpot[]) {
 }
 
 /**
+ * The home sounds per frame (game/homesounds.ts), into the WORLD group.
+ * @param state the audio state
+ * @param frame the game's word
+ */
+function updateHomes(state: AudioState, frame: HomeSoundFrame): void {
+  const { ctx, masterGain } = state;
+  if (!ctx || !masterGain) return;
+  updateHomeSounds(ctx, outOf(state as LiveAudio, 'world'), frame, ctx.currentTime);
+}
+
+/**
  * The other cars' engines per frame (game/aiengines.ts), into the WORLD group; silent
  * while the master or the WORLD group is muted or at zero.
  * @param state the audio state
@@ -614,6 +627,7 @@ function silentAudio() {
     setLoadingQuiet: () => {},
     update: () => {},
     sirens: () => {},
+    homeSounds: () => {},
     aiEngines: () => {},
     aiSqueals: () => {},
     flushRace: () => {},
@@ -674,6 +688,9 @@ export function createAudio(enabled: boolean = true) {
     setLoadingQuiet: (isLoading: boolean) => setLoadingQuiet(state, isLoading),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
+    // the home sounds (game/homesounds.ts), and what they are doing (tools)
+    homeSounds: (frame: HomeSoundFrame) => updateHomes(state, frame),
+    get homeSoundDebug() { return homeSoundDebug(); },
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
     aiSqueals: (frame: EngineFrame) => updateAiSquealVoices(state, frame),
