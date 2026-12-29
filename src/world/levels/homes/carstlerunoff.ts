@@ -21,6 +21,8 @@ const STRAIGHT_REACH_M = 8, BEND_REACH_K = 0.6, BEND_REACH_PLUS_M = 12, BEND_REA
 const JOIN_POINTS = 6, MIN_POINTS = 5, PAD_POINTS = 3, DECK_CLEAR_M = 0.6;
 // gravel: the verge of lawn then the trap, m; a patch's length along the road; the bend radius a
 // trap serves (a bend tighter than this and the lawn outside it is free)
+// m: a deck's rail stands this far off the road's middle (inside the beams, 5.3 m out)
+const DECK_RAIL_M = 5.0;
 const VERGE_M = 1.5, TRAP_M = 4, PATCH_M = 9.5, PATCH_EVERY_M = 6, TRAP_RADIUS_M = 45;
 
 /**
@@ -231,4 +233,28 @@ export function lampPlaceOk(stone: Prop[], crossings: Crossing[], traps: Zone[])
       && Math.abs(atY - one.y) < one.halfY + DECK_CLEAR_M)
     && !traps.some((trap) => Math.hypot(atX - trap.x, atY - trap.y) < Math.max(trap.w, trap.h) / 2
       + 1);
+}
+
+/**
+ * The rails along a deck's two sides, on the deck (a car cannot be pushed off it into the moat):
+ * armco just inside the beams, for the stretch of the road that lies on the deck.
+ * @param line the road's closed centre line
+ * @param crossings the decks (the gatehouse's, with no road on it, has none)
+ * @returns the rails
+ */
+export function deckRailsFor(line: Point[], crossings: Crossing[]): Barrier[] {
+  const rails: Barrier[] = [];
+  for (const one of crossings) {
+    const first = line.findIndex(([x, y]) => Math.abs(x - one.x) <= one.halfX
+      && Math.abs(y - one.y) <= one.halfY);
+    if (first < 0) continue;
+    for (const side of [1, -1]) {
+      const edge = sideLine(line, side, DECK_RAIL_M), pts: Point[] = [];
+      line.forEach(([x, y], i) => {
+        if (Math.abs(x - one.x) <= one.halfX && Math.abs(y - one.y) <= one.halfY) pts.push(edge[i]);
+      });
+      if (pts.length > 1) rails.push({ kind: 'armco', pts });
+    }
+  }
+  return rails;
 }
