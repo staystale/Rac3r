@@ -40,3 +40,11 @@ export function stanceOf(spec: StanceSpec): Stance {
   return { high, track: (real ? real.track : track) + (spec.trackAdd || 0),
     hard: own < LORRY_CG ? ROAD_HARDER : 1 };
 }
+
+/**
+ * Whether a car is a road car for the driver's feel of the lean (the 10 % harder to tip, the plan
+ * cap and the ease): not a trailer, not a lorry or bus.
+ * @param spec the car's spec
+ * @returns true with ?rollsense on a road car
+ */
+export const isRoadCar = (spec: StanceSpec): boolean => stanceOf(spec).hard > 1;

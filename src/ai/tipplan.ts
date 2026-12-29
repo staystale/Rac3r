@@ -6,6 +6,7 @@
 // plans stay cached per car model and per share.
 import { FIX } from '../core/fixes.ts';
 import { canLiftByGrip, tipPoint } from '../physics/tip.ts';
+import { isRoadCar } from '../physics/rollstance.ts';
 import type { RollCar } from '../roll.ts';
 
 // the share of its tip point the worst driver plans corners at, and what the best one adds
@@ -29,11 +30,11 @@ export function tipShareOf(skill: number): number | undefined {
  * The most sideways acceleration a driver plans in a corner for a car, m/s^2.
  * @param spec the car's spec
  * @param share the driver's share of the tip point (undefined: no cap)
- * @returns m/s^2, or undefined for no cap (off, or a car that does not lift by grip)
+ * @returns m/s^2, or undefined for no cap (off, a lorry or bus, or a car that does not lift by grip)
  */
 export function tipCapOf(spec: RollCar['spec'], share: number | undefined): number | undefined {
   if (share === undefined) return undefined;
   const car = { spec } as RollCar;
-  if (!canLiftByGrip(car)) return undefined;
+  if (!isRoadCar(spec) || !canLiftByGrip(car)) return undefined;
   return Math.round(share * tipPoint(car) / GRAVITY * 100) / 100 * GRAVITY;
 }

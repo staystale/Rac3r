@@ -14,7 +14,7 @@
 // ones are past their best load) and the rolled-body drawing shows its lean (render/cars.ts).
 import type { RollCar } from '../roll.ts';
 import { FIX } from '../core/fixes.ts';
-import { stanceOf } from './rollstance.ts';
+import { isRoadCar, stanceOf } from './rollstance.ts';
 
 /** The lean phase's name (car.roll.phase). */
 export const TIP_PHASE = 'tipping';
@@ -190,7 +190,7 @@ const EASE_STEER_KEPT = 0.6;
  * ?rollsense: a driver whose car's pull nears its tip point unwinds some steering and comes off
  * the throttle, in a smooth ramp, before it lifts - sooner with skill. No brake: braking in the
  * lean throws weight forward and the pull stays. Returns the controls unchanged on a car that
- * cannot lift, one already up on two wheels (tipSave) or in the air.
+ * cannot lift, a lorry or bus, one already up on two wheels (tipSave) or in the air.
  * @param car the car (_tipPull its smoothed sideways pull, m/s^2)
  * @param input the controls wanted
  * @param skill the driver's skill, 0..1
@@ -198,7 +198,8 @@ const EASE_STEER_KEPT = 0.6;
  */
 export function tipEase<T extends { steer: number; throttle: number }>(car: TipCar, input: T,
   skill: number): T {
-  if (!FIX.rollsense || car.roll || car.air > 0 || !canLiftByGrip(car)) return input;
+  if (!FIX.rollsense || car.roll || car.air > 0 || !isRoadCar(car.spec)
+    || !canLiftByGrip(car)) return input;
   const from = EASE_FROM_BEST + (EASE_FROM_WORST - EASE_FROM_BEST) * (1 - skill);
   const ratio = Math.abs(car._tipPull ?? 0) / tipPoint(car);
   const ramp = Math.max(0, Math.min(1, (ratio - from) / (1 + EASE_PAST - from)));
