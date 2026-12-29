@@ -131,6 +131,7 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
   vertical-align: top; }
 /* (a low row is tall enough for the NEW ribbon over the mark) */
 #menu .cat.reprow.newrow { min-height: 104px; }
+#menu .cat.is-locked .repmark { bottom: 9px; }
 #menu .cat .repmark.short { color: ${MENU_COL.gold}; }
 /* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */
 #menu .cat.pick:not(.big) { padding-bottom: 16px; }
