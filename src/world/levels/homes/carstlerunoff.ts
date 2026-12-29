@@ -200,3 +200,20 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
   }
   return zones;
 }
+
+/**
+ * Where a lap lamp may stand: not on the castle's stone, in the moat or on a deck, nor on a gravel
+ * trap.
+ * @param stone the castle's props
+ * @param crossings the decks
+ * @param traps the gravel traps
+ * @returns the test
+ */
+export function lampPlaceOk(stone: Prop[], crossings: Crossing[], traps: Zone[]):
+  (atX: number, atY: number) => boolean {
+  return (atX, atY) => !isHard(stone, crossings, atX, atY)
+    && !crossings.some((one) => Math.abs(atX - one.x) < one.halfX + DECK_CLEAR_M
+      && Math.abs(atY - one.y) < one.halfY + DECK_CLEAR_M)
+    && !traps.some((trap) => Math.hypot(atX - trap.x, atY - trap.y) < Math.max(trap.w, trap.h) / 2
+      + 1);
+}

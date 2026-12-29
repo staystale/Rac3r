@@ -84,6 +84,8 @@ export interface HomeTrack {
   sectors: Sector[];
   /** the dressing: curved kerbs, tyre stacks, boards and the start gantry (carstledress.ts) */
   dress: TrackDress;
+  /** whether a lap lamp may stand at a place (not the moat, stone, a deck or a gravel trap) */
+  lampOk: (atX: number, atY: number) => boolean;
 }
 
 /** Every scene, by the HOMES id. */

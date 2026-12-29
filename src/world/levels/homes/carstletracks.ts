@@ -11,7 +11,7 @@ import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, 
   DITCH } from './carstlemoat.ts';
 import { bankPaint, bedZones } from './carstlebank.ts';
 import { SURFACES } from '../../surfaces.ts';
-import { edgePaint, railsFor, trapsFor } from './carstlerunoff.ts';
+import { edgePaint, lampPlaceOk, railsFor, trapsFor } from './carstlerunoff.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
@@ -295,7 +295,8 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     barriers: () => [...rackCage(CAGE, 3.2), ...aside().rails], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
-      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt, sectors), sectors } };
+      gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt, sectors), sectors,
+      lampOk: (atX, atY) => lampPlaceOk(stone, crossings, aside().traps)(atX, atY) } };
 }
 
 /**

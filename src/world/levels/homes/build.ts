@@ -11,9 +11,10 @@ import { lineSteps } from '../tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones } from '../storyhubdress.ts';
 import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PUBLIC } from '../storyhubmap.ts';
 import { FIX } from '../../../core/fixes.ts';
+import { planLamps } from '../../lampplan.ts';
 import { homeLearners } from './traffic.ts';
 import { houseNumberNow } from '../../../story/homes.ts';
-import type { Level, Lane, Prop } from '../../types.ts';
+import type { Level, Lane, Prop, Solid } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 /** The level's name. */
@@ -22,6 +23,10 @@ export const HOME_NAME = 'HOME';
 // the props that are solid blocks (crashes, the AI and the walls read them so)
 const SOLID_KINDS = new Set(['static', 'flats', 'binstore', 'house', 'shed', 'greenhouse', 'keep',
   'roundtower', 'stonewall', 'pillar', 'portico', 'fountain']);
+// ?carstle: the castle's stone is rock to hit (the rock-heavy crash layer), not the silent block
+const STONE_KINDS = new Set(['keep', 'roundtower', 'stonewall']);
+// m: a lap's lamp keeps this far from the yard's own
+const LAMP_APART_M = 6;
 
 /**
  * The roads other than the home's own: the exit and (not with ?flyfields) the public road.
@@ -89,6 +94,35 @@ function trackParts(scene: HomeScene, isDriven: boolean) {
 }
 
 /**
+ * The props' solids: the solid kinds as plain blocks, and with ?carstle the castle's stone as
+ * rock (so a hit has the rock sound).
+ * @param props the level's props
+ * @returns the solids
+ */
+function solidsOf(props: Prop[]): Solid[] {
+  const asBlock = (prop: Prop): Prop => (SOLID_KINDS.has(prop.kind) ? { ...prop, kind: 'block' }
+    : prop);
+  if (!FIX.carstle) return solidsFromProps(props.map(asBlock));
+  const stone = props.filter((prop) => STONE_KINDS.has(prop.kind));
+  return [...solidsFromProps(props.filter((prop) => !STONE_KINDS.has(prop.kind)).map(asBlock)),
+    ...solidsFromProps(stone.map(asBlock)).map((solid): Solid => ({ ...solid, kind: 'rock' }))];
+}
+
+/**
+ * The track's lamps: the yard's own, and the lap's (world/lampplan.ts, the circuits' plan) where
+ * the track says a lamp may stand.
+ * @param level the level (its own lamps are the yard's)
+ * @param lampOk whether a lamp may stand at a place
+ * @returns all the lamps
+ */
+function withLapLamps(level: Level, lampOk: (atX: number, atY: number) => boolean): Prop[] {
+  const own = level.lamps || [];
+  const lap = planLamps({ ...level, lamps: [] }).filter((lamp) => lampOk(lamp.x, lamp.y)
+    && own.every((mine) => Math.hypot(mine.x - lamp.x, mine.y - lamp.y) > LAMP_APART_M));
+  return [...own, ...lap];
+}
+
+/**
  * Builds a home's level (on first use: world/load.ts buildLevel).
  * @param scene the home
  * @param isDriven ?carstle: the level the track is driven on: the lane out shut by its gate, the
@@ -99,15 +133,14 @@ export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
   const parts = trackParts(scene, isDriven);
   const props = [...scene.props(), ...plateOf(scene), ...parts.props,
     ...(FIX.flyfields ? [] : fieldTrees())];
-  return {
+  const level: Level = {
     id: isDriven ? scene.levelId + '-track' : scene.levelId, name: isDriven ? 'THE CARSTLE'
       : HOME_NAME, base: SURFACES.grassShort, subtrack: parts.road,
     lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
     bumps: prepBumps(scene.bumps()),
     paint: scene.paint(), boards: parts.boards, seams: false, cones: parts.cones, props,
     covers: scene.covers,
-    solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
-      ? { ...prop, kind: 'block' } : prop))),
+    solids: solidsOf(props),
     barriers: [...scene.barriers(), ...parts.barriers], lamps: scene.lamps(), bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
@@ -115,4 +148,6 @@ export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
     ...ground(scene),
     ...(FIX.homepass && scene.traffic ? { learners: homeLearners(scene.traffic) } : {}),
   };
+  if (FIX.carstle && scene.track) level.lamps = withLapLamps(level, scene.track.lampOk);
+  return level;
 }
