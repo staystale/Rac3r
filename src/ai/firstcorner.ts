@@ -229,7 +229,12 @@ export const careGap = (state: { fcBack?: number; fcAware?: number }, speed = 0)
   1 + CARE_GAP * backOf(state) + (trial('H') ? TRIAL_HEAD * awareOf(state) * speed : 0);
 
 /** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
-export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
+export const careLook = (state: { fcAware?: number }): number =>
+  1 + (trial('K') ? 3 : 1) * CARE_LOOK * awareOf(state);
+
+/** The share its reaction time is cut by (trial K: more). */
+export const careReact = (state: { fcAware?: number }, base: number): number =>
+  Math.min(0.95, (trial('K') ? 2.5 : 1) * base) * awareOf(state);
 
 // TRIAL DIALS (tools: globalThis.__FCDIAL letters): A attackers keep the plain braking plan, C a pace
 // cut, D the brake kept in a slide when over the plan

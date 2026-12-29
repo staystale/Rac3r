@@ -11,6 +11,7 @@
 import { LEVEL } from '../world/state.ts';
 import { barrierCellOf, barriersNear, segsNear } from '../world/barriergrid.ts';
 import type { AiCar } from './types.ts';
+import { careReact } from './firstcorner.ts';
 import type { Solid } from '../world/types.ts';
 
 // barrier kinds a driver cannot see through or over
@@ -186,5 +187,5 @@ export function knowsOf(state: { t: number; fcAware?: number; sights?: WeakMap<o
     else if (sight.since === Infinity) sight.since = state.t;
   }
   const react = REACT_WEAK + (REACT_TOP - REACT_WEAK) * Math.max(0, Math.min(1, skill));
-  return sight.clear && state.t - sight.since >= react * (1 - AWARE_REACT * (state.fcAware ?? 0));
+  return sight.clear && state.t - sight.since >= react * (1 - careReact(state, AWARE_REACT));
 }
