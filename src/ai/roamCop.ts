@@ -8,7 +8,7 @@
 // car.sirenScale of the chase siren's level); the rest cruise by silent. Never two in a row.
 import { reset } from '../vehicle.ts';
 import { makeRoamCar } from './roamCar.ts';
-import type { RoamCar, RoamWorld } from './roamCar.ts';
+import type { RoamWorld } from './roamCar.ts';
 import { policeVehicle } from './trafficPolice.ts';
 import { rebuildCars } from './trafficSpawn.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
@@ -74,6 +74,21 @@ function removeCop(ctx: TrafficCtx, world: RoamWorld): void {
 }
 
 /**
+ * Counts the visits that ended this step (a passer out of view that was in view).
+ * @param world the roaming traffic
+ * @param share the chance a visit calls a police car
+ * @param visible the renderer's screen test
+ */
+function countVisits(world: RoamWorld, share: number, visible: (x: number, y: number) => boolean) {
+  for (const roamCar of world.cars) {
+    if (roamCar.isCop) continue;
+    const inView = visible(roamCar.car.x, roamCar.car.y);
+    if (roamCar.visitSeen && !inView) noteVisit(world, share);
+    roamCar.visitSeen = inView;
+  }
+}
+
+/**
  * One step of the passing police: visits counted, a police car put on the road when one is due
  * (out of view), and taken away when it has passed.
  * @param ctx the traffic
@@ -89,12 +104,7 @@ export function stepCop(ctx: TrafficCtx, world: RoamWorld, player: { x: number; 
   if (!share || !visible) return;
   const cop = world.cop ??= { visits: 0, cops: 0, lastWasCop: false, pending: false, car: null,
     seen: false, bornAt: 0 };
-  for (const roamCar of world.cars) {
-    if (roamCar.isCop) continue;
-    const inView = visible(roamCar.car.x, roamCar.car.y);
-    if (roamCar.visitSeen && !inView) noteVisit(world, share);
-    roamCar.visitSeen = inView;
-  }
+  countVisits(world, share, visible);
   if (cop.car) {
     const inView = visible(cop.car.car.x, cop.car.car.y);
     if (inView) cop.seen = true;
