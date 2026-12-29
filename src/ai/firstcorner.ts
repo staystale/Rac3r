@@ -95,7 +95,8 @@ function windowOf(drv: Drv, gridIndex: number): Window {
     while (line.cid[(start - 1 + size) % size] === cornerId) start = (start - 1 + size) % size;
     while (line.cid[(end + 1) % size] === cornerId) end = (end + 1) % size;
     const begin = ahead(start), finish = ahead(end);
-    runs.push({ begin: finish < begin ? 0 : begin, finish, turn: turnOf(line, start, end) });
+    // (a corner the grid slot stands in, at the back of a long grid, is not the first one ahead)
+    if (finish >= begin) runs.push({ begin, finish, turn: turnOf(line, start, end) });
   });
   runs.sort((left, right) => left.begin - right.begin);
   const groups: { begin: number; finish: number; turn: number }[] = [];
