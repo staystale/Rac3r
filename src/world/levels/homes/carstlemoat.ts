@@ -237,7 +237,8 @@ export function deckZones(crossings: Crossing[]): Zone[] {
  * @returns the sectors (art says which way the boards lie)
  */
 export function deckSectors(line: Point[], crossings: Crossing[]): Sector[] {
-  // the road's own distance is the sum of its chords (a curve's chords are a little under stepM)
+  // the road's own distance is the sum of its chords (a curve's chords are a little under the step);
+  // a deck's ends lie on road points (crossingsOf), so its wood is from the first to the last
   const along: number[] = [0];
   line.forEach((point, i) => {
     const next = line[(i + 1) % line.length];
@@ -248,7 +249,7 @@ export function deckSectors(line: Point[], crossings: Crossing[]): Sector[] {
     const inside = line.map(([x, y], i) => (Math.abs(x - one.x) <= one.halfX
       && Math.abs(y - one.y) <= one.halfY ? i : -1)).filter((i) => i >= 0);
     if (!inside.length) continue;
-    sectors.push({ startDist: along[inside[0]], endDist: along[inside[inside.length - 1] + 1],
+    sectors.push({ startDist: along[inside[0]], endDist: along[inside[inside.length - 1]],
       surface: SURFACES.wood, art: one.travel === 'y' ? 'woodY' : 'woodX' } as Sector);
   }
   return sectors.sort((one, two) => one.startDist - two.startDist);   // (sectorAt reads in order)
