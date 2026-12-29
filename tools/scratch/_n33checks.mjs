@@ -16,7 +16,8 @@ const E = await import('../../src/story/events.ts');
 const O = await import('../../src/story/dealoffers.ts');
 const D = await import('../../src/story/dealdata.ts');
 const { storyDay } = await import('../../src/story/storyday.ts');
-const event = E.EVENTS.find((each) => each.id === 'club-cross-cup');
+const event = E.EVENTS.find((each) => each.id === (process.env.EVENT || 'club-cross-cup'));
+const GROUP = process.env.GROUP || 'RALLYCROSS';
 const carId = E.poolOf(event)[0];
 const state = O.newDeals(), day = storyDay(Date.now()).day;
 state.day = day;
@@ -61,9 +62,9 @@ async function openCard() {
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(5000);
   await tap(/^EVENTS/);
-  await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: 'RALLYCROSS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) }).first().click({ timeout: 30000, noWaitAfter: true });
   await page.waitForTimeout(1200);
-  await tap(/CLUB CROSS CUP/, 1500);
+  await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 1500);
 }
 const drive = () => page.evaluate(async () => {
   const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
@@ -81,7 +82,7 @@ async function raceToResults(label) {
   await page.waitForTimeout(4000);
   await drive();
   const t0 = Date.now();
-  while (Date.now() - t0 < 300000) {
+  while (Date.now() - t0 < 200000) {
     await page.waitForTimeout(4000);
     if (/ACCEPT/.test(await text())) break;
   }
@@ -94,7 +95,7 @@ try {
     await open(width, height);
     await openCard();
     const card = await text();
-    say(label + ' card ' + (/YOUR STICKER PAYS X3 FOR A WIN, X2 FOR 2ND OR 3RD/.test(card) ? 'HAS the pay line' : 'NO pay line') + ': ' + card.slice(0, 160));
+    say(label + ' card ' + (/STICKER PAYS X3 WIN · X2 PODIUM/.test(card) ? 'HAS the pay line' : 'no pay line (the event has no sponsor, or no deal)') + ': ' + card.slice(0, 160));
     await shot('card-' + label);
     if (label === '844x390' || process.env.CARDS_ONLY) continue;
     say('before ' + JSON.stringify(await saved()));

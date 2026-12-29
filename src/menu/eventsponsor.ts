@@ -32,8 +32,8 @@ export function addEventSponsor(panel: HTMLElement, eventId: string): void {
   // (one short line, only for a player whose sticker deal with this sponsor is live)
   const live = storyStore().save?.deals?.live ?? [];
   if (live.some((deal) => deal.code === 'S3' && deal.brand === sponsor.brand)) {
-    const pays = addElement(panel, 'div', 'YOUR STICKER PAYS X' + OWN_WIN_TIMES + ' FOR A WIN, X'
-      + OWN_PODIUM_TIMES + ' FOR 2ND OR 3RD', 'sub');
+    const pays = addElement(panel, 'div', 'STICKER PAYS X' + OWN_WIN_TIMES + ' WIN · X'
+      + OWN_PODIUM_TIMES + ' PODIUM', 'sub');
     pays.style.color = MENU_COL.gold;
   }
 }

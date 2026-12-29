@@ -364,6 +364,24 @@ for (const rep of [100, 250, 500, 750, 1000, 1350]) {
   check(held.deals.live.length === 0 && held.money > before - 1e9 && held.payments.some((p) => p.what === 'Clear-it bonus' && p.amount > 0), 'a held loan did not earn the bonus once');
   const prize = bankSave(); Bank.takeLoan(prize, 'short'); prize.loan.owed = 50; Bank.payFromPrize(prize, 5000);
   check(!prize.loan && prize.deals.live.length === 0 && prize.payments.some((p) => p.what === 'Clear-it bonus'), 'a loan cleared by a prize did not earn the bonus');
+  // own-event sticker pay: x3 a win, x2 for 2nd and 3rd, plain elsewhere; the offer after a top three
+  {
+    const sticker = deal('S3', 'spum', 2, { spot: 'bonnet' });
+    const times = (place, eventBrand) => Pay.ownEventTimes(sticker, { place, eventBrand });
+    check(times(1, 'spum') === 3 && times(2, 'spum') === 2 && times(3, 'spum') === 2 && times(4, 'spum') === 1, 'own event sticker times');
+    check(times(1, 'ron') === 1 && times(1, undefined) === 1, 'sticker times in another sponsor\'s event');
+    check(Pay.ownEventTimes(deal('F1', 'spum', 1), { place: 1, eventBrand: 'spum' }) === 1, 'a fuel card got the sticker times');
+    let offers = 0, tries = 200;
+    for (let seed = 1; seed <= tries; seed += 1) {
+      const st = O.newDeals(); st.counter = 1; st.rolls = seed;
+      const today = storyDay((20000 + seed) * 86400000 + 43200000);
+      if (O.eventBrandOffer(st, 250, today, 'spum')) { offers += 1; check(st.offers.length === 1 && st.offers[0].brand === 'spum', 'event offer from another brand'); }
+    }
+    check(offers > tries * 0.35 && offers < tries * 0.65, 'event offer chance ' + offers + ' of ' + tries);
+    const busy = O.newDeals(); busy.live = [deal('T1', 'spum', 10)];
+    check(O.eventBrandOffer(busy, 250, storyDay(20001 * 86400000), 'spum') === null, 'event offer from a brand with a live deal');
+    console.log('own-event offers: ' + offers + ' of ' + tries + ' top threes with a free sponsor (chance 50 %)');
+  }
   // RESTART STORY: a fresh save holds no deals, no loyalty and no unlocked stickers
   const old = bankSave(); old.licences = ['driving']; old.tried = true; old.stickers = ['spum']; L.addLoyalty(old.deals, 'spum', 50);
   const fresh = restartSave(old, 'game');
