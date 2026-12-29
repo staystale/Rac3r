@@ -112,8 +112,8 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
  * @param latT the lateral target on the pack line, m
  * @returns the path, its offset and the target on it
  */
-export function quickSteer(view: RacingLine | null, path: RacingLine, nearIdx: number,
-  lineOff: number, latT: number) {
+export function quickSteer<P>(view: RacingLine | null, path: P, nearIdx: number, lineOff: number,
+  latT: number): { path: P | RacingLine; lineOff: number; latT: number } {
   if (!view) return { path, lineOff, latT };
   const viewOff = view.pts[nearIdx].off!;
   return { path: view, lineOff: viewOff, latT: latT + lineOff - viewOff };
