@@ -12,7 +12,7 @@ import type { Crossing } from './carstlemoat.ts';
 import type { Barrier, Paint, Point, Prop, Zone } from '../../types.ts';
 
 // m: the road's half width; a rail stands this far off its edge; the painted edge line's width
-const ROAD_HALF_M = 4.5, RAIL_OFF_M = 1.7, EDGE_LW = 0.25, EDGE_INK = '#c8302c';
+const ROAD_HALF_M = 4.5, RAIL_OFF_M = 1.7, EDGE_LW = 0.25, EDGE_INK = '#c8302c', EDGE_STEP_M = 0.25;
 // m: a hard thing this close to the edge is reached by a car on a straight; on the outside of a
 // bend the reach is a share of the radius plus a margin, to a cap
 const STRAIGHT_REACH_M = 8, BEND_REACH_K = 0.6, BEND_REACH_PLUS_M = 12, BEND_REACH_CAP_M = 45;
@@ -22,6 +22,20 @@ const JOIN_POINTS = 6, MIN_POINTS = 5, PAD_POINTS = 3, DECK_CLEAR_M = 0.6;
 // gravel: the verge of lawn then the trap, m; a patch's length along the road; the bend radius a
 // trap serves (a bend tighter than this and the lawn outside it is free)
 const VERGE_M = 1.5, TRAP_M = 4, PATCH_M = 9.5, PATCH_EVERY_M = 6, TRAP_RADIUS_M = 45;
+
+/**
+ * How far a place is from the ring's middle line (the water's), either side.
+ * @param atX the place's x
+ * @param atY its y
+ * @returns the distance, m
+ */
+function ringGap(atX: number, atY: number): number {
+  const gapX = Math.abs(atX) - RING.halfX, gapY = Math.abs(atY - (RING.north + RING.south) / 2)
+    - (RING.south - RING.north) / 2;
+  const outline = Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0))
+    + Math.min(Math.max(gapX, gapY), 0);
+  return Math.abs(outline);
+}
 
 /**
  * Whether a place is something hard: the castle's stone or the moat's bank.
@@ -36,11 +50,7 @@ function isHard(stone: Prop[], crossings: Crossing[], atX: number, atY: number):
     if (Math.abs(atX - one.x) < one.halfX + DECK_CLEAR_M
       && Math.abs(atY - one.y) < one.halfY + DECK_CLEAR_M) return false;
   }
-  const gapX = Math.abs(atX) - RING.halfX, gapY = Math.abs(atY - (RING.north + RING.south) / 2)
-    - (RING.south - RING.north) / 2;
-  const outline = Math.hypot(Math.max(gapX, 0), Math.max(gapY, 0))
-    + Math.min(Math.max(gapX, gapY), 0);
-  if (Math.abs(outline) < DITCH.lipM) return true;
+  if (ringGap(atX, atY) < DITCH.lipM) return true;
   return stone.some((prop) => {
     const dx = atX - prop.x, dy = atY - prop.y;
     if (prop.kind === 'roundtower') return Math.hypot(dx, dy) < (prop.s ?? 10) / 2;
@@ -64,10 +74,9 @@ function sideLine(line: Point[], side: number, offsetM: number): Point[] {
 /**
  * The road's edge lines, painted, left out over the decks.
  * @param line the road's closed centre line
- * @param crossings the decks
  * @returns the painted lines, both edges
  */
-export function edgePaint(line: Point[], crossings: Crossing[]): Paint[] {
+export function edgePaint(line: Point[]): Paint[] {
   const out: Paint[] = [];
   for (const side of [1, -1]) {
     const edge = sideLine(line, side, ROAD_HALF_M);
@@ -77,10 +86,16 @@ export function edgePaint(line: Point[], crossings: Crossing[]): Paint[] {
         pts: run });
       run = [];
     };
-    [...edge, edge[0]].forEach((point) => {
-      const onDeck = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX
-        && Math.abs(point[1] - one.y) < one.halfY);
-      if (onDeck) flush(); else run.push(point);
+    // (a point every 0.25 m, so a line ends within that of the bank's lip: it stops at the moat's
+    // bank, where a deck begins)
+    [...edge, edge[0]].forEach((point, i, all) => {
+      const last = all[i - 1] ?? point, steps = Math.max(1, Math.ceil(Math.hypot(point[0] - last[0],
+        point[1] - last[1]) / EDGE_STEP_M));
+      for (let step = 1; step <= steps; step++) {
+        const spot: Point = [last[0] + (point[0] - last[0]) * step / steps,
+          last[1] + (point[1] - last[1]) * step / steps];
+        if (ringGap(spot[0], spot[1]) < DITCH.lipM) flush(); else run.push(spot);
+      }
     });
     flush();
   }

@@ -177,7 +177,9 @@ for (const key of KEYS) for (const driven of [false, true]) {
     const onStructure = structures.some((solid) => boxGap(solid, tree.x, tree.y) < 3);
     const onWater = waters.some((water) => rectGap(water, tree.x, tree.y) < 3) || outline(tree.x, tree.y) < DITCH.lipM + 3;
     const onZone = hardZones.some((zone) => rectGap(zone, tree.x, tree.y) < 3);
-    const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y) < ROAD_HALF_M + 2);
+    // (a trunk 3 m off the road's edge and no crown over the tarmac)
+    const onRoad = points.some((point) => Math.hypot(point.x - tree.x, point.y - tree.y)
+      < ROAD_HALF_M + Math.max(3, (tree.s ?? 8) / 2));
     if (onStructure || onWater || onZone || onRoad) badTrees.push(Math.round(tree.x) + ',' + Math.round(tree.y));
   }
   report(badTrees.length === 0, tag + 'every tree stands 3 m off the castle, moat, lake, yard, bay, cage and 6.5 m off the road'

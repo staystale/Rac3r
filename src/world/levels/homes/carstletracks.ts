@@ -43,7 +43,7 @@ export const TRACK_WIDE_M = 9;
 // the gap between the points of the road's own line, m (finer than a car, as the home roads)
 const STEP_M = 2;
 // m: a tree stands no nearer a road's edge than this; other props, this less
-const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+const TREE_ROOM_M = 6, PROP_ROOM_M = 2, KERB_ROOM_M = 2.4;
 // the lake in the grounds, as the game's own standing water (the flat 'water' prop is left out)
 const pondCovers = (): Cover[] => parkland().filter((prop) => prop.kind === 'water').map(
   (prop): Cover => ({ x: prop.x, y: prop.y, w: prop.w ?? 10, h: prop.h ?? 7, cover: 'wet',
@@ -207,9 +207,13 @@ function groundsFor(line: Point[], traps: Zone[]): Prop[] {
     spots.push([x + Math.sin(turn) * (roadHalf + 16), y - Math.cos(turn) * (roadHalf + 16)]);
   }
   const planted = [...trees(), ...treesAt([...edgeSpots(-90), ...spots], 250, 8)];
+  // (a trunk's room: the kerb's width, 3 m and the crown's radius, so no crown is over the tarmac)
+  const room = (tree: Prop) => roadHalf
+    + Math.max(TREE_ROOM_M, KERB_ROOM_M + (tree.s ?? 8) / 2 + 0.5);
+  const inTrap = (tree: Prop) => traps.some((trap) => Math.hypot(tree.x - trap.x, tree.y - trap.y)
+    < Math.max(trap.w, trap.h) / 2 + 4);
   const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
-    tree.x, tree.y, roadHalf + TREE_ROOM_M) && !traps.some((trap) => Math.hypot(tree.x - trap.x,
-    tree.y - trap.y) < Math.max(trap.w, trap.h) / 2 + 4));
+    tree.x, tree.y, room(tree)) && !inTrap(tree));
   return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
 }
 
@@ -293,7 +297,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
     zones: () => [...dryZones(), ...aside().traps, ...bedZones(crossings), ...deckZones(crossings)],
-    paint: () => [...paint(), ...bankPaint(crossings), ...edgePaint(line, crossings)],
+    paint: () => [...paint(), ...bankPaint(crossings), ...edgePaint(line)],
     covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
     bumps: () => [ditchBump(crossings)],
     props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
