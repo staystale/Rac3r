@@ -7,7 +7,7 @@
 import { SURFACES } from '../../surfaces.ts';
 import { FIX } from '../../../core/fixes.ts';
 import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
-  lorryPaint, rackCage, roundedLoop, yardOfBays } from './parts.ts';
+  lorryPaint, RACK_GAP_M, rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
@@ -21,8 +21,9 @@ const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 14;
 const HOUSE = { wideM: 8, deepM: 8.5, y: -31.75 };
 const CAGE = { x0: -38, x1: -23.8, y0: -37, y1: -26.3 };
 const RACK_FIRST: Point = [-36.5, -35.5];
-// ?racksbycars: the rack stands on the island east of the bays, four stacks across
-const RACK_BY: Point = [16.9, -10.5];
+// ?racksbycars: the rack stands on the island east of the bays, rows of four stacks that shorten
+// to three at the island's rounded ends (the ring road's corners), first row at the north
+const RACK_BY = { x: 16.4, y: -9, rowsOfStacks: [3, ...Array(11).fill(4), 3] };
 const STAND = { noseX: 33, y: -24.2 };
 
 /** @returns the semis: yours and its other half, then the next pair, each with a chimney */
@@ -64,9 +65,7 @@ function zones(): Zone[] {
 
 /** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
 function paint(): Paint[] {
-  const rackBox: Paint[] = FIX.racksbycars ? [{ kind: 'box', x: 19.15, y: -1.5, w: 5.9,
-    h: 19.4, lw: 0.12, tone: 0.8 }] : [];
-  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)), ...rackBox];
+  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y))];
 }
 
 /** @returns the real cars standing on the two drives */
@@ -74,6 +73,17 @@ function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
     wid: 2.4, kind: 'forward', lot: 'semi', carId });
   return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza')];
+}
+
+/**
+ * The stacks of the rack on the island beside the bays (?racksbycars), north row first.
+ * @param count how many sets
+ * @returns the places, m
+ */
+function islandRack(count: number): Point[] {
+  const places: Point[] = RACK_BY.rowsOfStacks.flatMap((cols, row) => Array.from({ length: cols },
+    (unused, col): Point => [RACK_BY.x + col * RACK_GAP_M, RACK_BY.y + row * RACK_GAP_M]));
+  return places.slice(0, count);
 }
 
 /** @returns the rack's cage and the fences along the back gardens */
@@ -120,7 +130,7 @@ export const semiScene: HomeScene = {
   stand: STAND,
   view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
-  rack: (count) => FIX.racksbycars ? gridRack(count, RACK_BY, 4)
+  rack: (count) => FIX.racksbycars ? islandRack(count)
     : gridRack(count, RACK_FIRST, 9),
   traffic: PASSERS.semi,
 };
