@@ -6,7 +6,7 @@
 // straights, never in a corner, and not at all from the grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
 import { debugValue } from '../core/debug.ts';
-import { windowOf } from './firstcorner.ts';
+import { openingWindow } from './firstcorner.ts';
 import { planBrakeOf, profileOf } from './line.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, RacingLine } from './types.ts';
@@ -18,8 +18,8 @@ const PACK_AHEAD_S = 1.5, PACK_BEHIND_S = 0.7, ALONGSIDE_M = 6, ACROSS_M = 5;
 const RISE_S = 1.5, FALL_S = 0.2;
 // the blend's rate toward the clear value, a second: up (a gentle move over) and down
 const BLEND_UP = 0.4, BLEND_DOWN = 1;
-// the slowest speed the gaps are counted at, m/s; the opening's longest, m
-const MIN_SPEED = 8, OPENING_MAX_M = 700;
+// the slowest speed the gaps are counted at, m/s
+const MIN_SPEED = 8;
 
 /** What the quick line adds this think: lateral m, the line the bends are read on, the plan. */
 export interface QuickView { lat: number; view: RacingLine | null; prof: Float64Array }
@@ -46,22 +46,6 @@ function isPacked(car: AiCar, speed: number, others: AiCar[]): boolean {
 }
 
 /**
- * Whether the opening still holds every driver on the pack line: from the grid to the exit of
- * corner 2.
- * @param drv the driver
- * @returns true until it has passed
- */
-function inOpening(drv: Drv): boolean {
-  const { state, line } = drv;
-  if (state.qDone) return false;
-  state.qFirst ??= state.i!;
-  state.qWin ??= windowOf(drv, state.qFirst);
-  const travelled = ((state.i! - state.qFirst + line.n) % line.n) * line.sp;
-  if (travelled >= state.qWin.twoEnd || travelled > OPENING_MAX_M) state.qDone = true;
-  return !state.qDone;
-}
-
-/**
  * The quick line's part in this think: the clear value, the blend and what they ask of the
  * lateral target and the plan.
  * @param drv the driver (drv.quick: its quick line, or none)
@@ -82,7 +66,7 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
     state.qw = 0;
     return none;
   }
-  if (inOpening(drv)) {
+  if (openingWindow(drv)) {
     state.qClear = 0;
     state.qw = 0;
     return none;

@@ -187,15 +187,14 @@ export const FIX = {
   // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
   // nothing is drawn; off, a Dakar stage is silent as it was
   dakarvoice: atLoad('dakarvoice'),
-  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain):
-  // on a rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver
-  // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
-  // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
+  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain): on a
+  // rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver says a
+  // reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a short
+  // complaint now and then (sand in his eyes; mud on the windscreen); clips in
   // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
-  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider
-  // (every co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light
-  // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
-  // co-drivers as they were
+  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider (every
+  // co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light damage only (a
+  // big hit or a roll is the crash reaction's: one voice a hit); off, the co-drivers as they were
   codriverreact: atLoad('codriverreact'),
   // ?codriverfirst=1 (needs ?codriverreact=1; owner 12-23: directions come first): a routine call
   // (or a Dakar phrase) is never cut by a crash reaction, the reaction waits for it (and is
@@ -438,8 +437,7 @@ export const FIX = {
   raceownstats: atLoad('raceownstats'),
   // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
   // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a stack, a
-  // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
-  // as it was
+  // loose tyre, a thrown wheel (render/tyrebrand.ts); mounted wheels stay plain; off, as it was
   tyrebrand: atLoad('tyrebrand'),
   // ?realtyres=1 (owner 12-23: a wheel that comes off looks small beside the track's tyres): every
   // tyre lying on its side - wall, stack, loose tyre - is a real 0.70 m across and its contact
@@ -778,6 +776,8 @@ export const FIX = {
   cornerpace: atLoad('cornerpace'),
   // ?linkedbends=1 (needs ?cornerpace, ?careerramp; owner 12-29): linked bends on the quickest line
   linkedbends: atLoad('linkedbends') && atLoad('cornerpace') && atLoad('careerramp'),
+  // ?gaptest=1 (owner 12-29): an attack needs a free lane to corner 2's exit (ai/firstcorner.ts)
+  gaptest: atLoad('gaptest'),
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
