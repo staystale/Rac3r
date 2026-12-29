@@ -179,7 +179,7 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, shut: string
 export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
-  const isOpen = isLoanOpen(save), offers = offersAt(save.rep);
+  const isOpen = isLoanOpen(save), offers = offersAt(save.rep, save.deals?.live);
   // (the most any term lends: no offer below is over it)
   const most = Math.max(...offers.map((offer) => offer.borrowed));
   card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(most),

@@ -1,5 +1,5 @@
 // story/dealvalue.ts - WHAT A DEAL IS WORTH (?deals): the pounds a deal pays or saves, its
-// signing fee and the cap on all the bonuses together, at a rep. Pure; tools/dealoffers.mjs
+// signing bonus and the cap on all the bonuses together, at a rep. Pure; tools/dealoffers.mjs
 // prints it, and the pay step will use the same functions. The ASSUMPTIONS below are only for
 // valuing a discount or a mileage in pounds: the pay itself never reads them. Every number is a
 // PROPOSAL for the owner. No DOM.
@@ -15,12 +15,12 @@ export const BONUS_CAP = 0.6;
 export const SPEND_SHARE = 0.25, KM_PER_EVENT = 6, HIGHER_KM_SHARE = 0.5, SHOW_POINTS = 200;
 // a show deal's top: percent of the win base an event may pay (the draft's cap)
 const SHOW_CAP_PERCENT = 15;
-// the signing fee: this share of the win base for each grade, once (PROPOSED 1 %; the draft's
-// 5 % made signing worth up to half a win), twice that for the "big signing fee" sponsors
-const FEE_SHARE_PER_GRADE = 0.01;
-export const BIG_FEE_BRANDS = ['gulp', 'marteeny'];
-// signing the same brand again pays this share of the fee (PROPOSED; foreman 12-28)
-export const FEE_AGAIN_SHARE = 0.25;
+// the signing bonus: this share of the win base for each grade, once (PROPOSED 1 %; the draft's
+// 5 % made signing worth up to half a win), twice that for the "big signing bonus" sponsors
+const BONUS_SHARE_PER_GRADE = 0.01;
+export const BIG_BONUS_BRANDS = ['gulp', 'marteeny'];
+// signing the same brand again pays this share of the bonus (PROPOSED; foreman 12-28)
+export const BONUS_AGAIN_SHARE = 0.25;
 // the field the win base is read at: the middle of the field sizes (8 cars)
 const FIELD = 8;
 
@@ -63,14 +63,14 @@ export function eventValue(deal: Pick<Offer, 'brand' | 'code' | 'value' | 'varia
 }
 
 /**
- * The signing fee: paid once, by the pay step, through bank.ts moveMoney.
+ * The signing bonus: paid once, by the pay step, through bank.ts moveMoney.
  * @param rep the player's rep
  * @param grade the deal's grade
  * @param brand the sponsor
  * @returns pounds
  */
-export const signingFee = (rep: number, grade: number, brand: string): number => Math.round(
-  winBaseAt(rep) * FEE_SHARE_PER_GRADE * grade * (BIG_FEE_BRANDS.includes(brand) ? 2 : 1));
+export const signingBonus = (rep: number, grade: number, brand: string): number => Math.round(
+  winBaseAt(rep) * BONUS_SHARE_PER_GRADE * grade * (BIG_BONUS_BRANDS.includes(brand) ? 2 : 1));
 
 /**
  * The bonuses of one event under the cap.

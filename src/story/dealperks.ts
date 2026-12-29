@@ -64,11 +64,19 @@ export function notePaid(car: OwnedCar, key: string, paid: number, list: number)
 }
 
 /**
- * What a buyer would pay for a car with a sale bonus: the offer plus the bonus, never more than the
- * car and its parts were bought for when they were bought on a discount.
+ * What a buyer would pay for a car with a sale bonus: the offer plus the bonus, but the bonus never
+ * lifts a sale above what the car and its parts cost (a car with no record of its price gets no
+ * bonus), and a car bought on a discount never sells for more than was paid.
  * @param car the car
  * @param bonusPercent the sale bonus (CASH 4 CLUNKERS and the like), percent
  * @returns pounds
  */
-export const saleWithBonus = (car: OwnedCar, bonusPercent: number): number => Math.min(
-  saleCap(car), standingOffer(car) * (1 + bonusPercent / 100));
+export function saleWithBonus(car: OwnedCar, bonusPercent: number): number {
+  const base = standingOffer(car), cost = saleCap(car, 'bought');
+  if (!(bonusPercent > 0) || cost === Infinity) return base;
+  return Math.min(saleCap(car), Math.max(base, Math.min(base * (1 + bonusPercent / 100), cost)));
+}
+
+/** @returns the percent a live sale bonus (D2, T2) adds to a sale: the best one, else 0 */
+export const saleBonusOf = (deals: LiveDeal[], code: 'D2' | 'T2'): number => Math.max(0,
+  ...deals.filter((deal) => deal.code === code).map((deal) => deal.value));

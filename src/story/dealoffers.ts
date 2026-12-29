@@ -5,8 +5,9 @@
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/dealscheck.mjs).
 import { DEAL_DRAW, DEAL_FULL_REP, DEAL_MIN_REP, DEAL_RAMP_START, DEAL_ROWS, DEAL_TYPES,
   DEAL_WINDOW_READING, DISTANCE_STEPS, HIGHER_PAY_FACTOR, WIRED_CODES, numberAtGrade,
-  splitDeal } from './dealdata.ts';
+  rowOf, splitDeal } from './dealdata.ts';
 import type { DealKind, DealRow } from './dealdata.ts';
+import { bestGrade, stepOf } from './dealloyalty.ts';
 import { careerPoint } from './repscale.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
@@ -56,8 +57,9 @@ export interface LiveDeal {
   car: string;   // the owned car wearing that sticker ('' for none)
   km: number;   // km driven under a distance deal so far (whole km)
   strikes: number;   // events in a row that broke its condition (a breakable deal)
-  feeDue: number;   // the signing fee still to pay (paid after the first event raced)
+  bonusDue: number;   // the signing bonus still to pay (paid after the first event raced)
   earned: number;   // pounds the deal has paid so far
+  taken: number;   // free tyre sets given so far (a T5 deal)
 }
 
 /** All the deals' state in the save (every field optional on load: old saves have none). */
@@ -75,6 +77,7 @@ export interface DealsState {
   counter: number;   // offers made (their ids)
   seen: string[];   // the offers whose page was opened (the ribbon is gone for them)
   news: { brand: string; why: string }[];   // deals that ended, told once on SPONSORS
+  loyalty: { brand: string; points: number }[];   // trust points a sponsor (story/dealloyalty.ts)
 }
 
 // the most offers waiting, the days an offer waits, the share after a finished event, the offers
@@ -93,10 +96,12 @@ const TYRE_BOOST = 2.5, MAKE_STEP = 0.25, MAKE_TOP = 3.5, KIND_BOOST = 2, BOOST_
 const KEPT_BOOST = 1.1, BROKEN_BOOST = 0.5, CLEAN_DAMAGE = 0.1, FORM_KEPT = 10, RESULTS_KEPT = 5;
 // SPUM, the starter, is the first offer of a new career
 export const STARTER = 'spum';
+// entries whose surface the game cannot tell yet (no weather or oval on a run's facts)
+const UNWIRED_ENTRIES = ['T4:snow', 'T4:oval'];
 
 /** @returns a fresh, empty deals state */
 export const newDeals = (): DealsState => ({ live: [], offers: [], done: [], ended: [],
-  results: [], form: [], day: -1, rolls: 0, counter: 0, seen: [], news: [] });
+  results: [], form: [], day: -1, rolls: 0, counter: 0, seen: [], news: [], loyalty: [] });
 
 /**
  * Where on the rank line a rep puts the career.
@@ -115,8 +120,9 @@ export const windowRep = (rep: number): number => (DEAL_WINDOW_READING === 'poin
   ? careerPoint(rep) : rep);
 
 /** @returns the row offers new deals at this rep (inside its window) */
-export const isInWindow = (row: DealRow, rep: number): boolean => row.kind !== 'place'
-  && row.deals.length > 0 && windowRep(rep) >= row.from && windowRep(rep) <= row.until;
+export const isInWindow = (row: DealRow, rep: number, state?: DealsState): boolean =>
+  row.kind !== 'place' && row.deals.length > 0 && windowRep(rep) >= row.from
+  && (windowRep(rep) <= row.until || (!!state && stepOf(state, row.brand).pastWindow));
 
 /** @returns the Story days left before the brand may offer again (0 = it may) */
 function coolLeft(state: DealsState, brand: string, day: number): number {
@@ -154,7 +160,7 @@ export function boostOf(row: DealRow, state: DealsState): number {
   for (const result of state.results.slice(-RESULTS_KEPT)) {
     boost *= result === 'ok' ? KEPT_BOOST : BROKEN_BOOST;
   }
-  return Math.min(BOOST_CAP, boost);
+  return Math.min(BOOST_CAP, boost) * stepOf(state, row.brand).offerFactor;
 }
 
 /**
@@ -165,7 +171,7 @@ export function boostOf(row: DealRow, state: DealsState): number {
  * @returns the weight (0 outside the window)
  */
 export function weightOf(row: DealRow, rep: number, state: DealsState): number {
-  if (!isInWindow(row, rep)) return 0;
+  if (!isInWindow(row, rep, state)) return 0;
   const gap = row.rank - repRankOf(windowRep(rep));
   return Math.exp(-(gap * gap) / (2 * SIGMA * SIGMA)) * boostOf(row, state);
 }
@@ -173,6 +179,7 @@ export function weightOf(row: DealRow, rep: number, state: DealsState): number {
 /** @returns the deal entries of a row that the state allows now (a distance deal always) */
 function allowedEntries(row: DealRow, state: DealsState): string[] {
   return row.deals.filter((entry) => WIRED_CODES.includes(splitDeal(entry).code)
+    && !UNWIRED_ENTRIES.includes(entry)
     && (splitDeal(entry).code !== 'M2' || doneOf(state, row.brand) >= 4));
 }
 
@@ -197,17 +204,18 @@ function roundFigure(value: number, reward: string): number {
  * @param random the seeded source
  * @param row the sponsor's row
  * @param entry the deal entry ('P1:engine')
- * @param state the deals state (the grade never starts above rank for a brand's first deal)
+ * @param state the deals state (its loyalty caps the grade)
  * @param day the Story day
+ * @param rep the player's rep (its level caps the grade; default: no cap)
  * @returns the offer
  */
 export function buildOffer(random: () => number, row: DealRow, entry: string, state: DealsState,
-  day: number): Offer {
+  day: number, rep = REP_FOR_TOP): Offer {
   const { code, param } = splitDeal(entry);
   const type = DEAL_TYPES[code];
   const roll = [-1, 0, 0, 1][Math.floor(random() * 4)];
-  const capped = doneOf(state, row.brand) === 0 ? Math.min(0, roll) : roll;
-  const grade = Math.min(10, Math.max(1, row.rank + capped));
+  const best = bestGrade(state, row.brand, row.rank, repRankOf(windowRep(rep)));
+  const grade = Math.min(best, Math.max(1, row.rank + roll));
   const isDistance = code === 'K1' || code === 'F2';
   const variant = isDistance ? (random() < 0.5 ? 'low' : 'high') : '';
   const perEvent = numberAtGrade(type, grade, row.scale ?? 1);
@@ -280,9 +288,9 @@ export function rollOffer(random: () => number, rep: number, state: DealsState,
     : DEAL_ROWS.filter((each) => !blocked.has(each.brand) && allowedEntries(each, state).length);
   const row = pickRow(random, pool, rep, state, draw);
   if (!row) return null;
-  // (the starter's first offer is its sticker deal until its tyre deals are wired into the shops)
-  const entries = isFirst ? ['S3'] : allowedEntries(row, state);
-  return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day);
+  const entries = isFirst && row.brand === STARTER ? ['T1'] : allowedEntries(row, state);
+  return buildOffer(random, row, entries[Math.floor(random() * entries.length)], state, day,
+    rep);
 }
 
 /** Drops the offers whose days are past. */
@@ -318,6 +326,32 @@ export function dailyRoll(state: DealsState, rep: number, today: StoryDay): Offe
     added.push(offer);
   }
   return added;
+}
+
+// the chance a top three in a sponsored event, with no deal from that sponsor, brings an offer
+// from it (PROPOSED)
+export const EVENT_BRAND_CHANCE = 0.5;
+
+/**
+ * The sponsor of an event you placed in the top three of, without a deal of theirs, may make an
+ * offer (one at a time, never above the most waiting).
+ * @param state the deals state, changed in place
+ * @param rep the player's rep
+ * @param today the Story day
+ * @param brand the event's sponsor
+ * @returns the offer added, or null
+ */
+export function eventBrandOffer(state: DealsState, rep: number, today: StoryDay, brand: string):
+  Offer | null {
+  const row = rowOf(brand), random = seededRandom(mixSeed(today.seed, state.rolls + 5000));
+  const entries = row ? allowedEntries(row, state) : [];
+  if (!row || !entries.length || rep < DEAL_MIN_REP || state.offers.length >= MAX_OPEN) return null;
+  if (!isInWindow(row, rep, state) || blockedBrands(state, today.day).has(brand)) return null;
+  if (random() >= EVENT_BRAND_CHANCE) return null;
+  const offer = buildOffer(random, row, entries[Math.floor(random() * entries.length)], state,
+    today.day, rep);
+  state.offers.push(offer);
+  return offer;
 }
 
 /**
