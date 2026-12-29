@@ -10,17 +10,19 @@ import { rankAt } from '../src/story/ranks.ts';
 
 const list = (name, fallback) => (process.env[name] || fallback).split(',');
 const TRACKS = list('TRACKS', 'snotterton-100'), COUNTS = list('COUNTS', '7'), STOPS = list('STOPS', '5');
-const SEEDS = list('SEEDS', '1,2,3'), DIFF = process.env.DIFF || '4', CAR = process.env.CAR || 'hatch-rwd';
+const SEEDS = list('SEEDS', '1,2,3'), DIFFS = list('DIFF', '4'), CAR = process.env.CAR || 'hatch-rwd';
 const LAPS = process.env.LAPS || '1', PAR = +(process.env.PAR || 4);
 const jobs = [];
-for (const track of TRACKS) for (const count of COUNTS) for (const stop of STOPS) {
-  for (const seed of SEEDS) jobs.push({ track, count: +count, stop: +stop, seed: +seed });
+for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS) {
+  for (const stop of STOPS) {
+    for (const seed of SEEDS) jobs.push({ track, count: +count, stop: +stop, seed: +seed, diff });
+  }
 }
 
 const runOne = (job) => new Promise((resolve) => {
   const env = { ...process.env, OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
     UNTIL: LAPS === '1' ? 'lead1' : '' };
-  execFile('node', ['tools/aifieldcheck.mjs', job.track, CAR, DIFF, String(job.count),
+  execFile('node', ['tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
     const text = (out || '').split('\n').find((each) => each.startsWith('OPEN '));
     resolve({ job, result: text ? JSON.parse(text.slice(5)) : null,
@@ -109,12 +111,12 @@ for (const one of done.filter((each) => !each.result)) console.log('FAILED', JSO
 const digests = done.filter((one) => one.result).map(digest);
 const groups = new Map();
 for (const one of digests) {
-  const key = `${one.job.track} n${one.job.count} stop ${one.job.stop}`;
+  const key = `${one.job.track} d${one.job.diff} n${one.job.count} stop ${one.job.stop}`;
   groups.set(key, [...(groups.get(key) || []), one]);
 }
 const flags = ['CAREERRAMP', 'CORNERPACE', 'LOWSTAY', 'RANKSLIDER', 'FIRSTCORNER']
   .filter((name) => process.env[name]).join(' ');
-console.log(`flags: ${flags} diff ${DIFF} car ${CAR} laps ${LAPS}`);
+console.log(`flags: ${flags} car ${CAR} laps ${LAPS}`);
 for (const [key, group] of groups) {
   const first = group[0];
   console.log(`${key}: corners (m from line) ${first.corners.map((each) => `${each.start.toFixed(0)}-${each.end.toFixed(0)} turn ${(each.turn * 57.3).toFixed(0)}deg`).join(', ')}; window ends ${first.exitDist.toFixed(0)} m`);

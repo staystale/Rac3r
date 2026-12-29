@@ -8,7 +8,7 @@
 import { PHYSICS_STEP_SECONDS } from '../../src/vehicle.ts';
 
 const SAMPLE_M = 3, CORNER_RADIUS_M = 150, MIN_TURN_RAD = 0.6, JOIN_M = 40;
-const SOLO_CAP_S = 150;
+const SOLO_CAP_S = 150, TOUCH_GAP_S = 1;
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -90,7 +90,8 @@ export function makeOpening(ctx) {
   const rows = field.map((entry, place) => ({ place, solo: solo[place], x1: null, x2: null, end: null,
     dmg: 0, spin: [0, 0, 0, 0], off: [0, 0, 0, 0], hit: [0, 0, 0, 0], touch: [0, 0, 0, 0],
     reset: [0, 0, 0, 0], stopped: 0, stopSince: null, stoppedNow: false }));
-  const pairs = [];
+  const pairs = [], lastTouch = new Map();
+  let now = 0;
   const zone = (index) => (field[index].prog == null ? 0 : zoneOf(corners, field[index].prog));
   return {
     corners, exitDist,
@@ -98,6 +99,10 @@ export function makeOpening(ctx) {
     note(index, kind) { rows[index][kind][zone(index)]++; },
     /** A new touch of two cars, counted in the zone of the one further back. */
     contact(first, second, big) {
+      // (a pair rubbing on and off counts once a second: the touches of the race, not its flicker)
+      const key = first * 100 + second, before = lastTouch.get(key) ?? -9;
+      lastTouch.set(key, now);
+      if (now - before < TOUCH_GAP_S) return;
       const back = Math.min(zone(first), zone(second)), kind = big ? 'hit' : 'touch';
       if (back < 3) pairs.push({ rear: (field[first].prog ?? 0) <= (field[second].prog ?? 0) ? first : second, front: (field[first].prog ?? 0) <= (field[second].prog ?? 0) ? second : first, big, zone: back });
       rows[first][kind][back]++;
@@ -105,6 +110,7 @@ export function makeOpening(ctx) {
     },
     /** Once a step: the times the exits are passed, cars standing still, the lap-1 order. */
     tick(time) {
+      now = time;
       field.forEach((entry, index) => {
         const row = rows[index], prog = entry.prog;
         if (prog == null) return;
