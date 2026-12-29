@@ -33,7 +33,7 @@ async function freshPage(save) {
 }
 async function tap(words, wait = 1000) {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
-  await button.waitFor({ state: 'attached', timeout: 120000 });
+  await button.waitFor({ state: 'attached', timeout: 20000 });
   await button.evaluate((each) => each.click());
   await page.waitForTimeout(wait);
 }
@@ -49,14 +49,16 @@ async function toEvents(width, height) {
 }
 async function openEvent() {
   const name = new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  for (let tries = 0; tries < 12; tries++) {
-    const own = page.locator('#menu button:visible', { hasText: name });
-    if (await own.count()) { await own.first().evaluate((each) => each.click()); break; }
-    const groups = page.locator('#menu button:visible .nm');
-    const count = await groups.count();
-    if (!count) break;
-    await groups.nth(tries % count).evaluate((each) => each.closest('button').click());
-    await page.waitForTimeout(800);
+  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+    { hasText: 'CIRCUIT RACING' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.waitForTimeout(1200);
+  try {
+    await tap(name);
+  } catch (err) {
+    console.log('NO EVENT', event.name, '| menu says:', (await page.evaluate(() =>
+      document.querySelector('#menu')?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 400));
+    await page.screenshot({ path: OUT + '/stuck.png' });
+    throw err;
   }
   await page.waitForTimeout(1200);
 }
@@ -70,7 +72,11 @@ for (const [place, car] of [['quick', process.env.QUICK], ['slow', process.env.S
     await freshPage(save);
     await toEvents(width, height);
     await openEvent();
-    await tap(/MORE INFO/, 900);
+    try { await tap(/MORE INFO/, 900); } catch (err) {
+      console.log('NO MORE INFO | menu says:', (await page.evaluate(() => document.querySelector('#menu')?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 500));
+      await page.screenshot({ path: OUT + '/stuck2.png' });
+      throw err;
+    }
     await page.evaluate(() => { document.querySelector('#menu .pane').scrollTop = 99999; });
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/card-${place}-${label}.png` });
