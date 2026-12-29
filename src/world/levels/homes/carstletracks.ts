@@ -11,6 +11,7 @@ import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, 
   DITCH } from './carstlemoat.ts';
 import { bankPaint, bedZones } from './carstlebank.ts';
 import { SURFACES } from '../../surfaces.ts';
+import { edgePaint, railsFor, trapsFor } from './carstlerunoff.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
@@ -43,6 +44,8 @@ export const TRACK_WIDE_M = 9;
 const STEP_M = 2;
 // m: a tree stands no nearer a road's edge than this; other props, this less
 const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+// the castle's props a stray car would hit (not its bridges)
+const STONE_KINDS = new Set(['stonewall', 'keep', 'roundtower']);
 // m: and a tree's trunk stands no nearer the castle, moat, yard, bay, cage or lake than this
 const TREE_GROUND_M = 5;
 
@@ -189,7 +192,7 @@ function isClearOf(line: Point[], x: number, y: number, roomM: number): boolean 
  * @param line the road's centre line
  * @returns the props
  */
-function groundsFor(line: Point[]): Prop[] {
+function groundsFor(line: Point[], traps: Zone[]): Prop[] {
   const roadHalf = TRACK_WIDE_M / 2;
   const clear = parkland().filter((prop) => isClearOf(line, prop.x, prop.y,
     roadHalf + PROP_ROOM_M + Math.max(prop.w ?? 0, prop.h ?? 0) / 2));
@@ -200,7 +203,8 @@ function groundsFor(line: Point[]): Prop[] {
   }
   const planted = [...trees(), ...treesAt([...edgeSpots(-90), ...spots], 250, 8)];
   const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
-    tree.x, tree.y, roadHalf + TREE_ROOM_M));
+    tree.x, tree.y, roadHalf + TREE_ROOM_M) && !traps.some((trap) => Math.hypot(tree.x - trap.x,
+    tree.y - trap.y) < Math.max(trap.w, trap.h) / 2 + 2));
   return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
 }
 
@@ -268,20 +272,27 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
   const gate = gateOf(exit, laneJoinX(line, exit.y)), allX = line.map((point) => point[0]);
   const allY = line.map((point) => point[1]);
   const grid = line[(startAt + line.length - 6) % line.length];
-  const kerbs = (side: number): Barrier => ({ kind: 'line', col: '#c8302c',
-    pts: edgeLine(line, side * roadHalf) });
   const paint = (): Paint[] => [...lorryBayPaint(), { kind: 'chequered', x: line[startAt][0],
     y: line[startAt][1], len: 1.6, wid: TRACK_WIDE_M, rot: turn, tone: 1 }];
   const crossings = crossingsOf(line), sectors = deckSectors(line, crossings);
+  // what lies beside the road (rails where a stray car reaches stone or the moat, gravel traps
+  // outside the bends that need one), found once, when first asked
+  const stone = castle(layout.gaps, true).filter((prop) => STONE_KINDS.has(prop.kind));
+  let beside: { rails: Barrier[]; traps: Zone[] } | null = null;
+  const aside = () => (beside ??= (() => {
+    const { rails, railed } = railsFor(line, STEP_M, stone, crossings);
+    return { rails, traps: trapsFor(line, STEP_M, railed, stone, crossings) };
+  })());
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
-    zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
-    paint: () => [...paint(), ...bankPaint(crossings)],
+    zones: () => [...dryZones(), ...aside().traps, ...bedZones(crossings), ...deckZones(crossings)],
+    paint: () => [...paint(), ...bankPaint(crossings), ...edgePaint(line, crossings)],
     covers: [...COVERS, ...moatCovers(crossings)], bumps: () => [ditchBump(crossings)],
-    props: () => [...deckProps(crossings), ...castle(layout.gaps, true), ...groundsFor(line)],
-    barriers: () => [...rackCage(CAGE, 3.2), kerbs(1), kerbs(-1)], lamps: dryLamps,
+    props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
+      ...groundsFor(line, aside().traps)],
+    barriers: () => [...rackCage(CAGE, 3.2), ...aside().rails], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
       gatePosts: gate.posts, dress: dressTrack(line, STEP_M, startAt, sectors), sectors } };

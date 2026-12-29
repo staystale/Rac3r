@@ -32,7 +32,7 @@ export interface TrackDress {
 }
 
 /** One bend of the line: where it starts and ends (indices), which way it turns, how tight. */
-interface Bend { start: number; end: number; apex: number; turn: number; radius: number }
+export interface Bend { start: number; end: number; apex: number; turn: number; radius: number }
 
 /**
  * The line's bends: runs of tight curvature that turn a car enough to matter.
@@ -40,7 +40,7 @@ interface Bend { start: number; end: number; apex: number; turn: number; radius:
  * @param step m between points
  * @returns the bends, in order
  */
-function bendsOf(line: Point[], step: number): Bend[] {
+export function bendsOf(line: Point[], step: number): Bend[] {
   const count = line.length, span = 4, bends: Bend[] = [];
   const heading = (i: number): number => Math.atan2(line[(i + 1) % count][1] - line[i][1],
     line[(i + 1) % count][0] - line[i][0]);
