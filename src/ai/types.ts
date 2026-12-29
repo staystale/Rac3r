@@ -410,6 +410,7 @@ export interface CircuitState extends DriveOutState {
   // ?linkedbends (ai/clearLine.ts): the clear value, the blend toward the quick line, the opening
   qClear?: number; qw?: number; qDone?: boolean; qFirst?: number;
   qWin?: { oneEnd: number; twoEnd: number };
+  fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
   fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;
   wide?: number;   // drive: the width allowed while going round a car outside the usual edge
