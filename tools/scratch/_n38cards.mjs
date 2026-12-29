@@ -1,5 +1,5 @@
 // _n38cards.mjs - the ?packstyle pre-event cards: one card per style and one without, at 440x746
-// and 844x390 (2x), each checked for cut, off-screen and overlapping words and for a rank or a
+// and 844x390 (2x), at REP=n (default 1300), each checked for cut, off-screen and overlapping words and for a rank or a
 // style split over two lines. OUT=dir ONLY=id,id node tools/scratch/_n38cards.mjs
 import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -17,7 +17,7 @@ const E = await import('../../src/story/events.ts');
 const LINK = SW.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&guide=0&noaudio=1';
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 90000, rep: 1300, licences: ['driving', 'ards'],
+const save = { v: 1, diff: 'game', money: 90000, rep: Number(process.env.REP || 1300), licences: ['driving', 'ards'],
   owned: [{ id: 'c1', carId: 'coarsa-c', condition: 'good', levels: stockLevels('coarsa-c') }],
   done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [],
     saved: [] } };
@@ -72,7 +72,7 @@ for (const id of CARDS) {
     await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     await page.waitForTimeout(800);
     const found = await problems();
-    await page.screenshot({ path: OUT + '/' + id + '-' + label + '.png' });
+    await page.screenshot({ path: OUT + '/' + id + '-' + (process.env.REP || 1300) + '-' + label + '.png' });
     console.log(id, label, found.length ? 'PROBLEMS ' + found.join(' | ') : 'ok');
   }
 }
