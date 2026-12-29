@@ -9,7 +9,6 @@
 // pace). No dial makes a driver brake less for a car ahead or an emergency. Every number is the
 // owner's to scale: STEP is one strength step, +3 is the character of the race.
 import { FIX } from '../core/fixes.ts';
-import { debugValue } from '../core/debug.ts';
 import type { KindDials } from '../ai/tune.ts';
 import type { DriverKind } from './events.ts';
 
@@ -30,21 +29,21 @@ export const MANNER_KINDS: DriverKind[] = ['DIRTY', 'AGGRESSIVE', 'HOTHEADS'];
 export const isManner = (kind: DriverKind): boolean => FIX.packstyle
   && MANNER_KINDS.includes(kind);
 
-type Dial = 'skill' | 'risk' | 'aggression' | 'defence' | 'mistakes';
-const DIALS: Dial[] = ['skill', 'risk', 'aggression', 'defence', 'mistakes'];
+type Dial = 'skill' | 'risk' | 'aggression' | 'defence' | 'mistakes' | 'lean';
+const DIALS: Dial[] = ['skill', 'risk', 'aggression', 'defence', 'mistakes', 'lean'];
 
-// one step of strength, in the dials' own units (0..1); mistakes 0.05 is x1.1 errors
+// one step of strength, in the dials' own units (0..1); mistakes 0.15 is x1.3 errors. Measured
+// acts (seeded, 8 seeds): mistakes follow their dial, braking point follows risk; DIRTY's lean (the
+// room kept beside a car, 1/3 a strength) is its own value, since no other dial moves the room.
 export const STEP: Record<StyleName, KindDials> = {
-  DIRTY: { aggression: 0.08, defence: 0.05, risk: 0.02 },
-  NERVOUS: { mistakes: 0.05, aggression: -0.03, defence: -0.02 },
-  CLEAN: { mistakes: -0.05, aggression: -0.04 },
-  QUICK: { risk: 0.08, mistakes: 0.01 },
+  DIRTY: { aggression: 0.16, defence: 0.15, risk: 0.02, lean: 1 / 3 },
+  NERVOUS: { mistakes: 0.15, aggression: -0.03, defence: -0.02 },
+  CLEAN: { mistakes: -0.15, aggression: -0.04 },
+  QUICK: { risk: 0.24, mistakes: 0.01 },
 };
 const STRONGEST = 3;
 // the rep (the AMATEUR rank) from which a pack is no longer NERVOUS
 const NERVOUS_UNTIL = 400;
-// QUICK's step on the PACE dial: none until the owner picks one (tools set __QPACE to measure it)
-const quickPaceStep = (): number => (debugValue('QPACE') as number | undefined) ?? 0;
 const NAMES = Object.keys(STEP) as StyleName[];
 
 // styles that go together on one event (a pack is never CLEAN and rough at once)
@@ -97,8 +96,6 @@ export function styleDials(styles: readonly PackStyle[]): KindDials {
     const [low, high] = reachOf(dial);
     if (sum) out[dial] = Math.max(low, Math.min(high, sum));
   }
-  const quick = styles.find(([name]) => name === 'QUICK');
-  if (quick && quickPaceStep()) out.pace = quickPaceStep() * quick[1];
   return out;
 }
 
@@ -124,7 +121,6 @@ export function withStyle(kinds: (KindDials | null)[], count: number,
   return Array.from({ length: Math.max(count, kinds.length) }, (unused, place) => {
     const own = kinds[place] ?? {}, out: KindDials = { ...own };
     for (const dial of DIALS) if (shift[dial]) out[dial] = (own[dial] ?? 0) + shift[dial]!;
-    if (shift.pace) out.pace = (own.pace ?? 0) + shift.pace;
     return out;
   });
 }

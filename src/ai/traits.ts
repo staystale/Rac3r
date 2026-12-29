@@ -112,7 +112,7 @@ function wideBrakeShare(skill: number, aggression: number): number {
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 // the dials a driver's kind moves (ownDials)
-const SHIFT_DIALS = ['skill', 'risk', 'aggression', 'defence', 'mistakes', 'pace'] as const;
+const SHIFT_DIALS = ['skill', 'risk', 'aggression', 'defence', 'mistakes', 'lean'] as const;
 
 /**
  * The dials a share of the way from a difficulty to the next one (the hardest has no next).
@@ -154,7 +154,7 @@ function ownDials(field: AiTune, i: number, diff: number): AiTune {
   return { ...base, skill: moved(base.skill, kind.skill), risk: moved(base.risk, kind.risk),
     aggression: moved(base.aggression, kind.aggression),
     defence: moved(base.defence, kind.defence), mistakes: moved(base.mistakes, kind.mistakes),
-    ...(kind.pace === undefined ? {} : { pace: moved(base.pace ?? 0.5, kind.pace) }) };
+    ...(kind.lean === undefined ? {} : { lean: unit(kind.lean) }) };
 }
 
 /**
@@ -215,6 +215,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune):
     paceK: paceOf(tune.pace ?? 0.5),
     ...(FIX.careerramp && tune.ceilPace ? { paceCeil: tune.ceilPace } : {}),
     ...rankTraits(tune.row ? tune.along : undefined),
+    ...(tune.lean ? { lean: tune.lean } : {}),
     seed: rngState,
   };
 }
