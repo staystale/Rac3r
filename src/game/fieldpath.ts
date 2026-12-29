@@ -59,6 +59,20 @@ const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
   leg.viewY !== null && Math.abs(worldY - leg.viewY) <= nearM ? VIEW_WIDE : SHEET_WIDE;
 
 /**
+ * ?flywarm: the pictures to have on the GPU before the live camera draws them.
+ * @param sheets the sheets
+ * @param denser the denser sheet's canvas when it is whole, else null
+ * @param isDenseIn true to include the denser sheet
+ * @returns the whole sheets' canvases, the denser one last
+ */
+function warmList(sheets: Map<number, OverviewJob>, denser: HTMLCanvasElement | null,
+  isDenseIn: boolean): HTMLCanvasElement[] {
+  const list = [...sheets.values()].filter((job) => job.isDone)
+    .map((job) => job.pictures[0].overview.c);
+  return isDenseIn && denser ? [...list, denser] : list;
+}
+
+/**
  * The row of sheets.
  * @param view the renderer's fly calls
  * @param size the strips' sizes
@@ -118,8 +132,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       relink();
       return job.pictures[0].overview;
     },
-    /** @returns the whole denser sheet's canvas, to have on the GPU early (?flywarm) */
-    warmPictures: () => [dense.canvas() ?? []].flat(),
+    warmPictures: (isDenseIn: boolean) => warmList(sheets, dense.canvas(), isDenseIn),
     isWhole: (index: number) => !!sheets.get(index)?.isDone,
     /**
      * The ground of a live frame.

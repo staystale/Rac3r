@@ -68,6 +68,8 @@ const FRAME_MAX_MS = 100;
 // ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
 // slow frame moves the camera as far as the time it took
 const PAUSE_MAX_MS = 1000;
+// ?flywarm: ms into the live flight over the home's land before the denser sheet is put on the GPU
+const DENSE_WARM_MS = 300;
 
 let trip: Trip | null = null;
 const isLive = (one: Trip): boolean => !shared.flyCovers && !one.isBroken;
@@ -369,7 +371,10 @@ function stepCruise(one: Trip, dt: number): void {
 /** The layer covers the screen: the rain on it, the new look, the change back to live. */
 function stepCovered(one: Trip, dt: number): void {
   const { layer } = one;
-  if (FIX.flywarm) layer.trim();
+  if (FIX.flywarm) {
+    layer.trim();
+    shared.renderer.flyView.setWarm(one.path.warmPictures(false));
+  }
   layer.drawRain(dt / 1000, { rain: WEATHER.rain, snow: WEATHER.snow,
     darkness: DAYLIGHT.darkness });
   if (one.isUncovering) {
@@ -417,9 +422,11 @@ function stepOver(one: Trip, dt: number): void {
   const start = one.homeMetres - one.landing[TRAVEL_STEPS];
   one.metres = Math.min(start, one.metres + liveMetres(one, one.speed * dt / 1000, dt));
   holdCruise(one);
-  // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a frame later
-  // than the layer's going)
-  if (FIX.flywarm && dt > 0) shared.renderer.flyView.setWarm(one.path.warmPictures());
+  // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a few frames
+  // after the layer's going)
+  if (FIX.flywarm && dt > 0) {
+    shared.renderer.flyView.setWarm(one.path.warmPictures(one.phaseMs > DENSE_WARM_MS));
+  }
   if (one.metres < start) return;
   const { plan } = one;
   setPhase(one, 'landing');

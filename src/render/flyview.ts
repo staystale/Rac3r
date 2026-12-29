@@ -159,7 +159,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
-      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet,
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, warm: kept?.warm,
         hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {
