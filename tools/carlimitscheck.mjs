@@ -183,11 +183,19 @@ if (isOwn) {
   for (const event of events.filter((each) => each.roadCars && each.rivals)) {
     for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
       const stock = stockLevels(id), top = carLimitOf(event, id);
-      if (!stock || !fitsBracket(event, id, stock)) continue;
-      const over = { ...stock, suspension: top.suspension + 1 };
-      const at = limitsOf(event, id, over);
-      const isTold = over.suspension > LEVEL_MAX ? true : !!at && at.take.suspension === top.suspension;
-      if (isTold && limitsOf(event, id, stock)) folkOk++; else folkWrong++;
+      if (!stock || top.suspension >= LEVEL_MAX) continue;
+      // (a road car is raced upgraded: the nearest build that fits, then one level over)
+      let fit = null;
+      for (let engine = stock.engine; engine <= LEVEL_MAX && !fit; engine++) {
+        for (let body = stock.body; body <= LEVEL_MAX && !fit; body++) {
+          const levels = { ...stock, engine, body };
+          if (fitsEvent(event, id, levels)) fit = levels;
+        }
+      }
+      if (!fit) continue;
+      const at = limitsOf(event, id, { ...fit, suspension: top.suspension + 1 });
+      if (limitsOf(event, id, fit) && at && at.take.suspension === top.suspension) folkOk++;
+      else folkWrong++;
     }
   }
   check('folk races: limitsOf says what to take SUSPENSION down to', folkOk > 0 && !folkWrong,
