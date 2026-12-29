@@ -62,10 +62,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
     wrong: 'Two deals of one kind, money paid twice, a part that sells for more than it cost, a '
       + 'sticker over a race number, anything about sponsors on screen while driving.' },
-  { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by your cars, flat, semi (?racksbycars=1)',
+  { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '
-      + 'island); tap a car or a stack: the camera frames both close. Drive about: nothing walled off.',
+      + 'island); tap a car or a stack: the camera frames both close. Nothing is walled off.',
     wrong: 'Stacks on a bay, the lorry bay or the road, a car or stack you cannot tap, a wall.' },
   { id: 'carstle', added: '2026-12-28', name: 'Buy the Carstle, pick its track (?carstle=1)',
     where: 'Story link + &homebuy=1&carstle=1: MORE, HOMES, THE CARSTLE, BUY (rep 1500, £400,000)',
