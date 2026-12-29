@@ -104,7 +104,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       let body = (await res.text()).replace(/moving: \[[^\]]*\],\s*visitGapS: [^,]*,/,
         `moving: ${moving}, visitGapS: ${gap},`);
       if (env.POLICE) {
-        body = body.replace(/policeShare: [^,]*,/, `policeShare: ${process.env.POLICE},`);
+        body = body.replace(/policeShare: [^,]*,/g, `policeShare: ${process.env.POLICE},`);
       }
       await route.fulfill({ response: res, body });
     });
