@@ -343,8 +343,9 @@ function moveFitted(classes: CarClass[]): CarClass[] {
     const from = classes.find((each) => each.family === 'road' && each.cars.includes(carId));
     const to = classes.find((each) => each.family === 'road' && each.type === type
       && each.band === band);
-    if (!to || from === to) continue;
-    if (from) from.cars = from.cars.filter((entry) => entry !== carId);
+    // (a car whose batch is not in the game has no class to leave: it is not added)
+    if (!to || !from || from === to) continue;
+    from.cars = from.cars.filter((entry) => entry !== carId);
     to.cars.push(carId);
   }
   return classes;
