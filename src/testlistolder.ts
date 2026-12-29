@@ -3,6 +3,14 @@
 import type { TestEntry } from './testlist.ts';
 
 export const OLDER_TESTS: TestEntry[] = [
+  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
+    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
+    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
+      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
+      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
+    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
+      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
+      + 'you in traffic.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
