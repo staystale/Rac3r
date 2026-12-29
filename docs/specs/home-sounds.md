@@ -98,3 +98,24 @@ The mansion limo, when it exists, uses a quiet car take.
 ## Open choices for the owner
 Which owl (A one call, "hoo ... hu-hu-hooo"; B single hoots, several takes) and which voice cut
 (700, 1000, 1400 Hz); the MASTER_DB; whether the garage and rack screens duck the home; mp3 or WAV and the size above.
+
+## AS BUILT (?homesounds=1, needs ?storyhub=1)
+- Files: assets/sound/home/ (101 mp3 files, mono, 22.05 kHz, 48 kbps, about 9.8 MB in all) and
+  homes.json (the table: tools/lib/homesoundhomes.mjs gameTable() = the round 3 table with the
+  owner's changes: every bird 3 dB down, crickets 2 dB down, talk 4 dB up, no car or police
+  clips). Rebuild: `node tools/homesounds.mjs <out> --game assets/sound/home --game-only`.
+- Plan: src/audiohomeplan.ts (pure: night share, picker, gaps, bed cross-fades); player:
+  src/audiohomes.ts (WORLD group, so the environment slider and MUTE hold; at most 11 sources; no
+  timer, the frame clock; one-shots and clips are plain buffer sources); the game's word:
+  src/game/homesounds.ts (home on screen, no loading, pause, race behind or fly; the hour; the
+  rain; the garage and tyre-rack ducking, -6 dB). Fades: 2 s in, 1 s out; buffers dropped 4 s
+  after leaving. Decoded at 22.05 kHz through an OfflineAudioContext (half the memory of the
+  context's rate). Files load after the home is on screen, 2 at a time, the hour's set first and
+  the next period's from 90 minutes before dusk or dawn.
+- Cars and police: no played clips. ?homepass cars are the game's roaming traffic; their engines
+  sound through the AI engine voices (game/aiengines.ts now lists them, with Doppler and the
+  distance law) scaled by the home (Learners.soundScale: caravan 1, flat 0.6, terraced 0.35,
+  semi 0.2, detached 0.1); the police car (ai/roamCop.ts) has the blues on in three passes of four
+  and sounds through the siren voices (game/sirens.ts), scaled by Learners.copSirenScale.
+- Checks: tools/homesoundcheck.mjs (picker, gaps, owl, birds, bed fades; node), and
+  tools/scratch/_homesoundcheck.mjs (browser: sources, leaving, background, level).
