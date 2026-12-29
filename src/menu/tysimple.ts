@@ -20,11 +20,12 @@ function nameHtml(tyreId: string): string {
     + `<span class="tn">${tyre.name.toUpperCase()}</span>`;
 }
 
-/** @returns the screen's head: its name and the money (Test: TEST) */
-function headHtml(model: TopModel, title: string): string {
+/** @returns the screen's head: its name, the rack's count, and the money (Test: TEST) */
+function headHtml(model: TopModel, count: string): string {
   const money = model.money === null ? '<span class="s">TEST</span>'
     : `<span class="s gold">${pounds(model.money)}</span>`;
-  return `<div class="sh"><span class="ttl">${title}</span>${money}</div>`;
+  return `<div class="sh"><span><span class="ttl">${TITLES[model.mode]}</span> `
+    + `<span class="s">${count}</span></span>${money}</div>`;
 }
 
 /** @returns the ON YOUR CAR box: the car, the tyre, how worn, what it is good for */
@@ -74,13 +75,12 @@ function emptyHtml(model: TopModel): string {
 /**
  * The simple top band's markup.
  * @param model what it shows (onCar is set)
- * @param words where the set stands in the list (3 OF 7), and the head's own title (none: the
- *   screen's name)
+ * @param words where the set stands in the list (3 OF 7), and how full the rack is (8 OF 20)
  * @returns the markup, to go inside the band
  */
-export function simpleTopHtml(model: TopModel, words: { place: string; title?: string }):
+export function simpleTopHtml(model: TopModel, words: { place: string; count?: string }):
   string {
-  const head = headHtml(model, words.title ?? TITLES[model.mode]);
+  const head = headHtml(model, words.count ?? '');
   return head + `<div class="boxes">${onCarHtml(model)}`
     + (model.entry ? compareHtml(model, words.place) : emptyHtml(model)) + '</div>';
 }

@@ -28,7 +28,7 @@ export interface SimpleParts {
 /** Everything the simple screen shows now. */
 export interface SimpleView {
   model: TopModel;   // onCar is set
-  words: { place: string; title?: string };
+  words: { place: string; count?: string };
   bottom: Omit<SimpleBottom, 'warmer'>;
   sheet: { kind: SheetKind; condition: string; enabled: string[];
     brand: { words: string; colour: string } };

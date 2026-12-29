@@ -46,6 +46,7 @@ const SIMPLE_CSS = `
 #menu .tpn.sx button { min-height: ${SIMPLE_BUTTON_PX}px; font-size: 13px; padding: 0 6px;
   letter-spacing: .02em; text-align: center; min-width: 0; }
 #menu .tpn.sx button .s { display: block; font-size: 15px; line-height: 1; }
+#menu .tpn.sx button.on .s { color: #1a0604; }
 #menu .tpn.sx .row { display: flex; gap: 6px; flex-wrap: nowrap; }
 #menu .tpn.sx .row > * { flex: 1; }
 #menu .tpn.sx .row button { white-space: nowrap; }
@@ -53,7 +54,7 @@ const SIMPLE_CSS = `
 #menu .tpn.sx .views button:not(.arrow) { flex: 1; }
 #menu .tpn.sx .views button:nth-child(2) { flex: 1.3; }
 #menu .tpn.sx button.main { min-height: 50px; font-size: 16px; }
-#menu .tpn.sxw .row.last button.main { flex: 2; min-height: ${SIMPLE_BUTTON_PX}px;
+#menu .tpn.sxw .row.last button.main { flex: 1.5; min-height: ${SIMPLE_BUTTON_PX}px;
   font-size: 15px; }
 #menu .tpn.sx .wmrow { display: flex; gap: 6px; align-items: center; }
 #menu .tpn.sx .wmrow .wml { flex: 0 0 76px; font: 400 16px/1.05 R3Small, monospace;
