@@ -30,7 +30,7 @@ export function tipShareOf(skill: number): number | undefined {
  * The most sideways acceleration a driver plans in a corner for a car, m/s^2.
  * @param spec the car's spec
  * @param share the driver's share of the tip point (undefined: no cap)
- * @returns m/s^2, or undefined for no cap (off, a lorry or bus, or a car that does not lift by grip)
+ * @returns m/s^2, or undefined for no cap (off, a lorry or bus, or no lift by grip)
  */
 export function tipCapOf(spec: RollCar['spec'], share: number | undefined): number | undefined {
   if (share === undefined) return undefined;
