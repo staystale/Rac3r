@@ -10,7 +10,7 @@ const KEYS = (process.argv[3] || 'a,b,c').split(',');
 mkdirSync(OUT, { recursive: true });
 // [label, x, y, heading, kmh, lets the car move (else held still)]
 const PLACES = [
-  ['ditch-side', -51, -40, -Math.PI / 2, 0],
+  ['ditch-side', -49.2, -26, -Math.PI / 2, 0],
   ['corner-nw', -54, -72, -Math.PI / 4, 0],
   ['north-deck', -24.3, -75, Math.PI / 2, 0],
   ['gate-bridge', 0, 12, -Math.PI / 2, 0],
@@ -52,19 +52,6 @@ for (const key of KEYS) {
     console.log('shot', key, WEATHER, label);
   }
   await context.close();
-}
-// the whole castle with its ring: the home VIEW before the pick (the same moat and ground)
-{
-  const wide = await (await browser.newContext({ viewport: { width: 440, height: 746 },
-    deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
-  wide.setDefaultTimeout(240000);
-  await wide.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0&story=1`
-    + '&storyhub=1&homebuy=1&carstle=1&flyfields=1&flylive=1&night=0&level=storyhub-carstle');
-  await wide.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
-  await wide.mouse.click(220, 370);
-  await wide.waitForTimeout(6000);
-  await wide.screenshot({ path: `${OUT}view-wide-${WEATHER}.png` });
-  console.log('shot view wide');
 }
 const ref = await (await browser.newContext({ viewport: { width: 440, height: 746 },
   deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();

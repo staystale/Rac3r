@@ -15,16 +15,19 @@ import type { Paint, Point, Zone } from '../../types.ts';
 // the castle's stones (render/props/estate.ts): light, stone, dark
 // a course's colour by how the wall faces the light: lit, side on, in shade; lip first
 const COURSES: Record<string, string[]> = {
-  lit: ['#cdc8b6', '#bdb9a8', '#aeaca1', '#a09e96'],
-  mid: ['#b9b5a5', '#aeaca1', '#a09e96', '#908e87'],
-  shade: ['#a9a89f', '#98968f', '#88867f', '#7a7871'],
+  lit: ['#ddd8c4', '#c8c3b0', '#b0ad9f', '#96948a'],
+  mid: ['#c4c0ae', '#b0ad9f', '#96948a', '#7f7d76'],
+  shade: ['#aeaca1', '#96948a', '#7f7d76', '#63615b'],
 };
 // the dark line where the stone meets the water
-const WATERLINE_INK = '#3f4244', WATERLINE_LW = 0.14;
+const WATERLINE_INK = '#2c2f31', WATERLINE_LW = 0.2;
 // the direction TO the light (unit): the props' shadows fall (0.7, 1.0)
 const TO_LIGHT: Point = [-0.57, -0.82];
 // a wall faces the light when its facing is within this of it (dot)
 const LIT_DOT = 0.3;
+// the bed: concrete under the water (a stone floor: no worn dirt to show through a tyre's wake),
+// drawn dark; a rotated zone is drawn with its own art (as the decks' wood)
+const BED = { surface: SURFACES.concrete, art: 'tarmac', wear: 0, rot: 1e-6 };
 // m: a wall's courses lie between the water's edge and the lip
 const STEP_M = 0.25;
 
@@ -142,8 +145,8 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
 }
 
 /**
- * The bed under the water: mud (the game's own, dark), as wide as the water, left out under the
- * decks.
+ * The bed under the water: dark stone (concrete, hard, nothing wears off it, drawn with the dark
+ * asphalt's art), as wide as the water, left out under the decks.
  * @param crossings the decks
  * @returns the zones
  */
@@ -158,11 +161,11 @@ export function bedZones(crossings: Crossing[]): Zone[] {
   const zones: Zone[] = [];
   for (const side of sides) {
     for (const piece of splitAround(side, side.along, crossings)) {
-      zones.push({ ...piece, surface: SURFACES.mud, wear: 0 });
+      zones.push({ ...piece, ...BED });
     }
   }
   for (const x of [-RING.halfX, RING.halfX]) for (const y of [RING.north, RING.south]) {
-    zones.push({ x, y, w: wide, h: wide, surface: SURFACES.mud, wear: 0 });
+    zones.push({ x, y, w: wide, h: wide, ...BED });
   }
   return zones;
 }
