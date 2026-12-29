@@ -98,6 +98,18 @@ try {
     say(label + ' card ' + (/STICKER PAYS X3 WIN · X2 PODIUM/.test(card) ? 'HAS the pay line' : 'no pay line (the event has no sponsor, or no deal)') + ': ' + card.slice(0, 160));
     await shot('card-' + label);
     if (label === '844x390' || process.env.CARDS_ONLY) continue;
+    if (process.env.BOARDS) {
+      await tap(/START ROUND 1/, 500);
+      await page.waitForFunction(() => window.__game.mode === 'session' && !document.querySelector('#menu')?.innerText, null, { timeout: 180000 }).catch(() => {});
+      await page.waitForTimeout(4000);
+      await drive();
+      for (let frame = 0; frame < 14; frame += 1) {
+        await page.waitForTimeout(5000);
+        await shot('boards-' + String(frame).padStart(2, '0'));
+      }
+      say('boards pictures taken, sponsor of the event on the page: ' + await page.evaluate(async () => { const m = await import('/src/sponsorboards.ts'); return String(m.eventBoardBrand({ x: 1, y: 1 }, 'a')) + '/' + [...Array(40).keys()].filter((i) => m.eventBoardBrand({ x: i * 7, y: i * 3 }, 'knobhill')).length + ' of 40'; }));
+      break;
+    }
     say('before ' + JSON.stringify(await saved()));
     await tap(/START ROUND 1/, 500);
     await raceToResults('race1-results-' + label);
