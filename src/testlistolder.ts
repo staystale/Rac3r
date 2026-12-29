@@ -3,6 +3,14 @@
 import type { TestEntry } from './testlist.ts';
 
 export const OLDER_TESTS: TestEntry[] = [
+  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
+    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
+      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
+      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. The '
+      + 'outside of the home is as it always was.',
+    wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
+      + 'Story, a name cut short on a plaque, a slow home.' },
   { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
     where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
     try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '

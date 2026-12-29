@@ -315,7 +315,7 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
     conflict = true;
     dodgeT = attackAim(state.atk.side, latLim, lineOff, cars.atkLat) - lineOff - latT;
     prof = profileOf(path, spec, main, (planBrakeOf(path, drv.traits) ?? K_BRAKE) + ATK_KB,
-      drv.traits.paceK);
+      drv.traits.paceK, drv.traits.tipShare);
   }
   else if (state.cover) {
     conflict = true;

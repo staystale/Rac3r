@@ -21,6 +21,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'brakes later. No STYLE line on an event without one; the old +1 DIRTY words are gone.',
     wrong: 'A rival braking less for a car ahead, the style on the wrong event, a word split over '
       + 'two lines, the style felt as one driver only.' },
+  { id: 'rollsense', added: '2026-12-28', name: 'Rolling: drivers know their car (?rollsense=1)',
+    where: 'The AI link + &rollsense=1: Test mode, VS AI with an estate, RIVALS slider full',
+    try: 'Race an estate field (3 laps). Rivals take corners a little slower in the tall estate, '
+      + 'ease the throttle and wheel as a corner pulls them to two wheels, and few go over. With '
+      + 'SUSPENSION levels on your car it is harder to lift; at 70 mph and full lock no estate '
+      + 'goes over.',
+    wrong: 'Rivals rolling on a plain corner with nothing touching, rivals crawling in corners, '
+      + 'a low car that cannot be rolled by a bad landing or a hard flick, a lorry or bus '
+      + 'tipping at a different speed than before.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
@@ -779,14 +788,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
       + 'as before.',
     wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
-  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
-    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
-    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
-      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
-      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. The '
-      + 'outside of the home is as it always was.',
-    wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
-      + 'Story, a name cut short on a plaque, a slow home.' },
   { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
     where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
     try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '

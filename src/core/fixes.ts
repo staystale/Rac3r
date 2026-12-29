@@ -763,18 +763,17 @@ export const FIX = {
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
   // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
-  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
-  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
-  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
-  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed, a damaged car shuts all
+  // home and in the garage (story/hurtlook.ts, hurtwear.ts) until repaired; REPAIR flickers and
+  // says how much you are short (menu/shortbutton.ts); an event stays open while another whole car
+  // of yours suits it (story/eventcar.ts); off, the car looks new, REPAIR greyed, events shut
   damagelook: atLoad('damagelook'),
-  // ?ticketlog=1 (owner 12-26; with ?storycosts, ?trophyhome): the last 10 fines of a Story career
-  // are kept as police tickets (story/tickets.ts), counted on the trophy wall and listed by a tap
-  // (menu/ticketlist.ts); a run the police ended shows no place; off, as before
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, ?trophyhome for the wall): a Story career's last
+  // 10 fines are kept as police tickets (story/tickets.ts), counted on the trophy room's wall and
+  // listed by a tap (menu/ticketlist.ts); a run the police ended shows no place; off, as before
   ticketlog: atLoad('ticketlog'),
-  // ?repfloor=1 (owner 12-26; with ?storycosts, ?storyhub): rep can fall below 0, warned at each
-  // drop and at -9, where a loss ends the career and START AGAIN keeps the licences
-  // (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0
+  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0, a warning on
+  // each drop and at -9; from -9 any loss ends the career, START AGAIN keeps the licences
+  // (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
   repfloor: atLoad('repfloor'),
   // ?lowstay=1: a car with its cg at 0.6 m or lower never lifts onto two wheels by grip alone
   lowstay: atLoad('lowstay'),
@@ -782,16 +781,18 @@ export const FIX = {
   fairtouch: atLoad('fairtouch'),
   // ?awaypause=1: the page left during a drive pauses the game as || does (game/comeback.ts)
   awaypause: atLoad('awaypause'),
-  // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
-  // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
+  // ?cornerpace=1 (owner 12-28; career ramp): from SEMI-PRO up the AI plans nearer its car's limit
   cornerpace: atLoad('cornerpace'),
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
-  // a mix of ranks from rookies to experts, dealt as the career does (menu/rankrow.ts); off, no row
+  // a mix of ranks from rookies to experts (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
   // ?packstyle=1 (owner 12-28): an event's STYLE (NERVOUS, DIRTY, CLEAN, QUICK, +1..+3) on the pack
   packstyle: atLoad('packstyle'),
+  // ?rollsense=1: the AI plans and eases corners under its car's tip point, SUSPENSION lowers the
+  // car, road cars tip 10 % harder (physics/rollstance.ts, ai/tipplan.ts); off, as before
+  rollsense: atLoad('rollsense'),
   // ?racereport=1 (needs ?report=1): the results post also holds the race's rolls, spins, laps
   racereport: atLoad('racereport'),
   // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take corner 1 with care
