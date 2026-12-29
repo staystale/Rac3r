@@ -18,6 +18,9 @@ import type { LookRead } from './hurtlook.ts';
 import { setOnCar } from './tyrebuy.ts';
 import type { HighwayVersion, RunPay } from './highwayrun.ts';
 import type { OwnedCar } from './save.ts';
+import { setEventSponsor } from '../sponsorboards.ts';
+import { isEvent } from './eventrun.ts';
+import { sponsorOfEvent } from './eventsponsors.ts';
 
 /** A Story event under way: the owned car and the version. */
 export interface StoryRun {
@@ -43,11 +46,16 @@ export function beginStoryRun(launch: StoryLaunch | null): void {
   if (car && FIX.homecars) car.uses = (car.uses ?? 0) + 1;
   current = launch ? { ...launch, paid: null, ledger: newLedger(), ended: null,
     accepted: false } : null;
+  // (?deals: a sponsored event's boards carry its sponsor at the track; none in Test mode)
+  const sponsored = FIX.deals && launch && isEvent(launch.version)
+    ? sponsorOfEvent(launch.version.eventId) : undefined;
+  setEventSponsor(sponsored?.brand ?? null);
 }
 
 /** The event is over (the player left it): nothing is out any more. */
 export function endStoryRun(): void {
   current = null;
+  setEventSponsor(null);
 }
 
 /** @returns the Story event under way, or null */

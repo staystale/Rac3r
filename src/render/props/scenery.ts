@@ -8,7 +8,7 @@ import type { PropCtx } from './types.ts';
 import { FIX } from '../../core/fixes.ts';
 import { sponsorImage } from '../../sponsors.ts';
 import {
-  ADVERT_MIN_M, isOldBanner, showsPlainLabels, sponsorOfBoard,
+  ADVERT_MIN_M, eventBoardBrand, isOldBanner, showsPlainLabels, sponsorOfBoard,
 } from '../../sponsorboards.ts';
 import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
@@ -536,11 +536,13 @@ const TURNED_MIN = 0.02;
  * @returns the picture, or null (a sign, an exit panel, not an advert, or not loaded)
  */
 function sponsorPicture(prop: Prop): HTMLImageElement | null {
-  if (prop.sponsor) return sponsorImage(prop.sponsor, 'board');
-  if (prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
-  if (!FIX.sponsorboards) return null;
+  const isAdvert = !prop.blue && (prop.signW ?? BOARD_W_M) >= ADVERT_MIN_M;
+  const event = isAdvert ? eventBoardBrand(prop, LEVEL.id) : null;
+  const swapped = event ? sponsorImage(event, 'board') : null;
+  if (prop.sponsor) return swapped ?? sponsorImage(prop.sponsor, 'board');
+  if (!isAdvert || !FIX.sponsorboards) return null;
   const brand = sponsorOfBoard(prop, LEVEL.id);
-  return brand ? sponsorImage(brand.id, 'board') : null;
+  return swapped ?? (brand ? sponsorImage(brand.id, 'board') : null);
 }
 
 /**

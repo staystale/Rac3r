@@ -11,8 +11,8 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { startHome } from '../story/homes.ts';
 import { storyDay } from '../story/storyday.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { boughtToday, todaysStock } from '../story/spum.ts';
-import { sellFromRack, setPrice } from '../story/tyrebuy.ts';
+import { boughtToday, partWornPay, todaysStock } from '../story/spum.ts';
+import { sellFromRack, setQuote } from '../story/tyrebuy.ts';
 import { homeLineup, switchHomeCar } from './storycars.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { fillBottom } from './tyrebottom.ts';
@@ -111,8 +111,10 @@ function bottomView(screen: Screen, list: TyreEntry[]): BottomView {
 /** @returns the pounds a set costs here: SPUM's asking price today, or the new price */
 function priceHere(screen: Screen, entry: TyreEntry | undefined): number {
   if (!entry) return 0;
-  return screen.mode === 'used' ? todaysStock(storyDay().seed)[entry.place!].price
-    : setPrice(entry.tyre);
+  const stock = todaysStock(storyDay().seed)[entry.place!];
+  if (!screen.save) return stock?.price ?? 0;
+  return screen.mode === 'used' ? partWornPay(screen.save, stock).price
+    : setQuote(screen.save, entry.tyre).price;
 }
 
 /** Paints the top band. */

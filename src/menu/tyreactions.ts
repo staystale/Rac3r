@@ -4,8 +4,8 @@
 import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { storyDay } from '../story/storyday.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { boughtToday, buyPartWorn, todaysStock } from '../story/spum.ts';
-import { buyFromShop, fitFromRack, setValue } from '../story/tyrebuy.ts';
+import { boughtToday, buyPartWorn, partWornPay, todaysStock } from '../story/spum.ts';
+import { buyFromShop, fitFromRack, setValue, tyreSellBonus } from '../story/tyrebuy.ts';
 import { saveProfile } from './profile.ts';
 import { buyState } from './tyrerack.ts';
 import { onTheCar } from './tyredata.ts';
@@ -30,7 +30,8 @@ const NEW_SET_WEAR = 0.02;
 function rackButtons(context: ActionContext, entry: TyreEntry): ButtonView[] {
   const car = ROSTER.find((row) => row.id === context.carId)!;
   const fits = tyreFits(tyreOf(entry.tyre), car);
-  const value = setValue({ tyre: entry.tyre, wear: entry.wear });
+  const set = context.save?.rack?.[entry.rackIndex!] ?? { tyre: entry.tyre, wear: entry.wear };
+  const value = setValue(set, context.save ? tyreSellBonus(context.save) : 0);
   return [{ words: fits ? 'FIT ✓' : 'NO FIT', locked: !fits },
     { words: value > 0 ? `SELL ${pounds(value)}` : 'WORN OUT', locked: value <= 0 }];
 }
@@ -48,9 +49,10 @@ function usedButton(context: ActionContext, entry: TyreEntry): ButtonView {
   const car = ROSTER.find((row) => row.id === context.carId)!, save = context.save!;
   const offer = todaysStock(storyDay().seed)[entry.place!];
   const isSold = boughtToday(save, storyDay()).includes(entry.place!);
-  const fits = tyreFits(tyreOf(entry.tyre), car), isTooDear = offer.price > save.money;
+  const fits = tyreFits(tyreOf(entry.tyre), car), price = partWornPay(save, offer).price;
+  const isTooDear = price > save.money;
   return { words: isSold ? 'SOLD' : !fits ? 'NO FIT' : isTooDear ? 'TOO DEAR'
-    : `BUY ${pounds(offer.price)}`, locked: isSold || !fits || isTooDear };
+    : `BUY ${pounds(price)}`, locked: isSold || !fits || isTooDear };
 }
 
 /** @returns the shop's buy button (buyState's own lock, in shorter words) */

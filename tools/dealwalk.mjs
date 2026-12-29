@@ -18,7 +18,7 @@ const KM_BY_REP = [[0, 2.2], [100, 4.8], [250, 5.9], [400, 7.2], [600, 9.8], [80
 const kmAt = (rep) => [...KM_BY_REP].reverse().find(([from]) => rep >= from)[1];
 const PLAYERS = { middling: [0.08, 0.3, 0.55], strong: [0.4, 0.8, 0.95] };   // win, podium, paid
 
-function walk(playerName, policy, withDeals, seed) {
+function walk(playerName, policy, withDeals, seed, flatRule = null) {
   const random = seededRandom(seed), [win, podium] = PLAYERS[playerName];
   const save = { money: 0, rep: 0, payments: [], stickers: [], owned: [{ id: 'c1', carId: 'coarsa-c', condition: 'good', levels: {} }], deals: O.newDeals() };
   const stickers = {}, taken = new Set(), out = BANDS.map(() => ({ events: 0, prize: 0, sponsor: 0, deals: 0, cut: 0, firstDeal: null }));
@@ -48,7 +48,7 @@ function walk(playerName, policy, withDeals, seed) {
       row.prize += prize; row.events += 1;
       if (withDeals) {
         const kind = random() < 0.2 ? 'street' : 'event', makeDeal = save.deals.live.find((deal) => deal.code === 'M1');
-        const run = { kind, isFinished: true, isBusted: false, place, field: 8, km: kmAt(save.rep), damage: random() < 0.6 ? 0.05 : 0.3, engineHurt: random() < 0.9 ? 0.1 : 0.9, tyreBrand: '', make: makeDeal && random() < 0.7 ? makeDeal.brand : '', isNight: random() < 0.25, rep: save.rep, repairs: 200, hurt: [0.1, 0.2, 0.1, 0], worn: [] };
+        const run = { kind, isFinished: true, isBusted: false, place, field: 8, km: kmAt(save.rep), damage: random() < 0.6 ? 0.05 : 0.3, engineHurt: random() < 0.9 ? 0.1 : 0.9, tyreBrand: '', make: makeDeal && random() < 0.7 ? makeDeal.brand : '', isNight: random() < 0.25, rep: save.rep, repairs: 200, hurt: [0.1, 0.2, 0.1, 0], worn: [], ...(flatRule ? { flat: { rule: flatRule, prize } } : {}) };
         const { cut } = P.sponsorLines(save, run);
         const paid = P.applyRun(save, run, today);
         const sum = paid.lines.reduce((total, line) => total + line.amount, 0);
@@ -65,16 +65,18 @@ function walk(playerName, policy, withDeals, seed) {
 }
 
 console.log('Rep climb ASSUMED: +4 a win, +2 a podium, +1 else; 3 events a Story day. Prize = the game\'s payout ladder for an 8-car field.');
+console.log('Flat lines (STICKER PAY, FUEL CARD) three ways: A as now (a share of a WIN whatever the place), B full for a top three and 60 % below, C by the prize really won (floor 25 % of A).');
 for (const playerName of Object.keys(PLAYERS)) {
-  for (const [label, policy, deals] of [['no deals', 'any', false], ['takes anything', 'any', true], ['sticks to a few', 'few', true]]) {
-    const result = walk(playerName, policy, deals, 99);
-    if (deals) console.log(`\n${playerName.toUpperCase()} reaches rep 100 after ${result.reached} races; offers from rep 100 to 250 (race number, rep, sponsor, deal): ` + (result.early.map((offer) => `#${offer.at} r${offer.rep} ${offer.brand} ${offer.code}`).join(', ') || 'none'));
-    console.log(`\n${playerName.toUpperCase()}, ${label}: ${result.events} events, ${result.days} Story days to rep ${result.rep}`);
-    console.log('rep band       events   prize money   sponsor money   sponsor share of income   avg deals held   cap cut');
-    result.out.forEach((row, index) => {
-      if (!row.events) return;
-      const total = row.prize + row.sponsor;
-      console.log(`${BANDS[index].join('-').padEnd(13)} ${String(row.events).padStart(6)}  £${Math.round(row.prize).toLocaleString('en-GB').padStart(11)}  £${Math.round(row.sponsor).toLocaleString('en-GB').padStart(13)}   ${(100 * row.sponsor / total).toFixed(1).padStart(10)} %            ${(row.deals / row.events).toFixed(1).padStart(8)}   £${Math.round(row.cut).toLocaleString('en-GB')}`);
+  for (const [label, policy] of [['takes anything', 'any'], ['sticks to a few', 'few']]) {
+    const runs = [['A', null], ['B', 'top'], ['C', 'prize']].map(([name, rule]) => walk(playerName, policy, true, 99, rule));
+    console.log(`\n${playerName.toUpperCase()}, ${label}: sponsor money, and its share of income (prize + sponsor), by rep band`);
+    console.log('rep band       events A/B/C      sponsor money A / B / C (pounds)         sponsor share of income A / B / C');
+    BANDS.forEach((band, index) => {
+      const rows = runs.map((run) => run.out[index]);
+      if (!rows.some((row) => row.events)) return;
+      const money = rows.map((row) => '£' + Math.round(row.sponsor).toLocaleString('en-GB'));
+      const share = rows.map((row) => (row.events ? (100 * row.sponsor / (row.prize + row.sponsor)).toFixed(1) : '-') + ' %');
+      console.log(`${band.join('-').padEnd(13)} ${rows.map((row) => row.events).join('/').padEnd(16)} ${money.join(' / ').padEnd(40)} ${share.join(' / ')}`);
     });
   }
 }
