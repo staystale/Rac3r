@@ -5,6 +5,7 @@ import { TEX_PPM, fillTexture, paintTexture } from "../textures.ts";
 import type { GroundCtx } from "./types.ts";
 import { BUSH_LOOKS } from "./bushes.ts";
 import { FIX } from "../../core/fixes.ts";
+import { flightLook, paintFlightLayers } from "./flylook.ts";
 
 // HOW EACH SURFACE IS PAINTED: a base colour, then layers drawn in order. One table — a new
 // surface is a row here and a row in lab.ts (SURFACES) and nothing else. Read by drawFloor,
@@ -348,7 +349,11 @@ export function paintLayers(
   maxY: number
 ) {
   const { view, SURFACE_ART, PPMz } = groundCtx;
-  if (view.noPatterns) return;
+  if (view.noPatterns) {
+    // (?flylook: a fly sheet's field is laid with its kind's pattern)
+    if (flightLook.isOn && flightLook.zone) paintFlightLayers(groundCtx, [minX, minY, maxX, maxY]);
+    return;
+  }
   const art = SURFACE_ART[artId];
   if (!art) return;
   fillTexture(view.ctx, surfaceTexture(groundCtx, artId, art), PPMz(), [minX, minY, maxX, maxY]);

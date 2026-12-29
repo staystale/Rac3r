@@ -6,6 +6,8 @@
 // of the land and copied, so a strip is what the live game shows there.
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
+import { flightLook } from './ground/flylook.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { GroundSink } from './glground.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
@@ -122,7 +124,15 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
      * @returns true when it is whole
      */
     paintSheet(job: OverviewJob): boolean {
-      if (!job.isDone) paintNextBand(job, ctx.paintFlat, SHEET_BAND_PX);
+      if (!job.isDone) {
+        // (?flylook: the fields in a sheet are laid with their patterns)
+        flightLook.isOn = FIX.flylook;
+        try {
+          paintNextBand(job, ctx.paintFlat, SHEET_BAND_PX);
+        } finally {
+          flightLook.isOn = false;
+        }
+      }
       return job.isDone;
     },
     /**

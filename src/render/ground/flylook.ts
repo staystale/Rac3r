@@ -1,0 +1,164 @@
+// render/ground/flylook.ts - THE FLY'S GROUND LOOK (?flylook; game/flyfields.ts): the sheets the
+// fly shows from high up are painted flat (no patterns), so every field was one colour. With the
+// switch each field of the countryside is laid with a PRE-MADE PATTERN of its kind, 64 m across,
+// made once per scale by the game's own texture painter (render/textures.ts: the surface's mown
+// stripes, speckle) with the kind's own marks over it (furrows, drill rows), turned with the
+// field, and a broad soft light / dark tone over many fields so the repeat does not show. The
+// level's own ground, lanes and the live tiles are not touched: only fields painted into a fly
+// sheet.
+import { paintTexture } from '../textures.ts';
+import type { SurfaceArt } from '../types.ts';
+import type { Zone } from '../../world/types.ts';
+import type { GroundCtx } from './types.ts';
+
+/** What the ground painter reads: set while a fly sheet's field is painted. */
+export const flightLook = { isOn: false, zone: null as Zone | null, artId: '' };
+
+// m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
+const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
+// the tone: m across its repeat, px a metre of it, blotches in it, and their radii (m) and
+// strongest alpha
+const TONE_M = 512, TONE_PPM = 0.5, TONE_BLOTCHES = 34, TONE_R_LEAST = 110, TONE_R_MORE = 150;
+const TONE_ALPHA = 0.1;
+// the layers of the game's textures a pattern takes (the blades are too fine from up here)
+const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
+// m between a ploughed field's furrows and between a crop's drill rows; the tramlines' gap
+const FURROW_M = 1.6, DRILL_M = 0.8, TRAMLINE_M = 16;
+// the cache: a picture a kind and scale
+const CACHE_MOST = 16;
+const cache = new Map<string, HTMLCanvasElement>();
+let tone: HTMLCanvasElement | null = null;
+
+/** A small seeded dice (the same marks every time). */
+function dice(seed: number): () => number {
+  let state = seed | 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Lines across the pattern every so many m: a dark line and a light one beside it. */
+function rows(gfx: CanvasRenderingContext2D, ppm: number, gapM: number, dark: string,
+  light: string): void {
+  const count = Math.round(PERIOD_M / gapM), gap = PERIOD_M * ppm / count;
+  const side = Math.max(1, Math.round(gap / 3));
+  for (let row = 0; row < count; row++) {
+    const top = Math.round(row * gap);
+    gfx.fillStyle = dark;
+    gfx.fillRect(0, top, PERIOD_M * ppm, side);
+    gfx.fillStyle = light;
+    gfx.fillRect(0, top + side, PERIOD_M * ppm, side);
+  }
+}
+
+/** Dots of a colour scattered over the pattern (the same every time). */
+function speckle(gfx: CanvasRenderingContext2D, ppm: number, colour: string, perM2: number,
+  seed: number): void {
+  const rnd = dice(seed), size = PERIOD_M * ppm, side = Math.max(1, Math.round(ppm * 0.35));
+  gfx.fillStyle = colour;
+  for (let dot = PERIOD_M * PERIOD_M * perM2; dot > 0; dot--) {
+    gfx.fillRect(Math.floor(rnd() * (size - side)), Math.floor(rnd() * (size - side)), side, side);
+  }
+}
+
+/** The marks that make a kind of field its own, over the game's texture. */
+function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): void {
+  const size = PERIOD_M * ppm;
+  if (artId === 'plough' || artId === 'ploughDry') {
+    rows(gfx, ppm, FURROW_M, 'rgba(30,18,10,0.42)', 'rgba(255,238,215,0.16)');
+    speckle(gfx, ppm, 'rgba(255,238,215,0.2)', 0.02, 11);
+  } else if (artId === 'wheat') {
+    rows(gfx, ppm, DRILL_M, 'rgba(110,84,28,0.22)', 'rgba(240,214,140,0.2)');
+    gfx.fillStyle = 'rgba(70,52,18,0.22)';
+    for (let line = 0; line < PERIOD_M / TRAMLINE_M; line++) {
+      gfx.fillRect(0, Math.round((line + 0.5) * TRAMLINE_M * ppm), size, Math.max(1, ppm * 0.9));
+    }
+  } else if (artId === 'rapeseed') {
+    speckle(gfx, ppm, 'rgba(250,232,90,0.5)', 0.05, 7);
+    speckle(gfx, ppm, 'rgba(120,140,40,0.4)', 0.04, 9);
+  } else if (artId === 'hedgerow') {
+    speckle(gfx, ppm, 'rgba(100,140,70,0.45)', 0.06, 5);
+  } else {
+    speckle(gfx, ppm, 'rgba(255,255,220,0.14)', 0.03, 3);
+    speckle(gfx, ppm, 'rgba(20,40,10,0.16)', 0.03, 4);
+  }
+}
+
+/** @returns the kind's pattern at a scale, made on first use */
+function patternFor(artId: string, art: SurfaceArt, ppm: number): HTMLCanvasElement {
+  const scale = Math.min(PPM_MOST, Math.max(PPM_LEAST, Math.round(ppm * PPM_STEP) / PPM_STEP));
+  const key = `${artId}|${scale}`, hit = cache.get(key);
+  if (hit) return hit;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = Math.round(PERIOD_M * scale);
+  const gfx = canvas.getContext('2d')!;
+  gfx.fillStyle = art.base;
+  gfx.fillRect(0, 0, canvas.width, canvas.height);
+  paintTexture(gfx, PERIOD_M, scale, art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])));
+  kindMarks(gfx, artId, scale);
+  if (cache.size >= CACHE_MOST) cache.delete(cache.keys().next().value!);
+  cache.set(key, canvas);
+  return canvas;
+}
+
+/** @returns the broad light and dark blotches, one picture for every kind */
+function toneCanvas(): HTMLCanvasElement {
+  if (tone) return tone;
+  const size = TONE_M * TONE_PPM, canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const gfx = canvas.getContext('2d')!, rnd = dice(21);
+  for (let blotch = 0; blotch < TONE_BLOTCHES; blotch++) {
+    const x = rnd() * size, y = rnd() * size;
+    const radius = (TONE_R_LEAST + rnd() * TONE_R_MORE) * TONE_PPM;
+    const colour = rnd() < 0.5 ? '18,40,8' : '255,250,190', alpha = TONE_ALPHA * (0.5 + rnd() / 2);
+    // (drawn at its nine wraps: the picture repeats without a seam)
+    for (let wrapX = -1; wrapX <= 1; wrapX++) for (let wrapY = -1; wrapY <= 1; wrapY++) {
+      const cx = x + wrapX * size, cy = y + wrapY * size;
+      const fade = gfx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      fade.addColorStop(0, `rgba(${colour},${alpha})`);
+      fade.addColorStop(1, `rgba(${colour},0)`);
+      gfx.fillStyle = fade;
+      gfx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    }
+  }
+  tone = canvas;
+  return canvas;
+}
+
+/**
+ * Paints a field's pattern and the broad tone over a region (the ground painter has clipped to
+ * the field and put the origin at the world's).
+ * @param groundCtx the shared ground painter context
+ * @param box [minX, minY, maxX, maxY] of the region, m
+ */
+export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
+  const { view, PPMz, SURFACE_ART } = groundCtx, zone = flightLook.zone!, ctx = view.ctx;
+  const art = SURFACE_ART[flightLook.artId], ppm = PPMz();
+  if (!art || !(ppm > 0)) return;
+  const picture = patternFor(flightLook.artId, art, ppm);
+  const unit = ppm / (picture.width / PERIOD_M);
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.save();
+  ctx.translate(zone.x * ppm, zone.y * ppm);
+  ctx.rotate(zone.rot || 0);
+  const field = ctx.createPattern(picture, 'repeat');
+  if (field) {
+    field.setTransform(new DOMMatrix().scale(unit, unit));
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = field;
+    ctx.fillRect(-zone.w / 2 * ppm, -zone.h / 2 * ppm, zone.w * ppm, zone.h * ppm);
+  }
+  ctx.restore();
+  const broad = ctx.createPattern(toneCanvas(), 'repeat');
+  if (broad) {
+    broad.setTransform(new DOMMatrix().scale(ppm / TONE_PPM, ppm / TONE_PPM));
+    ctx.imageSmoothingEnabled = true;
+    ctx.fillStyle = broad;
+    const [minX, minY, maxX, maxY] = box;
+    ctx.fillRect(minX * ppm, minY * ppm, (maxX - minX) * ppm, (maxY - minY) * ppm);
+  }
+  ctx.imageSmoothingEnabled = smooth;
+}

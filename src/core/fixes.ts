@@ -154,6 +154,9 @@ export const FIX = {
   // the compositor), eased onto the live place; live to fields starts a frame back (fly*.ts)
   flyhand: atLoad('flyhand') && atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp')
     && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flylook=1 (needs ?flyfields=1): the fly's sheets get a pattern a field kind (flylook.ts)
+  flylook: atLoad('flylook') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
+    && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -189,15 +192,14 @@ export const FIX = {
   // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
   // nothing is drawn; off, a Dakar stage is silent as it was
   dakarvoice: atLoad('dakarvoice'),
-  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain):
-  // on a rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver
-  // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
-  // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
+  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain): on a
+  // rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver says a
+  // reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a short
+  // complaint now and then (sand in his eyes; mud on the windscreen); clips in
   // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
-  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider
-  // (every co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light
-  // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
-  // co-drivers as they were
+  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider (every
+  // co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light damage only (a
+  // big hit or a roll is the crash reaction's: one voice a hit); off, the co-drivers as they were
   codriverreact: atLoad('codriverreact'),
   // ?codriverfirst=1 (needs ?codriverreact=1; owner 12-23: directions come first): a routine call
   // (or a Dakar phrase) is never cut by a crash reaction, the reaction waits for it (and is
@@ -219,18 +221,16 @@ export const FIX = {
   // story-events-table.md) and holds a street race to the car classes your rep has opened
   // (story/eventladder.ts); those parts need ?storymoney=1 and ?storycosts=1
   storyevents: atLoad('storyevents') && atLoad('story'),
-  // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in
-  // Story the garage BUYS: a part costs the agreed upgrade price from your money (greyed with its
-  // price when you cannot pay), is kept on the owned car and is a BARCLUNKS line; taking a part
-  // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
-  // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
-  // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME: one stack of 4 tyres outside
-  // your home for every set on it, following the rack as it changes (game/hubrack.ts); the Test
-  // garage stays free to try; the EVENTS card HIGHWAY RUN offers today's version
-  // (story/highwayrun.ts, menu/storyhwrun.ts) and runs it in the owned car, its tyre wear carried
-  // back onto it (story/storyrun.ts), paid on the finish; off, the Story garage tries parts and
-  // tyres for free as it was and EVENTS shows the locked row
+  // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in Story
+  // the garage BUYS: a part costs the agreed upgrade price (greyed with its price when you cannot
+  // pay), is kept on the owned car, is a BARCLUNKS line, and sells back for half when taken off
+  // (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop BUYS too (no TRY): the set it replaces
+  // goes on ONE rack all your cars share (its size is the home's), a rack set fits free or sells,
+  // a full rack sells its oldest (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME:
+  // a stack of 4 tyres outside for every set on it (game/hubrack.ts); the Test garage stays free;
+  // EVENTS' HIGHWAY RUN offers today's version (story/highwayrun.ts, menu/storyhwrun.ts) in the
+  // owned car, its tyre wear carried back (story/storyrun.ts), paid on the finish; off, the Story
+  // garage tries parts and tyres for free and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?storypaint=1 (needs ?storyhub=1; owner 12-24): each Story car keeps its OWN paint, trim,

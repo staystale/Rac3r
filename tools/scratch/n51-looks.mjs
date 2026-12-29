@@ -13,7 +13,8 @@ mkdirSync(OUT, { recursive: true });
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&flysharp=1&flyjoin=1&flywarm=1&menu=1'
-  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0';
+  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0' + (process.env.ON === '1' ? '&flylook=1' : '');
+const TAG = process.env.ON === '1' ? 'after' : 'before';
 const server = await startServer();
 const browser = await launchBrowser({ args: [] });
 const errors = [];
@@ -73,15 +74,23 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   while (Date.now() - began < 200000) {
     const stats = await page.evaluate(() => ({ ...window.__game.renderer.flyView.stats }));
     if (!stats.phase && taken.size) break;
-    const key = stats.phase === 'cruise' || stats.phase === 'over' || stats.phase === 'joining'
-      ? stats.phase + (stats.phase === 'cruise' ? '' : stats.isCovered ? '-layer' : '-live') : '';
+    const zoomNow = await page.evaluate(() => window.__game.renderer.drawnZoom);
+    const key = stats.phase === 'climb' && zoomNow > 0.28 && zoomNow < 0.45 ? 'yardstick'
+      : stats.phase === 'cruise' || stats.phase === 'over' || stats.phase === 'joining'
+        ? stats.phase + (stats.phase === 'cruise' ? '' : stats.isCovered ? '-layer' : '-live') : '';
     if (key && !taken.has(key)) {
       taken.add(key);
-      writeFileSync(`${OUT}/${level}-${key}.png`, await page.screenshot({ type: 'png' }));
+      writeFileSync(`${OUT}/${TAG}-${level}-${key}.png`, await page.screenshot({ type: 'png' }));
       console.log(`${level} ${key} at ${Math.round(stats.metres)} m ppm ${stats.ppm}`);
     }
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(40);
   }
+  console.log(TAG + ' ' + level + ' stats ' + JSON.stringify(await page.evaluate(() => {
+    const { stats } = window.__game.renderer.flyView;
+    return { sheetMs: stats.sheetMs, stripMs: stats.stripMs, strips: stats.stripsPainted,
+      mostStripMb: stats.mostStripMb, mostSheetMb: stats.mostSheetMb, waits: stats.waits,
+      slowed: stats.slowed, lateLooks: stats.lateLooks, denseMissed: stats.denseMissed };
+  })));
   await context.close();
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join('\n') : 'page errors: 0');
