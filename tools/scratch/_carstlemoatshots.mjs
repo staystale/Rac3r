@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
 // [label, x, y, heading, kmh, lets the car move (else held still)]
 const PLACES = [
   ['ditch-side', 12, -69.2, 0, 0],
-  ['corner-nw', -54, -72, -Math.PI / 4, 0],
+  ['corner-nw', -51.5, -69.5, -Math.PI / 4, 0],
   ['north-deck', -24.3, -75, Math.PI / 2, 0],
   ['gate-bridge', 0, 12, -Math.PI / 2, 0],
   ['car-in-water', -45, -45, -Math.PI / 2, 18],
