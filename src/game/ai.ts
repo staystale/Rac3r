@@ -13,7 +13,7 @@ import { hwPutBack } from '../highwayrace.ts';
 import { roadFrame } from '../highway.ts';
 import { hit, hitRoll, repair, tooInjured, applyBurst, stepDamage } from '../damage.ts';
 import { rolling, tripCheck, stepRoll } from '../roll.ts';
-import { isTipping, stepTipping, tipSave } from '../physics/tip.ts';
+import { isTipping, stepTipping, tipEase, tipSave } from '../physics/tip.ts';
 import { LEVEL } from "../world/state.ts";
 import { applyGround } from "../world/wear.ts";
 import { clampWorld } from "../world/crossings.ts";
@@ -288,7 +288,8 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   else {
     // (up on two wheels it eases the steering and lifts, as a driver would: physics/tip.ts)
     // (its use and weight, the engine fading dry - game/fuel.ts)
-    const input = fuelStep(car, heldInput(entry, isTipping(car) ? tipSave(want) : want, held), dt);
+    const input = fuelStep(car, heldInput(entry,
+      isTipping(car) ? tipSave(want) : tipEase(car, want, entry.drv.traits.skill), held), dt);
     brake = input.brake;
     // (a two-speed box's AI takes low when bogged or slow on a steep climb - physics/lowrange.ts)
     stepAIRange(car, input.throttle, carSurfMu(car), dt);

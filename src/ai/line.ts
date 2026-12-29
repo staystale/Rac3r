@@ -29,6 +29,7 @@ import type { LineCtx } from "./lineLimits.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { brakeReach } from "./planBrake.ts";
+import { tipCapOf } from "./tipplan.ts";
 import { airFlags } from "./airSpan.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
@@ -616,19 +617,22 @@ function tyreGrips(path: Path, tyre: Parameters<typeof tyreGripOn>[0]): Float64A
 }
 
 export function profileOf(
-  path: Path, spec: AiCar["spec"], main?: Path, kBo?: number, paceK = 1,
+  path: Path, spec: AiCar["spec"], main?: Path, kBo?: number, paceK = 1, tipShare?: number,
 ): SpeedProfile {
   const { id: carId, gripG, brakeG } = carGrip(spec);
   const { kCorner, kBrake } = planGrips(spec, kBo, paceK);
+  // (?rollsense: the corners planned under the car's tip point - ai/tipplan.ts)
+  const tipAy = tipCapOf(spec as never, tipShare);
   // (?wideline on a circuit, ?aityres on any road: the plan reads whatever tyre is fitted, per
   // surface - tyreGrips)
   const tyre = (FIX.wideline && path.closed) || FIX.aityres ? spec.tyre : null,
-    key = carId + ':' + kCorner + ':' + kBrake + (tyre ? ':' + tyre.id + ':' + gripG : '');
+    key = carId + ':' + kCorner + ':' + kBrake + (tyre ? ':' + tyre.id + ':' + gripG : '')
+      + (tipAy ? ':t' + tipAy.toFixed(1) : '');
   if (path.wetEpoch !== groundEpoch() || !path.muPlan) regripPath(path);
   if (path.prof[key]) return path.prof[key];
   // (the patches planned by their share - ai/patchPlan.ts)
   return path.prof[key] = planSpeeds(path, spec, main, paceK,
-    { kCorner, kBrake, gripG, brakeG }, tyre ? tyreGrips(path, tyre) : path.muPlan!);
+    { kCorner, kBrake, gripG, brakeG, tipAy }, tyre ? tyreGrips(path, tyre) : path.muPlan!);
 }
 
 /**
@@ -670,10 +674,13 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
     speed[i] = Math.min(95, Math.sqrt(steady));
   }
   boostHairpins(path, speed, paceK, grips);
+  // (?rollsense: no corner planned past the sideways g the car lifts at, in its driver's share)
+  if (plans.tipAy) for (let i = 0; i < count; i++)
+    speed[i] = Math.min(speed[i], Math.sqrt(plans.tipAy * pts[i].R));
   // (a branch ends on its main line's speed; an open MAIN line - the highway's - has no rejoin)
   if (!path.closed && main && main !== path)
     speed[count - 1] = Math.min(speed[count - 1],
-      profileOf(main, spec, undefined, undefined, paceK)[path.rejoin!]);
+      profileOf(main, spec, undefined, undefined, paceK, undefined)[path.rejoin!]);
   // (over a kicker's flight the brakes do nothing - no braking credited there)
   const air = airFlags(pts, LEVEL.bumps);
   brakePass(path, speed, plans, grips, air);

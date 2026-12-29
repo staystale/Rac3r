@@ -19,6 +19,7 @@ import { spreadLap } from "./driverJoker.ts";
 import { plannedStopLap } from "./driverPits.ts";
 import { aiTraits } from "./traits.ts";
 import { foldedTraits } from "./cornerpace.ts";
+import { tipShareOf } from "./tipplan.ts";
 import { branchesOf, looseBandOf, racingLine } from "./line.ts";
 import { createAttackSteps, createRaceMoves } from "./racecraft.ts";
 import { createHandbrakeStep, createSlideStep } from "./driverSteps.ts";
@@ -36,7 +37,9 @@ import type {
 // length }. Other cars may carry _jokers (jokers taken) for the joker tactics.
 export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   // (?cornerpace: the rank's corner gain, on a dry circuit)
-  const traits = foldedTraits(level, plainTraits);
+  const folded = foldedTraits(level, plainTraits), share = tipShareOf(folded.skill);
+  // (?rollsense: its corners planned at a share of its car's tip point - ai/tipplan.ts)
+  const traits = share === undefined ? folded : { ...folded, tipShare: share };
   // ONE AI (passed 11-04): the endless highway has no closed lap - its line is its lanes' middle,
   // made again as the road grows (ai/roadLine.ts), and it has no branches (cast: an endless Level
   // is the highway's level, whose road fields ai/types.ts HighwayLevel describes) (! : racingLine

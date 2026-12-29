@@ -24,6 +24,7 @@ import {
 } from '../story/challenge.ts';
 import { lineFor, setTalk } from '../story/chaltalk.ts';
 import { challengeField } from '../story/challengefield.ts';
+import { challengeStyles, styleWords } from '../story/packstyle.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import {
@@ -216,6 +217,7 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   const version = type.events.length ? undefined : streetChallengeOf(def, save,
     clockNow().hour);
   const reason = carReason(type, def, car), rival = field.front.pool?.[0] ?? car.carId;
+  const styles = challengeStyles(type.slug, def.rank);
   const isFirst = !Object.values(save.challenges ?? {}).some((each) => each.won);
   const again = (more: boolean) => {
     const now = carToDrive();
@@ -225,7 +227,8 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   showOneCard(menu, { name: 'CHALLENGE · ' + def.rank, line: isFirst ? FIRST_LINE
     : LINES[def.slug], rows: [rowOf(event, version)],
   grid: { entry: bracketWords(event).toUpperCase(), cars: def.rivals + 1,
-    rivals: fieldWords(def) },
+    rivals: fieldWords(def),
+    ...(styles.length ? { style: styleWords(styles) } : {}) },
   rival: (panel) => addRivalCar(menu, panel, { ...car, id: 'rival', carId: rival },
     def.names.join(' · '), field.front.liveries?.[0] && { ...field.front.liveries[0],
       num: field.nums[0] }),
@@ -255,7 +258,8 @@ function fieldOf(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedC
     yours: String(storyDress(menu, car.carId, car.id)?.paint || stockPaint(car.carId).paint),
     isNumbered: !(FIX.hwnonum && !isOrganised(level ?? { id: STREET_LEVEL, endless: true })),
     ground: type.events.length ? groundOf(event) : 'tarmac',
-    pool: type.events.length ? poolOf(event) : undefined });
+    pool: type.events.length ? poolOf(event) : undefined,
+    styles: challengeStyles(type.slug, def.rank) });
 }
 
 /** What a start needs. */

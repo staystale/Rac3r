@@ -14,6 +14,22 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'packstyle', added: '2026-12-28', name: 'Pack styles (?packstyle=1)',
+    where: 'Story link + &packstyle=1: EVENTS > a styled event card, a STYLE line under RIVALS',
+    try: 'Read the STYLE line (DIRTY +2, QUICK +1 ...; it climbs with your rep) and race it: '
+      + 'DIRTY blocks and leans, NERVOUS runs wide and locks up, CLEAN leaves room, QUICK '
+      + 'brakes later. No STYLE line on an event without one; the old +1 DIRTY words are gone.',
+    wrong: 'A rival braking less for a car ahead, the style on the wrong event, a word split over '
+      + 'two lines, the style felt as one driver only.' },
+  { id: 'rollsense', added: '2026-12-28', name: 'Rolling: drivers know their car (?rollsense=1)',
+    where: 'The AI link + &rollsense=1: Test mode, VS AI with an estate, RIVALS slider full',
+    try: 'Race an estate field (3 laps). Rivals take corners a little slower in the tall estate, '
+      + 'ease the throttle and wheel as a corner pulls them to two wheels, and few go over. With '
+      + 'SUSPENSION levels on your car it is harder to lift; at 70 mph and full lock no estate '
+      + 'goes over.',
+    wrong: 'Rivals rolling on a plain corner with nothing touching, rivals crawling in corners, '
+      + 'a low car that cannot be rolled by a bad landing or a hard flick, a lorry or bus '
+      + 'tipping at a different speed than before.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
@@ -772,27 +788,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
       + 'as before.',
     wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
-  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
-    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
-    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
-      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
-      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. The '
-      + 'outside of the home is as it always was.',
-    wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
-      + 'Story, a name cut short on a plaque, a slow home.' },
-  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
-    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
-    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
-      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
-      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
-      + 'results show no place, and REP takes only what you had.',
-    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
-      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
-  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
-    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
-    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
-      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
-      + 'with what you won. START AGAIN keeps your licences.',
-    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
-      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
 ];

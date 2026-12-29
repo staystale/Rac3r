@@ -182,13 +182,48 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
 // and the contact rose: tools/scratch/_aibase.mjs, 4 seeds)
 const SIDE_GAP = 2.4;
 
+// ?packstyle lean: the room beyond the other car, m, under which a driver never leans on it (a
+// wall, a deck edge), and how far the other's heading may be off its travel before it is spun, rad
+const LEAN_EDGE_M = 2.5, LEAN_SLIP_RAD = 0.5;
+// at lean 1 the middles are the car's width and this apart (paint on paint, m), and the move over
+// to restore the room is this share shorter
+const LEAN_PAINT_M = 0.05, LEAN_HOLD = 0.5;
+
+/**
+ * The lean a driver uses on one car alongside: its own (traits.lean, ?packstyle), none for a car
+ * that is stopped, slow, spinning, off the road or has a wall or an edge close behind it.
+ * @param drv the driver
+ * @param env the cars' environment (my speed, line, edge)
+ * @param other the car alongside
+ * @param seen where it is: m across my path, m/s along my way, whether it is halted
+ * @param seen.otherLat m across my path
+ * @param seen.vAlong m/s along my way
+ * @param seen.halted stopped or stranded
+ * @returns 0..1
+ */
+function leanOn(drv: Drv, env: CarsEnv, other: AiCar | undefined, seen: { otherLat: number;
+  vAlong: number; halted: boolean }): number {
+  const lean = drv.traits.lean ?? 0;
+  if (!lean || !other || seen.halted) return 0;
+  const side = Math.sign(seen.otherLat - env.myLat) || 1, offset = env.lineOff + seen.otherLat;
+  let slip = Math.abs(Math.atan2(other.vy, other.vx) - other.heading) % (2 * Math.PI);
+  if (slip > Math.PI) slip = 2 * Math.PI - slip;
+  const isRacing = env.speed > 8 && seen.vAlong > 0.6 * env.speed && slip < LEAN_SLIP_RAD;
+  const isOnRoad = Math.abs(offset) <= env.latLim + 0.5;
+  return isRacing && isOnRoad && env.latLim - side * offset > LEAN_EDGE_M ? lean : 0;
+}
+
 /** A car alongside (or just behind): remember its place and keep a gap from it. */
 export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, otherLat: number,
-    vAlong: number, halted = false) {
+    vAlong: number, halted = false, other?: AiCar) {
   const { latT, startK, myLat } = env;
   if (fwd > -2.5) acc.side = acc.side || Math.sign(otherLat - myLat);
   acc.alg.push(otherLat);
-  const gapA = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits);
+  const lean = leanOn(drv, env, other, { otherLat, vAlong, halted });
+  // (the room kept down to paint on paint at lean 1; the move over to restore it, held longer)
+  const wanted = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits);
+  const gapA = wanted - lean * Math.max(0, wanted - (env.car.spec.wid + LEAN_PAINT_M));
+  const moveOver = 1 - LEAN_HOLD * lean;
   // who OWNS THE LINE (passed 11-04; owner: "if a car has the lead (half a car) over another car
   // they have the priority on racing line and the car behind even if it's side by side still
   // yields to it")
@@ -212,7 +247,7 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   if (Math.abs(otherLat - myLat) < gapA) {
     acc.conflict = true;
     acc.dodgeT = myLat + Math.sign(myLat - otherLat || 1) * (
-        gapA - Math.abs(otherLat - myLat)) - latT;
+        gapA - Math.abs(otherLat - myLat)) * moveOver - latT;
   }
 }
 
@@ -560,7 +595,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     capFor(acc, headwayCap(traits, env, other, { fwd, otherLat, vAlong, pathH: point.h, halted }),
       'headway');
     reactTo(drv, acc, [env, envO], { fwd, otherLat, vAlong, closeIdx, attacked: !!attacked,
-      halted });
+      halted, other });
   }
   // (going round a stopped car on my side - ai/hazards.ts)
   hazardStep(car, acc, seen, { myLat, latT });
@@ -601,7 +636,7 @@ function passingOncoming(drv: Drv, env: CarsEnv, otherLat: number, vAlong: numbe
  */
 function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd: number;
   otherLat: number;
-  vAlong: number; closeIdx: number; attacked: boolean; halted: boolean }) {
+  vAlong: number; closeIdx: number; attacked: boolean; halted: boolean; other?: AiCar }) {
   const { traits } = drv, [env, envO] = envs, { speed, myLat, latT } = env;
   const { fwd, otherLat, vAlong, closeIdx, attacked, halted } = seenAs;
   if (attacked) { attackedCar(drv, acc, env, fwd, otherLat, vAlong); return; }
@@ -615,7 +650,7 @@ function reactTo(drv: Drv, acc: CarsAcc, envs: [CarsEnv, CarsEnv], seenAs: { fwd
       followAhead(drv, acc, envO, fwd, otherLat, vAlong, closeIdx);
     }
   } else if (fwd > -4) {
-    alongsideCar(drv, acc, env, fwd, otherLat, vAlong, halted);
+    alongsideCar(drv, acc, env, fwd, otherLat, vAlong, halted, seenAs.other);
   } else if (!acc.conflict && traits.defence > 0.5 && vAlong > speed + 0.5 && fwd > -14) {
     acc.dodgeT = Math.max(-1.2, Math.min(1.2, (otherLat - latT) * 0.5)) * traits.defence;
   }
