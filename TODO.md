@@ -5,7 +5,7 @@
 **Being built now**
 1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
 2. Calmer first corners (n45-firstcorner2): AI link first
-3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes
+3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes. HELD until the low rep races are checked (owner 12-29: "for lower rep events ... upgrade limits aren't too high, otherwise early game players won't be able to compete ... not low rep races with no limits"; some upgrades that make a race easier are fine; tools/scratch/_earlylimits.mjs)
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
 6. Home sounds, ROUND 2 (n52-homesounds): owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in; a couple of different dogs at different volumes, "truly natural and not irritating"; the moat "very repetitive": softly blend between different samples, the same for the other backgrounds. Then how often cars pass each home
@@ -15,7 +15,7 @@
 - Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
 
 **Queued, in this order**
-1. Passing cars at the homes on the link (?homepass is built; phone cost first)
+1. Passing cars at the homes on the link (?homepass is built; phone cost first); a police car now and then at the first three homes, lights and siren (owner 12-29: "annoying but funny")
 2. The limo: picture first; circles the mansion roundabout, barely heard; later leads weddings on the highway
 3. Tyre rack from the DETACHED house up: Test mode's garage floor look
 4. Plan only: copy a Story event into Test mode
