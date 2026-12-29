@@ -9,26 +9,26 @@ export const DRIVER_NAMES: readonly string[] = [
   'Mike Shoomaker', 'Nicky Lowder', 'James Hunk', 'Jacky Stewie', 'Jim Clurk',
   'Graham Hull', 'Juan Fangeo', 'Stirling Mossy', 'Jack Villeneuf', 'Mika Hackinen',
   'Charles Leclaire', 'Lando Norrish', 'Oscar Piastree', 'George Rustle', 'Carlos Saints',
-  'Danny Ricardoh', 'Valtteri Bottoms', 'Sergio Perezz', 'Nico Roseberg', 'Felipe Masser',
-  'Ruben Barichelo', 'David Coultheart', 'Eddie Irving', 'Mark Webba', 'Gilles Villenoov',
-  'Emmo Fittipaldo', 'Mario Andretty', 'Jochen Rint', 'Nelson Picket', 'Alex Albone',
-  'Yuki Tsunami', 'Pierre Gasley',
+  'Danny Ricardoh', 'Valtteri Bottoms', 'Sergio Pears', 'Nico Roseberg', 'Felipe Masser',
+  'Ruben Barichelo', 'David Coultheart', 'Eddie Irving', 'Mark Webbed', 'Gilles Villenoov',
+  'Emmo Fittipaldo', 'Mario Andretty', 'Jochen Rinsed', 'Nelson Picket', 'Alex Albone',
+  'Yuki Tsunami', 'Pierre Gasleak',
   // rally
   'Sebastien Lobe', 'Sebastien Oggier', 'Colin McRay', 'Tommy Mackinen', 'Marcus Grunholm',
-  'Petter Soulberg', 'Walter Roll', 'Ari Vatanna', 'Juha Kankunen', 'Hannu Mickola',
+  'Petter Soulberg', 'Walter Roll', 'Ari Vatanhat', 'Juha Cancanen', 'Hannu Pepsicola',
   'Kalle Rovanpear', 'Ott Tankard', 'Thierry Newville', 'Elfin Evans', 'Kris Meeky',
-  'Craig Brean', 'Henri Toyvonen', 'Stig Blomquist', 'Michele Mooton', 'Didier Oriole',
-  'Mads Ostburg',
+  'Craig Breezy', 'Henri Toyvonen', 'Stig Bloomquilt', 'Michele Mooton', 'Didier Oriole',
+  'Mads Toastburg',
   // touring cars
   'Andy Pryalks', 'Jason Platter', 'Colin Turkeyton', 'Matt Kneel', 'Gordon Sheddon',
-  'Alain Menue', 'Frank Beela', 'Rickard Riddle', 'Gabriele Tarkini',
+  'Alain Menue', 'Frank Beela', 'Rickard Riddle', 'Gabriele Tortini',
   // nascar
-  'Dale Earnheart', 'Jeff Gordan', 'Richard Petti', 'Jimmy Johnston', 'Kyle Bushel',
-  'Tony Stuart', 'Danica Patriot', 'Denny Hamlyne', 'Kevin Harvest', 'Chace Elliotte',
+  'Dale Earnhardly', 'Jeff Gorgon', 'Rich Petticoat', 'Jimmy Johnsock', 'Kyle Bushel',
+  'Tony Stewpot', 'Danica Patriot', 'Denny Hamlyne', 'Kevin Harvest', 'Chace Elliotte',
   'Darrell Waltrap', 'Cale Yarbrowser', 'A J Foit',
   // rallycross
-  'Johan Kristofson', 'Timmy Handsen', 'Mattias Extrom', 'Liam Dorran', 'Ken Bloke',
-  'Andreas Bakerud',
+  'Johan Crispyson', 'Timmy Handsen', 'Mattias Extreme', 'Liam Doorman', 'Ken Bloke',
+  'Andreas Bakedbun',
 ];
 
 // THE STREET RACERS' NAMES (?streetraces): everyday made-up names for the people who race on the
@@ -36,15 +36,15 @@ export const DRIVER_NAMES: readonly string[] = [
 // letters each.
 export const STREET_NAMES: readonly string[] = [
   'Dazza Mullins', 'Big Terry', 'Shaz Peacock', 'Kev Thornley', 'Gaz Bellamy', 'Trace Holloway',
-  'Baz Pickford', 'Mandy Rudge', 'Lee Cartwright', 'Dean Fogarty', 'Stu Whitlock', 'Jodie Marsh',
+  'Baz Pickford', 'Mandy Rudge', 'Lee Cartwright', 'Dean Fogarty', 'Stu Whitlock', 'Jodie Mallow',
   'Nobby Clarke', 'Wayne Tuckett', 'Kerry Bagshaw', 'Ricky Dunmore', 'Tina Ashworth',
-  'Craig Pollard', 'Sandra Fitch', 'Mick Hardcastle', 'Donna Sparks', 'Gavin Pratt',
-  'Hayley Brook', 'Pete Cullen', 'Lorraine Webb', 'Spud Murphy', 'Cheryl Dunne', 'Jimbo Hale',
+  'Craig Bollard', 'Sandra Fitch', 'Mick Hardcastle', 'Donna Sparks', 'Gavin Pratt',
+  'Hayley Brook', 'Pete Colander', 'Lorraine Webb', 'Spud Murphy', 'Cheryl Dunne', 'Jimbo Hale',
   'Bernie Kowal', 'Natalie Frost', 'Fraser Boyce', 'Ollie Garside', 'Tasha Greene',
   'Rhys Penhale', 'Sunita Rao', 'Marcus Dube', 'Keeley Moss', 'Terry Nuttall', 'Abbie Rowe',
   'Joe Pennywell', 'Mo Hussain', 'Chelsea Platt', 'Darren Yeo', 'Bethan Pugh', 'Callum Reid',
   'Nia Tregear', 'Paddy Quinlan', 'Jas Dhillon', 'Ellie Hartnell', 'Colin Spratt',
-  'Gemma Tolley', 'Aled Gethin', 'Fiona Maddox', 'Barry Entwistle', 'Kasia Nowak', 'Rob Gillan',
+  'Gemma Tolley', 'Aled Gethin', 'Fiona Paddocks', 'Barry Entwistle', 'Kasia Nowak', 'Rob Gillan',
   'Leanne Voss', 'Tommo Bright', 'Priya Nair', 'Sid Tanner', 'Bex Hollis', 'Jon Larkin',
-  'Maz Kettle', 'Dougie Fyfe', 'Wendy Cope', 'Ian Rawlins', 'Zoe Ingham', 'Les Parkes',
+  'Maz Kettle', 'Dougie Fyfe', 'Wendy Copper', 'Ian Rawlins', 'Zoe Ingham', 'Les Parkes',
 ];
