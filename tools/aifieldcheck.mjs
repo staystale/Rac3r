@@ -86,7 +86,7 @@ const makeEntry = (i) => {
 for (let i = 0; i < N; i++) field.push(makeEntry(i));
 const { makeOpening } = await import('./lib/opening.mjs');
 const OPEN = process.env.OPENING ? makeOpening({ lab: L, field, make: makeEntry, step, startDist: L.querySubtrack(sub, sp.x, sp.y).trackDist }) : null;
-let lead1Order = null, driveMs = 0; const wall0 = performance.now();
+let lead1Order = null, driveMs = 0, exitSeen = null; const wall0 = performance.now();
 // PUT-BACKS as the game's (game/ai.ts aiReset, behind): RESET_BACK m behind where the car was last
 // on the road, out of any stretch under the track, on the road's edge on its side, nose turned back
 // toward the road (the middle of RESET_ANG: no Math.random, the run stays repeatable), stepped back
@@ -215,6 +215,8 @@ while (t < 200 + LAPS * 120) {
   wasTouch = nowTouch; nowTouch = new Set();
   t += PHYSICS_STEP_SECONDS;
   OPEN?.tick(t);
+  // (UNTIL=c2: 20 s after the first car leaves the opening - a long lap, only its start wanted)
+  if (OPEN && process.env.UNTIL === 'c2') { if (exitSeen === null && field.some((f) => f.prog >= OPEN.exitDist)) exitSeen = t; if (exitSeen !== null && t > exitSeen + 20) break; }
   if (OPEN && process.env.UNTIL === 'lead1' && field.some((f) => f.prog >= total)) { lead1Order = OPEN.order(); break; }
   // overtakes: the running order by progress, once a second
   if (Math.abs(t % 1) < PHYSICS_STEP_SECONDS && t > 5) { const o = field.map((f, i) => [f.prog, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).join(','); if (order && o !== order) { const A = order.split(','), B = o.split(','); for (let k = 0; k < N; k++) if (A[k] !== B[k]) { overtakes++; break; } } order = o; }

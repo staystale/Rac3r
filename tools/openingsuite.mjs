@@ -23,7 +23,7 @@ for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS
 const traces = [];
 const runOne = (job) => new Promise((resolve) => {
   const env = { ...process.env, RSEED: String(job.seed), OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
-    UNTIL: LAPS === '1' ? 'lead1' : '' };
+    UNTIL: process.env.UNTIL || (LAPS === '1' ? 'lead1' : '') };
   if (process.env.RANKMIX) delete env.RANKSTOP;
   execFile('node', ['--import', './tools/lib/seedmath.mjs', 'tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
