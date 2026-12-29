@@ -11,7 +11,7 @@ import { CAR_CLASSES, canBeRival, classLabel } from '../carclass.ts';
 import { LEVEL_MAX, LEVEL_MIN, levelsOf } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LIMIT_KEYS } from '../game/testlimits.ts';
-import type { TestLimits } from '../game/testlimits.ts';
+import type { LimitLevels, TestLimits } from '../game/testlimits.ts';
 import { addStatBar, limitsAgainst, viewOf } from './limitbars.ts';
 import type { StatView } from './limitbars.ts';
 import { addButton, addElement } from './widgets.ts';
@@ -68,7 +68,7 @@ export function launchLimits(state: SetupState): { aiPool?: string[]; aiLimits?:
   const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
   const pool = carClass ? [...carClass.cars, ...(carClass.builds || [])] : null;
   const limits = state.limits ? Object.fromEntries(LIMIT_KEYS.map((stat, i) => [stat,
-    state.limits![i]])) as TestLimits : null;
+    state.limits![i]])) as LimitLevels : null;
   const even = FIX.ownlimits && state.even ? { even: true } : {};
   return { ...(pool ? { aiPool: pool } : {}),
     ...(limits ? { aiLimits: { ...limits, ...even } } : {}) };

@@ -7,6 +7,7 @@
 // its SUSPENSION gives it, as a race build does.
 import { LEVEL_MAX, LEVEL_MIN, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
+import type { EventLimit } from '../story/events.ts';
 import { aiLevelsFor, applyAiLevels } from './aiupgrades.ts';
 import type { EventSpec } from './aiupgrades.ts';
 import { aiTraits } from '../ai/traits.ts';
@@ -23,10 +24,13 @@ import type { GameCar } from './state.ts';
 export const LIMIT_KEYS = ['engine', 'body', 'suspension', 'drivetrain'] as const;
 
 /** The highest level of each limited stat, 1 to 10. */
-export type TestLimits = Record<(typeof LIMIT_KEYS)[number], number> & { even?: boolean };
+export type LimitLevels = Record<(typeof LIMIT_KEYS)[number], number>;
+
+/** The setup's limits, and (?ownlimits) whether each rival is held to its car's even pace. */
+export type TestLimits = LimitLevels & { even?: boolean };
 
 // the evened caps, kept (a figure costs a few ms on a phone)
-const EVEN_CAPS = new Map<string, TestLimits>();
+const EVEN_CAPS = new Map<string, LimitLevels>();
 
 /**
  * The limits one rival's car is built to when the field is EVEN PACE (?ownlimits): the setup's
@@ -38,11 +42,11 @@ const EVEN_CAPS = new Map<string, TestLimits>();
  * @returns this car's limits
  */
 export function evenCapsOf(carId: string, limits: TestLimits, pool: readonly string[]):
-  TestLimits {
+  LimitLevels {
   const key = [carId, ...LIMIT_KEYS.map((stat) => limits[stat]), ...pool].join('/');
   const known = EVEN_CAPS.get(key);
   if (known) return known;
-  const caps = Object.fromEntries(LIMIT_KEYS.map((stat) => [stat, limits[stat]]));
+  const caps = Object.fromEntries(LIMIT_KEYS.map((stat) => [stat, limits[stat]])) as EventLimit;
   const figures = pool.map((entry) => {
     const levels = raisedUnder(entry, 'tarmac', caps, Infinity);
     return levels ? figureOf(entry, levels, 'tarmac') : NaN;
@@ -51,7 +55,7 @@ export function evenCapsOf(carId: string, limits: TestLimits, pool: readonly str
   const levels = raisedUnder(carId, 'tarmac', caps, target);
   const stock = stockLevels(carId);
   const own = Object.fromEntries(LIMIT_KEYS.map((stat) => [stat,
-    levels && stock ? Math.max(stock[stat], levels[stat]) : limits[stat]])) as TestLimits;
+    levels && stock ? Math.max(stock[stat], levels[stat]) : limits[stat]])) as LimitLevels;
   EVEN_CAPS.set(key, own);
   return own;
 }
