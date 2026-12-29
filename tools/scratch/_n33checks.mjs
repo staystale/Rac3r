@@ -24,7 +24,7 @@ state.day = day;
 state.live = [{ id: 'o1', brand: 'spum', kind: 'tyre', code: 'S3', param: '', grade: 2, variant: '', value: 2, second: 0, left: 8, length: 8, signedDay: day - 1, spot: 'bonnet', car: 'c1', km: 0, strikes: 0, bonusDue: 0, earned: 0, taken: 0 }];
 state.counter = 1;
 const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
-const first = { v: 1, diff: 'game', money: 3000, rep: 40, licences: ['driving', 'ards'], pick: 'c1', stickers: ['spum'], owned: [{ id: 'c1', carId, condition: 'good', levels: LV, paint: { stickers: { bonnet: 'spum' } } }], done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] }, deals: state };
+const first = { v: 1, diff: 'game', money: 3000, rep: Math.max(40, event.rep + 5), licences: ['driving', 'ards'], pick: 'c1', stickers: ['spum'], owned: [{ id: 'c1', carId, condition: 'good', levels: LV, paint: { stickers: { bonnet: 'spum' } } }], done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] }, deals: state };
 const LINK = SW.map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0&guide=0&noaudio=1';
 const errors = [], notes = [];
 const say = (words) => { notes.push(words); console.log(words); };
