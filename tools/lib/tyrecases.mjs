@@ -122,6 +122,14 @@ export async function openPage(env, size, own) {
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   if (own.test) return page;
+  // (a slow start sometimes shows no menu in time: load the page once more)
+  const isMenuUp = await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first()
+    .waitFor({ state: 'attached', timeout: 60000 }).then(() => true, () => false);
+  if (!isMenuUp) {
+    await page.reload();
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+    await page.waitForTimeout(2500);
+  }
   await tap(page, /^STORY$/, 1000);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(2500);
