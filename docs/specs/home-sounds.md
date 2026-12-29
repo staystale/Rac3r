@@ -20,19 +20,23 @@ BEDS (one place per home and time, built from real recordings of that kind of pl
 - A home's bed is a few pools summed: its place, the game's own wind.wav (three pitches, so the
   caravan and castle winds share the game's wind), crickets at night, the fountain or the moat.
 
-ONE-SHOTS (birds, dogs, voices, doors, mower, gravel, crows, owl, ghosts, water laps and
-trickles, passing cars, police): per kind a gap range in seconds (the game's gap) drawn at random;
-some kinds sometimes cluster (a 1.2 to 4.5 s repeat 25 to 40 % of the time, the same dog), others
-leave a long silence. Every play draws:
-- a take at random from the kind's group, never the same twice running (dogs: a group of a small
-  yappy puppy and a group of a bigger dog, picked at random; ghosts: A, B, C in turn);
-- a level about 8 dB wide (+-4 dB), a pitch +-3 %, a place left or right (+-0.5 to 0.9; a car or
-  the police sweeps across), and a "how far" setting from 0 to 1: low-pass from 14 kHz down to
-  2.8 kHz, up to 6 dB quieter, an echo of 0.15 to 0.35 s up to 30 % (dogs, crows, birds, mower:
-  far; voices, doors, cars: near).
-- Voices are grains of crowd and room talk (90 ms, half reversed, shuffled) kept between 300 and
-  1500 Hz in a small room: no word is understandable; two adults behind a wall at the caravan,
-  quieter at the flat, terraced, semi, none above.
+ONE-SHOTS (dogs, voices, doors, mower, crows, owl, ghosts, odd birds and song, water laps and
+trickles, passing cars, police): per kind a gap range in seconds (the game's gap) drawn at random.
+Recordings are left nearly alone: trimmed, faded, levelled, at most one gentle filter. Every play
+draws: a take at random from the kind's group, never the same twice running; a level about 8 dB wide
+(dogs 10 dB); a pitch of at most 2 %; a place left or right (a car or the police sweeps across);
+and, for the kinds not marked dry, a mild "how far" (a gentle low-pass, a little echo).
+- DOGS: dry, one bark (or a natural pair as recorded), two dogs (a small yappy one, a medium
+  one), 4 takes each, then a long wait of 40 to 120 s. No runs, no groups, no echo.
+- VOICES: real recordings (neighbours heard through a wall, a crowd, a busy room), a plain
+  low-pass at 700, 1000 or 1400 Hz (12 dB/oct, default 1000), no other processing; the level is
+  set on the phone version so that talk sits about 2 dB over the bed (never in front of it);
+  caravan clearest, flat, terraced, semi fainter, none above.
+- BIRDS: a reward that grows with the house: caravan, flat, terraced an odd far chirp at most
+  (and the beds have none), semi a little, detached some (the garden bed), mansion the nicest song,
+  soft.
+- GHOSTS: real wind only (moaning through a door and round a door frame); nothing musical.
+- No footsteps anywhere (the gravel is gone; every bed was checked for transients).
 
 LEVELS: the table is balanced as bed lowest, then birds and insects, then dogs, doors, voices,
 cars on top at the caravan, measured both full range and through a phone speaker filter (high-pass
@@ -92,6 +96,5 @@ siren (assets/sound/rec-siren.wav) through the same Doppler pass, a little under
 The mansion limo, when it exists, uses a quiet car take.
 
 ## Open choices for the owner
-Which owl (A one clean call, "hoo ... hu-hu-hooo"; B isolated single hoots, several takes) and
-which ghost (A graveyard wind moan, B stretched tomb ambience, C stretched slow orchestra); the
-MASTER_DB; whether the garage and rack screens duck the home; mp3 or WAV and the size above.
+Which owl (A one call, "hoo ... hu-hu-hooo"; B single hoots, several takes) and which voice cut
+(700, 1000, 1400 Hz); the MASTER_DB; whether the garage and rack screens duck the home; mp3 or WAV and the size above.
