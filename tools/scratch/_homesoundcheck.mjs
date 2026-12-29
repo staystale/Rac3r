@@ -69,7 +69,7 @@ async function openHome(id, hour) {
   page.on('pageerror', (err) => errors.push(`${id}: ${err}`));
   const shown = id === 'caravan' ? '' : `&homeshow=${id}`;
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&menu=1&story=1&storyhub=1&storybank=1`
-    + `&storymoney=1&homecars=1&homeclock=1&homepass=1&homesounds=1&night=0${shown}`);
+    + `&storymoney=1&homecars=1&homeclock=1&homepass=1${process.env.BASE ? '' : '&homesounds=1'}&night=0${shown}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.mouse.click(WIDTH / 2, HEIGHT / 2);
   await page.waitForTimeout(1500);
@@ -118,6 +118,8 @@ async function watch(page, seconds) {
  * @returns the level
  */
 async function level(page, seconds) {
+  const rain = await page.evaluate(async () => (await import('/src/world/weather.ts')).WEATHER.rain);
+  console.log('  (rain now:', rain, ')');
   await page.evaluate(() => { window.__rms.sum = 0; window.__rms.count = 0; });
   await page.waitForTimeout(seconds * 1000);
   return page.evaluate(() => 10 * Math.log10(window.__rms.sum / Math.max(1, window.__rms.count) + 1e-12));
