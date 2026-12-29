@@ -16,8 +16,8 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   { id: 'packstyle', added: '2026-12-28', name: 'Pack styles (?packstyle=1)',
     where: 'Story link + &packstyle=1: EVENTS > a styled event card, a STYLE line under RIVALS',
-    try: 'Read the STYLE line (DIRTY +2, QUICK +1 ...; it climbs with your rep) and race it: DIRTY blocks and leans, '
-      + 'NERVOUS runs wide and locks up, CLEAN leaves room, QUICK brakes later. No STYLE line '
+    try: 'Read the STYLE line (DIRTY +2, QUICK +1 ...; it climbs with your rep) and race it: '
+      + 'DIRTY blocks and leans, NERVOUS runs wide and locks up, CLEAN leaves room, QUICK brakes later. No STYLE line '
       + 'on an event without one; the old +1 DIRTY words are gone.',
     wrong: 'A rival braking less for a car ahead, the style on the wrong event, a word split over '
       + 'two lines, the style felt as one driver only.' },
