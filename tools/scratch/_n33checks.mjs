@@ -102,8 +102,24 @@ try {
       await tap(/START ROUND 1/, 500);
       await page.waitForFunction(() => window.__game.mode === 'session' && !document.querySelector('#menu')?.innerText, null, { timeout: 180000 }).catch(() => {});
       await page.waitForTimeout(4000);
+      const info = await page.evaluate(async () => {
+        const m = await import('/src/sponsorboards.ts'), level = window.__game.level;
+        const boards = (level.props || []).filter((p) => p.kind === 'board' && (p.signW ?? 0) >= 10);
+        const swapped = boards.filter((p) => m.eventBoardBrand(p, level.id));
+        window.__n33swapped = swapped;
+        return { level: level.id, boards: boards.length, swapped: swapped.length, first: swapped.slice(0, 4).map((p) => [Math.round(p.x), Math.round(p.y), p.sponsor ?? p.label ?? '']) };
+      });
+      say('boards on the track ' + JSON.stringify(info));
+      for (let index = 0; index < Math.min(4, info.swapped); index += 1) {
+        await page.evaluate((pick) => {
+          const board = window.__n33swapped[pick], car = window.__game.car;
+          car.x = board.x; car.y = board.y + 9; car.vx = 0; car.vy = 0;
+        }, index);
+        await page.waitForTimeout(2500);
+        await shot('board-near-' + index);
+      }
       await drive();
-      for (let frame = 0; frame < 14; frame += 1) {
+      for (let frame = 0; frame < 3; frame += 1) {
         await page.waitForTimeout(5000);
         await shot('boards-' + String(frame).padStart(2, '0'));
       }
