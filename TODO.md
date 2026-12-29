@@ -8,7 +8,7 @@
 3. Fairer upgrades (?ownlimits, n46-balance): BUILT and merged, picture sent to the owner 12-29 16:30. Three cars driven: hatch cup 5.7 s to 0.36 s, Big Badge Brawl 12.1 s to 2.4 s. ASKED: go on the AI link? the EVEN PACE button in Test (not asked for: hidden until he wants it)? the cars that do not suit their class (list in the n46 note)? Still wide: both Mortgage series 11.3 %, Sixteen Valve 10.5, Nerd Run 9.6, Big Hatch 9.2, Hot Hatch 7.7
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
-6. Home sounds: 15 demo files SENT to the owner 12-29 16:00, his ear decides (ghost A, B or C; levels; any odd sound); how often cars pass each home is being built (n52-homesounds)
+6. Home sounds, ROUND 2 (n52-homesounds): owner 12-29 heard round 1: birds and backgrounds a bit loud, no muffled talking heard, "the owl sounded awful", "do a bit better on all of it", sample backgrounds combined with the game's own sounds, volumes balanced, another listen before anything goes in. Then how often cars pass each home
 
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
@@ -24,7 +24,7 @@
 - Longer list: QUEUED NEW FEATURES and sections 3 and 4 below
 
 **Waiting for the owner**
-- Home sounds: which stay, which ghost; the flat garage view: as pictured, or zoomed on your cars and widening as you buy more
+- The flat garage view: as pictured, or zoomed on your cars and widening as you buy more
 - Look: tyre rack zoom at the flat; does any pop-up still sound during loading
 - Older open questions: section 5 and the HANDOVER block
 
