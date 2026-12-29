@@ -77,6 +77,7 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   console.log('back on ' + await page.evaluate(() => window.__game.level.id));
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   const taken = new Set(), began = Date.now();
+  let lastLandZoom = -1;
   while (Date.now() - began < 200000) {
     const stats = await page.evaluate(() => ({ ...window.__game.renderer.flyView.stats }));
     if (!stats.phase && taken.size) break;
@@ -84,6 +85,14 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
     const key = stats.phase === 'climb' && zoomNow > 0.28 && zoomNow < 0.45 ? 'yardstick'
       : stats.phase === 'cruise' || stats.phase === 'over' || stats.phase === 'joining'
         ? stats.phase + (stats.phase === 'cruise' ? '' : stats.isCovered ? '-layer' : '-live') : '';
+    // (the landing's zoom crosses 0.28, where the live tiles take over from the sheets)
+    const landKey = stats.phase === 'landing' && zoomNow > 0.2 && zoomNow < 0.4
+      && Math.abs(zoomNow - lastLandZoom) > 0.025 ? 'landing-z' + zoomNow.toFixed(2) : '';
+    if (landKey) {
+      lastLandZoom = zoomNow;
+      writeFileSync(`${OUT}/${TAG}-${level}-${landKey}.png`, await page.screenshot({ type: 'png' }));
+      console.log(`${level} ${landKey}`);
+    }
     if (key && !taken.has(key)) {
       taken.add(key);
       writeFileSync(`${OUT}/${TAG}-${level}-${key}.png`, await page.screenshot({ type: 'png' }));

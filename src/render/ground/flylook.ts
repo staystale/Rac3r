@@ -8,11 +8,37 @@
 // sheet.
 import { paintTexture } from '../textures.ts';
 import type { SurfaceArt } from '../types.ts';
-import type { Zone } from '../../world/types.ts';
+import type { Patch, Zone } from '../../world/types.ts';
 import type { GroundCtx } from './types.ts';
 
 /** What the ground painter reads: set while a fly sheet's field is painted. */
-export const flightLook = { isOn: false, zone: null as Zone | null, artId: '' };
+export const flightLook = { isOn: false, zone: null as Zone | null, artId: '', isHedge: false };
+
+// the share of fields laid with mown bands; the shares of green fields shown as wheat, plough,
+// rapeseed (paint only: the cells and their ground stay as they are)
+const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
+// a hedge square is drawn this share of its side (the hedge reads as one line), and this share
+// of them are left out (gaps); a hedge is the deep green or, this share of hedges, the teal
+const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
+
+/** @returns a steady 0..1 from two places (the same every time) */
+function share(first: number, second: number, salt: number): number {
+  const value = Math.sin(first * 12.9898 + second * 78.233 + salt * 37.719) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+// the share of fields laid with mown bands; the shares of green fields shown as wheat, plough,
+// rapeseed (paint only: the cells and their ground stay as they are)
+const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
+// a hedge square is drawn this share of its side (the hedge reads as one line), and this share
+// of them are left out (gaps); a hedge is the deep green or, this share of hedges, the teal
+const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
+
+/** @returns a steady 0..1 from two places (the same every time) */
+function share(first: number, second: number, salt: number): number {
+  const value = Math.sin(first * 12.9898 + second * 78.233 + salt * 37.719) * 43758.5453;
+  return value - Math.floor(value);
+}
 
 // m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
@@ -89,10 +115,33 @@ function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): v
   }
 }
 
+/** @returns the look a field is shown in: some green fields are shown as wheat, plough or rape */
+function kindShown(zone: Zone, artId: string): string {
+  if (artId !== 'pastureG' && artId !== 'grassLong' && artId !== 'grass') return artId;
+  const roll = share(zone.x, zone.y, 2);
+  if (roll < WHEAT_TO) return 'wheat';
+  if (roll < PLOUGH_TO) return 'plough';
+  return roll < RAPE_TO ? 'rapeseed' : artId;
+}
+
+/**
+ * A hedge square as a fly sheet shows it: thinner, one family of greens a hedge, now and then a
+ * gap; the cells and their bushes are as they were.
+ * @param patch the hedge's bush square
+ * @returns the square to paint, or null for a gap
+ */
+export function flightHedge(patch: Patch): Patch | null {
+  if (share(patch.x, patch.y, 3) < HEDGE_GAPS) return null;
+  const field = (patch as { field?: number }).field ?? 0;
+  const art = share(field, 0, 4) < HEDGE_TEAL ? 'bushTeal' : 'bush';
+  return { ...patch, art, w: patch.w * HEDGE_SIDE, h: patch.h * HEDGE_SIDE };
+}
+
 /** @returns the kind's pattern at a scale, made on first use */
-function patternFor(artId: string, art: SurfaceArt, ppm: number): HTMLCanvasElement {
+function patternFor(artId: string, art: SurfaceArt, ppm: number, isBanded: boolean):
+  HTMLCanvasElement {
   const scale = Math.min(PPM_MOST, Math.max(PPM_LEAST, Math.round(ppm * PPM_STEP) / PPM_STEP));
-  const key = `${artId}|${scale}`, hit = cache.get(key);
+  const key = `${artId}|${scale}|${isBanded}`, hit = cache.get(key);
   if (hit) return hit;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = Math.round(PERIOD_M * scale);
@@ -103,7 +152,8 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number): HTMLCanvasElem
   const marks = document.createElement('canvas');
   marks.width = marks.height = canvas.width;
   paintTexture(marks.getContext('2d')!, PERIOD_M, scale,
-    art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])));
+    art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])
+      && (isBanded || layer[0] !== 'stripes')));
   gfx.globalAlpha = TEXTURE_SHARE;
   gfx.drawImage(marks, 0, 0);
   gfx.globalAlpha = 1;
@@ -145,9 +195,10 @@ function toneCanvas(): HTMLCanvasElement {
  */
 export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
   const { view, PPMz, SURFACE_ART } = groundCtx, zone = flightLook.zone!, ctx = view.ctx;
-  const art = SURFACE_ART[flightLook.artId], ppm = PPMz();
+  const artId = kindShown(zone, flightLook.artId), art = SURFACE_ART[artId], ppm = PPMz();
   if (!art || !(ppm > 0)) return;
-  const picture = patternFor(flightLook.artId, art, ppm);
+  const isBanded = share(zone.x, zone.y, 1) < BANDED_SHARE;
+  const picture = patternFor(artId, art, ppm, isBanded);
   const unit = ppm / (picture.width / PERIOD_M);
   const smooth = ctx.imageSmoothingEnabled;
   ctx.save();

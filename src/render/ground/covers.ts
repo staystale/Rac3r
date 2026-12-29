@@ -13,6 +13,7 @@ import { drawGroundField } from "./fieldpaint.ts";
 import { viewBox } from "./zones.ts";
 import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
+import { flightHedge, flightLook } from "./flylook.ts";
 
 // COVERS — snow, ice and puddles lying ON any surface (LEVEL.covers, lab.ts).
 // Static, so they are painted into the ground tiles. Snow and ice are opaque and use their own
@@ -153,7 +154,9 @@ export function drawPatches(groundCtx: GroundCtx) {
   // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
+      flightLook.isHedge = true;
       for (const patch of cell.bushes) paintPatch(groundCtx, patch);
+      flightLook.isHedge = false;
     });
   }
 }
@@ -162,10 +165,13 @@ export function drawPatches(groundCtx: GroundCtx) {
  * Paints one patch of another surface (a bush: its shadow, volume and leaves) when on screen.
  *
  * @param groundCtx the shared ground painter context
- * @param patch the patch
+ * @param source the patch
  */
-function paintPatch(groundCtx: GroundCtx, patch: Patch) {
+function paintPatch(groundCtx: GroundCtx, source: Patch) {
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
+  // (?flylook: a fly sheet's hedge squares are thinner, one family of greens, with gaps)
+  const patch = flightLook.isOn && flightLook.isHedge ? flightHedge(source) : source;
+  if (!patch) return;
   const ppm = PPMz();
   const reach = Math.max(patch.w, patch.h) / 2;
   if (
