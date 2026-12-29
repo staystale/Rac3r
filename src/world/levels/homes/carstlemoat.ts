@@ -32,6 +32,8 @@ export const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.
 // towers that stand in the front's ditch, and the stretch's own ends) the floor rises to the
 // ground over RAMP_EASE_M m each way, on a straight side (the walls elsewhere are too steep to
 // climb; RESET works anywhere)
+// m: the gatehouse keep's south face (y), where the front bridge's wood begins
+const GATE_FACE_Y = 0.6;
 const RAMP_EASE_M = 18, TOWER_AT_X = 35, TOWER_HALF_M = 5.5, CORNER_MARGIN_M = 3;
 const LOOP_M = 180 + 2 * highY;
 
@@ -218,7 +220,11 @@ const DECK_WIDE_M = 10.6;
  */
 export function crossingsOf(line: Point[]): Crossing[] {
   const across = DECK_WIDE_M / 2;
-  const found: Crossing[] = [{ x: 0, y: RING.south, halfX: 3.5, halfY: DITCH.lipM, travel: 'y' }];
+  // the gatehouse's bridge: from the gate's own foot (the keep's south face) to the front lip, so
+  // no lawn lies between the wood and the gate
+  const gateEnd = RING.south + DITCH.lipM;
+  const found: Crossing[] = [{ x: 0, y: (GATE_FACE_Y + gateEnd) / 2, halfX: 3.5,
+    halfY: (gateEnd - GATE_FACE_Y) / 2, travel: 'y' }];
   const count = line.length;
   const inside = (pointX: number, pointY: number) => Math.abs(pointX) < RING.halfX
     && pointY > RING.north && pointY < RING.south;
