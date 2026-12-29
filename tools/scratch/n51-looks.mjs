@@ -50,7 +50,9 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1${QUERY}&level=${level}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text().slice(0, 300)); });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 })
+    .catch((err) => { console.log('NO MENU ' + err.message + ' ERRORS ' + errors.join(' | ')); throw err; });
   await page.waitForFunction(() => {
     const bar = document.getElementById('bootbar');
     return !bar || bar.className === 'gone';
