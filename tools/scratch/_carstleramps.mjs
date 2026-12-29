@@ -36,13 +36,14 @@ const RAMPS = await page.evaluate(async (runUp) => {
   });
 }, Number(process.env.RUNUP || 0));
 console.log('ramps', JSON.stringify(RAMPS));
-for (const mode of ['dry', 'rain']) {
+for (const mode of process.env.WET ? ['rain'] : ['dry', 'rain'].slice(0, process.env.DRYONLY ? 1 : 2)) {
   if (mode !== 'dry') {
     await page.evaluate(([levelId, weather]) => window.__game.launch(levelId, 'hatch-rwd',
       { ai: 0, weather: { mode: weather, season: 2, seed: 3 }, time: 12 }), [id, mode]);
     await page.waitForTimeout(3000);
   }
-  for (const kmh of [0, 7]) for (const [label, sx, sy, head, axis, line] of RAMPS) {
+  for (const kmh of process.env.KMH ? [Number(process.env.KMH)] : [0, 7]) {
+    for (const [label, sx, sy, head, axis, line] of RAMPS.slice(0, Number(process.env.ONLY || 99))) {
     const out = await page.evaluate(async ([px, py, heading, speed, along, middle, TRACE, NOSTEER]) => {
       const terrain = await import('/src/world/terrain.ts');
       const game = window.__game, car = game.car;
@@ -85,6 +86,7 @@ for (const mode of ['dry', 'rain']) {
       });
     }, [sx, sy, head, kmh, axis, line, TRACE, NOSTEER]);
     console.log(mode, kmh, 'km/h', label, JSON.stringify(out));
+    }
   }
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
