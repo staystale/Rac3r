@@ -95,6 +95,11 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await tap('CIRCUITS');
   await page.locator('#menu button.card').first().click();
   await page.waitForTimeout(900);
+  // (a track with layouts asks first)
+  if (await page.evaluate(() => /CHOOSE A LAYOUT/.test(document.getElementById('menu').innerText))) {
+    await page.locator('#menu button.card').first().click();
+    await page.waitForTimeout(900);
+  }
   await tap('VS AI');
   const tag = `${width}x${height}`;
   await shootPane(page, `${tag}-1-untouched`);
@@ -131,6 +136,11 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await tap('CIRCUITS');
   await page.locator('#menu button.card').first().click();
   await page.waitForTimeout(900);
+  // (a track with layouts asks first)
+  if (await page.evaluate(() => /CHOOSE A LAYOUT/.test(document.getElementById('menu').innerText))) {
+    await page.locator('#menu button.card').first().click();
+    await page.waitForTimeout(900);
+  }
   await tap('VS AI');
   await shootPane(page, `${tag}-3-over`);
   await checkRows(page, tag + ' over');
