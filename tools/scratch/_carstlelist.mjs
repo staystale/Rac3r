@@ -42,6 +42,9 @@ for (const [name, save] of Object.entries(STATES)) {
   const names = await page.evaluate(() => [...document.querySelectorAll('#menu button, #menu .card, #menu .track')]
     .map((el) => el.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)).filter((text) => /CARSTLE/i.test(text)));
   console.log(name, 'carstle cards', JSON.stringify(names));
+  await page.locator('#menu', { hasText: /THE CARSTLE/ }).locator('text=/THE CARSTLE/').first()
+    .scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}${name}-list.png` });
   await context.close();
 }
