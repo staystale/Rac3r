@@ -76,7 +76,8 @@ async function startEvent(page, pick) {
       }
     }, 20);
     const car = save.owned[0];
-    const menu = { root: document.createElement('div'), api: { launch: window.__game.launch } };
+    const menu = { root: document.createElement('div'), api: { launch: window.__game.launch },
+      profile: { livery: {}, levels: {}, tyres: {}, active: 'hatch-rwd' } };
     const started = startRound(menu, event, car);
     return { event: event.id, kind: event.kind, rep: event.rep, rivals: event.rivals,
       venue: event.venues[0], started };
