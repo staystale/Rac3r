@@ -19,7 +19,9 @@ const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
 // the tone: m across its repeat, px a metre of it, blotches in it, and their radii (m) and
 // strongest alpha
 const TONE_M = 512, TONE_PPM = 0.5, TONE_BLOTCHES = 34, TONE_R_LEAST = 110, TONE_R_MORE = 150;
-const TONE_ALPHA = 0.1;
+const TONE_ALPHA = 0.08;
+// the share of the game texture's own stripes and speckle that is laid down
+const TEXTURE_SHARE = 0.5;
 // the layers of the game's textures a pattern takes (the blades are too fine from up here)
 const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
 // m between a ploughed field's furrows and between a crop's drill rows; the tramlines' gap
@@ -97,7 +99,14 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number): HTMLCanvasElem
   const gfx = canvas.getContext('2d')!;
   gfx.fillStyle = art.base;
   gfx.fillRect(0, 0, canvas.width, canvas.height);
-  paintTexture(gfx, PERIOD_M, scale, art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])));
+  // (the texture's own marks at half strength: from up here the circuits' grass is nearly flat)
+  const marks = document.createElement('canvas');
+  marks.width = marks.height = canvas.width;
+  paintTexture(marks.getContext('2d')!, PERIOD_M, scale,
+    art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])));
+  gfx.globalAlpha = TEXTURE_SHARE;
+  gfx.drawImage(marks, 0, 0);
+  gfx.globalAlpha = 1;
   kindMarks(gfx, artId, scale);
   if (cache.size >= CACHE_MOST) cache.delete(cache.keys().next().value!);
   cache.set(key, canvas);
