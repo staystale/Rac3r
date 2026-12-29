@@ -9,6 +9,7 @@ import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
+import { backOf, carePush } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -49,6 +50,8 @@ const startsNow = (state: { goT?: number; t: number; heldT?: number }, speed: nu
 // corner 30-90 % -> 60-100 %; and sat behind
 // a car it PUSHES HARDER, up to HARDER faster the longer it is held.
 const HARDER = 0.03, HARDER_T = 4;
+// ?firstcorner: the backing off over which a driver starts no attack (ai/firstcorner.ts)
+const NO_DIVE_BACK = 0.3;
 
 /** Finds the car place on its path (and counts laps) from where it was last time. */
 export function advance(drv: Drv, car: AiCar) {
@@ -268,9 +271,9 @@ export function battleStep(drv: Drv, car: AiCar, others: AiCar[]) {
   // BATTLING (requirement: scrabbling for victory): a car within 25 m -> push a little harder, and
   // err a little more
   state.pushing = others.some((other) => Math.hypot(other.x - car.x, other.y - car.y) < 25);
-  return (state.pushing ? 1 + 0.02 * traits.aggression : 1) * (
+  return carePush(backOf(state), (state.pushing ? 1 + 0.02 * traits.aggression : 1) * (
       state.atk ? 1 + 0.02 * traits.aggression : 1) * (
-      1 + HARDER * Math.min(1, (state.behindT || 0) / HARDER_T));
+      1 + HARDER * Math.min(1, (state.behindT || 0) / HARDER_T)));
 }
 
 /**
@@ -302,7 +305,8 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   const nxt = attack.scanCorners(lead, nearIdx, dt);
   const { cur, nextCorner, nextDist } = nxt;
   attack.endAttack(car, nearIdx, cur);
-  attack.startAttack(lead, nxt, speed, lineOff, latLim);
+  // (?firstcorner: no dive for a gap while backing off - ai/firstcorner.ts)
+  if (backOf(state) <= NO_DIVE_BACK) attack.startAttack(lead, nxt, speed, lineOff, latLim);
   moves.towPass(car, lead, nxt, lineOff, latLim,
       pts[idx(nearIdx + Math.round(80 / path.sp))].turn);
   vMul = moves.yieldRoom(side, nxt, vMul);

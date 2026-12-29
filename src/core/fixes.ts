@@ -757,8 +757,7 @@ export const FIX = {
   // ?topthree=1 (owner 12-27; with ?trophyset): only a podium finish lights and counts a trophy
   topthree: atLoad('topthree'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
-  // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
-  // classes and the tow table are as before
+  // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, as before
   cars26: atLoad('cars26'),
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
@@ -782,8 +781,7 @@ export const FIX = {
   fairtouch: atLoad('fairtouch'),
   // ?awaypause=1: the page left during a drive pauses the game as || does (game/comeback.ts)
   awaypause: atLoad('awaypause'),
-  // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
-  // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
+  // ?cornerpace=1 (owner 12-28; career ramp): from SEMI-PRO up the AI plans nearer its car's limit
   cornerpace: atLoad('cornerpace'),
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
@@ -797,4 +795,6 @@ export const FIX = {
   rollsense: atLoad('rollsense'),
   // ?racereport=1 (needs ?report=1): the results post also holds the race's rolls, spins, laps
   racereport: atLoad('racereport'),
+  // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take corner 1 with care
+  firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
 };

@@ -19,6 +19,7 @@ import { headwayCap, passRoomOf } from "./headway.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
+import { careClear, careGap, careLook, careSide } from "./firstcorner.ts";
 import { carsInView } from "./sight.ts";
 import { boxedCap } from "./hairpinFollow.ts";
 import { holdBehind, type FollowHold } from "./liftFirst.ts";
@@ -30,10 +31,9 @@ import type { SeenCar } from "./gapPick.ts";
 // FLAVOUR (the user's "drift and stuff"), not pace. A heading-error trigger fired ~never. m past
 // the usual edge allowed to get round a car / a slow or stopped one
 const WIDE = +(debugValue("WIDE") ?? 0.8), WIDE_SLOW = 2.5;
-// m more room alongside a car while easing from the grid lane onto the line
-const START_GAP = 1.3;
-// m/s under the leading car's speed a car giving way to it drops to (alongsideCar)
-const YIELD_V = 0.5;
+// m more room alongside a car while easing from the grid lane onto the line, and m/s under the
+// leading car's speed a car giving way to it drops to (alongsideCar)
+const START_GAP = 1.3, YIELD_V = 0.5;
 
 /** The path index nearest to a car, searched from 16 m behind to just past it. */
 export function closestPathIdx(drv: Drv, env: CarsEnv, other: AiCar, fwd: number) {
@@ -221,7 +221,8 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   acc.alg.push(otherLat);
   const lean = leanOn(drv, env, other, { otherLat, vAlong, halted });
   // (the room kept down to paint on paint at lean 1; the move over to restore it, held longer)
-  const wanted = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits);
+  const wanted = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits)
+    + careSide(drv.state, startK, START_GAP);
   const gapA = wanted - lean * Math.max(0, wanted - (env.car.spec.wid + LEAN_PAINT_M));
   const moveOver = 1 - LEAN_HOLD * lean;
   // who OWNS THE LINE (passed 11-04; owner: "if a car has the lead (half a car) over another car
@@ -544,16 +545,15 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   const { traits, state } = drv;
   // (an open track driver passes with more room: ai/headway.ts)
   const wider = passRoomOf(traits);
-  const clear = 2.3 - 0.4 * traits.aggression + wider, gapF = (
-      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
+  const clear = 2.3 - 0.4 * traits.aggression + wider + careClear(state), gapF = (
+      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec) * careGap(state)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
     car, path, nearIdx, idx, speed, prec, prof, lineOff, latT, startK, latLim, myLat, clear, gapF
   };
   const byRoad = !!state.roadRead && !!car._hwf;
-  // the s ahead it reads the cars in, by skill (was 1.1 for everyone; ai/dodge.ts)
-  // (the gap spotter's reading, the highway driver's 2.6 .. 3.8 s - ai/gapPick.ts)
-  const look = gapLook(traits.skill);
+  // the s ahead it reads the cars in, by skill (ai/dodge.ts; the highway driver's: ai/gapPick.ts)
+  const look = gapLook(traits.skill) * careLook(state);
   const acc: CarsAcc = {
     dodgeT: 0, followCap: Infinity, conflict: false, lead: null, threat: null, side: 0, alg: []
   };

@@ -788,4 +788,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
       + 'as before.',
     wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
+  { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
+    where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
+    try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '
+      + 'ROOKIE take corner 1 with room: a gap kept, no dives, wider round a spun car. '
+      + 'Experts still take a gap that fits. From corner 2 it is racing.',
+    wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
+      + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
 ];
