@@ -216,7 +216,8 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
       const block = addStatBar(slot, viewFor(state, i, mine ?? ZERO_LEVELS),
         { stat: LIMIT_KEYS[i], level: mine?.[LIMIT_KEYS[i]] ?? 0 });
       // (the words on the right wrap in this narrow pane: they stay against the right edge)
-      (block.firstElementChild!.lastElementChild as HTMLElement).style.textAlign = 'right';
+      const saying = block.firstElementChild!.lastElementChild as HTMLElement;
+      saying.style.cssText += ';flex:1;text-align:right';
     });
   };
   state.ui.lPaint();
