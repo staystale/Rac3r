@@ -18,8 +18,7 @@ import type { AiCar } from './types.ts';
 export interface SeenCar { fwd: number; lat: number; v: number; across: number; along: number;
   dec?: number;   // how fast it slows (m/s/s), as read (ai/dodge.ts readBraking)
   near?: boolean;   // a traffic car moving over to the near side
-  traffic?: boolean;   // a traffic car, not a racer
-  drift?: number }   // its m/s sideways across my path (a car moving over)
+  traffic?: boolean }   // a traffic car, not a racer
 
 /** The near side's option past the lanes (ai/wallShoulder.ts), m off my path: the
  * room's near edge without it, the tarmac's reach, the reach with the verge, the side (+1 / -1),
@@ -376,6 +375,5 @@ export function lineScore(seen: SeenCar[], want: number, mine: { lat: number; ba
 export function seeCar(other: AiCar, fwd: number, lat: number, vAlong: number,
   pathH: number): SeenCar {
   const reach = reachOf(other, pathH);
-  return { fwd, lat, v: vAlong, across: reach.across, along: reach.along,
-    drift: -other.vx * Math.sin(pathH) + other.vy * Math.cos(pathH) };
+  return { fwd, lat, v: vAlong, across: reach.across, along: reach.along };
 }

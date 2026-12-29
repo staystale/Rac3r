@@ -57,7 +57,6 @@ const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 
 // NOPLANGRIP=1: the plan ignores the suspension's grip. TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
 const CARS = process.env.CARS ? process.env.CARS.split(',') : null;
 const LIMITS = process.env.LIMITS ? Object.fromEntries(['engine', 'body', 'suspension', 'drivetrain'].map((stat, at) => [stat, +process.env.LIMITS.split(',')[at]])) : null;
-if (process.env.FCDIAL) globalThis.__FCDIAL = process.env.FCDIAL;
 const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE, TRACE_FULL = !!process.env.TRACEFULL;
 const { rolling, tripCheck, stepRoll, clearPendingRoll } = await import('../src/roll.ts'), { isTipping, stepTipping, tipEase, tipSave } = await import('../src/physics/tip.ts'), { hitRoll } = await import('../src/damage.ts');
 L.setLevel(lv); L.clearWear();
