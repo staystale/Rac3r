@@ -18,20 +18,21 @@ await page.goto(`${server.url}/?pc=1&guide=0&menu=0&noaudio=1&loadscreen=0&story
 await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
 await page.mouse.click(160, 100);
 await page.waitForTimeout(2000);
-// [label, start x, start y, heading, the ring's middle line's x (along y) or y (along x)]
-const RAMPS = [
-  ['east ramp (x 45, y -12)', 45, -36, Math.PI / 2, 'x', 45],
-  ['front ramp (x -25, y 4.7)', -38, 4.7, 0, 'y', 4.7],
-  ['west ramp (x -45, y -40)', -45, -62, Math.PI / 2, 'x', -45],
-];
-// what stands near the front ramp's start (the first run stopped there)
-console.log('near (-36, 5):', JSON.stringify(await page.evaluate(() => {
-  const level = window.__game.level, near = (x, y) => Math.hypot(x + 36, y - 5) < 9;
-  return { props: (level.props || []).filter((prop) => near(prop.x, prop.y)).map((prop) =>
-    prop.kind + '@' + Math.round(prop.x) + ',' + Math.round(prop.y)),
-  barriers: (level.barriers || []).filter((bar) => (bar.pts || []).some(([x, y]) => near(x, y)))
-    .map((bar) => bar.kind), cones: (window.__game.cones?.list || []).length };
-})));
+// the ramps the level has: rebuilt from its decks (carstlemoat.ts rampsFor), each driven from 16 m
+// back along the ditch
+const RAMPS = await page.evaluate(async () => {
+  const moat = await import('/src/world/levels/homes/carstlemoat.ts');
+  const crossings = window.__game.level.props.filter((prop) => prop.kind === 'drawbridge').map(
+    (prop) => (prop.rot ? { x: prop.x, y: prop.y, halfX: prop.h / 2, halfY: prop.w / 2, travel: 'x' }
+      : { x: prop.x, y: prop.y, halfX: prop.w / 2, halfY: prop.h / 2, travel: 'y' }));
+  return moat.rampsFor(crossings).map((one) => {
+    const from = moat.ringAt(one.dist - 16), ahead = moat.ringAt(one.dist - 15);
+    return [`ramp at ${one.x.toFixed(0)},${one.y.toFixed(0)} (ease ${one.ease.toFixed(1)})`, from.x,
+      from.y, Math.atan2(ahead.y - from.y, ahead.x - from.x), one.isSide ? 'x' : 'y',
+      one.isSide ? one.x : one.y];
+  });
+});
+console.log('ramps', JSON.stringify(RAMPS));
 for (const mode of ['dry', 'rain']) {
   if (mode !== 'dry') {
     await page.evaluate(([levelId, weather]) => window.__game.launch(levelId, 'hatch-rwd',

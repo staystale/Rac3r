@@ -31,13 +31,66 @@ const WATER_COVER = 'wet';
 // shading on it, so the wall reads as steep stone)
 const BANK_INK = '#8d8a80', BANK_LW = 1.5;
 
-// the ways OUT: at each of these places the ditch's floor rises to the ground over EASE_M m each
-// way (the walls elsewhere are too steep for a car to climb; RESET also works). One in each stretch
-// the decks leave between them (the east side, the front's west end, the west side's north end)
-export const RAMPS: [number, number][] = [[RING.halfX, -12], [-25, RING.south], [-RING.halfX, -40]];
-const RAMP_EASE_M = 12;
-
 const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
+
+// the ways OUT: in each stretch of the ditch a car can be in (between the decks, the corner
+// towers that stand in the front's ditch, and the stretch's own ends) the floor rises to the
+// ground over RAMP_EASE_M m each way, on a straight side (the walls elsewhere are too steep to
+// climb; RESET works anywhere)
+const RAMP_EASE_M = 12, TOWER_AT_X = 35, TOWER_HALF_M = 5.5, CORNER_MARGIN_M = 3;
+const LOOP_M = 180 + 2 * highY;
+
+/** A place on the ring's middle line, dist metres round from the south-east corner (west first). */
+export function ringAt(dist: number): { x: number; y: number; isSide: boolean } {
+  const wrapped = ((dist % LOOP_M) + LOOP_M) % LOOP_M;
+  if (wrapped < 90) return { x: RING.halfX - wrapped, y: RING.south, isSide: false };
+  if (wrapped < 90 + highY) return { x: -RING.halfX, y: RING.south - (wrapped - 90), isSide: true };
+  if (wrapped < 180 + highY) {
+    return { x: -RING.halfX + (wrapped - 90 - highY), y: RING.north, isSide: false };
+  }
+  return { x: RING.halfX, y: RING.north + (wrapped - 180 - highY), isSide: true };
+}
+
+/** @returns where a crossing lies on the loop: its first and last distance round */
+export function loopSpan(one: Crossing): [number, number] {
+  if (one.travel === 'y') {
+    return one.y > middleY ? [RING.halfX - one.x - one.halfX, RING.halfX - one.x + one.halfX]
+      : [90 + highY + one.x - one.halfX + RING.halfX, 90 + highY + one.x + one.halfX + RING.halfX];
+  }
+  return one.x < 0 ? [90 + RING.south - one.y - one.halfY, 90 + RING.south - one.y + one.halfY]
+    : [180 + highY + one.y - one.halfY - RING.north, 180 + highY + one.y + one.halfY - RING.north];
+}
+
+/**
+ * The ramps out of the ditch: one on a straight side in each stretch a car can be shut into.
+ * @param crossings the decks (the gatehouse's included)
+ * @returns each ramp's place, and how far it eases each way
+ */
+export function rampsFor(crossings: Crossing[]): { x: number; y: number; isSide: boolean;
+  dist: number; ease: number }[] {
+  const blocks = crossings.map(loopSpan);
+  for (const tower of [-TOWER_AT_X, TOWER_AT_X]) {
+    blocks.push([RING.halfX - tower - TOWER_HALF_M, RING.halfX - tower + TOWER_HALF_M]);
+  }
+  blocks.sort((one, two) => one[0] - two[0]);
+  const sides: [number, number][] = [[0, 90], [90, 90 + highY], [90 + highY, 180 + highY],
+    [180 + highY, LOOP_M]];
+  const out: { x: number; y: number; isSide: boolean; dist: number; ease: number }[] = [];
+  blocks.forEach(([, end], i) => {
+    const next = blocks[(i + 1) % blocks.length];
+    const stop = next[0] + (i + 1 < blocks.length ? 0 : LOOP_M);
+    let best: [number, number] = [0, 0];
+    for (const [from, to] of sides) for (const shift of [0, LOOP_M]) {
+      const low = Math.max(end, from + shift + CORNER_MARGIN_M);
+      const high = Math.min(stop, to + shift - CORNER_MARGIN_M);
+      if (high - low > best[1] - best[0]) best = [low, high];
+    }
+    if (best[1] - best[0] < 4) return;
+    const dist = (best[0] + best[1]) / 2;
+    out.push({ ...ringAt(dist), dist, ease: Math.min(RAMP_EASE_M, (best[1] - best[0]) / 2) });
+  });
+  return out;
+}
 
 /**
  * The ditch as one bump.
@@ -45,9 +98,9 @@ const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
  * @returns the bump
  */
 export function ditchBump(crossings: Crossing[]): Bump {
-  const ramps = RAMPS.map(([x, y]) => (Math.abs(x) === RING.halfX
-    ? [x, y - middleY, DITCH.lipM + 1, 0.5, RAMP_EASE_M]
-    : [x, y - middleY, 0.5, DITCH.lipM + 1, RAMP_EASE_M]));
+  const ramps = rampsFor(crossings).map((one) => (one.isSide
+    ? [one.x, one.y - middleY, DITCH.lipM + 1, 0.5, one.ease]
+    : [one.x, one.y - middleY, 0.5, DITCH.lipM + 1, one.ease]));
   return { kind: 'ring', x: 0, y: middleY, len: 2 * RING.halfX, wid: highY, r0: DITCH.floorM,
     R: DITCH.lipM, h: DITCH.depthM, rot: 0,
     cuts: [...crossings.map((one) => [one.x, one.y - middleY, one.halfX, one.halfY]), ...ramps] };

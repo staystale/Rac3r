@@ -6,7 +6,7 @@
 // STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 node tools/carstlecheck.mjs [a b c]
 import * as L from '../src/lab.ts';
 import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
-import { DITCH, RING } from '../src/world/levels/homes/carstlemoat.ts';
+import { DITCH, RING, loopSpan, ringAt, rampsFor } from '../src/world/levels/homes/carstlemoat.ts';
 import { LAYOUTS, measure } from './scratch/_carstlelayouts.mjs';
 
 const KEYS = process.argv.length > 2 ? process.argv.slice(2) : ['a', 'b', 'c'];
@@ -122,6 +122,34 @@ for (const key of KEYS) for (const driven of [false, true]) {
   report(wrongWood.length === 0, tag + 'the road is wood exactly on its decks (' + wrongWood.length
     + ' points wrong ' + JSON.stringify(wrongWood.map((point) => [Math.round(point.x * 10) / 10, Math.round(point.y * 10) / 10, Math.round(point.dist), level.subtrack.sectorAt(point.dist).surface.id])) + JSON.stringify(decks.map((deck) => [deck.x, deck.y, deck.w, deck.h])) + (first ? ', first at ' + Math.round(first.x) + ',' + Math.round(first.y) + ' dist '
       + Math.round(first.dist) : '') + ')');
+  // no car can be stuck for good: walk the ditch's floor a metre at a time; a stretch a car can be
+  // shut into (between decks and the front's corner towers) has a ramp whose slope it can reach
+  const crossings = decks.map((deck) => (deck.rot
+    ? { x: deck.x, y: deck.y, halfX: deck.h / 2, halfY: deck.w / 2, travel: 'x' }
+    : { x: deck.x, y: deck.y, halfX: deck.w / 2, halfY: deck.h / 2, travel: 'y' }));
+  const spans = crossings.map(loopSpan);
+  for (const tower of [-35, 35]) spans.push([RING.halfX - tower - 5.5, RING.halfX - tower + 5.5]);
+  const loopM = 180 + 2 * (RING.south - RING.north);
+  const blocked = (dist) => spans.some(([from, to]) => [0, loopM, -loopM].some((shift) =>
+    dist + shift >= from && dist + shift <= to));
+  const ramps = rampsFor(crossings);
+  let stretch = [], shut = 0, runs = 0;
+  const closeRun = () => {
+    if (stretch.length < 3) { stretch = []; return; }
+    runs++;
+    if (!ramps.some((ramp) => stretch.some((dist) => Math.abs(((dist - ramp.dist) % loopM + loopM) % loopM) < 0.51
+      || Math.abs(((ramp.dist - dist) % loopM + loopM) % loopM) < 0.51))) shut++;
+    stretch = [];
+  };
+  let origin = 0;
+  while (origin < loopM && !blocked(origin)) origin++;   // (start at a block: no stretch wraps)
+  for (let step = 0; step < loopM; step++) {
+    const dist = (origin + step) % loopM;
+    if (blocked(dist)) closeRun(); else stretch.push(dist);
+  }
+  closeRun();
+  report(shut === 0 && runs > 0, tag + 'no car can be stuck for good: every stretch of the ditch ('
+    + runs + ') has a ramp (' + shut + ' without)');
   // the lane out: a service road from the lorry bay's east end through the road; its gate beyond
   const lane = (level.lanes || [])[0], bayEnd = 53 + 33 / 2;
   const crosses = lane && points.some((point) => Math.abs(point.y - lane.pts[0][1]) < lane.width / 2 && point.x > lane.pts[0][0]);
