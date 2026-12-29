@@ -6,7 +6,7 @@
 for (const name of ['storyevents', 'morecircuits', 'moreevents', 'earlyevents', 'clearcards',
   'eventlimit', 'clearlimits', 'careerramp', 'frontrunners', 'rivalmix2', 'fieldblend', 'allblend',
   'statlimits', 'onecard', 'inclass', 'cars26', 'cars27', 'newevents', 'mixrounds', 'grassovals',
-  'ownlimits']) process.env[name.toUpperCase()] = '1';
+  'ownlimits', 'classfit'].filter((name) => name !== 'classfit' || process.env.CLASSFIT)) process.env[name.toUpperCase()] = '1';
 const { EVENTS, poolOf, carLimitOf, specOf } = await import('../../src/story/events.ts');
 const { targetOf, figureOf, reachOf } = await import('../../src/story/ownlimits.ts');
 const { groundOf } = await import('../../src/story/carpace.ts');
