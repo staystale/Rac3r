@@ -49,8 +49,14 @@ async function toEvents(width, height) {
 }
 async function openEvent() {
   const name = new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
-    { hasText: process.env.GROUP || 'CIRCUIT RACING' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  try {
+    await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+      { hasText: process.env.GROUP || 'CIRCUIT RACING' }) }).first().click({ timeout: 8000,
+      noWaitAfter: true });
+  } catch (err) {
+    console.log('NO GROUP | menu says:', (await page.evaluate(() => document.querySelector('#menu')
+      ?.innerText ?? '')).replace(/\s+/g, ' ').slice(0, 700));
+  }
   await page.waitForTimeout(1200);
   try {
     await tap(name);
