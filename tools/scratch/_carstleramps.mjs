@@ -20,17 +20,25 @@ await page.mouse.click(160, 100);
 await page.waitForTimeout(2000);
 // [label, start x, start y, heading, the ring's middle line's x (along y) or y (along x)]
 const RAMPS = [
-  ['east ramp (x 45, y -12)', 45, -32, Math.PI / 2, 'x', 45],
-  ['front ramp (x -25, y 4.7)', -40, 4.7, 0, 'y', 4.7],
-  ['west ramp (x -45, y -40)', -45, -58, Math.PI / 2, 'x', -45],
+  ['east ramp (x 45, y -12)', 45, -36, Math.PI / 2, 'x', 45],
+  ['front ramp (x -25, y 4.7)', -38, 4.7, 0, 'y', 4.7],
+  ['west ramp (x -45, y -40)', -45, -62, Math.PI / 2, 'x', -45],
 ];
+// what stands near the front ramp's start (the first run stopped there)
+console.log('near (-36, 5):', JSON.stringify(await page.evaluate(() => {
+  const level = window.__game.level, near = (x, y) => Math.hypot(x + 36, y - 5) < 9;
+  return { props: (level.props || []).filter((prop) => near(prop.x, prop.y)).map((prop) =>
+    prop.kind + '@' + Math.round(prop.x) + ',' + Math.round(prop.y)),
+  barriers: (level.barriers || []).filter((bar) => (bar.pts || []).some(([x, y]) => near(x, y)))
+    .map((bar) => bar.kind), cones: (window.__game.cones?.list || []).length };
+})));
 for (const mode of ['dry', 'rain']) {
   if (mode !== 'dry') {
     await page.evaluate(([levelId, weather]) => window.__game.launch(levelId, 'hatch-rwd',
       { ai: 0, weather: { mode: weather, season: 2, seed: 3 }, time: 12 }), [id, mode]);
     await page.waitForTimeout(3000);
   }
-  for (const kmh of [7, 30]) for (const [label, sx, sy, head, axis, line] of RAMPS) {
+  for (const kmh of [0, 7]) for (const [label, sx, sy, head, axis, line] of RAMPS) {
     const out = await page.evaluate(async ([px, py, heading, speed, along, middle]) => {
       const terrain = await import('/src/world/terrain.ts');
       const game = window.__game, car = game.car;
@@ -53,8 +61,8 @@ for (const mode of ['dry', 'rain']) {
           while (turn > Math.PI) turn -= 2 * Math.PI;
           while (turn < -Math.PI) turn += 2 * Math.PI;
           steer = Math.max(-1, Math.min(1, -0.3 * lat - 1.5 * turn));
-          throttle = now < want ? Math.min(1, 0.3 + (want - now) * 0.6) : 0;
-          brake = now > want + 2 ? 0.3 : 0;
+          throttle = speed === 0 ? 1 : now < want ? Math.min(1, 0.3 + (want - now) * 0.6) : 0;
+          brake = speed !== 0 && now > want + 2 ? 0.3 : 0;
           top = Math.max(top, terrain.heightAt(car.x, car.y));
           slow = Math.min(slow, now * 3.6);
           if (++steps > 140) {
