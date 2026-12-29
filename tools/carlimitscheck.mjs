@@ -18,7 +18,7 @@ if (isOwn) {
   for (const name of ['CAREERRAMP', 'FRONTRUNNERS', 'RIVALMIX2', 'FIELDBLEND', 'ALLBLEND',
     'STATLIMITS', 'ONECARD', 'OWNLIMITS', 'EARLYEVENTS', 'INCLASS']) process.env[name] = '1';
 }
-const { EVENTS, fitsEvent, rawPoolOf, specOf } = await import('../src/story/events.ts');
+const { EVENTS, fitsBracket, fitsEvent, rawPoolOf, specOf } = await import('../src/story/events.ts');
 const { stockLevels, LEVEL_MAX } = await import('../src/carlevels.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
 const { specAt } = await import('../src/seriesspec.ts');
@@ -175,6 +175,24 @@ events.forEach((event, index) => {
 });
 check('swapFor gives the strongest car that fits and owes nothing (' + swaps + ' garages)',
   wrong === 0, wrong + ' wrong, suitableCars sorted ' + sorted + ' of ' + swaps);
+
+// 2b. ?ownlimits: a folk race's two limits come through limitsOf (the other two stay with the class)
+if (isOwn) {
+  const { carLimitOf } = await import('../src/story/events.ts');
+  let folkOk = 0, folkWrong = 0;
+  for (const event of events.filter((each) => each.roadCars && each.rivals)) {
+    for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
+      const stock = stockLevels(id), top = carLimitOf(event, id);
+      if (!stock || !fitsBracket(event, id, stock)) continue;
+      const over = { ...stock, suspension: top.suspension + 1 };
+      const at = limitsOf(event, id, over);
+      const isTold = over.suspension > LEVEL_MAX ? true : !!at && at.take.suspension === top.suspension;
+      if (isTold && limitsOf(event, id, stock)) folkOk++; else folkWrong++;
+    }
+  }
+  check('folk races: limitsOf says what to take SUSPENSION down to', folkOk > 0 && !folkWrong,
+    folkOk + ' ok, ' + folkWrong + ' wrong');
+}
 
 // 3. the switch off, in a second process
 const off = spawnSync(process.execPath, ['tools/carlimitscheck.mjs'], { encoding: 'utf8',
