@@ -251,7 +251,7 @@ export const careAtkBrake = (state: { fcAware?: number }, extra: number): number
 
 /** The speed factor of the care (trial C). */
 export const carePace = (state: { fcAware?: number }): number =>
-  (trial('C') ? 1 - TRIAL_PACE * awareOf(state) : 1);
+  (trial('C') ? 1 - TRIAL_PACE * awareOf(state) : trial('M') ? 1 - 0.1 * awareOf(state) : 1);
 
 /** The brake kept while the rear slides (trial D), else none. */
 export const careSlideBrake = (state: { fcAware?: number }, brake: number, over: number): number =>
