@@ -81,6 +81,14 @@ CarLevels | null {
 }
 
 /**
+ * Whether an event limits levels for a car: a level rule or a folk race's two limits, and classes.
+ * @param event the event
+ * @returns true when it does
+ */
+const hasLevelRule = (event: StoryEvent): boolean => !!(specOf(event) || isFolkLimited(event))
+  && event.bands.length > 0;
+
+/**
  * How far a car may go in an event.
  * @param event the event
  * @param carId the car's model
@@ -89,7 +97,7 @@ CarLevels | null {
  * levels taken off (the wrong class altogether)
  */
 export function limitsOf(event: StoryEvent, carId: string, levels: CarLevels): CarLimits | null {
-  if (!(specOf(event) || isFolkLimited(event)) || !event.bands.length) return null;
+  if (!hasLevelRule(event)) return null;
   // (the limits are in the key: a season from before ?statlimits has its own until it is over)
   const key = [event.id, carId, ...Object.values(levels),
     ...(FIX.statlimits ? Object.values(carLimitOf(event, carId) ?? {}) : [])].join('/');
