@@ -2,6 +2,7 @@
 // parallel: runs tools/aifieldcheck.mjs OPENING=1 and prints, per set-up, the first lap up to the
 // exit of the second real corner (incidents by zone, time lost to a clear run, places moved,
 // damage) and per rank. The switches of the child runs come from this process's environment.
+// TRACE=1 prints, per set-up, the road leavings by cause and zone and each roll. CARS=a,b LIMITS=10,10,10,10 ROLLS=1 TRACE=1 as tools/aifieldcheck.mjs (race limits, rolls, traces)
 // TRACKS=snotterton-100,thruston COUNTS=7,20 STOPS=0,5,10 SEEDS=1,2,3 DIFF=4 CAR=hatch-rwd LAPS=1
 //   [OUT=file.json] [PAR=4] node tools/openingsuite.mjs
 import { execFile } from 'node:child_process';
@@ -19,14 +20,21 @@ for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS
   }
 }
 
+const traces = [];
 const runOne = (job) => new Promise((resolve) => {
-  const env = { ...process.env, OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
-    UNTIL: LAPS === '1' ? 'lead1' : '' };
+  const env = { ...process.env, RSEED: String(job.seed), OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
+    UNTIL: process.env.UNTIL || (LAPS === '1' ? 'lead1' : '') };
   if (process.env.RANKMIX) delete env.RANKSTOP;
-  execFile('node', ['tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
+  execFile('node', ['--import', './tools/lib/seedmath.mjs', 'tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
     const text = (out || '').split('\n').find((each) => each.startsWith('OPEN '));
-    resolve({ job, result: text ? JSON.parse(text.slice(5)) : null,
+    // (TRACE=1: the runs' TRACE lines, kept for the summary at the end)
+    for (const each of (out || '').split('\n').filter((row) => row.startsWith('TRACE '))) {
+      const [, kind, json] = each.match(/^TRACE (\w+) (.*)$/);
+      traces.push({ job, kind, ...JSON.parse(json) });
+    }
+    const passes = /PASSES (\d+)/.exec(out || '');
+    resolve({ job, passes: passes ? +passes[1] : NaN, result: text ? JSON.parse(text.slice(5)) : null,
       error: text ? null : String(error).slice(0, 300) });
   });
 });
@@ -41,7 +49,7 @@ const lostOf = (row) => (row.x2 != null && row.solo != null ? row.x2 - row.solo 
 const movesOf = (order) => order.map((car, place) => place - car);
 
 /** One run's numbers: the opening's totals and each car's row with its rank. */
-function digest({ job, result }) {
+function digest({ job, result, passes }) {
   const { rows, exitOrder, x2Order, lead1Order, drive, points, pairs } = result;
   const cars = rows.map((row, index) => ({ index, rank: rankAt(points[index]), row }));
   const endMoves = lead1Order ? movesOf(lead1Order) : [];
@@ -49,10 +57,11 @@ function digest({ job, result }) {
     > RANKS.indexOf(cars[pair.front].rank));
   const into = (high, low) => pairs.filter((pair) => cars[pair.rear].rank === high
     && cars[pair.front].rank === low).length;
-  return { job, cars, drive, corners: result.corners, exitDist: result.exitDist,
+  const arrivals = rows.map((row) => row.x2).filter((time) => time != null);
+  return { job, passes, spread: Math.max(...arrivals) - Math.min(...arrivals), cars, drive, corners: result.corners, exitDist: result.exitDist,
     touch: sum(rows.map((row) => zones(row, 'touch'))) / 2, hit: sum(rows.map((row) => zones(row, 'hit'))) / 2,
     spin: sum(rows.map((row) => zones(row, 'spin'))), off: sum(rows.map((row) => zones(row, 'off'))),
-    reset: sum(rows.map((row) => zones(row, 'reset'))), stopped: sum(rows.map((row) => row.stopped)),
+    reset: sum(rows.map((row) => zones(row, 'reset'))), roll: sum(rows.map((row) => zones(row, 'roll'))), stopped: sum(rows.map((row) => row.stopped)),
     dmg: sum(rows.map((row) => row.dmg)),
     hitZone: [0, 1, 2].map((zone) => sum(rows.map((row) => row.hit[zone])) / 2),
     touchZone: [0, 1, 2].map((zone) => sum(rows.map((row) => row.touch[zone])) / 2),
@@ -74,7 +83,7 @@ function line(label, digests) {
     .length;
   return `${label.padEnd(30)} n${String(digests.length).padStart(2)} | touch ${cell(per((one) => one.touch))}`
     + ` | big hit ${cell(per((one) => one.hit))} | spin ${cell(per((one) => one.spin))}`
-    + ` | off ${cell(per((one) => one.off))} | reset ${cell(per((one) => one.reset))}`
+    + ` | off ${cell(per((one) => one.off))} | reset ${cell(per((one) => one.reset))} | roll ${cell(per((one) => one.roll))}`
     + ` | stopped ${cell(per((one) => one.stopped))} | clean ${clean} | dmg ${fix(mean(per((one) => one.dmg)), 0)}`
     + ` | lost s ${fix(mean(per((one) => mean(one.lost.filter(Number.isFinite)))), 2)}`
     + ` | places moved @c1 ${fix(mean(per((one) => one.changed1)))} @lap1 ${fix(mean(per((one) => one.changedEnd)))}`
@@ -110,6 +119,60 @@ function perRank(digests) {
   return out.join('\n');
 }
 
+/** TRACE=1: the road leavings by zone and cause (per race), the first car of each, and the rolls. */
+function printTraces(list, runs) {
+  const first = runs[0], zone = (prog) => (prog < first.corners[0].start ? 'runup' : prog < first.corners[0].end ? 'c1'
+    : prog < first.exitDist ? 'c1-c2' : 'later');
+  const races = runs.length, table = {};
+  for (const one of list.filter((each) => each.kind === 'OFF')) {
+    const key = zone(one.prog) + ' ' + one.cause;
+    table[key] = (table[key] || 0) + 1;
+  }
+  console.log('ROAD LEAVINGS per race (all, >0.5 m past the edge, to 40 s) by zone and cause: '
+    + Object.entries(table).sort().map(([key, count]) => key + ' ' + fix(count / races, 2)).join(' | '));
+  // (each leaving by what was true in the 1.6 s before it: touched, a car close ahead, 3 m or more
+  // from its line, 2 m/s or more over its plan; the rows give the rest)
+  const offs = list.filter((each) => each.kind === 'OFF' && each.prog >= first.corners[0].start
+    && each.prog < first.exitDist);
+  const flag = (one) => [one.touchAgo < 1.5 || one.hitAgo < 1.5 ? 'touched' : '',
+    one.row.some((row) => row.ahead < 12) ? 'carAhead' : '', one.lineMax > 3 ? 'offLine' : '',
+    one.tooFast > 2 ? 'overPlan' : '', one.row.some((row) => row.atk) ? 'attacking' : '',
+    one.row.some((row) => row.cover) ? 'covering' : '',
+    one.row.some((row) => Math.abs(row.dodge) > 1) ? 'dodging' : ''].filter(Boolean).join('+') || 'none';
+  const combos = {};
+  for (const one of offs) combos[flag(one)] = (combos[flag(one)] || 0) + 1;
+  console.log('LEAVINGS c1..c2 exit ' + offs.length + ' in ' + races + ' races, by what was true: '
+    + Object.entries(combos).sort((a, b) => b[1] - a[1]).map(([key, count]) => key + ' ' + count).join(' | '));
+  const seeds = [...new Set(runs.map((one) => one.job.seed))].sort((a, b) => a - b);
+  console.log('  per seed: ' + seeds.map((seed) => seed + ':' + offs.filter((one) => one.job.seed === seed).length).join(' '));
+  const overs = offs.filter((one) => one.tooFast > 2);
+  if (overs.length) {
+    const brakeAtOver = overs.map((one) => one.row.reduce((best, row) => (row.v - row.vPlan
+      > best.v - best.vPlan ? row : best)).brake);
+    console.log('  over the plan: ' + overs.length + ', mean worst excess ' + fix(mean(overs.map((one) => one.tooFast)))
+      + ' m/s, mean brake pedal then ' + fix(mean(brakeAtOver), 2) + ', mean planned grip x ' + fix(mean(overs.map((one) => one.planGrip)), 2)
+      + ', tyre grip ' + fix(mean(overs.map((one) => one.grip)), 3));
+  }
+  if (process.env.TRACELIST) for (const one of offs) console.log('  ' + [one.job.seed, one.car, 'pt ' + one.point, 't ' + one.t, 'p ' + one.prog, flag(one), 'touch ' + one.touchAgo, 'v ' + one.v, 'plan ' + one.vPlan, 'over ' + one.tooFast, 'line ' + one.lineMax, 'back ' + one.back, 'aw ' + one.aware, 'grip ' + one.grip, 'pg ' + fix(one.planGrip, 2)].join(' | '));
+  // TRACEROWS=n: the last 1.6 s of the first n leavings that were over their plan (every 0.1 s: speed, plan, brake, lock, slips)
+  for (const one of offs.filter((each) => flag(each).includes('overPlan')).slice(0, +(process.env.TRACEROWS || 0))) {
+    console.log('  EVENT ' + [one.job.seed, one.car, 't ' + one.t, flag(one)].join(' | '));
+    for (const row of one.full || one.row) console.log('    ' + JSON.stringify(row));
+  }
+  const rolls = list.filter((each) => each.kind === 'ROLL');
+  console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');
+  for (const roll of rolls) console.log('  ' + JSON.stringify({ ...roll, job: roll.job.seed }));
+}
+/** TRACE=1: one row a seed - leavings c1..c2 exit, touches, big hits, spins, put-backs, cars stood,
+ * passes held 3 s after 12 s (the whole lap's run), and the s between the first and last car at corner 2's exit. */
+function printPerSeed(list, runs) {
+  for (const one of runs) {
+    const leavings = list.filter((each) => each.kind === 'OFF' && each.job.seed === one.job.seed
+      && each.prog >= one.corners[0].start && each.prog < one.exitDist).length;
+    console.log('PERSEED ' + [one.job.seed, leavings, one.touch, one.hit, one.spin, one.reset,
+      one.stopped, one.passes, fix(one.spread, 1)].join(' '));
+  }
+}
 const done = [];
 for (let at = 0; at < jobs.length; at += PAR) {
   done.push(...await Promise.all(jobs.slice(at, at + PAR).map(runOne)));
@@ -135,6 +198,8 @@ for (const [key, group] of groups) {
   console.log(`    zones (run-up / corner 1 / to corner 2 exit) per race: touches ${zoneMean((one) => one.touchZone)}, big hits ${zoneMean((one) => one.hitZone)}; drive ms ${fix(mean(group.map((one) => one.driveMs)), 0)}, loop s ${fix(mean(group.map((one) => one.wallS)), 1)}`);
   console.log(perRank(group));
 }
+if (process.env.TRACE) printTraces(traces, digests);
+if (process.env.TRACE) printPerSeed(traces, digests);
 const all = [...groups.values()].flat();
 console.log(line('ALL', all));
 console.log(perRank(all));
