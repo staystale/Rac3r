@@ -293,11 +293,9 @@ export const FIX = {
     && atLoad('allblend'),
   // ?inclass=1 (Story EVENTS): no rival's build is one the player is refused in (legalbuild.ts)
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
-  // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
-  // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
-  // late), their aggression and defence rise with rep by event type (most for circuits and
-  // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
-  // (story/rivalmix2.ts); off, nothing changes
+  // ?rivalmix2=1 (needs ?careerramp, ?frontrunners; Story EVENTS; owner 12-26): each event's field
+  // is a mix of rookies, amateurs and pros by rep, aggression and defence by event type, front
+  // runners in folk races too (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
   // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
@@ -649,9 +647,10 @@ export const FIX = {
   ranks: atLoad('ranks'),
   // ?deals=1 (needs ?stickers; owner 12-28): the player's sponsor deals (story/dealdata.ts)
   deals: atLoad('deals') && atLoad('stickers'),
-  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
-  // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
+  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank
   challenges: atLoad('challenges') && atLoad('streetraces'),
+  // ?chaltalk=1 (needs ?challenges): challenges spread through each list, the challenger talks
+  chaltalk: atLoad('chaltalk') && atLoad('challenges'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -777,14 +776,11 @@ export const FIX = {
   // drop and at -9, where a loss ends the career and START AGAIN keeps the licences
   // (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0
   repfloor: atLoad('repfloor'),
-  // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
-  // never lifts onto two wheels by its grip alone (physics/tip.ts); ramps and slides still roll it
+  // ?lowstay=1: a car with its cg at 0.6 m or lower never lifts onto two wheels by grip alone
   lowstay: atLoad('lowstay'),
-  // ?fairtouch=1 (12-27): on an ARDS lap a touch the other car made does not fail you
-  // (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  // ?fairtouch=1: on an ARDS lap a touch the other car made does not fail you (touchfrom.ts)
   fairtouch: atLoad('fairtouch'),
-  // ?awaypause=1 (owner 12-27): the page left during a drive pauses the game as the || button
-  // does (game/comeback.ts); off, it goes on as before
+  // ?awaypause=1: the page left during a drive pauses the game as || does (game/comeback.ts)
   awaypause: atLoad('awaypause'),
   // ?cornerpace=1 (owner 12-28; career ramp fields): from SEMI-PRO up the AI plans corners and
   // braking nearer its car's limit, by rank (ai/cornerpace.ts); off, as before
@@ -794,7 +790,10 @@ export const FIX = {
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
   // a mix of ranks from rookies to experts, dealt as the career does (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
-  // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take the first corner
-  // with care by rank, pack and cold tyres (ai/firstcorner.ts); off, as before
+  // ?packstyle=1 (owner 12-28): an event's STYLE (NERVOUS, DIRTY, CLEAN, QUICK, +1..+3) on the pack
+  packstyle: atLoad('packstyle'),
+  // ?racereport=1 (needs ?report=1): the results post also holds the race's rolls, spins, laps
+  racereport: atLoad('racereport'),
+  // ?firstcorner=1 (needs ?careerramp; owner 12-28): rivals above ROOKIE take corner 1 with care
   firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
 };

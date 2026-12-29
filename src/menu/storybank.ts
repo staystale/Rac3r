@@ -1,7 +1,7 @@
 // menu/storybank.ts - BARCLUNKS, THE STORY BANK (?storybank; story/bank.ts): a parody bank in
 // blues and greys, calmer than a real banking app. Two screens, each the hub's own pane with the
 // home strip over it: YOUR PAYMENTS (the balance, the loan held with PAY OFF EARLY, the payments
-// list, LOANS, and MORTGAGES: menu/mortgagelist.ts) and LOANS (the limit set by rep and the three terms,
+// list, LOANS, and MORTGAGES: mortgagelist.ts) and LOANS (the limit set by rep, the three terms,
 // every sum stated up front; moneyterms.ts asks before one is taken). Every BACK goes to the screen
 // before it.
 import { addButton, addElement } from './widgets.ts';
@@ -179,7 +179,7 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, shut: string
 export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
-  const isOpen = isLoanOpen(save), offers = offersAt(save.rep);
+  const isOpen = isLoanOpen(save), offers = offersAt(save.rep, save.deals?.live);
   // (the most any term lends: no offer below is over it)
   const most = Math.max(...offers.map((offer) => offer.borrowed));
   card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(most),

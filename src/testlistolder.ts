@@ -3,6 +3,29 @@
 import type { TestEntry } from './testlist.ts';
 
 export const OLDER_TESTS: TestEntry[] = [
+  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
+    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
+      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
+      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
+      + 'results show no place, and REP takes only what you had.',
+    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
+      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
+  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
+    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
+    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
+      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
+      + 'with what you won. START AGAIN keeps your licences.',
+    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
+      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
+  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
+    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
+    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
+      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
+      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
+    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
+      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
+      + 'you in traffic.' },
   { id: 'awaypause', added: '2026-12-27', name: 'Leaving the game and coming back (?awaypause=1)',
     where: 'Any link + &awaypause=1: a race, a highway run, a lesson; also the start lights',
     try: 'Mid-drive go to another app for a minute or two, then come back. The pause menu is up, '
@@ -549,4 +572,19 @@ export const OLDER_TESTS: TestEntry[] = [
     wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
       + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
       + 'you in traffic.' },
+  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
+    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
+      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
+      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
+      + 'results show no place, and REP takes only what you had.',
+    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
+      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
+  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
+    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
+    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
+      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
+      + 'with what you won. START AGAIN keeps your licences.',
+    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
+      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
 ];

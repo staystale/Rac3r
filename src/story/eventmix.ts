@@ -6,6 +6,7 @@
 // season, round), so a retry meets the same field.
 import type { KindDials } from '../ai/tune.ts';
 import type { DriverKind, DriverMix } from './events.ts';
+import { isManner } from './packstyle.ts';
 
 // each kind's offsets on the dials, as the dials' own units (0..1); LOCALS are the neutral kind.
 // Aggression and risk make a driver dive for gaps and lean on you (ai/racecraft.ts attacks,
@@ -40,6 +41,8 @@ export function kindsOfField(driverMix: DriverMix, count: number, seed: number):
   }
   let next = 0;
   for (const [kind, many] of driverMix.extra) {
+    // (?packstyle: the single rough drivers are the event's style now)
+    if (isManner(kind)) continue;
     for (let done = 0; done < many && next < count; done++) kinds[places[next++]] = kind;
   }
   return kinds;
@@ -55,5 +58,5 @@ export function kindsOfField(driverMix: DriverMix, count: number, seed: number):
 export function kindDialsOfField(driverMix: DriverMix, count: number, seed: number):
 (KindDials | null)[] {
   return kindsOfField(driverMix, count, seed).map((kind) => (
-    Object.keys(KIND_DIALS[kind]).length ? KIND_DIALS[kind] : null));
+    Object.keys(KIND_DIALS[kind]).length && !isManner(kind) ? KIND_DIALS[kind] : null));
 }

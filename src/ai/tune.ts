@@ -15,6 +15,7 @@ export interface RowDials { pace: number; lineQ: number; wander: number; mistake
 /** One driver's own offsets on the field's dials (?eventmix; story/eventmix.ts): its KIND. */
 export interface KindDials { skill?: number; risk?: number; aggression?: number;
   defence?: number; mistakes?: number;
+  lean?: number;   // ?packstyle: 0..1, how close it keeps to a car alongside (ai/driverTraffic.ts)
   ceiling?: number;   // ?frontrunners: rides the chosen difficulty's own dials (0), or that share
   // of the way to the next one's (ai/traits.ts climbTune), not the ramp's
   own?: AiTune;   // ?fieldblend: rides these dials, not the field's (story/fieldblend.ts)
@@ -25,9 +26,11 @@ export interface AiTune {
   skill: number; spread: number; risk: number; aggression: number; defence: number;
   mistakes: number; custom?: boolean;
   pace?: number;   // absent (dials kept before PACE): 0.5
+  lean?: number;   // ?packstyle: this driver's lean (KindDials.lean), absent: 0
   row?: RowDials;   // ?careerramp: the difficulty row's dials this field rides on
   along?: number;   // where on the career climb these dials sit (careerramp.ts), 0 .. 2
   ceilPace?: number;   // ?careerramp: the chosen difficulty's base pace (the ramp's ceiling)
+  stop?: number;   // ?rankslider: the RIVALS stop this field was dealt at (the race report)
   kinds?: (KindDials | null)[];   // ?eventmix: each driver's own offsets, by its place in the field
 }
 

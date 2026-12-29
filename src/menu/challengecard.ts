@@ -20,9 +20,11 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import {
   FIRST_LINE, GO_WORDS, LINES, challengeEvent, challengesOf, hashOf, moneyOfChallenge,
-  stateOfChallenge,
+  recordOfChallenge, stateOfChallenge,
 } from '../story/challenge.ts';
+import { lineFor, setTalk } from '../story/chaltalk.ts';
 import { challengeField } from '../story/challengefield.ts';
+import { challengeStyles, styleWords } from '../story/packstyle.ts';
 import { streetChallengeOf } from '../story/challengestreet.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import {
@@ -41,7 +43,7 @@ import { ROSTER, stockPaint } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
-import type { OwnedCar } from '../story/save.ts';
+import type { OwnedCar, StorySave } from '../story/save.ts';
 import type { Livery } from './profile.ts';
 import type { ChallengeDef } from '../story/challenge.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -89,6 +91,17 @@ function carReason(type: ChallengeType, def: ChallengeDef, car: OwnedCar | undef
 const fieldWords = (def: ChallengeDef): string => rankWords(Array(def.rivals).fill(def.rank));
 
 /**
+ * A challenge's name in the list: whose it is (?chaltalk; with several rivals, the one who speaks).
+ * @param def the challenge
+ * @returns the words
+ */
+function rowTitle(def: ChallengeDef): string {
+  const whose = FIX.chaltalk ? def.names[0] : undefined;
+  if (!whose) return 'CHALLENGE';
+  return whose + (whose.endsWith('S') ? "' CHALLENGE" : "'S CHALLENGE");
+}
+
+/**
  * One challenge's row.
  * @param menu the menu context
  * @param panel the type's list
@@ -97,18 +110,18 @@ const fieldWords = (def: ChallengeDef): string => rankWords(Array(def.rivals).fi
  * @param info.def the challenge
  * @param info.back the list again
  */
-function addRow(menu: Menu, panel: HTMLElement,
+export function addRow(menu: Menu, panel: HTMLElement,
   info: { type: ChallengeType; def: ChallengeDef; back: () => void }): void {
   const { type, def } = info, save = storyStore().save, car = carToDrive();
   if (!save) return;
   const state = stateOfChallenge(save, def), money = moneyOfChallenge(save, def);
-  const reason = state === 'locked' ? 'REP ' + def.openRep
+  const reason = state === 'locked' ? 'REP ' + def.unlockRep
     : state === 'tomorrow' ? 'BACK TOMORROW' : carReason(type, def, car);
   const lines = [(state === 'beaten' ? 'BEATEN · REMATCH · ' : 'VS ') + fieldWords(def),
     'WIN ' + pounds(money.prize) + ' · REP +' + money.rep];
   // (over the limits: the row opens, so the card shows them and offers another car)
   const isOver = reason === OVER_LIMIT_WORDS;
-  const row = rowButton(menu, panel, 'CHALLENGE', lines.join('\n'),
+  const row = rowButton(menu, panel, rowTitle(def), lines.join('\n'),
     () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go',
     isOver ? '' : reason);
   if (isOver) markNoCar(row, reason);
@@ -204,6 +217,7 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   const version = type.events.length ? undefined : streetChallengeOf(def, save,
     clockNow().hour);
   const reason = carReason(type, def, car), rival = field.front.pool?.[0] ?? car.carId;
+  const styles = challengeStyles(type.slug, def.rank);
   const isFirst = !Object.values(save.challenges ?? {}).some((each) => each.won);
   const again = (more: boolean) => {
     const now = carToDrive();
@@ -213,7 +227,8 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   showOneCard(menu, { name: 'CHALLENGE · ' + def.rank, line: isFirst ? FIRST_LINE
     : LINES[def.slug], rows: [rowOf(event, version)],
   grid: { entry: bracketWords(event).toUpperCase(), cars: def.rivals + 1,
-    rivals: fieldWords(def) },
+    rivals: fieldWords(def),
+    ...(styles.length ? { style: styleWords(styles) } : {}) },
   rival: (panel) => addRivalCar(menu, panel, { ...car, id: 'rival', carId: rival },
     def.names.join(' · '), field.front.liveries?.[0] && { ...field.front.liveries[0],
       num: field.nums[0] }),
@@ -243,13 +258,20 @@ function fieldOf(menu: Menu, type: ChallengeType, def: ChallengeDef, car: OwnedC
     yours: String(storyDress(menu, car.carId, car.id)?.paint || stockPaint(car.carId).paint),
     isNumbered: !(FIX.hwnonum && !isOrganised(level ?? { id: STREET_LEVEL, endless: true })),
     ground: type.events.length ? groundOf(event) : 'tarmac',
-    pool: type.events.length ? poolOf(event) : undefined });
+    pool: type.events.length ? poolOf(event) : undefined,
+    styles: challengeStyles(type.slug, def.rank) });
 }
 
 /** What a start needs. */
 interface Start {
   type: ChallengeType; def: ChallengeDef; car: OwnedCar; event: StoryEvent;
   field: ReturnType<typeof challengeField>; version: StreetVersion | undefined;
+}
+
+/** ?chaltalk: the challenger's line, said once the race is away (none: nothing). */
+function armTalk(save: StorySave, def: ChallengeDef): void {
+  const won = !!recordOfChallenge(save, def.id)?.won;
+  setTalk(FIX.chaltalk ? lineFor(def.id, def.names, won) : null);
 }
 
 /**
@@ -268,6 +290,7 @@ function startChallenge(menu: Menu, start: Start): void {
     ...(FIX.rivallooks ? { aiTypes: field.types } : {}) };
   autoSave();
   hideMenu(menu);
+  armTalk(save, def);
   if (version) {
     menu.api.launch(STREET_LEVEL, car.carId, { ...common, road: version.road,
       scenery: version.scenery, traffic: version.traffic, litter: version.litter,

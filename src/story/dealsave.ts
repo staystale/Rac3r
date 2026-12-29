@@ -58,8 +58,8 @@ function toLive(list: unknown): LiveDeal[] {
       length: whole(data.length, 1, 1000),
       signedDay: whole(data.signedDay), spot,
       car: spot ? String(data.car ?? '').slice(0, 40).replace(/[^a-z0-9-]/g, '') : '',
-      km: whole(data.km), strikes: whole(data.strikes, 0, 9), feeDue: whole(data.feeDue),
-      earned: whole(data.earned) });
+      km: whole(data.km), strikes: whole(data.strikes, 0, 9), bonusDue: whole(data.bonusDue),
+      earned: whole(data.earned), taken: whole(data.taken, 0, 99) });
   }
   return out;
 }
@@ -101,7 +101,7 @@ export function toDeals(value: unknown): DealsState | undefined {
     ended: toEnded(data.ended), results, form: toForm(data.form),
     day: typeof data.day === 'number' && data.day >= -1 ? Math.floor(data.day) : -1,
     rolls: whole(data.rolls), counter: whole(data.counter), seen: toSeen(data.seen),
-    news: toNews(data.news) };
+    news: toNews(data.news), loyalty: toLoyalty(data.loyalty) };
 }
 
 /**
@@ -114,7 +114,7 @@ export function paidField(data: Record<string, unknown>): { paid?: Record<string
   if (!raw || typeof raw !== 'object') return {};
   const paid: Record<string, number> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>).slice(0, 40)) {
-    if (/^(car|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
+    if (/^(car|bought|[a-z]{3,12}[0-9]{1,2})$/.test(key)) paid[key] = whole(value);
   }
   return Object.keys(paid).length ? { paid } : {};
 }
@@ -123,6 +123,14 @@ export function paidField(data: Record<string, unknown>): { paid?: Record<string
 function toSeen(list: unknown): string[] {
   return (Array.isArray(list) ? list : []).filter((item): item is string => typeof item === 'string'
     && /^o[0-9]{1,9}$/.test(item)).slice(-MAX_ENTRIES);
+}
+
+/** @returns the sponsors' trust points from anything (an old save has none) */
+function toLoyalty(list: unknown): DealsState['loyalty'] {
+  return (Array.isArray(list) ? list : []).slice(-MAX_ENTRIES).filter((item) => item
+    && typeof item === 'object' && !!rowOf(String((item as Record<string, unknown>).brand)))
+    .map((item) => ({ brand: String((item as Record<string, unknown>).brand),
+      points: whole((item as Record<string, unknown>).points, 0, 1000) }));
 }
 
 /** @returns the news of ended deals from anything */

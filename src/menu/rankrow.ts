@@ -67,7 +67,7 @@ export function mixTune(diff: number, stop: number, count: number): AiTune {
     const swap = Math.floor(Math.random() * (i + 1));
     [points[i], points[swap]] = [points[swap], points[i]];
   }
-  return { ...middleTune(diff, stop),
+  return { ...middleTune(diff, stop), stop,
     kinds: points.map((point) => ({ own: { ...climbDials(diff, point), spread: OWN_SPREAD } })) };
 }
 

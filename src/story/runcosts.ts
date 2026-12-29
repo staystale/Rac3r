@@ -233,7 +233,7 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const money = base.after + (base.owed ? 0 : base.repairs + base.fineTotal) + sum;
   const cost = base.repairs + base.fineTotal, owed = cost > money ? cost : 0;
   return { ...base, sponsors: lines.map((line) => ({ brand: brandShort(line.brand)
-      + (line.isFee ? ' SIGNING FEE' : ''), amount: line.amount })),
+      + (line.isBonus ? ' SIGNING BONUS' : ''), amount: line.amount })),
     sponsorCut: cut, owed, after: owed ? money : money - cost };
 }
 

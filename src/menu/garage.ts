@@ -32,7 +32,8 @@ import { buyState, showTyreRack } from './tyrerack.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
-import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
+import { buyFromShop, setQuote } from '../story/tyrebuy.ts';
+import { brandShort } from '../story/dealwords.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
 import { engineClassLine } from '../story/advertwords.ts';
@@ -653,7 +654,13 @@ function addPartWornEntry(menu: Menu, group: HTMLElement, carId: string): void {
  * @returns the markup, closing the price's value
  */
 function priceRows(tyre: Tyre, save: StorySave | null): string {
-  if (save) return pounds(setPrice(tyre.id)) + '</b><span>MONEY</span><b>' + pounds(save.money);
+  if (save) {
+    const quote = setQuote(save, tyre.id);
+    const was = quote.percent > 0 ? ` <s>${pounds(quote.list)}</s>` : '';
+    const green = quote.percent > 0 ? '</b><span>SPONSORED</span><b style="color:#9fdc8a">'
+      + (quote.isFree ? 'FREE SET' : `-${quote.percent}%`) + ' · ' + brandShort(quote.brand) : '';
+    return pounds(quote.price) + was + green + '</b><span>MONEY</span><b>' + pounds(save.money);
+  }
   return '£' + tyre.price + (tyre.price ? ' · FREE IN TEST' : '');
 }
 

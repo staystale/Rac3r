@@ -16,6 +16,7 @@ import { storyStore } from '../story/store.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { Listing } from '../story/market.ts';
+import { carQuote } from '../story/cardeal.ts';
 
 const FLOG = MENU_COL.flogger;
 const FLOG_CSS = `
@@ -211,7 +212,7 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   drawLift(canvas, menu.api.carSprite(listing.carId));
   addElement(picture, 'span', 'SELLER: ' + listing.seller, 'fseller');
   const price = addElement(facts, 'div', '', 'fprice');
-  addElement(price, 'b', pounds(listing.price));
+  addElement(price, 'b', pounds(carQuote(storyStore().save?.deals?.live ?? [], listing).price));
   const shown = shownOf(listing);
   const cond = addElement(price, 'span', conditionWord(listing), 'fcond');
   cond.style.background = FLOG[shown.condition];
