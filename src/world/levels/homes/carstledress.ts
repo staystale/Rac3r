@@ -106,10 +106,10 @@ export function dressTrack(line: Point[], step: number, startIndex: number,
   decks: { startDist: number; endDist: number }[] = []): TrackDress {
   const count = line.length, bends = bendsOf(line, step);
   // the road's own distance is the sum of its chords (a little under `step` on a curve)
-  const along: number[] = [0];
+  const chord: number[] = [0];
   line.forEach(([x, y], i) => {
     const [nextX, nextY] = line[(i + 1) % count];
-    along.push(along[i] + Math.hypot(nextX - x, nextY - y));
+    chord.push(chord[i] + Math.hypot(nextX - x, nextY - y));
   });
   const normalAt = (i: number): Point => {
     const [fromX, fromY] = line[i], [toX, toY] = line[(i + 1) % count];
@@ -117,7 +117,7 @@ export function dressTrack(line: Point[], step: number, startIndex: number,
     return [-(toY - fromY) / length, (toX - fromX) / length];
   };
   const kerbs = bends.flatMap((bend): CurvedKerb[] => keptSpans(
-    [Math.max(0, along[bend.start] - KERB_PAD_M), along[bend.end] + KERB_PAD_M], decks)
+    [Math.max(0, chord[bend.start] - KERB_PAD_M), chord[bend.end] + KERB_PAD_M], decks)
     .map(([startDist, endDist]) => ({ side: bend.turn > 0 ? 'left' : 'right', startDist, endDist,
       width: KERB_WIDE_M, h: KERB_HIGH_M })));
   const stacks: Cone[] = [], boards: Board[] = [];

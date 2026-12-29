@@ -80,9 +80,9 @@ export function rampsFor(crossings: Crossing[]): { x: number; y: number; isSide:
     const next = blocks[(i + 1) % blocks.length];
     const stop = next[0] + (i + 1 < blocks.length ? 0 : LOOP_M);
     let best: [number, number] = [0, 0];
-    for (const [from, to] of sides) for (const shift of [0, LOOP_M]) {
+    for (const [from, upTo] of sides) for (const shift of [0, LOOP_M]) {
       const low = Math.max(end, from + shift + CORNER_MARGIN_M);
-      const high = Math.min(stop, to + shift - CORNER_MARGIN_M);
+      const high = Math.min(stop, upTo + shift - CORNER_MARGIN_M);
       if (high - low > best[1] - best[0]) best = [low, high];
     }
     if (best[1] - best[0] < 4) return;
@@ -287,8 +287,9 @@ export function crossingsOf(line: Point[]): Crossing[] {
     // the deck runs from the last road point short of the lip on one side to the first beyond it
     // on the other: its ends lie ON road points, so the road's wood (sectors, whole segments)
     // begins and ends exactly where the deck does
-    const ringAt = isSide ? Math.sign(x) * RING.halfX : (y < middleY ? RING.north : RING.south);
-    const gap = (index: number) => Math.abs(line[(index + count) % count][isSide ? 0 : 1] - ringAt);
+    const ringLine = isSide ? Math.sign(x) * RING.halfX : (y < middleY ? RING.north : RING.south);
+    const gap = (index: number) => Math.abs(line[(index + count) % count][isSide ? 0 : 1]
+      - ringLine);
     let before = i, after = i + 1;
     for (let guard = 0; guard < 20 && gap(before) < DITCH.lipM; guard++) before--;
     for (let guard = 0; guard < 20 && gap(after) < DITCH.lipM; guard++) after++;
