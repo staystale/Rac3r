@@ -58,7 +58,7 @@ export async function buildPools() {
     'game-wind': [level(filt(wind, [['lp', 2500]])), level(filt(pitched(wind, 0.98), [['lp', 2000]])),
       level(filt(pitched(wind, 1.02), [['lp', 2800]]))],
     moat: await pool([['mixkit-3126', 0, 25, [['hp', 90], ['lp', 3500]]], ['mixkit-3126', 25, 26, [['hp', 90], ['lp', 3500]]],
-      ['mixkit-2454', 20, 31, [['hp', 90], ['lp', 3000]]], ['mixkit-2452', 33, 36, [['hp', 90], ['lp', 3000]]]]),
+      ['mixkit-2454', 20, 31, [['hp', 90], ['lp', 3000]]], ['mixkit-2454', 100, 34, [['hp', 90], ['lp', 3000]]]]),
     fountain: await pool([['mixkit-2518', 0, 24, [['hp', 400], ['lp', 8000]]],
       ['mixkit-2517', 0, 30, [['hp', 400], ['lp', 8000]]], ['mixkit-2518', 30, 33, [['hp', 400], ['lp', 8000]]]]),
     crickets: await pool([['mixkit-1789', 0, 22, [['hp', 1000]]], ['mixkit-1787', 0, 31, [['hp', 1000]]],

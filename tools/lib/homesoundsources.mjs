@@ -25,10 +25,11 @@ function mixkit(id, title, list) {
  * @param {number} id Freesound's sound number
  * @param {string} title its title
  * @param {string} user the author's name on the site
+ * @param {string} note what it is and where it was recorded, from its page
  * @returns {object} the source row
  */
-function freesound(id, title, user) {
-  return { id: 'freesound-' + id, file: `freesound-${id}/${id}.mp3`, title, author: user,
+function freesound(id, title, user, note) {
+  return { id: 'freesound-' + id, file: `freesound-${id}/${id}.mp3`, title, author: user, note,
     licence: 'CC0 1.0', terms: 'https://creativecommons.org/publicdomain/zero/1.0/',
     page: `https://freesound.org/people/${user}/sounds/${id}/` };
 }
@@ -69,13 +70,13 @@ export const SOURCES = [
   mixkit(316, 'Crow shor crowing', 'crow'),
   mixkit(62, 'Wild raven bird calling', 'bird'),
   mixkit(1157, 'Scary graveyard wind', 'horror'),
-  freesound(655380, 'Tawny Owl', 'faxfaxfax'),
-  freesound(745208, 'Tawny owl hooting', 'Patrick_Corra'),
-  freesound(453481, 'neighbours heard through wall, dinner party talking laughing, Montreal (flac)', 'kyles'),
-  freesound(245973, 'Crowd Chattering, talking Ambience', 'Paul368'),
-  freesound(457043, 'Busy Room Ambience / Small crowd / People talking in background', 'Breviceps'),
-  freesound(331892, 'wind whistling spooky haunted howling (around a door frame)', 'squashy555'),
-  freesound(234000, 'Wind howling in the door of a building', 'felix.blume'),
+  freesound(655380, 'Tawny Owl', 'faxfaxfax', 'one tawny owl, a call of hoots at night'),
+  freesound(745208, 'Tawny owl hooting', 'Patrick_Corra', 'a tawny owl hooting, with a steady hum under it'),
+  freesound(453481, 'neighbours heard through wall, dinner party talking laughing, Montreal (flac)', 'kyles', 'neighbours heard through a wall at a dinner party, voices talking and laughing, Montreal; 4 min 28 s'),
+  freesound(245973, 'Crowd Chattering, talking Ambience', 'Paul368', 'a crowd chattering, one microphone, stereo; 48 s'),
+  freesound(457043, 'Busy Room Ambience / Small crowd / People talking in background', 'Breviceps', 'a small crowd talking in a busy room; 16 s'),
+  freesound(331892, 'wind whistling spooky haunted howling (around a door frame)', 'squashy555', 'wind whistling round a door frame; 48 s'),
+  freesound(234000, 'Wind howling in the door of a building', 'felix.blume', 'wind howling in the door of a building; 3 min 14 s'),
 ];
 
 /** The game's own sounds the demos reuse (no new licence). */
