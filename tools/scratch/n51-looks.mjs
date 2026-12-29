@@ -10,11 +10,13 @@ const { env } = process;
 const [WIDTH, HEIGHT] = (env.SIZE || '440x746').split('x').map(Number);
 const OUT = env.OUTDIR || 'shots/n51looks';
 mkdirSync(OUT, { recursive: true });
+const HOME = env.HOME_ID || 'caravan';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
-  owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
+  owned: [], done: ['tc1', 'tc2'], tried: true, started: true,
+  ...(HOME === 'caravan' ? {} : { home: HOME }) } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&flysharp=1&flyjoin=1&flywarm=1&menu=1'
-  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0' + (process.env.ON === '1' ? '&flylook=1' : '');
-const TAG = process.env.ON === '1' ? 'after' : 'before';
+  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0' + (process.env.ON === '1' ? '&flylook=1' : '') + (HOME === 'caravan' ? '' : '&homebuy=1');
+const TAG = (process.env.ON === '1' ? 'after' : 'before') + (HOME === 'caravan' ? '' : '-' + HOME);
 const server = await startServer();
 const browser = await launchBrowser({ args: [] });
 const errors = [];
@@ -97,6 +99,13 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
       taken.add(key);
       writeFileSync(`${OUT}/${TAG}-${level}-${key}.png`, await page.screenshot({ type: 'png' }));
       console.log(`${level} ${key} at ${Math.round(stats.metres)} m ppm ${stats.ppm}`);
+      // (six more pictures one after the other: does a field's fine drawing crawl as it moves?)
+      if (key === 'joining-layer' && env.MOVE === '1') {
+        for (let frame = 1; frame <= 6; frame++) {
+          writeFileSync(`${OUT}/${TAG}-${level}-move${frame}.png`, await page.screenshot({
+            type: 'png', clip: { x: 0, y: 0, width: WIDTH, height: 300 } }));
+        }
+      }
     }
     await page.waitForTimeout(40);
   }

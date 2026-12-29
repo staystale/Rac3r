@@ -7,6 +7,7 @@
 // level's own ground, lanes and the live tiles are not touched: only fields painted into a fly
 // sheet.
 import { paintTexture } from '../textures.ts';
+import { BUSH_LOOKS } from './bushes.ts';
 import type { SurfaceArt } from '../types.ts';
 import type { Patch, Zone } from '../../world/types.ts';
 import type { GroundCtx } from './types.ts';
@@ -19,6 +20,10 @@ export const flightLook = { isOn: false, zone: null as Zone | null, artId: '', i
 const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
 // a hedge square is drawn this share of its side (the hedge reads as one line), and this share
 // of them are left out (gaps); a hedge is the deep green or, this share of hedges, the teal
+// m of field a loose bush or tuft is laid for, and the kinds of bush they are
+const LOOSE_PER_M2 = 1800, LOOSE_KINDS = ['bush', 'bushOlive', 'bushTeal'];
+// m: hedges of two fields this near run side by side; only the longer is drawn
+const HEDGE_PAIR_M = 6.5;
 const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
 
 /** @returns a steady 0..1 from two places (the same every time) */
@@ -29,16 +34,16 @@ function share(first: number, second: number, salt: number): number {
 
 // m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
-// the tone: m across its repeat, px a metre of it, blotches in it, and their radii (m) and
-// strongest alpha
-const TONE_M = 512, TONE_PPM = 0.5, TONE_BLOTCHES = 34, TONE_R_LEAST = 110, TONE_R_MORE = 150;
-const TONE_ALPHA = 0.08;
+// the tone: m across its repeat, px a metre of it, the m a cell is across, how far the wave must
+// go from 0 for a cell to be lighter or darker, and the alpha of a step
+const TONE_M = 512, TONE_PPM = 0.5, TONE_CELL_M = 32, TONE_STEP = 0.9;
+const TONE_ALPHA = 0.07;
 // the share of the game texture's own stripes and speckle that is laid down
 const TEXTURE_SHARE = 0.5;
 // the layers of the game's textures a pattern takes (the blades are too fine from up here)
 const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
 // m between a ploughed field's furrows and between a crop's drill rows; the tramlines' gap
-const FURROW_M = 1.6, DRILL_M = 2.4, TRAMLINE_M = 16;
+const FURROW_M = 3.2, DRILL_M = 2.4, TRAMLINE_M = 16;
 // the cache: a picture a kind and scale
 const CACHE_MOST = 16;
 const cache = new Map<string, HTMLCanvasElement>();
@@ -83,8 +88,7 @@ function speckle(gfx: CanvasRenderingContext2D, ppm: number, colour: string, per
 function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): void {
   const size = PERIOD_M * ppm;
   if (artId === 'plough' || artId === 'ploughDry') {
-    rows(gfx, ppm, FURROW_M, 'rgba(30,18,10,0.42)', 'rgba(255,238,215,0.16)');
-    speckle(gfx, ppm, 'rgba(255,238,215,0.2)', 0.02, 11);
+    rows(gfx, ppm, FURROW_M, 'rgba(30,18,10,0.26)', 'rgba(255,238,215,0.08)');
   } else if (artId === 'wheat') {
     rows(gfx, ppm, DRILL_M, 'rgba(110,84,28,0.1)', 'rgba(240,214,140,0.1)');
     gfx.fillStyle = 'rgba(70,52,18,0.12)';
@@ -109,6 +113,42 @@ function kindShown(zone: Zone, artId: string): string {
   if (roll < WHEAT_TO) return 'wheat';
   if (roll < PLOUGH_TO) return 'plough';
   return roll < RAPE_TO ? 'rapeseed' : artId;
+}
+
+const skipped = new WeakMap<Patch[], Set<Patch>>();
+
+/**
+ * The squares of a cell's hedges not to draw: where the hedges of two fields run side by side
+ * within a few m (the slit between two borders) the one with fewer squares is left out. A lane
+ * between hedges is further across than that and stays.
+ * @param bushes the cell's bush squares
+ * @returns the squares left out
+ */
+export function hedgeSkips(bushes: Patch[]): Set<Patch> {
+  const known = skipped.get(bushes);
+  if (known) return known;
+  const count = new Map<number, number>(), grid = new Map<string, Patch[]>();
+  const fieldOf = (patch: Patch) => (patch as { field?: number }).field ?? 0;
+  const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
+  for (const patch of bushes) {
+    count.set(fieldOf(patch), (count.get(fieldOf(patch)) ?? 0) + 1);
+    const key = cellOf(patch.x) + ',' + cellOf(patch.y);
+    grid.set(key, [...(grid.get(key) ?? []), patch]);
+  }
+  const out = new Set<Patch>();
+  for (const patch of bushes) {
+    const mine = fieldOf(patch), mineCount = count.get(mine) ?? 0;
+    for (let dx = -1; dx <= 1 && !out.has(patch); dx++) for (let dy = -1; dy <= 1; dy++) {
+      for (const other of grid.get(cellOf(patch.x) + dx + ',' + (cellOf(patch.y) + dy)) ?? []) {
+        const theirs = fieldOf(other), theirCount = count.get(theirs) ?? 0;
+        const apart = Math.hypot(other.x - patch.x, other.y - patch.y);
+        if (theirs === mine || apart > HEDGE_PAIR_M) continue;
+        if (theirCount > mineCount || (theirCount === mineCount && theirs < mine)) out.add(patch);
+      }
+    }
+  }
+  skipped.set(bushes, out);
+  return out;
 }
 
 /**
@@ -150,28 +190,44 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number, isBanded: boole
   return canvas;
 }
 
-/** @returns the broad light and dark blotches, one picture for every kind */
+/**
+ * @returns the broad light and dark, one picture for every kind: crisp square cells of two or
+ * three tones (as the home's lawn is shaded), none a dot
+ */
 function toneCanvas(): HTMLCanvasElement {
   if (tone) return tone;
-  const size = TONE_M * TONE_PPM, canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const gfx = canvas.getContext('2d')!, rnd = dice(21);
-  for (let blotch = 0; blotch < TONE_BLOTCHES; blotch++) {
-    const x = rnd() * size, y = rnd() * size;
-    const radius = (TONE_R_LEAST + rnd() * TONE_R_MORE) * TONE_PPM;
-    const colour = rnd() < 0.5 ? '18,40,8' : '255,250,190', alpha = TONE_ALPHA * (0.5 + rnd() / 2);
-    // (drawn at its nine wraps: the picture repeats without a seam)
-    for (let wrapX = -1; wrapX <= 1; wrapX++) for (let wrapY = -1; wrapY <= 1; wrapY++) {
-      const centreX = x + wrapX * size, centreY = y + wrapY * size;
-      const fade = gfx.createRadialGradient(centreX, centreY, 0, centreX, centreY, radius);
-      fade.addColorStop(0, `rgba(${colour},${alpha})`);
-      fade.addColorStop(1, `rgba(${colour},0)`);
-      gfx.fillStyle = fade;
-      gfx.fillRect(centreX - radius, centreY - radius, radius * 2, radius * 2);
-    }
+  const cells = TONE_M / TONE_CELL_M, px = TONE_PPM * TONE_CELL_M;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = TONE_M * TONE_PPM;
+  const gfx = canvas.getContext('2d')!, turn = Math.PI * 2 / cells;
+  for (let col = 0; col < cells; col++) for (let row = 0; row < cells; row++) {
+    // (whole waves across the repeat: it joins itself)
+    const wave = Math.sin(turn * (col + 2 * row) + 0.7) + Math.sin(turn * (3 * col - row) + 2.1)
+      + 0.6 * Math.sin(turn * (2 * col + 3 * row) + 4.2);
+    if (Math.abs(wave) < TONE_STEP) continue;
+    gfx.fillStyle = `rgba(${wave > 0 ? '255,250,190' : '18,40,8'},${TONE_ALPHA})`;
+    gfx.fillRect(col * px, row * px, px, px);
   }
   tone = canvas;
   return canvas;
+}
+
+/** A few small bushes and tufts loose in a green field, as beside the circuit (sparse). */
+function looseBushes(ctx: CanvasRenderingContext2D, zone: Zone, ppm: number): void {
+  const count = Math.round(zone.w * zone.h / LOOSE_PER_M2);
+  for (let item = 0; item < count; item++) {
+    const along = (share(zone.x, zone.y, 10 + item) - 0.5) * (zone.w - 8);
+    const across = (share(zone.y, zone.x, 40 + item) - 0.5) * (zone.h - 8);
+    const isTuft = share(along, across, 70) < 0.6;
+    const side = (isTuft ? 1 : 2 + share(along, across, 71) * 2) * ppm;
+    const look = BUSH_LOOKS[LOOSE_KINDS[Math.floor(share(across, along, 72) * LOOSE_KINDS.length)]];
+    ctx.fillStyle = 'rgba(10,12,16,0.3)';
+    ctx.fillRect(along * ppm + side * 0.2, across * ppm + side * 0.3, side, side);
+    ctx.fillStyle = isTuft ? look.clumps : look.base;
+    ctx.fillRect(along * ppm, across * ppm, side, side);
+    ctx.fillStyle = look.lit;
+    ctx.fillRect(along * ppm + side * 0.2, across * ppm + side * 0.18, side * 0.45, side * 0.45);
+  }
 }
 
 /**
@@ -198,11 +254,12 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
     ctx.fillStyle = field;
     ctx.fillRect(-zone.w / 2 * ppm, -zone.h / 2 * ppm, zone.w * ppm, zone.h * ppm);
   }
+  if (artId === flightLook.artId) looseBushes(ctx, zone, ppm);
   ctx.restore();
   const broad = ctx.createPattern(toneCanvas(), 'repeat');
   if (broad) {
     broad.setTransform(new DOMMatrix().scale(ppm / TONE_PPM, ppm / TONE_PPM));
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = broad;
     const [minX, minY, maxX, maxY] = box;
     ctx.fillRect(minX * ppm, minY * ppm, (maxX - minX) * ppm, (maxY - minY) * ppm);

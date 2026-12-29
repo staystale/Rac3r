@@ -13,7 +13,7 @@ import { drawGroundField } from "./fieldpaint.ts";
 import { viewBox } from "./zones.ts";
 import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
-import { flightHedge, flightLook } from "./flylook.ts";
+import { flightHedge, flightLook, hedgeSkips } from "./flylook.ts";
 
 // COVERS — snow, ice and puddles lying ON any surface (LEVEL.covers, lab.ts).
 // Static, so they are painted into the ground tiles. Snow and ice are opaque and use their own
@@ -154,8 +154,9 @@ export function drawPatches(groundCtx: GroundCtx) {
   // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
-      flightLook.isHedge = true;
-      for (const patch of cell.bushes) paintPatch(groundCtx, patch);
+      flightLook.isHedge = flightLook.isOn;
+      const skips = flightLook.isOn ? hedgeSkips(cell.bushes) : null;
+      for (const patch of cell.bushes) if (!skips?.has(patch)) paintPatch(groundCtx, patch);
       flightLook.isHedge = false;
     });
   }
