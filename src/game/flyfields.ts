@@ -18,6 +18,8 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
+import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, stepHand }
+  from './flyhand.ts';
 import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
@@ -104,10 +106,11 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
-    isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
+    isPumping: false, isBroken: false, isUncovering: false, isLeft: false, hand: newHand() };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
+    handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
   if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
@@ -259,6 +262,7 @@ function step(now: number): void {
   const dt = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, now - one.lastMs));
   one.lastMs = now;
   one.phaseMs += dt;
+  noteFrame(one.hand, dt);
   if (one.phase === 'ready') stepReady(one);
   else if (one.phase === 'climb') stepClimb(one, dt);
   else if (one.phase === 'cruise') stepCruise(one, dt);
@@ -362,7 +366,9 @@ function stepCruise(one: Trip, dt: number): void {
   if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   const inHand = one.nextStrip - Math.floor(one.metres / one.size.stepM + 0.5);
   if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= stripsAhead(one)) return;
-  one.layer.start(one.metres);
+  // (?flyhand: the layer's first frame shows its place a frame on: it starts a frame back, so the
+  // land goes on from the last live frame by one frame)
+  one.layer.start(one.metres - (FIX.flyhand ? lagMetres(one) : 0));
   shared.flyCovers = shared.flyHold = true;
   setPhase(one, 'leaving');
   // (the fields are on the screen and moving before the page is busy with the level)
@@ -376,8 +382,7 @@ function stepCovered(one: Trip, dt: number): void {
     layer.trim();
     shared.renderer.flyView.setWarm(one.path.warmPictures(false));
   }
-  layer.drawRain(dt / 1000, { rain: WEATHER.rain, snow: WEATHER.snow,
-    darkness: DAYLIGHT.darkness });
+  rainOn(one, dt);
   if (one.isUncovering) {
     // (the live game has drawn the same place under the fields: they go)
     one.metres = layer.placeNow();
@@ -396,10 +401,22 @@ function stepCovered(one: Trip, dt: number): void {
   if (one.phase !== 'joining' || layer.isFading() || place < one.takeOver
     || !isGroundAhead(one, place)) return;
   one.metres = place;
-  one.isUncovering = true;
   shared.flyCovers = false;
   // (from here on the land is the level's own: the same fields)
   holdCruise(one);
+  if (FIX.flyhand) {
+    // (the live game draws under the fields from this frame; the fields go after smooth frames)
+    beginHand(one, place);
+    setPhase(one, 'over');
+    return;
+  }
+  one.isUncovering = true;
+}
+
+/** Draws the rain and snow on the layer's fields for the frame. */
+function rainOn(one: Trip, dt: number): void {
+  one.layer.drawRain(dt / 1000, { rain: WEATHER.rain, snow: WEATHER.snow,
+    darkness: DAYLIGHT.darkness });
 }
 
 /** @returns ms for the new look to come in: over before the join is on the screen */
@@ -423,6 +440,7 @@ function stepOver(one: Trip, dt: number): void {
   const start = one.homeMetres - one.landing[TRAVEL_STEPS];
   one.metres = Math.min(start, one.metres + liveMetres(one, one.speed * dt / 1000, dt));
   holdCruise(one);
+  if (one.hand.isOn) stepHand(one, dt, () => rainOn(one, dt));
   // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a few frames
   // after the layer's going)
   if (FIX.flywarm && dt > 0) {
@@ -432,6 +450,7 @@ function stepOver(one: Trip, dt: number): void {
   }
   if (one.metres < start) return;
   const { plan } = one;
+  if (one.hand.isOn) endHand(one);
   setPhase(one, 'landing');
   shared.flyHold = false;
   one.rock!(plan.rockAt * plan.landMs * plan.slow);
@@ -541,7 +560,7 @@ function workReady(one: Trip): boolean {
 /** Past the join: the strips to where the live camera takes over, and the ground it needs. */
 function workJoined(one: Trip, here: number): boolean {
   const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
-    + size.highM * (0.5 + TAKE_OVER_ROOM);
+    + size.highM * (0.5 + TAKE_OVER_ROOM) + (FIX.flyhand ? handRoom(one) : 0);
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
