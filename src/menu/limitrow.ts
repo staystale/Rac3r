@@ -11,7 +11,7 @@ import { CAR_CLASSES, canBeRival, classLabel } from '../carclass.ts';
 import { LEVEL_MAX, LEVEL_MIN, levelsOf } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { LIMIT_KEYS } from '../game/testlimits.ts';
-import type { LimitLevels, TestLimits } from '../game/testlimits.ts';
+import type { TestLimits } from '../game/testlimits.ts';
 import { addStatBar, limitsAgainst, viewOf } from './limitbars.ts';
 import type { StatView } from './limitbars.ts';
 import { addButton, addElement } from './widgets.ts';
@@ -30,7 +30,7 @@ const CLASS_LIST = CAR_CLASSES.map((carClass, index) => ({ carClass, index }))
   .filter(({ carClass }) => [...carClass.cars, ...(carClass.builds || [])].some(canBeRival));
 
 /** The choices kept: the class (an index into CAR_CLASSES, null: yours) and the four limits. */
-interface Kept { cls: number | null; limits: number[] | null; even: boolean }
+interface Kept { cls: number | null; limits: number[] | null }
 
 /**
  * The choices kept over a reload.
@@ -42,10 +42,9 @@ function readKept(): Kept {
     const kept = text ? JSON.parse(text) as Kept : null;
     const isListed = kept?.cls != null && CLASS_LIST.some(({ index }) => index === kept.cls);
     const isValid = Array.isArray(kept?.limits) && kept!.limits!.length === LIMIT_KEYS.length;
-    return { cls: isListed ? kept!.cls : null, limits: isValid ? kept!.limits : null,
-      even: kept?.even === true };
+    return { cls: isListed ? kept!.cls : null, limits: isValid ? kept!.limits : null };
   } catch { /* default */ }
-  return { cls: null, limits: null, even: false };
+  return { cls: null, limits: null };
 }
 
 /**
@@ -55,7 +54,7 @@ function readKept(): Kept {
 function keep(state: SetupState): void {
   try {
     localStorage.setItem(STORE, JSON.stringify({ cls: state.poolClass ?? null,
-      limits: state.limits ?? null, even: state.even === true }));
+      limits: state.limits ?? null }));
   } catch { /* fine: not kept */ }
 }
 
@@ -69,10 +68,8 @@ export function launchLimits(state: SetupState): { aiPool?: string[]; aiLimits?:
   const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
   const pool = carClass ? [...carClass.cars, ...(carClass.builds || [])] : null;
   const limits = state.limits ? Object.fromEntries(LIMIT_KEYS.map((stat, i) => [stat,
-    state.limits![i]])) as LimitLevels : null;
-  const even = FIX.ownlimits && state.even ? { even: true } : {};
-  return { ...(pool ? { aiPool: pool } : {}),
-    ...(limits ? { aiLimits: { ...limits, ...even } } : {}) };
+    state.limits![i]])) as TestLimits : null;
+  return { ...(pool ? { aiPool: pool } : {}), ...(limits ? { aiLimits: limits } : {}) };
 }
 
 /**
@@ -201,7 +198,6 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   const kept = readKept();
   state.poolClass ??= kept.cls;
   state.limits ??= kept.limits;
-  state.even ??= kept.even;
   const box = addElement(panel, 'div', '');
   const classLabelEl = addClassRow(menu, box, state);
   const words = addElement(box, 'div', '', 'sub');
@@ -219,9 +215,8 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     });
     return slot;
   });
-  const set = (limits: number[] | null, isEven = false) => {
+  const set = (limits: number[] | null) => {
     state.limits = limits;
-    state.even = isEven;
     keep(state);
     state.ui.lPaint!();
   };
@@ -232,10 +227,7 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   const buttons = addElement(box, 'div', '', 'row');
   const none = addButton(menu, buttons, 'NO LIMIT', () => set(LIMIT_KEYS.map(() => LEVEL_MAX)));
   const stock = addButton(menu, buttons, 'STOCK', () => set(null));
-  // (?ownlimits: each rival only as far as its car's pace allows)
-  const even = FIX.ownlimits ? addButton(menu, buttons, 'EVEN PACE', () => set(
-    state.limits ?? LIMIT_KEYS.map(() => LEVEL_MAX), !state.even)) : null;
-  for (const each of [same, none, stock, ...(even ? [even] : [])]) {
+  for (const each of [same, none, stock]) {
     each.style.cssText += `;flex:1;min-height:${THUMB_PX}px`;
   }
   state.ui.lRow = box;
@@ -243,17 +235,14 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     box.style.display = state.opponents ? '' : 'none';
     const mine = myLevels(menu);
     classLabelEl.textContent = rivalCarWords(state);
-    words.textContent = state.limits ? (state.even ? 'EVEN PACE · RIVALS UP TO' : 'RIVALS UP TO')
-      : 'RIVALS AT STOCK · DRAG A BAR TO LIMIT';
+    words.textContent = state.limits ? 'RIVALS UP TO' : 'RIVALS AT STOCK · DRAG A BAR TO LIMIT';
     warning.textContent = isOver(state, mine) ? 'YOUR CAR IS OVER · RACE ANYWAY' : '';
     warning.style.display = warning.textContent ? '' : 'none';
     same.classList.toggle('is-locked', !mine);
     // (the button whose choice the bars show is lit)
     same.classList.toggle('on', isSameAsMine(state, mine));
-    none.classList.toggle('on', !!state.limits && !state.even
-      && state.limits.every((each) => each >= LEVEL_MAX));
+    none.classList.toggle('on', !!state.limits && state.limits.every((each) => each >= LEVEL_MAX));
     stock.classList.toggle('on', !state.limits);
-    even?.classList.toggle('on', state.even === true && !!state.limits);
     slots.forEach((slot, i) => {
       slot.replaceChildren();
       const block = addStatBar(slot, viewFor(state, i, mine ?? ZERO_LEVELS),
