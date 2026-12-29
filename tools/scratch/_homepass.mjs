@@ -29,6 +29,12 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
  */
 async function takeShot(page, id) {
   mkdirSync('shots', { recursive: true });
+  const tag = process.env.SHOTTAG ? '-' + process.env.SHOTTAG : '';
+  if (process.env.SHOTANY) {
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `shots/homepass-${id}${tag}.png` });
+    return;
+  }
   const want = process.env.SHOTCOP ? 'cop' : 'any';
   for (let tries = 0; tries < 800; tries++) {
     const ready = await page.evaluate((kind) => {
@@ -36,12 +42,24 @@ async function takeShot(page, id) {
       const view = game.renderer;
       return !!world && world.cars.some((roam) => {
         const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
-        return x > 70 && x < view.W - 70 && y > 70 && y < view.H - 70
+        return x > 40 && x < view.W - 40 && y > 0.14 * view.H && y < 0.6 * view.H
           && (kind === 'any' || (roam.isCop && roam.car.blues));
       });
     }, want);
     if (ready) {
-      await page.screenshot({ path: `shots/homepass-${id}${process.env.SHOTCOP ? '-cop' : ''}.png` });
+      // (the blues flash at 160 ms: four looks 70 ms apart, the police car cropped close)
+      for (let look = 1; look <= (process.env.SHOTCOP ? 4 : 1); look++) {
+        const clip = process.env.SHOTCOP ? await page.evaluate(() => {
+          const game = window.__game, view = game.renderer, roam = game.traffic.roamWorld();
+          const cop = roam.cars.find((one) => one.isCop);
+          return cop ? { x: Math.max(0, view.toScreenX(cop.car.x) - 50),
+            y: Math.max(0, view.toScreenY(cop.car.y) - 50), width: 100, height: 100 } : null;
+        }) : null;
+        const name = `shots/homepass-${id}${process.env.SHOTCOP ? '-cop' : ''}${tag}`;
+        await page.screenshot({ path: process.env.SHOTCOP ? `${name}-${look}.png` : `${name}.png` });
+        if (clip) await page.screenshot({ path: `${name}-crop${look}.png`, clip });
+        await page.waitForTimeout(70);
+      }
       return;
     }
     await page.waitForTimeout(150);
@@ -88,6 +106,14 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
       if (env.POLICE) {
         body = body.replace(/policeShare: [^,]*,/, `policeShare: ${process.env.POLICE},`);
       }
+      await route.fulfill({ response: res, body });
+    });
+  }
+  if (process.env.FLATY) {
+    await context.route('**/homes/flat.ts*', async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace(/(VIEW_BY_RACK = \{ x: 14\.5, y: )[-0-9.]+/,
+        `$1${process.env.FLATY}`);
       await route.fulfill({ response: res, body });
     });
   }
