@@ -38,7 +38,7 @@ const TEXTURE_SHARE = 0.5;
 // the layers of the game's textures a pattern takes (the blades are too fine from up here)
 const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
 // m between a ploughed field's furrows and between a crop's drill rows; the tramlines' gap
-const FURROW_M = 1.6, DRILL_M = 0.8, TRAMLINE_M = 16;
+const FURROW_M = 1.6, DRILL_M = 2.4, TRAMLINE_M = 16;
 // the cache: a picture a kind and scale
 const CACHE_MOST = 16;
 const cache = new Map<string, HTMLCanvasElement>();
@@ -86,8 +86,8 @@ function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): v
     rows(gfx, ppm, FURROW_M, 'rgba(30,18,10,0.42)', 'rgba(255,238,215,0.16)');
     speckle(gfx, ppm, 'rgba(255,238,215,0.2)', 0.02, 11);
   } else if (artId === 'wheat') {
-    rows(gfx, ppm, DRILL_M, 'rgba(110,84,28,0.22)', 'rgba(240,214,140,0.2)');
-    gfx.fillStyle = 'rgba(70,52,18,0.22)';
+    rows(gfx, ppm, DRILL_M, 'rgba(110,84,28,0.1)', 'rgba(240,214,140,0.1)');
+    gfx.fillStyle = 'rgba(70,52,18,0.12)';
     for (let line = 0; line < PERIOD_M / TRAMLINE_M; line++) {
       gfx.fillRect(0, Math.round((line + 0.5) * TRAMLINE_M * ppm), size, Math.max(1, ppm * 0.9));
     }
