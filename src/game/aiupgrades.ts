@@ -46,6 +46,8 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   suspension?: number;   // ?statlimits: the event's limits on these two (instead of steps)
   drivetrain?: number;
+  // ?ownlimits: each car's own limits (by roster id), over the event's one above
+  own?: Record<string, Record<'engine' | 'body' | 'suspension' | 'drivetrain', number>>;
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
   ground?: Ground;   // ?allblend: aims are figures on this ground (story/carpace.ts), not kW
   pool?: string[];   // ?allblend: the cars the field is dealt from
@@ -285,9 +287,11 @@ function isOfClass(front: AiFront, carId: string, levels: CarLevels): boolean {
  * @returns the steps, stock first, as far as the car stays in the field's classes
  */
 function evenSteps(front: AiFront, carId: string, stock: CarLevels): EvenStep[] {
-  const { suspension = 0, drivetrain = 0, ground = 'tarmac', bandHigh } = front;
+  const { ground = 'tarmac', bandHigh } = front, mine = front.own?.[carId];
   const free = bandHigh === undefined ? 0 : LEVEL_MAX;
-  const { engine = free, body = free } = front;
+  const engine = mine?.engine ?? front.engine ?? free, body = mine?.body ?? front.body ?? free;
+  const suspension = mine?.suspension ?? front.suspension ?? 0;
+  const drivetrain = mine?.drivetrain ?? front.drivetrain ?? 0;
   const key = [carId, bandHigh, engine, body, suspension, drivetrain, ground,
     ...front.bands ?? []].join();
   const kept = EVEN_STEPS.get(key);
