@@ -134,7 +134,9 @@ function printTraces(list, runs) {
     && each.prog < first.exitDist);
   const flag = (one) => [one.touchAgo < 1.5 || one.hitAgo < 1.5 ? 'touched' : '',
     one.row.some((row) => row.ahead < 12) ? 'carAhead' : '', one.lineMax > 3 ? 'offLine' : '',
-    one.tooFast > 2 ? 'overPlan' : ''].filter(Boolean).join('+') || 'none';
+    one.tooFast > 2 ? 'overPlan' : '', one.row.some((row) => row.atk) ? 'attacking' : '',
+    one.row.some((row) => row.cover) ? 'covering' : '',
+    one.row.some((row) => Math.abs(row.dodge) > 1) ? 'dodging' : ''].filter(Boolean).join('+') || 'none';
   const combos = {};
   for (const one of offs) combos[flag(one)] = (combos[flag(one)] || 0) + 1;
   console.log('LEAVINGS c1..c2 exit ' + offs.length + ' in ' + races + ' races, by what was true: '
