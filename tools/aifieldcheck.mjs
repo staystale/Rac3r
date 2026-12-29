@@ -122,12 +122,12 @@ while (t < 200 + LAPS * 120) {
   let any = false;
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     const A = field[a].car, B = field[b].car; if (Math.hypot(A.x - B.x, A.y - B.y) > 7) continue;
-    { const ddx = B.x - A.x, ddy = B.y - A.y, fwd = ddx * Math.cos(A.heading) + ddy * Math.sin(A.heading), lat = -ddx * Math.sin(A.heading) + ddy * Math.cos(A.heading), room = Math.abs(lat) - 1.8;
-      if (t > 12 && Math.abs(fwd) < 4 && room < 0.5 && room > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += room * PHYSICS_STEP_SECONDS; }
-      if (t > 12 && sameLevel(A, B) && carContact(A, B)) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(lat) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; } }
+    const ddx = B.x - A.x, ddy = B.y - A.y, fwdAB = ddx * Math.cos(A.heading) + ddy * Math.sin(A.heading), latAB = -ddx * Math.sin(A.heading) + ddy * Math.cos(A.heading), roomAB = Math.abs(latAB) - 1.8;
+    if (t > 12 && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; }
     // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b;
+    if (t > 12) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(latAB) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; }
     if (!wasTouch.has(key)) { events++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);
       kinds[t < START_S ? 'start' : Math.abs(l) < 1.6 ? 'noseTail' : 'side']++; }
