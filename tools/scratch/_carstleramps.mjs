@@ -20,19 +20,21 @@ await page.mouse.click(160, 100);
 await page.waitForTimeout(2000);
 // the ramps the level has: rebuilt from its decks (carstlemoat.ts rampsFor), each driven from the foot of
 // its slope (or 16 m back)
-const RAMPS = await page.evaluate(async () => {
+const RAMPS = await page.evaluate(async (runUp) => {
   const moat = await import('/src/world/levels/homes/carstlemoat.ts');
   const crossings = window.__game.level.props.filter((prop) => prop.kind === 'drawbridge').map(
     (prop) => (prop.rot ? { x: prop.x, y: prop.y, halfX: prop.h / 2, halfY: prop.w / 2, travel: 'x' }
       : { x: prop.x, y: prop.y, halfX: prop.w / 2, halfY: prop.h / 2, travel: 'y' }));
   return moat.rampsFor(crossings).map((one) => {
-    const back = Math.min(16, one.ease * 0.95), from = moat.ringAt(one.dist - back);
+    // (RUNUP m of flat floor first when the stretch has room: a car stuck in the ditch can roll up)
+    const back = Math.min(one.ease * 0.95 + runUp, one.dist - one.pocket[0] - 0.5),
+      from = moat.ringAt(one.dist - back);
     const ahead = moat.ringAt(one.dist - back + 1);
     return [`ramp at ${one.x.toFixed(0)},${one.y.toFixed(0)} (ease ${one.ease.toFixed(1)})`, from.x,
       from.y, Math.atan2(ahead.y - from.y, ahead.x - from.x), one.isSide ? 'x' : 'y',
       one.isSide ? one.x : one.y];
   });
-});
+}, Number(process.env.RUNUP || 0));
 console.log('ramps', JSON.stringify(RAMPS));
 for (const mode of ['dry', 'rain']) {
   if (mode !== 'dry') {

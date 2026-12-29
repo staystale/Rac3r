@@ -67,7 +67,7 @@ export function loopSpan(one: Crossing): [number, number] {
  * @returns each ramp's place, and how far it eases each way
  */
 export function rampsFor(crossings: Crossing[]): { x: number; y: number; isSide: boolean;
-  dist: number; ease: number }[] {
+  dist: number; ease: number; pocket: [number, number] }[] {
   const blocks = crossings.map(loopSpan);
   for (const tower of [-TOWER_AT_X, TOWER_AT_X]) {
     blocks.push([RING.halfX - tower - TOWER_HALF_M, RING.halfX - tower + TOWER_HALF_M]);
@@ -75,7 +75,8 @@ export function rampsFor(crossings: Crossing[]): { x: number; y: number; isSide:
   blocks.sort((one, two) => one[0] - two[0]);
   const sides: [number, number][] = [[0, 90], [90, 90 + highY], [90 + highY, 180 + highY],
     [180 + highY, LOOP_M]];
-  const out: { x: number; y: number; isSide: boolean; dist: number; ease: number }[] = [];
+  const out: { x: number; y: number; isSide: boolean; dist: number; ease: number;
+    pocket: [number, number] }[] = [];
   blocks.forEach(([, end], i) => {
     const next = blocks[(i + 1) % blocks.length];
     const stop = next[0] + (i + 1 < blocks.length ? 0 : LOOP_M);
@@ -87,7 +88,8 @@ export function rampsFor(crossings: Crossing[]): { x: number; y: number; isSide:
     }
     if (best[1] - best[0] < 4) return;
     const dist = (best[0] + best[1]) / 2;
-    out.push({ ...ringAt(dist), dist, ease: Math.min(RAMP_EASE_M, (best[1] - best[0]) / 2) });
+    out.push({ ...ringAt(dist), dist, ease: Math.min(RAMP_EASE_M, (best[1] - best[0]) / 2),
+      pocket: [end, stop] });
   });
   return out;
 }
