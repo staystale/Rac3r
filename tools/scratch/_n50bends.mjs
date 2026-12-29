@@ -16,12 +16,12 @@ const errors = [];
 const SW = '&story=1&storyhub=1&homebuy=1&carstle=1&flyfields=1&flylive=1';
 for (const id of [...KEYS.map((key) => `storyhub-carstle-${key}-track`), ...REFS]) {
   const context = await browser.newContext({ viewport: WIDE.length ? { width: 1500, height: 1500 } : { width: 440, height: 746 },
-    deviceScaleFactor: WIDE.length ? 1 : 2, isMobile: true, hasTouch: true });
+    deviceScaleFactor: WIDE.length ? 1 : 2, isMobile: !WIDE.length, hasTouch: !WIDE.length });
   const page = await context.newPage();
   page.setDefaultTimeout(240000);
   page.on('pageerror', (err) => errors.push(`${id}: ${err}`));
   await page.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0${SW}&night=0&level=${id}`);
-  await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 300000 });
   await page.mouse.click(WIDE.length ? 750 : 220, WIDE.length ? 750 : 370);
   await page.waitForTimeout(2500);
   const spots = await page.evaluate(async (levelId) => {
