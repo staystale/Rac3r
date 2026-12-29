@@ -71,32 +71,46 @@ function grip(id, suspension) {
   return best;
 }
 
+const STEERS = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.65, 0.8, 1];
+
+/** The result over every steer amount: the quickest lift, and the highest pull of any steer. */
+function sweep(id, suspension, speed, pattern, seconds) {
+  let first = null, peak = 0;
+  for (const amount of STEERS) {
+    const result = run(id, suspension, speed, (time) => amount * pattern(time), seconds);
+    peak = Math.max(peak, result.peak);
+    if (result.lift !== null && (first === null || result.lift < first.lift)) {
+      first = { lift: result.lift, steer: amount };
+    }
+  }
+  return { first, peak };
+}
+
 const mode = process.argv[2] || 'steady';
 const tag = `ROLLSENSE=${process.env.ROLLSENSE ? 1 : 0} LOWSTAY=${process.env.LOWSTAY ? 1 : 0}`;
 console.log('##', mode, tag);
+const hold = () => 1, flick = (time) => (Math.floor(time / 0.45) % 2 ? -1 : 1);
 if (mode === 'steady' || mode === 'flick') {
   for (const id of CARS) {
-    const out = [];
-    for (const lock of (mode === 'steady' ? [1, 0.5] : [1])) {
-      let found = null;
-      for (let speed = 8; speed <= 50 && found === null; speed += 1) {
-        const pattern = mode === 'steady' ? () => lock
-          : (time) => (Math.floor(time / 0.45) % 2 ? -lock : lock);
-        const result = run(id, 0, speed, pattern, mode === 'steady' ? 4 : 6);
-        if (result.lift !== null) found = speed;
-      }
-      out.push(`lock ${lock}: ${found === null ? 'no lift to 50 m/s' : `${found} m/s = ${(found / MPH).toFixed(0)} mph`}`);
+    let found = null;
+    for (let speed = 8; speed <= 50 && found === null; speed += 2) {
+      const result = sweep(id, 0, speed, mode === 'steady' ? hold : flick, mode === 'steady' ? 4 : 6);
+      if (result.first) found = { speed, steer: result.first.steer, at: result.first.lift };
     }
-    console.log(id.padEnd(18), 'tipG', (tipPoint(make(id, 0)) / G).toFixed(2), '|', out.join(' | '));
+    console.log(id.padEnd(18), 'tipG', (tipPoint(make(id, 0)) / G).toFixed(2), '|', found === null
+      ? 'no lift to 50 m/s' : `lifts from ${found.speed} m/s = ${(found.speed / MPH).toFixed(0)} mph, `
+        + `steer ${found.steer}, after ${found.at.toFixed(2)} s`);
   }
 }
 if (mode === 'seventy') {
   for (const id of ['estate-4x4', 'volvoh-850t5r']) {
     for (const level of [0, 5, 10]) {
       const label = level ? 'SUSP ' + level : 'SUSP stock';
-      const result = run(id, level, 70 * MPH, () => 1, 3);
+      const full = run(id, level, 70 * MPH, hold, 3), best = sweep(id, level, 70 * MPH, hold, 3);
       console.log(id.padEnd(15), label.padEnd(11), 'tipG', (tipPoint(make(id, level)) / G).toFixed(2),
-        'peak pull g', result.peak.toFixed(2), result.lift === null ? 'no lift' : 'LIFT at ' + result.lift.toFixed(2) + ' s');
+        '| full lock: peak pull g', full.peak.toFixed(2), full.lift === null ? 'no lift'
+          : 'LIFT at ' + full.lift.toFixed(2) + ' s', '| any steer: peak pull g', best.peak.toFixed(2),
+        best.first ? `LIFT at steer ${best.first.steer}, ${best.first.lift.toFixed(2)} s` : 'no lift');
     }
   }
 }
