@@ -26,6 +26,7 @@ import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
 import { rivalLine, startSlotByRep } from '../story/gridplace.ts';
+import { addRepMark, lowerReason } from './rowmark.ts';
 import { RUNG_START, bandKeyOf, gateRepOf } from '../story/eventladder.ts';
 import { blendStreet, streetPoints, streetRanks } from '../story/fieldblend.ts';
 import { classMates, racingClassOf } from '../carclass.ts';
@@ -97,8 +98,10 @@ export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void):
     : carReasonOf(car);
   const note = list.length && hasLicence ? offerCount(list.length, 'RACE',
     list.map((each) => each.pay)) : 'ENTRY FEE · PRIZES BY PLACE';
-  rowButton(menu, panel, 'STREET RACES', note, () => showStreetOffers(menu, back), 'cat go',
-    reason);
+  const row = rowButton(menu, panel, 'STREET RACES', note, () => showStreetOffers(menu, back),
+    'cat go', reason);
+  lowerReason(row);
+  addRepMark(row, RUNG_START, gateRepOf(save));
 }
 
 /**
@@ -127,8 +130,7 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
     const card = rowButton(menu, grid, version.name, cardNote(version),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
     // (a locked card's reason is its own last line, not a tag beside the text)
-    const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
-    if (tag && text) text.appendChild(tag);
+    lowerReason(card);
   }
   addButton(menu, panel, '◀ BACK', back);
   // (the list changes under you as a race's time comes or goes)

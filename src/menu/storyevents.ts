@@ -4,7 +4,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { markNoCar } from './rowmark.ts';
+import { addRepMark, lowerReason, markNoCar } from './rowmark.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isNewEvent, markOpened, newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
@@ -86,8 +86,9 @@ function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): 
   // (?moreevents: SPIKES PEAK is a real event, so its placeholder goes)
   for (const each of LATER.filter((row) => row.group === group
     && !(FIX.moreevents && row.name === 'SPIKES PEAK'))) {
-    eventRow(menu, panel, each.name, each.what, () => undefined, rep < each.rep
-      ? 'NEEDS REP ' + each.rep : 'COMING');
+    const row = eventRow(menu, panel, each.name, each.what, () => undefined, rep < each.rep
+      ? 'REP ' + each.rep : 'COMING');
+    addRepMark(row, each.rep, rep);
   }
 }
 
@@ -235,6 +236,7 @@ function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: ()
   if (!locked && open.every((each) => lacksCar(each, save))) markNoCar(row);
   const fresh = FIX.newevents ? newCountOf(save, list) : 0;
   if (fresh) addNewRibbon(row, fresh);
+  addRepMark(row, opensAt(list[0]), gateRepOf(save));
 }
 
 /**
@@ -251,8 +253,7 @@ function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: ()
 function eventRow(menu: Menu, panel: HTMLElement, name: string, note: string,
   onClick: () => void, locked: string): HTMLElement {
   const card = rowButton(menu, panel, name, note, onClick, 'cat go', locked);
-  const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
-  if (tag && text) text.appendChild(tag);
+  lowerReason(card);
   return card;
 }
 
@@ -288,6 +289,7 @@ function addEventListRow(menu: Menu, panel: HTMLElement, event: StoryEvent, agai
     () => showEventDetail(menu, event, again), rowReasonOf(event, save));
   if (lacksCar(event, save)) markNoCar(row);
   addEventTrophy(row, past.top, event, 'big');
+  if (!event.coming) addRepMark(row, opensAt(event), gateRepOf(save));
   if (FIX.newevents && isNewEvent(save, event)) addNewRibbon(row);
 }
 
