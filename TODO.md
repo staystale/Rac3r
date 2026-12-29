@@ -4,7 +4,7 @@
 
 **Being built now**
 1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
-2. Calmer first corners (n45-firstcorner2): AI link first
+2. Calmer first corners (n45-firstcorner2): AI link first. 12-29: ten settings tried, none beat the noise; cause found: rivals commit to a side without looking if it is free (racecraft.ts startAttack); being built: attack only into a real gap, its size by rank. Rolls: all come from hard barrier hits (18-36 m/s), ask him if that is right
 3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes. HELD until the low rep races are checked (owner 12-29: "for lower rep events ... upgrade limits aren't too high, otherwise early game players won't be able to compete ... not low rep races with no limits"; some upgrades that make a race easier are fine; tools/scratch/_earlylimits.mjs). BEING BUILT (n46): pace target = middle car + 1 level a part up to rep 100, 2 at 200, 3 at 400, 4 at 600, open from 750; no car more than 2 above that over its own stock; folk races limited too. THEN: the list of cars that do not suit their class
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel (n50): merged; before / after picture SENT 12-29, not on a link before his yes; night, rain and snow looks not looked at yet
