@@ -12,7 +12,7 @@ export const SIDE_COLUMN_PX = 380;
 
 const SIMPLE_CSS = `
 #menu .tpn.sx.top { padding: max(10px, env(safe-area-inset-top, 0px)) 12px 8px; }
-#menu .tpn.sx.bot { gap: 6px; padding: 8px 12px max(10px, env(safe-area-inset-bottom, 0px)); }
+#menu .tpn.sx.bot { gap: 5px; padding: 7px 12px max(9px, env(safe-area-inset-bottom, 0px)); }
 #menu .tpn.sxw.top { right: auto; bottom: 0; width: ${SIDE_COLUMN_PX}px; overflow: hidden;
   padding: 8px 10px 8px max(${NOTCH_PX}px, env(safe-area-inset-left, 0px)); display: block; }
 #menu .tpn.sxw.bot { left: ${SIDE_COLUMN_PX}px; padding: 7px 12px 9px 10px; }
@@ -20,6 +20,24 @@ const SIMPLE_CSS = `
   margin-bottom: 5px; }
 #menu .tpn.sx .boxes { display: grid; gap: 5px; }
 #menu .tpn.sx .wm { margin-top: 5px; }
+#menu .tpn.sx .mny { display: flex; gap: 8px; }
+#menu .tpn.sxt .sh { height: 0; margin: 0; }
+#menu .tpn.sxt .sh .ttl { display: none; }
+#menu .tpn.sxt .mny { position: absolute; top: 100%; right: 10px; margin-top: 6px; z-index: 3;
+  background: rgba(12,11,16,.85); padding: 1px 6px; white-space: nowrap; pointer-events: none; }
+#menu .tpn.sxt .ct, #menu .tpn.sxt .cg { display: none; }
+#menu .tpn.sxw .chips { display: none; }
+#menu .tpn .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  margin-top: 3px; }
+#menu .tpn .cp { border-left: 2px solid #3a2018; padding: 0 0 0 5px; min-width: 0; }
+#menu .tpn .cp .l { display: block; font: 400 14px/1 R3Small, monospace; color: #b3a39b; }
+#menu .tpn .cp b { font: 400 18px/1.1 R3Small, monospace; white-space: nowrap; }
+#menu .tpn .cp b.eq { color: #f6eee6; }
+#menu .tpn .cp b i { font-style: normal; font-size: 14px; margin-left: 4px; }
+#menu .tpn .sn .fw { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: 16px; }
+#menu .tpn.sxw .sn { flex-wrap: wrap; }
+#menu .tpn.sxw .sn .fw { flex: 1 0 100%; margin-left: 0; }
 #menu .tpn .box { background: #17141b; box-shadow: inset 0 0 0 2px #3a2018; padding: 5px 9px 4px; }
 #menu .tpn .box.oncar { border-left: 5px solid #ff5a1a; }
 #menu .tpn .bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -35,8 +53,6 @@ const SIMPLE_CSS = `
   align-items: baseline; }
 #menu .tpn .ct { margin-top: 1px; }
 #menu .tpn .ct .c { font: 400 14px/1 R3Small, monospace; color: #b3a39b; text-align: right; }
-#menu .tpn .ct .fw { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 16px;
-  text-overflow: ellipsis; }
 #menu .tpn .cr { font: 400 18px/1.05 R3Small, monospace; height: 19px; }
 #menu .tpn .cr .l { color: #f6eee6; white-space: nowrap; }
 #menu .tpn .cr .c { text-align: right; color: #b3a39b; white-space: nowrap; }
@@ -53,7 +69,7 @@ const SIMPLE_CSS = `
 #menu .tpn.sx .row .arrow { flex: 0 0 48px; font-size: 18px; padding: 0; }
 #menu .tpn.sx .views button:not(.arrow) { flex: 1; }
 #menu .tpn.sx .views button:nth-child(2) { flex: 1.3; }
-#menu .tpn.sx button.main { min-height: 50px; font-size: 16px; }
+#menu .tpn.sx button.main { min-height: 46px; font-size: 16px; }
 #menu .tpn.sxw .row.last button.main { flex: 1.5; min-height: ${SIMPLE_BUTTON_PX}px;
   font-size: 15px; }
 #menu .tpn.sx .wmrow { display: flex; gap: 6px; align-items: center; }

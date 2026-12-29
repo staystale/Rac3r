@@ -13,6 +13,7 @@ export type Tone = 'up' | 'dn' | 'eq';
 /** One line of the comparison. */
 export interface CompareRow {
   label: string;
+  short: string;   // the label for a narrow cell
   car: string;   // the figure on the car now
   here: string;   // the figure of the set looked at
   change: string;   // "+5", "-3" or '' (words and heat have none)
@@ -38,9 +39,9 @@ export function marksOf(set: TyreEntry): { dry: number; wet: number; loose: numb
 }
 
 /** @returns a figure row, the tone and the change following the figures */
-function figureRow(label: string, car: number, here: number): CompareRow {
+function figureRow(label: string, short: string, car: number, here: number): CompareRow {
   const gap = here - car;
-  return { label, car: String(car), here: String(here),
+  return { label, short, car: String(car), here: String(here),
     change: gap === 0 ? '' : (gap > 0 ? '+' : '') + gap,
     tone: gap > 0 ? 'up' : gap < 0 ? 'dn' : 'eq' };
 }
@@ -56,10 +57,12 @@ export function compareRows(here: TyreEntry, onCar: TyreEntry): CompareRow[] {
   const hereTyre = tyreOf(here.tyre), carTyre = tyreOf(onCar.tyre);
   const hereRate = hereTyre.wearK ?? 1, carRate = carTyre.wearK ?? 1;
   const heat = (opt: number[] | undefined): string => (opt ?? [65, 110]).join('-') + '°';
-  return [figureRow('DRY GRIP', theirs.dry, mine.dry), figureRow('WET GRIP', theirs.wet, mine.wet),
-    figureRow('LOOSE GROUND', theirs.loose, mine.loose),
-    { label: 'WEARS', car: wearWord(carRate), here: wearWord(hereRate), change: '',
+  return [figureRow('DRY GRIP', 'DRY', theirs.dry, mine.dry),
+    figureRow('WET GRIP', 'WET', theirs.wet, mine.wet),
+    figureRow('LOOSE GROUND', 'LOOSE', theirs.loose, mine.loose),
+    { label: 'WEARS', short: 'WEARS', car: wearWord(carRate), here: wearWord(hereRate),
+      change: '',
       tone: wearWord(hereRate) === wearWord(carRate) ? 'eq' : hereRate < carRate ? 'up' : 'dn' },
-    { label: 'BEST HEAT', car: heat(carTyre.opt), here: heat(hereTyre.opt), change: '',
+    { label: 'BEST HEAT', short: 'HEAT', car: heat(carTyre.opt), here: heat(hereTyre.opt), change: '',
       tone: 'eq' }];
 }

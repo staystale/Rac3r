@@ -24,8 +24,9 @@ function nameHtml(tyreId: string): string {
 function headHtml(model: TopModel, count: string): string {
   const money = model.money === null ? '<span class="s">TEST</span>'
     : `<span class="s gold">${pounds(model.money)}</span>`;
-  return `<div class="sh"><span><span class="ttl">${TITLES[model.mode]}</span> `
-    + `<span class="s">${count}</span></span>${money}</div>`;
+  // (upright, the title goes and the count and the money lie in the scene's corner)
+  return `<div class="sh"><span class="ttl">${TITLES[model.mode]}</span>`
+    + `<span class="mny"><span class="s">${count}</span> ${money}</span></div>`;
 }
 
 /** @returns the ON YOUR CAR box: the car, the tyre, how worn, what it is good for */
@@ -43,6 +44,12 @@ function rowHtml(row: CompareRow): string {
     + `<b class="${row.tone}">${row.here}<i>${row.change}</i></b></div>`;
 }
 
+/** @returns one narrow cell: the thing, then this set's figure and its change */
+function chipHtml(row: CompareRow): string {
+  return `<div class="cp"><span class="l">${row.short}</span>`
+    + `<b class="${row.tone}">${row.here}<i>${row.change}</i></b></div>`;
+}
+
 /** @returns what stands at the right of the first line: how worn, or the price, or sold */
 function sideHtml(model: TopModel): string {
   const entry = model.entry!, worn = Math.round(meanOf(entry.wear) * 100) + '% WORN';
@@ -54,14 +61,15 @@ function sideHtml(model: TopModel): string {
 
 /** @returns the box for the set looked at, beside the one on the car */
 function compareHtml(model: TopModel, place: string): string {
-  const entry = model.entry!, rows = compareRows(entry, model.onCar!).map(rowHtml);
+  const entry = model.entry!, compared = compareRows(entry, model.onCar!);
   const note = model.fits ? `<span class="for">FOR ${forWordsOf(entry.tyre)}</span>`
     : '<span class="dn">DOES NOT FIT THIS CAR</span>';
   return `<div class="box cmp"><div class="bh"><span class="up">LOOKING AT <span class="s">`
     + `${place}</span></span><span class="s">${sideHtml(model)}</span></div>`
-    + `<div class="sn">${nameHtml(entry.tyre)}</div>`
-    + `<div class="ct"><span class="s fw">${note}</span><span class="c">ON CAR</span>`
-    + `<span class="c">THIS</span></div><div class="cg">${rows.join('')}</div></div>`;
+    + `<div class="sn">${nameHtml(entry.tyre)}<span class="s fw">${note}</span></div>`
+    + `<div class="chips">${compared.map(chipHtml).join('')}</div>`
+    + `<div class="ct"><span></span><span class="c">ON CAR</span><span class="c">THIS</span>`
+    + `</div><div class="cg">${compared.map(rowHtml).join('')}</div></div>`;
 }
 
 /** @returns the box that says nothing is picked, and why */
