@@ -237,7 +237,8 @@ export function crossingsOf(line: Point[]): Crossing[] {
     for (let guard = 0; guard < 20 && gap(after) < DITCH.lipM; guard++) after++;
     const [startX, startY] = line[(before + count) % count], [stopX, stopY] = line[after % count];
     const reach = (isSide ? Math.abs(stopX - startX) : Math.abs(stopY - startY)) / 2 + 0.001;
-    found.push(isSide ? { x: (startX + stopX) / 2, y, halfX: reach, halfY: across, travel: 'x' }
+    found.push(isSide ? { x: (startX + stopX) / 2, y, halfX: reach, halfY: across,
+      travel: 'x' }
       : { x, y: (startY + stopY) / 2, halfX: across, halfY: reach, travel: 'y' });
   });
   return found;

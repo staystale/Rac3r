@@ -112,11 +112,15 @@ for (const key of KEYS) for (const driven of [false, true]) {
   const wet = points.filter((point) => outline(point.x, point.y) < DITCH.lipM && !onDeck(point.x, point.y));
   report(wet.length === 0, tag + 'the road over the ditch is all on a deck (' + wet.length + ' points off one)');
   // the road is WOOD exactly where it is on a deck (the road's own sectors: the wheels feel it)
+  // (a point ON a deck's edge, within 5 cm, is either: the boundary belongs to neither side)
+  const beams = decks.filter((deck) => deck.look === 'beams' && deck.w < 12
+    && !(Math.abs(deck.x) < 4 && deck.y > 0));
+  const onBeams = (point, grow) => beams.some((deck) => boxGap({ x: deck.x, y: deck.y,
+    w: deck.w + grow, h: deck.h + grow, rot: deck.rot || 0 }, point.x, point.y) === 0);
   const wrongWood = points.filter((point) => {
     const isWood = level.subtrack.sectorAt(point.dist).surface.id === 'wood';
-    const wantWood = decks.some((deck) => deck.look === 'beams' && deck.w < 12 && onDeck(point.x, point.y)
-      && !(Math.abs(deck.x) < 4 && deck.y > 0));
-    return isWood !== wantWood;
+    if (onBeams(point, 0.1) && !onBeams(point, -0.1)) return false;
+    return isWood !== onBeams(point, -0.1);
   });
   const first = wrongWood[0];
   report(wrongWood.length === 0, tag + 'the road is wood exactly on its decks (' + wrongWood.length
