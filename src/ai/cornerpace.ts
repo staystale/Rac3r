@@ -16,8 +16,26 @@ import type { Traits } from './types.ts';
 // laps alone (MEASURED, 0.1 to 0.5 on four circuits: past 0.4 the lap time stopped falling and
 // time past the edge came back). The car's own tyres and power are untouched.
 const GAIN_BY_ALONG: [number, number][] = [[0.85, 0.05], [1, 0.07], [1.45, 0.18], [1.85, 0.4]];
+// ?linkedbends: the share of the quickest line through linked bends (ai/linkedLine.ts) at the same
+// places on the climb: a little for SEMI-PRO, more for PRO, most for VETERAN and EXPERT
+const LINK_BY_ALONG: [number, number][] = [[0.85, 0.25], [1, 0.5], [1.45, 0.8], [1.85, 1]];
 // wet ground above this wetness, and a level with loose ground, keep today's plan
 const WET_ABOVE = 0.15;
+
+/**
+ * A value on a climb table, straight between its places.
+ * @param table the [place, value] pairs, rising
+ * @param along the dials' place on the climb
+ * @returns the value
+ */
+function onClimb(table: [number, number][], along: number): number {
+  const last = table.length - 1;
+  for (let i = 1; i <= last; i++) {
+    const [from, low] = table[i - 1], [upto, high] = table[i];
+    if (along <= upto) return low + (high - low) * (along - from) / (upto - from);
+  }
+  return table[last][1];
+}
 
 /**
  * The traits a rank adds: the corner gain (rounded: the plans are cached per value).
@@ -26,14 +44,14 @@ const WET_ABOVE = 0.15;
  */
 export function rankTraits(along: number | undefined): Partial<Traits> {
   if (!FIX.cornerpace || along === undefined || along < GAIN_BY_ALONG[0][0]) return {};
-  const last = GAIN_BY_ALONG.length - 1;
-  let gain = GAIN_BY_ALONG[last][1];
-  for (let i = 1; i <= last; i++) {
-    const [from, low] = GAIN_BY_ALONG[i - 1], [upto, high] = GAIN_BY_ALONG[i];
-    if (along <= upto) { gain = low + (high - low) * (along - from) / (upto - from); break; }
-  }
+  const gain = onClimb(GAIN_BY_ALONG, along);
   const scale = (debugValue('CP_SCALE') as number | undefined) ?? 1;
-  return { cornerGain: Math.round((1 + gain * scale) * 100) / 100 };
+  const traits: Partial<Traits> = { cornerGain: Math.round((1 + gain * scale) * 100) / 100 };
+  if (FIX.linkedbends) {
+    const own = debugValue("LB_SHARE") as number | undefined;
+    traits.linkShare = own ?? Math.round(onClimb(LINK_BY_ALONG, along) * 20) / 20;
+  }
+  return traits;
 }
 
 /**

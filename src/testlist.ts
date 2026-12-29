@@ -93,6 +93,11 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Race at 400+ rep. Higher ranks brake and corner faster, EXPERT most; rain, gravel, '
       + 'grass drive as before.',
     wrong: 'Rivals off the road or spinning more than before; rookies or amateurs different.' },
+  { id: 'linkedbends', added: '2026-12-29', name: 'Rivals take linked bends quicker (?linkedbends=1)',
+    where: 'AI link (+ &cornerpace=1&careerramp=1) + &linkedbends=1: a dry circuit race, rank SEMI-PRO up',
+    try: 'Watch the higher ranks through chicanes and esses (Croughed 350-410 m): straighter, '
+      + 'wider, later on the brakes; EXPERT most, SEMI-PRO a little.',
+    wrong: 'Rivals spinning or off on the grass more than before, ROOKIE or AMATEUR changed.' },
   { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
     where: 'Any link + &pembank=1: Pembreezy, the bend at about 400 m of the lap',
     try: 'Drive the lap: the grass bank and its fence beside that bend are back from the road.',

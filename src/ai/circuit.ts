@@ -46,7 +46,8 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   // has just made the branches)
   const highway = level.endless ? level as unknown as HighwayLevel : null;
   // (its own line on loose ground by its skill - ai/line.ts looseBandOf)
-  const line = highway ? roadLine(highway) : racingLine(level, looseBandOf(level, traits.skill)),
+  const line = highway ? roadLine(highway)
+      : racingLine(level, looseBandOf(level, traits.skill), traits.linkShare),
     main = line;
   const branches = highway ? {} : branchesOf(level, line), count = line.n;
   const rnd = parkMiller(traits.seed || 4242);

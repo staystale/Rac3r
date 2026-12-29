@@ -15,6 +15,7 @@ import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
 import { FIX } from "../core/fixes.ts";
 import { openCorners } from "./wideLine.ts";
+import { linkedOffsets } from "./linkedLine.ts";
 import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
 import { groundAt, layersAt } from "../world/wear.ts";
@@ -234,7 +235,8 @@ export function findCorners(pts: LinePoint[], count: number) {
 }
 
 /** The racing line of a level (cached on the level), with its branch paths. */
-export function racingLine(level: Level, band: number | null = null): RacingLine {
+export function racingLine(level: Level, band: number | null = null, share = 0): RacingLine {
+  if (share > 0) return bandLine(level, band ?? 0, share).line;
   if (band != null) return bandLine(level, band).line;
   if (level._line) return level._line;
   const made = buildLine(level, 0);
@@ -247,14 +249,17 @@ export function racingLine(level: Level, band: number | null = null): RacingLine
  * A band's line and branches, made once a level.
  * @param level the level
  * @param band the band's loose-ground margin, m
+ * @param share ?linkedbends: the share of the quickest line through linked bends (0: none)
  * @returns the line and its branches
  */
-function bandLine(level: Level, band: number) {
+function bandLine(level: Level, band: number, share = 0) {
   const lines = (level._bandLines ??= new Map());
-  let made = lines.get(band);
+  // (one line per band and share: the share's hundredths ride above the band's tenths)
+  const key = band + Math.round(share * 100) * 1000;
+  let made = lines.get(key);
   if (!made) {
-    made = buildLine(level, band);
-    lines.set(band, made);
+    made = buildLine(level, band, share);
+    lines.set(key, made);
   }
   return made;
 }
@@ -274,9 +279,10 @@ export function branchesOf(level: Level, line: RacingLine): Branches {
  * Builds a racing line and its branches.
  * @param level the level
  * @param looseMargin m kept from the edge on loose ground (0: none)
+ * @param share ?linkedbends: the share of the quickest line through linked bends (0: none)
  * @returns the line and its branches
  */
-function buildLine(level: Level, looseMargin: number) {
+function buildLine(level: Level, looseMargin: number, share = 0) {
   // (! : a level with a lap has its subtrack by the time the AI looks)
   const sub = level.subtrack!,
     centre = sub.pts,
@@ -293,7 +299,8 @@ function buildLine(level: Level, looseMargin: number) {
   looseLimits(ctx, low, high);
   const base = smoothLine(ctx, map, low, high);
   const wide = FIX.wideline && !debugValue("WNOLINE");
-  const off = wide ? openCorners(ctx, map, low, high, base) : base;
+  const opened = wide ? openCorners(ctx, map, low, high, base) : base;
+  const off = share > 0 ? linkedOffsets(ctx, low, high, opened, share) : opened;
   // (cast: finishPath, just below, sets h, R, turn and mu on these points)
   const pts = centre.map((point, i) => ({
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],

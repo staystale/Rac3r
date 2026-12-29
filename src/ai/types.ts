@@ -51,6 +51,7 @@ export interface Traits {
   careAware?: number;   // ?firstcorner: how far it looks and how soon it reacts, 0..1
   careBack?: number;   // ?firstcorner: how far it backs off at the first corner, 0..1
   cornerGain?: number;   // ?cornerpace: the plan's grip x this on a dry circuit (cornerpace.ts)
+  linkShare?: number;   // ?linkedbends: its share of the quickest line through linked bends
   power?: number;    // its engine power share (a weak driver gives a little away)
   // ?packstyle: 0..1, the room it keeps beside a car it races: today's at 0, paint on paint at 1
   lean?: number;
