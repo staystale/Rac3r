@@ -33,7 +33,8 @@ const runOne = (job) => new Promise((resolve) => {
       const [, kind, json] = each.match(/^TRACE (\w+) (.*)$/);
       traces.push({ job, kind, ...JSON.parse(json) });
     }
-    resolve({ job, result: text ? JSON.parse(text.slice(5)) : null,
+    const passes = /PASSES (\d+)/.exec(out || '');
+    resolve({ job, passes: passes ? +passes[1] : NaN, result: text ? JSON.parse(text.slice(5)) : null,
       error: text ? null : String(error).slice(0, 300) });
   });
 });
@@ -48,7 +49,7 @@ const lostOf = (row) => (row.x2 != null && row.solo != null ? row.x2 - row.solo 
 const movesOf = (order) => order.map((car, place) => place - car);
 
 /** One run's numbers: the opening's totals and each car's row with its rank. */
-function digest({ job, result }) {
+function digest({ job, result, passes }) {
   const { rows, exitOrder, x2Order, lead1Order, drive, points, pairs } = result;
   const cars = rows.map((row, index) => ({ index, rank: rankAt(points[index]), row }));
   const endMoves = lead1Order ? movesOf(lead1Order) : [];
@@ -56,7 +57,8 @@ function digest({ job, result }) {
     > RANKS.indexOf(cars[pair.front].rank));
   const into = (high, low) => pairs.filter((pair) => cars[pair.rear].rank === high
     && cars[pair.front].rank === low).length;
-  return { job, cars, drive, corners: result.corners, exitDist: result.exitDist,
+  const arrivals = rows.map((row) => row.x2).filter((time) => time != null);
+  return { job, passes, spread: Math.max(...arrivals) - Math.min(...arrivals), cars, drive, corners: result.corners, exitDist: result.exitDist,
     touch: sum(rows.map((row) => zones(row, 'touch'))) / 2, hit: sum(rows.map((row) => zones(row, 'hit'))) / 2,
     spin: sum(rows.map((row) => zones(row, 'spin'))), off: sum(rows.map((row) => zones(row, 'off'))),
     reset: sum(rows.map((row) => zones(row, 'reset'))), roll: sum(rows.map((row) => zones(row, 'roll'))), stopped: sum(rows.map((row) => row.stopped)),
@@ -161,6 +163,16 @@ function printTraces(list, runs) {
   console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');
   for (const roll of rolls) console.log('  ' + JSON.stringify({ ...roll, job: roll.job.seed }));
 }
+/** TRACE=1: one row a seed - leavings c1..c2 exit, touches, big hits, spins, put-backs, cars stood,
+ * passes held 3 s after 12 s (the whole lap's run), and the s between the first and last car at corner 2's exit. */
+function printPerSeed(list, runs) {
+  for (const one of runs) {
+    const leavings = list.filter((each) => each.kind === 'OFF' && each.job.seed === one.job.seed
+      && each.prog >= one.corners[0].start && each.prog < one.exitDist).length;
+    console.log('PERSEED ' + [one.job.seed, leavings, one.touch, one.hit, one.spin, one.reset,
+      one.stopped, one.passes, fix(one.spread, 1)].join(' '));
+  }
+}
 const done = [];
 for (let at = 0; at < jobs.length; at += PAR) {
   done.push(...await Promise.all(jobs.slice(at, at + PAR).map(runOne)));
@@ -187,6 +199,7 @@ for (const [key, group] of groups) {
   console.log(perRank(group));
 }
 if (process.env.TRACE) printTraces(traces, digests);
+if (process.env.TRACE) printPerSeed(traces, digests);
 const all = [...groups.values()].flat();
 console.log(line('ALL', all));
 console.log(perRank(all));
