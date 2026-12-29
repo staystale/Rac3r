@@ -263,9 +263,10 @@ export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCa
   const box = addElement(panel, 'div', '');
   const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
     .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
-  addStatBars(box, car.levels, limits, rivals);
   const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
     || rule[stat]!.top === rule[stat]!.aiTop);
+  // (their limits are yours, so none is marked for them)
+  addStatBars(box, car.levels, limits, isSame ? {} : rivals);
   addRivalsLine(box, rivals, isSame);
   return true;
 }
