@@ -3,7 +3,7 @@
 // solid (wall, tower, keep, tree, pillar) stands on it; every point of the road where it crosses
 // the moat is under a bridge deck; no solid barrier stands on it; the lane out leaves the road and
 // its gate is on the lane, never on the road; the car's grid is on the road behind the lap line.
-// STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 node tools/carstlecheck.mjs [a b c]
+// STORY=1 STORYHUB=1 HOMEBUY=1 CARSTLE=1 FLYFIELDS=1 FLYLIVE=1 node tools/carstlecheck.mjs [a b c]
 import * as L from '../src/lab.ts';
 import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
 import { DITCH, RING, loopSpan, ringAt, rampsFor } from '../src/world/levels/homes/carstlemoat.ts';
