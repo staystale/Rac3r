@@ -44,3 +44,17 @@ for (const each of road) {
       other.label + ' ' + other.top.toFixed(1)).join(' | '));
   }
 }
+// (cars named after the numbers: their gap in every class of a like type, limited to MOST)
+for (const carId of process.argv.slice(4)) {
+  const own = road.find((each) => each.ids.includes(carId)) ?? carClassOf(carId);
+  if (!stockLevels(carId)) { console.log('CAR', carId, 'no levels'); continue; }
+  const like = { Supercar: ['Supercar', 'Sports', 'Muscle'], Sports: ['Sports', 'Muscle', 'Supercar'] };
+  console.log('CAR', carId, STATS.map((stat) => stockLevels(carId)[stat]).join('/'), 'now in', own?.type, own?.band);
+  for (const other of road.filter((each) => (like[own?.type] ?? [own?.type]).includes(each.type))) {
+    const target = targetWithout(other, carId);
+    if (!target) continue;
+    console.log('   ', other.label.padEnd(24), 'cars', String(other.ids.length).padStart(2), 'as sold',
+      lapOf(figureOf(carId, stockLevels(carId), ground), target).toFixed(1).padStart(5), 'at its limits',
+      lapOf(raised(carId, MOST, target), target).toFixed(1).padStart(5));
+  }
+}
