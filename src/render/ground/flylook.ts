@@ -23,7 +23,7 @@ const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
 // m of field a loose bush or tuft is laid for, and the kinds of bush they are
 const LOOSE_PER_M2 = 1800, LOOSE_KINDS = ['bush', 'bushOlive', 'bushTeal'];
 // m: hedges of two fields this near run side by side; only the longer is drawn
-const HEDGE_PAIR_M = 6.5;
+export const HEDGE_PAIR_M = 6.5;
 const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
 
 /** @returns a steady 0..1 from two places (the same every time) */
@@ -42,8 +42,8 @@ const TONE_ALPHA = 0.07;
 const TEXTURE_SHARE = 0.5;
 // the layers of the game's textures a pattern takes (the blades are too fine from up here)
 const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
-// m between a ploughed field's furrows and between a crop's drill rows; the tramlines' gap
-const FURROW_M = 3.2, DRILL_M = 2.4, TRAMLINE_M = 16;
+// m between a ploughed field's furrows
+const FURROW_M = 3.2;
 // the cache: a picture a kind and scale
 const CACHE_MOST = 16;
 const cache = new Map<string, HTMLCanvasElement>();
@@ -86,15 +86,11 @@ function speckle(gfx: CanvasRenderingContext2D, ppm: number, colour: string, per
 
 /** The marks that make a kind of field its own, over the game's texture. */
 function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): void {
-  const size = PERIOD_M * ppm;
   if (artId === 'plough' || artId === 'ploughDry') {
     rows(gfx, ppm, FURROW_M, 'rgba(30,18,10,0.26)', 'rgba(255,238,215,0.08)');
   } else if (artId === 'wheat') {
-    rows(gfx, ppm, DRILL_M, 'rgba(110,84,28,0.1)', 'rgba(240,214,140,0.1)');
-    gfx.fillStyle = 'rgba(70,52,18,0.12)';
-    for (let line = 0; line < PERIOD_M / TRAMLINE_M; line++) {
-      gfx.fillRect(0, Math.round((line + 0.5) * TRAMLINE_M * ppm), size, Math.max(1, ppm * 0.9));
-    }
+    speckle(gfx, ppm, 'rgba(240,214,140,0.3)', 0.05, 13);
+    speckle(gfx, ppm, 'rgba(110,84,28,0.25)', 0.04, 14);
   } else if (artId === 'rapeseed') {
     speckle(gfx, ppm, 'rgba(250,232,90,0.5)', 0.05, 7);
     speckle(gfx, ppm, 'rgba(120,140,40,0.4)', 0.04, 9);
@@ -115,35 +111,32 @@ function kindShown(zone: Zone, artId: string): string {
   return roll < RAPE_TO ? 'rapeseed' : artId;
 }
 
-const skipped = new WeakMap<Patch[], Set<Patch>>();
 const fieldOf = (patch: Patch): number => (patch as { field?: number }).field ?? 0;
 
-/** @returns true when another field's hedge square near this one belongs to a longer hedge */
-function isBeaten(patch: Patch, near: Patch[], count: Map<number, number>): boolean {
-  const mine = fieldOf(patch), mineCount = count.get(mine) ?? 0;
+/** @returns true when another field's hedge square near this one is the pair's kept one */
+function isBeaten(patch: Patch, near: Patch[]): boolean {
+  const mine = fieldOf(patch);
   for (const other of near) {
-    const theirs = fieldOf(other), theirCount = count.get(theirs) ?? 0;
+    const theirs = fieldOf(other);
     const apart = Math.hypot(other.x - patch.x, other.y - patch.y);
     if (theirs === mine || apart > HEDGE_PAIR_M) continue;
-    if (theirCount > mineCount || (theirCount === mineCount && theirs < mine)) return true;
+    // (the same field of the pair wins whichever cells are in view: a band never differs)
+    if (theirs > mine) return true;
   }
   return false;
 }
 
 /**
  * The squares of a cell's hedges not to draw: where the hedges of two fields run side by side
- * within a few m (the slit between two borders) the one with fewer squares is left out. A lane
+ * within a few m (the slit between two borders) one is left out. A lane
  * between hedges is further across than that and stays.
  * @param bushes the cell's bush squares
  * @returns the squares left out
  */
 export function hedgeSkips(bushes: Patch[]): Set<Patch> {
-  const known = skipped.get(bushes);
-  if (known) return known;
-  const count = new Map<number, number>(), grid = new Map<string, Patch[]>();
+  const grid = new Map<string, Patch[]>();
   const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
   for (const patch of bushes) {
-    count.set(fieldOf(patch), (count.get(fieldOf(patch)) ?? 0) + 1);
     const key = cellOf(patch.x) + ',' + cellOf(patch.y);
     grid.set(key, [...(grid.get(key) ?? []), patch]);
   }
@@ -153,9 +146,8 @@ export function hedgeSkips(bushes: Patch[]): Set<Patch> {
     for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
       near.push(...(grid.get(cellOf(patch.x) + across + ',' + (cellOf(patch.y) + down)) ?? []));
     }
-    if (isBeaten(patch, near, count)) out.add(patch);
+    if (isBeaten(patch, near)) out.add(patch);
   }
-  skipped.set(bushes, out);
   return out;
 }
 
@@ -248,7 +240,8 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
   const { view, PPMz, SURFACE_ART } = groundCtx, zone = flightLook.zone!, ctx = view.ctx;
   const artId = kindShown(zone, flightLook.artId), art = SURFACE_ART[artId], ppm = PPMz();
   if (!art || !(ppm > 0)) return;
-  const isBanded = share(zone.x, zone.y, 1) < BANDED_SHARE;
+  // (mown bands on some green fields only: a crop has its own marks)
+  const isBanded = artId === flightLook.artId && share(zone.x, zone.y, 1) < BANDED_SHARE;
   const picture = patternFor(artId, art, ppm, isBanded);
   const unit = ppm / (picture.width / PERIOD_M);
   const smooth = ctx.imageSmoothingEnabled;
