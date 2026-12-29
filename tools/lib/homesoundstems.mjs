@@ -2,9 +2,9 @@
 // recordings of one kind of place) and every one-shot take of the home sounds. The recordings are
 // left nearly alone: trimmed, faded, levelled, at most one gentle filter named where it is used.
 // How they are used (gains, gaps, randomness) is homesoundhomes.mjs and homesoundmix.mjs.
-import { RATE, fade, resample } from './homesoundlib.mjs';
-import { src, gameSound, clipOf, takeOf, withEcho, dopplerPass, pitched, chained, level, filt }
-  from './homesoundrecipes.mjs';
+import { RATE, fade, lufs, resample } from './homesoundlib.mjs';
+import { src, gameSound, clipOf, takeOf, withEcho, dopplerPass, pitched, chained, level, filt,
+  phoneOf } from './homesoundrecipes.mjs';
 import { readWav } from './dsp.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -35,9 +35,11 @@ export async function buildPools() {
   const wind = gameSound('crowdwind/wind.wav'), air = [['hp', 45], ['lp', 2600]];
   return {
     'field-day': await pool([['mixkit-2658', 0, 26, [['hp', 45], ['lp', 4500]]],
-      ['mixkit-2658', 30, 31, [['hp', 45], ['lp', 4500]]]]),
+      ['mixkit-2658', 30, 31, [['hp', 45], ['lp', 4500]]], ['mixkit-1267', 0, 30, [['hp', 45], ['lp', 4500]]],
+      ['mixkit-1237', 0, 23, [['hp', 45], ['lp', 4500]]]]),
     'field-night': await pool([['mixkit-2658', 2, 27, [['hp', 45], ['lp', 2000]]],
-      ['mixkit-2658', 31, 29, [['hp', 45], ['lp', 2000]]]]),
+      ['mixkit-2658', 31, 29, [['hp', 45], ['lp', 2000]]], ['mixkit-1267', 1, 29, [['hp', 45], ['lp', 2000]]],
+      ['mixkit-1237', 1, 22, [['hp', 45], ['lp', 2000]]]]),
     'estate-day': await pool([['mixkit-2505', 0, 24], ['mixkit-2505', 22, 23], ['mixkit-2930', 2, 31],
       ['mixkit-2930', 34, 33]]),
     'estate-night': await pool([['mixkit-2678', 0, 31], ['mixkit-2678', 45, 37], ['mixkit-2678', 90, 41]]),
@@ -50,9 +52,9 @@ export async function buildPools() {
     'formal-day': await pool([['mixkit-1234', 0, 28], ['mixkit-1234', 28, 27], ['mixkit-1234', 54, 26]]),
     'formal-night': await pool([['mixkit-2465', 2, 36, air], ['mixkit-2929', 8, 40, air]]),
     'hill-day': await pool([['mixkit-2658', 0, 24, [['hp', 40], ['lp', 1800]]],
-      ['mixkit-2658', 18, 27, [['hp', 40], ['lp', 1800]]], ['mixkit-2658', 34, 26, [['hp', 40], ['lp', 1800]]]]),
+      ['mixkit-2658', 34, 26, [['hp', 40], ['lp', 1800]]], ['mixkit-1267', 0, 30, [['hp', 40], ['lp', 1800]]]]),
     'hill-night': await pool([['mixkit-2658', 8, 30, [['hp', 40], ['lp', 1400]]],
-      ['mixkit-2658', 28, 29, [['hp', 40], ['lp', 1400]]]]),
+      ['mixkit-1267', 1, 29, [['hp', 40], ['lp', 1400]]], ['mixkit-1237', 0, 24, [['hp', 40], ['lp', 1400]]]]),
     'game-wind': [level(filt(wind, [['lp', 2500]])), level(filt(pitched(wind, 0.98), [['lp', 2000]])),
       level(filt(pitched(wind, 1.02), [['lp', 2800]]))],
     moat: await pool([['mixkit-3126', 0, 25, [['hp', 90], ['lp', 3500]]], ['mixkit-3126', 25, 26, [['hp', 90], ['lp', 3500]]],
@@ -101,7 +103,10 @@ async function voiceTakes() {
   for (const cut of [700, 1000, 1400]) {
     spots.forEach(([sig, from], idx) => {
       const name = cut === 1000 ? `voice-${idx + 1}` : `voice${cut}-${idx + 1}`;
-      takes[name] = takeOf(sig, from, 12, [['lp', cut]], [1.5, 2.0]);
+      const cutTake = takeOf(sig, from, 12, [['lp', cut]], [1.5, 2.0]);
+      // (every take at one level as a phone's speaker plays it: -30 LUFS)
+      const gain = Math.pow(10, (-30 - lufs(phoneOf(cutTake))) / 20);
+      takes[name] = cutTake.map((val) => val * gain);
     });
   }
   return takes;

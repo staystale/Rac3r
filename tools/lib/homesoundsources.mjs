@@ -36,6 +36,8 @@ function freesound(id, title, user) {
 /** Every source in use (what each is: the recordist's title; where and how, on its page). */
 export const SOURCES = [
   mixkit(2658, 'Wind blowing ambience', 'wind'),
+  mixkit(1267, 'Wind in the top of the mountain', 'wind'),
+  mixkit(1237, 'Wind in the forest', 'wind'),
   mixkit(2505, 'Urban ambience during the day', 'ambience'),
   mixkit(2930, 'City traffic background ambience', 'city'),
   mixkit(2929, 'Urban ambience with traffic', 'city'),

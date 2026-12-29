@@ -57,47 +57,47 @@ const shot = (db, gap, more = {}) => ({ db, gap, ...more });
 /** The seven homes. */
 export const HOMES = {
   caravan: {
-    day: { beds: [bed('field-day', -28), bed('game-wind', -39)], shots: {
-      chirp: shot(-42, [120, 300]), dog: shot(-23, [40, 120]), voice: shot(-26, [30, 70]),
+    day: { beds: [bed('field-day', -23.7), bed('game-wind', -39)], shots: {
+      chirp: shot(-37, [120, 300]), dog: shot(-23, [40, 120]), voice: shot(-25, [30, 70]),
       car: shot(-14, [18, 40]), police: shot(-13, [200, 420]) } },
-    night: { beds: [bed('field-night', -30), bed('game-wind', -41), bed('crickets', -46)], shots: {
-      owlA: shot(-24, [200, 400]), voice: shot(-30, [60, 120]), car: shot(-19, [50, 100]),
+    night: { beds: [bed('field-night', -25.7), bed('game-wind', -41), bed('crickets', -46)], shots: {
+      owlA: shot(-24, [200, 400]), voice: shot(-29, [60, 120]), car: shot(-19, [50, 100]),
       dog: shot(-27, [40, 120]) } },
   },
   flat: {
-    day: { beds: [bed('estate-day', -28)], shots: {
-      chirp: shot(-42, [120, 300]), door: shot(-23, [30, 70]), voice: shot(-29, [30, 70]),
+    day: { beds: [bed('estate-day', -33.1)], shots: {
+      chirp: shot(-37, [120, 300]), door: shot(-23, [30, 70]), voice: shot(-27.5, [30, 70]),
       car: shot(-18, [18, 40]) } },
-    night: { beds: [bed('estate-night', -31), bed('crickets', -46)], shots: {
-      door: shot(-27, [90, 180]), voice: shot(-33, [60, 120]), car: shot(-22, [50, 100]) } },
+    night: { beds: [bed('estate-night', -36.1), bed('crickets', -46)], shots: {
+      door: shot(-27, [90, 180]), voice: shot(-31.7, [60, 120]), car: shot(-22, [50, 100]) } },
   },
   terraced: {
-    day: { beds: [bed('street-day', -29)], shots: {
-      chirp: shot(-42, [120, 300]), dog: shot(-25, [40, 120]), mower: shot(-28, [90, 180]),
-      voice: shot(-33, [40, 80]), car: shot(-25, [60, 110]) } },
-    night: { beds: [bed('street-night', -33), bed('crickets', -44)], shots: {
-      voice: shot(-37, [90, 180]), dog: shot(-29, [40, 120]), car: shot(-29, [120, 220]) } },
+    day: { beds: [bed('street-day', -29.9)], shots: {
+      chirp: shot(-37, [120, 300]), dog: shot(-25, [40, 120]), mower: shot(-28, [90, 180]),
+      voice: shot(-28.5, [40, 80]), car: shot(-25, [60, 110]) } },
+    night: { beds: [bed('street-night', -33.9), bed('crickets', -44)], shots: {
+      voice: shot(-31.2, [90, 180]), dog: shot(-29, [40, 120]), car: shot(-29, [120, 220]) } },
   },
   semi: {
-    day: { beds: [bed('suburb-day', -29.5)], shots: {
-      chirp: shot(-36, [40, 100]), dog: shot(-27, [40, 120]), mower: shot(-30, [100, 200]),
-      voice: shot(-39, [60, 120]), car: shot(-33, [120, 200]) } },
-    night: { beds: [bed('suburb-night', -38), bed('crickets', -42)], shots: {
-      voice: shot(-42, [120, 240]), car: shot(-33, [150, 260]) } },
+    day: { beds: [bed('suburb-day', -32.4)], shots: {
+      chirp: shot(-31, [40, 100]), dog: shot(-27, [40, 120]), mower: shot(-30, [100, 200]),
+      voice: shot(-29.5, [60, 120]), car: shot(-33, [120, 200]) } },
+    night: { beds: [bed('suburb-night', -40.9), bed('crickets', -42)], shots: {
+      voice: shot(-35.2, [120, 240]), car: shot(-33, [150, 260]) } },
   },
   detached: {
-    day: { beds: [bed('garden-day', -35)], shots: {} },
-    night: { beds: [bed('garden-night', -41), bed('crickets', -40.5)], shots: {} },
+    day: { beds: [bed('garden-day', -37.9)], shots: {} },
+    night: { beds: [bed('garden-night', -43.9), bed('crickets', -40.5)], shots: {} },
   },
   mansion: {
-    day: { beds: [bed('formal-day', -33.2), bed('fountain', -36.2)], shots: {
+    day: { beds: [bed('formal-day', -41.3), bed('fountain', -44.3)], shots: {
       song: shot(-31, [20, 45]) } },
-    night: { beds: [bed('formal-night', -43), bed('fountain', -44), bed('crickets', -39.5)], shots: {} },
+    night: { beds: [bed('formal-night', -51.3), bed('fountain', -52), bed('crickets', -39.5)], shots: {} },
   },
   castle: {
-    day: { beds: [bed('hill-day', -34.5), bed('game-wind', -46), bed('moat', -38.5)], shots: {
+    day: { beds: [bed('hill-day', -35.4), bed('game-wind', -46), bed('moat', -39.4)], shots: {
       crow: shot(-30, [25, 60]), water: shot(-33, [12, 30]) } },
-    night: { beds: [bed('hill-night', -40), bed('game-wind', -46), bed('moat', -43),
+    night: { beds: [bed('hill-night', -40.9), bed('game-wind', -46), bed('moat', -43.9),
       bed('crickets', -39)], shots: {
       owlB: shot(-24, [70, 140]), ghost: shot(-32, [100, 200]), water: shot(-36, [12, 30]) } },
   },
