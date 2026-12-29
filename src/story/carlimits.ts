@@ -7,7 +7,7 @@
 // (tools/carlimitscheck.mjs, tools/statlimitscheck.mjs).
 import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import { buildKeysOf, raceVersionOf, roadIdOf } from '../raceversions.ts';
-import { LIMIT_STATS, fitsEvent, playerLimitOf, specOf } from './events.ts';
+import { LIMIT_STATS, carLimitOf, fitsEvent, specOf } from './events.ts';
 import { FIX } from '../core/fixes.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { LimitStat, StoryEvent } from './events.ts';
@@ -56,7 +56,8 @@ const drivetrainsOf = (carId: string, top: number, least: number): number[] => [
  */
 function nearestBuild(event: StoryEvent, carId: string, levels: CarLevels):
 CarLevels | null {
-  const stock = stockLevels(roadIdOf(carId)), limit = FIX.statlimits ? playerLimitOf(event) : null;
+  const stock = stockLevels(roadIdOf(carId));
+  const limit = FIX.statlimits ? carLimitOf(event, carId) : null;
   if (!stock) return null;
   const top = (stat: LimitStat) => Math.min(levels[stat], limit?.[stat] ?? LEVEL_MAX);
   const least = (stat: LimitStat) => Math.min(levels[stat], stock[stat]);
@@ -91,7 +92,7 @@ export function limitsOf(event: StoryEvent, carId: string, levels: CarLevels): C
   if (!specOf(event) || !event.bands.length) return null;
   // (the limits are in the key: a season from before ?statlimits has its own until it is over)
   const key = [event.id, carId, ...Object.values(levels),
-    ...(FIX.statlimits ? Object.values(playerLimitOf(event) ?? {}) : [])].join('/');
+    ...(FIX.statlimits ? Object.values(carLimitOf(event, carId) ?? {}) : [])].join('/');
   if (KEPT.has(key)) return KEPT.get(key) ?? null;
   const goal = nearestBuild(event, carId, levels), stock = stockLevels(roadIdOf(carId));
   let limits: CarLimits | null = null;

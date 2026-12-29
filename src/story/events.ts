@@ -18,6 +18,7 @@ import { withMoreEvents } from './moreevents.ts';
 import { EARLY_EVENTS } from './earlyevents.ts';
 import { venuesAreOn } from './moreevents.ts';
 import { withMixedRounds } from './mixrounds.ts';
+import { ownLimitOf } from './ownlimits.ts';
 import { ovalLaps, withOvalRounds } from './ovalrounds.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
@@ -369,6 +370,19 @@ export function followOldSeasons(isOld: (event: StoryEvent) => boolean): void {
 export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(event,
   FIX.statlimits && !isOldSeason(event));
 
+/**
+ * The limits on one car now (?ownlimits: its own, by its pace; a season entered before them keeps
+ * the event's): what the player's car and a rival in the same car may be built up to.
+ * @param event the event
+ * @param carId the car's model
+ * @returns the limits, or null for an event with no such rule
+ */
+export function carLimitOf(event: StoryEvent, carId: string): EventLimit | null {
+  const shared = playerLimitOf(event);
+  return shared && FIX.statlimits && FIX.ownlimits && !isOldSeason(event) ? ownLimitOf(event, carId) ?? shared
+    : shared;
+}
+
 /** The words a card gives a car over its event's limit. */
 export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
 
@@ -380,7 +394,7 @@ export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
  * @returns OVER_LIMIT_WORDS when a stat is above its limit, else ''
  */
 export function limitReasonOf(event: StoryEvent, carId: string, levels: CarLevels): string {
-  const limit = FIX.eventlimit ? playerLimitOf(event) : null;
+  const limit = FIX.eventlimit ? carLimitOf(event, carId) : null;
   return limit && LIMIT_STATS.some((stat) => levels[stat] > (limit[stat] ?? STAT_LEVEL_MAX))
     ? OVER_LIMIT_WORDS : '';
 }
