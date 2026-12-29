@@ -20,11 +20,11 @@ const saveOf = (rep, told, cards) => ({ v: 1, diff: 'game', money: 3000, rep,
 const TOLD = { rep: 125, licences: ['driving', 'ards', 'advanced'] };
 // (offers: how many sponsor offers wait, all untold)
 const CASES = {
-  home: { save: saveOf(250, { ...TOLD, rep: 250 }, { homes: [], offers: [] }), offers: 0 },
-  homes: { save: saveOf(450, { ...TOLD, rep: 450 }, { homes: [], offers: [] }), offers: 0 },
-  offer: { save: saveOf(250, { ...TOLD, rep: 250 }, { homes: ['flat'], offers: [] }), offers: 1 },
-  offers: { save: saveOf(250, { ...TOLD, rep: 250 }, { homes: ['flat'], offers: [] }), offers: 3 },
-  events: { save: saveOf(250, TOLD, { homes: [], offers: [] }), offers: 0 },
+  home: { save: saveOf(520, { ...TOLD, rep: 520 }, { homes: [], offers: [] }), offers: 0 },
+  homes: { save: saveOf(720, { ...TOLD, rep: 720 }, { homes: [], offers: [] }), offers: 0 },
+  offer: { save: saveOf(520, { ...TOLD, rep: 520 }, { homes: ['flat'], offers: [] }), offers: 1 },
+  offers: { save: saveOf(520, { ...TOLD, rep: 520 }, { homes: ['flat'], offers: [] }), offers: 3 },
+  events: { save: saveOf(520, { ...TOLD, rep: 250 }, { homes: [], offers: [] }), offers: 0 },
 };
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
