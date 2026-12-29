@@ -53,6 +53,8 @@ interface Live {
   buffers: Map<string, AudioBuffer>; pending: Set<string>;
   pools: Map<string, PoolRun>; kinds: Map<string, KindState>; shots: Set<AudioBufferSourceNode>;
   offSinceS: number;
+  // the quarter hour the wanted files were worked out for, and those files
+  quarter: number; wanted: string[];
 }
 
 let data: HomesData | null = null;
@@ -109,10 +111,10 @@ function fetchFiles(which: Live, files: string[]): void {
 
 /**
  * The linear gain of a dB figure with the master added.
- * @param db the row's level
+ * @param levelDb the row's level
  * @returns the gain
  */
-const lin = (db: number): number => Math.pow(10, (db + data!.masterDb) / 20);
+const lin = (levelDb: number): number => Math.pow(10, (levelDb + data!.masterDb) / 20);
 
 /**
  * Whether every clip of a pool has come in.
@@ -218,19 +220,19 @@ function stepPool(which: Live, name: string, goal: number, nowS: number): void {
  * @param kindName the kind
  * @param kind its rules
  * @param state its state
- * @param db the home's level for it
+ * @param rowDb the home's level for it
  * @param rain the rain, 0..1
  * @param nowS the clock
  */
-function playShot(which: Live, kindName: string, kind: HomeKind, state: KindState, db: number,
-  rain: number, nowS: number): void {
+function playShot(which: Live, kindName: string, kind: HomeKind, state: KindState,
+  rowDb: number, rain: number, nowS: number): void {
   const file = data!.takes[pickTake(kind, state, Math.random)], buffer = which.buffers.get(file);
   if (!buffer || buffer.length < 2) return;
   const ctx = which.ctx, draw = drawPlay(kind, data!, Math.random);
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = buffer;
   source.playbackRate.value = draw.rate;
-  const level = db + data!.masterDb + draw.jitterDb - draw.far * 6;
+  const level = rowDb + data!.masterDb + draw.jitterDb - draw.far * 6;
   gain.gain.value = Math.pow(10, level / 20) * (OUTDOOR.has(kindName) ? 1 - rain : 1);
   let tail: AudioNode = source;
   if (!kind.dry && draw.far > 0.02) {
@@ -294,7 +296,7 @@ function startLive(ctx: AudioContext, out: AudioNode, home: string): Live {
   let decoder: BaseAudioContext = ctx;
   try { decoder = new OfflineAudioContext(1, 1, 22050); } catch { /* (the context's own rate) */ }
   return { ctx, decoder, home, master, lastTarget: 0, buffers: new Map(), pending: new Set(),
-    pools: new Map(), kinds: new Map(), shots: new Set(), offSinceS: 0 };
+    pools: new Map(), kinds: new Map(), shots: new Set(), offSinceS: 0, quarter: -1, wanted: [] };
 }
 
 /**
@@ -323,6 +325,67 @@ function stepBeds(which: Live, home: { day: HomeSet; night: HomeSet }, frame: Ho
 }
 
 /**
+ * The live home for this frame: loads the table once, drops a home that was left or a context that
+ * was replaced, starts the home on screen once it may sound.
+ * @param ctx the audio context
+ * @param out the node it plays into (the WORLD group)
+ * @param frame the game's word
+ * @param nowS the audio clock, s
+ * @returns the live home, or null
+ */
+function liveFor(ctx: AudioContext, out: AudioNode, frame: HomeSoundFrame, nowS: number):
+  Live | null {
+  if (!data) {
+    if (dataState === 'idle' && frame.home) loadData();
+    return null;
+  }
+  if (live && (live.ctx !== ctx || live.home !== frame.home)) {
+    if (live.ctx === ctx && !frame.home) { fadeAway(live, nowS); return null; }
+    dropLive(live);
+  }
+  if (!frame.home || !data.homes[frame.home]) return null;
+  if (!live && frame.isOn) live = startLive(ctx, out, frame.home);
+  return live;
+}
+
+/**
+ * The home's master level: up over 2 s when it may sound, ducked under a garage screen, down over
+ * 1 s when not; the home is let go of a few seconds after it fell silent.
+ * @param which the live home
+ * @param frame the game's word
+ * @param nowS the clock
+ * @returns false when the home was let go of
+ */
+function fadeFor(which: Live, frame: HomeSoundFrame, nowS: number): boolean {
+  which.offSinceS = frame.isOn ? 0 : which.offSinceS || nowS;
+  const target = frame.isOn ? (frame.isDucked ? Math.pow(10, DUCK_DB / 20) : 1) : 0;
+  if (target !== which.lastTarget) {
+    const seconds = target > which.lastTarget ? FADE_IN_S : FADE_OUT_S;
+    which.master.gain.setTargetAtTime(target, nowS, seconds / 3);
+    which.lastTarget = target;
+  }
+  if (!frame.isOn && nowS - which.offSinceS > DROP_AFTER_S) { dropLive(which); return false; }
+  return true;
+}
+
+/**
+ * The files the hour wants (worked out again each quarter hour, not each frame).
+ * @param which the live home
+ * @param home the home's sets
+ * @param hour the clock's hour
+ * @returns the files
+ */
+function wantedFiles(which: Live, home: { day: HomeSet; night: HomeSet }, hour: number): string[] {
+  const quarter = Math.floor(hour * 4);
+  if (quarter !== which.quarter) {
+    which.quarter = quarter;
+    which.wanted = [];
+    for (const period of periodsWanted(hour)) which.wanted.push(...filesOfSet(data!, home[period]));
+  }
+  return which.wanted;
+}
+
+/**
  * The home sounds' frame: loads, fades and plays what the game's word of the frame says.
  * @param ctx the audio context
  * @param out the node it plays into (the WORLD group)
@@ -331,32 +394,10 @@ function stepBeds(which: Live, home: { day: HomeSet; night: HomeSet }, frame: Ho
  */
 export function updateHomeSounds(ctx: AudioContext, out: AudioNode, frame: HomeSoundFrame,
   nowS: number): void {
-  if (!data) {
-    if (dataState === 'idle' && frame.home) loadData();
-    return;
-  }
-  if (live && (live.ctx !== ctx || live.home !== frame.home)) {
-    if (live.ctx === ctx && !frame.home) { fadeAway(live, nowS); return; }
-    dropLive(live);
-  }
-  if (!frame.home || !data.homes[frame.home]) return;
-  if (!live) {
-    if (!frame.isOn) return;
-    live = startLive(ctx, out, frame.home);
-  }
-  const which = live, home = data.homes[frame.home];
-  which.offSinceS = frame.isOn ? 0 : which.offSinceS || nowS;
-  const target = frame.isOn ? (frame.isDucked ? Math.pow(10, DUCK_DB / 20) : 1) : 0;
-  if (target !== which.lastTarget) {
-    which.master.gain.setTargetAtTime(target, nowS, (target > which.lastTarget ? FADE_IN_S
-      : FADE_OUT_S) / 3);
-    which.lastTarget = target;
-  }
-  if (!frame.isOn && nowS - which.offSinceS > DROP_AFTER_S) { dropLive(which); return; }
-  const share = nightShare(frame.hour), wanted = periodsWanted(frame.hour);
-  const files: string[] = [];
-  for (const period of wanted) files.push(...filesOfSet(data, home[period]));
-  fetchFiles(which, files);
+  const which = liveFor(ctx, out, frame, nowS);
+  if (!which || !fadeFor(which, frame, nowS)) return;
+  const home = data!.homes[frame.home!], share = nightShare(frame.hour);
+  fetchFiles(which, wantedFiles(which, home, frame.hour));
   stepBeds(which, home, frame, share, nowS);
   if (frame.isOn) stepShots(which, home[share < 0.5 ? 'day' : 'night'], frame.rain, nowS);
 }

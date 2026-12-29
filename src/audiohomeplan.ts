@@ -46,8 +46,8 @@ const FADE_S: [number, number] = [4, 8], HOLD_S: [number, number] = [8, 25];
  * @returns 0..1
  */
 export function nightShare(hour: number): number {
-  const ramp = (from: number, to: number): number => {
-    const unit = Math.max(0, Math.min(1, (hour - from) / (to - from)));
+  const ramp = (from: number, until: number): number => {
+    const unit = Math.max(0, Math.min(1, (hour - from) / (until - from)));
     return unit * unit * (3 - 2 * unit);
   };
   if (hour >= 12) return ramp(DUSK_FROM_H, DUSK_TO_H);

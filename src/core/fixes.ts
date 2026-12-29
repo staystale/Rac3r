@@ -531,7 +531,7 @@ export const FIX = {
   // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
   // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
-  // ?homepass=1 (needs ?storyhub=1): cars (now and then police) pass your home on its road; off, none
+  // ?homepass=1 (needs ?storyhub=1): cars, now and then police, pass your home; off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
   // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
   // mansion's or the Carstle's), your race number in the cars' own digits

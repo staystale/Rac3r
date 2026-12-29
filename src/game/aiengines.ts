@@ -36,6 +36,17 @@ function consider(car: EngineCar, parked: boolean, isReal: boolean, scale = 1): 
   slot.scale = scale;
 }
 
+/**
+ * The cars passing a home (ai/trafficRoam.ts, carried or driven, read from their speed), at the
+ * home's share of the level.
+ */
+function considerPassers(): void {
+  const scale = LEVEL?.learners?.soundScale ?? 1;
+  for (const roamCar of game.traffic.roamWorld?.()?.cars ?? []) {
+    if (!roamCar.car.engineOff) consider(roamCar.car as unknown as EngineCar, false, false, scale);
+  }
+}
+
 /** One frame: the cars within the engines' reach, into the sound engine. */
 export function stepAiEngines(): void {
   FRAME.count = 0;
@@ -47,13 +58,7 @@ export function stepAiEngines(): void {
     for (const entry of game.ai) {
       if (!entry.car.engineOff) consider(entry.car as unknown as EngineCar, false, true);
     }
-    // (the cars passing a home: ai/trafficRoam.ts, carried or driven, read from their speed)
-    const roam = game.traffic.roamWorld?.();
-    const scale = LEVEL?.learners?.soundScale ?? 1;
-    for (const roamCar of roam?.cars ?? []) {
-      const car = roamCar.car as unknown as EngineCar;
-      if (!roamCar.car.engineOff) consider(car, false, false, scale);
-    }
+    considerPassers();
     for (const slot of game.traffic.list) {
       // (a parked slot is a car taken away, not one that idles)
       if (slot.wreck || slot.parked || slot.car.engineOff) continue;

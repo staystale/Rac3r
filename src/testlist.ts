@@ -67,7 +67,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Once the home is on screen a quiet ambient sound fades in (wind, birds, the street; by '
       + 'night crickets, an owl, at the castle ghost wind), cars and the police pass with their '
       + 'own engine and siren, the garage and tyre rack duck it, leaving fades it out.',
-    wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or doubled'
+    wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or '
+      + 'doubled'
       + 'sound after the app was in the background, a bark or call that repeats, voices you can '
       + 'understand, birdsong early on, a played car clip instead of the real car.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
