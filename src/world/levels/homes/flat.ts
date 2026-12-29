@@ -4,6 +4,7 @@
 // store, a lorry bay along the car park's south side that the longest rig fits, a hedge, a side
 // lane to a one-way estate road and the public road, and other blocks round it. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
+import { FIX } from '../../../core/fixes.ts';
 import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
   lorryPaint, rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
@@ -20,6 +21,9 @@ const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 9;
 // the rack's cage and its first stack: five stacks across, six deep
 const CAGE = { x0: -26, x1: -16.5, y0: -6, y1: 4.5 };
 const RACK_FIRST: Point = [-24.5, -4.5];
+// ?racksbycars: the rack stands on tarmac east of the first bays, six stacks across, five deep
+const RACK_BY: Point = [28, -6];
+const RACK_PAD = { x: 31.5, y: -3, w: 11, h: 9 };
 // where the rig's nose stands in its bay, and its middle line
 const STAND = { noseX: 26, y: 15.5 };
 
@@ -33,14 +37,17 @@ function zones(): Zone[] {
     { x: 33.5, y: 15.8, w: 9, h: 6.8, surface: SURFACES.tarmac },
     { x: 24.5, y: 11.8, w: 5, h: 3, surface: SURFACES.tarmac },
     { x: 0, y: -26.5, w: 2.4, h: 5, surface: SURFACES.concrete },
-    { x: -21.5, y: 0, w: 12, h: 13, surface: SURFACES.concrete },
+    FIX.racksbycars ? { ...RACK_PAD, surface: SURFACES.tarmac }
+      : { x: -21.5, y: 0, w: 12, h: 13, surface: SURFACES.concrete },
     { x: -23.5, y: 9.5, w: 8.5, h: 6, surface: SURFACES.concrete },
   ];
 }
 
 /** @returns the paint: the bays' lines and the lorry bay's marks */
 function paint(): Paint[] {
-  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y))];
+  const rackBox: Paint[] = FIX.racksbycars ? [{ kind: 'box', x: 31.75, y: -3, w: 9.2, h: 7.9,
+    lw: 0.12, tone: 0.8 }] : [];
+  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)), ...rackBox];
 }
 
 /** @returns the cars the neighbours leave in their three bays (real cars, asleep) */
@@ -78,7 +85,8 @@ function trees(): Prop[] {
 
 /** @returns the lamps: the car park, the lorry bay, the front path and the estate road */
 function lamps(): Prop[] {
-  return [lampAt(27, -3.5, [24, -3.5]), lampAt(27, 8, [24, 8]), lampAt(3, 20.5, [3, 16]),
+  const first = FIX.racksbycars ? lampAt(26.6, -8.2, [26.6, -5]) : lampAt(27, -3.5, [24, -3.5]);
+  return [first, lampAt(27, 8, [24, 8]), lampAt(3, 20.5, [3, 16]),
     lampAt(-12, -6.3, [-12, -3]), lampAt(-10, -27.5, [-10, -31]), lampAt(14, -27.5, [14, -31]),
     lampAt(0, 22.8, [0, 26]), lampAt(-24, 22.8, [-24, 26]), lampAt(36, 8, [38, 8])];
 }
@@ -90,7 +98,7 @@ const COVERS: Cover[] = [
 ];
 
 /** @returns the cage round the rack */
-const barriers = (): Barrier[] => rackCage(CAGE);
+const barriers = (): Barrier[] => FIX.racksbycars ? [] : rackCage(CAGE);
 
 /** @returns the hedge: along the front of the block and round the car park's south west */
 function hedge(): Point[] {
@@ -112,6 +120,7 @@ export const flatScene: HomeScene = {
   stand: STAND,
   view: { x: 0, y: 5, wantW: 56, wantH: 40, minZoom: 0.2 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
-  rack: (count) => gridRack(count, RACK_FIRST, 5),
+  rack: (count) => FIX.racksbycars ? gridRack(count, RACK_BY, 6)
+    : gridRack(count, RACK_FIRST, 5),
   traffic: PASSERS.flat,
 };
