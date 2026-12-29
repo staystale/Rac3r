@@ -92,7 +92,12 @@ function prepare([store, seed]) {
 }
 
 /** Closes a fly: waits for the phase to come and go. */
+const where = (page) => page.evaluate(() => ({ level: window.__game.level.id, trips:
+  window.__game.renderer.flyView.stats.trips, phase: window.__game.renderer.flyView.stats.phase,
+  buttons: [...document.querySelectorAll('#menu button')].map((one) => one.textContent) }));
+
 async function runFly(page, size, seed) {
+  console.log('start ' + JSON.stringify(await where(page)));
   // (the game opens on the home: fly out to the menu first, unlogged, then fly back in)
   if (env.WAY !== 'menu' && await page.locator('#menu button', { hasText: /MAIN MENU/ }).count()) {
     await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
@@ -101,6 +106,7 @@ async function runFly(page, size, seed) {
     await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase, null,
       { timeout: 120000, polling: 100 });
     await page.waitForTimeout(5000);
+    console.log('after out ' + JSON.stringify(await where(page)));
   }
   await page.evaluate(() => { window.__uses.on = true; window.__shots = []; });
   const way = env.WAY === 'menu' ? /MAIN MENU/ : /^STORY$/;
