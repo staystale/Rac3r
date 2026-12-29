@@ -20,7 +20,7 @@ const browser = await launchBrowser({ args: ['--mute-audio'] });
 let page;
 async function freshPage(save) {
   if (page) await page.context().close();
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 },
+  const context = await browser.newContext({ viewport: { width: 440, height: 746 },
     isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
     if (localStorage.getItem('carsim.story.v1')) return;
@@ -68,7 +68,7 @@ for (const [place, car] of [['quick', process.env.QUICK], ['slow', process.env.S
     licences: ['driving', 'ards', 'circuit'], pick: 'c1',
     owned: [{ id: 'c1', carId: car, condition: 'good', levels: stockLevels(car) }],
     done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] } };
-  for (const [label, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+  for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await freshPage(save);
     await toEvents(width, height);
     await openEvent();
@@ -84,7 +84,7 @@ for (const [place, car] of [['quick', process.env.QUICK], ['slow', process.env.S
   }
 }
 if (process.argv[2] === 'test') {
-  for (const [label, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+  for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await freshPage({ v: 1, diff: 'game', money: 1000, rep: 5, licences: ['driving'], owned: [] });
     await page.setViewportSize({ width, height });
     await page.goto(`${server.url}/?touch=1${LINK}&testmode=1`);
