@@ -20,7 +20,7 @@ export function addWarmerRow(menu: Menu, panel: HTMLElement): void {
   const onButton = addButton(menu, row, 'ON', () => choose(true));
   const paint = () => {
     offButton.classList.toggle('on', !testWarmersOn());
-    on.classList.toggle('on', testWarmersOn());
+    onButton.classList.toggle('on', testWarmersOn());
   };
   const choose = (isOn: boolean) => {
     setTestWarmers(isOn);
