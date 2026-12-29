@@ -29,7 +29,7 @@ const RAISE_ORDER: readonly LimitStat[] = ['engine', 'suspension', 'body', 'driv
  * @param ground the ground
  * @returns the figure (NaN: the car has none)
  */
-const figureOf = (carId: string, levels: CarLevels, ground: Ground): number =>
+export const figureOf = (carId: string, levels: CarLevels, ground: Ground): number =>
   paceFigure(carId, specAt(carId, levels)?.kwPerTonne ?? NaN, ground)
   * partsWorth(carId, levels, ground);
 
@@ -45,21 +45,25 @@ const isInBracket = (event: StoryEvent, carId: string, levels: CarLevels): boole
   return known;
 };
 
+/** What a build must be to count: of the event's classes (none to ask: any build). */
+type IsAllowed = (levels: CarLevels) => boolean;
+
 /**
  * A car's levels raised evenly from stock, one level at a time on the stat raised least so far
  * (no stat more than MOST_APART over another), while the build stays under a figure, inside the
  * caps and in the event's classes.
- * @param event the event
  * @param carId the roster id
+ * @param ground the ground the figure is for
  * @param caps the highest level of each stat
  * @param most the figure the build must stay at or under (Infinity: none)
+ * @param isAllowed whether a build may be raced (an event: it is one of its classes)
  * @returns the levels reached (the stock levels when the car is over the figure as sold)
  */
-function raisedUnder(event: StoryEvent, carId: string, caps: EventLimit, most: number):
-  CarLevels | null {
+export function raisedUnder(carId: string, ground: Ground, caps: EventLimit, most: number,
+  isAllowed: IsAllowed = () => true): CarLevels | null {
   const stock = stockLevels(carId);
   if (!stock) return null;
-  const ground = groundOf(event), levels = { ...stock }, stuck = new Set<LimitStat>();
+  const levels = { ...stock }, stuck = new Set<LimitStat>();
   const raise = (stat: LimitStat) => levels[stat] - stock[stat];
   for (;;) {
     const least = Math.min(...LIMIT_STATS.map(raise));
@@ -68,11 +72,20 @@ function raisedUnder(event: StoryEvent, carId: string, caps: EventLimit, most: n
       && raise(stat) - least < MOST_APART).sort((one, two) => raise(one) - raise(two))[0];
     if (!next) return levels;
     const tried = { ...levels, [next]: levels[next] + 1 };
-    if (figureOf(carId, tried, ground) <= most && isInBracket(event, carId, tried)) {
+    if (figureOf(carId, tried, ground) <= most && isAllowed(tried)) {
       levels[next]++;
     } else stuck.add(next);
   }
 }
+
+/**
+ * Whether a build is one of an event's classes, as a test for raisedUnder.
+ * @param event the event
+ * @param carId the roster id
+ * @returns the test
+ */
+const inClass = (event: StoryEvent, carId: string): IsAllowed => (levels) =>
+  isInBracket(event, carId, levels);
 
 // the targets, kept
 const TARGETS = new Map<string, number>();
@@ -88,7 +101,7 @@ export function targetOf(event: StoryEvent): number {
   if (known !== undefined) return known;
   const caps = limitOf(event), ground = groundOf(event);
   const figures = caps ? [...new Set(poolOf(event).map(roadIdOf))].map((carId) => {
-    const levels = raisedUnder(event, carId, caps, Infinity);
+    const levels = raisedUnder(carId, ground, caps, Infinity, inClass(event, carId));
     return levels ? figureOf(carId, levels, ground) : NaN;
   }).filter((each) => each > 0).sort((one, two) => one - two) : [];
   const target = (figures[figures.length >> 1] ?? 0) * TARGET_SLACK;
@@ -115,7 +128,7 @@ export function ownLimitOf(event: StoryEvent, carId: string): EventLimit | null 
   if (target > 0 && stock) {
     // (no car may go past the highest level of the event's table: LEVEL_MAX)
     const caps = Object.fromEntries(LIMIT_STATS.map((stat) => [stat, LEVEL_MAX])) as EventLimit;
-    const levels = raisedUnder(event, id, caps, target) ?? stock;
+    const levels = raisedUnder(id, groundOf(event), caps, target, inClass(event, id)) ?? stock;
     limit = Object.fromEntries(LIMIT_STATS.map((stat) =>
       [stat, Math.max(stock[stat], levels[stat])])) as EventLimit;
   }
