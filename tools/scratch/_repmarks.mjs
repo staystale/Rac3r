@@ -72,7 +72,7 @@ try {
       });
       console.log(state[0], width, tag, JSON.stringify(said));
       const scroller = '#menu .pane';
-      for (let shot = 0; shot < (tag === 'circuit' ? 5 : 2); shot++) {
+      for (let shot = 0; shot < (tag === 'circuit' || tag === 'events' ? 5 : 2); shot++) {
         await page.evaluate(([sel, part]) => { const el = [...document.querySelectorAll(sel + ', ' + sel + ' *')].find((each) => each.scrollHeight > each.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(each).overflowY)); if (el) el.scrollTop = part * (el.clientHeight - 60); }, [scroller, shot]);
         await page.waitForTimeout(250);
         await page.screenshot({ path: OUT + 'rep-' + state[0] + '-' + width + '-' + tag + '-' + shot + '.png' });

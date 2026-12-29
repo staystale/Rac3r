@@ -127,10 +127,10 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 /* the rep an event opens at (menu/rowmark.ts): bottom right; gold until you have it */
 #menu .cat .repmark { position: absolute; right: 12px; bottom: 14px;
   font: 400 14px/1 R3Small, monospace; color: inherit; text-shadow: none; }
-#menu .cat .repside::after { content: ''; display: inline-block; width: 78px; height: 16px;
+#menu .cat .repside::after { content: ''; display: inline-block; width: 78px; height: 22px;
   vertical-align: top; }
 /* (a low row is tall enough for the NEW ribbon over the mark) */
-#menu .cat.reprow.newrow { min-height: 98px; }
+#menu .cat.reprow.newrow { min-height: 104px; }
 #menu .cat .repmark.short { color: ${MENU_COL.gold}; }
 /* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */
 #menu .cat.pick:not(.big) { padding-bottom: 16px; }
