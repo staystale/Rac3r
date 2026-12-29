@@ -28,6 +28,7 @@ import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
+import { FIX } from '../core/fixes.ts';
 import { addWarmerRow } from './warmerrow.ts';
 import { addRankRow, launchTune, rankAfterPanel, shownTune } from './rankrow.ts';
 import { addLimitRows, launchLimits } from './limitrow.ts';
@@ -253,7 +254,8 @@ function paintSetupOpponents(state: SetupState) {
   wid.dName.style.display = state.opponents ? '' : 'none';
   wid.dBtns.forEach((button, i) => button.classList.toggle('on', i === state.diff));
   wid.dName.textContent = 'AI: ' + DIFF[state.diff][1];
-  wid.aRow.style.display = state.opponents ? '' : 'none';
+  // (?testlimits: the CLASS row says what the rivals drive)
+  wid.aRow.style.display = state.opponents && !FIX.testlimits ? '' : 'none';
   wid.bCls.classList.toggle('on', state.aiCars === 'class');
   wid.bSame.classList.toggle('on', state.aiCars === 'same');
   if (wid.tRow) {

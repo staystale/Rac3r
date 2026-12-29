@@ -26,7 +26,7 @@ export function lowerReason(row: HTMLElement): void {
 }
 
 /**
- * Writes the rep an event opens at in its row's bottom right corner: gold while you are short of it,
+ * Writes the rep an event opens at in its row's bottom right corner: gold while you are short,
  * the button's own ink once you have it. A lock reason that only says the rep goes.
  * @param row the row
  * @param rep the rep it opens at

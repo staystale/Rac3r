@@ -73,7 +73,7 @@ export interface SetupUi {
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
   rRow?: HTMLElement;   // ?rankslider: the RIVALS slider
   rPaint?: () => void;   // ?rankslider: writes the field in words
-  lRow?: HTMLElement; lClass?: HTMLElement;   // ?testlimits: the limit rows, the CLASS row
+  lRow?: HTMLElement;   // ?testlimits: the CLASS row and the limits
   lPaint?: () => void;   // ?testlimits: repaints them
 }
 
