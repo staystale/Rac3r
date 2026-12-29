@@ -36,6 +36,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'MY CAR, NO LIMIT, STOCK; CLASS picks their cars. Kept after a reload. Race at 3 and 10.',
     wrong: 'Rivals at stock after a limit was set, a rival over its limit, your car refused, a '
       + 'bar under 44 px, rows over each other, a page error.' },
+  { id: 'tyrewarmer', added: '2026-12-29', name: 'Tyre warmer (?tyrewarmer=1)',
+    where: 'Story link + &tyrewarmer=1: GARAGE, TYRE RACK (rep 200, or 100 + 30 from circuits); '
+      + 'Test setup: WARMERS',
+    try: 'Buy it (about 1,200) and pick COOL 30, WARM 60 or HOT 90: the next circuit race starts '
+      + 'on warm tyres that cool on the grid. Semi-pro and up rivals have them in circuits and '
+      + 'rallycross; an event from rep 900 gives all cars one (the card says so).',
+    wrong: 'Anything on screen while driving, a rookie or amateur rival with one, a rival with '
+      + 'one in an event that opens under rep 100, money taken twice, the save losing it.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '

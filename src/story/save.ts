@@ -144,6 +144,8 @@ export interface StorySave {
   // unlocked: the highest rep and the licences it was told at (story/newevents.ts)
   opened?: string[];
   told?: Told;
+  warmer?: number;   // ?tyrewarmer: the tyre warmer bought, and the heat it is set to, C
+  repBy?: Record<string, number>;   // ?tyrewarmer: the rep earned by kind of event (repbykind.ts)
 }
 
 /** What the unlock card has told: everything open at this rep with these licences. */
@@ -154,6 +156,8 @@ export interface StoryStore { v: number; save: StorySave | null; backedOut: bool
 
 export const SAVE_VERSION = 1;
 export const STORE_KEY = 'carsim.story.v1';
+// ?tyrewarmer: the heats a warmer is set to, C (COOL, WARM, HOT; story/warmer.ts names them)
+export const WARMER_HEATS: readonly number[] = [30, 60, 90];
 // the most any money or rep figure may be (pounds / points): a pasted code cannot hold more
 const MAX_FIGURE = 99999999;
 // the most ids a list may hold, and an id's shape
@@ -590,16 +594,33 @@ export function sanitise(raw: unknown): StorySave | null {
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
   Pick<StorySave, 'street' | 'deals' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'
   | 'opened'
-  | 'told' | 'challenges'> {
+  | 'told' | 'challenges' | 'warmer' | 'repBy'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const challenges = toChallenges(data.challenges), deals = toDeals(data.deals);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
-    ...newEventsFields(data),
+    ...newEventsFields(data), ...warmerFields(data),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
     ...(challenges ? { challenges } : {}), ...(deals ? { deals } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
+}
+
+/**
+ * The ?tyrewarmer fields from anything: the heat of a warmer bought (one of the three) and the rep
+ * earned by kind of event.
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function warmerFields(data: Record<string, unknown>): Pick<StorySave, 'warmer' | 'repBy'> {
+  const heat = typeof data.warmer === 'number' && WARMER_HEATS.includes(data.warmer)
+    ? data.warmer : undefined;
+  const entries = data.repBy && typeof data.repBy === 'object' && !Array.isArray(data.repBy)
+    ? Object.entries(data.repBy as Record<string, unknown>).filter(([kind]) =>
+      /^[a-z]{1,12}$/.test(kind)).slice(0, 16).map(([kind, rep]): [string, number] =>
+      [kind, toCount(rep)]) : [];
+  return { ...(heat !== undefined ? { warmer: heat } : {}),
+    ...(entries.length ? { repBy: Object.fromEntries(entries) } : {}) };
 }
 
 /**

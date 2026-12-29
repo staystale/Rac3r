@@ -15,6 +15,7 @@ import { addCarTaps, followView, placeCarTaps } from './homecartaps.ts';
 import { switchHomeCar } from './storycars.ts';
 import { MENU_COL } from './palette.ts';
 import { FIX } from '../core/fixes.ts';
+import { paintWarmer } from './warmerrack.ts';
 import { pounds } from './storystrip.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -142,6 +143,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const onCar = addElement(panel, 'div', '', 'sub');
   // (a gap under the header block, then the rack's heading kept fixed above the scrolling list)
   onCar.style.marginBottom = '14px';
+  const warmHost = FIX.tyrewarmer ? addElement(panel, 'div', '') : null;
   const heading = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
   heading.style.cssText += ';opacity:1;letter-spacing:.1em;margin-bottom:6px';
   // the rack place selected (none: no stack is marked)
@@ -181,6 +183,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
       selected = index;
       repaint();
     } };
+    if (warmHost) paintWarmer(menu, warmHost, { save, carId }, repaint);
     heading.textContent = rackHeading(save.rack?.length ?? 0);
     paintRack(menu, rackHost, { save, carId }, changed, pick);
     frame();

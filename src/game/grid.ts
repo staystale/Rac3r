@@ -572,7 +572,7 @@ const looksOfField = (ids: string[]): number[] => FIX.moreevents
  * @param seed the deal's seed
  * @returns the type
  */
-const rivalTypeOf = (i: number, count: number, seed: number): RivalLook => {
+export const rivalTypeOf = (i: number, count: number, seed: number): RivalLook => {
   const dealt = shared.aiTypes?.[i];
   if (FIX.ranklooks) {
     // (?ranklooks: a rank; where none was dealt, the one its skill stands at on the climb)

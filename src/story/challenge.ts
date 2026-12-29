@@ -11,6 +11,7 @@ import { gameDay } from './store.ts';
 import { payoutOf } from './payout.ts';
 import { addPayment, payFromPrize } from './bank.ts';
 import { moveRep } from './repfloor.ts';
+import { countRepGain } from './repbykind.ts';
 import { bandKeyOf } from './eventladder.ts';
 import { fitsEvent } from './events.ts';
 import { racingClassOf } from '../carclass.ts';
@@ -257,6 +258,7 @@ export function payChallenge(save: StorySave, def: ChallengeDef, place: number):
   const kept = payFromPrize(save, isWin ? money.prize : 0);
   if (isWin && money.prize > 0) addPayment(save, `Challenge - ${def.typeName}`, money.prize);
   save.money += kept;
+  countRepGain(save, 'challenge', isWin ? money.rep : 0);
   moveRep(save, isWin ? money.rep : money.lossRep);
   noteChallenge(save, def.id, place);
 }

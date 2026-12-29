@@ -37,6 +37,7 @@ import type { RivalLook } from '../rivallooks.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
+import { eventGivesWarmers } from '../story/warmer.ts';
 import {
   addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyresAndUpgrades,
   addTyreStopper, clearPane,
@@ -485,6 +486,10 @@ function addFacts(facts: HTMLElement, info: GoInfo, old: EventRecord | undefined
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
     + carWords(event, car, save.owned) : 'NONE');
+  const dealtRep = record.paid ? record.dealt : Math.max(save.rep, event.rep);
+  if (FIX.tyrewarmer && eventGivesWarmers(event.kind, dealtRep)) {
+    addRow(facts, 'WARMERS', 'PROVIDED FOR ALL');
+  }
   addMoney(facts, save, event, isMore);
 }
 

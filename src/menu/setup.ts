@@ -28,6 +28,7 @@ import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
+import { addWarmerRow } from './warmerrow.ts';
 import { addRankRow, launchTune, rankAfterPanel, shownTune } from './rankrow.ts';
 import { addLimitRows, launchLimits } from './limitrow.ts';
 
@@ -579,6 +580,7 @@ export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = 
   else addRacingRows(menu, panel, level, state);
   addWeatherRows(menu, panel, state, level);
   if (menu.api.daytime) addTimeRows(menu, panel, state);
+  addWarmerRow(menu, panel);
   // (owner 11-03) no car picker here - the GARAGE picks it (your car named
   // above), and comes back to this setup with every choice as it was (AI, laps, RX, the hour)
   const car = ROSTER.find((row) => row.id === menu.profile.active)!;

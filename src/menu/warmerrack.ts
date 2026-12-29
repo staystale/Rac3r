@@ -1,0 +1,82 @@
+// menu/warmerrack.ts - THE TYRE WARMER ON THE TYRE RACK PAGE (?tyrewarmer): one item above the
+// rack. Locked: what it needs. For sale: its price. Owned: COOL / WARM / HOT as three buttons,
+// the one set lit, and the heat that suits the tyres on the car. The buy is story/warmer.ts (one
+// way money moves: bank.ts); a change is kept at once.
+import { applyTyre } from '../cars.ts';
+import { sfx } from '../audiosfx.ts';
+import { autoSave } from '../story/store.ts';
+import { HEATS, WARMER, buyWarmer, lockWords, setWarmerHeat, suitingHeat, warmerStateOf }
+  from '../story/warmer.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
+import { ownedOfModel } from '../story/upgradebuy.ts';
+import { addButton, addElement } from './widgets.ts';
+import { MENU_COL } from './palette.ts';
+import { pounds } from './storystrip.ts';
+import type { Menu } from '../menu.ts';
+import type { Spec } from '../cars.ts';
+import type { StorySave } from '../story/save.ts';
+
+// px: the least a warmer button is tall (a button tapped again and again)
+const TAP_PX = 44;
+
+/**
+ * The heat that suits the tyres on a car of yours.
+ * @param save the save
+ * @param carId the model looked at
+ * @returns the heat's name and degrees
+ */
+function suitedBy(save: StorySave, carId: string): { name: string; celsius: number } {
+  const owned = ownedOfModel(save, carId);
+  const spec = applyTyre({ id: carId } as Spec, owned ? setOnCar(owned).tyre : 'pre-spun');
+  const celsius = suitingHeat(spec);
+  return { name: HEATS.find((heat) => heat.celsius === celsius)!.name, celsius };
+}
+
+/**
+ * Draws the warmer item: its state, and the buy or the three heats.
+ * @param menu the menu context
+ * @param host the item's place (cleared and redrawn)
+ * @param shop the save and the model looked at
+ * @param shop.save the save
+ * @param shop.carId the model looked at
+ * @param repaint redraws the rack page
+ */
+export function paintWarmer(menu: Menu, host: HTMLElement,
+  shop: { save: StorySave; carId: string }, repaint: () => void): void {
+  const { save, carId } = shop, state = warmerStateOf(save);
+  host.innerHTML = '';
+  host.style.cssText = 'margin:0 0 10px;padding:6px 8px;border:2px solid #444856';
+  const head = addElement(host, 'div', 'TYRE WARMER', 'sub');
+  head.style.cssText += ';opacity:1;letter-spacing:.1em;color:' + MENU_COL.accent;
+  addElement(host, 'div', 'START RACES ON WARM TYRES', 'sub');
+  if (state === 'locked') {
+    addElement(host, 'div', lockWords(), 'sub');
+    return;
+  }
+  if (state === 'sale') {
+    const isDear = WARMER.price > save.money;
+    const buy = addButton(menu, host, isDear ? `${pounds(WARMER.price)} · TOO DEAR`
+      : `BUY ${pounds(WARMER.price)} ▶`, () => {
+      if (buyWarmer(save, suitedBy(save, carId).celsius)) done(repaint);
+    }, '', isDear);
+    buy.style.minHeight = TAP_PX + 'px';
+    return;
+  }
+  const row = addElement(host, 'div', '', 'row');
+  row.style.flexWrap = 'nowrap';
+  for (const heat of HEATS) {
+    const button = addButton(menu, row, `${heat.name}<br>${heat.celsius}°`, () => {
+      if (setWarmerHeat(save, heat.celsius)) done(repaint);
+    }, save.warmer === heat.celsius ? 'on' : '');
+    button.style.cssText += `;min-height:${TAP_PX}px;flex:1;padding:4px 2px;min-width:0`;
+  }
+  const suit = suitedBy(save, carId);
+  addElement(host, 'div', `${suit.name} SUITS YOUR TYRES`, 'sub');
+}
+
+/** A change is kept at once, with the wheel-gun sound, and the page repaints. */
+function done(repaint: () => void): void {
+  autoSave();
+  sfx('upgrade');
+  repaint();
+}
