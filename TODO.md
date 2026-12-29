@@ -5,7 +5,7 @@
 **Being built now**
 1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
 2. Calmer first corners (n45-firstcorner2): AI link first
-3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first
+3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first. Owner 12-29: gap 2.9 % / 4.4 % "I'll accept"; basic testing only now, the big test runs saved for later
 4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
 5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
 6. Home sounds, every one to the owner to hear first; then how often cars pass each home (n52-homesounds)
