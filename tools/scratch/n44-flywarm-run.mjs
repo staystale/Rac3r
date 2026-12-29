@@ -25,7 +25,14 @@ const browser = await launchBrowser({ args: env.GPU ? [] : ['--disable-gpu'] });
 const errors = [];
 
 /** Before the page's own scripts: the save, the seeded dice, the wrappers. */
-function prepare([store, seed]) {
+function prepare([store, seed, levelId]) {
+  // (the menu's own pick has this level alone to choose from: the highway has no fields)
+  const { filter } = Array.prototype;
+  Array.prototype.filter = function pick(test, self) {
+    const found = filter.call(this, test, self);
+    if (!found.length || !/MENU_CATS/.test(String(test))) return found;
+    return filter.call(this, (level) => level.id === levelId);
+  };
   localStorage.setItem('carsim.story.v1', JSON.stringify(store));
   let state = seed;
   Math.random = () => {
@@ -153,7 +160,7 @@ async function runFly(page, size, seed) {
 for (const seed of SEEDS) for (const [width, height] of SIZES) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 3 });
-  await context.addInitScript(prepare, [STORE, seed]);
+  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || 'spa']);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err)));
