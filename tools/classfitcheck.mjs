@@ -16,8 +16,8 @@ const check = (what, isOk, detail = '') => {
   console.log((isOk ? 'ok   ' : 'FAIL ') + what + (detail ? ' - ' + detail : ''));
   if (!isOk) failed++;
 };
-const MOVED = ['renolt-cinqt2', 'corolla-gr', 'cleo-rs200', 'renolt-meggarnrs', 'citrone-ds3rx',
-  'renolt-cleo5', 'ordi-aye1', 'lotuss-espree', 'jagwar-etype'];
+const MOVED = ['lamburghini-countash', 'lamburghini-diabolo', 'lotuss-espree', 'jagwar-etype',
+  'aston-db5', 'renolt-cinqt2'];
 const events = EVENTS.filter((each) => !each.coming && each.bands.length && each.rivals);
 let tried = 0, bad = 0;
 for (const carId of MOVED) {
@@ -53,6 +53,6 @@ for (const carId of MOVED) {
 }
 followOldSeasons(() => false);
 check('a season entered before ?classfit is finished with its car; the next has the new class',
-  tried > 3 && !bad, tried + ' cars tried, ' + bad + ' bad');
+  tried > 2 && !bad, tried + ' cars tried, ' + bad + ' bad');
 console.log(failed ? failed + ' FAILED' : 'ALL OK');
 process.exit(failed ? 1 : 0);

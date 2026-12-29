@@ -326,10 +326,7 @@ function moveRoadVersions(classes: CarClass[]): CarClass[] {
 const CLASSFIT_MOVES: Record<string, [string, string]> = {
   'lamburghini-countash': ['Sports', OVER_20], 'lamburghini-diabolo': ['Sports', OVER_20],
   'lotuss-espree': ['Sports', OVER_20], 'jagwar-etype': ['Muscle', ''],
-  'aston-db5': ['Muscle', ''], 'corolla-gr': ['Hatch', B20], 'citrone-ds3rx': ['Hatch', B20],
-  'renolt-cinqt2': ['Hatch', B13_14 + SPORT], 'cleo-rs200': ['Hatch', OVER_20],
-  'renolt-meggarnrs': ['Hatch', OVER_20], 'renolt-cleo5': ['Hatch', B13_14 + SPORT],
-  'ordi-aye1': ['Hatch', B13_14 + SPORT],
+  'aston-db5': ['Muscle', ''], 'renolt-cinqt2': ['Hatch', B13_14 + SPORT],
 };
 
 const FITTED_FROM = new Map<string, CarClass>();
@@ -351,7 +348,6 @@ export const classBeforeFit = (carId: string): CarClass | undefined =>
 function moveFitted(classes: CarClass[]): CarClass[] {
   if (!FIX.classfit) return classes;
   for (const [carId, [type, band]] of Object.entries(CLASSFIT_MOVES)) {
-    if ((process.env.N46_SKIP ?? '').split(',').includes(carId)) continue;
     const from = classes.find((each) => each.family === 'road' && each.cars.includes(carId));
     const target = classes.find((each) => each.family === 'road' && each.type === type
       && each.band === band);
