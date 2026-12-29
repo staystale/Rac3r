@@ -6,6 +6,8 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = process.argv[2] + '/', TAG = process.argv[3] || 'x';
 const KEYS = (process.argv[4] || 'a,b,c').split(',').filter(Boolean);
+// WIDE=a:5,a:7: only those bends, at 1500x1500 css px (about 60 m across), the middle 1100 px, no HUD
+const WIDE = (process.env.WIDE || '').split(',').filter(Boolean);
 const REFS = (process.argv[5] || '').split(',').filter(Boolean);
 mkdirSync(OUT, { recursive: true });
 const server = await startServer();
@@ -13,14 +15,14 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 const SW = '&story=1&storyhub=1&homebuy=1&carstle=1&flyfields=1&flylive=1';
 for (const id of [...KEYS.map((key) => `storyhub-carstle-${key}-track`), ...REFS]) {
-  const context = await browser.newContext({ viewport: { width: 440, height: 746 },
-    deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: WIDE.length ? { width: 1500, height: 1500 } : { width: 440, height: 746 },
+    deviceScaleFactor: WIDE.length ? 1 : 2, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   page.setDefaultTimeout(240000);
   page.on('pageerror', (err) => errors.push(`${id}: ${err}`));
   await page.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0${SW}&night=0&level=${id}`);
   await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
-  await page.mouse.click(220, 370);
+  await page.mouse.click(WIDE.length ? 750 : 220, WIDE.length ? 750 : 370);
   await page.waitForTimeout(2500);
   const spots = await page.evaluate(async (levelId) => {
     const level = window.__game.level, pts = level.subtrack.pts, out = [];
@@ -44,6 +46,8 @@ for (const id of [...KEYS.map((key) => `storyhub-carstle-${key}-track`), ...REFS
     return out;
   }, id);
   for (const [label, x, y, heading] of spots) {
+    const code = id.replace("storyhub-carstle-", "").slice(0, 1) + ":" + label.replace("bend", "");
+    if (WIDE.length && !WIDE.includes(code)) continue;
     await page.evaluate(([px, py, head]) => {
       const game = window.__game, car = game.car;
       game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0, shiftUp: false, shiftDown: false });
@@ -51,7 +55,8 @@ for (const id of [...KEYS.map((key) => `storyhub-carstle-${key}-track`), ...REFS
       game.renderer.snap(car);
     }, [x, y, heading]);
     await page.waitForTimeout(2000);
-    await page.screenshot({ path: `${OUT}${TAG}-${id.replace('storyhub-carstle-', '').replace('-track', '')}-${label}.png` });
+    await page.screenshot({ path: `${OUT}${TAG}-${id.replace('storyhub-carstle-', '').replace('-track', '')}-${label}.png`,
+      ...(WIDE.length ? { clip: { x: 200, y: 200, width: 1100, height: 1100 } } : {}) });
     console.log('shot', id, label);
   }
   await context.close();

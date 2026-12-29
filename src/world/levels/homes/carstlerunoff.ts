@@ -6,7 +6,7 @@
 // none of that near. Everywhere else the verge is the lawn. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
 import { DITCH, RING } from './carstlemoat.ts';
-import { bendsOf } from './carstledress.ts';
+import { STACK_OUT_M, bendsOf } from './carstledress.ts';
 import { nearTrap, outlineZone } from '../../venueedge.ts';
 import type { Bend } from './carstledress.ts';
 import type { Crossing } from './carstlemoat.ts';
@@ -25,14 +25,16 @@ const JOIN_POINTS = 6, MIN_POINTS = 5, PAD_POINTS = 3, DECK_CLEAR_M = 0.6;
 const DECK_RAIL_M = 5.0;
 // m: the bend radius a trap serves (a bend tighter than this and the lawn outside it is free)
 const TRAP_RADIUS_M = 45;
-// m: the gravel starts this far past the road's edge and is at most this deep; its outer edge
-// stands no further than this from the road's middle (8.5 where the bend's tyre stacks stand, 9.5
-// from the middle: carstledress.ts STACK_OUT_M)
-const TRAP_IN_M = 0.7, TRAP_DEPTH_M = 5, TRAP_OUT_M = 11, TRAP_OUT_STACKS_M = 8.5;
-const TRAP_MIN_DEPTH_M = 1.2, TRAP_STACK_RADIUS_M = 28;
+// m: the gravel starts this far past the road's edge (negative: tucked under the painted edge
+// line, the road is drawn and drives on top) and is at most this deep; its outer edge stands no
+// further than this from the road's middle (a metre before the bend's tyre stacks)
+const TRAP_IN_M = -0.2, TRAP_DEPTH_M = 6.5, TRAP_MIN_DEPTH_M = 1.2;
+const TRAP_OUT_M = STACK_OUT_M - 1;
 // points: the depth eases in and out over this share of the bend, at most this many points; the
 // shortest run that is a trap; road points this near along the road are the trap's own road
 const TRAP_RAMP_K = 0.35, TRAP_RAMP_PTS = 8, TRAP_MIN_PTS = 5, TRAP_OWN_PTS = 30;
+// points: a trap runs on this far past each end of its bend
+const TRAP_EXTEND_PTS = 2;
 
 /**
  * How far a place is from the ring's middle line (the water's), either side.
@@ -216,8 +218,7 @@ function trapDepthAt(line: Point[], bend: Bend, i: number, side: number,
   const ramp = Math.min(TRAP_RAMP_PTS, Math.round((bend.end - bend.start) * TRAP_RAMP_K));
   const edgeK = Math.min(i - bend.start, bend.end - i) / Math.max(ramp, 1);
   const ease = edgeK >= 1 ? 1 : Math.sin(Math.max(edgeK, 0) * Math.PI / 2);
-  const outCap = bend.radius < TRAP_STACK_RADIUS_M ? TRAP_OUT_STACKS_M : TRAP_OUT_M;
-  let depth = Math.min(TRAP_DEPTH_M, outCap - ROAD_HALF_M - TRAP_IN_M) * ease;
+  let depth = Math.min(TRAP_DEPTH_M, TRAP_OUT_M - ROAD_HALF_M - TRAP_IN_M) * ease;
   const lean = (away: number): Point => edgePoint(line, here, side, away);
   const clear = (away: number): boolean => {
     const [x, y] = lean(away);
@@ -252,7 +253,9 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
   crossings: Crossing[]): Zone[] {
   const zones: Zone[] = [], count = line.length;
   const hard = (atX: number, atY: number) => isHard(stone, crossings, atX, atY);
-  const bends: Bend[] = bendsOf(line, step).filter((bend) => bend.radius < TRAP_RADIUS_M);
+  const bends: Bend[] = bendsOf(line, step).filter((bend) => bend.radius < TRAP_RADIUS_M)
+    .map((bend) => ({ ...bend, start: bend.start - TRAP_EXTEND_PTS,
+      end: bend.end + TRAP_EXTEND_PTS }));
   for (const bend of bends) {
     const side = bend.turn > 0 ? -1 : 1, sideIndex = side === 1 ? 0 : 1;
     const depths: number[] = [];
@@ -271,8 +274,8 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
           + offset + count) % count);
         const outer = run.map((here, offset) => edgePoint(line, here, side, ROAD_HALF_M
           + TRAP_IN_M + depths[from + offset]));
-        zones.push(outlineZone([...run.map((here) => inner[here]), ...outer.reverse()],
-          SURFACES.gravel));
+        zones.push({ ...outlineZone([...run.map((here) => inner[here]), ...outer.reverse()],
+          SURFACES.gravel), wear: 0 });
       }
       from = last + 1;
     }

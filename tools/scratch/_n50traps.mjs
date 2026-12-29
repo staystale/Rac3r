@@ -31,7 +31,7 @@ for (const key of KEYS) {
     for (const row of per) { const d = Math.hypot(line[row.b.apex][0] - zone.x, line[row.b.apex][1] - zone.y); if (d < gap) [best, gap] = [row, d]; }
     // (a rect overlaps its neighbours: the union is measured by sampling below)
     best.n++;
-    for (const p of dense) { const d = Math.min(...line.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]))); best.near = Math.min(best.near, d); }
+    for (const p of dense) { const d = Math.min(...line.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]))); best.near = Math.min(best.near, d); best.far = Math.max(best.far || 0, d); }
     best.zones = (best.zones || []).concat([zone]);
   }
   for (const row of per) {
@@ -55,6 +55,6 @@ for (const key of KEYS) {
     row.area = cells * 0.25; total += row.area;
   }
   console.log(`track ${key}: ${bends.length} bends, ${zones.length} gravel zones, ${total.toFixed(0)} m2`);
-  per.forEach((r, i) => console.log(`  bend ${i} apex ${r.b.apex} (${line[r.b.apex].map((v) => v.toFixed(0))}) r${r.b.radius.toFixed(0)} ${r.b.turn > 0 ? 'R' : 'L'} turn ${(r.b.turn * 57.3).toFixed(0)}deg: zones ${r.n}, ${r.area.toFixed(0)} m2, nearest ${r.near === Infinity ? '-' : r.near.toFixed(2)} m to centre`));
+  per.forEach((r, i) => console.log(`  bend ${i} apex ${r.b.apex} (${line[r.b.apex].map((v) => v.toFixed(0))}) r${r.b.radius.toFixed(0)} ${r.b.turn > 0 ? 'R' : 'L'} turn ${(r.b.turn * 57.3).toFixed(0)}deg: zones ${r.n}, ${r.area.toFixed(0)} m2, nearest ${r.near === Infinity ? '-' : r.near.toFixed(2)} m, farthest ${(r.far || 0).toFixed(2)} m from centre`));
 }
 process.exit(0);
