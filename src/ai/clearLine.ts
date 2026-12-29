@@ -5,6 +5,7 @@
 // pack line, which the others on it expect. The blend (0 pack .. 1 quick) moves only on the
 // straights, never in a corner, and not at all from the grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
+import { debugValue } from '../core/debug.ts';
 import { windowOf } from './firstcorner.ts';
 import { planBrakeOf, profileOf } from './line.ts';
 import type { Drv } from './driverCtx.ts';
@@ -74,7 +75,8 @@ function inOpening(drv: Drv): boolean {
 export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed: number,
   dt: number): QuickView {
   const { quick, main, state, traits } = drv;
-  if (!quick || state.path !== main) {
+  // (tool dial LB_BLEND0: the quick line never taken, to prove the rest changes nothing)
+  if (!quick || state.path !== main || debugValue('LB_BLEND0')) {
     state.qw = 0;
     return NONE;
   }
