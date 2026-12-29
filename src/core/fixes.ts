@@ -647,8 +647,7 @@ export const FIX = {
   ranks: atLoad('ranks'),
   // ?deals=1 (needs ?stickers; owner 12-28): the player's sponsor deals (story/dealdata.ts)
   deals: atLoad('deals') && atLoad('stickers'),
-  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
-  // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
+  // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank
   challenges: atLoad('challenges') && atLoad('streetraces'),
   // ?chaltalk=1 (needs ?challenges): challenges spread through each list, the challenger talks
   chaltalk: atLoad('chaltalk') && atLoad('challenges'),
@@ -794,6 +793,8 @@ export const FIX = {
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
   // a mix of ranks from rookies to experts, dealt as the career does (menu/rankrow.ts); off, no row
   rankslider: atLoad('rankslider') && atLoad('careerramp'),
+  // ?packstyle=1 (owner 12-28): an event's STYLE (NERVOUS, DIRTY, CLEAN, QUICK, +1..+3) on the pack
+  packstyle: atLoad('packstyle'),
   // ?racereport=1 (needs ?report=1): the results post also holds the race's rolls, spins, laps
   racereport: atLoad('racereport'),
 };

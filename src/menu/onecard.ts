@@ -19,6 +19,7 @@ import type { CardRow, GoWords } from './clearcards.ts';
 import { addMoreBox, addRackRows } from './clearmore.ts';
 import type { LimitNotes } from './limitwords.ts';
 import { FIX } from '../core/fixes.ts';
+import { MENU_COL } from './palette.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -27,10 +28,28 @@ import type { OwnedCar, StorySave } from '../story/save.ts';
 export interface OneRow extends CardRow { live?: () => string }
 
 /**
+ * Makes each " · " part of a fact's words one unbreakable piece, so a rank such as SEMI-PRO or a
+ * style with its strength never splits over two lines (?packstyle).
+ * @param words the fact's value
+ */
+function keepWhole(words: HTMLElement): void {
+  if (!FIX.packstyle) return;
+  const parts = (words.textContent ?? '').split(' · ');
+  words.textContent = '';
+  parts.forEach((part, index) => {
+    if (index) words.append(' · ');
+    const piece = document.createElement('span');
+    piece.textContent = part;
+    piece.style.whiteSpace = 'nowrap';
+    words.append(piece);
+  });
+}
+
+/**
  * The grid box: what may enter in the game's class words (every event), and, with rivals, how many
  * cars line up and who the rivals are in words.
  */
-export interface GridInfo { entry: string; cars?: number; rivals?: string }
+export interface GridInfo { entry: string; cars?: number; rivals?: string; style?: string }
 
 /** What a card tells. */
 export interface OneCard {
@@ -72,7 +91,12 @@ export function addFieldBox(panel: HTMLElement, grid: GridInfo): void {
   const box = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
   if (grid.cars) addFact(box, 'GRID', grid.cars + ' CARS');
-  if (grid.rivals) addFact(box, 'RIVALS', grid.rivals);
+  if (grid.rivals) keepWhole(addFact(box, 'RIVALS', grid.rivals));
+  if (grid.style) {
+    const words = addFact(box, 'STYLE', grid.style);
+    words.style.color = MENU_COL.style;
+    keepWhole(words);
+  }
   addFact(box, 'CARS', grid.entry);
 }
 

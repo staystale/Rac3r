@@ -28,6 +28,7 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
+import { eventStyles, styleRepOf, styleWords, withStyle } from '../story/packstyle.ts';
 import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars,
   withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
@@ -165,7 +166,8 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
   if (!blend || !FIX.allblend) front?.slots.forEach((slot) => {
     kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
   });
-  return kinds.length ? { ...tune, kinds } : tune;
+  const styled = withStyle(kinds, event.rivals, eventStyles(event.id, dealt));
+  return styled.length ? { ...tune, kinds: styled } : tune;
 }
 
 /**
@@ -246,7 +248,7 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
 export function driverWords(event: StoryEvent, record: EventRecord): string {
   if (!isBlended(event) || !event.venues.length) return mixWords(event.mix);
   // (until the fee is paid the field is dealt at your rep now: story/eventrun.ts)
-  const dealt = record.paid ? record.dealt : Math.max(storyStore().save?.rep ?? 0, event.rep);
+  const dealt = styleRepOf(record, storyStore().save?.rep ?? 0, event.rep);
   const round = record.places.length;
   const slot = roundRules(event, event.venues[round], record.season, round, dealt).gridSlot;
   const { blend } = fieldOfRound(event, { ...record, dealt }, slot as number | undefined);
@@ -272,8 +274,10 @@ export const factsColumn = (left: HTMLElement, right: HTMLElement): HTMLElement 
  */
 export function addGridUp(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   if (!FIX.onecard) return;
+  const styles = eventStyles(event.id, styleRepOf(record, storyStore().save?.rep ?? 0, event.rep));
   const grid: GridInfo = { entry: bracketWords(event), ...(event.rivals
-    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record) } : {}) };
+    ? { cars: event.rivals + 1, rivals: moreDrivers(event, record),
+      ...(styles.length ? { style: styleWords(styles) } : {}) } : {}) };
   addFieldBox(panel, grid);
 }
 

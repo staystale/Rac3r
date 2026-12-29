@@ -5,6 +5,7 @@
 // the one pay rule). Data and pure lookups only: no DOM, no save. Nothing starts from here yet.
 // node tests it (tools/storyeventscheck.mjs).
 import { FIX } from '../core/fixes.ts';
+import { isManner } from './packstyle.ts';
 import { CAR_CLASSES, classLabel, meetsSeriesSpec, racingClassOf } from '../carclass.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { stockLevels } from '../carlevels.ts';
@@ -507,8 +508,10 @@ export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep
  * @param driverMix the mix
  * @returns the words
  */
-export const mixWords = (driverMix: DriverMix): string => [driverMix.base,
-  ...driverMix.extra.map(([kind, count]) => '+' + count + ' ' + kind)].join(' ');
+export const mixWords = (driverMix: DriverMix): string => [
+  ...(isManner(driverMix.base) ? [] : [driverMix.base]),
+  ...driverMix.extra.filter(([kind]) => !isManner(kind))
+    .map(([kind, count]) => '+' + count + ' ' + kind)].join(' ');
 
 /** One limited stat's levels: the player's top, and the top the rivals usually stop at. */
 export interface StatTop { top: number; aiTop: number }
