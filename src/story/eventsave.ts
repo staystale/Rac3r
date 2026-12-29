@@ -26,6 +26,7 @@ export interface EventRecord {
   carUid?: string;
   four?: boolean;   // ?statlimits: this season was entered under the four limits
   own?: boolean;   // ?ownlimits: this season was entered under each car's own limits
+  fit?: boolean;   // ?classfit: this season was entered with the cars in their new classes
 }
 
 // the most events a save keeps a record of, rounds an event may have, rivals a field may have
@@ -54,9 +55,10 @@ function toNumbers(value: unknown, top: number, cap: number): number[] {
  * @param data the stored record
  * @returns the flags that are set
  */
-function limitFlags(data: Record<string, unknown>): { four?: true; own?: true } {
+function limitFlags(data: Record<string, unknown>): { four?: true; own?: true; fit?: true } {
   return { ...(data.four === true ? { four: true as const } : {}),
-    ...(data.own === true ? { own: true as const } : {}) };
+    ...(data.own === true ? { own: true as const } : {}),
+    ...(data.fit === true ? { fit: true as const } : {}) };
 }
 
 /**

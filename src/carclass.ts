@@ -326,11 +326,19 @@ function moveRoadVersions(classes: CarClass[]): CarClass[] {
 const CLASSFIT_MOVES: Record<string, [string, string]> = {
   'lamburghini-countash': ['Sports', OVER_20], 'lamburghini-diabolo': ['Sports', OVER_20],
   'lotuss-espree': ['Sports', OVER_20], 'jagwar-etype': ['Muscle', ''],
-  'aston-db5': ['Muscle', ''], 'corolla-gr': ['Hatch', B20], 'citrone-ds3rx': ['Hatch', B20],
-  'renolt-cinqt2': ['Hatch', B13_14 + SPORT], 'cleo-rs200': ['Hatch', OVER_20],
-  'renolt-meggarnrs': ['Hatch', OVER_20], 'renolt-cleo5': ['Hatch', B13_14 + SPORT],
-  'ordi-aye1': ['Hatch', B13_14 + SPORT],
+  'aston-db5': ['Muscle', ''], 'renolt-cinqt2': ['Hatch', B13_14 + SPORT],
 };
+
+const FITTED_FROM = new Map<string, CarClass>();
+
+/**
+ * The road class a ?classfit car was in before it moved (a season entered before the move is
+ * finished in it).
+ * @param carId the roster id or build key
+ * @returns the old class, or undefined for a car that did not move
+ */
+export const classBeforeFit = (carId: string): CarClass | undefined =>
+  FITTED_FROM.get(roadIdOf(carId));
 
 /**
  * Moves each CLASSFIT_MOVES car to its new road class (?classfit).
@@ -347,6 +355,7 @@ function moveFitted(classes: CarClass[]): CarClass[] {
     if (!target || !from || from === target) continue;
     from.cars = from.cars.filter((entry) => entry !== carId);
     target.cars.push(carId);
+    FITTED_FROM.set(carId, from);
   }
   return classes;
 }
