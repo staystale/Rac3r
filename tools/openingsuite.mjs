@@ -151,7 +151,7 @@ function printTraces(list, runs) {
   // TRACEROWS=n: the last 1.6 s of the first n leavings that were over their plan (every 0.1 s: speed, plan, brake, lock, slips)
   for (const one of offs.filter((each) => flag(each).includes('overPlan')).slice(0, +(process.env.TRACEROWS || 0))) {
     console.log('  EVENT ' + [one.job.seed, one.car, 't ' + one.t, flag(one)].join(' | '));
-    for (const row of one.row) console.log('    ' + JSON.stringify(row));
+    for (const row of one.full || one.row) console.log('    ' + JSON.stringify(row));
   }
   const rolls = list.filter((each) => each.kind === 'ROLL');
   console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');

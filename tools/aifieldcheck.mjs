@@ -57,7 +57,7 @@ const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 
 // TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
 const CARS = process.env.CARS ? process.env.CARS.split(',') : null;
 const LIMITS = process.env.LIMITS ? Object.fromEntries(['engine', 'body', 'suspension', 'drivetrain'].map((stat, at) => [stat, +process.env.LIMITS.split(',')[at]])) : null;
-const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE;
+const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE, TRACE_FULL = !!process.env.TRACEFULL;
 const { rolling, tripCheck, stepRoll, clearPendingRoll } = await import('../src/roll.ts'), { isTipping, stepTipping, tipEase, tipSave } = await import('../src/physics/tip.ts'), { hitRoll } = await import('../src/damage.ts');
 L.setLevel(lv); L.clearWear();
 // WET=0.8 (drizzle 0.45, rain 0.8, heavy 1): the ground as wet as that, the rain on
@@ -120,8 +120,8 @@ function traceSample(f, q, now) {
   let ahead = 99;
   for (const o of field) { if (o === f) continue; const dx = o.car.x - c.x, dy = o.car.y - c.y, fwd = dx * cosH + dy * sinH, across = Math.abs(-dx * sinH + dy * cosH); if (fwd > 0 && across < 3) ahead = Math.min(ahead, fwd - 4.5); }
   const u = f.lastU || {};
-  ring.push({ t: +now.toFixed(1), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), vPlan: +(st.vPlan ?? NaN).toFixed(1), vT: +Math.min(99, st.vT).toFixed(1), road: +((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1), line: pt ? +Math.hypot(pt.x - c.x, pt.y - c.y).toFixed(1) : null, brake: +(u.brake || 0).toFixed(2), thr: +(u.throttle || 0).toFixed(2), ahead: +ahead.toFixed(0), grip: +tyreGrip(c.tyreT.reduce((a, b) => a + b, 0) / 4, c.spec).toFixed(3), lock: (c.t.lockedF ? 'F' : '') + (c.t.lockedR ? 'R' : ''), cap: +(st.lockCap ?? 1).toFixed(2), sF: +(c.t.slipF || 0).toFixed(2), sR: +(c.t.slipR || 0).toFixed(2), tyre: +(c.tyreT.reduce((a, b) => a + b, 0) / 4).toFixed(0) });
-  if (ring.length > 25) ring.shift();
+  ring.push({ t: +now.toFixed(1), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), vPlan: +(st.vPlan ?? NaN).toFixed(1), vT: +Math.min(99, st.vT).toFixed(1), road: +((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1), line: pt ? +Math.hypot(pt.x - c.x, pt.y - c.y).toFixed(1) : null, brake: +(u.brake || 0).toFixed(2), thr: +(u.throttle || 0).toFixed(2), ahead: +ahead.toFixed(0), grip: +tyreGrip(c.tyreT.reduce((a, b) => a + b, 0) / 4, c.spec).toFixed(3), lock: (c.t.lockedF ? 'F' : '') + (c.t.lockedR ? 'R' : ''), cap: +(st.lockCap ?? 1).toFixed(2), sF: +(c.t.slipF || 0).toFixed(2), sR: +(c.t.slipR || 0).toFixed(2), tyre: +(c.tyreT.reduce((a, b) => a + b, 0) / 4).toFixed(0), latT: +(st.steerHold?.latT ?? 0).toFixed(1), lineOff: +(st.steerHold?.lineOff ?? 0).toFixed(1), dodge: +st.dodge.toFixed(1), atk: st.atk ? 1 : 0, cover: st.cover ? 1 : 0, fol: st.follow ? 1 : 0 });
+  if (ring.length > 45) ring.shift();
 }
 /** TRACE: a car leaving the road in the opening: its last second and what it was doing. */
 function traceOff(f, q, now) {
@@ -131,7 +131,7 @@ function traceOff(f, q, now) {
   const near = row.some((r) => r.ahead < 12);
   const lineMax = row.length ? Math.max(...row.map((r) => r.line ?? 0)) : 0;
   const cause = touchAgo < 1.5 || hitAgo < 1.5 ? 'touched' : near || Math.abs(st.dodge) > 0.3 || st.atk || st.cover ? 'avoiding' : lineMax > 3 ? 'offline' : tooFast > 1 ? 'toofast' : 'other';
-  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
+  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), full: TRACE_FULL ? ring : undefined, v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
 }
 /** ROLLS=1: the car's step as the game's (game/ai.ts stepAIPhysics): a roll, the two-wheel state, the trip check. */
 function stepWithRolls(f, now) {
