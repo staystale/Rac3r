@@ -42,8 +42,9 @@ async function takeShot(page, id) {
       const view = game.renderer;
       return !!world && world.cars.some((roam) => {
         const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
-        return x > 40 && x < view.W - 40 && y > 0.14 * view.H && y < 0.6 * view.H
-          && (kind === 'any' || (roam.isCop && roam.car.blues));
+        if (kind === 'cop') return roam.isCop && roam.car.blues && x > 0 && x < view.W
+          && y > 0.1 * view.H && y < 0.62 * view.H;
+        return x > 40 && x < view.W - 40 && y > 0.14 * view.H && y < 0.6 * view.H;
       });
     }, want);
     if (ready) {
