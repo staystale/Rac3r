@@ -5,6 +5,7 @@
 // node tools/scratch/_homepass.mjs [ids flat,terrace,semi,detached,caravan] [seconds 90]
 // env: CARS=6 EXTRA=&night=1 SIZE=390x844; ONLY_ON=1 skips the switch-off run; MOVING=n and GAP=min,max (s, or 0) rewrite the cars on the
 // move and the rest out of view for this run only (the numbers of PASSERS otherwise)
+import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { ROSTER } from '../../src/cars.ts';
 import { CAR_VALUES } from '../../src/carvalues.ts';
@@ -20,12 +21,40 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
   owned: Array.from({ length: CARS }, (unused, i) => ({ id: 'c' + (i + 1),
     carId: POOL[(i * 5) % POOL.length], condition: 'fair',
     levels: stockLevels(POOL[(i * 5) % POOL.length]), uses: i * 3 })) } };
+/**
+ * SHOT=1: a picture (shots/homepass-<id>.png) the moment a roaming car is well in view (SHOTCOP=1:
+ * a police car with its blues on).
+ * @param page the page
+ * @param id the home
+ */
+async function takeShot(page, id) {
+  mkdirSync('shots', { recursive: true });
+  const want = process.env.SHOTCOP ? 'cop' : 'any';
+  for (let tries = 0; tries < 800; tries++) {
+    const ready = await page.evaluate((kind) => {
+      const game = window.__game, world = game.traffic.roamWorld && game.traffic.roamWorld();
+      const view = game.renderer;
+      return !!world && world.cars.some((roam) => {
+        const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
+        return x > 70 && x < view.W - 70 && y > 70 && y < view.H - 70
+          && (kind === 'any' || (roam.isCop && roam.car.blues));
+      });
+    }, want);
+    if (ready) {
+      await page.screenshot({ path: `shots/homepass-${id}${process.env.SHOTCOP ? '-cop' : ''}.png` });
+      return;
+    }
+    await page.waitForTimeout(150);
+  }
+  console.log(id, 'no picture: nothing came into view');
+}
+
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
-    deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    deviceScaleFactor: Number(process.env.SCALE || 1), isMobile: true, hasTouch: true });
   await context.addInitScript((data) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify(data));
     const raf = window.requestAnimationFrame.bind(window);
@@ -64,6 +93,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
+  if (process.env.SHOT && on) await takeShot(page, id);
   const report = await page.evaluate((seconds) => new Promise(async (done) => {
     const scene = (await import('/src/world/levels/homes/scene.ts')).homeScene();
     const rack = scene.rack(30);

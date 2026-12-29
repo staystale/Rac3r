@@ -96,7 +96,9 @@ function barriers(): Barrier[] {
 
 /** @returns the lamps: round the head, by the lorry's hardstanding and on the drives */
 function lamps(): Prop[] {
-  const head = FIX.racksbycars ? [lampAt(22.9, -13.2, [20, -13.2]), lampAt(22.9, 11.4, [20, 11.4])]
+  // (?racksbycars: outside the ring road's rounded corners, 1.6 m clear of its edge: a lamp inside
+  // them stood in the lane and stopped the cars passing)
+  const head = FIX.racksbycars ? [lampAt(25, -16, [22, -13]), lampAt(25, 15, [22, 12])]
     : [lampAt(17, -11, [14.5, -11]), lampAt(17, 9, [14.5, 9])];
   return [...head, lampAt(-17, -11, [-14.5, -11]),
     lampAt(-17, 9, [-14.5, 9]), lampAt(3, -22, [3, -19.75]), lampAt(36, -21, [34, -21]),
