@@ -63,7 +63,7 @@ const row = ownerRows().find((r) => r.time === 64.383);
 const legend = [];
 let colourIndex = 0;
 for (const layer of layers) {
-  const [kind, a, b, label] = layer.split(':');
+  const [kind, a, b, label] = layer.split('|');
   let lats = null, text = '';
   if (kind === 'owner') { lats = row.prof.lat; text = "OWNER'S BEST LAP 64.38 S"; }
   else if (kind === 'line') { const line = racingLine(L.LEVEL, null, +a); lats = Array.from({ length: Math.ceil(lv.total) }, (_, m) => line.pts[Math.round(m / line.sp) % line.n].off); text = label || `RACING LINE, LINKED SHARE ${a}`; }
@@ -72,6 +72,8 @@ for (const layer of layers) {
     const res = driveLaps(row, levelId, along, 2, (car, drv, input, q, done) => { if (done === 1) lats[Math.floor(q.trackDist)] = (q.side === 'left' ? 1 : -1) * q.dist; });
     text = label || `${a} DRIVEN`;
   }
+  if (kind === 'file') { lats = JSON.parse(fs.readFileSync(a, 'utf8')); text = b || a; }
+  if (kind === 'drive' && process.env.SAVE) fs.writeFileSync(process.env.SAVE, JSON.stringify(lats));
   const colour = palette(kind, colourIndex++);
   let prev = null;
   for (let s = Math.max(0, Math.floor(from)); s <= Math.min(lats.length - 1, Math.ceil(to)); s++) {
