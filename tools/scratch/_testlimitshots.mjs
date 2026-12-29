@@ -122,6 +122,7 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   const seen = [await classIs()];
   for (const way of [0, 1, 1, 1, 0, 0, 0]) {
     await stepClass(way);
+    await page.waitForTimeout(700);   // (a button acts after its press flash)
     seen.push(await classIs());
     if (seen.length === 2) await page.screenshot({ path: OUT + tag + '-0-mycar.png' });
   }
@@ -131,6 +132,7 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   if (!isRight) failed++;
   console.log((isRight ? 'ok   ' : 'FAIL ') + 'class picker', seen.join(' > '), 'old buttons gone', isGone);
   await stepClass(1);
+  await page.waitForTimeout(700);
   // drag each bar to a level: ENGINE 8, BODY 6, SUSPENSION 5, DRIVETRAIN 8
   const drag = async (index, level) => {
     const box = await page.evaluate((at) => {

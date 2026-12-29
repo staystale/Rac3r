@@ -238,6 +238,17 @@ function addDifficultyRows(menu: Menu, panel: HTMLElement, state: SetupState) {
 }
 
 /**
+ * The two AI car buttons: gone with ?testlimits, whose CLASS row says what the rivals drive.
+ * @param state the setup state
+ */
+function paintCarButtons(state: SetupState) {
+  const { aRow, bCls, bSame } = state.ui;
+  aRow!.style.display = state.opponents && !FIX.testlimits ? '' : 'none';
+  bCls!.classList.toggle('on', state.aiCars === 'class');
+  bSame!.classList.toggle('on', state.aiCars === 'same');
+}
+
+/**
  * Shows / hides and highlights the opponent, difficulty and AI-car rows from the setup state.
  * @param state the setup state
  */
@@ -254,10 +265,7 @@ function paintSetupOpponents(state: SetupState) {
   wid.dName.style.display = state.opponents ? '' : 'none';
   wid.dBtns.forEach((button, i) => button.classList.toggle('on', i === state.diff));
   wid.dName.textContent = 'AI: ' + DIFF[state.diff][1];
-  // (?testlimits: the CLASS row says what the rivals drive)
-  wid.aRow.style.display = state.opponents && !FIX.testlimits ? '' : 'none';
-  wid.bCls.classList.toggle('on', state.aiCars === 'class');
-  wid.bSame.classList.toggle('on', state.aiCars === 'same');
+  paintCarButtons(state);
   if (wid.tRow) {
     wid.tRow.style.display = state.opponents ? '' : 'none';
     wid.tLine!.style.display = state.opponents ? '' : 'none';

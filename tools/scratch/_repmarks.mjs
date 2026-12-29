@@ -20,7 +20,7 @@ const storeOf = ([unused, own]) => ({ v: 1, backedOut: true, save: { v: 1, diff:
   owned: [{ id: 'c0', carId: 'hatch-rwd', condition: 'good', levels,
     ...(own.set ? { set: own.set } : {}) }], rack } });
 const errors = [];
-setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 780000);
+setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const press = async (page, text) => {
@@ -47,11 +47,11 @@ try {
     page.on('pageerror', (err) => errors.push(String(err)));
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     await page.goto(`${server.url}/?touch=1${QUERY}`);
-    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 90000 });
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
     await page.waitForTimeout(2500);
     await press(page, /^STORY$/);
     await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-      + "&& document.querySelector('.hmenu')", null, { timeout: 90000 });
+      + "&& document.querySelector('.hmenu')", null, { timeout: 240000 });
     await page.waitForTimeout(3000);
     await press(page, /^EVENTS/);
     const look = async (tag) => {

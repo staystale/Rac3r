@@ -79,8 +79,8 @@ export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords): 
   const title = card.querySelector('h2');
   if (title) styleHeadline(title, words.title);
   // (a career step's own line stands apart from the events that opened, listed under it)
-  const said = words.isStep && words.lines.length > 1 ? card.querySelector<HTMLElement>('.sub') : null;
-  if (said) said.style.cssText = STEP_LINE;
+  const said = card.querySelector<HTMLElement>('.sub');
+  if (said && words.isStep && words.lines.length > 1) said.style.cssText = STEP_LINE;
   const goes = {
     events: () => showEvents(menu, ways), licences: () => showLicences(menu, ways),
     ards: () => showLicenceSub(menu, ways, 'ards'),

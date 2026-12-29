@@ -1,6 +1,6 @@
 // menu/limitrow.ts - ?testlimits: THE TEST SETUP'S RACE LIMITS, under the RIVALS slider while VS AI
-// is on. CLASS: what the rivals drive: MY CAR (all the same as you), MY CLASS or a class picked. LIMITS: the Story
-// card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and DRIVETRAIN, drawn the same
+// is on. CLASS: what the rivals drive: MY CAR (all the same as you), MY CLASS or a class picked.
+// LIMITS: the Story card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and DRIVETRAIN, drawn the same
 // and made draggable: the highest level the rivals are built to. SAME AS MY CAR sets them to your
 // levels, NO LIMIT to the top, STOCK back to rivals at stock (the default, until a limit is
 // touched). Your own car's levels show on the bars as on the Story card, a stat over its limit
@@ -146,6 +146,19 @@ function dragSlot(slot: HTMLElement, set: (level: number) => void): void {
 }
 
 /**
+ * What the rivals drive, in words.
+ * @param state the setup state
+ * @returns MY CAR, MY CLASS or the class's name
+ */
+function rivalCarWords(state: SetupState): string {
+  if (state.aiCars === 'same') return 'MY CAR';
+  if (state.poolClass == null) return 'MY CLASS';
+  const carClass = CAR_CLASSES[state.poolClass];
+  const family = carClass.family === 'road' ? '' : carClass.family.toUpperCase() + ' ';
+  return family + classLabel(carClass);
+}
+
+/**
  * The CLASS row: a stepper through MY CAR, MY CLASS and every class (it is the one place that says
  * what the rivals drive: the two AI buttons of the setup go).
  * @param menu the menu context
@@ -221,9 +234,7 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   state.ui.lPaint = () => {
     box.style.display = state.opponents ? '' : 'none';
     const mine = myLevels(menu);
-    const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
-    classLabelEl.textContent = state.aiCars === 'same' ? 'MY CAR' : carClass ? (carClass.family === 'road' ? ''
-      : carClass.family.toUpperCase() + ' ') + classLabel(carClass) : 'MY CLASS';
+    classLabelEl.textContent = rivalCarWords(state);
     words.textContent = state.limits ? 'RIVALS UP TO' : 'RIVALS AT STOCK · DRAG A BAR TO LIMIT';
     warning.textContent = isOver(state, mine) ? 'YOUR CAR IS OVER · RACE ANYWAY' : '';
     warning.style.display = warning.textContent ? '' : 'none';

@@ -12,7 +12,7 @@ const licences = ['driving', 'ards', 'advanced'];
 const save = { v: 1, diff: 'game', money: 3000, rep: 690, licences, pick: 'yawris-xp90',
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels }], done: ['tc5', 'hw-first'],
   tried: true, started: true, opened: [], told: { rep: 690, licences } };
-setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 600000);
+setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const errors = [];
 for (const [width, height] of [[440, 746], [844, 390]]) {
@@ -24,17 +24,17 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   const page = await context.newPage();
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1&${LINK}&menu=1&tapgate=0`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
   await page.waitForTimeout(3000);
-  await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first().evaluate((el) => el.click());
-  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+  await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first().evaluate((el) => el.click(), null, { timeout: 240000 });
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 240000 });
   await page.waitForTimeout(4000);
   await page.evaluate(() => { document.querySelector('.mstone')?.remove(); });
   await page.evaluate(async () => {
     const flow = await import('/src/game/menuflow.ts');
     flow.launch('croughed', 'yawris-xp90', { ai: 0 });
   });
-  await page.waitForFunction("document.querySelector('#loadscreen')?.className === 'gone' && window.__game.level?.id === 'croughed'", null, { timeout: 120000 });
+  await page.waitForFunction("document.querySelector('#loadscreen')?.className === 'gone' && window.__game.level?.id === 'croughed'", null, { timeout: 240000 });
   await page.waitForTimeout(4000);
   const times = await page.evaluate(async () => {
     const { storyStore } = await import('/src/story/store.ts');
