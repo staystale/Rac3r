@@ -149,9 +149,8 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.ov = sheets;
       lift.veil = veil;
     },
-    /** ?flywarm: puts a picture on the GPU now; true when it had to upload it */
+    /** ?flywarm: puts a picture on the GPU now (true: uploaded); sets those kept there */
     warmNow: (picture: HTMLCanvasElement) => ctx.gpu.sink.preload(picture, true),
-    /** ?flywarm: the pictures to have on the GPU before they are drawn */
     setWarm: (pictures?: HTMLCanvasElement[]) => camState.lift && (camState.lift.warm = pictures),
     /**
      * Paints a strip: a frame of the game at a place, copied.
