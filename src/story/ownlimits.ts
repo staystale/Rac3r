@@ -18,7 +18,7 @@ import type { EventLimit, LimitStat, StoryEvent } from './events.ts';
 // how far over the middle car's figure a car's limits may reach (1: not at all)
 const TARGET_SLACK = 1;
 // how many levels one stat may be raised over another (so no ENGINE 10 with BODY 3)
-const MOST_APART = 2;
+const MOST_APART = Number(process.env.N46_APART ?? 2);
 // the order a tie is raised in: what a tuner does first
 const RAISE_ORDER: readonly LimitStat[] = ['engine', 'suspension', 'body', 'drivetrain'];
 
