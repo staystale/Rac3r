@@ -30,7 +30,8 @@ const cost = () => page.evaluate((seconds) => new Promise((done) => {
     done({ frames: work.length, meanMs: +(work.reduce((sum, ms) => sum + ms, 0) / work.length).toFixed(2) });
   }, seconds * 1000);
 }), SECONDS);
-console.log('as it is', JSON.stringify(await cost()));
+await page.waitForTimeout(20000);
+console.log('as it is (warm)', JSON.stringify(await cost()));
 for (const part of ['paint', 'barriers', 'lamps', 'props', 'zones', 'covers', 'solids']) {
   const had = await page.evaluate((name) => {
     const level = window.__game.level, count = (level[name] || []).length;
@@ -40,6 +41,7 @@ for (const part of ['paint', 'barriers', 'lamps', 'props', 'zones', 'covers', 's
   }, part);
   console.log('without', part, '(' + had + ')', JSON.stringify(await cost()));
   await page.evaluate((name) => { const level = window.__game.level; level[name] = level['_kept_' + name]; }, part);
+  console.log('  back', part, JSON.stringify(await cost()));
 }
 console.log('as it is again', JSON.stringify(await cost()));
 await browser.close();
