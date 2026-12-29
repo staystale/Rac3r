@@ -3,7 +3,7 @@
 ## THE BOARD (foreman keeps it current: every new ask goes on it the moment it arrives; a line leaves only when it is on a link or the owner drops it; the detail is in the blocks below)
 
 **Being built now**
-1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
+1. Fly-in: the jerk was the land stepping about one frame of movement (11 px) at both joins, 22 px if his phone shows a frame later; FIX ?flyhand merged, under 1 px on the PC, FOR THE NEXT NORMAL LINK (his phone settles it: report columns flyHand, flyLagMs). FIELDS LOOK (n51, ?flylook): shaded ground, calmer hedges, real trees: pictures first
 2. Calmer first corners: GAP TEST measured, NOT in (12 paired seeds at Oulton: cars off the road 16.9 to 13.7 a race, better in 8, worse in 3; touches 64.5 to 63.2, big hits 4.0 and 4.0; overtakes 80 to 74). Kept on branch keep/gaptest (4fbe4142b). NEXT: once ?linkedbends is in, measure Oulton again with it alone, then the gap test over it once more, judged on ONE number fixed beforehand: cars off the road to the exit of corner 2 (nearly all happen between corners 1 and 2, a long linked bend)
 3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes. HELD until the low rep races are checked (owner 12-29: "for lower rep events ... upgrade limits aren't too high, otherwise early game players won't be able to compete ... not low rep races with no limits"; some upgrades that make a race easier are fine; tools/scratch/_earlylimits.mjs). BEING BUILT (n46): pace target = middle car + 1 level a part up to rep 100, 2 at 200, 3 at 400, 4 at 600, open from 750; no car more than 2 above that over its own stock; folk races limited too. CLASS MOVES APPROVED 12-29 ("your classes are fine to shuffle around"; n46, ?classfit): Countash, Diabolo, Espree to Sports over 2.0; E-type, DB5 to Muscle; Corolla GR, DS3 to Hatch 2.0; Cinq T2 to Hatch 1.3-1.4 Sport; Cleo RS200, Meggarn RS to Hatch over 2.0; Cleo 5, Ordi A1 to Hatch 1.3-1.4 Sport
 4. Simpler tyre menu (?tyresimple, n48): merged, off; tyre warmer in it, garage floor look from the DETACHED house up; picture SENT 12-29, not on a link before his yes
@@ -17,6 +17,7 @@
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
 - Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
+- Fly-in jerk fix (add &flyhand=1)
 
 **Queued, in this order**
 1. Passing cars at the homes on the link (?homepass is built; phone cost first); a police car now and then at the first three homes, lights and siren (owner 12-29: "annoying but funny")
