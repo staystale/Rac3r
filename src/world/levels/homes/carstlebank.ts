@@ -3,7 +3,7 @@
 // stone (render/props/estate.ts), lightest at the lip and darker in steps toward the water, a
 // wall facing away from the game's light in shade (the light is the props' own: their shadows fall
 // down and to the right, so it comes from the top left), a thin dark line where it meets the
-// water; the bed under the water is mud (the game's own, dark), so what a tyre shows through the
+// water; the bed under the water is dark asphalt, so what a tyre shows through the
 // water reads as the bottom. The terrain's stepped slope shading lies on the paint as on all
 // ground. Metres, y down.
 import { arcPoints } from '../tcgeo.ts';
@@ -25,9 +25,9 @@ const WATERLINE_INK = '#2c2f31', WATERLINE_LW = 0.2;
 const TO_LIGHT: Point = [-0.57, -0.82];
 // a wall faces the light when its facing is within this of it (dot)
 const LIT_DOT = 0.3;
-// the bed: concrete under the water (a stone floor: no worn dirt to show through a tyre's wake),
-// drawn dark; a rotated zone is drawn with its own art (as the decks' wood)
-const BED = { surface: SURFACES.concrete, art: 'tarmac', wear: 0, rot: 1e-6 };
+// the bed: dark asphalt under the water (a stone floor: no worn dirt or bright grass to show
+// through a tyre's wake)
+const BED = { surface: SURFACES.tarmac, wear: 0 };
 // m: a wall's courses lie between the water's edge and the lip
 const STEP_M = 0.25;
 
@@ -145,8 +145,7 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
 }
 
 /**
- * The bed under the water: dark stone (concrete, hard, nothing wears off it, drawn with the dark
- * asphalt's art), as wide as the water, left out under the decks.
+ * The bed under the water: dark stone (the asphalt surface: nothing wears off it), as wide as the water, left out under the decks.
  * @param crossings the decks
  * @returns the zones
  */
