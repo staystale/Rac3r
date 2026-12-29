@@ -131,7 +131,7 @@ function traceOff(f, q, now) {
   const near = row.some((r) => r.ahead < 12);
   const lineMax = row.length ? Math.max(...row.map((r) => r.line ?? 0)) : 0;
   const cause = touchAgo < 1.5 || hitAgo < 1.5 ? 'touched' : near || Math.abs(st.dodge) > 0.3 || st.atk || st.cover ? 'avoiding' : lineMax > 3 ? 'offline' : tooFast > 1 ? 'toofast' : 'other';
-  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
+  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
 }
 /** ROLLS=1: the car's step as the game's (game/ai.ts stepAIPhysics): a roll, the two-wheel state, the trip check. */
 function stepWithRolls(f, now) {

@@ -128,6 +128,26 @@ function printTraces(list, runs) {
   }
   console.log('ROAD LEAVINGS per race (all, >0.5 m past the edge, to 40 s) by zone and cause: '
     + Object.entries(table).sort().map(([key, count]) => key + ' ' + fix(count / races, 2)).join(' | '));
+  // (each leaving by what was true in the 1.6 s before it: touched, a car close ahead, 3 m or more
+  // from its line, 2 m/s or more over its plan; the rows give the rest)
+  const offs = list.filter((each) => each.kind === 'OFF' && each.prog >= first.corners[0].start
+    && each.prog < first.exitDist);
+  const flag = (one) => [one.touchAgo < 1.5 || one.hitAgo < 1.5 ? 'touched' : '',
+    one.row.some((row) => row.ahead < 12) ? 'carAhead' : '', one.lineMax > 3 ? 'offLine' : '',
+    one.tooFast > 2 ? 'overPlan' : ''].filter(Boolean).join('+') || 'none';
+  const combos = {};
+  for (const one of offs) combos[flag(one)] = (combos[flag(one)] || 0) + 1;
+  console.log('LEAVINGS c1..c2 exit ' + offs.length + ' in ' + races + ' races, by what was true: '
+    + Object.entries(combos).sort((a, b) => b[1] - a[1]).map(([key, count]) => key + ' ' + count).join(' | '));
+  const overs = offs.filter((one) => one.tooFast > 2);
+  if (overs.length) {
+    const brakeAtOver = overs.map((one) => one.row.reduce((best, row) => (row.v - row.vPlan
+      > best.v - best.vPlan ? row : best)).brake);
+    console.log('  over the plan: ' + overs.length + ', mean worst excess ' + fix(mean(overs.map((one) => one.tooFast)))
+      + ' m/s, mean brake pedal then ' + fix(mean(brakeAtOver), 2) + ', mean planned grip x ' + fix(mean(overs.map((one) => one.planGrip)), 2)
+      + ', tyre grip ' + fix(mean(overs.map((one) => one.grip)), 3));
+  }
+  if (process.env.TRACELIST) for (const one of offs) console.log('  ' + [one.job.seed, one.car, 'pt ' + one.point, 't ' + one.t, 'p ' + one.prog, flag(one), 'touch ' + one.touchAgo, 'v ' + one.v, 'plan ' + one.vPlan, 'over ' + one.tooFast, 'line ' + one.lineMax, 'back ' + one.back, 'aw ' + one.aware, 'grip ' + one.grip, 'pg ' + fix(one.planGrip, 2)].join(' | '));
   const rolls = list.filter((each) => each.kind === 'ROLL');
   console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');
   for (const roll of rolls) console.log('  ' + JSON.stringify({ ...roll, job: roll.job.seed }));
