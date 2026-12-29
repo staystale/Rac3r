@@ -30,6 +30,7 @@ import {
 import { addPaintBuy } from './paintbuy.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
 import { showTyreScreen } from './tyrescreen.ts';
+import { showWarmer } from './warmerrack.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buyFromShop, setQuote } from '../story/tyrebuy.ts';
@@ -241,6 +242,11 @@ function addTyreButtons(menu: Menu, buttonRow: HTMLElement): void {
       : () => showTyreRack(menu, garageCarId(menu), () => showGarage(menu)));
     addButton(menu, buttonRow, 'BUY TYRES', FIX.tyrescreens ? openTyres('shop')
       : () => showTyreShop(menu));
+    // (?tyrescreens has no room for the warmer: it has its own button and page)
+    if (FIX.tyrewarmer && FIX.tyrescreens) {
+      addButton(menu, buttonRow, 'TYRE WARMER', () => showWarmer(menu, garageCarId(menu),
+        () => showGarage(menu)));
+    }
   } else addButton(menu, buttonRow, 'TYRES', FIX.tyrescreens ? openTyres('test')
     : () => showTyreShop(menu));
 }

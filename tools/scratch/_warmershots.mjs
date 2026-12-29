@@ -1,12 +1,15 @@
 // _warmershots.mjs - the TYRE WARMER item on the TYRE RACK page, each state at 440x746 and
 // 844x390: locked, for sale, too dear, owned (WARM, on road tyres), owned (HOT, on semi-slicks).
+// LINKQ_FILE=<file with a link>: the garage's TYRE WARMER page as that link shows it
 // node tools/scratch/_warmershots.mjs   Pictures: tools/scratch/out/warmer-*.png
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
+const LINK = process.env.LINKQ_FILE ? readFileSync(process.env.LINKQ_FILE, 'utf8').trim()
+  .split('?')[1] : '';
+const QUERY = LINK ? '&' + LINK : '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
   + '&storybank=1&menu=1&loadscreen=0&noaudio=1&tyrewarmer=1&storyevents=1&rivallooks=1&ranklooks=1&careerramp=1&allblend=1&eventmix=1';
 const levels = { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 };
 const rack = ['road-sport', 'semi-slick', 'kum-wet'].map((tyre) => ({ tyre,
@@ -60,7 +63,13 @@ try {
       + "&& document.querySelector('.hmenu')", null, { timeout: 90000 });
     await page.waitForTimeout(3000);
     await press(page, /^GARAGE/);
-    await press(page, /TYRE RACK/);
+    if (LINK) await page.screenshot({ path: OUT + `garage-${state[0]}-${width}x${height}.png` });
+    await press(page, LINK ? /TYRE WARMER/ : /TYRE RACK/);
+    if (LINK && state[0] === 'sale') {
+      await press(page, /^BUY/);
+      console.log('bought', await page.evaluate(() => { const { save } = JSON.parse(localStorage.getItem('carsim.story.v1'));
+        return save.money + ' ' + save.warmer; }));
+    }
     await page.waitForTimeout(1500);
     const tall = await page.evaluate(() => [...document.querySelectorAll('#menu button')]
       .filter((el) => el.offsetParent).map((el) => ({ text: el.innerText.replace(/\n/g, ' '),

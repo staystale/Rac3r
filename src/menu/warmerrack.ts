@@ -1,15 +1,15 @@
-// menu/warmerrack.ts - THE TYRE WARMER ON THE TYRE RACK PAGE (?tyrewarmer): one item above the
-// rack. Locked: what it needs. For sale: its price. Owned: COOL / WARM / HOT as three buttons,
+// menu/warmerrack.ts - THE TYRE WARMER (?tyrewarmer): one item above the old rack page, or
+// on its own page from the garage (?tyrescreens). Locked: what it needs. For sale: its price. Owned: COOL / WARM / HOT as three buttons,
 // the one set lit, and the heat that suits the tyres on the car. The buy is story/warmer.ts (one
 // way money moves: bank.ts); a change is kept at once.
 import { applyTyre } from '../cars.ts';
 import { sfx } from '../audiosfx.ts';
-import { autoSave } from '../story/store.ts';
+import { autoSave, storyStore } from '../story/store.ts';
 import { HEATS, WARMER, buyWarmer, lockWords, setWarmerHeat, suitingHeat, warmerStateOf }
   from '../story/warmer.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { addButton, addElement } from './widgets.ts';
+import { addButton, addElement, addPane } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
 import { pounds } from './storystrip.ts';
 import type { Menu } from '../menu.ts';
@@ -72,6 +72,28 @@ export function paintWarmer(menu: Menu, host: HTMLElement,
   }
   const suit = suitedBy(save, carId);
   addElement(host, 'div', `${suit.name} SUITS YOUR TYRES`, 'sub');
+}
+
+/**
+ * The warmer's own page, from the garage: the money you have, the item, and BACK.
+ * @param menu the menu context
+ * @param carId the model looked at
+ * @param back back to the garage
+ */
+export function showWarmer(menu: Menu, carId: string, back: () => void): void {
+  const save = storyStore().save;
+  if (!save) return;
+  const panel = addPane(menu, false);
+  addElement(panel, 'h2', 'TYRE WARMER');
+  const money = addElement(panel, 'div', '', 'sub'), host = addElement(panel, 'div', '');
+  const repaint = (): void => {
+    money.textContent = 'YOU HAVE ' + pounds(save.money);
+    paintWarmer(menu, host, { save, carId }, repaint);
+    // (the page's own heading names it)
+    host.firstElementChild?.remove();
+  };
+  addButton(menu, panel, '◀ GARAGE', back);
+  repaint();
 }
 
 /** A change is kept at once, with the wheel-gun sound, and the page repaints. */
