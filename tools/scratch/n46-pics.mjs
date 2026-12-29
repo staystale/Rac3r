@@ -71,10 +71,14 @@ async function openEvent() {
 /** The nearest build of a car that fits the event (a folk race takes upgraded road cars). */
 function fitting(car) {
   const stock = stockLevels(car);
-  for (let power = 0; power <= 6; power++) for (let engine = stock.engine; engine <= 10; engine++) {
-    const levels = { ...stock, engine, body: Math.min(10, stock.body + power) };
-    if (E.fitsEvent(event, car, levels)) return levels;
+  for (let part = 0; part <= 3; part++) for (let engine = stock.engine; engine <= 10; engine++) {
+    for (let body = stock.body; body <= 10; body++) {
+      const levels = { ...stock, engine, body, suspension: stock.suspension + part,
+        drivetrain: stock.drivetrain + part };
+      if (E.fitsEvent(event, car, levels)) return levels;
+    }
   }
+  console.log('NO FITTING BUILD for', car);
   return stock;
 }
 for (const [place, car] of [['quick', process.env.QUICK], ['slow', process.env.SLOW]]) {
