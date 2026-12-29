@@ -141,6 +141,8 @@ function printTraces(list, runs) {
   for (const one of offs) combos[flag(one)] = (combos[flag(one)] || 0) + 1;
   console.log('LEAVINGS c1..c2 exit ' + offs.length + ' in ' + races + ' races, by what was true: '
     + Object.entries(combos).sort((a, b) => b[1] - a[1]).map(([key, count]) => key + ' ' + count).join(' | '));
+  const seeds = [...new Set(runs.map((one) => one.job.seed))].sort((a, b) => a - b);
+  console.log('  per seed: ' + seeds.map((seed) => seed + ':' + offs.filter((one) => one.job.seed === seed).length).join(' '));
   const overs = offs.filter((one) => one.tooFast > 2);
   if (overs.length) {
     const brakeAtOver = overs.map((one) => one.row.reduce((best, row) => (row.v - row.vPlan
