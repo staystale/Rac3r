@@ -163,6 +163,8 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
       isLastDense = isWithin;
       return isWithin ? picture : chain;
     },
+    /** @returns the finished sheet's canvas, or null */
+    canvas: (): HTMLCanvasElement | null => (job?.isDone ? job.pictures[0].overview.c : null),
     /** @returns true when the last frame's ground was the denser sheet */
     wasUsed: (): boolean => isLastDense,
   };

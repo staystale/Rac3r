@@ -48,6 +48,8 @@ interface TilesHelpers {
   getOverview: () => Overview | null;
   // (?flyfields: the Story fly's own tiles are planned, none is prefetched)
   isFieldFly: () => boolean;
+  // (?flywarm: pictures the fly will draw soon: kept on the GPU, one uploaded a frame)
+  getWarm: () => HTMLCanvasElement[] | undefined;
   FLY_HANDOVER: number;
   FLY_PREFETCH: number;
   artBase: (id: string, fallback: string) => string;
@@ -412,6 +414,10 @@ function drawFlyOverview(tcx: TilesCtx, sink: GroundSink, overview: Overview,
       (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz());
   };
   drawPicture(overview);
+  let uploads = 1;
+  for (const picture of tcx.helpers.getWarm() ?? []) {
+    if (sink.preload(picture, uploads > 0)) uploads--;
+  }
   if (car && !tcx.helpers.isFieldFly()) prefetchFly(tcx, sink, car);
   tcx.state.lastStep = null;
 }

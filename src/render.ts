@@ -634,7 +634,7 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     drawCurvedKerbs: road.drawCurvedKerbs, PUDDLE_TINT: ground.PUDDLE_TINT,
     getFly: () => camera.camState.fly, FLY_HANDOVER: camera.FLY_HANDOVER,
     getOverview: () => camera.camState.fly?.ov ?? camera.camState.lift?.ov ?? null,
-    isFieldFly: () => !!camera.camState.lift?.hold,
+    isFieldFly: () => !!camera.camState.lift?.hold, getWarm: () => camera.camState.lift?.warm,
     FLY_PREFETCH: camera.FLY_PREFETCH, artBase: ground.artBase, groundSink, heightsChanged,
   });
   return { ground, road, particles, pixelCar, cars, props, objects, camera, tiles };

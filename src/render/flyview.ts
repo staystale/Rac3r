@@ -7,6 +7,7 @@
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
+import type { GroundSink } from './glground.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
 
 // art px: the rows of a frame left out of a strip at its top and bottom (the frame's last
@@ -23,7 +24,8 @@ interface FlyViewCtx {
   camState: CamState;
   canvas: HTMLCanvasElement;
   gpu: { canvas: HTMLCanvasElement; active: boolean;
-    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }) => number };
+    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }) => number;
+    sink: GroundSink };
   state: { blockPx: number; isStrip?: boolean };
   paintFlat: PaintBand;
   drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
@@ -147,6 +149,9 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.ov = sheets;
       lift.veil = veil;
     },
+    /** ?flywarm: puts a picture on the GPU now (true: uploaded); sets those kept there */
+    warmNow: (picture: HTMLCanvasElement) => ctx.gpu.sink.preload(picture, true),
+    setWarm: (pictures?: HTMLCanvasElement[]) => camState.lift && (camState.lift.warm = pictures),
     /**
      * Paints a strip: a frame of the game at a place, copied.
      * @param game the game
@@ -157,7 +162,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
-      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet,
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, warm: kept?.warm,
         hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {

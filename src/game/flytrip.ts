@@ -80,6 +80,8 @@ export interface Trip {
   tapVeil: number;
   /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
   sky: SkyTrip | null;
+  /** ?flywarm: live frames drawn over the home's land so far */
+  overFrames: number;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
   /** m along the trip where the two lands meet */
