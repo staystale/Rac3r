@@ -14,6 +14,7 @@ import { moveRep } from './repfloor.ts';
 import { bandKeyOf } from './eventladder.ts';
 import { fitsEvent } from './events.ts';
 import { racingClassOf } from '../carclass.ts';
+import { DRIVER_NAMES, STREET_NAMES } from '../drivernames.ts';
 import type { StoryEvent } from './events.ts';
 import type { ChallengeRecord } from './challengesave.ts';
 import type { OwnedCar, StorySave } from './save.ts';
@@ -50,10 +51,9 @@ export const LINES: Record<string, string> = {
   circuit: 'THE PADDOCK IS TALKING ABOUT YOU. NONE OF IT KIND.',
 };
 export const FIRST_LINE = 'PROVE YOURSELF.', GO_WORDS = 'SHOW THEM';
-// the locals' names, dealt by challenge so a place keeps its faces
-const NAMES = ['BIG KEV', 'DEBBIE FROM ACCOUNTS', 'TWO-TONE TREV', 'NAN', 'GAZZA', 'LOUISE',
-  'MR PRITCHARD', 'SHAZ', 'COLIN', 'THE VICAR', 'DAVE (NOT THAT ONE)', 'MAUREEN', 'BAZ', 'TINA',
-  'OLD ERIC', 'SMIFFY', 'KAREN', 'WAYNE', 'PAULINE', 'DEL', 'BRIAN', 'JOANNE', 'NIGEL', 'TRACEY'];
+// the step between names in the drivers' lists: a prime neither list's length is a multiple of, so
+// a type's challenges never share a name
+const NAME_STEP = 37;
 
 /** A challenge: a type, a rank, and what it needs. */
 export interface ChallengeDef {
@@ -103,11 +103,16 @@ export function unlockRepOf(rank: Rank, firstRep: number): number {
  * @returns the challenges
  */
 export function challengesOf(slug: string, typeName: string, firstRep: number): ChallengeDef[] {
+  // (the race drivers' own names; on the street the street racers')
+  const pool = slug === 'street' ? STREET_NAMES : DRIVER_NAMES;
+  let nameAt = hashOf(slug) % pool.length;
+  const nextName = () => {
+    nameAt = (nameAt + NAME_STEP) % pool.length;
+    return pool[nameAt].toUpperCase();
+  };
   return RANK_ORDER.map((rank) => {
     const key = `chal-${slug}-${rank.toLowerCase().replace('-', '')}`, rivals = RIVALS_OF[rank];
-    const start = hashOf(key);
-    const names = Array.from({ length: rivals }, (unused, i) => NAMES[(start + i * 7)
-      % NAMES.length]);
+    const names = Array.from({ length: rivals }, nextName);
     const openRep = Math.max(RANK_OPEN[rank], firstRep);
     return { id: key, slug, typeName, rank, openRep, rivals, names,
       unlockRep: FIX.chaltalk ? unlockRepOf(rank, firstRep) : openRep };

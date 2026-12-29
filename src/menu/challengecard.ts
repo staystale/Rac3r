@@ -96,7 +96,7 @@ const fieldWords = (def: ChallengeDef): string => rankWords(Array(def.rivals).fi
  * @returns the words
  */
 function rowTitle(def: ChallengeDef): string {
-  const whose = FIX.chaltalk ? def.names[0]?.toUpperCase() : undefined;
+  const whose = FIX.chaltalk ? def.names[0] : undefined;
   if (!whose) return 'CHALLENGE';
   return whose + (whose.endsWith('S') ? "' CHALLENGE" : "'S CHALLENGE");
 }
