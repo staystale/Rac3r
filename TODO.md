@@ -99,6 +99,11 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+- 12-29 10:45: ?flywarm merged (loads and frees at the join and landing spread over frames; proof = the
+  phone report before / after). ?tyrewarmer was NOT reachable with ?tyrescreens: it now has a TYRE
+  WARMER button and page in the garage. ?testlimits checked in 3 real races (limits 3 / 6 / 10: no
+  rival over, laps 69.7 / 64.6 / 61.3 s). Build 16f342b21: AI link updated; normal link swaps once the
+  owner stops playing (+ tyrewarmer, flywarm); GitHub checks running, then main.
 - OWNER 12-29: TYRE WARMER only sets the temperature, NO wear cost (asked and answered; COOL / WARM / HOT wear the same over 200 s). OWNER TO TEST: Dongington at night in the rain, the dots / dashes on the underpasses (the fix is on both links; he wants it in the main game).
 - 12-29 LIMITS and TYRE WARMER merged; the wood art only loads with ?carstle (its colours had joined every level's palette: the 18 picture checks); thumbnails for the grass ovals and homes. NEXT: links (testlimits on the AI link, tyrewarmer on the normal one), GitHub again.
 - OWNER 12-29 MORNING, ANSWERS: (1) Test mode LIMITS page: YES, in. (2) TYRE WARMER: YES, in, and KEEP the three buttons COOL / WARM / HOT ("people have different driving styles and tyres and being hot means faster wear and not everyone will want that"). (3) Cracked grassy patches on the Carstle road: leave. (4) ROLLING: "it should be possible to roll but maybe not easily like it was happening with ai before". (5) Sponsor income share 6 / 18 / 31 %: fine.
