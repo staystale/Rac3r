@@ -556,12 +556,4 @@ export const OLDER_TESTS: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];
