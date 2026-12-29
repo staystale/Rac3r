@@ -8,9 +8,8 @@ export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?evenpace=1 (owner 12-28, the highway judder at night in rain): a phone that cannot hold 60
-  // shows at 19-21 ms a frame, off the refresh grid; the game clock then follows the real frame
-  // time (game/pacing.ts); on the grid it is exactly the old pacer
+  // ?evenpace=1 (owner 12-28, highway judder): a phone that cannot hold 60 shows 19-21 ms a
+  // frame, off the refresh grid; the game clock follows the real frame time (game/pacing.ts)
   evenpace: atLoad('evenpace'),
   // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
   // near it (world/zones.ts), the same answer as asking them all
@@ -18,17 +17,15 @@ export const FIX = {
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
   halflight: atLoad('halflight'),
-  // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals, by level id only
-  // (grassoval-speedway, grassoval-meet), never in a menu: a speedway night on shale in the
-  // Wobbly Stadium, a grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
+  // ?grassovals=1 (owner 12-27): two short loose-surface ovals, by level id only
+  // (grassoval-speedway, grassoval-meet), never in a menu (world/levels/grassovals-venue.ts)
   grassovals: atLoad('grassovals'),
   // ?moreclimbs=1 (owner 12-25): three more English hill climbs at full size (GURSTON FROWN,
   // HAIRWOOD HILL, LOTION PARK) and one long European one at half size (LES DANGLERS), traced
   // from OpenStreetMap, under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts,
   // rangiers.ts); off, the three the game has
   moreclimbs: atLoad('moreclimbs'),
-  // ?albertpark=1: Albert Spark, the Albert Park circuit (Melbourne) at 1/2 of real length, round
-  // the lake (5.278 km); listed with the F1 circuits (world/levels/albertpark-venue.ts)
+  // ?albertpark=1: Albert Spark (Melbourne) at 1/2 length (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
   // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
   // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
@@ -99,15 +96,13 @@ export const FIX = {
   // a parallel park, back to the office; majors fail at once, five minors fail) (missions/
   // testcentre.ts); off, the four missions as they were
   tcmissions2: atLoad('tcmissions2'),
-  // ?tcexaminer=1 (with ?tcmissions2=1; owner 12-16 night: "imagine
-  // it's from the examiner"): mission 5 has an EXAMINER who speaks through the walkthrough box a
-  // few
-  // seconds before each junction ("AT THE ROUNDABOUT, TAKE THE SECOND EXIT") and clears it when
-  // the junction is done, instead of the blue boards (gone); the Test Centre gets UK paint (lane
-  // arrows on side-road approaches, give-way triangles, ghost islands with keep-left bollards at
-  // the roundabout entries); and KEEPING LEFT is tested in the test (over the centre line for
-  // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
-  // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
+  // ?tcexaminer=1 (with ?tcmissions2=1; owner 12-16 night): mission 5 has an EXAMINER who speaks
+  // through the walkthrough box a few seconds before each junction ("AT THE ROUNDABOUT, TAKE THE
+  // SECOND EXIT") and clears it when the junction is done, instead of the blue boards (gone); the
+  // Test Centre gets UK paint (lane arrows on side-road approaches, give-way triangles, ghost
+  // islands with keep-left bollards at the roundabout entries); and KEEPING LEFT is tested in the
+  // test (over the centre line for over 1 s is a minor, the wrong side for 3 s or the wrong way
+  // round a roundabout a fail) (missions/examiner.ts, missions/keepleft.ts); off, as before
   tcexaminer: atLoad('tcexaminer'),
   // ?tclayout4=1 (with ?tcmap=1; owner 12-20, Test Centre round 4): the ring meets its four
   // roundabouts head-on (no weaving round them), the west mini roundabout is a plain give-way
@@ -117,21 +112,21 @@ export const FIX = {
   // tcmarks.ts); off, the level as it was
   tclayout4: atLoad('tclayout4'),
   // ?story=1 (Story stage 1; docs/specs/story-stage1.md): STORY opens in the main menu with its own
-  // save (apart from Test mode), the start (difficulty picked once, then name and race number),
-  // the save code, RESTART STORY, and TEST MODE gated (greyed until the driving test is tried or
-  // Story backed out of; then the Test Centre only until the licence) (story/save.ts,
-  // menu/story.ts); off, the menu as it was
+  // save (apart from Test mode), the start (difficulty once, then name and race number), the save
+  // code, RESTART STORY, TEST MODE gated (greyed until the driving test is tried or Story backed
+  // out of; then the Test Centre only until the licence) (story/save.ts, menu/story.ts); off, the
+  // menu as it was
   story: atLoad('story'),
   // ?storyhub=1 (needs ?story=1; docs/specs/story-hub.md): STORY opens on YOUR HOME, a real little
-  // level drawn by the game from above (a holiday park, your caravan and pitch), with the MONEY /
-  // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
-  // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
+  // level drawn from above (a holiday park, your caravan and pitch), with the MONEY / REP / LOAN
+  // strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) (story/hubscene.ts,
+  // menu/storyhub.ts); off, the placeholder
   storyhub: atLoad('storyhub') && atLoad('story'),
   // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way: the camera
   // lifts off the live menu race and lands live on your home (built at start-up, so it changes in
   // an instant); where the level changes, the real last frame glides on over it and fades into the
-  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
-  // built); off, the fly as it was
+  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left;
+  // off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?flyfields=1 (owner 12-25; needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses
   // fields that never end: both levels lie on one land (world/countryside.ts frames), and pictures
@@ -154,6 +149,11 @@ export const FIX = {
   // live game takes over (game/flyfields.ts, fieldlayer.ts, render/tiles.ts); off, as it was
   flywarm: atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields')
     && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flyhand=1 (needs ?flywarm=1; the jerk at the join): the live game draws under the fields for
+  // a few smooth frames before they go, the fields then moved by the game's own frame step (not
+  // the compositor), eased onto the live place; live to fields starts a frame back (fly*.ts)
+  flyhand: atLoad('flyhand') && atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp')
+    && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -420,9 +420,8 @@ export const FIX = {
   fudjidrift: atLoad('fudjidrift'),
   // ?lagunaseca=1 (the must-have list: "Laguna Seca, the Corkscrew"): LAGUNA SEKA, the Laguna Seca
   // circuit (California) at 1/2 of real length (3.602 km): the real anticlockwise lap, the
-  // Corkscrew
-  // from NED heights, the Rainey Curve's fall (world/levels/lagunaseca-venue.ts); listed with the
-  // world circuits; off, the track list is as it was
+  // Corkscrew from NED heights, the Rainey Curve's fall (world/levels/lagunaseca-venue.ts); listed
+  // with the world circuits; off, the track list is as it was
   lagunaseca: atLoad('lagunaseca'),
   // ?harunapass=1 (the must-have list: "a Japanese mountain pass"): HAIRUNA PASS, 1,600 m of Mount
   // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked
@@ -446,11 +445,10 @@ export const FIX = {
   tyrebrand: atLoad('tyrebrand'),
   // ?realtyres=1 (owner 12-23: a wheel that comes off looks small beside the track's tyres): every
   // tyre lying on its side - wall, stack, loose tyre - is a real 0.70 m across and its contact
-  // radius is its drawn one (core/tyresize.ts); walls keep their places; a
-  // thrown wheel keeps exactly its size on the car, drawn by the same painter with its rim, its
-  // spokes, its tread and its fitted tyre's brand strip, and the RIMS screen shows that wheel;
-  // each kind of tyre has its own tread, on mounted and lying ones (render/treadlook.ts); off, as
-  // it was
+  // radius is its drawn one (core/tyresize.ts); walls keep their places; a thrown wheel keeps
+  // exactly its size on the car, drawn by the same painter with its rim, its spokes, its tread and
+  // its fitted tyre's brand strip, and the RIMS screen shows that wheel; each kind of tyre has its
+  // own tread, on mounted and lying ones (render/treadlook.ts); off, as it was
   realtyres: atLoad('realtyres'),
   // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
   // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each
@@ -616,12 +614,11 @@ export const FIX = {
   // driving test and the advanced lessons; none said at a pass; off, as before
   praise: atLoad('praise'),
   // ?clearlessons=1 (owner 12-27; needs ?lessonpath, ?advlessons2 and ?cleartests): the four
-  // advanced
-  // lessons rebuilt as a training course: each has an area, leaving it or hitting anything
-  // restarts;
-  // 1 weaves a second set of cones, 2 is one coned lane into one box with a painted arrow, one
-  // turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block with calls
-  // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
+  // advanced lessons rebuilt as a training course: each has an area, leaving it or hitting anything
+  // restarts; 1 weaves a second set of cones, 2 is one coned lane into one box with a painted
+  // arrow, one turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block
+  // with calls and bent arrows ahead of each left turn; one headline and one short line a step;
+  // off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
   // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
@@ -674,16 +671,19 @@ export const FIX = {
   // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
   // the rivals are at the top, not under MORE INFO; off, the cards are as before
   onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
-  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "both players and rivals
-  // could only upgrade to the same limits of the class", "progressive limits"): an event has one
-  // limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more
-  // levels over the class's best stock car the later it opens (story/events.ts LEVELS_OVER_STOCK);
-  // rivals get SUSPENSION and DRIVETRAIN levels too, and more of them are upgraded late than early
-  // (story/fieldblend.ts BUILD_BY_REP); QUALITY has no limit
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "progressive limits"):
+  // an event has one limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and
+  // every rival, more levels over the class's best stock car the later it opens (story/events.ts
+  // LEVELS_OVER_STOCK); rivals get all four parts too (story/fieldblend.ts BUILD_BY_REP); QUALITY
+  // has no limit
   statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
+  // ?ownlimits=1 (needs ?statlimits; owner 12-29 "faster cars limited more, slower cars less,
+  // subtle"): each car has its own four limits in an event, the levels that bring it to the middle
+  // car's figure and no further, the same for you and a rival in that car (story/ownlimits.ts)
+  ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),
@@ -702,36 +702,37 @@ export const FIX = {
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level
   cageweight: atLoad('cageweight'),
   // ?tyrescreens=1 (owner 12-25; docs/specs/tyre-screens.md): ONE tyre screen for the Story TYRE
-  // RACK, the Story BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES: the stats at the top,
-  // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
-  // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
+  // RACK, BUY TYRES (and USED TODAY) and Test's TYRES: stats on top, the home scene (Test: a
+  // garage floor) between, buttons below (menu/tyrescreen.ts); a pick flickers; off, the old ones
   tyrescreens: atLoad('tyrescreens'),
-  // ?tyrewarehouse=1 (with ?tyrescreens=1; owner 12-25, tyre-screens.md THE WAREHOUSE): the tyre
-  // shop and SPUM's USED TODAY are one warehouse screen - every tyre sold in stacks by class and
-  // brand on a scrolling floor (menu/tyrewarehouse.ts), never on your drive; a tyre for another
-  // car of yours can be bought for the rack; off, the shop of ?tyrescreens
+  // ?tyresimple=1 (needs ?tyrescreens; owner 12-29): that screen made simple: ON YOUR CAR first,
+  // a tap compares a set with it, one FILTER button, one main button, the tyre warmer in the rack
+  // (menu/tysimple*.ts); from the detached house up the middle is the garage floor; off, as before
+  tyresimple: atLoad('tyresimple') && atLoad('tyrescreens'),
+  // ?tyrewarehouse=1 (with ?tyrescreens=1; owner 12-25, tyre-screens.md THE WAREHOUSE): the shop
+  // and USED TODAY are one warehouse screen, every tyre sold in stacks by class and brand on a
+  // scrolling floor (menu/tyrewarehouse.ts); a tyre for another car of yours can be bought for
+  // the rack; off, the shop of ?tyrescreens
   tyrewarehouse: atLoad('tyrewarehouse'),
   // ?intertyres=1 (owner 12-26): three intermediate tyres for damp roads (tyreinter.ts, own wear
-  // rule in physics/tyrewear.ts); off, the tyre table exactly as it was
+  // rule in physics/tyrewear.ts); off, the tyre table as it was
   intertyres: atLoad('intertyres'),
-  // ?tyregaps=1 (owner 12-26): eight more tyres for the gaps - offroad road tyres, cheap track and
+  // ?tyregaps=1 (owner 12-26): eight more tyres for the gaps: offroad road tyres, cheap track and
   // wet sets, a grippy short-lived road tyre (tyregaps.ts); off, the table as it was
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
-  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
-  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and last
+  // longer with every price step; off, ?tyrebalance's table
   tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
-  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
-  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
-  // rep loses nothing; off, as before
+  // track, small hill climbs, club rallycross, street races, advanced licence) opens at 5
+  // (story/eventladder.ts); a save past it, with any result or 5 rep loses nothing; off, as before
   firstrun: atLoad('firstrun') && atLoad('story'),
   // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
-  // 750), street races and highway runs give half the rep, and all that is balanced against rep
-  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
-  // (story/repscale.ts); off, the first points
+  // 750), street races and highway runs give half the rep, and all balanced against rep (homes,
+  // loans, prizes, fees, rivals, lengths) moves with the one table (story/repscale.ts); off, as was
   repladder: atLoad('repladder'),
   // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
   // rep / not enough street races / grass track / stock car events to pick from"): twelve more
@@ -742,9 +743,8 @@ export const FIX = {
   earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
     && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
-  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
-  // BEST, the event's big trophy on its row, and the TROPHY CABINET in
-  // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
+  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup beside YOUR BEST, the big
+  // trophy on its row, the TROPHY CABINET in SETTINGS > ACCOLADES (menu/trophyset.ts); off, one cup
   trophyset: atLoad('trophyset'),
   // ?trophyhome=1 (owner 12-26; with ?trophyset): a new best at ACCEPT, the trophy room, ACCOLADES
   trophyhome: atLoad('trophyhome'),

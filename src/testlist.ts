@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
+    where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
+      + 'race, and MAIN MENU from home',
+    try: 'The same fly as before. Watch the moment the fields give way to the live game, and the '
+      + 'moment they come on: the land should keep one even pace, no step back or forward.',
+    wrong: 'A step or hitch in the land at either moment, a longer trip, a gap or a line in the '
+      + 'fields, a page error, anything different without the switch.' },
   { id: 'flywarm', added: '2026-12-29', name: 'A smoother fly-in join and landing (?flywarm=1)',
     where: 'Test link + the flyjoin switches + &flywarm=1 (&report=1): STORY from the menu race',
     try: 'The same fly as before. Watch the moment the live game takes over from the fields (about '
@@ -43,6 +50,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'MY CAR, NO LIMIT, STOCK; CLASS picks their cars. Kept after a reload. Race at 3 and 10.',
     wrong: 'Rivals at stock after a limit was set, a rival over its limit, your car refused, a '
       + 'bar under 44 px, rows over each other, a page error.' },
+  { id: 'tyresimple', added: '2026-12-29', name: 'The simple tyre screen (?tyresimple=1)',
+    where: 'Story link + &tyrescreens=1&tyresimple=1: GARAGE > TYRE RACK, an event card > TYRES '
+      + '(Story at the detached house and up: &homebuy=1 and a bought home); Test: GARAGE > TYRES',
+    try: 'ON YOUR CAR is the first box. Step to or tap a set: the box under it sets it beside your '
+      + 'tyre (better blue, worse red). MORE INFO shows all nine grounds, FILTER the conditions '
+      + 'and the brand. FIT THESE, SELL, the tyre warmer (COOL, WARM, HOT) and BACK. Detached, '
+      + 'mansion, carstle: the middle is the garage floor, your cars and sets, the one picked '
+      + 'lit or lifted.',
+    wrong: 'A button under 44 px, words cut or over each other, the car or its tyre unclear, the '
+      + 'event card not coming back, FIT or SELL doing the wrong thing, the scene band small.' },
   { id: 'tyrewarmer', added: '2026-12-29', name: 'Tyre warmer (?tyrewarmer=1)',
     where: 'Story link + &tyrewarmer=1: GARAGE, TYRE RACK (rep 200, or 100 + 30 from circuits); '
       + 'Test setup: WARMERS',
@@ -688,6 +705,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'ownlimits', added: '2026-12-29', name: 'Each car its own limits (?ownlimits=1)',
+    where: 'Story link + &statlimits=1&onecard=1 (and what they need)&ownlimits=1: EVENTS, any '
+      + 'circuit event, MORE INFO with two cars of one class',
+    try: 'Quick cars of a class have fewer levels to spend, slower ones more, so every car in the '
+      + 'class can reach about the same pace. A quick car says QUICK CAR · FEWER UPGRADES, a slow '
+      + 'one SLOWER CAR · MORE UPGRADES. Rivals in the same car have the same limits. Does a '
+      + 'better car still feel a little better?',
+    wrong: 'A stock car refused, a limit that makes an odd build (ENGINE 10 with BODY 3), a rival '
+      + 'quicker than you could be in the same car, a season under way that changes its limits.' },
   { id: 'statlimits', added: '2026-12-28', name: 'One limit for every part, you and rivals '
       + '(?statlimits=1)',
     where: 'Story link + &clearcards=1&clearlimits=1&allblend=1 (and what they need)'

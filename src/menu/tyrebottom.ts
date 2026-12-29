@@ -31,6 +31,11 @@ export interface BottomCalls {
   act: () => void;
   extra: () => void;
   back: () => void;
+  // (the simple screen's: FILTER and MORE INFO open their sheets, the warmer's own page, repaint)
+  filter: () => void;
+  more: () => void;
+  warmer: () => void;
+  repaint: () => void;
 }
 
 /** Adds a button that does not shrink below its words, and says what it is to a screen reader. */

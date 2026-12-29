@@ -30,6 +30,7 @@ import { newBodyFrame } from '../render/rollbody.ts';
 import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
 import { FLY_PHASE_NAMES } from '../render/flyview.ts';
+import { handColumns } from './flyhand.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
   hitchPlayerTrailer,
@@ -329,7 +330,7 @@ function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
   // (the GPU side, the layers, the fences - ui/gpustat.ts)
   row.push(...takeFrameStats(shared.renderer.ctx.canvas),
     FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase),
-    shared.pacer.mode === 'free' ? 1 : 0);
+    shared.pacer.mode === 'free' ? 1 : 0, ...handColumns());
   shared.reporter!.add(row);
   shared.warmMs = 0;
   shared.meterUploads = gpu.uploads;

@@ -12,6 +12,7 @@ import { liftStack, showSets } from '../game/hubrack.ts';
 import { addCarTaps, addStackTaps, followView, placeCarTaps, placeStackTaps } from
   './homecartaps.ts';
 import { flickerLengthMs } from './tyreflicker.ts';
+import { sceneRectOf } from './tyrestyle.ts';
 import type { FlickerShape } from './tyreflicker.ts';
 import type { Menu } from '../menu.ts';
 import type { TyreSet } from '../story/save.ts';
@@ -119,9 +120,8 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
     carZones.forEach((zone) => zone.classList.add('tytap'));
   };
   const reframe = () => {
-    const screen = hub.size(), top = bands.top.getBoundingClientRect().bottom;
-    const bottom = bands.bottom.getBoundingClientRect().top;
-    hub.frameRack(stackCount, { x: 0, y: top, w: screen.w, h: Math.max(1, bottom - top) });
+    const area = sceneRectOf(bands.top, bands.bottom);
+    hub.frameRack(stackCount, { x: area.x, y: area.y, w: area.width, h: area.height });
   };
   makeCarZones();
   followView(menu, bands.bottom, place);

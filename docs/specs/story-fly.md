@@ -96,3 +96,15 @@ F. Afterwards, if wanted: a few cars on the road outside the park.
 ## What would count as wrong
 A line between two lands, a jump in speed or position, trees or hedges popping, a freeze, a blur or a
 fade that shows, the home arriving before it is drawn.
+
+## The hand-over (?flyhand, game/flyhand.ts)
+The fields move by a CSS animation on the compositor, which shows their place at display time; the
+live canvas shows the place read at the start of its frame. The land therefore stepped by the speed
+times the lag at the switch (back at the fields' going, forward at their coming). With ?flyhand the
+live game draws under the fields from the frame the take-over place is reached; the fields' motion
+is cancelled and set by the frame step (the canvas's pipeline), starting where the animation would
+show them one frame on (the lag is the frame length, guessed from the frames seen, 1 frame at
+first), the lead eased to 0 over 0.4 s by a slightly slower speed. The fields go after 15 frames
+at least with the lead gone and 4 calm frames in a row, never later than 0.9 s or past the strips
+in hand (`stats.handCapped`). The strips are painted 0.9 s of flight further for it. The other way
+the fields start one frame back. Work in those frames is the live slice (6 ms).

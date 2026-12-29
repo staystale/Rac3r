@@ -8,7 +8,8 @@
 // The same drivers for the whole season: places and models are drawn from the event and season.
 import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
-import { bandClassesOf, classTops, poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { bandClassesOf, carLimitOf, classTops, poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { roadIdOf } from '../raceversions.ts';
 import { bandOfClass } from '../carclass.ts';
 import { frontStepsAt } from './rivalmix2.ts';
 import type { StoryEvent } from './events.ts';
@@ -65,6 +66,24 @@ function levelTops(event: StoryEvent): Partial<AiFront> {
 }
 
 /**
+ * Each car's own limits for the cars of an event's field (?ownlimits).
+ * @param event the event
+ * @returns the limits by roster id (none: the switch is off or the event has no level rule)
+ */
+function ownTops(event: StoryEvent): Partial<AiFront> {
+  if (!FIX.ownlimits || !specOf(event)) return {};
+  const own: NonNullable<AiFront['own']> = {};
+  for (const entry of poolOf(event)) {
+    const carId = roadIdOf(entry), limit = carLimitOf(event, carId);
+    if (limit && !own[carId]) {
+      own[carId] = { engine: limit.engine, body: limit.body, suspension: limit.suspension ?? 0,
+        drivetrain: limit.drivetrain ?? 0 };
+    }
+  }
+  return { own };
+}
+
+/**
  * How far a folk race's rivals take the parts it does not limit (?statlimits).
  * @param event the event
  * @returns their top SUSPENSION and DRIVETRAIN (the switch is off: none)
@@ -109,5 +128,5 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
     // (a road-car series is held to its own power to weight already: bandHigh)
     ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
     ...(folk ? { bandHigh: bandOfClass(folk).high, ...folkParts(event) } : {}),
-    ...levelTops(event) };
+    ...levelTops(event), ...ownTops(event) };
 }

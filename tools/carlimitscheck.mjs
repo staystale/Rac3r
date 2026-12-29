@@ -12,6 +12,12 @@ Object.assign(process.env, { STORYEVENTS: '1', STORYMONEY: '1', STORYBANK: '1', 
   STORY: '1', STORYCOSTS: '1', DAMAGELOOK: '1', EVENTLIMIT: '1', MOREEVENTS: '1',
   MORECIRCUITS: '1' });
 if (!isOff) Object.assign(process.env, { CLEARCARDS: '1', CLEARLIMITS: '1' });
+// OWNLIMITS=1: the same checks with every car's own limits (?ownlimits, and what it needs)
+const isOwn = process.env.OWNLIMITS === '1' && !isOff;
+if (isOwn) {
+  for (const name of ['CAREERRAMP', 'FRONTRUNNERS', 'RIVALMIX2', 'FIELDBLEND', 'ALLBLEND',
+    'STATLIMITS', 'ONECARD', 'OWNLIMITS', 'EARLYEVENTS', 'INCLASS']) process.env[name] = '1';
+}
 const { EVENTS, fitsEvent, rawPoolOf, specOf } = await import('../src/story/events.ts');
 const { stockLevels, LEVEL_MAX } = await import('../src/carlevels.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
@@ -73,7 +79,7 @@ if (isOff) {
   process.exit(failed ? 1 : 0);
 }
 
-check('switch on', FIX.clearlimits === true);
+check('switch on', FIX.clearlimits === true && FIX.ownlimits === isOwn);
 // 1. the limits of every event x car pair at several builds
 const BUILDS = [[0, 0], [1, 0], [0, 1], [2, 2], [4, 0], [0, 4], [5, 5], [9, 9]];
 let pairs = 0, cases = 0, nulls = 0, over = 0, gaps = 0, bad = 0, nearest = 0, moreSaid = 0;
@@ -175,5 +181,11 @@ const off = spawnSync(process.execPath, ['tools/carlimitscheck.mjs'], { encoding
   env: { ...process.env, CLEARLIMITSOFF: '1', CLEARLIMITS: '', CLEARCARDS: '' } });
 process.stdout.write(off.stdout + off.stderr);
 check('the switch-off run', off.status === 0);
+if (!isOwn) {
+  const own = spawnSync(process.execPath, ['tools/carlimitscheck.mjs'], { encoding: 'utf8',
+    env: { ...process.env, OWNLIMITS: '1' } });
+  process.stdout.write(own.stdout + own.stderr);
+  check('the own-limits run', own.status === 0);
+}
 console.log(failed ? failed + ' FAILED' : 'all ok');
 process.exit(failed ? 1 : 0);
