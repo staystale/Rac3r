@@ -29,8 +29,12 @@ for (const [x, y, heading] of PLACES) {
       covers: (level.covers || []).filter((cover) => near(cover.x, cover.y, 20)).map((cover) =>
         `${cover.cover}${cover.water ? ' water' : ''} ${cover.shape} ${cover.w}x${cover.h}@${
           Math.round(cover.x)},${Math.round(cover.y)}`),
-      conesNear: (game.cones?.list || game.cones?.items || []).filter((cone) =>
-        near(cone.x, cone.y, 4)).length };
+      conesNear: (level.cones || []).filter((cone) => near(cone.x, cone.y, 4)).map((cone) =>
+        `${cone.kind}@${Math.round(cone.x * 10) / 10},${Math.round(cone.y * 10) / 10}`),
+      boardsNear: (level.boards || []).filter((board) => near(board.x, board.y, 5)).map((board) =>
+        board.label), zonesNear: (level.zones || []).filter((zone) => Math.abs(zone.x - px)
+        < zone.w / 2 + 2 && Math.abs(zone.y - py) < zone.h / 2 + 2).map((zone) => zone.surface.id),
+      lampsNear: (level.lamps || []).filter((lamp) => near(lamp.x, lamp.y, 8)).length };
     game.input.update = () => ({ steer: 0, throttle: 1, brake: 0, handbrake: 0, reverse: 0,
       shiftUp: false, shiftDown: false });
     car.x = px; car.y = py; car.heading = head; car.yawRate = 0; car.vx = 0; car.vy = 0;
