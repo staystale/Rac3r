@@ -185,6 +185,8 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
     state.ghost = undefined;
     state.paint();
   });
+  // (?rankslider: the big step first, then the slider's small ones within it)
+  if (FIX.rankslider) addDifficultyRow(menu, panel, state);
   addRankRow(menu, panel, state, addSetupSlider);
   addLimitRows(menu, panel, state);
   state.ui.nRow = addElement(panel, 'div', '', 'row');
@@ -201,17 +203,17 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
 }
 
 /**
- * Adds the DIFFICULTY row and its name line, and the AI CARS row: CLASS (each AI a car of your
- * class) or YOUR CAR (all the same as you); remembered.
+ * Adds the DIFFICULTY row, under its heading with ?rankslider, and its name line; remembered.
  * @param menu the menu context
  * @param panel the setup pane
- * @param state the setup state (reads / writes diff, aiCars; fills ui)
+ * @param state the setup state (reads / writes diff; fills ui)
  */
-function addDifficultyRows(menu: Menu, panel: HTMLElement, state: SetupState) {
+function addDifficultyRow(menu: Menu, panel: HTMLElement, state: SetupState) {
   try {
     const stored = localStorage.getItem('carsim.aidiff');
     if (stored != null) state.diff = Math.max(0, Math.min(4, +stored));
   } catch { /* default */ }
+  if (FIX.rankslider) state.ui.dHead = addElement(panel, 'div', 'DIFFICULTY', 'sub');
   state.ui.dRow = addElement(panel, 'div', '', 'row');
   state.ui.dBtns = DIFF.map(([name], i) => addButton(menu, state.ui.dRow!, name, () => {
     state.diff = i;
@@ -221,6 +223,16 @@ function addDifficultyRows(menu: Menu, panel: HTMLElement, state: SetupState) {
     state.paint();
   }));
   state.ui.dName = addElement(panel, 'div', '', 'sub');
+}
+
+/**
+ * Adds the AI CARS row: CLASS (each AI a car of your class) or YOUR CAR (all the same as you);
+ * remembered.
+ * @param menu the menu context
+ * @param panel the setup pane
+ * @param state the setup state (reads / writes aiCars; fills ui)
+ */
+function addCarButtons(menu: Menu, panel: HTMLElement, state: SetupState) {
   state.aiCars = menu.profile.aiCars === 'same' ? 'same' : 'class';
   state.ui.aRow = addElement(panel, 'div', '', 'row');
   state.ui.bCls = addButton(menu, state.ui.aRow, 'AI: CLASS CARS', () => {
@@ -261,6 +273,7 @@ function paintSetupOpponents(state: SetupState) {
   wid.rPaint?.();
   wid.lPaint?.();
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
+  if (wid.dHead) wid.dHead.style.display = state.opponents ? '' : 'none';
   wid.dRow.style.display = state.opponents ? '' : 'none';
   wid.dName.style.display = state.opponents ? '' : 'none';
   wid.dBtns.forEach((button, i) => button.classList.toggle('on', i === state.diff));
@@ -538,7 +551,8 @@ function addAiDriversRow(menu: Menu, panel: HTMLElement, level: Level, state: Se
  */
 function addRacingRows(menu: Menu, panel: HTMLElement, level: Level, state: SetupState) {
   addOpponentCountRows(menu, panel, state);
-  addDifficultyRows(menu, panel, state);
+  if (!FIX.rankslider) addDifficultyRow(menu, panel, state);
+  addCarButtons(menu, panel, state);
   if (aiPanel(menu)) addAiDriversRow(menu, panel, level, state);
   state.paint = () => paintSetupOpponents(state);
   state.paint();

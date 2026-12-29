@@ -68,6 +68,7 @@ export interface ResultsFlow {
 export interface SetupUi {
   bSolo?: HTMLButtonElement; bAI?: HTMLButtonElement;
   nRow?: HTMLElement; nLbl?: HTMLElement;   // the AI count ticker
+  dHead?: HTMLElement;   // ?rankslider: the DIFFICULTY heading
   dRow?: HTMLElement; dBtns?: HTMLButtonElement[]; dName?: HTMLElement;
   aRow?: HTMLElement; bCls?: HTMLButtonElement; bSame?: HTMLButtonElement;
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
