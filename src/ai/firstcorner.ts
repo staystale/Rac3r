@@ -7,6 +7,7 @@
 // queue forms, and it ends for good once the second real corner is behind. No pace is given up:
 // MEASURED, a 2.5 % cut into the corner cost 0.2 s and bought nothing the behaviour did not.
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, Traits } from './types.ts';
 
@@ -228,6 +229,23 @@ export const careGap = (state: { fcBack?: number }): number => 1 + CARE_GAP * ba
 
 /** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
 export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
+
+// TRIAL DIALS (tools: globalThis.__FCDIAL letters): A attackers keep the plain braking plan, C a pace
+// cut, D the brake kept in a slide when over the plan
+const trial = (letter: string): boolean => String(debugValue('FCDIAL') ?? '').includes(letter);
+const TRIAL_AWARE = 0.3, TRIAL_PACE = 0.03;
+
+/** The extra braking an attack plans on, none for an aware driver (trial A). */
+export const careAtkBrake = (state: { fcAware?: number }, extra: number): number =>
+  (trial('A') && awareOf(state) > TRIAL_AWARE ? 0 : extra);
+
+/** The speed factor of the care (trial C). */
+export const carePace = (state: { fcAware?: number }): number =>
+  (trial('C') ? 1 - TRIAL_PACE * awareOf(state) : 1);
+
+/** The brake kept while the rear slides (trial D), else none. */
+export const careSlideBrake = (state: { fcAware?: number }, brake: number, over: number): number =>
+  (trial('D') && awareOf(state) > TRIAL_AWARE && over > 3 ? brake * 0.5 : 0);
 
 /**
  * The push of a battle, held back while backing off.

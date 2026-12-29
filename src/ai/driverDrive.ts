@@ -23,7 +23,7 @@ import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { openingCare } from "./firstcorner.ts";
+import { carePace, openingCare } from "./firstcorner.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -338,7 +338,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
     path === main ? drv.line.hw - 1 : 1);
-  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx);
+  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx) * carePace(state);
   latT += cool.lat + pitWant.lat;
 
   const traffic = trafficStep(drv, car, ctx, path, nearIdx, idx, speed, dt, lineOff, startK,

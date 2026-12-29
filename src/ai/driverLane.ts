@@ -9,7 +9,7 @@ import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
-import { backOf, carePush } from "./firstcorner.ts";
+import { backOf, careAtkBrake, carePush } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -314,7 +314,7 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   if (state.atk) {
     conflict = true;
     dodgeT = attackAim(state.atk.side, latLim, lineOff, cars.atkLat) - lineOff - latT;
-    prof = profileOf(path, spec, main, (planBrakeOf(path, drv.traits) ?? K_BRAKE) + ATK_KB,
+    prof = profileOf(path, spec, main, (planBrakeOf(path, drv.traits) ?? K_BRAKE) + careAtkBrake(state, ATK_KB),
       drv.traits.paceK, drv.traits.tipShare);
   }
   else if (state.cover) {
