@@ -1,7 +1,7 @@
 // menu/warmerrack.ts - THE TYRE WARMER (?tyrewarmer): one item above the old rack page, or
-// on its own page from the garage (?tyrescreens). Locked: what it needs. For sale: its price. Owned: COOL / WARM / HOT as three buttons,
-// the one set lit, and the heat that suits the tyres on the car. The buy is story/warmer.ts (one
-// way money moves: bank.ts); a change is kept at once.
+// on its own page from the garage (?tyrescreens). Locked: what it needs. For sale: its price.
+// Owned: COOL / WARM / HOT as three buttons, the one set lit, and the heat that suits the tyres on
+// the car. The buy is story/warmer.ts (one way money moves: bank.ts); a change is kept at once.
 import { applyTyre } from '../cars.ts';
 import { sfx } from '../audiosfx.ts';
 import { autoSave, storyStore } from '../story/store.ts';
