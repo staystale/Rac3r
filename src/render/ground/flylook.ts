@@ -27,19 +27,6 @@ function share(first: number, second: number, salt: number): number {
   return value - Math.floor(value);
 }
 
-// the share of fields laid with mown bands; the shares of green fields shown as wheat, plough,
-// rapeseed (paint only: the cells and their ground stay as they are)
-const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
-// a hedge square is drawn this share of its side (the hedge reads as one line), and this share
-// of them are left out (gaps); a hedge is the deep green or, this share of hedges, the teal
-const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
-
-/** @returns a steady 0..1 from two places (the same every time) */
-function share(first: number, second: number, salt: number): number {
-  const value = Math.sin(first * 12.9898 + second * 78.233 + salt * 37.719) * 43758.5453;
-  return value - Math.floor(value);
-}
-
 // m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
 // the tone: m across its repeat, px a metre of it, blotches in it, and their radii (m) and
