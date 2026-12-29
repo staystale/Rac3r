@@ -11,9 +11,11 @@ import { STATES, openPage, pickTyre, queryOf, tap, toCard, toRack, toTestTyres }
 // px: the least a button is tall; the scene band at 440x746 the old screen left (measured)
 const BUTTON_PX = 44, OLD_SCENE_PX = 190;
 const SIZES = [[440, 746], [844, 390]];
-const LOOKS = ['better', 'more', 'filter', 'empty', 'twenty', 'long', 'nofit', 'warm-locked',
+const LOOKS = ['better', 'worse', 'more', 'filter', 'empty', 'twenty', 'long', 'nofit', 'warm-locked',
   'warm-sale', 'warm-owned', 'detached', 'test'];
 const only = process.argv[2]?.split(',');
+// PICS=dir keeps a picture of every state looked at
+const PICS = process.env.PICS;
 const env = { server: await startServer(), browser: await launchBrowser({ args: ['--disable-gpu'] }),
   query: queryOf(true), errors: [] };
 const failures = [];
@@ -79,6 +81,7 @@ async function looks() {
       if (own.pick) await pickTyre(page, own.pick);
       if (own.press) await tap(page, own.press, 900);
       await page.waitForTimeout(1500);
+      if (PICS) await page.screenshot({ path: `${PICS}/${name}-new-${size.join('x')}.png` });
       const problems = await layoutProblems(page);
       check(`look ${name} ${size.join('x')}`, !problems.length, problems.join(' | '));
       if (name === 'better' && size[0] === 440) {
@@ -135,9 +138,11 @@ async function card() {
   const page = await openPage(env, SIZES[0], STATES.card);
   await toCard(page, STATES.card.card);
   await tap(page, /^TYRES/, 2500);
+  if (PICS) await page.screenshot({ path: `${PICS}/card-2tyres-new-440x746.png` });
   check('the card opens the simple screen', await page.evaluate(() =>
     !!document.querySelector('.tpn .oncar')));
   await tap(page, /BACK/, 2000);
+  if (PICS) await page.screenshot({ path: `${PICS}/card-3back-new-440x746.png` });
   check('BACK returns to the card', await page.evaluate(() =>
     document.querySelector('#menu')?.innerText.includes('START') ?? false));
   await page.context().close();
