@@ -52,6 +52,23 @@ function placeOf(car: object): number {
 
 const SCENE: Scene = { now: 0, lapLength: 1, placeOf };
 
+/** A rival's final dials, as the report reads them. */
+type Dials = { skill: number; pace: number; cornerGain?: number };
+
+/**
+ * A rival's ranks: the one it was dealt (the climb point in the field's kinds, before its personal
+ * spread; else the skill's) and the one its final skill reads as.
+ * @param car the rival's car
+ * @param traits its final dials
+ * @returns the dealt rank and point, and the rank by skill
+ */
+function ranksOf(car: GameCar, traits: Dials | undefined) {
+  const dealt = shared.aiTune?.kinds?.[car._dealIx ?? -1]?.own?.along ?? null;
+  const bySkill = traits ? rankAt(climbOfSkill(shared.aiDiff, traits.skill)) : null;
+  return { rank: dealt === null ? bySkill : rankAt(dealt),
+    dealt: dealt === null ? null : round(dealt), rankSkill: bySkill };
+}
+
 /**
  * A driver's facts for the report.
  * @param car the car
@@ -61,12 +78,11 @@ const SCENE: Scene = { now: 0, lapLength: 1, placeOf };
 function describe(car: GameCar, driver: number): DriverInfo {
   const spec = car.spec as { id?: string; name?: string };
   const entry = game.ai.find((each) => each.car === car);
-  const traits = entry?.drv.traits as { skill: number; pace: number; cornerGain?: number }
-    | undefined;
+  const traits = entry?.drv.traits as Dials | undefined;
   const levels = driver === 0 ? game.car.levels : BUILDS.get(car);
   return { id: driver, name: driver === 0 ? 'YOU' : car.driverName ?? null,
     car: spec.id ? spec.id.split('#')[0] : null, carName: spec.name ?? null,
-    rank: traits ? rankAt(climbOfSkill(shared.aiDiff, traits.skill)) : null,
+    ...ranksOf(car, traits),
     skill: traits ? round(traits.skill) : null, pace: traits ? round(traits.pace) : null,
     cornerGain: traits?.cornerGain ?? null, levels: levels ? { ...levels } : null };
 }

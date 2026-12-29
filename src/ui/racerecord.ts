@@ -22,7 +22,10 @@ const GRAVITY = 9.81;
 /** What the report says of one driver: fixed for the race, filled in when it is first seen. */
 export interface DriverInfo {
   id: number; name: string | null; car: string | null; carName: string | null;
-  rank: string | null; skill: number | null; pace: number | null; cornerGain: number | null;
+  // rank: the one dealt (from the climb point in the field's kinds), else the skill's; dealt: that
+  // climb point (0..2, null when none was dealt); rankSkill: the rank the final skill reads as
+  rank: string | null; dealt: number | null; rankSkill: string | null;
+  skill: number | null; pace: number | null; cornerGain: number | null;
   levels: object | null;
 }
 
