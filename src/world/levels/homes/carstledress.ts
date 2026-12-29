@@ -16,7 +16,10 @@ const TIGHT_RADIUS_M = 28;
 // only a hairpin this tight gets boards before it, m
 const HAIRPIN_RADIUS_M = 20;
 // m: boards stand this far before a hairpin; a stack and a board this far off the road's centre
-const BOARD_BEFORE_M = [100, 50], STACK_OUT_M = 9.5, BOARD_OUT_M = 8.5;
+const BOARD_BEFORE_M = [100, 50], BOARD_OUT_M = 8.5;
+// m: a stack stands this far off the road's middle, just behind the bend's gravel trap
+// (carstlerunoff.ts ends the gravel a metre short of it)
+export const STACK_OUT_M = 12;
 // m: the FINISH board stands this far off the road's centre, clear of the gantry's feet
 const FINISH_OUT_M = 13.5;
 // m: a kerb runs this far either side of its bend; its width and height (m) as the Test Track's
@@ -30,6 +33,9 @@ export interface TrackDress {
   boards: Board[];
   gantry: Prop;
 }
+
+/** A stretch of the road as distances along it, m. */
+export interface Stretch { startDist: number; endDist: number }
 
 /** One bend of the line: where it starts and ends (indices), which way it turns, how tight. */
 export interface Bend { start: number; end: number; apex: number; turn: number; radius: number }
@@ -83,7 +89,7 @@ const isOff = (line: Point[], x: number, y: number, roomM: number): boolean => l
  * @param decks the deck stretches
  * @returns what is left of it, in order (those under 3 m dropped)
  */
-function keptSpans(span: [number, number], decks: { startDist: number; endDist: number }[]):
+function keptSpans(span: [number, number], decks: Stretch[]):
   [number, number][] {
   let parts: [number, number][] = [span];
   for (const deck of decks) {
@@ -100,10 +106,12 @@ function keptSpans(span: [number, number], decks: { startDist: number; endDist: 
  * @param step m between points
  * @param startIndex the point the start line is at
  * @param decks the road's stretches on a deck, as distances (no kerb runs over one)
+ * @param railed the road's stretches with a rail on each side (left, right), as distances: a
+ *   kerb on a side ends where a rail on that side begins, as at a deck
  * @returns the kerbs, cones, boards and the gantry
  */
 export function dressTrack(line: Point[], step: number, startIndex: number,
-  decks: { startDist: number; endDist: number }[] = []): TrackDress {
+  decks: Stretch[] = [], railed: [Stretch[], Stretch[]] = [[], []]): TrackDress {
   const count = line.length, bends = bendsOf(line, step);
   // the road's own distance is the sum of its chords (a little under `step` on a curve)
   const chord: number[] = [0];
@@ -117,7 +125,8 @@ export function dressTrack(line: Point[], step: number, startIndex: number,
     return [-(toY - fromY) / length, (toX - fromX) / length];
   };
   const kerbs = bends.flatMap((bend): CurvedKerb[] => keptSpans(
-    [Math.max(0, chord[bend.start] - KERB_PAD_M), chord[bend.end] + KERB_PAD_M], decks)
+    [Math.max(0, chord[bend.start] - KERB_PAD_M), chord[bend.end] + KERB_PAD_M],
+    [...decks, ...railed[bend.turn > 0 ? 0 : 1]])
     .map(([startDist, endDist]) => ({ side: bend.turn > 0 ? 'left' : 'right', startDist, endDist,
       width: KERB_WIDE_M, h: KERB_HIGH_M })));
   const stacks: Cone[] = [], boards: Board[] = [];

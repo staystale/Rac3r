@@ -6,7 +6,8 @@
 // none of that near. Everywhere else the verge is the lawn. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
 import { DITCH, RING } from './carstlemoat.ts';
-import { bendsOf } from './carstledress.ts';
+import { STACK_OUT_M, bendsOf } from './carstledress.ts';
+import { nearTrap, outlineZone } from '../../venueedge.ts';
 import type { Bend } from './carstledress.ts';
 import type { Crossing } from './carstlemoat.ts';
 import type { Barrier, Paint, Point, Prop, Zone } from '../../types.ts';
@@ -20,11 +21,20 @@ const STRAIGHT_REACH_M = 8, BEND_REACH_K = 0.6, BEND_REACH_PLUS_M = 12, BEND_REA
 // a rail run: joins gaps up to this many points, is at least this many points, reaches this many
 // points past each end; a deck's rectangle is left clear by this much
 const JOIN_POINTS = 6, MIN_POINTS = 5, PAD_POINTS = 3, DECK_CLEAR_M = 0.6;
-// gravel: the verge of lawn then the trap, m; a patch's length along the road; the bend radius a
-// trap serves (a bend tighter than this and the lawn outside it is free)
 // m: a deck's rail stands this far off the road's middle (inside the beams, 5.3 m out)
 const DECK_RAIL_M = 5.0;
-const VERGE_M = 1.5, TRAP_M = 4, PATCH_M = 9.5, PATCH_EVERY_M = 6, TRAP_RADIUS_M = 45;
+// m: the bend radius a trap serves (a bend tighter than this and the lawn outside it is free)
+const TRAP_RADIUS_M = 45;
+// m: the gravel starts this far past the road's edge (negative: tucked under the painted edge
+// line, the road is drawn and drives on top) and is at most this deep; its outer edge stands no
+// further than this from the road's middle (a metre before the bend's tyre stacks)
+const TRAP_IN_M = -0.2, TRAP_DEPTH_M = 6.5, TRAP_MIN_DEPTH_M = 1.2;
+const TRAP_OUT_M = STACK_OUT_M - 1;
+// points: the depth eases in and out over this share of the bend, at most this many points; the
+// shortest run that is a trap; road points this near along the road are the trap's own road
+const TRAP_RAMP_K = 0.35, TRAP_RAMP_PTS = 8, TRAP_MIN_PTS = 5, TRAP_OWN_PTS = 30;
+// points: a trap runs on this far past each end of its bend
+const TRAP_EXTEND_PTS = 2;
 
 /**
  * How far a place is from the ring's middle line (the water's), either side.
@@ -183,9 +193,55 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
   return { rails, railed };
 }
 
+/** The point a distance off the road beside one road point (+1 left of the way it runs). */
+function edgePoint(line: Point[], here: number, side: number, awayM: number): Point {
+  const count = line.length;
+  return sideLine([line[(here + count - 1) % count], line[here], line[(here + 1) % count]], side,
+    awayM)[1];
+}
+
 /**
- * The gravel traps: on the outside of each bend that has no rail there, a verge of lawn and then
- * a strip of gravel, in patches along it, kept off the castle, the moat and the road.
+ * The depth of the trap beside one road point, m past its inner edge: the full depth in the
+ * bend's middle, easing to nothing at its two ends (as the finished circuits' traps do), then
+ * cut back until the whole width is clear of stone, the moat, the castle's ring and any other
+ * stretch of road.
+ * @param line the road's closed centre line
+ * @param bend the bend
+ * @param i the road point's index
+ * @param side which side of the road (+1 left)
+ * @param hard the test for stone and moat
+ * @returns the depth, m (0: no trap here)
+ */
+function trapDepthAt(line: Point[], bend: Bend, i: number, side: number,
+  hard: (atX: number, atY: number) => boolean): number {
+  const count = line.length, here = (i + count) % count;
+  const ramp = Math.min(TRAP_RAMP_PTS, Math.round((bend.end - bend.start) * TRAP_RAMP_K));
+  const edgeK = Math.min(i - bend.start, bend.end - i) / Math.max(ramp, 1);
+  const ease = edgeK >= 1 ? 1 : Math.sin(Math.max(edgeK, 0) * Math.PI / 2);
+  let depth = Math.min(TRAP_DEPTH_M, TRAP_OUT_M - ROAD_HALF_M - TRAP_IN_M) * ease;
+  const lean = (away: number): Point => edgePoint(line, here, side, away);
+  const clear = (away: number): boolean => {
+    const [x, y] = lean(away);
+    if (Math.abs(x) < RING.halfX + 8 && y > RING.north - 8 && y < RING.south + 8) return false;
+    if (hard(x, y)) return false;
+    return line.every(([roadX, roadY], j) => {
+      const apart = Math.min(Math.abs(j - here), count - Math.abs(j - here));
+      return apart < TRAP_OWN_PTS || Math.hypot(roadX - x, roadY - y) >= ROAD_HALF_M + 0.6;
+    });
+  };
+  while (depth > TRAP_MIN_DEPTH_M) {
+    const inner = ROAD_HALF_M + TRAP_IN_M;
+    if ([inner, inner + depth / 2, inner + depth, inner + depth + 1].every(clear)) return depth;
+    depth -= 0.5;
+  }
+  return 0;
+}
+
+/**
+ * The gravel traps: on the outside of each bend that has no rail there, ONE outlined patch (as the
+ * finished circuits' traps are) that starts just off the road's edge, follows the bend, is deepest
+ * in its middle and eases to nothing at both ends, kept off the castle, the moat, the other
+ * stretches of road and the tyre stacks behind it. A scrap too short to be a trap is left out.
  * @param line the road's closed centre line
  * @param step m between points
  * @param railed from railsFor: which road points have a rail on a side
@@ -196,35 +252,40 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
 export function trapsFor(line: Point[], step: number, railed: boolean[][], stone: Prop[],
   crossings: Crossing[]): Zone[] {
   const zones: Zone[] = [], count = line.length;
-  const patchEvery = Math.max(1, Math.round(PATCH_EVERY_M / step));
-  const away = ROAD_HALF_M + VERGE_M + TRAP_M / 2;
-  const bends: Bend[] = bendsOf(line, step).filter((bend) => bend.radius < TRAP_RADIUS_M);
+  const hard = (atX: number, atY: number) => isHard(stone, crossings, atX, atY);
+  const bends: Bend[] = bendsOf(line, step).filter((bend) => bend.radius < TRAP_RADIUS_M)
+    .map((bend) => ({ ...bend, start: bend.start - TRAP_EXTEND_PTS,
+      end: bend.end + TRAP_EXTEND_PTS }));
   for (const bend of bends) {
     const side = bend.turn > 0 ? -1 : 1, sideIndex = side === 1 ? 0 : 1;
-    for (let i = bend.start; i <= bend.end; i += patchEvery) {
-      const here = i % count;
-      if (railed[sideIndex][here]) continue;
-      const [x, y] = sideLine(line, side, away)[here];
-      const [aheadX, aheadY] = line[(here + 1) % count];
-      const [backX, backY] = line[(here + count - 1) % count];
-      const rot = Math.atan2(aheadY - backY, aheadX - backX);
-      const corners: Point[] = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(
-        ([alongK, acrossK]) => [
-          x + Math.cos(rot) * alongK * PATCH_M / 2 - Math.sin(rot) * acrossK * TRAP_M / 2,
-          y + Math.sin(rot) * alongK * PATCH_M / 2 + Math.cos(rot) * acrossK * TRAP_M / 2]);
-      const inside = Math.abs(x) < RING.halfX + 8 && y > RING.north - 8 && y < RING.south + 8;
-      if (inside || corners.some(([cornerX, cornerY]) => isHard(stone, crossings, cornerX, cornerY)
-        || line.some(([roadX, roadY]) => Math.hypot(roadX - cornerX, roadY - cornerY)
-          < ROAD_HALF_M + 0.6))) continue;
-      zones.push({ x, y, w: PATCH_M, h: TRAP_M, surface: SURFACES.gravel, wear: 0, rot });
+    const depths: number[] = [];
+    for (let i = bend.start; i <= bend.end; i++) {
+      depths.push(railed[sideIndex][(i + count) % count] ? 0
+        : trapDepthAt(line, bend, i, side, hard));
+    }
+    const inner = sideLine(line, side, ROAD_HALF_M + TRAP_IN_M);
+    let from = 0;
+    while (from < depths.length) {
+      if (depths[from] <= 0) { from++; continue; }
+      let last = from;
+      while (last + 1 < depths.length && depths[last + 1] > 0) last++;
+      if (last - from + 1 >= TRAP_MIN_PTS) {
+        const run = depths.slice(from, last + 1).map((unused, offset) => (bend.start + from
+          + offset + count) % count);
+        const outer = run.map((here, offset) => edgePoint(line, here, side, ROAD_HALF_M
+          + TRAP_IN_M + depths[from + offset]));
+        zones.push({ ...outlineZone([...run.map((here) => inner[here]), ...outer.reverse()],
+          SURFACES.gravel), wear: 0 });
+      }
+      from = last + 1;
     }
   }
   return zones;
 }
 
 /**
- * Where a lap lamp may stand: not on the castle's stone, in the moat or on a deck, nor on a gravel
- * trap.
+ * Where a lap lamp may stand: not on the castle's stone, in the moat or on a deck, nor on or by a
+ * gravel trap.
  * @param stone the castle's props
  * @param crossings the decks
  * @param traps the gravel traps
@@ -235,8 +296,7 @@ export function lampPlaceOk(stone: Prop[], crossings: Crossing[], traps: Zone[])
   return (atX, atY) => !isHard(stone, crossings, atX, atY)
     && !crossings.some((one) => Math.abs(atX - one.x) < one.halfX + DECK_CLEAR_M
       && Math.abs(atY - one.y) < one.halfY + DECK_CLEAR_M)
-    && !traps.some((trap) => Math.hypot(atX - trap.x, atY - trap.y) < Math.max(trap.w, trap.h) / 2
-      + 1);
+    && !nearTrap(traps, atX, atY, 1);
 }
 
 /**
