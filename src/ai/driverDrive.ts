@@ -305,7 +305,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
     : Math.max(0, Math.min(path.n - 1, pos)));
   let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
   const others = ctx.cars || [];
-  openingCare(drv, car, others, prof, dt);
+  openingCare(drv, car, others, dt);
   const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
   // speeder's most)

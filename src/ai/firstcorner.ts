@@ -8,7 +8,7 @@
 // MEASURED, a 2.5 % cut into the corner cost 0.2 s and bought nothing the behaviour did not.
 import { FIX } from '../core/fixes.ts';
 import type { Drv } from './driverCtx.ts';
-import type { AiCar, SpeedProfile, Traits } from './types.ts';
+import type { AiCar, Traits } from './types.ts';
 
 // the dials' place on the climb (story/ranks.ts RIVAL_RANKS: AMATEUR 0.72, SEMI-PRO 0.85, PRO 1,
 // VETERAN 1.45, EXPERT 1.85) and the value there, straight between: awareness rises to the top,
@@ -22,10 +22,10 @@ const BACK_BY_ALONG: [number, number][] = [[0, 0], [0.72, 0], [0.8, 0.3], [0.9, 
 // PACK_ACROSS_M, and the count that is a full pack; s the pack's reading is smoothed over
 const CLEAR_SHARE = 0.2, PACK_FULL = 3, PACK_SMOOTH_S = 0.6;
 const PACK_AHEAD_M = 22, PACK_BEHIND_M = 12, PACK_ACROSS_M = 7;
-// a corner counts when the plan at its apex is under this share of the lap's quick plan speeds
-// (the 90th percentile) and the road turns at least MIN_TURN_RAD along it: a kink taken flat or a
-// slight bend does not; corners this close are one (a chicane)
-const REAL_SHARE = 0.8, JOIN_M = 60, MIN_TURN_RAD = 0.6;
+// a corner counts when its tightest radius is under REAL_RADIUS_M and the road turns at least
+// MIN_TURN_RAD along it: a sweeper or a kink taken flat does not (the plan caps at 95 m/s, so a
+// speed test calls every sweeper real); corners this close are one (a chicane)
+const REAL_RADIUS_M = 150, JOIN_M = 60, MIN_TURN_RAD = 0.6;
 // m past the last point of a corner the care goes on, and the care's own end in m from the grid
 const EXIT_M = 20, LONGEST_M = 700;
 // the care left through the second corner after an accident was seen
@@ -59,22 +59,6 @@ export function careTraits(along: number | undefined): Partial<Traits> {
 export interface Care { back: number; aware: number }
 const NONE: Care = { back: 0, aware: 0 };
 
-const quickSpeeds = new WeakMap<SpeedProfile, number>();
-
-/**
- * The speed the plan is quick at: its 90th percentile over the lap.
- * @param prof the plan
- * @returns m/s
- */
-function quickSpeed(prof: SpeedProfile): number {
-  let quick = quickSpeeds.get(prof);
-  if (quick === undefined) {
-    quick = Array.from(prof).sort((first, second) => first - second)[Math.floor(prof.length * 0.9)];
-    quickSpeeds.set(prof, quick);
-  }
-  return quick;
-}
-
 /** Where the opening's real corners end, m from the grid. */
 interface Window { oneEnd: number; twoEnd: number }
 
@@ -88,8 +72,8 @@ interface Window { oneEnd: number; twoEnd: number }
 function turnOf(line: Drv['line'], start: number, end: number): number {
   const size = line.n;
   let turn = 0;
-  for (let at = start; at !== end; at = (at + 1) % size) {
-    const delta = line.pts[(at + 1) % size].h - line.pts[at].h;
+  for (let cursor = start; cursor !== end; cursor = (cursor + 1) % size) {
+    const delta = line.pts[(cursor + 1) % size].h - line.pts[cursor].h;
     turn += Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta)));
   }
   return turn;
@@ -98,16 +82,15 @@ function turnOf(line: Drv['line'], start: number, end: number): number {
 /**
  * The real corners ahead of the grid place and where the first two end (a chicane is one).
  * @param drv the driver
- * @param prof its speed plan
  * @param gridIndex the path index it starts from
  * @returns the window
  */
-function windowOf(drv: Drv, prof: SpeedProfile, gridIndex: number): Window {
-  const { line } = drv, size = line.n, spacing = line.sp, quick = quickSpeed(prof);
+function windowOf(drv: Drv, gridIndex: number): Window {
+  const { line } = drv, size = line.n, spacing = line.sp;
   const ahead = (index: number) => ((index - gridIndex + size) % size) * spacing;
   const runs: { begin: number; finish: number; turn: number }[] = [];
   line.corners.forEach((corner, cornerId) => {
-    if (prof[corner.apex] >= REAL_SHARE * quick) return;
+    if (line.pts[corner.apex].R >= REAL_RADIUS_M) return;
     let start = corner.start, end = corner.start;
     while (line.cid[(start - 1 + size) % size] === cornerId) start = (start - 1 + size) % size;
     while (line.cid[(end + 1) % size] === cornerId) end = (end + 1) % size;
@@ -186,17 +169,15 @@ function shareOf(drv: Drv, car: AiCar, others: AiCar[]): number {
  * @param drv the driver (traits careAware / careBack; its state keeps the opening's reading)
  * @param car my car
  * @param others the other cars
- * @param prof my speed plan
  * @param dt the step, s
  * @returns the care (none when it has ended for good)
  */
-export function careStep(drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfile,
-  dt: number): Care {
+export function careStep(drv: Drv, car: AiCar, others: AiCar[], dt: number): Care {
   const { state, traits } = drv;
   if (state.fcDone || (!traits.careAware && !traits.careBack)) return NONE;
   if (state.i === null || state.path !== drv.main) return NONE;
   state.fcFirst ??= state.i;
-  state.fcWin ??= windowOf(drv, prof, state.fcFirst);
+  state.fcWin ??= windowOf(drv, state.fcFirst);
   const share = shareOf(drv, car, others);
   if (share === 0) {
     state.fcDone = true;
@@ -224,6 +205,29 @@ export const backOf = (state: { fcBack?: number }): number => state.fcBack ?? 0;
 /** The awareness a driver has now, 0 when off or ended. */
 export const awareOf = (state: { fcAware?: number }): number => state.fcAware ?? 0;
 
+// at full backing off: m more room beside, m more room across that counts a car as in my way, the
+// share more gap kept behind a car; at full awareness the share more of the way ahead that is read
+const CARE_SIDE_M = 0.5, CARE_CLEAR_M = 0.4, CARE_GAP = 0.5, CARE_LOOK = 0.4;
+
+/**
+ * The room beside more than usual: the start's extra room kept while backing off, and more.
+ * @param state the driver's state
+ * @param startK the start phase left, 0..1
+ * @param startGap the start's extra room, m
+ * @returns m
+ */
+export const careSide = (state: { fcBack?: number }, startK: number, startGap: number): number =>
+  startGap * (Math.max(startK, backOf(state)) - startK) + CARE_SIDE_M * backOf(state);
+
+/** The room across, m, that counts a car as in my way, more while backing off. */
+export const careClear = (state: { fcBack?: number }): number => CARE_CLEAR_M * backOf(state);
+
+/** The factor on the gap kept behind a car, more than 1 while backing off. */
+export const careGap = (state: { fcBack?: number }): number => 1 + CARE_GAP * backOf(state);
+
+/** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
+export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
+
 /**
  * The push of a battle, held back while backing off.
  * @param back the backing off now, 0..1
@@ -238,9 +242,8 @@ export const carePush = (back: number, push: number): number => (back > 0
  * @param drv the driver
  * @param car my car
  * @param others the other cars
- * @param prof my speed plan
  * @param dt the step, s
  * @returns the care, or null with the switch off
  */
-export const openingCare = (drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfile,
-  dt: number): Care | null => (FIX.firstcorner ? careStep(drv, car, others, prof, dt) : null);
+export const openingCare = (drv: Drv, car: AiCar, others: AiCar[], dt: number): Care | null => (
+  FIX.firstcorner ? careStep(drv, car, others, dt) : null);
