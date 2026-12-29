@@ -33,23 +33,20 @@ export const FIX = {
   // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
   // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
   tyrewarmer: atLoad('tyrewarmer'),
-  // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (Sao Paulo) at 1/2 of real
-  // length (4.309 km): the Senna S down to the Juncao, hilly; listed with the F1 circuits
-  // (world/levels/interlagos-venue.ts)
+  // ?interlagos=1: Interlagoon, the Interlagos GP circuit (Sao Paulo) at 1/2 of real length
+  // (4.309 km): Senna S down to the Juncao, hilly; with the F1 circuits (interlagos-venue.ts)
   interlagos: atLoad('interlagos'),
-  // ?imola=1: Imolasses, the Imola Grand Prix circuit (Italy) at 1/2 of real length (4.909 km): the
-  // pit straight, the Tamburello and Villeneuve chicanes, the Tosa hairpin, the climb to Piratella,
-  // the Acque Minerali, the Variante Alta and the drop through Rivazza, hilly, the river Santerno
-  // and the park beside it; listed with the F1 circuits (world/levels/imola-venue.ts)
+  // ?imola=1: Imolasses, the Imola GP circuit (Italy) at 1/2 of real length (4.909 km): pit
+  // straight, Tamburello and Villeneuve chicanes, Tosa, Piratella, Acque Minerali, Variante Alta,
+  // Rivazza, hilly, by the river Santerno; with the F1 circuits (world/levels/imola-venue.ts)
   imola: atLoad('imola'),
   // ?zandvoort=1: Zandvroom, the Circuit Zandvoort Grand Prix circuit (the Netherlands) at 1/2 of
   // real length (4.259 km): Tarzanbocht at the end of the start straight, the banked
   // Hugenholtzbocht and Arie Luyendykbocht, in the dunes; with the F1 circuits (zandvoort-venue.ts)
   zandvoort: atLoad('zandvoort'),
-  // ?montreal=1: Notre-Dam, the Circuit Gilles Villeneuve Grand Prix circuit (Ile Notre-Dame,
-  // Montreal) at 1/2 of real length (4.361 km): the Senna S, the L'Epingle hairpin, the long back
-  // straight beside the rowing basin and the final chicane with the Wall of Champions; listed with
-  // the F1 circuits (world/levels/montreal-venue.ts)
+  // ?montreal=1: Notre-Dam, the Circuit Gilles Villeneuve GP circuit (Ile Notre-Dame, Montreal) at
+  // 1/2 of real length (4.361 km): Senna S, L'Epingle hairpin, the long back straight beside the
+  // rowing basin, the final chicane and Wall of Champions; with the F1 circuits (montreal-venue.ts)
   montreal: atLoad('montreal'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
@@ -797,4 +794,7 @@ export const FIX = {
   firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
   // ?testlimits=1: the Test setup's CLASS and LIMITS rows under VS AI (menu/limitrow.ts)
   testlimits: atLoad('testlimits'),
+  // ?racksbycars=1 (owner 12-29): the flat's and semi's tyre stacks stand by the parked cars
+  // (homes/flat.ts, semi.ts), the cage gone; off, as before
+  racksbycars: atLoad('racksbycars'),
 };

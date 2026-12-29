@@ -5,6 +5,7 @@
 // island where the cars park in rows; the tyre rack stands in a fenced side garden; the lorry
 // pulls in on a hardstanding by the next house. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
+import { FIX } from '../../../core/fixes.ts';
 import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
   lorryPaint, rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
@@ -20,6 +21,8 @@ const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 14;
 const HOUSE = { wideM: 8, deepM: 8.5, y: -31.75 };
 const CAGE = { x0: -38, x1: -23.8, y0: -37, y1: -26.3 };
 const RACK_FIRST: Point = [-36.5, -35.5];
+// ?racksbycars: the rack stands on the island east of the bays, four stacks across
+const RACK_BY: Point = [16.9, -10.5];
 const STAND = { noseX: 33, y: -24.2 };
 
 /** @returns the semis: yours and its other half, then the next pair, each with a chimney */
@@ -54,13 +57,16 @@ function zones(): Zone[] {
     { x: -16, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete, wear: 0.3 },
     { x: -8, y: -23.7, w: 4, h: 7.8, surface: SURFACES.concrete, wear: 0.3 },
     { x: 23.5, y: -23.5, w: 26, h: 7.6, surface: SURFACES.tarmac, wear: 0.3 },
-    { x: -30.9, y: -31.6, w: 16, h: 12.4, surface: SURFACES.concrete, wear: 0.3 },
+    ...(FIX.racksbycars ? [] : [{ x: -30.9, y: -31.6, w: 16, h: 12.4,
+      surface: SURFACES.concrete, wear: 0.3 }]),
   ];
 }
 
 /** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
 function paint(): Paint[] {
-  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y))];
+  const rackBox: Paint[] = FIX.racksbycars ? [{ kind: 'box', x: 19.15, y: -1.5, w: 5.9,
+    h: 19.4, lw: 0.12, tone: 0.8 }] : [];
+  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)), ...rackBox];
 }
 
 /** @returns the real cars standing on the two drives */
@@ -74,13 +80,15 @@ function neighbourBays(): Bay[] {
 function barriers(): Barrier[] {
   const fence = (from: Point, end: Point): Barrier => ({ kind: 'line', col: '#7a5a3a',
     pts: [from, end] });
-  return [...rackCage(CAGE), fence([-24, -45], [46, -45]), fence([-12, -36], [-12, -45]),
-    fence([12, -36], [12, -45]), fence([-24, -36], [-24, -45])];
+  return [...(FIX.racksbycars ? [] : rackCage(CAGE)), fence([-24, -45], [46, -45]),
+    fence([-12, -36], [-12, -45]), fence([12, -36], [12, -45]), fence([-24, -36], [-24, -45])];
 }
 
 /** @returns the lamps: round the head, by the lorry's hardstanding and on the drives */
 function lamps(): Prop[] {
-  return [lampAt(17, -11, [14.5, -11]), lampAt(17, 9, [14.5, 9]), lampAt(-17, -11, [-14.5, -11]),
+  const head = FIX.racksbycars ? [lampAt(22.9, -13.2, [20, -13.2]), lampAt(22.9, 11.4, [20, 11.4])]
+    : [lampAt(17, -11, [14.5, -11]), lampAt(17, 9, [14.5, 9])];
+  return [...head, lampAt(-17, -11, [-14.5, -11]),
     lampAt(-17, 9, [-14.5, 9]), lampAt(3, -22, [3, -19.75]), lampAt(36, -21, [34, -21]),
     lampAt(-20, -21.5, [-20, -19.75])];
 }
@@ -112,6 +120,7 @@ export const semiScene: HomeScene = {
   stand: STAND,
   view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
-  rack: (count) => gridRack(count, RACK_FIRST, 9),
+  rack: (count) => FIX.racksbycars ? gridRack(count, RACK_BY, 4)
+    : gridRack(count, RACK_FIRST, 9),
   traffic: PASSERS.semi,
 };
