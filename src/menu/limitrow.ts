@@ -1,7 +1,7 @@
 // menu/limitrow.ts - ?testlimits: THE TEST SETUP'S RACE LIMITS, under the RIVALS slider while VS AI
 // is on. CLASS: what the rivals drive: MY CAR (all the same as you), MY CLASS or a class picked.
-// LIMITS: the Story card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and DRIVETRAIN, drawn the same
-// and made draggable: the highest level the rivals are built to. SAME AS MY CAR sets them to your
+// LIMITS: the Story card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and DRIVETRAIN, drawn
+// the same and made draggable: the highest level the rivals are built to. SAME AS MY CAR sets them to your
 // levels, NO LIMIT to the top, STOCK back to rivals at stock (the default, until a limit is
 // touched). Your own car's levels show on the bars as on the Story card, a stat over its limit
 // told to come down, with one line saying you can still race. Remembered. The rivals' builds are
