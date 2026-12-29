@@ -5,6 +5,7 @@
 // THE FIGURES ARE PROPOSALS and sit in CHALLENGE_TABLE. Pure: no DOM; node tests it.
 import { RANKS } from './ranks.ts';
 import type { Rank } from './ranks.ts';
+import { FIX } from '../core/fixes.ts';
 import { lookOfRank } from './ranks.ts';
 import { gameDay } from './store.ts';
 import { payoutOf } from './payout.ts';
@@ -13,6 +14,7 @@ import { moveRep } from './repfloor.ts';
 import { bandKeyOf } from './eventladder.ts';
 import { fitsEvent } from './events.ts';
 import { racingClassOf } from '../carclass.ts';
+import { DRIVER_NAMES, STREET_NAMES } from '../drivernames.ts';
 import type { StoryEvent } from './events.ts';
 import type { ChallengeRecord } from './challengesave.ts';
 import type { OwnedCar, StorySave } from './save.ts';
@@ -49,10 +51,9 @@ export const LINES: Record<string, string> = {
   circuit: 'THE PADDOCK IS TALKING ABOUT YOU. NONE OF IT KIND.',
 };
 export const FIRST_LINE = 'PROVE YOURSELF.', GO_WORDS = 'SHOW THEM';
-// the locals' names, dealt by challenge so a place keeps its faces
-const NAMES = ['BIG KEV', 'DEBBIE FROM ACCOUNTS', 'TWO-TONE TREV', 'NAN', 'GAZZA', 'LOUISE',
-  'MR PRITCHARD', 'SHAZ', 'COLIN', 'THE VICAR', 'DAVE (NOT THAT ONE)', 'MAUREEN', 'BAZ', 'TINA',
-  'OLD ERIC', 'SMIFFY', 'KAREN', 'WAYNE', 'PAULINE', 'DEL', 'BRIAN', 'JOANNE', 'NIGEL', 'TRACEY'];
+// the step between names in the drivers' lists: a prime neither list's length is a multiple of, so
+// a type's challenges never share a name
+const NAME_STEP = 37;
 
 /** A challenge: a type, a rank, and what it needs. */
 export interface ChallengeDef {
@@ -60,7 +61,8 @@ export interface ChallengeDef {
   slug: string;   // the type
   typeName: string;
   rank: Rank;
-  openRep: number;
+  openRep: number;   // the rep its field and pay are dealt at (never moved)
+  unlockRep: number;   // the rep it opens at: ?chaltalk spreads these through the type's span
   rivals: number;
   names: string[];
 }
@@ -76,6 +78,23 @@ export function hashOf(text: string): number {
   return hash;
 }
 
+// the least span of a type's challenges, rep (a type that opens late)
+const SPAN_LEAST = 250;
+
+/**
+ * ?chaltalk: where each challenge of a type opens: today's steps (RANK_OPEN) mapped in proportion
+ * onto the type's own span, from the rep its first event opens at to the last step (at least
+ * SPAN_LEAST long), to the next 5.
+ * @param rank the challenge's rank
+ * @param firstRep the rep the type's first event opens at
+ * @returns the rep
+ */
+export function unlockRepOf(rank: Rank, firstRep: number): number {
+  const first = RANK_OPEN.ROOKIE, last = RANK_OPEN.EXPERT;
+  const span = Math.max(SPAN_LEAST, last - firstRep);
+  const mapped = firstRep + (RANK_OPEN[rank] - first) / (last - first) * span;
+  return rank === 'ROOKIE' ? Math.max(first, firstRep) : Math.round(mapped / 5) * 5;
+}
 /**
  * The six challenges of a type, lowest rank first. None opens before the type's first event.
  * @param slug the type's short name ("grass")
@@ -84,14 +103,41 @@ export function hashOf(text: string): number {
  * @returns the challenges
  */
 export function challengesOf(slug: string, typeName: string, firstRep: number): ChallengeDef[] {
+  // (the race drivers' own names; on the street the street racers')
+  const pool = slug === 'street' ? STREET_NAMES : DRIVER_NAMES;
+  let nameAt = hashOf(slug) % pool.length;
+  const nextName = () => {
+    nameAt = (nameAt + NAME_STEP) % pool.length;
+    return pool[nameAt].toUpperCase();
+  };
   return RANK_ORDER.map((rank) => {
     const key = `chal-${slug}-${rank.toLowerCase().replace('-', '')}`, rivals = RIVALS_OF[rank];
-    const start = hashOf(key);
-    const names = Array.from({ length: rivals }, (unused, i) => NAMES[(start + i * 7)
-      % NAMES.length]);
-    return { id: key, slug, typeName, rank, openRep: Math.max(RANK_OPEN[rank], firstRep), rivals,
-      names };
+    const names = Array.from({ length: rivals }, nextName);
+    const openRep = Math.max(RANK_OPEN[rank], firstRep);
+    return { id: key, slug, typeName, rank, openRep, rivals, names,
+      unlockRep: FIX.chaltalk ? unlockRepOf(rank, firstRep) : openRep };
   });
+}
+
+/**
+ * ?chaltalk: a type's list in the order things open: the events in their own order, each
+ * challenge before the first event that opens after it (an event first at an equal rep), the
+ * rest at the end.
+ * @param events the type's events, in their order
+ * @param opensOf the rep an event opens at
+ * @param defs the type's challenges, lowest first
+ * @returns the rows: an event or a challenge
+ */
+export function listOrder<E>(events: readonly E[], opensOf: (event: E) => number,
+  defs: readonly ChallengeDef[]): ({ event: E } | { def: ChallengeDef })[] {
+  const rows: ({ event: E } | { def: ChallengeDef })[] = [], waiting = [...defs];
+  for (const event of events) {
+    while (waiting.length && waiting[0].unlockRep < opensOf(event)) {
+      rows.push({ def: waiting.shift()! });
+    }
+    rows.push({ event });
+  }
+  return [...rows, ...waiting.map((def) => ({ def }))];
 }
 
 /** Where a challenge stands for a save. */
@@ -115,7 +161,9 @@ export const recordOfChallenge = (save: StorySave, key: string): ChallengeRecord
 export function stateOfChallenge(save: StorySave, def: ChallengeDef): ChallengeState {
   const record = recordOfChallenge(save, def.id);
   if (record?.won) return record.day >= gameDay() && gameDay() > 0 ? 'tomorrow' : 'beaten';
-  return save.rep >= def.openRep ? 'open' : 'locked';
+  // (?chaltalk: one tried or beaten stays open for the save, whatever its rep now)
+  if (FIX.chaltalk && record) return 'open';
+  return save.rep >= def.unlockRep ? 'open' : 'locked';
 }
 
 /** What a challenge pays and gives, worked out and nothing changed. */

@@ -293,11 +293,9 @@ export const FIX = {
     && atLoad('allblend'),
   // ?inclass=1 (Story EVENTS): no rival's build is one the player is refused in (legalbuild.ts)
   inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
-  // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
-  // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
-  // late), their aggression and defence rise with rep by event type (most for circuits and
-  // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
-  // (story/rivalmix2.ts); off, nothing changes
+  // ?rivalmix2=1 (needs ?careerramp, ?frontrunners; Story EVENTS; owner 12-26): each event's field
+  // is a mix of rookies, amateurs and pros by rep, aggression and defence by event type, front
+  // runners in folk races too (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
   // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
@@ -652,6 +650,8 @@ export const FIX = {
   // ?challenges=1 (needs ?streetraces; owner 12-28): challenges in every type's list, one a rank,
   // open by rep, each a one-round race of the type (story/challenge.ts, menu/challengecard.ts)
   challenges: atLoad('challenges') && atLoad('streetraces'),
+  // ?chaltalk=1 (needs ?challenges): challenges spread through each list, the challenger talks
+  chaltalk: atLoad('chaltalk') && atLoad('challenges'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

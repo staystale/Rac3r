@@ -6,6 +6,7 @@ import { saveProfile, type Profile } from './profile.ts';
 import { pickOpts, pickedCls } from './buildpick.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { sfx } from '../audiosfx.ts';
+import { DIFF } from '../ai/difficulty.ts';
 import { kindOf, backToTracks, addGenRows } from './tracks.ts';
 import { showGarage } from './garage.ts';
 import { hideMenu } from '../menu.ts';
@@ -35,10 +36,6 @@ const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
   ['superhot', 'VERY HOT'], ['rain', 'RAIN'], ['heavy', 'HEAVY RAIN'], ['snow', 'SNOW']];
 // the season of a month (0 = January): winter Dec-Feb, spring Mar-May, summer Jun-Aug
 const SEASON_OF_MONTH = [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0];
-
-// DIFFICULTY (PLAN.md §4; the centre of the field's spread — aidriver.js)
-export const DIFF = [['MOBILE', 'Mobile game'], ['GAME', 'Game'], ['REALISH', 'Realish'],
-  ['RICH', "Real but you're rich"], ['REAL', 'Real']];
 
 /**
  * Adds one labelled range slider row to the setup panel.

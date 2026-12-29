@@ -10,7 +10,7 @@ import { LEVEL } from '../world/state.ts';
 import { rolling } from '../roll.ts';
 import { rankAt } from '../story/ranks.ts';
 import { climbOfSkill } from '../story/careerramp.ts';
-import { DIFF } from '../menu/setup.ts';
+import { DIFF } from '../ai/difficulty.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { armRaceRecord, isRacePending, markRacePosted, raceEvents, raceRecs, raceSerial, recOf,

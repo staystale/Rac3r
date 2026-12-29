@@ -3,7 +3,7 @@
 // posted once at each race end. Read-only: it only reads the game's state.
 import { game, shared } from '../game/state.ts';
 import { LEVEL } from '../world/state.ts';
-import { DIFF } from '../menu/setup.ts';
+import { DIFF } from '../ai/difficulty.ts';
 import type { ResultsFlow, ResultRow } from '../menu/menutypes.ts';
 import { raceInfo } from './reportrace.ts';
 
