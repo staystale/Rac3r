@@ -1,4 +1,4 @@
-// tools/thumbart/scenes/carstle.mjs - THE CARSTLE (?carstle, the home's own track in Test mode): the
+// tools/thumbart/scenes/carstle.mjs - THE CARSTLE (?carstle, its own track in Test mode): the
 // grey stone wall with its two round towers and the gatehouse, the moat in front, the wooden
 // bridge to the gate, the lawn, and the road in front. 96 x 60 px, drawn in the game's own stone
 // and wood colours (render/props/estate.ts) in the circuits' hand. One picture for the three
