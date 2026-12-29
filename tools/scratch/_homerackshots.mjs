@@ -34,7 +34,7 @@ for (const id of IDS) for (const on of (id === 'caravan' ? [0] : process.env.ONL
       localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 13 * 3600));
     }, storeOf(cars, sets));
     const page = await context.newPage();
-    page.setDefaultTimeout(120000);
+    page.setDefaultTimeout(300000);
     page.on('pageerror', (err) => errors.push(`${id}: ${err}`));
     const shown = id === 'caravan' ? '' : `&homeshow=${id}`;
     await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1`
