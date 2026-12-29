@@ -64,6 +64,30 @@ let active = 0;
 
 onAudioReset(() => { live = null; active = 0; });
 
+// a level meter on the home bus, for the tools (tapHomeSounds(true) before a home starts)
+let isTapped = false, tapSum = 0, tapCount = 0;
+
+/**
+ * TOOLS ONLY: puts a level meter on the home sounds' own bus (read with homeTapLevel).
+ * @param on true to meter the next home that starts
+ */
+export function tapHomeSounds(on: boolean): void {
+  isTapped = on;
+  tapSum = 0;
+  tapCount = 0;
+}
+
+/**
+ * TOOLS ONLY: the metered level since the last call.
+ * @returns the unweighted RMS, dBFS (-Infinity: nothing)
+ */
+export function homeTapLevel(): number {
+  const level = tapCount ? 10 * Math.log10(tapSum / tapCount) : -Infinity;
+  tapSum = 0;
+  tapCount = 0;
+  return level;
+}
+
 /** Fetches the table (once). */
 function loadData(): void {
   dataState = 'loading';
@@ -292,6 +316,18 @@ function startLive(ctx: AudioContext, out: AudioNode, home: string): Live {
   const master = ctx.createGain();
   master.gain.value = 0;
   master.connect(out);
+  if (isTapped) {
+    const meter = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain();
+    mute.gain.value = 0;
+    master.connect(meter);
+    meter.connect(mute);
+    mute.connect(ctx.destination);
+    meter.onaudioprocess = (event) => {
+      const input = event.inputBuffer.getChannelData(0);
+      for (let i = 0; i < input.length; i++) tapSum += input[i] * input[i];
+      tapCount += input.length;
+    };
+  }
   // (decoded at 22.05 kHz, the files' own rate: half the memory of the context's 44.1 or 48 kHz)
   let decoder: BaseAudioContext = ctx;
   try { decoder = new OfflineAudioContext(1, 1, 22050); } catch { /* (the context's own rate) */ }

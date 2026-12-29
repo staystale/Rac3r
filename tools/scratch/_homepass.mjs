@@ -112,7 +112,7 @@ for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
   if (process.env.FLATY) {
     await context.route('**/homes/flat.ts*', async (route) => {
       const res = await route.fetch();
-      const body = (await res.text()).replace(/(VIEW_BY_RACK = \{ x: 14\.5, y: )[-0-9.]+/,
+      const body = (await res.text()).replace(/(VIEW_BY_RACK = \{ x: 14\.5, y: )[^,]+/,
         `$1${process.env.FLATY}`);
       await route.fulfill({ response: res, body });
     });

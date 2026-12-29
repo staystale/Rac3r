@@ -12,7 +12,7 @@ import { playLiquid, updateLeaks, flushLiquids, LIQUID_LOG, LEAK_LEVELS }
   from './audioliquid.ts';
 import type { LeakEvent, LiquidEvent } from './audioliquid.ts';
 import { noteReportSound } from './reportsound.ts';
-import { homeSoundDebug, updateHomeSounds } from './audiohomes.ts';
+import { homeSoundDebug, homeTapLevel, tapHomeSounds, updateHomeSounds } from './audiohomes.ts';
 import type { HomeSoundFrame } from './audiohomes.ts';
 import { buildSirens, countSounding, silenceSirens, updateSirenVoices }
   from './audiosiren.ts';
@@ -691,6 +691,8 @@ export function createAudio(enabled: boolean = true) {
     // the home sounds (game/homesounds.ts), and what they are doing (tools)
     homeSounds: (frame: HomeSoundFrame) => updateHomes(state, frame),
     get homeSoundDebug() { return homeSoundDebug(); },
+    tapHomeSounds: (on: boolean) => tapHomeSounds(on),
+    get homeTapLevel() { return homeTapLevel(); },
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),
     aiSqueals: (frame: EngineFrame) => updateAiSquealVoices(state, frame),
