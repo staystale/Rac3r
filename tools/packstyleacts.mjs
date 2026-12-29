@@ -68,9 +68,14 @@ if (!isAlone) {
     if (base[i][0] === Math.min(...near) && Math.max(...wide) - base[i][0] >= 4
       && (!corners.length || i - corners[corners.length - 1] > 12)) corners.push(i);
   }
+  // the braking zone before an apex: the last braked bin within 70 m before it, walked back while
+  // braking goes on (a one-bin gap allowed); the distance is from its first bin to the apex
   const brakingOf = (profile, apex) => {
-    let start = apex;
-    for (let j = apex; j > apex - 30 && j >= 0; j--) {
+    let end = -1;
+    for (let j = apex; j > apex - 14 && j >= 0; j--) if ((profile[j]?.[1] ?? 0) >= 0.3) { end = j; break; }
+    if (end < 0) return 0;
+    let start = end;
+    for (let j = end; j >= 0; j--) {
       if ((profile[j]?.[1] ?? 0) >= 0.3) start = j; else if (start - j > 1) break;
     }
     return (apex - start) * 5;
