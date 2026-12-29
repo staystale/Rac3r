@@ -9,7 +9,8 @@ import { execFile } from 'node:child_process';
 const env = process.env;
 const level = env.LEVEL || 'sst-brands-indy', car = env.CAR || 'hatch-rwd', n = env.N || '6';
 const laps = env.LAPS || '3', diff = env.DIFF || '2', seeds = (env.SEEDS || '7,3,11,5').split(',');
-const styles = ['', ...(env.STYLES || '').split(';').filter(Boolean)];
+// NONONE=1: leave the plain run out (the runs are repeatable: a later job reuses the first one's)
+const styles = [...(env.NONONE ? [] : ['']), ...(env.STYLES || '').split(';').filter(Boolean)];
 const parallel = +(env.PARALLEL || 2);
 const run = (style, seed) => new Promise((done) => execFile('node', ['tools/aifieldcheck.mjs',
   level, car, diff, n, seed, laps], { maxBuffer: 1e7, env: { ...env, PSTYLE: style } },
