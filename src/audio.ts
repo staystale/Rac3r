@@ -691,7 +691,7 @@ export function createAudio(enabled: boolean = true) {
     // the home sounds (game/homesounds.ts), and what they are doing (tools)
     homeSounds: (frame: HomeSoundFrame) => updateHomes(state, frame),
     get homeSoundDebug() { return homeSoundDebug(); },
-    tapHomeSounds: (on: boolean) => tapHomeSounds(on),
+    tapHomeSounds: (isOn: boolean) => tapHomeSounds(isOn),
     get homeTapLevel() { return homeTapLevel(); },
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
     aiEngines: (frame: EngineFrame) => updateAiEngineVoices(state, frame),

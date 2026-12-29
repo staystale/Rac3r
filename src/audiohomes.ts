@@ -69,10 +69,10 @@ let isTapped = false, tapSum = 0, tapCount = 0;
 
 /**
  * TOOLS ONLY: puts a level meter on the home sounds' own bus (read with homeTapLevel).
- * @param on true to meter the next home that starts
+ * @param isOn true to meter the next home that starts
  */
-export function tapHomeSounds(on: boolean): void {
-  isTapped = on;
+export function tapHomeSounds(isOn: boolean): void {
+  isTapped = isOn;
   tapSum = 0;
   tapCount = 0;
 }
