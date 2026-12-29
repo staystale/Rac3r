@@ -120,7 +120,7 @@ function traceSample(f, q, now) {
   let ahead = 99;
   for (const o of field) { if (o === f) continue; const dx = o.car.x - c.x, dy = o.car.y - c.y, fwd = dx * cosH + dy * sinH, across = Math.abs(-dx * sinH + dy * cosH); if (fwd > 0 && across < 3) ahead = Math.min(ahead, fwd - 4.5); }
   const u = f.lastU || {};
-  ring.push({ t: +now.toFixed(1), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), vPlan: +(st.vPlan ?? NaN).toFixed(1), vT: +Math.min(99, st.vT).toFixed(1), road: +((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1), line: pt ? +Math.hypot(pt.x - c.x, pt.y - c.y).toFixed(1) : null, brake: +(u.brake || 0).toFixed(2), thr: +(u.throttle || 0).toFixed(2), ahead: +ahead.toFixed(0), grip: +tyreGrip(c.tyreT.reduce((a, b) => a + b, 0) / 4, c.spec).toFixed(3) });
+  ring.push({ t: +now.toFixed(1), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), vPlan: +(st.vPlan ?? NaN).toFixed(1), vT: +Math.min(99, st.vT).toFixed(1), road: +((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1), line: pt ? +Math.hypot(pt.x - c.x, pt.y - c.y).toFixed(1) : null, brake: +(u.brake || 0).toFixed(2), thr: +(u.throttle || 0).toFixed(2), ahead: +ahead.toFixed(0), grip: +tyreGrip(c.tyreT.reduce((a, b) => a + b, 0) / 4, c.spec).toFixed(3), lock: (c.t.lockedF ? 'F' : '') + (c.t.lockedR ? 'R' : ''), cap: +(st.lockCap ?? 1).toFixed(2), sF: +(c.t.slipF || 0).toFixed(2), sR: +(c.t.slipR || 0).toFixed(2), tyre: +(c.tyreT.reduce((a, b) => a + b, 0) / 4).toFixed(0) });
   if (ring.length > 25) ring.shift();
 }
 /** TRACE: a car leaving the road in the opening: its last second and what it was doing. */

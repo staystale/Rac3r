@@ -148,6 +148,11 @@ function printTraces(list, runs) {
       + ', tyre grip ' + fix(mean(overs.map((one) => one.grip)), 3));
   }
   if (process.env.TRACELIST) for (const one of offs) console.log('  ' + [one.job.seed, one.car, 'pt ' + one.point, 't ' + one.t, 'p ' + one.prog, flag(one), 'touch ' + one.touchAgo, 'v ' + one.v, 'plan ' + one.vPlan, 'over ' + one.tooFast, 'line ' + one.lineMax, 'back ' + one.back, 'aw ' + one.aware, 'grip ' + one.grip, 'pg ' + fix(one.planGrip, 2)].join(' | '));
+  // TRACEROWS=n: the last 1.6 s of the first n leavings (every 0.1 s: speed, plan, brake, lock, slips)
+  for (const one of offs.slice(0, +(process.env.TRACEROWS || 0))) {
+    console.log('  EVENT ' + [one.job.seed, one.car, 't ' + one.t, flag(one)].join(' | '));
+    for (const row of one.row) console.log('    ' + JSON.stringify(row));
+  }
   const rolls = list.filter((each) => each.kind === 'ROLL');
   console.log('ROLLS ' + rolls.length + ' in ' + races + ' races');
   for (const roll of rolls) console.log('  ' + JSON.stringify({ ...roll, job: roll.job.seed }));
