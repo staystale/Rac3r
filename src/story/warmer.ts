@@ -29,7 +29,7 @@ export const HEATS: readonly Heat[] = [{ name: 'COOL', celsius: WARMER_HEATS[0] 
 export const WARMER = { price: 1200, rep: 200, lowRep: 100, circuitRep: 30, eventRep: 900,
   rivalFromRep: 100 };
 
-/** The heat a new warmer is set to: the middle one. */
+/** The heat a new warmer is set to when none suits: the middle one. */
 export const FIRST_HEAT = HEATS[1].celsius;
 
 /** The event kinds whose rep counts as circuit rep (story/repbykind.ts). */
@@ -76,14 +76,15 @@ export const lockWords = (): string => `NEEDS REP ${WARMER.rep}, OR ${WARMER.low
   + `AND ${WARMER.circuitRep} FROM CIRCUITS`;
 
 /**
- * Buys the warmer: the price leaves the money through the bank, the warmer is set WARM.
+ * Buys the warmer: the price leaves the money through the bank, the warmer is set to a heat.
  * @param save the save, changed in place
+ * @param heat the heat it starts at (the one that suits the tyres on the car; none: WARM)
  * @returns bought (false: not for sale, or too dear)
  */
-export function buyWarmer(save: StorySave): boolean {
+export function buyWarmer(save: StorySave, heat = FIRST_HEAT): boolean {
   if (warmerStateOf(save) !== 'sale' || save.money < WARMER.price) return false;
   moveMoney(save, 'Tyre warmer', -WARMER.price);
-  save.warmer = FIRST_HEAT;
+  save.warmer = WARMER_HEATS.includes(heat) ? heat : FIRST_HEAT;
   return true;
 }
 

@@ -17,19 +17,25 @@ import type { GameCar } from './state.ts';
 import type { Rank } from '../story/ranks.ts';
 import type { StoryEvent } from '../story/events.ts';
 
-// Test mode's WARMERS row: every car of the grid has a warmer (the setup's choice, kept there)
-let testGrid = false;
+// Test mode's WARMERS row: the page's LAUNCH arms it (shared.warmArm), the launch keeps it for
+// its race (shared.warmRace); a later launch from elsewhere does not have it
+let rowIsOn = false;
 
 /**
  * Sets Test mode's WARMERS row.
- * @param isOn true: every car of the grid starts on a warmer
+ * @param isOn true: the race launched from the setup starts every car on a warmer
  */
 export const setTestWarmers = (isOn: boolean): void => {
-  testGrid = isOn;
+  rowIsOn = isOn;
 };
 
 /** @returns Test mode's WARMERS row is ON */
-export const testWarmersOn = (): boolean => testGrid;
+export const testWarmersOn = (): boolean => rowIsOn;
+
+/** The LAUNCH of the Test setup was pressed: its race has the row's choice. */
+export const armTestWarmers = (): void => {
+  shared.warmArm = rowIsOn;
+};
 
 // the words the ranks have without ?ranklooks (rivallooks.ts RivalType)
 const RANK_OF_TYPE: Record<string, Rank> = { rookie: 'ROOKIE', amateur: 'AMATEUR', pro: 'PRO' };
@@ -92,6 +98,8 @@ function yourHeat(event: StoryEvent | undefined): number | undefined {
  */
 export function warmTheGrid(): void {
   if (!FIX.tyrewarmer || game.openTrack) return;
+  const testGrid = !!shared.warmRace;
+  shared.warmArm = false;
   const run = storyRunNow(), hasGrid = game.ai.length > 0 || !!game.aiDone?.length;
   if (run ? !hasGrid : !testGrid) return;
   const event = eventNow(), you = run ? yourHeat(event) : suitingHeat(game.car.spec);

@@ -117,3 +117,34 @@ for (const [dayName, dayC] of DAYS) {
     console.log(`${dayName.padEnd(8)} start ${heat} C | ${seen.join(' / ')} C`);
   }
 }
+
+// D. WHAT EACH HEAT GIVES at the green and after 30 s of racing: the least of the four tyres' grip
+// factor, for a road, a wet, a semi-slick, a track slick and a race-medium tyre. The car waits
+// GRID_S seconds on the grid (brake held), then the scripted lap driver races.
+const GRID_S = 4, RACE_S = 30;
+console.log(`\nD. LEAST TYRE GRIP FACTOR at the green (${GRID_S} s on the grid) / after ${RACE_S} s of`
+  + ' racing, per start heat');
+for (const tyreId of ['pre-spun', 'kum-wet', 'semi-slick', 'gt3-slick', 'p-medium']) {
+  for (const [dayName, dayC] of DAYS) {
+    const cells = HEATS.map((heat) => {
+      WEATHER.tempC = dayC;
+      WEATHER.trackC = dayC;
+      const car = makeCar(carId);
+      fitWindow(car.spec, tyreId);
+      reset(car, L.LEVEL.spawn.x, L.LEVEL.spawn.y, L.LEVEL.spawn.heading);
+      car.tyreT = [heat, heat, heat, heat];
+      const driver = createAutoDriver(subtrack);
+      const least = () => Math.min(...car.tyreT.map((temp) => tyreGrip(temp, car.spec)));
+      let atGreen = 0;
+      for (let time = 0; time < GRID_S + RACE_S; time += PHYSICS_STEP_SECONDS) {
+        L.applyGround(car, PHYSICS_STEP_SECONDS);
+        const held = time < GRID_S;
+        step(car, held ? { steer: 0, throttle: 0, brake: 1, handbrake: false }
+          : driver.drive(car), PHYSICS_STEP_SECONDS);
+        if (held) atGreen = least();
+      }
+      return `${atGreen.toFixed(3)} / ${least().toFixed(3)}`;
+    });
+    console.log(`${tyreId.padEnd(11)} ${dayName.padEnd(8)} | COOL ${cells[0]} | WARM ${cells[1]} | HOT ${cells[2]}`);
+  }
+}

@@ -48,6 +48,7 @@ export function paintWarmer(menu: Menu, host: HTMLElement,
   host.style.cssText = 'margin:0 0 10px;padding:6px 8px;border:2px solid #444856';
   const head = addElement(host, 'div', 'TYRE WARMER', 'sub');
   head.style.cssText += ';opacity:1;letter-spacing:.1em;color:' + MENU_COL.accent;
+  addElement(host, 'div', 'START RACES ON WARM TYRES', 'sub');
   if (state === 'locked') {
     addElement(host, 'div', lockWords(), 'sub');
     return;
@@ -56,7 +57,7 @@ export function paintWarmer(menu: Menu, host: HTMLElement,
     const isDear = WARMER.price > save.money;
     const buy = addButton(menu, host, isDear ? `${pounds(WARMER.price)} · TOO DEAR`
       : `BUY ${pounds(WARMER.price)} ▶`, () => {
-      if (buyWarmer(save)) done(repaint);
+      if (buyWarmer(save, suitedBy(save, carId).celsius)) done(repaint);
     }, '', isDear);
     buy.style.minHeight = TAP_PX + 'px';
     return;
