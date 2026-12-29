@@ -62,11 +62,12 @@ export function paintWarmer(menu: Menu, host: HTMLElement,
     return;
   }
   const row = addElement(host, 'div', '', 'row');
+  row.style.flexWrap = 'nowrap';
   for (const heat of HEATS) {
-    const button = addButton(menu, row, `${heat.name} ${heat.celsius}°`, () => {
+    const button = addButton(menu, row, `${heat.name}<br>${heat.celsius}°`, () => {
       if (setWarmerHeat(save, heat.celsius)) done(repaint);
     }, save.warmer === heat.celsius ? 'on' : '');
-    button.style.cssText += `;min-height:${TAP_PX}px;flex:1`;
+    button.style.cssText += `;min-height:${TAP_PX}px;flex:1;padding:4px 2px;min-width:0`;
   }
   const suit = suitedBy(save, carId);
   addElement(host, 'div', `${suit.name} SUITS YOUR TYRES`, 'sub');
