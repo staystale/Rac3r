@@ -2,7 +2,8 @@
 // buttons at least 44 px, no clipped or overlapping words, nothing outside its band, the scene
 // band taller than the old screen's; FIT, SELL and the tyre warmer move the save correctly; the
 // event card's TYRES comes back to the card. Run it on the PC (a browser job):
-//   node tools/tysimplecheck.mjs [state,state]     exit code 1 on any failure
+//   node tools/tysimplecheck.mjs [state,state | flows | card]     exit code 1 on any failure
+// (a page load takes minutes there: run a few states, then flows, then card, each as its own job)
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { STATES, openPage, pickTyre, queryOf, tap, toCard, toRack, toTestTyres }
   from './lib/tyrecases.mjs';
@@ -143,11 +144,9 @@ async function card() {
 }
 
 try {
-  await looks();
-  if (!only) {
-    await flows();
-    await card();
-  }
+  if (!only || only.some((each) => LOOKS.includes(each))) await looks();
+  if (!only || only.includes('flows')) await flows();
+  if (!only || only.includes('card')) await card();
   check('no page errors', !env.errors.length, env.errors.join(' | '));
 } finally {
   await env.browser.close();

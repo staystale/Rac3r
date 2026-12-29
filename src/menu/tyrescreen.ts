@@ -236,7 +236,8 @@ function drawFloor(screen: Screen): void {
 function paintFloor(screen: Screen, list: TyreEntry[], isForced: boolean): void {
   const entry = list[screen.index], isSimple = FIX.tyresimple;
   const page = Math.floor(screen.index / FLOOR_PAGE) * FLOOR_PAGE;
-  const cars = floorCarsOf(screen), liftKey = screen.mode + ',' + screen.index + (entry?.tyre ?? '');
+  const cars = floorCarsOf(screen);
+  const liftKey = screen.mode + ',' + screen.index + (entry?.tyre ?? '');
   if (isSimple && screen.lift.key !== liftKey) {
     screen.lift = { key: liftKey, startMs: performance.now() + flickerLengthMs() };
   }
@@ -390,7 +391,8 @@ export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
   menu.openedAt = performance.now();
   menu.root.innerHTML = '';
   const save = options.mode !== 'test' ? storyStore().save : null;
-  const floorCanvas = options.mode === 'test' || isFloorHome() ? addElement(menu.root, 'canvas', '', 'tfloor') as
+  const isFloor = options.mode === 'test' || isFloorHome();
+  const floorCanvas = isFloor ? addElement(menu.root, 'canvas', '', 'tfloor') as
     HTMLCanvasElement : null;
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');

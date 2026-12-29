@@ -2,8 +2,9 @@
 // the car, drawn with its own sprite (menu.api.carSprite), and the tyres in a row, each the game's
 // own tyre stack sprite (render/tyresprite.ts) with its brand strip and tread; eight to a page.
 // A tap on a stack picks it (the canvas hit-tests: nothing is laid over the stacks).
-// ?tyresimple: the floor may stand several cars (the Story floor of the bigger homes) and shows the
-// picked car with its lights and exhaust and the picked stack raised and turning (menu/tyrefloorfx.ts).
+// ?tyresimple: the floor may stand several cars (the Story floor of the bigger homes) and shows
+// the picked car with its lights and exhaust and the picked stack raised and turning
+// (menu/tyrefloorfx.ts).
 import { trackCanvas } from '../core/memorybudget.ts';
 import { tyreOf } from '../cars.ts';
 import { stackLook } from '../game/hubrack.ts';
