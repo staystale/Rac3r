@@ -4,7 +4,7 @@
 // rest. Same seeds with and without OWNLIMITS=1.
 //   node tools/scratch/n46-fields.mjs EVENT,EVENT [REP]
 import { LINK_NAMES } from './n28-link.mjs';
-for (const name of [...LINK_NAMES, 'inclass', 'earlyevents', 'mixrounds', 'fieldblend', 'allblend', 'clearcards', 'clearlimits', 'statlimits']) process.env[name.toUpperCase()] = '1';
+for (const name of [...LINK_NAMES, 'inclass', 'earlyevents', 'mixrounds', 'fieldblend', 'allblend', 'clearcards', 'clearlimits', 'statlimits', ...(process.env.OWNLIMITS ? ['onecard', 'ownlimits'] : [])]) process.env[name.toUpperCase()] = '1';
 const { EVENTS, poolOf } = await import('../../src/story/events.ts');
 const { stockLevels } = await import('../../src/carlevels.ts');
 const { roadIdOf } = await import('../../src/raceversions.ts');
