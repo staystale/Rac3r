@@ -4,7 +4,7 @@
 //   OWNLIMITS=1 node tools/scratch/n46-solo.mjs EVENT,EVENT      env: CONC (4), MAX_S
 import { spawn } from 'node:child_process';
 import { LINK_NAMES } from './n28-link.mjs';
-for (const name of [...LINK_NAMES, 'earlyevents', 'mixrounds', 'fieldblend', 'allblend']) process.env[name.toUpperCase()] = '1';
+for (const name of [...LINK_NAMES, 'earlyevents', 'mixrounds', 'fieldblend', 'allblend', 'inclass', 'clearcards', 'clearlimits', 'statlimits', 'onecard', 'ownlimits']) process.env[name.toUpperCase()] = '1';
 const { EVENTS, poolOf, carLimitOf, limitOf } = await import('../../src/story/events.ts');
 const { groundOf, paceFigure, partsWorth } = await import('../../src/story/carpace.ts');
 const { roadIdOf } = await import('../../src/raceversions.ts');
