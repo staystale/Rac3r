@@ -1,6 +1,6 @@
 // _testlimitshots.mjs - ?testlimits: pictures of the Test setup (TEST MODE, a circuit, VS AI) at
 // 440x746 and 844x390 in three states: untouched, limits set by dragging, and your car over a limit
-// (a car with levels 7/7/5/5). Every scrolled part is shot. Also: pane overlap and tap-size checks.
+// (your car is 7/3/4/4). Every scrolled part is shot. Also: pane overlap and tap-size checks.
 // LINKQ: more switches, a=1,b=1. PICS: the folder. node tools/scratch/_testlimitshots.mjs
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -104,7 +104,7 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   const tag = `${width}x${height}`;
   await shootPane(page, `${tag}-1-untouched`);
   await checkRows(page, tag + ' untouched');
-  // drag each bar to a level: ENGINE 4, BODY 6, SUSPENSION 3, DRIVETRAIN 8
+  // drag each bar to a level: ENGINE 8, BODY 6, SUSPENSION 5, DRIVETRAIN 8
   const drag = async (index, level) => {
     const box = await page.evaluate((at) => {
       const slots = [...document.querySelectorAll('#menu .pane div')]
@@ -119,29 +119,12 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
     await page.mouse.up();
     await page.waitForTimeout(200);
   };
-  for (const [index, level] of [[0, 4], [1, 6], [2, 3], [3, 8]]) await drag(index, level);
+  for (const [index, level] of [[0, 8], [1, 6], [2, 5], [3, 8]]) await drag(index, level);
   await shootPane(page, `${tag}-2-limits-set`);
   await checkRows(page, tag + ' limits set');
-  // your car over the limits: levels 7/7/5/5 on the active car, the page reloaded to read them
-  await page.evaluate(() => {
-    const profile = JSON.parse(localStorage.getItem('carsim.profile.v1'));
-    profile.levels = { [profile.active]: { engine: 7, body: 7, suspension: 5, drivetrain: 5,
-      quality: 8 } };
-    localStorage.setItem('carsim.profile.v1', JSON.stringify(profile));
-  });
-  await page.reload();
-  await page.waitForSelector('#menu button', { timeout: 120000 });
-  await page.waitForTimeout(1500);
-  await tap('TEST MODE');
-  await tap('CIRCUITS');
-  await page.locator('#menu button.card').first().click();
-  await page.waitForTimeout(900);
-  // (a track with layouts asks first)
-  if (await page.evaluate(() => /CHOOSE A LAYOUT/.test(document.getElementById('menu').innerText))) {
-    await page.locator('#menu button.card').first().click();
-    await page.waitForTimeout(900);
-  }
-  await tap('VS AI');
+  // your car over a limit: ENGINE down to 4 and SUSPENSION to 3 (your car is 7 and 4)
+  await drag(0, 4);
+  await drag(2, 3);
   await shootPane(page, `${tag}-3-over`);
   await checkRows(page, tag + ' over');
   console.log('remembered:', await page.evaluate(() => localStorage.getItem('carsim.testlimits')));

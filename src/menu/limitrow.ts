@@ -169,6 +169,7 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   const box = addElement(panel, 'div', '');
   const classLabelEl = addClassRow(menu, box, state);
   const words = addElement(box, 'div', '', 'sub');
+  words.style.marginTop = '6px';
   const warning = addElement(box, 'div', '', 'sub');
   warning.style.color = MENU_COL.bad;
   const slots = LIMIT_KEYS.map((stat, i) => {
@@ -212,8 +213,10 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     same.classList.toggle('is-locked', !mine);
     slots.forEach((slot, i) => {
       slot.replaceChildren();
-      addStatBar(slot, viewFor(state, i, mine ?? ZERO_LEVELS),
+      const block = addStatBar(slot, viewFor(state, i, mine ?? ZERO_LEVELS),
         { stat: LIMIT_KEYS[i], level: mine?.[LIMIT_KEYS[i]] ?? 0 });
+      // (the words on the right wrap in this narrow pane: they stay against the right edge)
+      (block.firstElementChild!.lastElementChild as HTMLElement).style.textAlign = 'right';
     });
   };
   state.ui.lPaint();
