@@ -52,6 +52,7 @@ export interface Traits {
   power?: number;    // its engine power share (a weak driver gives a little away)
   // ?packstyle: 0..1, the room it keeps beside a car it races: today's at 0, paint on paint at 1
   lean?: number;
+  tipShare?: number;   // ?rollsense: the share of its car's tip point its corners are planned at
 }
 
 // What a driver returns each step (the scripted driver has no reverse).
@@ -184,7 +185,10 @@ export interface PathPoint {
 }
 
 // The speed plan's factors: corner and braking grip, the car's cornering g and braking g.
-export interface PlanFactors { kCorner: number; kBrake: number; gripG: number; brakeG: number }
+export interface PlanFactors {
+  kCorner: number; kBrake: number; gripG: number; brakeG: number;
+  tipAy?: number;   // ?rollsense: the sideways acceleration cap, m/s^2 (ai/tipplan.ts)
+}
 
 // A point of the racing line: the centre-line point it lies beside and its offset from it.
 export interface LinePoint extends PathPoint {

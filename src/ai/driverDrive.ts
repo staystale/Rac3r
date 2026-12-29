@@ -269,10 +269,21 @@ function noteHeld(state: Drv["state"], ctx: DriveCtx) {
  */
 function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearIdx: number;
   prof: ReturnType<typeof profileOf> }) {
-  const { state, main, traits } = drv;
+  const { state } = drv;
   if (state.path === held.path) return held;
-  return { path: state.path, nearIdx: state.i!,
-    prof: profileOf(state.path, spec, main, planBrakeOf(state.path, traits), traits.paceK) };
+  return { path: state.path, nearIdx: state.i!, prof: planOn(drv, state.path, spec) };
+}
+
+/**
+ * The speed plan a driver's car has on a path: its brake share, pace and (?rollsense) tip share.
+ * @param drv the driver
+ * @param path the path
+ * @param spec the car's spec
+ * @returns the plan
+ */
+function planOn(drv: Drv, path: AiPath, spec: AiCar["spec"]) {
+  const { main, traits } = drv;
+  return profileOf(path, spec, main, planBrakeOf(path, traits), traits.paceK, traits.tipShare);
 }
 
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
@@ -302,7 +313,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   let path = state.path, nearIdx = state.i!;
   const idx = (pos: number) => (path.closed ? ((pos % path.n) + path.n) % path.n
     : Math.max(0, Math.min(path.n - 1, pos)));
-  let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
+  let prof = planOn(drv, path, spec);
   const others = ctx.cars || [];
   const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
