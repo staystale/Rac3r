@@ -10,7 +10,7 @@ const KEYS = (process.argv[3] || 'a,b,c').split(',');
 mkdirSync(OUT, { recursive: true });
 // [label, x, y, heading, kmh, lets the car move (else held still)]
 const PLACES = [
-  ['ditch-side', -49.2, -26, -Math.PI / 2, 0],
+  ['ditch-side', 12, -69.2, 0, 0],
   ['corner-nw', -54, -72, -Math.PI / 4, 0],
   ['north-deck', -24.3, -75, Math.PI / 2, 0],
   ['gate-bridge', 0, 12, -Math.PI / 2, 0],
