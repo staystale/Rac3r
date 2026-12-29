@@ -121,11 +121,11 @@ export function playOne(ctx, name, row, at, follows) {
   state.take[state.group] = pick;
   const far = kind.far[0] + rand() * (kind.far[1] - kind.far[0]);
   const rate = 1 + (rand() * 2 - 1) * RANDOM.pitch;
-  const jitter = (rand() - 0.5) * RANDOM.spreadDb;
+  const jitter = (rand() - 0.5) * (kind.spread ?? RANDOM.spreadDb);
   let sig = pitched(ctx.takes[pick], rate);
-  if (far > 0.02) {
-    sig = filt(sig, [['lp', 14000 * (1 - 0.8 * far)], ['lp', 14000 * (1 - 0.8 * far)]]);
-    sig = withEcho(sig, 0.15 + rand() * 0.2, far * 0.3, 1.2);
+  if (far > 0.02 && !kind.dry) {
+    sig = filt(sig, [['lp', 14000 * (1 - 0.5 * far)]]);
+    sig = withEcho(sig, 0.15 + rand() * 0.2, far * 0.15, 1.2);
   }
   const gain = Math.pow(10, (row.db + MASTER_DB + jitter - far * 6) / 20);
   const heard = sig.map((val) => val * gain), loud = lufs(heard);

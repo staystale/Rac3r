@@ -1,10 +1,10 @@
 // homesoundstems.mjs - builds every bed pool (2 to 4 seamless clips of different lengths cut from
-// one or more recordings of a place) and every one-shot take of the home sounds. How they are
-// used (gains, gaps, randomness) is homesoundhomes.mjs and homesoundmix.mjs.
-import { RATE, fade } from './homesoundlib.mjs';
-import { src, gameSound, clipOf, takeOf, withEcho, smallRoom, grains, dopplerPass, pitched,
-  chained, level, filt } from './homesoundrecipes.mjs';
-import { resample } from './homesoundlib.mjs';
+// recordings of one kind of place) and every one-shot take of the home sounds. The recordings are
+// left nearly alone: trimmed, faded, levelled, at most one gentle filter named where it is used.
+// How they are used (gains, gaps, randomness) is homesoundhomes.mjs and homesoundmix.mjs.
+import { RATE, fade, resample } from './homesoundlib.mjs';
+import { src, gameSound, clipOf, takeOf, withEcho, dopplerPass, pitched, chained, level, filt }
+  from './homesoundrecipes.mjs';
 import { readWav } from './dsp.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,107 +20,135 @@ const SIREN = fileURLToPath(new URL('../../assets/sound/rec-siren.wav', import.m
  */
 async function pool(rows) {
   const clips = [];
-  for (const [key, from, len, chain] of rows) clips.push(clipOf(await src(key), from, len, chain ?? LOW));
+  for (const [key, from, len, chain] of rows) {
+    clips.push(clipOf(await src(key), from, len, chain ?? LOW));
+  }
   return clips;
 }
 
 /**
- * The bed pools: one place each, day and night, never one loop.
+ * The bed pools: one place each, day and night. Every recording was checked for birdsong and
+ * footsteps (tools/scratch notes in the report): the caravan, flat and terraced have none.
  * @returns {Promise<Record<string, Float64Array[]>>} pools by name
  */
 export async function buildPools() {
-  const wind = gameSound('crowdwind/wind.wav');
+  const wind = gameSound('crowdwind/wind.wav'), air = [['hp', 45], ['lp', 2600]];
   return {
-    // a windy open field and campsite
-    'field-day': await pool([['mixkit-1221', 0, 26], ['mixkit-1221', 40, 33], ['mixkit-1221', 72, 38]]),
-    'camp-night': await pool([['mixkit-1736', 0, 29, [['hp', 50], ['lp', 3500]]],
-      ['mixkit-2658', 2, 31, [['hp', 50], ['lp', 1800]]], ['mixkit-2658', 30, 27, [['hp', 50], ['lp', 1800]]]]),
-    // a city estate courtyard
-    'estate-day': await pool([['mixkit-2505', 0, 24], ['mixkit-2505', 22, 23], ['mixkit-2932', 5, 37],
-      ['mixkit-2932', 60, 41]]),
+    'field-day': await pool([['mixkit-2658', 0, 26, [['hp', 45], ['lp', 4500]]],
+      ['mixkit-2658', 30, 31, [['hp', 45], ['lp', 4500]]]]),
+    'field-night': await pool([['mixkit-2658', 2, 27, [['hp', 45], ['lp', 2000]]],
+      ['mixkit-2658', 31, 29, [['hp', 45], ['lp', 2000]]]]),
+    'estate-day': await pool([['mixkit-2505', 0, 24], ['mixkit-2505', 22, 23], ['mixkit-2930', 2, 31],
+      ['mixkit-2930', 34, 33]]),
     'estate-night': await pool([['mixkit-2678', 0, 31], ['mixkit-2678', 45, 37], ['mixkit-2678', 90, 41]]),
-    // a quiet street (terraced) and a suburban garden (semi)
-    'street-day': await pool([['mixkit-2465', 0, 31], ['mixkit-2465', 34, 29], ['mixkit-371', 0, 37]]),
-    'street-night': await pool([['mixkit-2465', 0, 31, [['hp', 60], ['lp', 5000]]],
-      ['mixkit-2465', 33, 29, [['hp', 60], ['lp', 5000]]]]),
-    'suburb-day': await pool([['mixkit-371', 0, 26], ['mixkit-371', 30, 32], ['mixkit-2464', 0, 34]]),
-    'suburb-night': await pool([['mixkit-1220', 0, 38, [['hp', 60], ['lp', 4500]]],
-      ['mixkit-1220', 50, 44, [['hp', 60], ['lp', 4500]]], ['mixkit-1220', 100, 41, [['hp', 60], ['lp', 4500]]]]),
-    // a country garden with trees (detached) and a formal garden (mansion)
+    'street-day': await pool([['mixkit-2465', 0, 31], ['mixkit-2465', 34, 29], ['mixkit-2929', 3, 37]]),
+    'street-night': await pool([['mixkit-2465', 0, 31, air], ['mixkit-2465', 33, 29, air]]),
+    'suburb-day': await pool([['mixkit-371', 0, 26], ['mixkit-371', 30, 32], ['mixkit-2465', 5, 34]]),
+    'suburb-night': await pool([['mixkit-2929', 3, 38, air], ['mixkit-2465', 10, 44, air]]),
     'garden-day': await pool([['mixkit-2464', 0, 35], ['mixkit-2464', 38, 37], ['mixkit-2464', 72, 33]]),
-    'garden-night': await pool([['mixkit-1213', 0, 41, [['hp', 60], ['lp', 3200]]],
-      ['mixkit-1213', 55, 45, [['hp', 60], ['lp', 3200]]], ['mixkit-1213', 110, 38, [['hp', 60], ['lp', 3200]]]]),
+    'garden-night': await pool([['mixkit-2929', 6, 41, air], ['mixkit-2465', 20, 38, air]]),
     'formal-day': await pool([['mixkit-1234', 0, 28], ['mixkit-1234', 28, 27], ['mixkit-1234', 54, 26]]),
-    'formal-night': await pool([['mixkit-1220', 20, 36, [['hp', 60], ['lp', 3200]]],
-      ['mixkit-1220', 70, 40, [['hp', 60], ['lp', 3200]]], ['mixkit-1220', 118, 31, [['hp', 60], ['lp', 3200]]]]),
-    // a windswept hilltop and ruin
+    'formal-night': await pool([['mixkit-2465', 2, 36, air], ['mixkit-2929', 8, 40, air]]),
     'hill-day': await pool([['mixkit-2658', 0, 24, [['hp', 40], ['lp', 1800]]],
       ['mixkit-2658', 18, 27, [['hp', 40], ['lp', 1800]]], ['mixkit-2658', 34, 26, [['hp', 40], ['lp', 1800]]]]),
-    'hill-night': await pool([['mixkit-2483', 0, 46, [['hp', 50], ['lp', 3500]]],
-      ['mixkit-2658', 8, 30, [['hp', 40], ['lp', 1400]]], ['mixkit-2658', 28, 29, [['hp', 40], ['lp', 1400]]]]),
-    // the game's own wind, three pitches so the three loops never line up
-    'game-wind': [level(filt(wind, [['lp', 2500]])), level(filt(pitched(wind, 0.9), [['lp', 2000]])),
-      level(filt(pitched(wind, 1.08), [['lp', 2800]]))],
-    // water, crickets, fountain, wind
+    'hill-night': await pool([['mixkit-2658', 8, 30, [['hp', 40], ['lp', 1400]]],
+      ['mixkit-2658', 28, 29, [['hp', 40], ['lp', 1400]]]]),
+    'game-wind': [level(filt(wind, [['lp', 2500]])), level(filt(pitched(wind, 0.98), [['lp', 2000]])),
+      level(filt(pitched(wind, 1.02), [['lp', 2800]]))],
     moat: await pool([['mixkit-3126', 0, 25, [['hp', 90], ['lp', 3500]]], ['mixkit-3126', 25, 26, [['hp', 90], ['lp', 3500]]],
       ['mixkit-2454', 20, 31, [['hp', 90], ['lp', 3000]]], ['mixkit-2452', 30, 37, [['hp', 90], ['lp', 3000]]]]),
     fountain: await pool([['mixkit-2518', 0, 24, [['hp', 400], ['lp', 8000]]],
       ['mixkit-2517', 0, 30, [['hp', 400], ['lp', 8000]]], ['mixkit-2518', 30, 33, [['hp', 400], ['lp', 8000]]]]),
     crickets: await pool([['mixkit-1789', 0, 23, [['hp', 1000]]], ['mixkit-2475', 5, 37, [['hp', 1000]]],
       ['mixkit-2475', 48, 41, [['hp', 1000]]], ['mixkit-1788', 0, 17.5, [['hp', 1000]]]]),
-    wind: await pool([['mixkit-2658', 0, 26, [['hp', 50], ['lp', 3000]]], ['mixkit-2658', 30, 31, [['hp', 50], ['lp', 3000]]],
-      ['mixkit-2427', 0, 12.5, [['hp', 100], ['lp', 6000]]]]),
   };
 }
 
 /**
- * Bird takes: the busiest stretches of the bird recordings.
- * @returns {Promise<Record<string, Float64Array>>} takes
+ * The calmest 12 s of a long recording of people talking (the least swing in loudness).
+ * @param {Float64Array} sig the recording
+ * @param {number} from start of the stretch searched, s
+ * @param {number} span length of the stretch searched, s
+ * @returns {number} the start, seconds
  */
-async function birdTakes() {
-  const takes = {}, chain = [['hp', 700], ['hp', 700]];
-  const spots = [['mixkit-17', 0.2, 6.5], ['mixkit-2472', 14, 5], ['mixkit-2472', 70, 5.5],
-    ['mixkit-2472', 130, 5], ['mixkit-2467', 20, 5.5], ['mixkit-2467', 75, 5]];
-  for (const [idx, [key, from, len]] of spots.entries()) {
-    takes[`birds-${idx + 1}`] = takeOf(await src(key), from, len, chain, [0.3, 0.8]);
+function steadiest(sig, from, span) {
+  const win = 12 * RATE, hop = RATE, a = Math.round(from * RATE);
+  let best = a, bestScore = Infinity;
+  for (let at = a; at + win <= Math.min(sig.length, a + span * RATE); at += hop) {
+    const levels = [];
+    for (let k = 0; k < 24; k++) {
+      let sum = 0;
+      for (let i = at + k * win / 24; i < at + (k + 1) * win / 24; i++) sum += sig[i] * sig[i];
+      levels.push(Math.sqrt(sum / (win / 24)));
+    }
+    const mean = levels.reduce((x, y) => x + y, 0) / 24;
+    const score = Math.max(...levels) / Math.max(mean, 1e-6);
+    if (score < bestScore) { bestScore = score; best = at; }
+  }
+  return best / RATE;
+}
+
+/**
+ * Muffled talk: real recordings of people (neighbours through a wall, a crowd, a busy room), a
+ * plain low-pass (12 dB/oct) and nothing else. Three cuts of every take.
+ * @returns {Promise<Record<string, Float64Array>>} takes, voice-<n> at 1000 Hz and voice<hz>-<n>
+ */
+async function voiceTakes() {
+  const takes = {}, wall = await src('freesound-453481'), crowd = await src('freesound-245973');
+  const room = await src('freesound-457043');
+  const spots = [[wall, steadiest(wall, 5, 85)], [wall, steadiest(wall, 95, 85)],
+    [wall, steadiest(wall, 185, 80)], [crowd, steadiest(crowd, 0, 36)], [room, 0]];
+  for (const cut of [700, 1000, 1400]) {
+    spots.forEach(([sig, from], idx) => {
+      const name = cut === 1000 ? `voice-${idx + 1}` : `voice${cut}-${idx + 1}`;
+      takes[name] = takeOf(sig, from, 12, [['lp', cut]], [1.5, 2.0]);
+    });
   }
   return takes;
 }
 
 /**
- * Dog takes: a small yappy puppy and a bigger dog, single barks, pairs and runs.
+ * Dogs as recorded: single barks (and a natural pair), two dogs, no treatment.
  * @returns {Promise<Record<string, Float64Array>>} takes
  */
 async function dogTakes() {
-  const chain = [['hp', 180]], takes = {}, puppy = await src('mixkit-741'), big = await src('mixkit-51');
-  const one = await src('mixkit-1'), med = await src('mixkit-54');
-  const rows = { 'dogS-1': [puppy, 0, 1.05], 'dogS-2': [puppy, 1.65, 1.0], 'dogS-3': [puppy, 1.65, 2.0],
-    'dogS-4': [puppy, 4.2, 2.0], 'dogB-1': [one, 0, 0.5], 'dogB-2': [one, 0, 1.3],
-    'dogB-3': [big, 0, 2.6], 'dogB-4': [med, 0.05, 0.45], 'dogB-5': [med, 0, 1.7] };
+  const takes = {}, puppy = await src('mixkit-741'), pair = await src('mixkit-1');
+  const medium = await src('mixkit-54'), tight = [0.01, 0.12];
+  const rows = { 'dogA-1': [puppy, 0, 1.05], 'dogA-2': [puppy, 1.65, 1.0], 'dogA-3': [puppy, 2.75, 0.9],
+    'dogA-4': [puppy, 3.85, 0.4], 'dogB-1': [medium, 0.05, 0.45], 'dogB-2': [medium, 0.55, 0.45],
+    'dogB-3': [medium, 1.25, 0.45], 'dogB-4': [pair, 0, 1.3] };
   for (const [name, [sig, from, len]] of Object.entries(rows)) {
-    takes[name] = level(fade(withEcho(takeOf(sig, from, len, chain, [0.01, 0.12]), 0.2, 0.25, 1.2), 0.01, 0.3));
+    takes[name] = takeOf(sig, from, len, [], tight);
   }
   return takes;
 }
 
 /**
- * Muffled talk through a wall: grains of crowd and room talk, half reversed, so no word is left;
- * kept between 300 and 1500 Hz (a phone's speaker has nothing under 450), in a small room.
+ * Birds: the odd single chirp (far off, for the early homes) and a soft song (the mansion).
  * @returns {Promise<Record<string, Float64Array>>} takes
  */
-async function voiceTakes() {
-  const takes = {}, room = await src('mixkit-444'), indoors = await src('mixkit-2981');
-  const band = [['hp', 300], ['hp', 300], ['lp', 1500], ['lp', 1500]];
-  const rows = [[indoors, 2, 40, 'v1'], [room, 5, 100, 'v2'], [indoors, 8, 40, 'v3'], [room, 20, 100, 'v4']];
-  for (const [idx, [sig, from, spread, seed]] of rows.entries()) {
-    const shuffled = grains(sig, { seconds: 10, grain: 0.09, seed, from: from * RATE, spread });
-    takes[`voice-${idx + 1}`] = level(fade(smallRoom(filt(shuffled, band), 0.7), 1.2, 1.8));
+async function birdTakes() {
+  const takes = {}, garden = await src('mixkit-2464');
+  const bright = filt(garden, [['hp', 1500]]);
+  const marks = [];
+  let at = 3;
+  while (marks.length < 5 && at < garden.length / RATE - 5) {
+    let loud = 0;
+    for (let i = Math.round(at * RATE); i < Math.round((at + 1) * RATE); i++) {
+      loud = Math.max(loud, Math.abs(bright[i]));
+    }
+    if (loud > 0.02) { marks.push(at); at += 6; } else at += 0.5;
   }
+  marks.forEach((from, idx) => { takes[`chirp-${idx + 1}`] = takeOf(garden, from - 0.2, 2.2, [], [0.1, 0.6]); });
+  const song = await src('mixkit-17'), soft = await src('mixkit-2467');
+  takes['song-1'] = takeOf(song, 0.2, 7, [], [0.3, 0.8]);
+  takes['song-2'] = takeOf(soft, 20, 6, [], [0.5, 1]);
+  takes['song-3'] = takeOf(soft, 75, 6, [], [0.5, 1]);
   return takes;
 }
 
 /**
- * Doors, mowers, gravel steps.
+ * Doors, mowers, crows, owls (low end kept: a low cut under 150 Hz, soft above 3 kHz).
  * @returns {Promise<Record<string, Float64Array>>} takes
  */
 async function houseTakes() {
@@ -132,56 +160,34 @@ async function houseTakes() {
   [2, 18, 34].forEach((from, idx) => {
     takes[`mower-${idx + 1}`] = takeOf(mower, from, 10, [['hp', 90], ['lp', 3000]], [3, 3]);
   });
-  return takes;
-}
-
-/**
- * Gravel steps, crows, owls.
- * @returns {Promise<Record<string, Float64Array>>} takes
- */
-async function creatureTakes() {
-  const takes = {}, steps = await src('mixkit-1270');
-  [[1.3, 2.8], [3.1, 2.4], [5.7, 2.6], [9.4, 2.4]].forEach(([from, len], idx) => {
-    takes[`gravel-${idx + 1}`] = takeOf(steps, from, len, [['hp', 150], ['lp', 7000]], [0.05, 0.3]);
-  });
   const raven = await src('mixkit-62'), crow = await src('mixkit-316'), chain = [['hp', 250], ['lp', 5500]];
   const rav = takeOf(raven, 0, 1.6, chain, [0.01, 0.2]), cro = takeOf(crow, 0, 0.8, chain, [0.01, 0.15]);
-  const far = (sig) => level(fade(withEcho(sig, 0.3, 0.25, 1.5), 0.01, 0.5));
+  const far = (sig) => level(fade(withEcho(sig, 0.3, 0.2, 1.5), 0.01, 0.5));
   takes['crow-1'] = far(rav);
   takes['crow-2'] = far(cro);
-  takes['crow-3'] = far(chained([cro, 0.4, pitched(rav, 0.94)]));
-  takes['crow-4'] = far(chained([cro, 0.35, pitched(cro, 0.93), 0.4, pitched(cro, 0.86)]));
-  takes['crow-5'] = far(chained([rav, 0.5, pitched(rav, 0.9), 0.45, pitched(cro, 0.95)]));
+  takes['crow-3'] = far(chained([cro, 0.4, rav]));
+  takes['crow-4'] = far(chained([cro, 0.35, cro, 0.4, cro]));
+  takes['crow-5'] = far(chained([rav, 0.5, rav, 0.45, cro]));
   const own = await src('freesound-655380'), hoots = await src('freesound-745208');
-  takes['owlA-1'] = takeOf(own, 0, 7.2, [['hp', 300], ['lp', 3500]], [0.15, 0.6]);
-  takes['owlA-2'] = takeOf(own, 4.4, 2.8, [['hp', 300], ['lp', 3500]], [0.15, 0.6]);
-  const band = [['hp', 600], ['hp', 600], ['lp', 1400], ['lp', 1400]];
+  const mild = [['hp', 150], ['lp', 3000]];
+  takes['owlA-1'] = takeOf(own, 0, 7.2, mild, [0.15, 0.6]);
+  takes['owlA-2'] = takeOf(own, 4.4, 2.8, mild, [0.15, 0.6]);
   [[5.0, 2.8], [16.4, 2.6], [26.4, 2.6]].forEach(([from, len], idx) => {
-    takes[`owlB-${idx + 1}`] = takeOf(hoots, from, len, band, [0.3, 0.7]);
+    takes[`owlB-${idx + 1}`] = takeOf(hoots, from, len, mild, [0.3, 0.7]);
   });
   return takes;
 }
 
 /**
- * Ghost sounds, three kinds, two takes each (all from recordings, made soft, kept above 400 Hz).
- * A: the graveyard wind as a slow moan. B: grains of the creepy tomb ambience, stretched.
- * C: grains of the haunted orchestra, low and slow. Each in a small room, with a long swell.
+ * Ghosts: wind only, from real recordings of wind moaning through a door and round a door frame.
  * @returns {Promise<Record<string, Float64Array>>} takes
  */
 async function ghostTakes() {
-  const takes = {}, grave = await src('mixkit-1157'), tomb = await src('mixkit-2500');
-  const haunted = await src('mixkit-634');
-  const swell = (sig) => level(withEcho(fade(sig, 2.4, 2.8), 0.45, 0.3, 1.6));
-  [0, 5.5].forEach((from, idx) => {
-    takes[`ghostA-${idx + 1}`] = swell(smallRoom(takeOf(grave, from, 6.5, [['hp', 420], ['lp', 1800], ['lp', 1800]], [0.01, 0.01]), 0.5));
-  });
-  ['g1', 'g2'].forEach((seed, idx) => {
-    const raw = grains(tomb, { seconds: 7, grain: 0.5, seed, from: 0, spread: 38 * RATE, rate: 0.85 });
-    takes[`ghostB-${idx + 1}`] = swell(smallRoom(filt(raw, [['hp', 420], ['lp', 2800]]), 0.6));
-  });
-  ['h1', 'h2'].forEach((seed, idx) => {
-    const raw = grains(haunted, { seconds: 7, grain: 0.45, seed, from: 0, spread: 28 * RATE, rate: 0.75 });
-    takes[`ghostC-${idx + 1}`] = swell(smallRoom(filt(raw, [['hp', 420], ['lp', 3000]]), 0.6));
+  const takes = {}, door = await src('freesound-234000'), frame = await src('freesound-331892');
+  const grave = await src('mixkit-1157'), gentle = [['hp', 120]];
+  const rows = [[door, 20], [door, 75], [door, 130], [frame, 4], [frame, 26], [grave, 0]];
+  rows.forEach(([sig, from], idx) => {
+    takes[`ghost-${idx + 1}`] = takeOf(sig, from, 7, gentle, [2.2, 2.8]);
   });
   return takes;
 }
@@ -214,6 +220,5 @@ async function waterAndCarTakes() {
  */
 export async function buildTakes() {
   return { ...(await birdTakes()), ...(await dogTakes()), ...(await voiceTakes()),
-    ...(await houseTakes()), ...(await creatureTakes()), ...(await ghostTakes()),
-    ...(await waterAndCarTakes()) };
+    ...(await houseTakes()), ...(await ghostTakes()), ...(await waterAndCarTakes()) };
 }
