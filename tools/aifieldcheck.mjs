@@ -20,6 +20,7 @@ import { wakeStep } from '../src/physics/wake.ts';
 import { hit, repair, tooInjured } from '../src/damage.ts';
 import { firstFree, lapStepBack } from '../src/game/resetspot.ts';
 import { clearOfUnder } from '../src/world/trackunder.ts';
+import { tyreGrip } from '../src/vehicle.ts';
 import { RESET_BACK, RESET_ANG } from '../src/game/session.ts';   // DMG=1: damage on, as main.ts
 const DMG = !!process.env.DMG;
 // RANKMIX=0,0.85,1.85: driver i rides the career ramp's dials at that place on the climb (story/careerramp.ts), cycled
@@ -51,16 +52,28 @@ const POINTS = process.env.RANKSTOP == null ? null : (() => {
   for (let i = points.length - 1; i > 0; i--) { state = (state * 16807) % 2147483647; const j = state % (i + 1); [points[i], points[j]] = [points[j], points[i]]; }
   return points; })();
 const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 1)[0]), kinds: POINTS.map((point) => ({ own: { ...climbDials(+d, point), spread: OWN_SPREAD } })) });
+// CARS=a,b,c: the cars of the field by place (cycled); LIMITS=e,b,s,d: the Test setup's race limits, every rival built up
+// under them as the game does (game/testlimits.ts limitedBuildFor); ROLLS=1: rolls and the two-wheel state are stepped;
+// TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
+const CARS = process.env.CARS ? process.env.CARS.split(',') : null;
+const LIMITS = process.env.LIMITS ? Object.fromEntries(['engine', 'body', 'suspension', 'drivetrain'].map((stat, at) => [stat, +process.env.LIMITS.split(',')[at]])) : null;
+const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE;
+const { rolling, tripCheck, stepRoll, clearPendingRoll } = await import('../src/roll.ts'), { isTipping, stepTipping, tipEase, tipSave } = await import('../src/physics/tip.ts'), { hitRoll } = await import('../src/damage.ts');
 L.setLevel(lv); L.clearWear();
 // WET=0.8 (drizzle 0.45, rain 0.8, heavy 1): the ground as wet as that, the rain on
 if (process.env.WET) { const wx = await import('../src/world/weather.ts'); wx.setRain(+process.env.WET > 0.3 ? 1 : 0.3); wx.setWetness(+process.env.WET); }
 const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
 const LENT = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',').map((level, i) => [STAT_NAMES[i], +level])) : null;
 const field = [];
+const LIMITED = LIMITS ? await import('../src/game/testlimits.ts') : null;
+const { shared } = LIMITS ? await import('../src/game/state.ts') : { shared: null };
+if (LIMITS) Object.assign(shared, { aiLimits: LIMITS, aiCount: N, aiDiff: +d, aiTune: tuneOfRun(+d, 0) ?? null });
+const idOf = (i) => (CARS ? CARS[i % CARS.length] : carId);
 const makeEntry = (i) => {
-  const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
+  const car = makeCar(idOf(i)); car.spec = { ...car.spec, id: idOf(i) + '#' + (i + 1) };
+  if (LIMITS) car.levelsUsed = LIMITED.limitedBuildFor(car, idOf(i), seed, i);
   if (process.env.TYRE) lendTyre(car.spec, process.env.TYRE);
-  if (LENT) { Object.assign(car.mods, levelMods(carId, LENT)); Object.assign(car.spec, levelSpecOf(carId, LENT)); }
+  if (LENT) { Object.assign(car.mods, levelMods(idOf(i), LENT)); Object.assign(car.spec, levelSpecOf(idOf(i), LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
   const row = Math.floor(i / 2), jitter = STAGE ? (Math.random() - 0.5) * 0.4 : 0, flip = process.env.SWAP ? -1 : 1;
@@ -95,17 +108,58 @@ function putBack(f) {
 // ACTS (per car): the acts a style should change, counted where the driver does them
 for (const f of field) f.acts = { mist: 0, covers: 0, atkStart: 0, atkLost: 0, atkGaps: [], alongT: 0, room: 0, touchT: 0, sideT: 0 };
 const PROFILE = N === 1 ? { speed: [], brake: [], count: [] } : null;
-const edgeSteps = { all: 0, avoid: 0, beside: 0 }; let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0 };
+const edgeSteps = { all: 0, avoid: 0, beside: 0 }; let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0, roll: 0 };
 const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch = new Set(); let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
+/** TRACE: a car's state every 0.1 s, the last 2.5 s kept. */
+function traceSample(f, q, now) {
+  f.tick = (f.tick || 0) + 1;
+  if (f.tick % 12) return;
+  const c = f.car, st = f.drv.state, pt = st.path?.pts?.[st.i ?? 0];
+  const ring = f.ring || (f.ring = []);
+  const cosH = Math.cos(c.heading), sinH = Math.sin(c.heading);
+  let ahead = 99;
+  for (const o of field) { if (o === f) continue; const dx = o.car.x - c.x, dy = o.car.y - c.y, fwd = dx * cosH + dy * sinH, across = Math.abs(-dx * sinH + dy * cosH); if (fwd > 0 && across < 3) ahead = Math.min(ahead, fwd - 4.5); }
+  const u = f.lastU || {};
+  ring.push({ t: +now.toFixed(1), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), vPlan: +(st.vPlan ?? NaN).toFixed(1), vT: +Math.min(99, st.vT).toFixed(1), road: +((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1), line: pt ? +Math.hypot(pt.x - c.x, pt.y - c.y).toFixed(1) : null, brake: +(u.brake || 0).toFixed(2), thr: +(u.throttle || 0).toFixed(2), ahead: +ahead.toFixed(0), grip: +tyreGrip(c.tyreT.reduce((a, b) => a + b, 0) / 4, c.spec).toFixed(3) });
+  if (ring.length > 25) ring.shift();
+}
+/** TRACE: a car leaving the road in the opening: its last second and what it was doing. */
+function traceOff(f, q, now) {
+  const c = f.car, st = f.drv.state, ring = f.ring || [], last = ring[ring.length - 1] || {}, row = ring.filter((r) => now - r.t < 1.6);
+  const touchAgo = +(now - (f.lastTouchT ?? -99)).toFixed(2), hitAgo = +(now - (f.lastHitT ?? -99)).toFixed(2);
+  const tooFast = row.length ? Math.max(...row.map((r) => r.v - r.vPlan)) : 0;
+  const near = row.some((r) => r.ahead < 12);
+  const lineMax = row.length ? Math.max(...row.map((r) => r.line ?? 0)) : 0;
+  const cause = touchAgo < 1.5 || hitAgo < 1.5 ? 'touched' : near || Math.abs(st.dodge) > 0.3 || st.atk || st.cover ? 'avoiding' : lineMax > 3 ? 'offline' : tooFast > 1 ? 'toofast' : 'other';
+  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
+}
+/** ROLLS=1: the car's step as the game's (game/ai.ts stepAIPhysics): a roll, the two-wheel state, the trip check. */
+function stepWithRolls(f, now) {
+  const c = f.car, dt = PHYSICS_STEP_SECONDS;
+  if (rolling(c)) {
+    stepRoll(c, dt, (kind, side, weight) => hitRoll(c, kind, side, weight));
+    if (c.roll && c.roll.phase !== 'rolling' && c.roll.still > 1.5) { putBack(f); f.drv.relocate(); repair(c); c.roll = null; clearPendingRoll(c); f.resets++; inc.reset++; OPEN?.note(field.indexOf(f), 'reset'); }
+    return;
+  }
+  const input = isTipping(c) ? tipSave(f.lastU) : tipEase(c, f.lastU, f.drv.traits.skill);
+  const before = c._rolls || 0, kick = c._sideKick, ride = c._rideUp, pull = c._tipPull;
+  step(c, input, dt);
+  tripCheck(c, dt);
+  stepTipping(c, dt);
+  if ((c._rolls || 0) > before) {
+    inc.roll++; OPEN?.note(field.indexOf(f), 'roll');
+    if (TRACE) console.log('TRACE ROLL ' + JSON.stringify({ car: c.spec.id, t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), kickDv: kick ? +kick.dv.toFixed(1) : null, ride: !!ride, pull: +(pull ?? 0).toFixed(1), surf: c.surface?.id ?? c.surface?.name, suspension: c.levelsUsed?.suspension, body: c.levelsUsed?.body, lastHitAgo: +(now - (f.lastHitT ?? -99)).toFixed(2), lastHitV: f.lastHitV, lastHitWith: f.lastHitWith }));
+  }
+}
 while (t < 200 + LAPS * 120) {
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
     // (a level with bridges and tunnels - the stadiums' crossover: the car's level stepped and
     // held to it, as the game's physics step does - world/crossings.ts; else the barriers and solids)
-    const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; } }
+    const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { const hits0 = c.dmgHits || 0; hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if ((c.dmgHits || 0) > hits0) Object.assign(f, { lastHitT: t, lastHitV: +Math.hypot(v0x, v0y).toFixed(1), lastHitWith: 'wall' }); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
     const tDrive = performance.now(); f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }); driveMs += performance.now() - tDrive;
-    step(c, f.lastU, PHYSICS_STEP_SECONDS);
+    if (ROLLS) stepWithRolls(f, t); else step(c, f.lastU, PHYSICS_STEP_SECONDS);
     if (f.drv.state.edgeReturn) { const st = f.drv.state; edgeSteps.all++; if (st.atk || st.cover || Math.abs(st.dodge) > 0.3) edgeSteps.avoid++; if (field.some((o) => o !== f && Math.hypot(o.car.x - c.x, o.car.y - c.y) < 6)) edgeSteps.beside++; }
     if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
@@ -126,6 +180,7 @@ while (t < 200 + LAPS * 120) {
     // crosses itself on the ground - tools/lib/lapread.mjs)
     const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
     if (PROFILE && f.laps.length === 1 && isFinite(q.trackDist)) { const bin = Math.floor(q.trackDist / 5); PROFILE.speed[bin] = (PROFILE.speed[bin] || 0) + Math.hypot(c.vx, c.vy); PROFILE.brake[bin] = (PROFILE.brake[bin] || 0) + ((f.lastU && f.lastU.brake > 0.1) ? 1 : 0); PROFILE.count[bin] = (PROFILE.count[bin] || 0) + 1; }
+    if (TRACE && t < 40 && isFinite(q.dist)) traceSample(f, q, t);
     // (where it was last on the road: the put-back's record)
     if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
     if (isFinite(q.trackDist)) {
@@ -134,7 +189,7 @@ while (t < 200 + LAPS * 120) {
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
-      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
+      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < 40) traceOff(f, q, t); f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
   }
@@ -148,14 +203,14 @@ while (t < 200 + LAPS * 120) {
     if (t > ACT_FROM && Math.abs(fwdAB) < 4 && roomAB < 0.5 && roomAB > -0.3) for (const k of [a, b]) { field[k].acts.alongT += PHYSICS_STEP_SECONDS; field[k].acts.room += roomAB * PHYSICS_STEP_SECONDS; field[k].acts.minRoom = Math.min(field[k].acts.minRoom ?? 9, roomAB); }
     // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
-    any = true; const key = a + ':' + b;
+    any = true; const key = a + ':' + b; field[a].lastTouchT = field[b].lastTouchT = t;
     if (t > ACT_FROM) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(latAB) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; }
     if (!wasTouch.has(key)) { events++; OPEN?.contact(a, b, Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT); if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);
       kinds[t < START_S ? 'start' : Math.abs(l) < 1.6 ? 'noseTail' : 'side']++; }
     nowTouch.add(key);
   }
-  if (DMG) field.forEach((f, i) => hit(f.car, vS[i][0], vS[i][1], PHYSICS_STEP_SECONDS));
+  if (DMG) field.forEach((f, i) => { const hits0 = f.car.dmgHits || 0; hit(f.car, vS[i][0], vS[i][1], PHYSICS_STEP_SECONDS); if ((f.car.dmgHits || 0) > hits0) Object.assign(f, { lastHitT: t, lastHitV: +Math.hypot(vS[i][0], vS[i][1]).toFixed(1), lastHitWith: 'car' }); });
   if (any) touchT += PHYSICS_STEP_SECONDS;
   wasTouch = nowTouch; nowTouch = new Set();
   t += PHYSICS_STEP_SECONDS;

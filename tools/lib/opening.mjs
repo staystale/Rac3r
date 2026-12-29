@@ -133,7 +133,7 @@ export function makeOpening(ctx) {
   const solo = field.map((entry, place) => soloTime(ctx.make, place, lab, ctx.step, exitDist));
   const rows = field.map((entry, place) => ({ place, solo: solo[place], x1: null, x2: null, end: null,
     dmg: 0, spin: [0, 0, 0, 0], off: [0, 0, 0, 0], hit: [0, 0, 0, 0], touch: [0, 0, 0, 0],
-    reset: [0, 0, 0, 0], care: { from: null, to: null, backSum: 0, awareSum: 0, n: 0, peak: 0 },
+    reset: [0, 0, 0, 0], roll: [0, 0, 0, 0], care: { from: null, to: null, backSum: 0, awareSum: 0, n: 0, peak: 0 },
     win: null, first: null, i0: null, gapMin: 99, gapSum: 0, gapN: 0, sideMin: 99, atk: 0, saw: false, stopped: 0, stopSince: null, stoppedNow: false }));
   const pairs = [], lastTouch = new Map();
   let now = 0;

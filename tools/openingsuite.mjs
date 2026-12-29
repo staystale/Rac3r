@@ -2,6 +2,7 @@
 // parallel: runs tools/aifieldcheck.mjs OPENING=1 and prints, per set-up, the first lap up to the
 // exit of the second real corner (incidents by zone, time lost to a clear run, places moved,
 // damage) and per rank. The switches of the child runs come from this process's environment.
+// CARS=a,b LIMITS=10,10,10,10 ROLLS=1 TRACE=1 as tools/aifieldcheck.mjs (race limits, rolls, traces)
 // TRACKS=snotterton-100,thruston COUNTS=7,20 STOPS=0,5,10 SEEDS=1,2,3 DIFF=4 CAR=hatch-rwd LAPS=1
 //   [OUT=file.json] [PAR=4] node tools/openingsuite.mjs
 import { execFile } from 'node:child_process';
@@ -20,10 +21,10 @@ for (const diff of DIFFS) for (const track of TRACKS) for (const count of COUNTS
 }
 
 const runOne = (job) => new Promise((resolve) => {
-  const env = { ...process.env, OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
+  const env = { ...process.env, RSEED: String(job.seed), OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: String(job.stop),
     UNTIL: LAPS === '1' ? 'lead1' : '' };
   if (process.env.RANKMIX) delete env.RANKSTOP;
-  execFile('node', ['tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
+  execFile('node', ['--import', './tools/lib/seedmath.mjs', 'tools/aifieldcheck.mjs', job.track, CAR, job.diff, String(job.count),
     String(job.seed), LAPS], { env, maxBuffer: 1e8 }, (error, out) => {
     const text = (out || '').split('\n').find((each) => each.startsWith('OPEN '));
     resolve({ job, result: text ? JSON.parse(text.slice(5)) : null,
@@ -52,7 +53,7 @@ function digest({ job, result }) {
   return { job, cars, drive, corners: result.corners, exitDist: result.exitDist,
     touch: sum(rows.map((row) => zones(row, 'touch'))) / 2, hit: sum(rows.map((row) => zones(row, 'hit'))) / 2,
     spin: sum(rows.map((row) => zones(row, 'spin'))), off: sum(rows.map((row) => zones(row, 'off'))),
-    reset: sum(rows.map((row) => zones(row, 'reset'))), stopped: sum(rows.map((row) => row.stopped)),
+    reset: sum(rows.map((row) => zones(row, 'reset'))), roll: sum(rows.map((row) => zones(row, 'roll'))), stopped: sum(rows.map((row) => row.stopped)),
     dmg: sum(rows.map((row) => row.dmg)),
     hitZone: [0, 1, 2].map((zone) => sum(rows.map((row) => row.hit[zone])) / 2),
     touchZone: [0, 1, 2].map((zone) => sum(rows.map((row) => row.touch[zone])) / 2),
@@ -74,7 +75,7 @@ function line(label, digests) {
     .length;
   return `${label.padEnd(30)} n${String(digests.length).padStart(2)} | touch ${cell(per((one) => one.touch))}`
     + ` | big hit ${cell(per((one) => one.hit))} | spin ${cell(per((one) => one.spin))}`
-    + ` | off ${cell(per((one) => one.off))} | reset ${cell(per((one) => one.reset))}`
+    + ` | off ${cell(per((one) => one.off))} | reset ${cell(per((one) => one.reset))} | roll ${cell(per((one) => one.roll))}`
     + ` | stopped ${cell(per((one) => one.stopped))} | clean ${clean} | dmg ${fix(mean(per((one) => one.dmg)), 0)}`
     + ` | lost s ${fix(mean(per((one) => mean(one.lost.filter(Number.isFinite)))), 2)}`
     + ` | places moved @c1 ${fix(mean(per((one) => one.changed1)))} @lap1 ${fix(mean(per((one) => one.changedEnd)))}`
