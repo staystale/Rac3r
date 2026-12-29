@@ -37,9 +37,9 @@ export const STATES = {
   'warm-sale': { rep: 250, money: 5000 },
   'warm-owned': { rep: 250, money: 5000, warmer: 60 },
   'warm-hot': { rep: 250, money: 5000, warmer: 90, set: { tyre: 'semi-slick', wear: WORN(0.1) } },
-  detached: { home: 'detached', rep: 400, money: 9000, set: { tyre: 'pre-spun', wear: WORN(0.45) },
+  detached: { show: 'detached', rep: 400, money: 9000, set: { tyre: 'pre-spun', wear: WORN(0.45) },
     pick: 'ROAD SPORT' },
-  mansion: { home: 'mansion', rep: 2000, money: 90000, sets: 30, pick: 'GRAVEL' },
+  mansion: { show: 'mansion', rep: 2000, money: 90000, sets: 30, pick: 'GRAVEL' },
   card: { car: 'coarsa-c', rep: 1300, money: 90000, card: 'cheap-hatch-cup' },
   test: { test: true },
 };
@@ -117,7 +117,8 @@ export async function openPage(env, size, own) {
     env.errors.push(String(err));
     console.log('PAGE ERROR', String(err));
   });
-  await page.goto(`${env.server.url}/?touch=1${env.query}`);
+  const show = own.show ? '&homeshow=' + own.show : '';
+  await page.goto(`${env.server.url}/?touch=1${env.query}${show}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   if (own.test) return page;
