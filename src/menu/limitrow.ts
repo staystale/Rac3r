@@ -141,8 +141,8 @@ function addClassRow(menu: Menu, box: HTMLElement, state: SetupState): HTMLEleme
   const row = addElement(box, 'div', '', 'row');
   const step = (delta: number) => {
     const order = [null, ...CLASS_LIST.map(({ index }) => index)];
-    const at = order.indexOf(state.poolClass ?? null);
-    state.poolClass = order[(at + delta + order.length) % order.length];
+    const here = order.indexOf(state.poolClass ?? null);
+    state.poolClass = order[(here + delta + order.length) % order.length];
     keep(state);
     state.paint();
   };
@@ -176,7 +176,7 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     slot.style.cssText = `min-height:${THUMB_PX}px;padding:6px 0;user-select:none`;
     dragSlot(slot, (level) => {
       const limits = state.limits ?? LIMIT_KEYS.map((key) => (myLevels(menu)?.[key] ?? LEVEL_MAX));
-      state.limits = limits.map((each, at) => (at === i ? level : each));
+      state.limits = limits.map((each, place) => (place === i ? level : each));
       keep(state);
       state.ui.lPaint!();
     });
@@ -199,6 +199,9 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   });
   state.ui.lRow = box;
   state.ui.lPaint = () => {
+    // (shown with VS AI; the CLASS row only while the rivals are class cars)
+    box.style.display = state.opponents ? '' : 'none';
+    state.ui.lClass!.style.display = state.aiCars === 'class' ? '' : 'none';
     const mine = myLevels(menu);
     const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
     classLabelEl.textContent = carClass ? 'CLASS · ' + (carClass.family === 'road' ? ''
