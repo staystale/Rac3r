@@ -119,12 +119,15 @@ export function suitingHeat(spec: Pick<Spec, 'tyreOpt' | 'tyrePeak' | 'tyreColdG
 }
 
 /**
- * Whether an event gives the whole grid warmers.
- * @param eventRep the rep the event opens at
- * @returns true at the PRO rank's rep and more
+ * Whether an event gives the whole grid warmers: a circuit, rallycross or folk event whose field
+ * is dealt at the PRO rank's rep or more (a pro field, wherever it runs). Stages and hill climbs
+ * do not: a later starter's tyres cool while it waits.
+ * @param kind the event's kind
+ * @param dealtRep the rep the event's field is dealt at (a running series keeps its own)
+ * @returns true when every car starts on a warmer
  */
-export const eventGivesWarmers = (eventRep: number): boolean =>
-  eventRep >= WARMER.eventRep;
+export const eventGivesWarmers = (kind: EventKind, dealtRep: number): boolean =>
+  WARMED_KINDS.includes(kind) && dealtRep >= WARMER.eventRep;
 
 /**
  * Whether the rivals of an event may have warmers: a tarmac circuit or rallycross field of an

@@ -60,6 +60,17 @@ function eventNow(): StoryEvent | undefined {
 }
 
 /**
+ * Whether the event provides every car a warmer, by the rep its field is dealt at.
+ * @param event the event
+ * @returns true when it does
+ */
+function providedFor(event: StoryEvent): boolean {
+  const version = storyRunNow()?.version;
+  const dealt = version && isEvent(version) ? version.dealt || event.rep : event.rep;
+  return eventGivesWarmers(event.kind, dealt);
+}
+
+/**
  * The rank of the rival dealt at a place.
  * @param place its place in the dealt field
  * @returns the rank
@@ -76,7 +87,7 @@ function rankOfRival(place: number): Rank {
  * @returns true when it has one
  */
 function rivalWarm(event: StoryEvent, place: number): boolean {
-  if (eventGivesWarmers(event.rep)) return true;
+  if (providedFor(event)) return true;
   if (!rivalsMayWarm(event.kind, event.rep)) return false;
   return rivalHasWarmer(rankOfRival(place), hash2d(shared.dealSeed ?? 1)(place, 7));
 }
@@ -89,7 +100,7 @@ function rivalWarm(event: StoryEvent, place: number): boolean {
 function yourHeat(event: StoryEvent | undefined): number | undefined {
   const own = storyStore().save?.warmer;
   if (own !== undefined) return own;
-  return event && eventGivesWarmers(event.rep) ? suitingHeat(game.car.spec) : undefined;
+  return event && providedFor(event) ? suitingHeat(game.car.spec) : undefined;
 }
 
 /**

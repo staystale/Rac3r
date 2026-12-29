@@ -481,7 +481,10 @@ function addFacts(facts: HTMLElement, info: GoInfo, old: EventRecord | undefined
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
     + carWords(event, car, save.owned) : 'NONE');
-  if (FIX.tyrewarmer && eventGivesWarmers(event.rep)) addRow(facts, 'WARMERS', 'PROVIDED FOR ALL');
+  const dealtRep = record.paid ? record.dealt : Math.max(save.rep, event.rep);
+  if (FIX.tyrewarmer && eventGivesWarmers(event.kind, dealtRep)) {
+    addRow(facts, 'WARMERS', 'PROVIDED FOR ALL');
+  }
   addMoney(facts, save, event, isMore);
 }
 

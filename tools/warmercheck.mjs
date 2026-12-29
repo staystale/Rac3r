@@ -73,6 +73,10 @@ check(`the shares hold over many slots: SEMI-PRO ${share('SEMI-PRO').toFixed(2)}
   + `${share('PRO').toFixed(2)}`, Math.abs(share('SEMI-PRO') - 0.5) < 0.08
   && Math.abs(share('PRO') - 0.8) < 0.08);
 check('a retry meets the same draws', draws.every((draw, slot) => draw === hash2d(12345)(slot, 7)));
+check('PROVIDED FOR ALL by the dealt rep: circuit, rx and folk at 900 yes, 899 no; hill and rally never',
+  Warm.eventGivesWarmers('circuit', 900) && !Warm.eventGivesWarmers('circuit', 899)
+  && Warm.eventGivesWarmers('rx', 900) && Warm.eventGivesWarmers('folk', 1200)
+  && !Warm.eventGivesWarmers('hill', 1500) && !Warm.eventGivesWarmers('rally', 1500));
 console.log('rivals by kind and rep: circuit at 100 rep', Warm.rivalsMayWarm('circuit', 100),
   '| circuit at 90', Warm.rivalsMayWarm('circuit', 90), '| hill at 900', Warm.rivalsMayWarm('hill', 900));
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
