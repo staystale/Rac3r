@@ -4,7 +4,7 @@
 //   node tools/scratch/n46-testgap.mjs
 for (const name of ['storyevents', 'ownlimits', 'statlimits', 'onecard'])
   process.env[name.toUpperCase()] = '1';
-const { CAR_CLASSES, canBeRival } = await import('../../src/carclass.ts');
+const { CAR_CLASSES, canBeRival, classLabel } = await import('../../src/carclass.ts');
 const { evenCapsOf } = await import('../../src/game/testlimits.ts');
 const { figureOf } = await import('../../src/story/ownlimits.ts');
 const { stockLevels } = await import('../../src/carlevels.ts');
@@ -22,6 +22,6 @@ for (const carClass of CAR_CLASSES) {
   const gap = (key) => { const fig = rows.map((row) => row[key]).sort((a, b) => b - a); return ((fig[0] / fig.at(-1)) ** WORTH - 1) * 100; };
   const sold = gap('sold'), even = gap('even');
   sumSold += sold; sumEven += even; many++;
-  console.log((carClass.family + ' ' + (carClass.label ?? carClass.name ?? carClass.key ?? '')).padEnd(34), String(rows.length).padStart(3), 'cars | as sold', sold.toFixed(1).padStart(5) + '% | even pace', even.toFixed(1).padStart(5) + '%');
+  console.log((carClass.family + ' ' + classLabel(carClass)).padEnd(34), String(rows.length).padStart(3), 'cars | as sold', sold.toFixed(1).padStart(5) + '% | even pace', even.toFixed(1).padStart(5) + '%');
 }
 console.log(many, 'classes, mean gap as sold', (sumSold / many).toFixed(2), '% , with even pace', (sumEven / many).toFixed(2), '%');
