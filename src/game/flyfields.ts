@@ -68,8 +68,9 @@ const FRAME_MAX_MS = 100;
 // ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
 // slow frame moves the camera as far as the time it took
 const PAUSE_MAX_MS = 1000;
-// ?flywarm: ms into the live flight over the home's land before the denser sheet is put on the GPU
-const DENSE_WARM_MS = 300;
+// ?flywarm: ms and frames into the live flight over the home's land before the denser sheet is put
+// on the GPU
+const DENSE_WARM_MS = 300, DENSE_WARM_FRAMES = 12;
 
 let trip: Trip | null = null;
 const isLive = (one: Trip): boolean => !shared.flyCovers && !one.isBroken;
@@ -102,7 +103,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
-    oldReach: 0, joinAt: Infinity, isJoined: false,
+    overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
@@ -425,7 +426,9 @@ function stepOver(one: Trip, dt: number): void {
   // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a few frames
   // after the layer's going)
   if (FIX.flywarm && dt > 0) {
-    shared.renderer.flyView.setWarm(one.path.warmPictures(one.phaseMs > DENSE_WARM_MS));
+    one.overFrames++;
+    const isLate = one.phaseMs > DENSE_WARM_MS && one.overFrames > DENSE_WARM_FRAMES;
+    shared.renderer.flyView.setWarm(one.path.warmPictures(isLate));
   }
   if (one.metres < start) return;
   const { plan } = one;
@@ -511,10 +514,16 @@ function paintAhead(one: Trip, first: number, count: number): boolean {
   return false;
 }
 
+/** ?flywarm: puts the next finished sheet on the GPU (between frames); true when it did. */
+function warmSheets(one: Trip): boolean {
+  const { flyView } = shared.renderer;
+  return FIX.flywarm && one.path.warmPictures(false).some((sheet) => flyView.warmNow(sheet));
+}
+
 /** Between live frames: the ground ahead, then (over the level left) the first strips. */
 function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
-  if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
+  if (paintAhead(one, here, SHEETS_AHEAD + 1) || warmSheets(one)) return true;
   if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
   // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)
@@ -536,7 +545,7 @@ function workJoined(one: Trip, here: number): boolean {
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
-  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2)
+  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || warmSheets(one)
     || paintDense(one, 'landing') || warmHome(one);
 }
 
