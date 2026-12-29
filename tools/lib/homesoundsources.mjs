@@ -52,7 +52,7 @@ export const SOURCES = [
   mixkit(1, 'Dog barking twice', 'dog'),
   mixkit(54, 'Medium size angry dog bark', 'dog'),
   mixkit(1789, 'Summer night crickets loop', 'crickets'),
-  mixkit(2475, 'Crickets at night in nature', 'crickets'),
+  mixkit(1787, 'Summer night crickets', 'crickets'),
   mixkit(1788, 'Summer crickets loop', 'crickets'),
   mixkit(3126, 'Water flowing ambience loop', 'water'),
   mixkit(2454, 'River water flowing', 'rivers'),

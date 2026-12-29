@@ -6,7 +6,7 @@
 //   <out>/demo3/*.mp3                                             the walk and one file per home
 //   <out>/sources.json, <out>/report3.json                        licences, levels, sizes, seams
 //   node tools/homesounds.mjs <out>
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { RATE, GAME_RATE, fade, lufs, mp3Bytes, peakDb, resample, wavAt, seamCheck } from './lib/homesoundlib.mjs';
 import { phoneOf, gameSound } from './lib/homesoundrecipes.mjs';
 import { SOURCES, OWN_SOUNDS } from './lib/homesoundsources.mjs';
@@ -86,6 +86,8 @@ function busiest(part) {
  * @returns {Promise<object>} per file figures
  */
 async function writeCut(stuff) {
+  rmSync(`${OUT}/cut/pools`, { recursive: true, force: true });
+  rmSync(`${OUT}/cut/takes`, { recursive: true, force: true });
   mkdirSync(`${OUT}/cut/pools`, { recursive: true });
   mkdirSync(`${OUT}/cut/takes`, { recursive: true });
   const files = {};
