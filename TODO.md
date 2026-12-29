@@ -99,6 +99,16 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+
+**12-29, owner, built, NOT on a link yet (pictures to the owner for a yes first):**
+- Rep mark: the rep an event opens at always stands bottom right on its button, gold while short, the
+  button's ink once reached, and stays after it is reached (menu/rowmark.ts).
+- Unlock card: card, confetti and sound wait for the loading screen on the way home (whenShown in
+  game/loading.ts); a career step's line is gold with a rule under it, apart from the events.
+- Test setup (?testlimits): the CLASS picker says MY CAR, MY CLASS or a class; the buttons AI: CLASS
+  CARS and AI: YOUR CAR go.
+- To suggest to the owner: what the difficulty buttons still do beside the RIVALS slider (change
+  nothing until agreed).
 - OWNER 12-29 11:30, ANSWERS: "show me all these things before they go in". (1) CLASS BALANCE GO: own
   limits per car to one target speed; 1 s a lap best to worst "might be too great, but driver skill
   should do the rest. If that's just vehicle performance, that's okay" = 1 s is the MOST, less is
