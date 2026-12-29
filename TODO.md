@@ -101,6 +101,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
 
+- NEXT NORMAL LINK (query newfull17: + rankslider, testlimits, racksbycars): rep marks, unlock card timing and look (owner: "much better"), setup menu (DIFFICULTY, RIVALS, CLASS), trainer rows + ghost, castle out of the menu race, tyres beside the cars at the flat and semi (owner 12-29: "Yes" to the pictures). Then the AI link gets the same build.
 - 12-29 12:00 AI LINK serves foreman/ailink1229 (9119c9f2e: five new LAP RECORDER rows, ghost on, laps sent as the list opens; step back 16f342b21).
 - OWNER 12-29: the castle must not be picked for the main menu race (fixed, isHomeLevel out of menuLevel); its gravel traps "look a bit unconnected and not how we do the rest of the game", give the level "another quick pass over" (worker n50-carstlepass).
 - MAIN HELD: 16f342b21 is green, but about 43 tracks draw differently from main with no reason written down (only two explained): find out before pushing to main.
