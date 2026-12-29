@@ -145,7 +145,8 @@ export function bankPaint(crossings: Crossing[]): Paint[] {
 }
 
 /**
- * The bed under the water: dark stone (the asphalt surface: nothing wears off it), as wide as the water, left out under the decks.
+ * The bed under the water: dark stone (the asphalt surface: nothing wears off it), as wide as the
+ * water, left out under the decks.
  * @param crossings the decks
  * @returns the zones
  */
