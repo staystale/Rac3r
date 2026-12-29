@@ -1,4 +1,33 @@
 # RAC3R - open work
+
+## THE BOARD (foreman keeps it current: every new ask goes on it the moment it arrives; a line leaves only when it is on a link or the owner drops it; the detail is in the blocks below)
+
+**Being built now**
+1. Fly-in jerk at the handover, and what makes the fields look different from the game (n51-flyjerk)
+2. Calmer first corners (n45-firstcorner2): AI link first
+3. Fairer upgrades, own limits per car, list of cars that do not suit their class (n46-balance): AI link first
+4. Simpler tyre menu, tyre warmer in MY RACK (n48-tyremenu): pictures first
+5. Castle gravel, second go, rail over a kerb (n50-carstlepass): pictures first
+6. Home sounds, every one to the owner to hear first; then how often cars pass each home (n52-homesounds)
+
+**Done, waiting for the next normal link**
+- Flat: garage view moved right, the tyre rack in view (picture still to look at)
+- Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
+
+**Queued, in this order**
+1. Passing cars at the homes on the link (?homepass is built; phone cost first)
+2. The limo: picture first; circles the mansion roundabout, barely heard; later leads weddings on the highway
+3. Tyre rack from the DETACHED house up: Test mode's garage floor look
+4. Main copy on GitHub: explain the small picture shift on Safari and Whaanga, then push
+5. Plan only: copy a Story event into Test mode
+6. Five failing tyre checks (burnout and drift times)
+7. Notion pages brought up to date
+- Longer list: QUEUED NEW FEATURES and sections 3 and 4 below
+
+**Waiting for the owner**
+- Look: tyre rack zoom at the flat; does any pop-up still sound during loading
+- Older open questions: section 5 and the HANDOVER block
+
 - 12-29 RACKS BY CARS (?racksbycars=1, worker/n47-homeracks): the flat's and semi's tyre stacks stand beside the first bays, cage gone; pictures to the owner before it goes in; off = as before.
 - 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
 - 12-28 RANK LOOKS (?ranklooks=1, needs ?rivallooks; worker/n31-ranklooks): the three looks become the six ranks of story/ranks.ts at every track, event, street race and track day. STICKERS tell the rank (0,1,2,3,4,5 spots, bigger brands); paint is varied at every rank. Pictures in G\n31-pics (s4, g10) to the owner BEFORE it goes in. Off = the same liveries (digest equal to the base).
