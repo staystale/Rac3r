@@ -25,6 +25,7 @@ const SIMPLE_CSS = `
 #menu .tpn.sxt .sh .ttl { display: none; }
 #menu .tpn.sxt .mny { position: absolute; top: 100%; right: 10px; margin-top: 6px; z-index: 3;
   background: rgba(12,11,16,.85); padding: 1px 6px; white-space: nowrap; pointer-events: none; }
+#menu .tpn.sxt.sheeted .mny { display: none; }
 #menu .tpn.sxt .ct, #menu .tpn.sxt .cg { display: none; }
 #menu .tpn.sxw .chips { display: none; }
 #menu .tpn .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;

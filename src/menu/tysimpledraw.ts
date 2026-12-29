@@ -55,7 +55,9 @@ function warmerPainter(parts: SimpleParts, calls: SimpleScreenCalls):
 export function paintSimple(parts: SimpleParts, view: SimpleView,
   calls: SimpleScreenCalls): void {
   const { model } = view, isTall = model.isTall, warmer = warmerPainter(parts, calls);
-  parts.top.className = 'tpn top sx ' + (isTall ? 'sxt' : 'sxw');
+  // (a sheet covers the corner the count and the money lie in: they go while it is open)
+  parts.top.className = 'tpn top sx ' + (isTall ? 'sxt' : 'sxw')
+    + (view.sheet.kind === 'none' ? '' : ' sheeted');
   parts.top.innerHTML = simpleTopHtml(model, view.words);
   // (upright, the warmer is in the bottom band; on its side the left column has the room)
   if (!isTall && warmer) warmer(addElement(parts.top, 'div', '', 'wm'));
