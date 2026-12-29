@@ -706,36 +706,37 @@ export const FIX = {
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level
   cageweight: atLoad('cageweight'),
   // ?tyrescreens=1 (owner 12-25; docs/specs/tyre-screens.md): ONE tyre screen for the Story TYRE
-  // RACK, the Story BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES: the stats at the top,
-  // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
-  // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
+  // RACK, BUY TYRES (and USED TODAY) and Test's TYRES: stats on top, the home scene (Test: a
+  // garage floor) between, buttons below (menu/tyrescreen.ts); a pick flickers; off, the old ones
   tyrescreens: atLoad('tyrescreens'),
-  // ?tyrewarehouse=1 (with ?tyrescreens=1; owner 12-25, tyre-screens.md THE WAREHOUSE): the tyre
-  // shop and SPUM's USED TODAY are one warehouse screen - every tyre sold in stacks by class and
-  // brand on a scrolling floor (menu/tyrewarehouse.ts), never on your drive; a tyre for another
-  // car of yours can be bought for the rack; off, the shop of ?tyrescreens
+  // ?tyresimple=1 (needs ?tyrescreens; owner 12-29): that screen made simple: ON YOUR CAR first,
+  // a tap compares a set with it, one FILTER button, one main button, the tyre warmer in the rack
+  // (menu/tysimple*.ts); from the detached house up the middle is the garage floor; off, as before
+  tyresimple: atLoad('tyresimple') && atLoad('tyrescreens'),
+  // ?tyrewarehouse=1 (with ?tyrescreens=1; owner 12-25, tyre-screens.md THE WAREHOUSE): the shop
+  // and USED TODAY are one warehouse screen, every tyre sold in stacks by class and brand on a
+  // scrolling floor (menu/tyrewarehouse.ts); a tyre for another car of yours can be bought for
+  // the rack; off, the shop of ?tyrescreens
   tyrewarehouse: atLoad('tyrewarehouse'),
   // ?intertyres=1 (owner 12-26): three intermediate tyres for damp roads (tyreinter.ts, own wear
-  // rule in physics/tyrewear.ts); off, the tyre table exactly as it was
+  // rule in physics/tyrewear.ts); off, the tyre table as it was
   intertyres: atLoad('intertyres'),
-  // ?tyregaps=1 (owner 12-26): eight more tyres for the gaps - offroad road tyres, cheap track and
+  // ?tyregaps=1 (owner 12-26): eight more tyres for the gaps: offroad road tyres, cheap track and
   // wet sets, a grippy short-lived road tyre (tyregaps.ts); off, the table as it was
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
-  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
-  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and last
+  // longer with every price step; off, ?tyrebalance's table
   tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
-  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
-  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
-  // rep loses nothing; off, as before
+  // track, small hill climbs, club rallycross, street races, advanced licence) opens at 5
+  // (story/eventladder.ts); a save past it, with any result or 5 rep loses nothing; off, as before
   firstrun: atLoad('firstrun') && atLoad('story'),
   // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
-  // 750), street races and highway runs give half the rep, and all that is balanced against rep
-  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
-  // (story/repscale.ts); off, the first points
+  // 750), street races and highway runs give half the rep, and all balanced against rep (homes,
+  // loans, prizes, fees, rivals, lengths) moves with the one table (story/repscale.ts); off, as was
   repladder: atLoad('repladder'),
   // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
   // rep / not enough street races / grass track / stock car events to pick from"): twelve more
@@ -746,9 +747,8 @@ export const FIX = {
   earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
     && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
-  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
-  // BEST, the event's big trophy on its row, and the TROPHY CABINET in
-  // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
+  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup beside YOUR BEST, the big
+  // trophy on its row, the TROPHY CABINET in SETTINGS > ACCOLADES (menu/trophyset.ts); off, one cup
   trophyset: atLoad('trophyset'),
   // ?trophyhome=1 (owner 12-26; with ?trophyset): a new best at ACCEPT, the trophy room, ACCOLADES
   trophyhome: atLoad('trophyhome'),

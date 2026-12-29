@@ -34,11 +34,11 @@ export const ON_CAR_WORDS = 'ON YOUR CAR';
 // the grip bars' scale: this grip is the empty end, and this many grip multipliers fill the track
 const BAR_FROM = 0.4, BAR_SPAN = 1.4;
 
-const TITLES: Record<TyreMode, string> = { rack: 'TYRE RACK', shop: 'TYRE SHOP',
+export const TITLES: Record<TyreMode, string> = { rack: 'TYRE RACK', shop: 'TYRE SHOP',
   used: 'USED TODAY', test: 'TYRES' };
 
 /** @returns the grip's mark, 0 to 100: the bar's fill, per cent */
-const widthOf = (grip: number): number => Math.max(2, Math.min(100, (grip - BAR_FROM)
+export const widthOf = (grip: number): number => Math.max(2, Math.min(100, (grip - BAR_FROM)
   / BAR_SPAN * 100));
 
 /** @returns the nine bars' markup */
