@@ -13,6 +13,8 @@ import type { LineCtx } from "./lineLimits.ts";
 const GRIP_ACCEL = 11, TOP_SPEED = 55;
 // m/s^2 the speed may rise and fall by along the line, and the m either side of a stretch counted
 const PULL = 5, BRAKE = 7, EDGE_M = 40;
+// a point's radius under this share of the plain line's costs KINK_COST times the shortfall extra
+const KINK_KEEP = 0.7, KINK_COST = 1.5;
 // m between the three points a radius is read over (about the plan's own 8 m window)
 const RADIUS_SPAN_M = 4.5;
 // bump widths (points either side) tried from the widest down, and the bump heights (m) tried
@@ -29,6 +31,8 @@ interface Work {
   off: Float64Array;
   edge: number;
   pace: Float64Array;
+  plainRadius: Float64Array;
+  radii: Float64Array;
   metres: Float64Array;
   speed: Float64Array;
   ctx: LineCtx;
@@ -51,6 +55,7 @@ function pointPace(work: Work, at: number, out: Float64Array) {
   const radius = cross < 1e-9 ? Infinity : lenAb * lenBc * lenAc / (2 * cross);
   out[0] = (lenAb + lenBc) / (2 * span);
   out[1] = Math.min(TOP_SPEED, Math.sqrt(GRIP_ACCEL * radius));
+  out[2] = radius;
 }
 
 /**
@@ -68,13 +73,19 @@ function stretchTime(work: Work, first: number, last: number): number {
     pointPace(work, (first - reach + k + 2 * work.count) % work.count, pace);
     metres[k] = pace[0];
     speed[k] = pace[1];
+    work.radii[k] = pace[2];
   }
   for (let k = 1; k < size; k++)
     speed[k] = Math.min(speed[k], Math.sqrt(speed[k - 1] ** 2 + 2 * PULL * metres[k]));
   for (let k = size - 2; k >= 0; k--)
     speed[k] = Math.min(speed[k], Math.sqrt(speed[k + 1] ** 2 + 2 * BRAKE * metres[k]));
   let sum = 0;
-  for (let k = reach; k < size - reach; k++) sum += metres[k] / speed[k];
+  for (let k = reach; k < size - reach; k++) {
+    // (a point tighter than the plain line's costs extra: no kinks where the plain line is open)
+    const plain = work.plainRadius[(first - reach + k + 2 * work.count) % work.count];
+    const shortfall = Math.max(0, 1 - work.radii[k] / (KINK_KEEP * plain));
+    sum += metres[k] / speed[k] * (1 + KINK_COST * shortfall);
+  }
   return sum;
 }
 
@@ -116,11 +127,15 @@ export function linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Arra
   const span = Math.max(1, Math.round(RADIUS_SPAN_M / centreStep(sub, count)));
   const edge = Math.round(EDGE_M / centreStep(sub, count)), room = 2 * count;
   const work: Work = { count, span, ctx, off: Float64Array.from(plain), edge,
-    posX: new Float64Array(count), posY: new Float64Array(count), pace: new Float64Array(2),
+    posX: new Float64Array(count), posY: new Float64Array(count), pace: new Float64Array(3), plainRadius: new Float64Array(count), radii: new Float64Array(2 * count),
     metres: new Float64Array(room), speed: new Float64Array(room) };
   for (let at = 0; at < count; at++) {
     work.posX[at] = centre[at].x + centre[at].nx * plain[at];
     work.posY[at] = centre[at].y + centre[at].ny * plain[at];
+  }
+  for (let at = 0; at < count; at++) {
+    pointPace(work, at, work.pace);
+    work.plainRadius[at] = work.pace[2];
   }
   const before = new Float64Array(count);
   for (const half of BUMP_HALF) {
