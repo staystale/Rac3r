@@ -24,8 +24,9 @@ const RACK_FIRST: Point = [-24.5, -4.5];
 // ?racksbycars: the rack stands on tarmac east of the first bays, six stacks across, five deep
 const RACK_BY: Point = [28, -6];
 const RACK_PAD = { x: 31.5, y: -3, w: 11, h: 9 };
-// ...and the garage's view then takes in your bays and the whole rack (x -8.5 to 37.5)
-const VIEW_BY_RACK = { x: 14.5, y: 3, wantW: 46, wantH: 33, minZoom: 0.2 };
+// ...and the garage's view then takes in your bays and the whole rack (x -8.5 to 37.5); with
+// ?homepass the resting view sits 5 m further south so the passing cars' lane shows upright
+const VIEW_BY_RACK = { x: 14.5, y: FIX.homepass ? 8 : 3, wantW: 46, wantH: 33, minZoom: 0.2 };
 // where the rig's nose stands in its bay, and its middle line
 const STAND = { noseX: 26, y: 15.5 };
 

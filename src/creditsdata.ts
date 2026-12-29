@@ -464,6 +464,61 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
           + 'by the Piper project (rhasspy, piper-voices)', licence: 'CC BY 4.0',
         link: 'https://datashare.ed.ac.uk/handle/10283/3443',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'Home sounds, '
+        + 'ambient beds and one-shots (Mixkit sound numbers): "Wind blowing ambience" (2658), '
+        + '"Wind in the top of the mountain" (1267), "Wind in the forest" (1237), '
+        + '"Urban ambience during the day" (2505), '
+        + '"City traffic background ambience" (2930), '
+        + '"Urban ambience with traffic" (2929), '
+        + '"Urban city ambience at night" (2678), "Urban ambient sound" (2465), '
+        + '"Sub urban ambience and birds" (371), '
+        + '"Morning sound in a garden" (2464), '
+        + '"Birds in the spring forest" (1234), '
+        + '"Little birds singing in the trees" (17), '
+        + '"Morning birds singing" (2467), "Happy puppy barks" (741), '
+        + '"Dog barking twice" (1), "Medium size angry dog bark" (54), '
+        + '"Summer night crickets loop" (1789), "Summer night crickets" (1787), '
+        + '"Summer crickets loop" (1788), "Water flowing ambience loop" (3126), '
+        + '"River water flowing" (2454), '
+        + '"River water flow and surroundings" (2452), '
+        + '"Sea waves ambience" (1189), "Water pour light stream" (1318), '
+        + '"Waterfall flowing water" (2518), "Waterfall in the woods" (2517), '
+        + '"Door hard shut" (196), "Creaky closing wood door" (189), '
+        + '"Cabinet door closing" (192), "Door key in door lock" (2842), '
+        + '"Mowing the lawn engine hum" (1919), "Crow shor crowing" (316), '
+        + '"Wild raven bird calling" (62), "Scary graveyard wind" (1157)',
+        who: 'Mixkit', licence: 'Mixkit Sound Effects Free License (no credit needed)',
+        link: 'https://mixkit.co/free-sound-effects/',
+        licenceUrl: 'https://mixkit.co/license/#sfxFree' },
+      { what: 'Home sounds: "Tawny Owl"',
+        who: 'faxfaxfax (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/faxfaxfax/sounds/655380/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "Tawny owl hooting"',
+        who: 'Patrick_Corra (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/Patrick_Corra/sounds/745208/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "neighbours heard through wall, dinner party talking laughing,'
+        + ' Montreal (flac)"',
+        who: 'kyles (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/kyles/sounds/453481/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "Crowd Chattering, talking Ambience"',
+        who: 'Paul368 (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/Paul368/sounds/245973/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "Busy Room Ambience / Small crowd / People talking in background"',
+        who: 'Breviceps (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/Breviceps/sounds/457043/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "wind whistling spooky haunted howling (around a door frame)"',
+        who: 'squashy555 (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/squashy555/sounds/331892/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Home sounds: "Wind howling in the door of a building"',
+        who: 'felix.blume (freesound.org)', licence: 'CC0 1.0',
+        link: 'https://freesound.org/people/felix.blume/sounds/234000/',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
     ],
   },
 ];

@@ -30,6 +30,19 @@ export interface Learners {
   keepLeftM?: number;
   // (optional) the paint a model always wears (a white van), by roster id
   paintOf?: Record<string, string>;
+  // (optional) s a car stays out of view after it has left it, the least and the most, before it
+  // comes into view again (a quiet street: the road is a loop, so without it a car comes round
+  // every lap)
+  visitGapS?: [number, number];
+  // (optional) the chance that a car's visit is followed by a police car passing (it only drives
+  // by: lights, a siren and a higher pace; never two in a row), and its siren level, 0..1, of
+  // the chase siren's
+  // the engine sound of the cars passing, 0..1 of the usual level (a quieter street)
+  soundScale?: number;
+  policeShare?: number;
+  copSirenScale?: number;
+  // (optional) how many cars are on the move when the traffic starts (else moving's draw)
+  startMoving?: number;
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
 }

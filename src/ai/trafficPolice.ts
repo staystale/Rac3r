@@ -161,7 +161,7 @@ export function policeShare(ctx: TrafficCtx): number {
  * @param ctx the traffic
  * @returns the car (not placed)
  */
-function policeVehicle(ctx: TrafficCtx): TrafficVehicle {
+export function policeVehicle(ctx: TrafficCtx): TrafficVehicle {
   const ids = POLICE_CARS.filter(([candId]) => ROSTER.some((entry) => entry.id === candId));
   const [vehId] = pick(ctx, ids), [paint, trim] = PAINTS[POLICE_PAINT];
   const roofNo = ROOF_NUMBERS[Math.floor(ctx.rnd() * ROOF_NUMBERS.length)];

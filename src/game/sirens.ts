@@ -10,11 +10,12 @@ import type { SirenSpot } from '../audiosiren.ts';
 import { game, shared } from './state.ts';
 
 /** What the siren reads of a traffic car. */
-interface SirenCar { x: number; y: number; police?: boolean; blues?: boolean }
+interface SirenCar { x: number; y: number; police?: boolean; blues?: boolean;
+  sirenScale?: number }
 
 // each voice's car this frame (reused: no allocation per frame)
 const SPOTS: SirenSpot[] = Array.from({ length: SIREN_VOICES }, () => ({ isOn: false, dx: 0,
-  dy: 0 }));
+  dy: 0, level: 1 }));
 // the car each voice follows, and this frame's nearest chasers with their distances, m
 const VOICE_CARS: (SirenCar | null)[] = new Array(SIREN_VOICES).fill(null);
 const NEAREST: (SirenCar | null)[] = new Array(SIREN_VOICES).fill(null);
@@ -64,6 +65,12 @@ function findNearestChasers(you: SirenCar): number {
     if (slot.parked || !car.police || !car.blues) continue;
     count = insertNearest(car, Math.hypot(car.x - you.x, car.y - you.y), count);
   }
+  // (a police car passing a home: ai/roamCop.ts, a roaming car)
+  for (const roam of game.traffic.roamWorld?.()?.cars ?? []) {
+    const car: SirenCar = roam.car;
+    if (!car.police || !car.blues) continue;
+    count = insertNearest(car, Math.hypot(car.x - you.x, car.y - you.y), count);
+  }
   for (let i = count; i < SIREN_VOICES; i++) NEAREST[i] = null;
   return count;
 }
@@ -89,6 +96,7 @@ function assignVoices(you: SirenCar, count: number) {
     spot.isOn = !!car;
     spot.dx = car ? car.x - you.x : 0;
     spot.dy = car ? car.y - you.y : 0;
+    spot.level = car?.sirenScale ?? 1;
   }
 }
 

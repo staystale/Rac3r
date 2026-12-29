@@ -444,7 +444,8 @@ export type TrafficVehicle = Car & DamageCar
   hazard?: boolean;   // traffic.ts: a wreck's hazard lights
   brakeLight?: number;   // traffic.ts
   police?: boolean;   // a police car: its roof light bar (ai/trafficPolice.ts)
-  blues?: boolean;   // its light bar going: it is chasing you
+  blues?: boolean;   // its light bar going: it is chasing you (or passing, ai/roamCop.ts)
+  sirenScale?: number;   // a passing police car's siren level, 0..1 (game/sirens.ts)
   angry?: boolean;   // an angry driver, its headlights flashing (render/cars.ts)
 };
 
