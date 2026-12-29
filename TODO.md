@@ -12,7 +12,7 @@
 
 7. Own cards back home for a NEW HOUSE and for NEW SPONSOR OFFERS (n53-newscards, ?owncards; owner 12-29: the house unlock was missed, "Maybe it should be on its own separate one, houses, and sponsors should be on their own separate one too"; today a house is only a + line at the foot of the events card): pictures first
 
-8. Higher ranks straighten linked bends and brake later, by rank (n54-linkedbends, ?linkedbends; owner 12-29 yes after his Croughed laps), THEN the handbrake on loose ground and in tight linked bends (?linkedhand; owner: "could improve them especially on loose terrain or insane Oulton Pork top corners triple link"), kept only where it pays: AI link
+8. Higher ranks straighten linked bends and brake later, by rank (n54-linkedbends, ?linkedbends; owner 12-29 yes after his Croughed laps), THEN the handbrake on loose ground and in tight linked bends (?linkedhand; owner: "could improve them especially on loose terrain or insane Oulton Pork top corners triple link"), by style (owner: "clean uses faster and without it, there's a chance they use handbrake"; the quickest drivers use whatever measures quicker): AI link
 
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
