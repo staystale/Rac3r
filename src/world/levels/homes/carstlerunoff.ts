@@ -138,12 +138,12 @@ export function railsFor(line: Point[], step: number, stone: Prop[], crossings: 
       const last = runs[runs.length - 1];
       if (last && i - last[1] <= JOIN_POINTS) last[1] = i; else runs.push([i, i]);
     });
-    runs = runs.filter(([from, to]) => to - from + 1 >= MIN_POINTS)
-      .map(([from, to]): [number, number] => [from - PAD_POINTS, to + PAD_POINTS]);
+    runs = runs.filter(([first, last]) => last - first + 1 >= MIN_POINTS)
+      .map(([first, last]): [number, number] => [first - PAD_POINTS, last + PAD_POINTS]);
     const rail = sideLine(line, side, ROAD_HALF_M + RAIL_OFF_M);
-    for (const [from, to] of runs) {
+    for (const [first, last] of runs) {
       let pts: Point[] = [];
-      for (let i = from; i <= to; i++) {
+      for (let i = first; i <= last; i++) {
         const point = rail[(i + count) % count];
         const onDeck = crossings.some((one) => Math.abs(point[0] - one.x)
           < one.halfX + DECK_CLEAR_M && Math.abs(point[1] - one.y) < one.halfY + DECK_CLEAR_M);
@@ -180,15 +180,15 @@ export function trapsFor(line: Point[], step: number, railed: boolean[][], stone
   for (const bend of bends) {
     const side = bend.turn > 0 ? -1 : 1, sideIndex = side === 1 ? 0 : 1;
     for (let i = bend.start; i <= bend.end; i += patchEvery) {
-      const at = i % count;
-      if (railed[sideIndex][at]) continue;
-      const [x, y] = sideLine(line, side, away)[at];
-      const [aheadX, aheadY] = line[(at + 1) % count];
-      const [backX, backY] = line[(at + count - 1) % count];
+      const here = i % count;
+      if (railed[sideIndex][here]) continue;
+      const [x, y] = sideLine(line, side, away)[here];
+      const [aheadX, aheadY] = line[(here + 1) % count];
+      const [backX, backY] = line[(here + count - 1) % count];
       const rot = Math.atan2(aheadY - backY, aheadX - backX);
-      const corners: Point[] = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([ax, ay]) => [
-        x + Math.cos(rot) * ax * PATCH_M / 2 - Math.sin(rot) * ay * TRAP_M / 2,
-        y + Math.sin(rot) * ax * PATCH_M / 2 + Math.cos(rot) * ay * TRAP_M / 2]);
+      const corners: Point[] = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([alongK, acrossK]) => [
+        x + Math.cos(rot) * alongK * PATCH_M / 2 - Math.sin(rot) * acrossK * TRAP_M / 2,
+        y + Math.sin(rot) * alongK * PATCH_M / 2 + Math.cos(rot) * acrossK * TRAP_M / 2]);
       const inside = Math.abs(x) < RING.halfX + 8 && y > RING.north - 8 && y < RING.south + 8;
       if (inside || corners.some(([cornerX, cornerY]) => isHard(stone, crossings, cornerX, cornerY)
         || line.some(([roadX, roadY]) => Math.hypot(roadX - cornerX, roadY - cornerY)
