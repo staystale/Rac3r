@@ -44,7 +44,7 @@ function paintCompact(menu: Menu, host: HTMLElement, shop: { save: StorySave; ca
     return;
   }
   const suit = suitedBy(save, carId);
-  addElement(row, 'div', `WARMER<br><span class="s">${suit.name} SUITS</span>`, 'wml');
+  addElement(row, 'div', `WARMER<br><span class="s">SUITS ${suit.name}</span>`, 'wml');
   for (const heat of HEATS) {
     addButton(menu, row, `${heat.name}<br>${heat.celsius}°`, () => {
       if (setWarmerHeat(save, heat.celsius)) done(calls.repaint);
