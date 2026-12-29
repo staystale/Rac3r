@@ -97,13 +97,15 @@ async function climb(label, [x, y], heading, seconds) {
   }), [x, y, heading, seconds]);
   console.log(label, JSON.stringify(result));
 }
+// the gatehouse's deck, every track: from the apron to the gate over the front moat
+for (const kmh of [30, 80]) await run('over the gate deck', [0, 30], -Math.PI / 2, kmh, 3);
+if (KEY === 'b') {
 await climb('throttle down at the west wall from the floor (east, up)', [-46.5, -45], 0, 8);
-await climb('along the east side to the ramp (north, from y 20)', [45, 0], -Math.PI / 2, 10);
-await climb('along the east side to the ramp (north), floor start y -35, south', [45, -35], Math.PI / 2, 10);
 // the decks (b): along the road over each at three speeds
 for (const kmh of [30, 80, 140]) {
   await run('over the north deck', [-24.3, -90], Math.PI / 2, kmh, 4);
   await run('over the west deck', [-70, -11.2], Math.PI, kmh, 4);
+}
 }
 // RESET from the bottom
 await page.evaluate(() => { const car = window.__game.car; car.x = -45; car.y = -40; car.vx = 0;
