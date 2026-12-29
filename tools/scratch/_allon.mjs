@@ -5,6 +5,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const fixes = fs.readFileSync(new URL('../../src/core/fixes.ts', import.meta.url), 'utf8');
 const every = [...fixes.matchAll(/^\s+([a-z0-9]+): atLoad\('/gm)].map((found) => found[1]);
 const drop = new Set((process.argv[2] || '').split(',').filter(Boolean));
+process.env.CHECK_PORT = '8391';
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
