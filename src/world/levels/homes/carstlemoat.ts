@@ -37,7 +37,7 @@ const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
 // towers that stand in the front's ditch, and the stretch's own ends) the floor rises to the
 // ground over RAMP_EASE_M m each way, on a straight side (the walls elsewhere are too steep to
 // climb; RESET works anywhere)
-const RAMP_EASE_M = 12, TOWER_AT_X = 35, TOWER_HALF_M = 5.5, CORNER_MARGIN_M = 3;
+const RAMP_EASE_M = 18, TOWER_AT_X = 35, TOWER_HALF_M = 5.5, CORNER_MARGIN_M = 3;
 const LOOP_M = 180 + 2 * highY;
 
 /** A place on the ring's middle line, dist metres round from the south-east corner (west first). */
