@@ -7,6 +7,7 @@
 // cars or the sim.
 import { AI_ENGINE_REACH_M } from '../audioaiengines.ts';
 import type { EngineCandidate, EngineCar, EngineFrame } from '../audioaiengines.ts';
+import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
 
@@ -48,7 +49,7 @@ export function stepAiEngines(): void {
     }
     // (the cars passing a home: ai/trafficRoam.ts, carried or driven, read from their speed)
     const roam = game.traffic.roamWorld?.();
-    const scale = game.level?.learners?.soundScale ?? 1;
+    const scale = LEVEL?.learners?.soundScale ?? 1;
     for (const roamCar of roam?.cars ?? []) {
       const car = roamCar.car as unknown as EngineCar;
       if (!roamCar.car.engineOff) consider(car, false, false, scale);
