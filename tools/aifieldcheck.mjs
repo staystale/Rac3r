@@ -6,6 +6,7 @@
 // OPENING=1: the opening report (tools/lib/opening.mjs): the first lap up to the exit of the second real corner;
 //   UNTIL=lead1 ends the run when the leader has done lap 1. SEEDLESS grid as the game: GRID=new
 // LEVELS=engine,body,suspension,drivetrain,quality TYRE=id: every car at those upgrade levels and on that tyre, fitted as the game's launch does a mission's lent car
+import './lib/seedrandom.mjs';
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { lapReadOf } from './lib/lapread.mjs';

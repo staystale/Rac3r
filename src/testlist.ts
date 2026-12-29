@@ -784,12 +784,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
+  { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
+    where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
+    try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '
+      + 'ROOKIE take corner 1 with room: a gap kept, no dives, wider round a spun car, a touch '
+      + 'slower on cold tyres. Experts still take a gap that fits. From corner 2 it is racing.',
+    wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
+      + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
 ];
