@@ -68,12 +68,13 @@ export interface ResultsFlow {
 export interface SetupUi {
   bSolo?: HTMLButtonElement; bAI?: HTMLButtonElement;
   nRow?: HTMLElement; nLbl?: HTMLElement;   // the AI count ticker
+  dHead?: HTMLElement;   // ?rankslider: the DIFFICULTY heading
   dRow?: HTMLElement; dBtns?: HTMLButtonElement[]; dName?: HTMLElement;
   aRow?: HTMLElement; bCls?: HTMLButtonElement; bSame?: HTMLButtonElement;
   tRow?: HTMLElement; tLine?: HTMLElement;   // AI DRIVERS > and its line
   rRow?: HTMLElement;   // ?rankslider: the RIVALS slider
   rPaint?: () => void;   // ?rankslider: writes the field in words
-  lRow?: HTMLElement; lClass?: HTMLElement;   // ?testlimits: the limit rows, the CLASS row
+  lRow?: HTMLElement;   // ?testlimits: the CLASS row and the limits
   lPaint?: () => void;   // ?testlimits: repaints them
 }
 

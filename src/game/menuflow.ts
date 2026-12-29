@@ -22,7 +22,7 @@ import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { eventCardOf } from '../story/eventrun.ts';
-import { homeLevelId } from '../story/homes.ts';
+import { homeLevelId, isHomeLevel } from '../story/homes.ts';
 import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
@@ -158,20 +158,20 @@ const FIELD_MIN = 5, FIELD_MAX = 20;
 
 /**
  * The menu race's track: a random circuit, oval or rallycross track, never the one
- * just raced; the highway (a random road type) one time in HW_CHANCE. Else Thruston.
+ * just raced nor a Story home's; the highway (any road) one time in HW_CHANCE. Else Thruston.
  * @returns the level id
  */
 function menuLevel(): string {
   const highway = LEVELS.find((level) => level.endless);
   if (highway && Math.random() < HW_CHANCE) {
-    // (any road in any scenery)
     const roads = Object.keys(HW_ROADS), sceneries = Object.keys(HW_SCENERY);
     setHighwayPreset(highway as unknown as HwLevel,
       roads[Math.floor(Math.random() * roads.length)],
       sceneries[Math.floor(Math.random() * sceneries.length)]);
     return highway.id;
   }
-  const pool = LEVELS.filter((level) => MENU_CATS.has(catOf(level)) && level.id !== LEVEL.id);
+  const pool = LEVELS.filter((level) => MENU_CATS.has(catOf(level)) && !isHomeLevel(level.id)
+    && level.id !== LEVEL.id);
   return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : shared.DEMO_LEVEL;
 }
 

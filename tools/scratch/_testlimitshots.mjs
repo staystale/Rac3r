@@ -109,6 +109,30 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   const tag = `${width}x${height}`;
   await shootPane(page, `${tag}-1-untouched`);
   await checkRows(page, tag + ' untouched');
+  // the CLASS picker: MY CLASS, back to MY CAR, on through the classes; the two old buttons gone
+  const classIs = () => page.evaluate(() => {
+    const head = [...document.querySelectorAll('#menu .sub')].find((el) => el.innerText === 'CLASS');
+    return head.nextElementSibling.querySelector('.val').innerText;
+  });
+  const stepClass = (way) => page.evaluate((at) => {
+    const head = [...document.querySelectorAll('#menu .sub')].find((el) => el.innerText === 'CLASS');
+    head.scrollIntoView({ block: 'center' });
+    [...head.nextElementSibling.querySelectorAll('button')].at(at).click();
+  }, way);
+  const seen = [await classIs()];
+  for (const way of [0, 1, 1, 1, 0, 0, 0]) {
+    await stepClass(way);
+    await page.waitForTimeout(700);   // (a button acts after its press flash)
+    seen.push(await classIs());
+    if (seen.length === 2) await page.screenshot({ path: OUT + tag + '-0-mycar.png' });
+  }
+  const isGone = await page.evaluate(() => ![...document.querySelectorAll('#menu button')]
+    .some((el) => el.offsetParent && /^AI: (CLASS|YOUR)/.test(el.innerText)));
+  const isRight = isGone && seen[0] === 'MY CLASS' && seen[1] === 'MY CAR' && seen.at(-1) === 'MY CAR';
+  if (!isRight) failed++;
+  console.log((isRight ? 'ok   ' : 'FAIL ') + 'class picker', seen.join(' > '), 'old buttons gone', isGone);
+  await stepClass(1);
+  await page.waitForTimeout(700);
   // drag each bar to a level: ENGINE 8, BODY 6, SUSPENSION 5, DRIVETRAIN 8
   const drag = async (index, level) => {
     const box = await page.evaluate((at) => {

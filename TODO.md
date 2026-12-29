@@ -1,5 +1,6 @@
 # RAC3R - open work
 - 12-29 CAR LIMITS (?ownlimits=1, needs ?statlimits ?onecard; worker/n46-balance): each car has its own four limits in an event, the levels that bring it to the middle car's figure (story/ownlimits.ts, carLimitOf in story/events.ts); the same for you and a rival in that car (AiFront.own); a season entered before keeps the event's one limit (eventsave own). Checks: tools/statlimitscheck.mjs, tools/carlimitscheck.mjs (OWNLIMITS=1 cases); tools: tools/scratch/n46-gap.mjs, n46-lists.mjs, n46-fields.mjs, n46-solo.mjs. Waits for the owner's yes on the pictures.
+- 12-29 RACKS BY CARS (?racksbycars=1, worker/n47-homeracks): the flat's and semi's tyre stacks stand beside the first bays, cage gone; pictures to the owner before it goes in; off = as before.
 - 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
 - 12-28 RANK LOOKS (?ranklooks=1, needs ?rivallooks; worker/n31-ranklooks): the three looks become the six ranks of story/ranks.ts at every track, event, street race and track day. STICKERS tell the rank (0,1,2,3,4,5 spots, bigger brands); paint is varied at every rank. Pictures in G\n31-pics (s4, g10) to the owner BEFORE it goes in. Off = the same liveries (digest equal to the base).
 - 12-27 LAP RECORDER (?laprec=1 with ?report=1; worker/n30-laprec): TEST MODE > LAP RECORDER, five tracks, 60 Hz tapes of clean laps kept on the device, SEND REPORT on the pause menu posts one lap a post (kind "lap"); read with tools/laprecread.mjs; a dev tool, never part of the game. Send after each track: the device keeps about 1.5 M characters of laps.
@@ -100,6 +101,25 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
+
+- HOME SOUNDS, PLAN APPROVED (owner 12-29 "I like it for the sounds plan"; worker/n52-homesounds; EVERY SOUND TO HIM BEFORE IT GOES IN): caravan birds, wind, distant dog, muffled voices, passing cars "kind of loud", a RARE owl at night; flat distant traffic, a door, muffled voices; terraced and semi birds, dog, mower by day, voices quieter step by step; detached, mansion, castle NO voices or traffic: birds, breeze (detached), fountain, gravel (mansion), wind, crows (sound only), moat water, an owl EVERY night, now and then quiet spooky ghost sounds (castle). Crickets at night grow from home to home, most at detached, mansion, castle. "nothing ridiculous ever": you feel the place change with the quality of the house. Rain sounds like rain. LIMO: circles the mansion roundabout now and then and leaves; "you can barely hear it"; same car for the wedding convoys later; picture first. Not started.
+- OWNER 12-29 15:30 (after 5 fly-ins on 7a5594bca): fly-in "still jerky" (worker/n51-flyjerk: the live game is woken in view, and the layer runs on the compositor ahead of the canvas); the fields "a bit of a different style to our game" (n51 lists what differs, pictures first). HOMES: subtle ambient sound per home in the hub, occasional dog bark etc (PLAN to him first); passing cars = ?homepass is BUILT, not on his link, phone cost not measured; private drives empty, but a LIMO may circle the mansion roundabout and leave (no limo exists; the wedding limo is planned under PROCESSIONS: one car for both). FLAT: garage view moved right so the tyre rack is in view and can be tapped.
+- 12-29 13:50 BOTH LINKS serve 7a5594bca (step back: normal 16f342b21 + newfull16, AI 9119c9f2e). Verify OK, an old save of his loads, 0 errors.
+- NEXT NORMAL LINK (query newfull17: + rankslider, testlimits, racksbycars): rep marks, unlock card timing and look (owner: "much better"), setup menu (DIFFICULTY, RIVALS, CLASS), trainer rows + ghost, castle out of the menu race, tyres beside the cars at the flat and semi (owner 12-29: "Yes" to the pictures). Then the AI link gets the same build.
+- 12-29 12:00 AI LINK serves foreman/ailink1229 (9119c9f2e: five new LAP RECORDER rows, ghost on, laps sent as the list opens; step back 16f342b21).
+- OWNER 12-29: the castle must not be picked for the main menu race (fixed, isHomeLevel out of menuLevel); its gravel traps "look a bit unconnected and not how we do the rest of the game", give the level "another quick pass over" (worker n50-carstlepass).
+- MAIN HELD: 16f342b21 is green, but about 43 tracks draw differently from main with no reason written down (only two explained): find out before pushing to main.
+- LEMANS on the AI link, 20 upgraded estates: first corner chaos, 8 of 9 rolls off the armco at 0.02-0.72 g (given to n45).
+
+**12-29, owner, built, NOT on a link yet (pictures to the owner for a yes first):**
+- Rep mark: the rep an event opens at always stands bottom right on its button, gold while short, the
+  button's ink once reached, and stays after it is reached (menu/rowmark.ts).
+- Unlock card: card, confetti and sound wait for the loading screen on the way home (whenShown in
+  game/loading.ts); a career step's line is gold with a rule under it, apart from the events.
+- Test setup (?testlimits): the CLASS picker says MY CAR, MY CLASS or a class; the buttons AI: CLASS
+  CARS and AI: YOUR CAR go.
+- To suggest to the owner: what the difficulty buttons still do beside the RIVALS slider (change
+  nothing until agreed).
 - OWNER 12-29 11:30, ANSWERS: "show me all these things before they go in". (1) CLASS BALANCE GO: own
   limits per car to one target speed; 1 s a lap best to worst "might be too great, but driver skill
   should do the rest. If that's just vehicle performance, that's okay" = 1 s is the MOST, less is

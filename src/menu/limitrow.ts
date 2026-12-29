@@ -1,11 +1,11 @@
 // menu/limitrow.ts - ?testlimits: THE TEST SETUP'S RACE LIMITS, under the RIVALS slider while VS AI
-// is on. CLASS: the class the rivals' cars come from (MY CAR'S CLASS: as before). LIMITS: the Story
-// card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and DRIVETRAIN, drawn the same
-// and made draggable: the highest level the rivals are built to. SAME AS MY CAR sets them to your
-// levels, NO LIMIT to the top, STOCK back to rivals at stock (the default, until a limit is
-// touched). Your own car's levels show on the bars as on the Story card, a stat over its limit
-// told to come down, with one line saying you can still race. Remembered. The rivals' builds are
-// game/testlimits.ts.
+// is on. CLASS: what the rivals drive: MY CAR (all the same as you), MY CLASS or a class picked.
+// LIMITS: the Story card's own bars (menu/limitbars.ts) for ENGINE, BODY, SUSPENSION and
+// DRIVETRAIN, drawn the same and made draggable: the highest level the rivals are built to. SAME
+// AS MY CAR sets them to your levels, NO LIMIT to the top, STOCK back to rivals at stock (the
+// default, until a limit is touched). Your own car's levels show on the bars as on the Story card,
+// a stat over its limit told to come down, with one line saying you can still race. Remembered. The
+// rivals' builds are game/testlimits.ts.
 import { FIX } from '../core/fixes.ts';
 import { CAR_CLASSES, canBeRival, classLabel } from '../carclass.ts';
 import { LEVEL_MAX, LEVEL_MIN, levelsOf } from '../carlevels.ts';
@@ -16,6 +16,7 @@ import { addStatBar, limitsAgainst, viewOf } from './limitbars.ts';
 import type { StatView } from './limitbars.ts';
 import { addButton, addElement } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
+import { saveProfile } from './profile.ts';
 import type { Menu } from '../menu.ts';
 import type { SetupState } from './menutypes.ts';
 
@@ -148,7 +149,21 @@ function dragSlot(slot: HTMLElement, set: (level: number) => void): void {
 }
 
 /**
- * The CLASS row: a stepper through the classes, your car's first.
+ * What the rivals drive, in words.
+ * @param state the setup state
+ * @returns MY CAR, MY CLASS or the class's name
+ */
+function rivalCarWords(state: SetupState): string {
+  if (state.aiCars === 'same') return 'MY CAR';
+  if (state.poolClass == null) return 'MY CLASS';
+  const carClass = CAR_CLASSES[state.poolClass];
+  const family = carClass.family === 'road' ? '' : carClass.family.toUpperCase() + ' ';
+  return family + classLabel(carClass);
+}
+
+/**
+ * The CLASS row: a stepper through MY CAR, MY CLASS and every class (it is the one place that says
+ * what the rivals drive: the two AI buttons of the setup go).
  * @param menu the menu context
  * @param box the rows' box
  * @param state the setup state
@@ -159,9 +174,12 @@ function addClassRow(menu: Menu, box: HTMLElement, state: SetupState): HTMLEleme
   addElement(wrap, 'div', 'CLASS', 'sub');
   const row = addElement(wrap, 'div', '', 'row');
   const step = (delta: number) => {
-    const order = [null, ...CLASS_LIST.map(({ index }) => index)];
-    const here = order.indexOf(state.poolClass ?? null);
-    state.poolClass = order[(here + delta + order.length) % order.length];
+    const order = ['same', null, ...CLASS_LIST.map(({ index }) => index)] as const;
+    const here = order.indexOf(state.aiCars === 'same' ? 'same' : state.poolClass ?? null);
+    const next = order[(here + delta + order.length) % order.length];
+    state.aiCars = menu.profile.aiCars = next === 'same' ? 'same' : 'class';
+    state.poolClass = next === 'same' ? null : next;
+    saveProfile(menu.profile);
     keep(state);
     state.paint();
   };
@@ -169,13 +187,11 @@ function addClassRow(menu: Menu, box: HTMLElement, state: SetupState): HTMLEleme
   const label = addElement(row, 'div', '', 'val');
   label.style.cssText = 'flex:1;text-align:center;align-self:center;font-size:14px';
   addButton(menu, row, '▶', () => step(1)).style.minHeight = THUMB_PX + 'px';
-  state.ui.lClass = wrap;
   return label;
 }
 
 /**
- * Adds the rows. They show with VS AI (menu/setup.ts paintSetupOpponents); the CLASS row only
- * while the rivals are class cars.
+ * Adds the rows. They show with VS AI (menu/setup.ts paintSetupOpponents).
  * @param menu the menu context
  * @param panel the setup pane
  * @param state the setup state (reads / writes poolClass, limits; fills ui)
@@ -224,13 +240,9 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
   }
   state.ui.lRow = box;
   state.ui.lPaint = () => {
-    // (shown with VS AI; the CLASS row only while the rivals are class cars)
     box.style.display = state.opponents ? '' : 'none';
-    state.ui.lClass!.style.display = state.aiCars === 'class' ? '' : 'none';
     const mine = myLevels(menu);
-    const carClass = state.poolClass != null ? CAR_CLASSES[state.poolClass] : null;
-    classLabelEl.textContent = carClass ? (carClass.family === 'road' ? ''
-      : carClass.family.toUpperCase() + ' ') + classLabel(carClass) : 'MY CLASS';
+    classLabelEl.textContent = rivalCarWords(state);
     words.textContent = state.limits ? (state.even ? 'EVEN PACE · RIVALS UP TO' : 'RIVALS UP TO')
       : 'RIVALS AT STOCK · DRAG A BAR TO LIMIT';
     warning.textContent = isOver(state, mine) ? 'YOUR CAR IS OVER · RACE ANYWAY' : '';

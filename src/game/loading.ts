@@ -77,6 +77,18 @@ export function registerWarmFrame(draw: () => void): void {
   warmFrame = draw;
 }
 let screen: LoadScreen | null = null;
+// what waits for the screen to go (whenShown)
+let waiting: (() => void)[] = [];
+
+/**
+ * Runs something the player must see and hear from its start (a pop-up with its sound): now, or as
+ * the loading screen starts to fade when it is up. A new load drops what still waits.
+ * @param run what to run
+ */
+export function whenShown(run: () => void): void {
+  if (loadingNow()) waiting.push(run);
+  else run();
+}
 
 /**
  * ms a stage is thought to take: what it took last time, else the measured first-time guess.
@@ -197,6 +209,7 @@ export function readyStages(): LoadStage[] {
  */
 export function runLoading(name: string, stages: LoadStage[]): void {
   const generation = ++state.generation;
+  waiting = [];
   state.phase = 'screen';
   state.shownAt = performance.now();
   state.groundLeft = true;
@@ -279,6 +292,7 @@ function finishLoading(generation: number, pace: BarPace): void {
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
     shared.audio.setLoadingQuiet(false);
+    waiting.splice(0).forEach((run) => run());
   }, fillMs);
 }
 

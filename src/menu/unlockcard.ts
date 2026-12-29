@@ -30,6 +30,10 @@ const CONFETTI: Record<UnlockWords['size'], ConfettiSize> = {
 // 0-9 from a smaller face, so a figure is scaled to stand as tall as the letters on their base line
 const HEADLINE_PX = 26, FIGURE_SCALE = 1.5;
 
+// a career step's line: a rule under it, room before the list of what opened
+const STEP_LINE = `color:${MENU_COL.gold};padding-bottom:12px;margin-bottom:14px;`
+  + `border-bottom:2px solid ${MENU_COL.title}`;
+
 /**
  * Sets the headline's look: blue, big, its figures as tall as its letters.
  * @param title the headline's element
@@ -74,6 +78,9 @@ export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords): 
   const { layer, card } = openCard(menu, words.title, words.lines);
   const title = card.querySelector('h2');
   if (title) styleHeadline(title, words.title);
+  // (a career step's own line stands apart from the events that opened, listed under it)
+  const said = card.querySelector<HTMLElement>('.sub');
+  if (said && words.isStep && words.lines.length > 1) said.style.cssText = STEP_LINE;
   const goes = {
     events: () => showEvents(menu, ways), licences: () => showLicences(menu, ways),
     ards: () => showLicenceSub(menu, ways, 'ards'),

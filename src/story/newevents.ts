@@ -160,6 +160,7 @@ export interface UnlockWords {
   title: string; lines: string[];
   size: 'small' | 'middle' | 'big';   // the confetti: one thing, several, a licence / home / step
   goes: 'events' | 'licences' | 'ards' | 'advanced' | 'home';   // where SHOW ME leads
+  isStep?: boolean;   // the first line is a career step's own, not a thing that opened
 }
 
 // the most lines the card gives under its headline, and the share of them for names
@@ -230,7 +231,7 @@ UnlockWords {
   const isBig = !!step || !!licence || unlocks.some((each) => each.kind === 'home');
   const size = isBig ? 'big' : unlocks.length > 1 ? 'middle' : 'small';
   if (step) return { ...stepWords(unlocks.filter((each) => each.kind !== 'licence'), step), size,
-    goes };
+    goes, isStep: true };
   if (licence) {
     const opened = unlocks.filter((each) => each !== licence);
     const licenceId = licence.key.slice('licence:'.length);

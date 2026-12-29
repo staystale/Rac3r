@@ -1,8 +1,9 @@
 // menu/laprecmenu.ts - THE LAP RECORDER'S SCREENS (?laprec=1, a DEV TOOL for a test link): in the
-// TEST MODE list one LAP RECORDER row opening five rows - a track and the car to drive on it, with
+// TEST MODE list one LAP RECORDER row opening a list - a track and the car to drive on it, with
 // "3 OF 5 LAPS" of clean laps recorded - each starting that track solo, dry, at midday, on the
-// car's stock build and normal tyres, no AI; and on the pause menu a SEND REPORT button that posts
-// every kept lap (game/laprec.ts, game/lapstore.ts).
+// car's stock build and normal tyres, no AI, your best lap there as the
+// ghost; and on the pause menu a SEND REPORT button that posts every kept lap (game/laprec.ts,
+// game/lapstore.ts). Opening the list sends them too: the device holds about two tracks' laps.
 import { LEVELS } from '../world/levels/index.ts';
 import { ROSTER } from '../cars.ts';
 import { buildNameOf } from '../carclass.ts';
@@ -24,15 +25,22 @@ const MIDDAY = 12;
 /** One row: a level, the car on it, and the car's race version (its build key) if it is one. */
 interface LapRow { level: string; car: string; build: string | null }
 
-// THE FIVE: Croughed full (road, front-wheel drive), Snotterton short (road, rear-wheel drive),
+// THE ROWS: Croughed full (road, front-wheel drive), Snotterton short (road, rear-wheel drive),
 // Brands Snatch Indy (road, four-wheel drive), Thruston (the touring car), Sillystone's Grand
-// Prix layout (a 2008 F1 car)
+// Prix layout (a 2008 F1 car); then quicker road cars, one of each kind: Dongington GP (rear-wheel
+// drive), Croughed full (four-wheel drive), Snotterton 300 (front-wheel drive), Oulton Pork
+// International (rear engine), Brands Snatch GP (a lightweight)
 const ROWS: LapRow[] = [
   { level: 'croughed', car: 'coarsa-c', build: null },
   { level: 'snotterton-100', car: 'hatch-rwd', build: null },
   { level: 'brands-snatch-indy', car: 'wrz-awd', build: null },
   { level: 'thruston', car: 'hatch-rwd', build: 'hatch-rwd:btcc' },
   { level: 'sillystone', car: 'f1t-freeari', build: null },
+  { level: 'dongington', car: 'em3-e46', build: null },
+  { level: 'croughed', car: 'lanced-evo9', build: null },
+  { level: 'snotterton', car: 'civvic-fk8', build: null },
+  { level: 'oultonpork', car: 'porch-911-992', build: null },
+  { level: 'brands-snatch', car: 'aerial-atomm', build: null },
 ];
 
 /**
@@ -60,17 +68,22 @@ function labelOf(row: LapRow): string {
  */
 function startRow(menu: Menu, row: LapRow): void {
   hideMenu(menu);
-  menu.api.launch(row.level, row.car, { ai: 0, laps: 0, ghost: false, tyre: '',
+  menu.api.launch(row.level, row.car, { ai: 0, laps: 0, ghost: true, tyre: '',
     weather: { mode: 'dry', season: 2 }, time: MIDDAY, build: row.build,
     levels: (row.build ? rallyLevels(row.build) : null) ?? undefined });
 }
 
+/** Sends every kept lap (each is kept until the server has answered OK). */
+const sendLaps = (): Promise<boolean> =>
+  sendKept((lap) => postLap(shared.reporter!.next(), lap));
+
 /**
- * The LAP RECORDER list: the five rows.
+ * The LAP RECORDER list; the laps kept so far are sent as it opens.
  * @param menu the menu context
  * @param back where BACK goes
  */
 function showLapRecorder(menu: Menu, back: () => void): void {
+  void sendLaps();
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'TEST MODE · LAP RECORDER');
   addElement(panel, 'div', 'drive clean laps: no reset, no wall, no car', 'sub');
@@ -103,7 +116,7 @@ export function addSendReport(menu: Menu, panel: HTMLElement): void {
   if (!lapRecOn() || !game.testMode) return;
   const button = addButton(menu, panel, 'SEND REPORT', () => {
     button.textContent = 'SENDING';
-    sendKept((lap) => postLap(shared.reporter!.next(), lap)).then((isSent) => {
+    sendLaps().then((isSent) => {
       button.textContent = isSent ? 'SENT' : 'NOT SENT, TRY AGAIN';
     });
   });

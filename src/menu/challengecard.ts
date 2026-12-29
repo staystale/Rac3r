@@ -6,7 +6,7 @@ import { addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { carToDrive, runForecast, runRow } from './storyhwrun.ts';
 import { rowButton } from './storyscreens.ts';
-import { markNoCar } from './rowmark.ts';
+import { addRepMark, lowerReason, markNoCar } from './rowmark.ts';
 import { carCanvas, roundLaps, venueTitle } from './clearcards.ts';
 import { showOneCard } from './onecard.ts';
 import type { OneRow } from './onecard.ts';
@@ -124,7 +124,9 @@ export function addRow(menu: Menu, panel: HTMLElement,
   const row = rowButton(menu, panel, rowTitle(def), lines.join('\n'),
     () => car && showChallenge(menu, info.type, def, car, info.back), 'cat go',
     isOver ? '' : reason);
+  lowerReason(row);
   if (isOver) markNoCar(row, reason);
+  addRepMark(row, def.unlockRep, state === 'locked' ? save.rep : def.unlockRep);
 }
 
 /**
