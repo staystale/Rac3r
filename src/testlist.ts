@@ -47,8 +47,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &tyrescreens=1&tyresimple=1: GARAGE > TYRE RACK, an event card > TYRES '
       + '(Story at the detached house and up: &homebuy=1 and a bought home); Test: GARAGE > TYRES',
     try: 'ON YOUR CAR is the first box. Step to or tap a set: the box under it sets it beside your '
-      + 'tyre (better blue, worse red). MORE INFO shows all nine grounds, FILTER the conditions and '
-      + 'the brand. FIT THESE, SELL, the tyre warmer (COOL, WARM, HOT) and BACK. Detached, '
+      + 'tyre (better blue, worse red). MORE INFO shows all nine grounds, FILTER the conditions '
+      + 'and the brand. FIT THESE, SELL, the tyre warmer (COOL, WARM, HOT) and BACK. Detached, '
       + 'mansion, carstle: the middle is the garage floor, your cars and sets, the one picked '
       + 'lit or lifted.',
     wrong: 'A button under 44 px, words cut or over each other, the car or its tyre unclear, the '

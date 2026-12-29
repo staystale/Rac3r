@@ -63,6 +63,6 @@ export function compareRows(here: TyreEntry, onCar: TyreEntry): CompareRow[] {
     { label: 'WEARS', short: 'WEARS', car: wearWord(carRate), here: wearWord(hereRate),
       change: '',
       tone: wearWord(hereRate) === wearWord(carRate) ? 'eq' : hereRate < carRate ? 'up' : 'dn' },
-    { label: 'BEST HEAT', short: 'HEAT', car: heat(carTyre.opt), here: heat(hereTyre.opt), change: '',
-      tone: 'eq' }];
+    { label: 'BEST HEAT', short: 'HEAT', car: heat(carTyre.opt), here: heat(hereTyre.opt),
+      change: '', tone: 'eq' }];
 }
