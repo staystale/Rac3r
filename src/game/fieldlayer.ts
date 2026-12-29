@@ -25,7 +25,7 @@ export interface LayerPlan {
   speed: number;
   /** ?flysharp: the rain follows the weather as it is, without an easing of its own */
   isSharp?: boolean;
-  /** ?flywarm: strips behind are taken off as they pass and the rest freed one a frame at the end */
+  /** ?flywarm: strips behind are taken off as they pass, the rest freed one a frame at the end */
   isSpread?: boolean;
 }
 /** One look of the land (the level left, the level flown to): its strips by index. */
@@ -147,6 +147,19 @@ function coverScreen(root: HTMLElement, size: StripSize): void {
 }
 
 /**
+ * Gives the canvases' memory back.
+ * @param all the canvases
+ * @param isSpread one a frame, not all in this one
+ */
+function releaseAll(all: HTMLCanvasElement[], isSpread: boolean): void {
+  const canvas = all.pop();
+  if (!canvas) return;
+  canvas.width = canvas.height = 0;
+  if (isSpread) requestAnimationFrame(() => releaseAll(all, true));
+  else releaseAll(all, false);
+}
+
+/**
  * The strips in the scenery: one look of the land, or two while the new one comes in.
  * @param scenery the moving box
  * @param plan the strips' size and way
@@ -227,17 +240,8 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
      * The memory is given back now, not when the canvases are collected.
      * @param isSpread one canvas a frame, not all in this one
      */
-    free(isSpread: boolean): void {
-      const all = [...spare, ...looks.flatMap((look) => [...look.strips.values()])];
-      const release = (): void => {
-        const canvas = all.pop();
-        if (!canvas) return;
-        canvas.width = canvas.height = 0;
-        if (isSpread) requestAnimationFrame(release);
-        else release();
-      };
-      release();
-    },
+    free: (isSpread: boolean): void => releaseAll(
+      [...spare, ...looks.flatMap((look) => [...look.strips.values()])], isSpread),
   };
 }
 
