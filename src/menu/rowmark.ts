@@ -37,7 +37,9 @@ export function addRepMark(row: HTMLElement, rep: number, own: number): void {
   const reason = row.querySelector('.tag');
   if (reason?.textContent === 'REP ' + rep) reason.remove();
   if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
-  // (the last line leaves the corner free: it wraps when it would run under the mark)
-  row.querySelector('.tx')?.lastElementChild?.classList.add('repside');
+  // (a last line of words leaves the corner free: it wraps when it would run under the mark)
+  const last = row.querySelector('.tx')?.lastElementChild;
+  if (last?.classList.contains('k')) last.classList.add('repside');
+  row.classList.add('reprow');
   addElement(row, 'span', 'REP ' + rep, own < rep ? 'repmark short' : 'repmark');
 }

@@ -60,6 +60,8 @@ try {
         const over = [];
         for (const row of rows) {
           const mark = row.querySelector('.repmark').getBoundingClientRect();
+          const ribbon = row.querySelector('.nribbon')?.getBoundingClientRect();
+          if (ribbon && ribbon.bottom > mark.top) over.push(row.innerText.split('\n')[0] + ' <> NEW ribbon');
           for (const el of row.querySelectorAll('.tx span, canvas')) {
             const range = document.createRange(); range.selectNodeContents(el);
             const rects = el.tagName === 'CANVAS' ? [el.getBoundingClientRect()] : [...range.getClientRects()];
