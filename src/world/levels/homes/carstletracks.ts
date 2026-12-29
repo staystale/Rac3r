@@ -12,6 +12,7 @@ import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, 
 import { bankPaint, bedZones } from './carstlebank.ts';
 import { SURFACES } from '../../surfaces.ts';
 import { deckRailsFor, edgePaint, lampPlaceOk, railsFor, trapsFor } from './carstlerunoff.ts';
+import { nearTrap } from '../../venueedge.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
@@ -211,8 +212,7 @@ function groundsFor(line: Point[], traps: Zone[]): Prop[] {
   // (a trunk's room: the kerb's width, 3 m and the crown's radius, so no crown is over the tarmac)
   const room = (tree: Prop) => roadHalf
     + Math.max(TREE_ROOM_M, KERB_ROOM_M + (tree.s ?? 8) / 2 + 0.5);
-  const inTrap = (tree: Prop) => traps.some((trap) => Math.hypot(tree.x - trap.x, tree.y - trap.y)
-    < Math.max(trap.w, trap.h) / 2 + 4);
+  const inTrap = (tree: Prop) => nearTrap(traps, tree.x, tree.y, 4);
   const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
     tree.x, tree.y, room(tree)) && !inTrap(tree));
   return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
