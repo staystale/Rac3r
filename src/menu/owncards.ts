@@ -100,7 +100,8 @@ function openHomeCard(menu: Menu, ways: HomeWays, homes: Home[], later: () => vo
   if (homes.length === 1) addHomeFull(parts.card, homes[0]);
   else addHomeLines(parts.card, homes);
   // (one home: straight to where it is looked at and bought; several: the HOMES list)
-  const show = homes.length === 1 ? () => ways.view?.(homes[0].id) : () => showHomes(menu, ways, ways.home);
+  const show = homes.length === 1 ? () => ways.view?.(homes[0].id)
+    : () => showHomes(menu, ways, ways.home);
   finishCard(menu, parts, { show, later }, 'big');
 }
 

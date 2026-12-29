@@ -14,7 +14,7 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'owncards', added: '2026-12-29', name: 'A new home and new offers get their own card (?owncards=1)',
+  { id: 'owncards', added: '2026-12-29', name: 'A new home and new offers have own cards (?owncards=1)',
     where: 'Story link + the newevents, homebuy and deals switches + &owncards=1: earn the rep for '
       + 'a home, or wait for a sponsor offer, then come home from a race',
     try: 'After the events card (LATER) a NEW HOME card shows its name, PRICE, DEPOSIT, CARS and '
