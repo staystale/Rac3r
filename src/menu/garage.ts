@@ -242,8 +242,9 @@ function addTyreButtons(menu: Menu, buttonRow: HTMLElement): void {
       : () => showTyreRack(menu, garageCarId(menu), () => showGarage(menu)));
     addButton(menu, buttonRow, 'BUY TYRES', FIX.tyrescreens ? openTyres('shop')
       : () => showTyreShop(menu));
-    // (?tyrescreens has no room for the warmer: it has its own button and page)
-    if (FIX.tyrewarmer && FIX.tyrescreens) {
+    // (?tyrescreens has no room for the warmer: it has its own button and page; ?tyresimple
+    // has it in the rack)
+    if (FIX.tyrewarmer && FIX.tyrescreens && !FIX.tyresimple) {
       addButton(menu, buttonRow, 'TYRE WARMER', () => showWarmer(menu, garageCarId(menu),
         () => showGarage(menu)));
     }
