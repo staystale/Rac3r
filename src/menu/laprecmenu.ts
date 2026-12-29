@@ -1,7 +1,7 @@
 // menu/laprecmenu.ts - THE LAP RECORDER'S SCREENS (?laprec=1, a DEV TOOL for a test link): in the
 // TEST MODE list one LAP RECORDER row opening a list - a track and the car to drive on it, with
 // "3 OF 5 LAPS" of clean laps recorded - each starting that track solo, dry, at midday, on the
-// car's stock build and normal tyres, no AI; and on the pause menu a SEND REPORT button that posts
+// car's stock build and normal tyres, no AI, your best lap there as the ghost; and on the pause menu a SEND REPORT button that posts
 // every kept lap (game/laprec.ts, game/lapstore.ts). Opening the list sends them too: the device
 // holds about two tracks' laps.
 import { LEVELS } from '../world/levels/index.ts';
@@ -68,7 +68,7 @@ function labelOf(row: LapRow): string {
  */
 function startRow(menu: Menu, row: LapRow): void {
   hideMenu(menu);
-  menu.api.launch(row.level, row.car, { ai: 0, laps: 0, ghost: false, tyre: '',
+  menu.api.launch(row.level, row.car, { ai: 0, laps: 0, ghost: true, tyre: '',
     weather: { mode: 'dry', season: 2 }, time: MIDDAY, build: row.build,
     levels: (row.build ? rallyLevels(row.build) : null) ?? undefined });
 }

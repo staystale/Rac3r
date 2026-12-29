@@ -82,6 +82,11 @@ while (Date.now() < deadline) {
   seen = count;
   if (count >= LAPS_WANTED) break;
 }
+// (a lap is done: the best one runs as the ghost)
+const isGhost = await page.evaluate(async () =>
+  !!(await import('/src/game/state.ts')).game.ghostCar);
+console.log(isGhost ? 'ok   the ghost of the best lap runs' : 'FAIL no ghost after a lap');
+await page.screenshot({ path: join(shotDir, 'ghost-390x844.png') });
 const layout = await page.evaluate(() => window.__game.hudLayout());
 await page.touchscreen.tap(layout.help.x + layout.help.w / 2, layout.help.y + layout.help.h / 2);
 await page.waitForTimeout(1200);
@@ -101,4 +106,4 @@ console.log(execFileSync(process.execPath, ['tools/laprecread.mjs', logFile, rea
 const posts = readFileSync(logFile, 'utf8').split('\n').filter((text) => text.includes('"kind":"lap"'));
 console.log('lap posts in the log:', posts.length, '| bytes of one post:',
   posts.length ? Buffer.byteLength(posts[0]) : 0);
-process.exitCode = label === 'SENT' && posts.length >= LAPS_WANTED && !errors.length ? 0 : 1;
+process.exitCode = isGhost && label === 'SENT' && posts.length >= LAPS_WANTED && !errors.length ? 0 : 1;
