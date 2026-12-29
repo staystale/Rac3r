@@ -1,1 +1,1 @@
-export CAREERRAMP=1 LOWSTAY=1 ROLLEDIT=1 FIELDBLEND=1 ALLBLEND=1 EVENPACE=1 CORNERPACE=1 ROLLSENSE=1
+export LINK=ai NODE_OPTIONS="--import file:///C:/Users/Admin/Desktop/G/rac3r/.claude/worktrees/n37-laps/tools/lib/linkflags.mjs"

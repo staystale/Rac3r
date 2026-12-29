@@ -3,7 +3,7 @@
 import { carSurfMu } from '../physics/axlegrip.ts';
 import { profileOf } from "./line.ts";
 import { steerAim, profileSpeed } from "./driverSteps.ts";
-import type { AiCar } from "./types.ts";
+import type { AiCar, RacingLine } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { FIX } from "../core/fixes.ts";
 import { debugValue } from "../core/debug.ts";
@@ -204,15 +204,17 @@ function roadPaceCap(traits: Drv['traits'], roadRead: boolean | undefined): numb
 export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, prof: ReturnType<typeof profileOf>,
     latT: number, lineOff: number, scale: { push: number, vMul: number, jCap: number,
-    followCap: number, thrForce: boolean, aim?: RejoinAim | null }, slide: Slide) {
+    followCap: number, thrForce: boolean, aim?: RejoinAim | null, view?: RacingLine | null },
+    slide: Slide) {
   const { traits, main, state, handbrakeStep } = drv;
   const pts = path.pts;
   const { push, vMul, jCap, followCap, thrForce } = scale;
   const { psi, loose, drifting, edgeRoom, under, steer } = slide;
   // ---- SPEED: the profile (it already brakes for what is ahead) x pace x mistakes, capped by
   // the joker approach and traffic
-  let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
-    scale.aim);
+  // (?linkedbends: on the quick line its bends are the plan's, ai/clearLine.ts)
+  let targetSpeed = profileSpeed(scale.view ?? main, car, scale.view ?? path, nearIdx, idx, speed,
+    prof, latT, lineOff, scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap,

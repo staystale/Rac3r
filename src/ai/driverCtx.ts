@@ -16,6 +16,8 @@ export interface Drv {
   rnd: ReturnType<typeof parkMiller>;
   line: RacingLine;
   main: RacingLine;
+  // ?linkedbends: its quick line (ai/clearLine.ts), none for ROOKIE and AMATEUR
+  quick?: RacingLine | null;
   branches: Branches;
   count: number;
   state: CircuitState;

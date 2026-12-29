@@ -300,7 +300,9 @@ function buildLine(level: Level, looseMargin: number, share = 0) {
   const base = smoothLine(ctx, map, low, high);
   const wide = FIX.wideline && !debugValue("WNOLINE");
   const opened = wide ? openCorners(ctx, map, low, high, base) : base;
-  const off = share > 0 ? linkedOffsets(ctx, low, high, opened, share) : opened;
+  // (LB_MODE 2: the quick line starts from the plain line, not the wide line)
+  const start = debugValue("LB_MODE") === 2 ? base : opened;
+  const off = share > 0 ? linkedOffsets(ctx, low, high, start, share) : opened;
   // (cast: finishPath, just below, sets h, R, turn and mu on these points)
   const pts = centre.map((point, i) => ({
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],

@@ -85,7 +85,7 @@ function turnOf(line: Drv['line'], start: number, end: number): number {
  * @param gridIndex the path index it starts from
  * @returns the window
  */
-function windowOf(drv: Drv, gridIndex: number): Window {
+export function windowOf(drv: Drv, gridIndex: number): Window {
   const { line } = drv, size = line.n, spacing = line.sp;
   const ahead = (index: number) => ((index - gridIndex + size) % size) * spacing;
   const runs: { begin: number; finish: number; turn: number }[] = [];

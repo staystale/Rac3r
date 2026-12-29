@@ -24,6 +24,7 @@ import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { openingCare } from "./firstcorner.ts";
+import { quickPlan, quickStep } from "./clearLine.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -333,7 +334,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
 
   // ---- the line and the start lane
   const lane = laneStep(drv, car, path, nearIdx, speed, mistakes.latT);
-  let latT = lane.latT;
+  // (?linkedbends: the quick line on clear road, ai/clearLine.ts)
+  const quick = quickStep(drv, car, others, nearIdx, speed, dt);
+  if (state.qw) prof = quickPlan(drv, spec, prof);
+  let latT = lane.latT + quick.lat;
   const lineOff = lane.lineOff, startK = lane.startK;
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
@@ -362,10 +366,14 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
   const crossMax = crossCap(moving, actual, latT, cross, isFirm(drv, path));
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);
-  const slide = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax);
-  state.steerHold = { path, nearIdx, latT, lineOff, crossMax };
+  // (?linkedbends: on the quick line it steers along ITS heading: the same place across the road,
+  // seen from the quick line)
+  const steerOn = quick.view ?? path, quickOff = quick.view ? quick.view.pts[nearIdx].off! : lineOff;
+  const steerLat = latT + lineOff - quickOff;
+  const slide = steerSlideStep(drv, car, steerOn, nearIdx, idx, speed, quickOff, steerLat, crossMax);
+  state.steerHold = { path: steerOn, nearIdx, latT: steerLat, lineOff: quickOff, crossMax };
   return driftOr(drv, ctx, { car, path, nearIdx, idx, speed, dt }, pedalStep(drv, car, path,
-      nearIdx, idx, speed, dt, prof, latT, lineOff, { push, vMul, jCap, followCap, thrForce, aim },
+      nearIdx, idx, speed, dt, prof, latT, lineOff, { push, vMul, jCap, followCap, thrForce, aim, view: quick.view },
       slide));
 }
 

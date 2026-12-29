@@ -186,10 +186,10 @@ export function cornerNudge(drv: Drv, car: AiCar, nearIdx: number) {
     // the nearest line that misses fresh oil / glass on it
     state.clB = clearOfHazards(drv, windows, nearIdx, here, state.clB, weak);
   }
-  // (?linkedbends: the line is the quickest through its bends already; the apex shift gives way to
-  // it by the rank's share - along-track shifts of a swinging line threw the car off it)
+  // (?linkedbends: on the quick line the apex shift gives way to it by the blend - along-track
+  // shifts of a swinging line threw the car off it)
   const keep = (debugValue("LB_KEEP") as number | undefined) ?? LINKED_KEEP;
-  const apexB = (state.clB ?? 0) * (1 - (traits.linkShare ?? 0) * (1 - keep));
+  const apexB = (state.clB ?? 0) * (1 - (state.qw ?? 0) * (1 - keep));
   const count = line.n, pts = line.pts;
   const nudgeAt = (pos: number) => {
     const cornerId = windows.cid[pos];
