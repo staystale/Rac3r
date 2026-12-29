@@ -50,7 +50,7 @@ async function toEvents(width, height) {
 async function openEvent() {
   const name = new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
-    { hasText: 'CIRCUIT RACING' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+    { hasText: process.env.GROUP || 'CIRCUIT RACING' }) }).first().click({ timeout: 30000, noWaitAfter: true });
   await page.waitForTimeout(1200);
   try {
     await tap(name);
