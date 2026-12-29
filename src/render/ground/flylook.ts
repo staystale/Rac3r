@@ -116,12 +116,12 @@ function toneCanvas(): HTMLCanvasElement {
     const colour = rnd() < 0.5 ? '18,40,8' : '255,250,190', alpha = TONE_ALPHA * (0.5 + rnd() / 2);
     // (drawn at its nine wraps: the picture repeats without a seam)
     for (let wrapX = -1; wrapX <= 1; wrapX++) for (let wrapY = -1; wrapY <= 1; wrapY++) {
-      const cx = x + wrapX * size, cy = y + wrapY * size;
-      const fade = gfx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      const centreX = x + wrapX * size, centreY = y + wrapY * size;
+      const fade = gfx.createRadialGradient(centreX, centreY, 0, centreX, centreY, radius);
       fade.addColorStop(0, `rgba(${colour},${alpha})`);
       fade.addColorStop(1, `rgba(${colour},0)`);
       gfx.fillStyle = fade;
-      gfx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      gfx.fillRect(centreX - radius, centreY - radius, radius * 2, radius * 2);
     }
   }
   tone = canvas;

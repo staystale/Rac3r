@@ -101,6 +101,16 @@ function startSheet(centre: { x: number; y: number }, wideM: number, highM: numb
   SHEET_MAX_PX);
 }
 
+/** Paints the next band of a sheet (?flylook: its fields are laid with their patterns). */
+function paintBand(job: OverviewJob, paint: PaintBand): void {
+  flightLook.isOn = FIX.flylook;
+  try {
+    paintNextBand(job, paint, SHEET_BAND_PX);
+  } finally {
+    flightLook.isOn = false;
+  }
+}
+
 /**
  * The fly's calls of the renderer.
  * @param ctx the renderer
@@ -124,15 +134,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
      * @returns true when it is whole
      */
     paintSheet(job: OverviewJob): boolean {
-      if (!job.isDone) {
-        // (?flylook: the fields in a sheet are laid with their patterns)
-        flightLook.isOn = FIX.flylook;
-        try {
-          paintNextBand(job, ctx.paintFlat, SHEET_BAND_PX);
-        } finally {
-          flightLook.isOn = false;
-        }
-      }
+      if (!job.isDone) paintBand(job, ctx.paintFlat);
       return job.isDone;
     },
     /**
