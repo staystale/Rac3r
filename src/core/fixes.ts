@@ -11,8 +11,7 @@ export const FIX = {
   // ?evenpace=1 (owner 12-28, highway judder): a phone that cannot hold 60 shows 19-21 ms a
   // frame, off the refresh grid; the game clock follows the real frame time (game/pacing.ts)
   evenpace: atLoad('evenpace'),
-  // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
-  // near it (world/zones.ts), the same answer as asking them all
+  // ?wheelcache=1 (owner 12-28): the ground under a wheel asks only the zones near it (zones.ts)
   wheelcache: atLoad('wheelcache'),
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
@@ -27,8 +26,8 @@ export const FIX = {
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark (Melbourne) at 1/2 length (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
-  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
-  // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
+  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy; rivals and top events have them
+  // (story/warmer.ts, game/warmgrid.ts)
   tyrewarmer: atLoad('tyrewarmer'),
   // ?interlagos=1: Interlagoon, the Interlagos GP circuit (Sao Paulo) at 1/2 of real length
   // (4.309 km): Senna S down to the Juncao, hilly; with the F1 circuits (interlagos-venue.ts)
