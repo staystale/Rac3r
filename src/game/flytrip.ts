@@ -7,6 +7,7 @@ import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
 import type { SkyTrip } from './flysky.ts';
+import type { HandState } from './flyhand.ts';
 
 // the zoom under which the ground drawn is the sheets (render/camera.ts FLY_HANDOVER)
 export const SHEETS_FROM_ZOOM = 0.28;
@@ -90,6 +91,8 @@ export interface Trip {
   isPumping: boolean;
   isBroken: boolean;
   isUncovering: boolean;
+  /** ?flyhand: the live game draws under the layer, which the frame step moves (game/flyhand.ts) */
+  hand: HandState;
   /** the level is being changed, or was */
   isLeft: boolean;
 }

@@ -94,15 +94,13 @@ export const FIX = {
   // a parallel park, back to the office; majors fail at once, five minors fail) (missions/
   // testcentre.ts); off, the four missions as they were
   tcmissions2: atLoad('tcmissions2'),
-  // ?tcexaminer=1 (with ?tcmissions2=1; owner 12-16 night: "imagine
-  // it's from the examiner"): mission 5 has an EXAMINER who speaks through the walkthrough box a
-  // few
-  // seconds before each junction ("AT THE ROUNDABOUT, TAKE THE SECOND EXIT") and clears it when
-  // the junction is done, instead of the blue boards (gone); the Test Centre gets UK paint (lane
-  // arrows on side-road approaches, give-way triangles, ghost islands with keep-left bollards at
-  // the roundabout entries); and KEEPING LEFT is tested in the test (over the centre line for
-  // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
-  // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
+  // ?tcexaminer=1 (with ?tcmissions2=1; owner 12-16 night): mission 5 has an EXAMINER who speaks
+  // through the walkthrough box a few seconds before each junction ("AT THE ROUNDABOUT, TAKE THE
+  // SECOND EXIT") and clears it when the junction is done, instead of the blue boards (gone); the
+  // Test Centre gets UK paint (lane arrows on side-road approaches, give-way triangles, ghost
+  // islands with keep-left bollards at the roundabout entries); and KEEPING LEFT is tested in the
+  // test (over the centre line for over 1 s is a minor, the wrong side for 3 s or the wrong way
+  // round a roundabout a fail) (missions/examiner.ts, missions/keepleft.ts); off, as before
   tcexaminer: atLoad('tcexaminer'),
   // ?tclayout4=1 (with ?tcmap=1; owner 12-20, Test Centre round 4): the ring meets its four
   // roundabouts head-on (no weaving round them), the west mini roundabout is a plain give-way
@@ -112,21 +110,21 @@ export const FIX = {
   // tcmarks.ts); off, the level as it was
   tclayout4: atLoad('tclayout4'),
   // ?story=1 (Story stage 1; docs/specs/story-stage1.md): STORY opens in the main menu with its own
-  // save (apart from Test mode), the start (difficulty picked once, then name and race number),
-  // the save code, RESTART STORY, and TEST MODE gated (greyed until the driving test is tried or
-  // Story backed out of; then the Test Centre only until the licence) (story/save.ts,
-  // menu/story.ts); off, the menu as it was
+  // save (apart from Test mode), the start (difficulty once, then name and race number), the save
+  // code, RESTART STORY, TEST MODE gated (greyed until the driving test is tried or Story backed
+  // out of; then the Test Centre only until the licence) (story/save.ts, menu/story.ts); off, the
+  // menu as it was
   story: atLoad('story'),
   // ?storyhub=1 (needs ?story=1; docs/specs/story-hub.md): STORY opens on YOUR HOME, a real little
-  // level drawn by the game from above (a holiday park, your caravan and pitch), with the MONEY /
-  // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
-  // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
+  // level drawn from above (a holiday park, your caravan and pitch), with the MONEY / REP / LOAN
+  // strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) (story/hubscene.ts,
+  // menu/storyhub.ts); off, the placeholder
   storyhub: atLoad('storyhub') && atLoad('story'),
   // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way: the camera
   // lifts off the live menu race and lands live on your home (built at start-up, so it changes in
   // an instant); where the level changes, the real last frame glides on over it and fades into the
-  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
-  // built); off, the fly as it was
+  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left;
+  // off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?flyfields=1 (owner 12-25; needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses
   // fields that never end: both levels lie on one land (world/countryside.ts frames), and pictures
@@ -149,6 +147,11 @@ export const FIX = {
   // live game takes over (game/flyfields.ts, fieldlayer.ts, render/tiles.ts); off, as it was
   flywarm: atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields')
     && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flyhand=1 (needs ?flywarm=1; the jerk at the join): the live game draws under the fields for
+  // a few smooth frames before they go, the fields then moved by the game's own frame step (not
+  // the compositor), eased onto the live place; live to fields starts a frame back (fly*.ts)
+  flyhand: atLoad('flyhand') && atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp')
+    && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -415,9 +418,8 @@ export const FIX = {
   fudjidrift: atLoad('fudjidrift'),
   // ?lagunaseca=1 (the must-have list: "Laguna Seca, the Corkscrew"): LAGUNA SEKA, the Laguna Seca
   // circuit (California) at 1/2 of real length (3.602 km): the real anticlockwise lap, the
-  // Corkscrew
-  // from NED heights, the Rainey Curve's fall (world/levels/lagunaseca-venue.ts); listed with the
-  // world circuits; off, the track list is as it was
+  // Corkscrew from NED heights, the Rainey Curve's fall (world/levels/lagunaseca-venue.ts); listed
+  // with the world circuits; off, the track list is as it was
   lagunaseca: atLoad('lagunaseca'),
   // ?harunapass=1 (the must-have list: "a Japanese mountain pass"): HAIRUNA PASS, 1,600 m of Mount
   // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked
@@ -441,11 +443,10 @@ export const FIX = {
   tyrebrand: atLoad('tyrebrand'),
   // ?realtyres=1 (owner 12-23: a wheel that comes off looks small beside the track's tyres): every
   // tyre lying on its side - wall, stack, loose tyre - is a real 0.70 m across and its contact
-  // radius is its drawn one (core/tyresize.ts); walls keep their places; a
-  // thrown wheel keeps exactly its size on the car, drawn by the same painter with its rim, its
-  // spokes, its tread and its fitted tyre's brand strip, and the RIMS screen shows that wheel;
-  // each kind of tyre has its own tread, on mounted and lying ones (render/treadlook.ts); off, as
-  // it was
+  // radius is its drawn one (core/tyresize.ts); walls keep their places; a thrown wheel keeps
+  // exactly its size on the car, drawn by the same painter with its rim, its spokes, its tread and
+  // its fitted tyre's brand strip, and the RIMS screen shows that wheel; each kind of tyre has its
+  // own tread, on mounted and lying ones (render/treadlook.ts); off, as it was
   realtyres: atLoad('realtyres'),
   // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
   // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each
@@ -612,12 +613,11 @@ export const FIX = {
   // driving test and the advanced lessons; none said at a pass; off, as before
   praise: atLoad('praise'),
   // ?clearlessons=1 (owner 12-27; needs ?lessonpath, ?advlessons2 and ?cleartests): the four
-  // advanced
-  // lessons rebuilt as a training course: each has an area, leaving it or hitting anything
-  // restarts;
-  // 1 weaves a second set of cones, 2 is one coned lane into one box with a painted arrow, one
-  // turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block with calls
-  // and bent arrows ahead of each left turn; one headline and one short line a step; off, as is
+  // advanced lessons rebuilt as a training course: each has an area, leaving it or hitting anything
+  // restarts; 1 weaves a second set of cones, 2 is one coned lane into one box with a painted
+  // arrow, one turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block
+  // with calls and bent arrows ahead of each left turn; one headline and one short line a step;
+  // off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
   // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far

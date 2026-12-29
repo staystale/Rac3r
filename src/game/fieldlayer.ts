@@ -55,6 +55,8 @@ const shiftTo = ({ way, size }: LayerPlan, place: number): string =>
 function createMotion(scenery: HTMLElement, plan: LayerPlan, stats: FlyView['stats']) {
   const { speed } = plan, brakeM = speed * BRAKE_S / 2;
   let motion: Animation | null = null, laid: LaidWay = { from: 0, until: 0 };
+  // ?flyhand: the place the game's own frame step has set (null: the animation moves it)
+  let scripted: number | null = null;
   const steadyMs = () => Math.max(0, laid.until - brakeM - laid.from) / speed * 1000;
   const frames = () => [
     { transform: shiftTo(plan, laid.from), offset: 0, easing: 'linear' },
@@ -64,10 +66,16 @@ function createMotion(scenery: HTMLElement, plan: LayerPlan, stats: FlyView['sta
       easing: 'cubic-bezier(0.3333, 0.6667, 0.6667, 1)' },
     { transform: shiftTo(plan, laid.until), offset: 1 }];
   const placeNow = (): number => {
+    if (scripted !== null) return scripted;
     const time = Number(motion?.currentTime ?? 0), steady = steadyMs();
     if (time <= steady) return laid.from + speed * time / 1000;
     const share = Math.min(1, (time - steady) / (BRAKE_S * 1000));
     return laid.until - brakeM * (1 - share) * (1 - share);
+  };
+  // ?flyhand: the scenery is put at a place by script (the frame step), not by the animation
+  const setPlace = (place: number): void => {
+    scripted = place;
+    scenery.style.transform = shiftTo(plan, place);
   };
   const run = (from: number, until: number) => {
     laid = { from, until: Math.max(until, from + brakeM) };
@@ -81,7 +89,14 @@ function createMotion(scenery: HTMLElement, plan: LayerPlan, stats: FlyView['sta
     run,
     /** @returns the place now, m along the trip */
     placeNow,
-    isOn: () => !!motion,
+    isOn: () => !!motion || scripted !== null,
+    setPlace,
+    /** ?flyhand: the animation ends and the script takes the scenery on from a place. */
+    handOver(place: number): void {
+      motion?.cancel();
+      motion = null;
+      setPlace(place);
+    },
     /** Moves the way's end on (from the brake it gathers speed again from where it is). */
     extend(until: number): void {
       if (!motion || until <= laid.until) return;
@@ -265,6 +280,8 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
   };
   return {
     placeNow: motion.placeNow,
+    setPlace: motion.setPlace,
+    handOver: (place: number) => motion.handOver(place),
     setPaused: motion.setPaused,
     reach: strips.reach,
     beginLook: strips.beginLook,
