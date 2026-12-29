@@ -20,7 +20,7 @@ const STATES = [
     set: { tyre: 'semi-slick', wear: [0.1, 0.1, 0.1, 0.1] } }],
 ];
 const storeOf = ([unused, own]) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game',
-  money: own.money, rep: own.rep, licences: ['driving'], done: ['tc5', 'hw-first'], tried: true,
+  money: own.money, rep: own.rep, licences: ['driving', 'ards'], done: ['tc5', 'hw-first'], tried: true,
   started: true, ...(own.warmer ? { warmer: own.warmer } : {}),
   ...(own.repBy ? { repBy: own.repBy } : {}),
   owned: [{ id: 'c0', carId: 'hatch-rwd', condition: 'good', levels,
@@ -31,7 +31,14 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const press = async (page, text) => {
   const button = page.locator('#menu button:visible', { hasText: text }).first();
-  await button.evaluate((el) => el.click(), null, { timeout: 60000 });
+  try {
+    await button.evaluate((el) => el.click(), null, { timeout: 30000 });
+  } catch (err) {
+    console.log('PRESS FAILED', String(text), JSON.stringify(await page.evaluate(() => [
+      ...document.querySelectorAll('#menu button')].map((el) => el.innerText))));
+    await page.screenshot({ path: OUT + 'fail.png' });
+    throw err;
+  }
   await page.waitForTimeout(1800);
 };
 try {
