@@ -3,7 +3,7 @@
 //   node tools/scratch/n46-gap.mjs [event id: list its cars]      (OWNLIMITS=1: per-car limits)
 for (const name of ['storyevents', 'morecircuits', 'moreevents', 'earlyevents', 'clearcards',
   'eventlimit', 'clearlimits', 'careerramp', 'frontrunners', 'rivalmix2', 'fieldblend',
-  'allblend', 'statlimits', 'inclass', 'cars26', 'cars27', 'newevents', 'mixrounds'])
+  'allblend', 'statlimits', 'onecard', 'inclass', 'cars26', 'cars27', 'newevents', 'mixrounds'])
   process.env[name.toUpperCase()] = '1';
 const { EVENTS, carLimitOf, poolOf, fitsBracket } = await import('../../src/story/events.ts');
 const { groundOf, paceFigure, partsWorth } = await import('../../src/story/carpace.ts');

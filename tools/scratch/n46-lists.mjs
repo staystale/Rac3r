@@ -4,7 +4,7 @@
 //   OWNLIMITS=1 node tools/scratch/n46-lists.mjs [MIN % of a lap, default 1.7]
 for (const name of ['storyevents', 'morecircuits', 'moreevents', 'earlyevents', 'clearcards',
   'eventlimit', 'clearlimits', 'careerramp', 'frontrunners', 'rivalmix2', 'fieldblend',
-  'allblend', 'statlimits', 'inclass', 'cars26', 'cars27', 'newevents', 'mixrounds', 'ownlimits'])
+  'allblend', 'statlimits', 'onecard', 'inclass', 'cars26', 'cars27', 'newevents', 'mixrounds', 'ownlimits'])
   process.env[name.toUpperCase()] = '1';
 const { EVENTS, carLimitOf, poolOf, bracketWords } = await import('../../src/story/events.ts');
 const { targetOf } = await import('../../src/story/ownlimits.ts');
