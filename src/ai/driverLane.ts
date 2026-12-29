@@ -9,6 +9,7 @@ import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
+import { backOf } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -305,7 +306,7 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   const { cur, nextCorner, nextDist } = nxt;
   attack.endAttack(car, nearIdx, cur);
   // (?firstcorner: no dive for a gap while backing off - ai/firstcorner.ts)
-  if ((state.fcBack ?? 0) <= NO_DIVE_BACK) attack.startAttack(lead, nxt, speed, lineOff, latLim);
+  if (backOf(state) <= NO_DIVE_BACK) attack.startAttack(lead, nxt, speed, lineOff, latLim);
   moves.towPass(car, lead, nxt, lineOff, latLim,
       pts[idx(nearIdx + Math.round(80 / path.sp))].turn);
   vMul = moves.yieldRoom(side, nxt, vMul);

@@ -113,30 +113,30 @@ interface Window { oneEnd: number; twoEnd: number }
  * The real corners ahead of the grid place and where the first two end (a chicane is one).
  * @param drv the driver
  * @param prof its speed plan
- * @param first the path index it starts from
+ * @param gridIndex the path index it starts from
  * @returns the window
  */
-function windowOf(drv: Drv, prof: SpeedProfile, first: number): Window {
+function windowOf(drv: Drv, prof: SpeedProfile, gridIndex: number): Window {
   const { line } = drv, size = line.n, spacing = line.sp, quick = quickSpeed(prof);
-  const ahead = (index: number) => ((index - first + size) % size) * spacing;
-  const runs: { from: number; to: number }[] = [];
-  line.corners.forEach((corner, id) => {
+  const ahead = (index: number) => ((index - gridIndex + size) % size) * spacing;
+  const runs: { begin: number; finish: number }[] = [];
+  line.corners.forEach((corner, cornerId) => {
     if (prof[corner.apex] >= REAL_SHARE * quick) return;
     let start = corner.start, end = corner.start;
-    while (line.cid[(start - 1 + size) % size] === id) start = (start - 1 + size) % size;
-    while (line.cid[(end + 1) % size] === id) end = (end + 1) % size;
-    const from = ahead(start), to = ahead(end);
-    runs.push({ from: to < from ? 0 : from, to });
+    while (line.cid[(start - 1 + size) % size] === cornerId) start = (start - 1 + size) % size;
+    while (line.cid[(end + 1) % size] === cornerId) end = (end + 1) % size;
+    const begin = ahead(start), finish = ahead(end);
+    runs.push({ begin: finish < begin ? 0 : begin, finish });
   });
-  runs.sort((first, second) => first.from - second.from);
-  const groups: { from: number; to: number }[] = [];
+  runs.sort((left, right) => left.begin - right.begin);
+  const groups: { begin: number; finish: number }[] = [];
   for (const run of runs) {
     const last = groups[groups.length - 1];
-    if (last && run.from - last.to < JOIN_M) last.to = Math.max(last.to, run.to);
+    if (last && run.begin - last.finish < JOIN_M) last.finish = Math.max(last.finish, run.finish);
     else groups.push({ ...run });
   }
-  const oneEnd = groups.length ? groups[0].to + EXIT_M : 150;
-  return { oneEnd, twoEnd: groups.length > 1 ? groups[1].to + EXIT_M : oneEnd + 150 };
+  const oneEnd = groups.length ? groups[0].finish + EXIT_M : 150;
+  return { oneEnd, twoEnd: groups.length > 1 ? groups[1].finish + EXIT_M : oneEnd + 150 };
 }
 
 /**
@@ -173,6 +173,26 @@ function isAccident(other: AiCar, mine: AiCar, sinceGo: number): boolean {
 }
 
 /**
+ * The share of the care left: full to corner 1's exit, then half through corner 2 only after an
+ * accident was seen, then none for good.
+ * @param drv the driver (its state keeps the window and the accident read)
+ * @param car my car
+ * @param others the other cars
+ * @returns 1, the half, or 0 when the care has ended
+ */
+function shareOf(drv: Drv, car: AiCar, others: AiCar[]): number {
+  const { state, line } = drv, win = state.fcWin!;
+  const travelled = ((state.i! - state.fcFirst! + line.n) % line.n) * line.sp;
+  const sinceGo = state.goT == null ? 0 : state.t - state.goT;
+  if (travelled < win.oneEnd && others.some((other) => isAccident(other, car, sinceGo))) {
+    state.fcSawAccident = true;
+  }
+  if (travelled >= win.twoEnd || travelled > LONGEST_M) return 0;
+  if (travelled < win.oneEnd) return 1;
+  return state.fcSawAccident ? AFTER_ACCIDENT : 0;
+}
+
+/**
  * The care this think: what the driver does with its awareness and its backing off now.
  * @param drv the driver (traits careAware / careBack; its state keeps the opening's reading)
  * @param car my car
@@ -185,18 +205,11 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfi
   dt: number): Care {
   const { state, traits } = drv;
   if (state.fcDone || (!traits.careAware && !traits.careBack)) return NONE;
-  if (state.i === null || drv.state.path !== drv.main) return NONE;
+  if (state.i === null || state.path !== drv.main) return NONE;
   state.fcFirst ??= state.i;
   state.fcWin ??= windowOf(drv, prof, state.fcFirst);
-  const travelled = ((state.i - state.fcFirst + drv.line.n) % drv.line.n) * drv.line.sp;
-  const win = state.fcWin;
-  const sinceGo = state.goT == null ? 0 : state.t - state.goT;
-  if (travelled < win.oneEnd && others.some((other) => isAccident(other, car, sinceGo))) {
-    state.fcSawAccident = true;
-  }
-  let share = 1;
-  if (travelled >= win.oneEnd) share = state.fcSawAccident ? AFTER_ACCIDENT : 0;
-  if (travelled >= win.twoEnd || travelled > LONGEST_M || share === 0) {
+  const share = shareOf(drv, car, others);
+  if (share === 0) {
     state.fcDone = true;
     state.fcBack = 0;
     state.fcAware = 0;
@@ -215,3 +228,26 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], prof: SpeedProfi
   state.fcAware = aware;
   return { back, aware, cold: coldFactor(car, (traits.careAware ?? 0) * share) };
 }
+
+/** The backing off a driver does now, 0 when off or ended (read by the traffic and racecraft). */
+export const backOf = (state: { fcBack?: number }): number => state.fcBack ?? 0;
+
+/** The awareness a driver has now, 0 when off or ended. */
+export const awareOf = (state: { fcAware?: number }): number => state.fcAware ?? 0;
+
+/**
+ * The push of a battle, held back while backing off.
+ * @param care this think's care, or null with the switch off
+ * @param push the push the battle gives
+ * @returns the push
+ */
+export const carePush = (care: Care | null, push: number): number => (care && care.back > 0
+  ? 1 + (push - 1) * Math.max(0, 1 - 2 * care.back) : push);
+
+/**
+ * The speed share the care gives up: the corner pace cut and the cold tyres' allowance.
+ * @param care this think's care, or null with the switch off
+ * @returns the factor on the target speed, 1 when none
+ */
+export const careSpeed = (care: Care | null): number => (care && care.back > 0
+  ? (1 - paceCut() * care.back) * care.cold : care ? care.cold : 1);

@@ -19,6 +19,7 @@ import { headwayCap, passRoomOf } from "./headway.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
+import { awareOf, backOf } from "./firstcorner.ts";
 import { carsInView } from "./sight.ts";
 import { boxedCap } from "./hairpinFollow.ts";
 import { holdBehind, type FollowHold } from "./liftFirst.ts";
@@ -193,8 +194,9 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   const { latT, startK, myLat } = env;
   if (fwd > -2.5) acc.side = acc.side || Math.sign(otherLat - myLat);
   acc.alg.push(otherLat);
-  const gapA = SIDE_GAP + START_GAP * Math.max(startK, drv.state.fcBack ?? 0)
-    + passRoomOf(drv.traits) + CARE_SIDE_M * (drv.state.fcBack ?? 0);
+  const back = backOf(drv.state);
+  const gapA = SIDE_GAP + START_GAP * Math.max(startK, back) + passRoomOf(drv.traits)
+    + CARE_SIDE_M * back;
   // who OWNS THE LINE (passed 11-04; owner: "if a car has the lead (half a car) over another car
   // they have the priority on racing line and the car behind even if it's side by side still
   // yields to it")
@@ -515,7 +517,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   const { traits, state } = drv;
   // (an open track driver passes with more room: ai/headway.ts)
   const wider = passRoomOf(traits);
-  const back = state.fcBack ?? 0;
+  const back = backOf(state);
   const clear = 2.3 - 0.4 * traits.aggression + wider + CARE_CLEAR_M * back, gapF = (
       6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec) * (1 + CARE_GAP * back)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
@@ -525,7 +527,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   const byRoad = !!state.roadRead && !!car._hwf;
   // the s ahead it reads the cars in, by skill (was 1.1 for everyone; ai/dodge.ts)
   // (the gap spotter's reading, the highway driver's 2.6 .. 3.8 s - ai/gapPick.ts)
-  const look = gapLook(traits.skill) * (1 + CARE_LOOK * (state.fcAware ?? 0));
+  const look = gapLook(traits.skill) * (1 + CARE_LOOK * awareOf(state));
   const acc: CarsAcc = {
     dodgeT: 0, followCap: Infinity, conflict: false, lead: null, threat: null, side: 0, alg: []
   };
