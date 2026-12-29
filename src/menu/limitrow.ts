@@ -238,7 +238,8 @@ export function addLimitRows(menu: Menu, panel: HTMLElement, state: SetupState):
     same.classList.toggle('is-locked', !mine);
     // (the button whose choice the bars show is lit)
     same.classList.toggle('on', isSameAsMine(state, mine));
-    none.classList.toggle('on', !!state.limits && state.limits.every((each) => each >= LEVEL_MAX));
+    none.classList.toggle('on', !!state.limits && !state.even
+      && state.limits.every((each) => each >= LEVEL_MAX));
     stock.classList.toggle('on', !state.limits);
     even?.classList.toggle('on', state.even === true && !!state.limits);
     slots.forEach((slot, i) => {
