@@ -8,6 +8,7 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
+import { whenShown } from '../game/loading.ts';
 import { showUnlocks } from './unlockcard.ts';
 import { showCareerOver, showRepWarning } from './repcards.ts';
 import { isCareerOver } from '../story/repfloor.ts';
@@ -114,7 +115,8 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
         isFinal = openEventCard(menu, card, () => showEvents(menu, ways(menu)), ways(menu).home);
       } else renderHome(menu);
       // (a series' last card first: its DONE goes home, and the news is told there)
-      if (!isFinal) tellNews(menu);
+      // (the home is built behind the loading screen: the news waits until it can be seen)
+      if (!isFinal) whenShown(() => tellNews(menu));
     }, false);
   };
   comeHome(menu, () => {
