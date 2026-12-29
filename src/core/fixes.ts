@@ -11,8 +11,7 @@ export const FIX = {
   // ?evenpace=1 (owner 12-28, highway judder): a phone that cannot hold 60 shows 19-21 ms a
   // frame, off the refresh grid; the game clock follows the real frame time (game/pacing.ts)
   evenpace: atLoad('evenpace'),
-  // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
-  // near it (world/zones.ts), the same answer as asking them all
+  // ?wheelcache=1 (owner 12-28): the ground under a wheel asks only the zones near it (zones.ts)
   wheelcache: atLoad('wheelcache'),
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
@@ -27,8 +26,8 @@ export const FIX = {
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark (Melbourne) at 1/2 length (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
-  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
-  // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
+  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy; rivals and top events have them
+  // (story/warmer.ts, game/warmgrid.ts)
   tyrewarmer: atLoad('tyrewarmer'),
   // ?interlagos=1: Interlagoon, the Interlagos GP circuit (Sao Paulo) at 1/2 of real length
   // (4.309 km): Senna S down to the Juncao, hilly; with the F1 circuits (interlagos-venue.ts)
@@ -681,10 +680,11 @@ export const FIX = {
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
-  // ?ownlimits=1 (needs ?statlimits; owner 12-29 "faster cars limited more, slower cars less,
-  // subtle"): each car has its own four limits in an event, the levels that bring it to the middle
-  // car's figure and no further, the same for you and a rival in that car (story/ownlimits.ts)
+  // ?ownlimits=1 (needs ?statlimits; owner 12-29): each car its own four limits in an event, the
+  // levels that bring it to the middle car's figure, the same for you and a rival (ownlimits.ts)
   ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
+  // ?classfit=1 (owner 12-29): 12 road cars move to the class their pace fits (carclass.ts)
+  classfit: atLoad('classfit'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

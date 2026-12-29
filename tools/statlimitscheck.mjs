@@ -216,14 +216,14 @@ if (!FIX.ownlimits) {
 // stock levels, never a build outside the class, no build over the event's target figure, the four
 // stats within two levels of each other, a season entered before them finished under the old ones
 if (FIX.ownlimits) {
-  const { targetOf, paceWordsOf } = await import('../src/story/ownlimits.ts');
+  const { targetOf, paceWordsOf, reachOf } = await import('../src/story/ownlimits.ts');
   const { groundOf, paceFigure, partsWorth } = await import('../src/story/carpace.ts');
   const { specAt } = await import('../src/seriesspec.ts');
   const { frontOf } = await import('../src/story/frontrunners.ts');
   const { followOldSeasons } = await import('../src/story/events.ts');
   const figure = (id, levels, ground) => paceFigure(id, specAt(id, levels)?.kwPerTonne ?? NaN,
     ground) * partsWorth(id, levels, ground);
-  let cars = 0, under = 0, outside = 0, over = 0, apart = 0, shut = 0, differ = 0, tops = 0;
+  let cars = 0, high = 0, under = 0, outside = 0, over = 0, apart = 0, shut = 0, differ = 0, tops = 0;
   for (const event of events) {
     const ground = groundOf(event), target = targetOf(event), front = frontOf(event, 1, 0, event.rep);
     for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
@@ -233,6 +233,9 @@ if (FIX.ownlimits) {
       const top = { ...stock };
       for (const stat of LIMIT_STATS) top[stat] = Math.max(stock[stat], limit[stat]);
       if (LIMIT_STATS.some((stat) => limit[stat] < stock[stat] || limit[stat] > LEVEL_MAX)) under++;
+      const reach = reachOf(event);
+      if (reach && LIMIT_STATS.some((stat) => limit[stat] > Math.max(stock[stat],
+        Math.min(LEVEL_MAX, stock[stat] + reach.most)))) high++;
       const isStockIn = fitsBracket(event, id, stock);
       if (isStockIn && !fitsEvent(event, id, stock)) shut++;
       if (isStockIn && !fitsBracket(event, id, top)) outside++;
@@ -248,6 +251,8 @@ if (FIX.ownlimits) {
     }
   }
   check('own limits: never under stock, never past the top level', cars > 0 && !under, cars + ' cars');
+  check('own limits: before rep 750 no car is over its MOST levels over its own stock', !high,
+    high + ' cars');
   check('own limits: a stock car of the class is never refused', !shut, shut + ' shut out');
   check('own limits: the build at the limits is still of the class', !outside, outside + ' out');
   check('own limits: no build over the event\'s target figure', !over, over + ' over');
@@ -264,6 +269,29 @@ if (FIX.ownlimits) {
   check('own limits: a season entered before them keeps the event\'s limits', LIMIT_STATS.every(
     (stat) => kept[stat] === one[stat]) && LIMIT_STATS.some((stat) => mine[stat] !== one[stat]),
   JSON.stringify(mine) + ' vs ' + JSON.stringify(kept));
+  // a folk race limits SUSPENSION and DRIVETRAIN as its rivals are held (specOf stays none)
+  const { classTops, poolOf, isFolkLimited, specOf } = await import('../src/story/events.ts');
+  const folks = EVENTS.filter((each) => !each.coming && each.roadCars && each.rivals);
+  let folkBad = 0, folkOver = 0, folkRivals = 0;
+  for (const event of folks) {
+    const tops = classTops(poolOf(event), event.rep), front = frontOf(event, 1, 0, event.rep);
+    if (!isFolkLimited(event) || specOf(event)) folkBad++;
+    if (front && (front.suspension !== tops.suspension || front.drivetrain !== tops.drivetrain)) {
+      folkRivals++;
+    }
+    for (const id of new Set(rawPoolOf(event).map(roadIdOf))) {
+      const stock = stockLevels(id), limit = carLimitOf(event, id);
+      if (!stock) continue;
+      if (limit.engine !== LEVEL_MAX || limit.body !== LEVEL_MAX
+        || limit.suspension < stock.suspension || limit.drivetrain < stock.drivetrain
+        || (fitsBracket(event, id, stock) && !fitsEvent(event, id, stock))) folkBad++;
+      const high = { ...stock, suspension: Math.min(LEVEL_MAX, limit.suspension + 1) };
+      if (high.suspension > limit.suspension && fitsEvent(event, id, high)) folkOver++;
+    }
+  }
+  check('folk races: SUSPENSION and DRIVETRAIN limited as the rivals, stock cars never refused',
+    folks.length > 0 && !folkBad && !folkOver && !folkRivals, folks.length + ' events, '
+    + folkBad + ' bad, ' + folkOver + ' over fit, ' + folkRivals + ' rivals differ');
 }
 
 const off = spawnSync(process.execPath, ['tools/statlimitscheck.mjs'], { encoding: 'utf8',

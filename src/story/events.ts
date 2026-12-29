@@ -376,6 +376,15 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
   FIX.statlimits && !isOldSeason(event));
 
 /**
+ * Whether a folk race (a field of upgraded road cars) limits SUSPENSION and DRIVETRAIN (?ownlimits;
+ * not in a season entered before it). Its level rule stays none (specOf), so rivals are not pinned.
+ * @param event the event
+ * @returns true when it does
+ */
+export const isFolkLimited = (event: StoryEvent): boolean => FIX.ownlimits && !!event.roadCars
+  && event.rivals > 0 && !isOldSeason(event) && !isBeforeOwn(event);
+
+/**
  * The limits on one car now (?ownlimits: its own, by its pace; a season entered before them keeps
  * the event's): what the player's car and a rival in the same car may be built up to.
  * @param event the event
@@ -383,6 +392,14 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
  * @returns the limits, or null for an event with no such rule
  */
 export function carLimitOf(event: StoryEvent, carId: string): EventLimit | null {
+  if (isFolkLimited(event)) {
+    // (a folk race limits SUSPENSION and DRIVETRAIN as its rivals are held; ENGINE and BODY stay
+    // with the class. A car's own stock levels are never over: it is never shut out as it came)
+    const stock = stockLevels(roadIdOf(carId)), tops = classTops(poolOf(event), event.rep);
+    return { engine: STAT_LEVEL_MAX, body: STAT_LEVEL_MAX,
+      suspension: Math.max(tops.suspension, stock?.suspension ?? 0),
+      drivetrain: Math.max(tops.drivetrain, stock?.drivetrain ?? 0) };
+  }
   const shared = playerLimitOf(event);
   const isOwn = FIX.ownlimits && !isOldSeason(event) && !isBeforeOwn(event);
   return shared && isOwn ? ownLimitOf(event, carId) ?? shared : shared;

@@ -17,7 +17,10 @@ for (const id of process.argv[2].split(',')) {
   const figureOf = (car, levels) => paceFigure(car, specAtFor(car, levels)?.kwPerTonne ?? NaN, ground) * partsWorth(car, levels, ground);
   const cars = [...new Set(poolOf(event).map(roadIdOf))].filter((car) => stockLevels(car) && carLimitOf(event, car))
     .sort((one, two) => figureOf(two, stockLevels(two)) - figureOf(one, stockLevels(one)));
-  const picks = [['best', cars[0]], ['middle', cars[cars.length >> 1]], ['worst', cars.at(-1)]];
+  // (PICKS=carId,middle: only those cars, 'middle' being the pool's middle car as sold)
+  const picks = process.env.PICKS ? process.env.PICKS.split(',').map((one) => (one === 'middle'
+    ? ['middle', cars[cars.length >> 1]] : ['picked', one]))
+    : [['best', cars[0]], ['middle', cars[cars.length >> 1]], ['worst', cars.at(-1)]];
   const upTo = (car, limit) => Object.fromEntries(Object.entries(stockLevels(car)).map(([stat, level]) => [stat, STATS.includes(stat) ? Math.max(level, limit[stat]) : level]));
   for (const [place, car] of picks) {
     const builds = { stock: stockLevels(car), today: upTo(car, limitOf(event)), own: upTo(car, carLimitOf(event, car)) };
