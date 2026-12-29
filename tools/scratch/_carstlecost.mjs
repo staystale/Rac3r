@@ -30,18 +30,25 @@ const cost = () => page.evaluate((seconds) => new Promise((done) => {
     done({ frames: work.length, meanMs: +(work.reduce((sum, ms) => sum + ms, 0) / work.length).toFixed(2) });
   }, seconds * 1000);
 }), SECONDS);
-await page.waitForTimeout(20000);
-console.log('as it is (warm)', JSON.stringify(await cost()));
-for (const part of ['paint', 'barriers', 'lamps', 'props', 'zones', 'covers', 'solids']) {
-  const had = await page.evaluate((name) => {
-    const level = window.__game.level, count = (level[name] || []).length;
-    level['_kept_' + name] = level[name];
-    level[name] = [];
-    return count;
+await page.waitForTimeout(90000);
+console.log('as it is (warm 90 s)', JSON.stringify(await cost()));
+// each part emptied IN PLACE (the arrays the renderer holds: world/state.ts and the level's own)
+// for a window, then put back
+const PARTS = ['PAINT', 'PROPS', 'ZONES', 'BUMPS', 'barriers', 'lamps', 'covers', 'cones'];
+for (const part of PARTS) {
+  const had = await page.evaluate(async (name) => {
+    const state = await import('/src/world/state.ts');
+    const list = state[name] || window.__game.level[name];
+    window.__kept = [...list];
+    list.length = 0;
+    return window.__kept.length;
   }, part);
   console.log('without', part, '(' + had + ')', JSON.stringify(await cost()));
-  await page.evaluate((name) => { const level = window.__game.level; level[name] = level['_kept_' + name]; }, part);
-  console.log('  back', part, JSON.stringify(await cost()));
+  await page.evaluate(async (name) => {
+    const state = await import('/src/world/state.ts');
+    const list = state[name] || window.__game.level[name];
+    list.push(...window.__kept);
+  }, part);
 }
 console.log('as it is again', JSON.stringify(await cost()));
 await browser.close();
