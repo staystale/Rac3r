@@ -546,7 +546,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
   // (an open track driver passes with more room: ai/headway.ts)
   const wider = passRoomOf(traits);
   const clear = 2.3 - 0.4 * traits.aggression + wider + careClear(state), gapF = (
-      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec) * careGap(state)
+      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec) * careGap(state, speed)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
     car, path, nearIdx, idx, speed, prec, prof, lineOff, latT, startK, latLim, myLat, clear, gapF

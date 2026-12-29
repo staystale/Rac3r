@@ -224,8 +224,9 @@ export const careSide = (state: { fcBack?: number }, startK: number, startGap: n
 /** The room across, m, that counts a car as in my way, more while backing off. */
 export const careClear = (state: { fcBack?: number }): number => CARE_CLEAR_M * backOf(state);
 
-/** The factor on the gap kept behind a car, more than 1 while backing off. */
-export const careGap = (state: { fcBack?: number }): number => 1 + CARE_GAP * backOf(state);
+/** The factor on the gap kept behind a car, more than 1 while backing off (trial H: and by speed). */
+export const careGap = (state: { fcBack?: number; fcAware?: number }, speed = 0): number =>
+  1 + CARE_GAP * backOf(state) + (trial('H') ? TRIAL_HEAD * awareOf(state) * speed : 0);
 
 /** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
 export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
@@ -233,7 +234,11 @@ export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK *
 // TRIAL DIALS (tools: globalThis.__FCDIAL letters): A attackers keep the plain braking plan, C a pace
 // cut, D the brake kept in a slide when over the plan
 const trial = (letter: string): boolean => String(debugValue('FCDIAL') ?? '').includes(letter);
-const TRIAL_AWARE = 0.3, TRIAL_PACE = 0.03;
+const TRIAL_AWARE = 0.3, TRIAL_PACE = 0.03, TRIAL_HEAD = 0.02, TRIAL_CUT = 0.08;
+
+/** The cut on the braking plan's grip share for an aware driver (trial E), 0 otherwise. */
+export const careBrakeCut = (state: { fcAware?: number }): number =>
+  (trial('E') && awareOf(state) > TRIAL_AWARE ? TRIAL_CUT : 0);
 
 /** The extra braking an attack plans on, none for an aware driver (trial A). */
 export const careAtkBrake = (state: { fcAware?: number }, extra: number): number =>

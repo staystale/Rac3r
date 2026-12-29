@@ -23,7 +23,7 @@ import { stopCap } from "./stopDodge.ts";
 import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
-import { carePace, openingCare } from "./firstcorner.ts";
+import { careBrakeCut, carePace, openingCare } from "./firstcorner.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -284,7 +284,10 @@ function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearId
  */
 function planOn(drv: Drv, path: AiPath, spec: AiCar["spec"]) {
   const { main, traits } = drv;
-  return profileOf(path, spec, main, planBrakeOf(path, traits), traits.paceK, traits.tipShare);
+  const kBrake = planBrakeOf(path, traits);
+  const cut = kBrake === undefined ? 0 : careBrakeCut(drv.state);
+  return profileOf(path, spec, main, kBrake === undefined ? kBrake : kBrake - cut, traits.paceK,
+    traits.tipShare);
 }
 
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
