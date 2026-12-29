@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'tyrewarmer', added: '2026-12-29', name: 'Tyre warmer (?tyrewarmer=1)',
+    where: 'Story link + &tyrewarmer=1: GARAGE, TYRE RACK (rep 200, or 100 + 30 from circuits); '
+      + 'Test setup: WARMERS',
+    try: 'Buy it (about 1,200) and pick COOL 30, WARM 60 or HOT 90: the next circuit race starts '
+      + 'on warm tyres that cool on the grid. Semi-pro and up rivals have them in circuits and '
+      + 'rallycross; an event from rep 900 gives all cars one (the card says so).',
+    wrong: 'Anything on screen while driving, a rookie or amateur rival with one, a rival with '
+      + 'one in an event that opens under rep 100, money taken twice, the save losing it.' },
   { id: 'racereport', added: '2026-12-28', name: 'Race report holds the race (?racereport=1)',
     where: 'Test link + &report=1&racereport=1: any VS AI race to its end',
     try: 'Race as usual; nothing shows. The report log gets one more block with the results '
@@ -782,19 +790,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'results show no place, and REP takes only what you had.',
     wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
       + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
-  { id: 'repfloor', added: '2026-12-27', name: 'Rep below zero (?repfloor=1)',
-    where: 'Story link + &storycosts=1&storyhub=1&repfloor=1: highway runs and street races',
-    try: 'With little rep, get busted and ACCEPT: rep goes below 0 (red on top) and a card says '
-      + 'so. Keep losing: at -9 LAST CHANCE, where even a big loss stops. Lose again: CAREER OVER '
-      + 'with what you won. START AGAIN keeps your licences.',
-    wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
-      + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];
