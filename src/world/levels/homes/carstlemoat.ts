@@ -5,9 +5,8 @@
 // (covers with water: true - permanent, as the fords are), a stone bank is painted along each lip,
 // and the crossings (bridge decks, the gatehouse's) are flat strips cut out of the ditch so a deck
 // is level lip to lip. Metres, y down. Only the Carstle's own scenes use it, with ?carstle.
-import { arcPoints } from '../tcgeo.ts';
 import { SURFACES } from '../../surfaces.ts';
-import type { Bump, Cover, Paint, Point, Prop, Sector, Zone } from '../../types.ts';
+import type { Bump, Cover, Point, Prop, Sector, Zone } from '../../types.ts';
 
 /** A crossing: the strip of ground a deck lies on (its middle and half sizes, m). */
 export interface Crossing {
@@ -25,13 +24,9 @@ export const RING = { halfX: 45, north: -63.5, south: 4.7 };
 // carries cleanly; tools/scratch tests set it), the water's half width on the floor
 export const DITCH = { floorM: 1.6, lipM: 3.4, depthM: 1.5, waterHalfM: 2.0 };
 // the water's cover
-const WATER_COVER = 'wet';
-// the stone bank: its colour and line width (m)
-// (a stone FACING: it lies over the whole wall from the water to the lip, the terrain's own slope
-// shading on it, so the wall reads as steep stone)
-const BANK_INK = '#8d8a80', BANK_LW = 1.5;
+export const WATER_COVER = 'wet';
 
-const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
+export const middleY = (RING.north + RING.south) / 2, highY = RING.south - RING.north;
 
 // the ways OUT: in each stretch of the ditch a car can be in (between the decks, the corner
 // towers that stand in the front's ditch, and the stretch's own ends) the floor rises to the
@@ -115,7 +110,7 @@ export function ditchBump(crossings: Crossing[]): Bump {
  * @param crossings the strips to leave out
  * @returns the pieces that remain
  */
-function splitAround(rect: { x: number; y: number; w: number; h: number }, isAlongX: boolean,
+export function splitAround(rect: { x: number; y: number; w: number; h: number }, isAlongX: boolean,
   crossings: Crossing[]): { x: number; y: number; w: number; h: number }[] {
   const from = isAlongX ? rect.x - rect.w / 2 : rect.y - rect.h / 2;
   const stop = isAlongX ? rect.x + rect.w / 2 : rect.y + rect.h / 2;
@@ -159,62 +154,6 @@ export function moatCovers(crossings: Crossing[]): Cover[] {
     covers.push({ x, y, w: wide, h: wide, cover: WATER_COVER, water: true, shape: 'ellipse' });
   }
   return covers;
-}
-
-/**
- * The stone bank: a line along the outer lip (rounded at the corners) and one along the inner lip,
- * left out where a crossing lies.
- * @param crossings the decks
- * @returns the painted lines
- */
-export function bankPaint(crossings: Crossing[]): Paint[] {
-  const outer: Point[] = [];
-  const reach = (DITCH.waterHalfM + DITCH.lipM) / 2, corner = (centre: Point, from: number) =>
-    outer.push(...arcPoints(centre, reach, from, from + 90, 10));
-  corner([RING.halfX, RING.north], 270);
-  corner([RING.halfX, RING.south], 0);
-  corner([-RING.halfX, RING.south], 90);
-  corner([-RING.halfX, RING.north], 180);
-  // (the loop starts mid-side: a start at a corner leaves a notch where its two ends meet)
-  const inner: Point[] = [[0, RING.north + reach],
-    [RING.halfX - reach, RING.north + reach], [RING.halfX - reach, RING.south - reach],
-    [-RING.halfX + reach, RING.south - reach], [-RING.halfX + reach, RING.north + reach]];
-  const lines: Paint[] = [];
-  for (const loop of [outer, inner]) {
-    const dense = denseLoop(loop);
-    let run: Point[] = [];
-    for (const point of dense) {
-      const isCut = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX
-        && Math.abs(point[1] - one.y) < one.halfY);
-      if (isCut) {
-        if (run.length > 1) lines.push(bankLine(run));
-        run = [];
-      } else run.push(point);
-    }
-    if (run.length > 1) lines.push(bankLine(run));
-  }
-  return lines;
-}
-
-/** @returns a painted line through the points */
-const bankLine = (pts: Point[]): Paint => ({ kind: 'line', x: 0, y: 0, lw: BANK_LW,
-  ink: BANK_INK, pts });
-
-/**
- * A closed outline with a point every metre or so.
- * @param loop the corners
- * @returns the points, ending where it began
- */
-function denseLoop(loop: Point[]): Point[] {
-  const out: Point[] = [];
-  loop.forEach(([fromX, fromY], i) => {
-    const [toX, toY] = loop[(i + 1) % loop.length];
-    const steps = Math.max(1, Math.round(Math.hypot(toX - fromX, toY - fromY)));
-    for (let step = 0; step < steps; step++) {
-      out.push([fromX + (toX - fromX) * step / steps, fromY + (toY - fromY) * step / steps]);
-    }
-  });
-  return [...out, out[0]];
 }
 
 /**

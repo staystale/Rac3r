@@ -1,0 +1,168 @@
+// world/levels/homes/carstlebank.ts - THE MOAT'S STONE WALL AND ITS BED (?carstle): the ditch's
+// two walls are painted as a stone wall going down, in courses the colours of the castle's own
+// stone (render/props/estate.ts), lightest at the lip and darker in steps toward the water, a
+// wall facing away from the game's light in shade (the light is the props' own: their shadows fall
+// down and to the right, so it comes from the top left), a thin dark line where it meets the
+// water; the bed under the water is mud (the game's own, dark), so what a tyre shows through the
+// water reads as the bottom. The terrain's stepped slope shading lies on the paint as on all
+// ground. Metres, y down.
+import { arcPoints } from '../tcgeo.ts';
+import { SURFACES } from '../../surfaces.ts';
+import { DITCH, RING, middleY, highY, splitAround } from './carstlemoat.ts';
+import type { Crossing } from './carstlemoat.ts';
+import type { Paint, Point, Zone } from '../../types.ts';
+
+// the castle's stones (render/props/estate.ts): light, stone, dark
+// a course's colour by how the wall faces the light: lit, side on, in shade; lip first
+const COURSES: Record<string, string[]> = {
+  lit: ['#cdc8b6', '#bdb9a8', '#aeaca1', '#a09e96'],
+  mid: ['#b9b5a5', '#aeaca1', '#a09e96', '#908e87'],
+  shade: ['#a9a89f', '#98968f', '#88867f', '#7a7871'],
+};
+// the dark line where the stone meets the water
+const WATERLINE_INK = '#3f4244', WATERLINE_LW = 0.14;
+// the direction TO the light (unit): the props' shadows fall (0.7, 1.0)
+const TO_LIGHT: Point = [-0.57, -0.82];
+// a wall faces the light when its facing is within this of it (dot)
+const LIT_DOT = 0.3;
+// m: a wall's courses lie between the water's edge and the lip
+const STEP_M = 0.25;
+
+/**
+ * The way the wall at a place faces (a unit vector pointing to the water's middle line).
+ * @param point the place
+ * @returns the facing
+ */
+function facingAt(point: Point): Point {
+  const [px, py] = point;
+  const gaps = [px + RING.halfX, RING.halfX - px, py - RING.north, RING.south - py];
+  const outside = Math.abs(px) > RING.halfX || py < RING.north || py > RING.south;
+  const nearX = Math.min(Math.max(px, -RING.halfX), RING.halfX);
+  const nearY = Math.min(Math.max(py, RING.north), RING.south);
+  let toward: Point;
+  if (outside) toward = [nearX - px, nearY - py];
+  else {
+    const side = gaps.indexOf(Math.min(...gaps));
+    toward = [[-RING.halfX - px, 0], [RING.halfX - px, 0], [0, RING.north - py],
+      [0, RING.south - py]][side] as Point;
+  }
+  const length = Math.hypot(toward[0], toward[1]) || 1;
+  return [toward[0] / length, toward[1] / length];
+}
+
+/** @returns the class of a wall's facing: 'lit', 'mid' or 'shade' */
+const classOf = (facing: Point): string => {
+  const dot = facing[0] * TO_LIGHT[0] + facing[1] * TO_LIGHT[1];
+  return dot > LIT_DOT ? 'lit' : dot < -LIT_DOT ? 'shade' : 'mid';
+};
+
+/**
+ * A closed outline round the ring at a distance, with a point every STEP_M or so: the outer one is
+ * round at the corners, the inner one is square (the water's own shape).
+ * @param offset the distance from the water's middle line, m (+ outside the ring)
+ * @returns the points, ending where they began
+ */
+function loopAt(offset: number): Point[] {
+  const pts: Point[] = [];
+  if (offset > 0) {
+    const corner = (centre: Point, from: number) => pts.push(...arcPoints(centre, offset, from,
+      from + 90, Math.max(4, Math.round(offset * 3))));
+    corner([RING.halfX, RING.north], 270);
+    corner([RING.halfX, RING.south], 0);
+    corner([-RING.halfX, RING.south], 90);
+    corner([-RING.halfX, RING.north], 180);
+  }
+  const reach = -offset, square: Point[] = [[0, RING.north + reach],
+    [RING.halfX - reach, RING.north + reach], [RING.halfX - reach, RING.south - reach],
+    [-RING.halfX + reach, RING.south - reach], [-RING.halfX + reach, RING.north + reach]];
+  const loop = offset > 0 ? pts : square;
+  const out: Point[] = [];
+  loop.forEach(([fromX, fromY], i) => {
+    const [toX, toY] = loop[(i + 1) % loop.length];
+    const steps = Math.max(1, Math.round(Math.hypot(toX - fromX, toY - fromY) / STEP_M));
+    for (let step = 0; step < steps; step++) {
+      out.push([fromX + (toX - fromX) * step / steps, fromY + (toY - fromY) * step / steps]);
+    }
+  });
+  return [...out, out[0]];
+}
+
+/**
+ * One course of the wall, all round: runs of the loop that face the same way, left out under a
+ * deck.
+ * @param offset the course's distance from the middle line (negative: the inner wall)
+ * @param widthM the course's width
+ * @param pick the course's colour for a class of facing
+ * @param crossings the decks
+ * @returns the painted lines
+ */
+function courseAt(offset: number, widthM: number, pick: (kind: string) => string,
+  crossings: Crossing[]): Paint[] {
+  const lines: Paint[] = [];
+  let run: Point[] = [], kind = '';
+  const flush = () => {
+    if (run.length > 1) lines.push({ kind: 'line', x: 0, y: 0, lw: widthM, ink: pick(kind),
+      pts: run });
+    run = [];
+  };
+  for (const point of loopAt(offset)) {
+    // (cut a little inside the deck's edge: the stone runs up under its beams)
+    const isCut = crossings.some((one) => Math.abs(point[0] - one.x) < one.halfX - 0.15
+      && Math.abs(point[1] - one.y) < one.halfY - 0.15);
+    const now = classOf(facingAt(point));
+    if (isCut) { flush(); continue; }
+    if (now !== kind) { const keep = run[run.length - 1]; flush(); if (keep) run.push(keep); }
+    kind = now;
+    run.push(point);
+  }
+  flush();
+  return lines;
+}
+
+/**
+ * The stone walls of the ditch, in courses, both sides, left out where a deck lies.
+ * @param crossings the decks
+ * @returns the painted lines, the courses lip first then the water line
+ */
+export function bankPaint(crossings: Crossing[]): Paint[] {
+  const courses = COURSES.lit.length, water = DITCH.waterHalfM, lip = DITCH.lipM;
+  const course = (lip - water) / courses, lines: Paint[] = [];
+  for (let row = courses - 1; row >= 0; row--) {
+    const offset = lip - course * (row + 0.5);
+    for (const sign of [1, -1]) {
+      lines.push(...courseAt(sign * offset, course + 0.03, (kind) => COURSES[kind][row],
+        crossings));
+    }
+  }
+  for (const sign of [1, -1]) {
+    lines.push(...courseAt(sign * (water + WATERLINE_LW / 2), WATERLINE_LW, () => WATERLINE_INK,
+      crossings));
+  }
+  return lines;
+}
+
+/**
+ * The bed under the water: mud (the game's own, dark), as wide as the water, left out under the
+ * decks.
+ * @param crossings the decks
+ * @returns the zones
+ */
+export function bedZones(crossings: Crossing[]): Zone[] {
+  const wide = 2 * DITCH.waterHalfM + 0.4, long = 2 * RING.halfX;
+  const sides = [
+    { x: 0, y: RING.north, w: long, h: wide, along: true },
+    { x: 0, y: RING.south, w: long, h: wide, along: true },
+    { x: -RING.halfX, y: middleY, w: wide, h: highY, along: false },
+    { x: RING.halfX, y: middleY, w: wide, h: highY, along: false },
+  ];
+  const zones: Zone[] = [];
+  for (const side of sides) {
+    for (const piece of splitAround(side, side.along, crossings)) {
+      zones.push({ ...piece, surface: SURFACES.mud, wear: 0 });
+    }
+  }
+  for (const x of [-RING.halfX, RING.halfX]) for (const y of [RING.north, RING.south]) {
+    zones.push({ x, y, w: wide, h: wide, surface: SURFACES.mud, wear: 0 });
+  }
+  return zones;
+}

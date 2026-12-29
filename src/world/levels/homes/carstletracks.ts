@@ -7,8 +7,9 @@
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
 import { castle, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
   lorryBayPaint, carstleScene } from './carstle.ts';
-import { bankPaint, crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
+import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
   DITCH } from './carstlemoat.ts';
+import { bankPaint, bedZones } from './carstlebank.ts';
 import { SURFACES } from '../../surfaces.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
@@ -276,7 +277,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
-    zones: () => [...dryZones(), ...deckZones(crossings)],
+    zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
     paint: () => [...paint(), ...bankPaint(crossings)],
     covers: [...COVERS, ...moatCovers(crossings)], bumps: () => [ditchBump(crossings)],
     props: () => [...deckProps(crossings), ...castle(layout.gaps, true), ...groundsFor(line)],
@@ -299,7 +300,7 @@ export function carstleViewScene(): HomeScene {
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
-    zones: () => [...dryZones(), ...deckZones(crossings)],
+    zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
     covers: [...COVERS, ...moatCovers(crossings)],
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,
     props: () => [...deckProps(crossings), ...castle({}, true), ...parkland(),
