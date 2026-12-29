@@ -14,6 +14,15 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'rollsense', added: '2026-12-28', name: 'Rolling: drivers know their car (?rollsense=1)',
+    where: 'The AI link + &rollsense=1: Test mode, VS AI with an estate, RIVALS slider full',
+    try: 'Race an estate field (3 laps). Rivals take corners a little slower in the tall estate, '
+      + 'ease the throttle and wheel as a corner pulls them to two wheels, and few go over. With '
+      + 'SUSPENSION levels on your car it sits lower and is harder to lift; 70 mph at full lock '
+      + 'in a stock estate may still lift it.',
+    wrong: 'Rivals rolling on a plain corner with nothing touching, rivals crawling in corners, '
+      + 'a low car that cannot be rolled by a bad landing or a hard flick, a lorry or bus '
+      + 'tipping at a different speed than before.' },
   { id: 'deals', added: '2026-12-28', name: 'Sponsor deals: offers, pay, ends (?deals=1)',
     where: 'Story link + &stickers=1&deals=1: the MORE tile and MORE > SPONSORS (NEW ribbon)',
     try: 'Open an offer (the ribbon goes), pick a spot, SIGN. Race: RESULTS show the sponsor '
@@ -784,12 +793,4 @@ export const TEST_LIST: TestEntry[] = [
       + 'with what you won. START AGAIN keeps your licences.',
     wrong: 'A card while driving, a warning twice for one drop, a career over without LAST CHANCE '
       + 'first, anything open or shut at -5 that is not so at 0, a licence lost.' },
-  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
-    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
-    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
-      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
-      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
-    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
-      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
-      + 'you in traffic.' },
 ];
