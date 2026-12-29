@@ -23,7 +23,7 @@ import { unbindStoryCars } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
-import { isHomeLevel } from '../story/homes.ts';
+import { CARSTLE_TRACKS, isHomeLevel, ownedCarstleTrackLevel } from '../story/homes.ts';
 import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { addLapRecorderRow } from './laprecmenu.ts';
@@ -204,7 +204,8 @@ const CAT_THUMBS = 3;
  */
 // (?story: until the licence the Test mode holds the Test Centre only)
 const inCat = (level: Level, catId: string) => {
-  if (isHomeLevel(level.id)) return false;   // (?storyhub: your home is never a track)
+  // (?storyhub: your home is never a track; ?carstle: but the Carstle's own, once it is yours)
+  if (isHomeLevel(level.id) && level.id !== ownedCarstleTrackLevel()) return false;
   if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
   return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;
 };
@@ -419,6 +420,9 @@ function addVenueCard(menu: Menu, grid: HTMLElement, cat: string, layouts: Level
 const WRC_IDS = new Set(['turini-1', 'turini-2', 'ouninpohja', 'sardinia', 'safari',
   'acropolis', 'fafe', 'panzer', 'condor', 'whaanga', 'corsica', 'mexico', 'japan', 'croatia',
   'estonia']);
+
+// ?carstle: the Carstle's track you own, in Test mode, is your own circuit
+for (const key of CARSTLE_TRACKS) KIND['storyhub-carstle-' + key + '-track'] = 'YOUR CIRCUIT';
 
 /**
  * A level's kind line on the track list and the setup screen.
