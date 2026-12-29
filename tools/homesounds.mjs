@@ -167,12 +167,29 @@ function singles(stuff) {
   return { left, right, log };
 }
 
+/**
+ * The biggest step in loudness between neighbouring 100 ms of a bed (a jump or a click shows here).
+ * @param {Float64Array} sig the bed
+ * @returns {number} dB
+ */
+function bedJump(sig) {
+  const hop = Math.round(RATE * 0.1), env = [];
+  for (let at = RATE; at + hop <= sig.length - RATE; at += hop) {
+    let sum = 0;
+    for (let i = at; i < at + hop; i++) sum += sig[i] * sig[i];
+    env.push(10 * Math.log10(sum / hop + 1e-12));
+  }
+  let top = 0;
+  for (let i = 1; i < env.length; i++) top = Math.max(top, Math.abs(env[i] - env[i - 1]));
+  return round(top);
+}
+
 /** Renders everything. */
 async function main() {
   mkdirSync(`${OUT}/demo3`, { recursive: true });
   const stuff = { pools: await buildPools(), takes: await buildTakes() };
   const files = await writeCut(stuff);
-  const report = { homes: {}, selfSimilarity: {}, files };
+  const report = { homes: {}, selfSimilarity: {}, bedJumpDb: {}, files };
   const parts = {};
   for (const home of Object.keys(HOMES)) {
     for (const when of ['day', 'night']) {
@@ -182,6 +199,7 @@ async function main() {
         plays: view.plays.map((ev) => `${ev.at}s ${ev.take} ${ev.lufs}/${ev.phone} LUFS${ev.forced ? ' (forced once)' : ''}`) };
       const long = renderBeds(stuff.pools, HOMES[home][when].beds, 60, `${home}-${when}`);
       report.selfSimilarity[`${home}-${when}`] = selfSimilarity(long, RATE);
+      report.bedJumpDb[`${home}-${when}`] = bedJump(long);
     }
   }
   const walkParts = [leadIn()], walkLeft = [leadIn()], walkRight = [leadIn()], walkLog = ['0s menu click and idle'];
