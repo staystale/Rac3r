@@ -81,7 +81,14 @@ for (const [width, height] of [[440, 746], [844, 390]]) {
   await page.waitForSelector('#menu button', { timeout: 120000 });
   await page.waitForTimeout(1500);
   const tap = async (words) => {
-    await page.locator('#menu button', { hasText: words }).first().click();
+    try {
+      await page.locator('#menu button', { hasText: words }).first().click({ timeout: 15000 });
+    } catch (err) {
+      console.log('NO BUTTON', words, '| menu says:', await page.evaluate(() =>
+        (document.getElementById('menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300)));
+      await page.screenshot({ path: `${OUT}stuck.png` });
+      throw err;
+    }
     await page.waitForTimeout(700);
   };
   await tap('TEST MODE');
