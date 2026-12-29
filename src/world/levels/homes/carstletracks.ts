@@ -16,7 +16,7 @@ import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
 import { dressTrack } from './carstledress.ts';
 import type { WallGaps } from './carstle.ts';
-import type { Barrier, Paint, Point, Prop, Zone } from '../../types.ts';
+import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 /** The three tracks' keys, as the save keeps them. */
@@ -44,6 +44,10 @@ export const TRACK_WIDE_M = 9;
 const STEP_M = 2;
 // m: a tree stands no nearer a road's edge than this; other props, this less
 const TREE_ROOM_M = 6, PROP_ROOM_M = 2;
+// the lake in the grounds, as the game's own standing water (the flat 'water' prop is left out)
+const pondCovers = (): Cover[] => parkland().filter((prop) => prop.kind === 'water').map(
+  (prop): Cover => ({ x: prop.x, y: prop.y, w: prop.w ?? 10, h: prop.h ?? 7, cover: 'wet',
+    water: true, shape: 'ellipse' }));
 // the castle's props a stray car would hit (not its bridges)
 const STONE_KINDS = new Set(['stonewall', 'keep', 'roundtower']);
 // m: and a tree's trunk stands no nearer the castle, moat, yard, bay, cage or lake than this
@@ -194,7 +198,8 @@ function isClearOf(line: Point[], x: number, y: number, roomM: number): boolean 
  */
 function groundsFor(line: Point[], traps: Zone[]): Prop[] {
   const roadHalf = TRACK_WIDE_M / 2;
-  const clear = parkland().filter((prop) => isClearOf(line, prop.x, prop.y,
+  const clear = parkland().filter((prop) => prop.kind !== 'water' && isClearOf(line, prop.x,
+    prop.y,
     roadHalf + PROP_ROOM_M + Math.max(prop.w ?? 0, prop.h ?? 0) / 2));
   const spots: Point[] = [];
   for (let i = 0; i < line.length; i += 14) {
@@ -204,7 +209,7 @@ function groundsFor(line: Point[], traps: Zone[]): Prop[] {
   const planted = [...trees(), ...treesAt([...edgeSpots(-90), ...spots], 250, 8)];
   const standing = clearOfGrounds(planted, TREE_GROUND_M).filter((tree) => isClearOf(line,
     tree.x, tree.y, roadHalf + TREE_ROOM_M) && !traps.some((trap) => Math.hypot(tree.x - trap.x,
-    tree.y - trap.y) < Math.max(trap.w, trap.h) / 2 + 2));
+    tree.y - trap.y) < Math.max(trap.w, trap.h) / 2 + 4));
   return [...clearOfGrounds(clear, PROP_ROOM_M), ...standing];
 }
 
@@ -289,7 +294,8 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
     zones: () => [...dryZones(), ...aside().traps, ...bedZones(crossings), ...deckZones(crossings)],
     paint: () => [...paint(), ...bankPaint(crossings), ...edgePaint(line, crossings)],
-    covers: [...COVERS, ...moatCovers(crossings)], bumps: () => [ditchBump(crossings)],
+    covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
+    bumps: () => [ditchBump(crossings)],
     props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
       ...groundsFor(line, aside().traps)],
     barriers: () => [...rackCage(CAGE, 3.2), ...aside().rails], lamps: dryLamps,
@@ -311,9 +317,10 @@ export function carstleViewScene(): HomeScene {
     exit: serviceRoad(),
     floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
     zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
-    covers: [...COVERS, ...moatCovers(crossings)],
+    covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,
-    props: () => [...deckProps(crossings), ...castle({}, true), ...parkland(),
+    props: () => [...deckProps(crossings), ...castle({}, true),
+      ...parkland().filter((prop) => prop.kind !== 'water'),
       ...clearOfGrounds(trees(), TREE_GROUND_M)],
     paint: () => [...lorryBayPaint(), ...bankPaint(crossings)] };
 }

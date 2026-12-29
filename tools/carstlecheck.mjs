@@ -169,7 +169,8 @@ for (const key of KEYS) for (const driven of [false, true]) {
   // lake and the road; cones and boards off the road and its run-off)
   const rectGap = (rect, x, y) => Math.hypot(Math.max(Math.abs(x - rect.x) - rect.w / 2, 0), Math.max(Math.abs(y - rect.y) - rect.h / 2, 0));
   const structures = (level.solids || []).filter((solid) => solid.kind !== 'tree' && solid.kind !== 'gantry');
-  const waters = (level.props || []).filter((prop) => prop.kind === 'water');
+  const waters = [...(level.props || []).filter((prop) => prop.kind === 'water'),
+    ...(level.covers || []).filter((cover) => cover.water && outline(cover.x, cover.y) > 6)];
   const hardZones = (level.zones || []).filter((zone) => ['gravel', 'concrete'].includes(zone.surface.id));
   const badTrees = [];
   for (const tree of (level.props || []).filter((prop) => prop.kind === 'tree')) {
