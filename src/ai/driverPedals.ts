@@ -205,7 +205,7 @@ function roadPaceCap(traits: Drv['traits'], roadRead: boolean | undefined): numb
 export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, prof: ReturnType<typeof profileOf>,
     latT: number, lineOff: number, scale: { push: number, vMul: number, jCap: number,
-    followCap: number, thrForce: boolean, aim?: RejoinAim | null, view?: RacingLine | null },
+    followCap: number, thrForce: boolean, aim?: RejoinAim | null, view: RacingLine | null },
     slide: Slide) {
   const { traits, main, state, handbrakeStep } = drv;
   const pts = path.pts;
@@ -214,7 +214,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ---- SPEED: the profile (it already brakes for what is ahead) x pace x mistakes, capped by
   // the joker approach and traffic
   // (?linkedbends: on the quick line its bends are the plan's, ai/clearLine.ts)
-  const [planLine, planPath] = planPair(scale.view ?? null, main, path);
+  const [planLine, planPath] = planPair(scale.view, main, path);
   let targetSpeed = profileSpeed(planLine, car, planPath, nearIdx, idx, speed, prof, latT, lineOff,
     scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
