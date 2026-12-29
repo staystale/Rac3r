@@ -51,6 +51,19 @@ async function takeShot(page, id) {
 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
+// A HARD END: whatever happens (a timeout, a throw, a hang) the browser and the server are closed
+// and the process exits by itself, HARD_S seconds at the most (default 540), so no leftover
+// holds the job's port
+const closeAll = async (code) => {
+  try { await browser.close(); } catch { /* (gone) */ }
+  try { server.stop?.(); } catch { /* (gone) */ }
+  process.exit(code);
+};
+setTimeout(() => { console.log('HARD END: time limit'); closeAll(3); },
+  (Number(process.env.HARD_S) || 540) * 1000);
+for (const kind of ['uncaughtException', 'unhandledRejection']) {
+  process.on(kind, (err) => { console.log('FAILED', String(err).slice(0, 300)); closeAll(2); });
+}
 const errors = [];
 for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },

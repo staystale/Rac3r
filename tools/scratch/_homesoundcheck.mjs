@@ -20,6 +20,19 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
     condition: 'fair', levels: stockLevels(POOL[(i * 5) % POOL.length]), uses: i * 3 })) } };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+// A HARD END: whatever happens (a timeout, a throw, a hang) the browser and the server are closed
+// and the process exits by itself, HARD_S seconds at the most (default 540), so no leftover
+// holds the job's port
+const closeAll = async (code) => {
+  try { await browser.close(); } catch { /* (gone) */ }
+  try { server.stop?.(); } catch { /* (gone) */ }
+  process.exit(code);
+};
+setTimeout(() => { console.log('HARD END: time limit'); closeAll(3); },
+  (Number(process.env.HARD_S) || 540) * 1000);
+for (const kind of ['uncaughtException', 'unhandledRejection']) {
+  process.on(kind, (err) => { console.log('FAILED', String(err).slice(0, 300)); closeAll(2); });
+}
 const errors = [];
 
 /**
