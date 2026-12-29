@@ -15,6 +15,14 @@ import type { GroundCtx } from './types.ts';
 /** What the ground painter reads: set while a fly sheet's field is painted. */
 export const flightLook = { isOn: false, zone: null as Zone | null, artId: '', isHedge: false };
 
+/** ms spent on each part of the look in the sheets so far (the tools read them). */
+export const lookMs = { ground: 0, tone: 0, loose: 0, hedge: 0 };
+
+/** Sets the counters of lookMs to nothing (a new trip). */
+export function resetLookMs(): void {
+  lookMs.ground = lookMs.tone = lookMs.loose = lookMs.hedge = 0;
+}
+
 // the share of fields laid with mown bands; the shares of green fields shown as wheat, plough,
 // rapeseed (paint only: the cells and their ground stay as they are)
 const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
@@ -24,6 +32,8 @@ const BANDED_SHARE = 0.35, WHEAT_TO = 0.16, PLOUGH_TO = 0.26, RAPE_TO = 0.31;
 const LOOSE_PER_M2 = 1800, LOOSE_KINDS = ['bush', 'bushOlive', 'bushTeal'];
 // m: hedges of two fields this near run side by side; only the longer is drawn
 export const HEDGE_PAIR_M = 6.5;
+// m beside the view whose squares are judged too (a square reaches in from there)
+export const HEDGE_JUDGED_M = 5;
 const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
 
 /** @returns a steady 0..1 from two places (the same every time) */
@@ -34,12 +44,12 @@ function share(first: number, second: number, salt: number): number {
 
 // m: the pattern's side; px a metre bounds (a denser sheet is painted at more px a metre)
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
-// the tone: m across its repeat, px a metre of it, the m a cell is across, how far the wave must go
-// from 0 for a cell to be lighter or darker, and the alpha of a step
-const TONE_M = 512, TONE_PPM = 0.5, TONE_CELL_M = 32, TONE_STEP = 0.9;
-const TONE_ALPHA = 0.07;
-// the share of the game texture's own stripes and speckle that is laid down
-const TEXTURE_SHARE = 0.5;
+// the tone: m across its repeat, the m a square is across, the clumps of squares in it, the
+// squares of a clump (least, and up to that many more), and the alpha of a step
+const TONE_M = 512, TONE_CELL_M = 3, TONE_CLUMPS = 230, TONE_LEAST = 5, TONE_MORE = 16;
+const TONE_ALPHA = 0.05;
+// the share of the game texture's own speckle that is laid down, and of its mown stripes
+const TEXTURE_SHARE = 0.5, STRIPE_SHARE = 0.85;
 // the layers of the game's textures a pattern takes (the blades are too fine from up here)
 const KEPT_LAYERS = ['stripes', 'grain', 'blobs'];
 // m between a ploughed field's furrows
@@ -126,28 +136,46 @@ function isBeaten(patch: Patch, near: Patch[]): boolean {
   return false;
 }
 
+const decided = new WeakMap<Patch, boolean>();
+
 /**
- * The squares of a cell's hedges not to draw: where the hedges of two fields run side by side
- * within a few m (the slit between two borders) one is left out. A lane
- * between hedges is further across than that and stays.
- * @param bushes the cell's bush squares
+ * The squares of the hedges in view not to draw: where the hedges of two fields run side by side
+ * within a few m (the slit between two borders) one is left out. A lane between hedges is further
+ * across than that and stays. A square's verdict is kept (its neighbours do not change).
+ * @param bushes the bush squares of the cells in and beside the view
+ * @param box the view and a little more, m: the squares judged now
  * @returns the squares left out
  */
-export function hedgeSkips(bushes: Patch[]): Set<Patch> {
-  const grid = new Map<string, Patch[]>();
-  const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
+export function hedgeSkips(bushes: Patch[], box: { x0: number; y0: number; x1: number;
+  y1: number }): Set<Patch> {
+  const began = performance.now(), out = new Set<Patch>(), todo: Patch[] = [];
   for (const patch of bushes) {
-    const key = cellOf(patch.x) + ',' + cellOf(patch.y);
-    grid.set(key, [...(grid.get(key) ?? []), patch]);
+    if (patch.x < box.x0 || patch.x > box.x1 || patch.y < box.y0 || patch.y > box.y1) continue;
+    const known = decided.get(patch);
+    if (known === undefined) todo.push(patch);
+    else if (known) out.add(patch);
   }
-  const out = new Set<Patch>();
-  for (const patch of bushes) {
-    const near: Patch[] = [];
-    for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
-      near.push(...(grid.get(cellOf(patch.x) + across + ',' + (cellOf(patch.y) + down)) ?? []));
+  if (todo.length) {
+    const grid = new Map<number, Patch[]>();
+    const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
+    const keyOf = (col: number, row: number) => col * 100003 + row;
+    for (const patch of bushes) {
+      const key = keyOf(cellOf(patch.x), cellOf(patch.y)), list = grid.get(key);
+      if (list) list.push(patch);
+      else grid.set(key, [patch]);
     }
-    if (isBeaten(patch, near)) out.add(patch);
+    for (const patch of todo) {
+      const near: Patch[] = [];
+      for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
+        const list = grid.get(keyOf(cellOf(patch.x) + across, cellOf(patch.y) + down));
+        if (list) near.push(...list);
+      }
+      const beaten = isBeaten(patch, near);
+      decided.set(patch, beaten);
+      if (beaten) out.add(patch);
+    }
   }
+  lookMs.hedge += performance.now() - began;
   return out;
 }
 
@@ -175,14 +203,17 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number, isBanded: boole
   const gfx = canvas.getContext('2d')!;
   gfx.fillStyle = art.base;
   gfx.fillRect(0, 0, canvas.width, canvas.height);
-  // (the texture's own marks at half strength: from up here the circuits' grass is nearly flat)
-  const marks = document.createElement('canvas');
-  marks.width = marks.height = canvas.width;
-  paintTexture(marks.getContext('2d')!, PERIOD_M, scale,
-    art.layers.filter((layer) => KEPT_LAYERS.includes(layer[0])
-      && (isBanded || layer[0] !== 'stripes')));
-  gfx.globalAlpha = TEXTURE_SHARE;
-  gfx.drawImage(marks, 0, 0);
+  // (the texture's speckle at half strength, its mown stripes nearly whole: from up here the
+  // circuits' grass is nearly flat, but a stripe must outlast the tone laid over it)
+  for (const [isStripe, strength] of [[false, TEXTURE_SHARE], [true, STRIPE_SHARE]] as const) {
+    if (isStripe && !isBanded) continue;
+    const marks = document.createElement('canvas');
+    marks.width = marks.height = canvas.width;
+    paintTexture(marks.getContext('2d')!, PERIOD_M, scale, art.layers.filter((layer) =>
+      KEPT_LAYERS.includes(layer[0]) && (layer[0] === 'stripes') === isStripe));
+    gfx.globalAlpha = strength;
+    gfx.drawImage(marks, 0, 0);
+  }
   gfx.globalAlpha = 1;
   kindMarks(gfx, artId, scale);
   if (cache.size >= CACHE_MOST) cache.delete(cache.keys().next().value!);
@@ -191,22 +222,28 @@ function patternFor(artId: string, art: SurfaceArt, ppm: number, isBanded: boole
 }
 
 /**
- * @returns the broad light and dark, one picture for every kind: crisp square cells of two or
- * three tones (as the home's lawn is shaded), none a dot
+ * @returns the broad light and dark, one picture for every kind: a square a cell, irregular
+ * clumps of them with stepped edges in two tones, as the game's own ground is shaded
  */
 function toneCanvas(): HTMLCanvasElement {
   if (tone) return tone;
-  const cells = TONE_M / TONE_CELL_M, cellPx = TONE_PPM * TONE_CELL_M;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = TONE_M * TONE_PPM;
-  const gfx = canvas.getContext('2d')!, turn = Math.PI * 2 / cells;
-  for (let col = 0; col < cells; col++) for (let row = 0; row < cells; row++) {
-    // (whole waves across the repeat: it joins itself)
-    const wave = Math.sin(turn * (col + 2 * row) + 0.7) + Math.sin(turn * (3 * col - row) + 2.1)
-      + 0.6 * Math.sin(turn * (2 * col + 3 * row) + 4.2);
-    if (Math.abs(wave) < TONE_STEP) continue;
-    gfx.fillStyle = `rgba(${wave > 0 ? '255,250,190' : '18,40,8'},${TONE_ALPHA})`;
-    gfx.fillRect(col * cellPx, row * cellPx, cellPx, cellPx);
+  const cells = Math.round(TONE_M / TONE_CELL_M), canvas = document.createElement('canvas');
+  canvas.width = canvas.height = cells;
+  const gfx = canvas.getContext('2d')!, rnd = dice(21), wrap = (at: number) => (at + cells) % cells;
+  const steps = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let clump = 0; clump < TONE_CLUMPS; clump++) {
+    const own: number[][] = [[Math.floor(rnd() * cells), Math.floor(rnd() * cells)]];
+    const size = TONE_LEAST + Math.floor(rnd() * TONE_MORE);
+    gfx.fillStyle = `rgba(${rnd() < 0.5 ? '18,40,8' : '255,250,190'},${TONE_ALPHA})`;
+    while (own.length < size) {
+      const from = own[Math.floor(rnd() * own.length)], step = steps[Math.floor(rnd() * 4)];
+      const next = [wrap(from[0] + step[0]), wrap(from[1] + step[1])];
+      if (!own.some((cell) => cell[0] === next[0] && cell[1] === next[1])) own.push(next);
+    }
+    for (const [col, row] of own) {
+      gfx.clearRect(col, row, 1, 1);
+      gfx.fillRect(col, row, 1, 1);
+    }
   }
   tone = canvas;
   return canvas;
@@ -243,8 +280,8 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
   // (mown bands on some green fields only: a crop has its own marks)
   const isBanded = artId === flightLook.artId && share(zone.x, zone.y, 1) < BANDED_SHARE;
   const picture = patternFor(artId, art, ppm, isBanded);
-  const unit = ppm / (picture.width / PERIOD_M);
-  const smooth = ctx.imageSmoothingEnabled;
+  const unit = ppm / (picture.width / PERIOD_M), smooth = ctx.imageSmoothingEnabled;
+  const began = performance.now();
   ctx.save();
   ctx.translate(zone.x * ppm, zone.y * ppm);
   ctx.rotate(zone.rot || 0);
@@ -255,15 +292,24 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
     ctx.fillStyle = field;
     ctx.fillRect(-zone.w / 2 * ppm, -zone.h / 2 * ppm, zone.w * ppm, zone.h * ppm);
   }
+  const grounded = performance.now();
   if (artId === flightLook.artId) looseBushes(ctx, zone, ppm);
   ctx.restore();
-  const broad = ctx.createPattern(toneCanvas(), 'repeat');
-  if (broad) {
-    broad.setTransform(new DOMMatrix().scale(ppm / TONE_PPM, ppm / TONE_PPM));
-    ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = broad;
-    const [minX, minY, maxX, maxY] = box;
-    ctx.fillRect(minX * ppm, minY * ppm, (maxX - minX) * ppm, (maxY - minY) * ppm);
-  }
+  const loosed = performance.now();
+  fillTone(ctx, box, ppm);
   ctx.imageSmoothingEnabled = smooth;
+  lookMs.ground += grounded - began;
+  lookMs.loose += loosed - grounded;
+  lookMs.tone += performance.now() - loosed;
+}
+
+/** Lays the broad tone over a region (the origin is the world's). */
+function fillTone(ctx: CanvasRenderingContext2D, box: number[], ppm: number): void {
+  const broad = ctx.createPattern(toneCanvas(), 'repeat');
+  if (!broad) return;
+  broad.setTransform(new DOMMatrix().scale(ppm * TONE_CELL_M, ppm * TONE_CELL_M));
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = broad;
+  const [minX, minY, maxX, maxY] = box;
+  ctx.fillRect(minX * ppm, minY * ppm, (maxX - minX) * ppm, (maxY - minY) * ppm);
 }

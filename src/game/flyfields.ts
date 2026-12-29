@@ -17,6 +17,7 @@ import { LEVEL } from '../world/state.ts';
 import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, movedLand }
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
+import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, stepHand }
   from './flyhand.ts';
@@ -107,6 +108,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false, hand: newHand() };
+  resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,

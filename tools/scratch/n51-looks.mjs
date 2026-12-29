@@ -113,7 +113,7 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
     const { stats } = window.__game.renderer.flyView;
     return { sheetMs: stats.sheetMs, stripMs: stats.stripMs, strips: stats.stripsPainted,
       mostStripMb: stats.mostStripMb, mostSheetMb: stats.mostSheetMb, waits: stats.waits,
-      slowed: stats.slowed, lateLooks: stats.lateLooks, denseMissed: stats.denseMissed };
+      slowed: stats.slowed, lateLooks: stats.lateLooks, denseMissed: stats.denseMissed, lookMs: stats.lookMs };
   })));
   await context.close();
 }

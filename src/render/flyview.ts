@@ -7,7 +7,7 @@
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
-import { flightLook } from './ground/flylook.ts';
+import { flightLook, lookMs } from './ground/flylook.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { GroundSink } from './glground.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
@@ -108,6 +108,7 @@ function paintBand(job: OverviewJob, paint: PaintBand): void {
     paintNextBand(job, paint, SHEET_BAND_PX);
   } finally {
     flightLook.isOn = false;
+    FLY_VIEW_STATS.lookMs = { ...lookMs };
   }
 }
 
@@ -211,6 +212,8 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   // ?flyhand: frames the live game has run under the layer (0: none), the frame lag used (ms),
   // the layer's lead over the live place (css px), frames at the end of the last hand-over,
   // capped ones, and whether the layer is up over the live game
-  handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false };
+  handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
+  // ?flylook: ms spent on its parts in the sheets (render/ground/flylook.ts lookMs)
+  lookMs: { ground: 0, tone: 0, loose: 0, hedge: 0 } };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;
