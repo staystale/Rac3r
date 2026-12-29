@@ -19,7 +19,9 @@ for (const [x, y, heading] of PLACES) {
   const out = await page.evaluate(async ([px, py, head]) => {
     const game = window.__game, level = game.level, car = game.car;
     const near = (ox, oy, reach = 9) => Math.hypot(ox - px, oy - py) < reach;
-    const info = {
+    const terrain = await import('/src/world/terrain.ts');
+    const info = { heights: [-6, -3, -1, 0, 1, 3, 6].map((dx) => +terrain.heightAt(px + dx, py).toFixed(2)),
+      levelKeys: Object.keys(level).join(' '),
       props: (level.props || []).filter((prop) => near(prop.x, prop.y)).map((prop) =>
         `${prop.kind}@${Math.round(prop.x * 10) / 10},${Math.round(prop.y * 10) / 10}`),
       barriers: (level.barriers || []).filter((bar) => (bar.pts || []).some(([bx, by]) =>
