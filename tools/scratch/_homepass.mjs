@@ -3,7 +3,8 @@
 // watch of SECONDS: how often a car comes into view, most in view at once, the least speed while in
 // view, the closest it came to a parked car or yours (m between middles), the roaming stats.
 // node tools/scratch/_homepass.mjs [ids flat,terrace,semi,detached,caravan] [seconds 90]
-// env: CARS=6 EXTRA=&night=1 SIZE=390x844
+// env: CARS=6 EXTRA=&night=1 SIZE=390x844; ONLY_ON=1 skips the switch-off run; MOVING=n and GAP=min,max (s, or 0) rewrite the cars on the
+// move and the rest out of view for this run only (the numbers of PASSERS otherwise)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { ROSTER } from '../../src/cars.ts';
 import { CAR_VALUES } from '../../src/carvalues.ts';
@@ -22,7 +23,7 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-for (const id of IDS) for (const on of [0, 1]) {
+for (const id of IDS) for (const on of process.env.ONLY_ON ? [1] : [0, 1]) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await context.addInitScript((data) => {
@@ -34,6 +35,15 @@ for (const id of IDS) for (const on of [0, 1]) {
       try { cb(now); } finally { window.__work.push(performance.now() - began); }
     });
   }, store);
+  if (process.env.MOVING || process.env.GAP) {
+    await context.route('**/homes/traffic.ts*', async (route) => {
+      const res = await route.fetch();
+      const gap = process.env.GAP && process.env.GAP !== '0' ? '[' + process.env.GAP + ']' : 'undefined';
+      const body = (await res.text()).replace(/moving: \[[^\]]*\], visitGapS: [^,]*,/,
+        `moving: [${process.env.MOVING || 1}, ${process.env.MOVING || 1}], visitGapS: ${gap},`);
+      await route.fulfill({ response: res, body });
+    });
+  }
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${id} ${on}: ${err}`));
@@ -49,11 +59,13 @@ for (const id of IDS) for (const on of [0, 1]) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
-  const report = await page.evaluate((seconds) => new Promise((done) => {
+  const report = await page.evaluate((seconds) => new Promise(async (done) => {
+    const scene = (await import('/src/world/levels/homes/scene.ts')).homeScene();
+    const rack = scene.rack(30);
     const game = window.__game, renderer = game.renderer;
     window.__work.length = 0;
     const seen = new Map(), entries = [];
-    let most = 0, slowest = Infinity, closest = Infinity, samples = 0;
+    let most = 0, slowest = Infinity, closest = Infinity, samples = 0, closestRack = Infinity;
     const timer = setInterval(() => {
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       const roamers = world ? world.cars : [];
@@ -67,6 +79,9 @@ for (const id of IDS) for (const on of [0, 1]) {
         if (isIn) {
           inView++;
           slowest = Math.min(slowest, Math.hypot(car.vx, car.vy));
+        }
+        for (const spot of rack) {
+          closestRack = Math.min(closestRack, Math.hypot(car.x - spot[0], car.y - spot[1]));
         }
         for (const other of [...game.traffic.parked.map((entry) => entry.car), game.car]) {
           closest = Math.min(closest, Math.hypot(car.x - other.x, car.y - other.y));
@@ -83,6 +98,7 @@ for (const id of IDS) for (const on of [0, 1]) {
         gapsS: entries.slice(1).map((time, i) => Math.round((time - entries[i]) / 100) / 10),
         mostInView: most, slowestInView: slowest === Infinity ? null : +slowest.toFixed(1),
         closestM: closest === Infinity ? null : +closest.toFixed(1),
+        closestRackM: closestRack === Infinity ? null : +closestRack.toFixed(1),
         stats: world ? { holds: world.stats.holds, putBacks: world.stats.stuckPutBacks,
           yields: world.stats.yields, wakes: world.stats.wakes } : null,
         frames: work.length, meanMs: +(work.reduce((a, b) => a + b, 0) / work.length).toFixed(2),

@@ -40,6 +40,9 @@ export interface RoamCar {
   isLeaving: boolean;
   // the clock a yield (backing off from a car face to face, ai/roamBusy.ts) lasts to
   yieldUntil: number;
+  // the clock a rest out of view lasts to (Learners.visitGapS), and whether it was in view
+  restUntil: number;
+  wasInView: boolean;
 }
 
 /** What the tools read of the roaming traffic. */
@@ -127,7 +130,8 @@ export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehi
   const car = body ?? learnerBody(ctx, data);
   return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
     vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
-    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0 };
+    blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0,
+    restUntil: 0, wasInView: false };
 }
 
 /**

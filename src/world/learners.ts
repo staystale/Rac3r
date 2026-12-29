@@ -30,6 +30,10 @@ export interface Learners {
   keepLeftM?: number;
   // (optional) the paint a model always wears (a white van), by roster id
   paintOf?: Record<string, string>;
+  // (optional) s a car stays out of view after it has left it, the least and the most, before it
+  // comes into view again (a quiet street: the road is a loop, so without it a car comes round
+  // every lap)
+  visitGapS?: [number, number];
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
 }

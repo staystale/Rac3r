@@ -12,6 +12,7 @@ import { TRAFFIC_SHARE_MID } from '../world/learners.ts';
 import { aheadCap, parkMarked, parkStateOf, planPark, startParkIn } from './driverPark.ts';
 import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
+import { isResting } from './roamRest.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
 import { busyPlanOf, carsInWay, clearNodeNear, isQueueHead, parkExtras, stepYield }
@@ -550,6 +551,8 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle,
     world.byBody.clear();
     for (const roamCar of world.cars) world.byBody.set(roamCar.car, roamCar);
   }
-  for (const roamCar of world.cars) stepOne(world, roamCar, cars, dt);
+  for (const roamCar of world.cars) {
+    if (!isResting(world, roamCar, visible)) stepOne(world, roamCar, cars, dt);
+  }
   stepBalance(ctx, world, player);
 }

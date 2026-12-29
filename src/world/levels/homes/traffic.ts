@@ -15,6 +15,11 @@ export interface HomeTraffic {
   keepLeftM?: number;
   /** m/s the least and the most a car goes at (unset: 20 to 30 mph) */
   paceMps?: [number, number];
+  /** cars on the move at once (unset: 1) */
+  moving?: number;
+  /** s a car stays out of view between visits, the least and the most (unset: none, it comes
+   * round every lap) */
+  visitGapS?: [number, number];
 }
 
 // m/s: 20 and 30 mph, the pace a street is driven at (a cul-de-sac's is slower: PASSERS)
@@ -69,7 +74,8 @@ export function isQuietHour(): boolean {
 export function homeLearners(traffic: HomeTraffic): Learners {
   return {
     carIds: traffic.carIds, plateShare: 0, paceMps: traffic.paceMps ?? PACE_MPS,
-    moving: [1, 1], parkShare: 0,
+    moving: [traffic.moving ?? 1, traffic.moving ?? 1], visitGapS: traffic.visitGapS,
+    parkShare: 0,
     waitS: [600, 900], selfWakeShare: 0, wakeAfterS: [600, 900], keepLeftM: traffic.keepLeftM,
     paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
