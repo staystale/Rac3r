@@ -32,6 +32,10 @@ await page.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen
 await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 120000 });
 await page.mouse.click(220, 370);
 await page.waitForTimeout(2500);
+// (the way EVENTS > THE CARSTLE TRACK launches it: a test drive; only these laps reach the cabinet)
+await page.evaluate((levelId) => window.__game.launch(levelId, 'hatch-rwd', { ai: 0, testDrive: true,
+  weather: { mode: 'dry', season: 2 }, time: 12 }), `storyhub-carstle-${KEY}-track`);
+await page.waitForTimeout(2500);
 // the driver, and which way a positive steer turns the car (probed from the grid, then restarted)
 const setup = await page.evaluate(async () => {
   const game = window.__game, auto = await import('/src/ai/autodrive.ts');
