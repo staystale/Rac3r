@@ -20,7 +20,8 @@ const STATES = {
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-for (const [name, save] of Object.entries(STATES)) {
+for (const [name, save] of Object.entries(STATES).filter(([name]) => !process.env.ONLY
+  || process.env.ONLY.split(',').includes(name))) {
   const context = await browser.newContext({ viewport: { width: 440, height: 746 }, deviceScaleFactor: 2,
     isMobile: true, hasTouch: true });
   if (save) await context.addInitScript((data) => localStorage.setItem('carsim.story.v1',
