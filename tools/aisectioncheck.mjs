@@ -23,7 +23,7 @@ for (let i = 0; i < args.length; i++) { if (args[i].startsWith('--')) { const ke
 const [level, fromArg, toArg] = positional;
 if (!level || !fromArg || !toArg) { console.log('usage: node tools/aisectioncheck.mjs <level> <from m> <to m> [--ranks 0,2,4] [--seeds 1,2,3] [--link ai] [--env LINECUT=1] [--base LINECUT=0] [--n 20] [--gap 200] [--laps 4] [--detail]'); process.exit(1); }
 const car = opt.car || 'escourt-rs2000z', ranks = (opt.ranks || '2').split(',').map(Number), seeds = (opt.seeds || '1,2,3').split(',').map(Number);
-const laps = +(opt.laps || 4), link = opt.link || 'normal', scratch = process.env.SCRATCH || 'C:/Users/Admin/Desktop/G/_n64';
+const laps = +(opt.laps || 4), link = opt.link || 'normal', scratch = process.env.SCRATCH || '../_n64';
 mkdirSync(scratch, { recursive: true });
 const envOf = (text) => Object.fromEntries((text || '').split(text && text.includes('|') ? '|' : ',').filter(Boolean).map((pair) => pair.split('=')));
 const common = envOf(opt.common);   // --common "A=1|B=2,3": switches of every run, the recorded races too
