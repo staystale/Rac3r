@@ -150,13 +150,19 @@ export function captionOf(home: Home, raceNumber: number): string {
   return home.name + ' · ' + (home.id === 'caravan' ? 'PLOT ' : '') + raceNumber;
 }
 
+/** @returns whether a home has a track of its own */
+export const hasTrack = (home: Home): boolean => home.id === CARSTLE.id;
+
 /**
  * What a home holds, in the words of its row and its card.
  * @param home the home
  * @returns the words
  */
-export const holdsText = (home: Home): string => 'HOLDS ' + home.cars + ' CARS · ' + home.rack
-  + ' TYRE SETS' + (home.id === CARSTLE.id ? ' · CUSTOM TRACK' : '');
+export const roomText = (home: Home): string => home.cars + ' CARS · ' + home.rack
+  + ' TYRE SETS' + (hasTrack(home) ? ' · CUSTOM TRACK' : '');
+
+/** @returns the same with HOLDS before it */
+export const holdsText = (home: Home): string => 'HOLDS ' + roomText(home);
 
 /**
  * Whether the home being shown is the one you own (a VIEW of another home is not yours: its

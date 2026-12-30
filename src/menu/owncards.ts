@@ -19,6 +19,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { homeTitle, offerTitle, takeHomes, takeOffers } from '../story/owncards.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
+import { hasTrack, roomText } from '../story/homes.ts';
 import type { Home } from '../story/homes.ts';
 import type { Offer } from '../story/dealoffers.ts';
 import type { StorySave } from '../story/save.ts';
@@ -84,6 +85,7 @@ function addHomeFull(card: HTMLElement, home: Home): void {
   addRow(card, 'DEPOSIT', pounds(home.deposit));
   addRow(card, 'CARS', String(home.cars));
   addRow(card, 'TYRE SETS', String(home.rack));
+  if (hasTrack(home)) addRow(card, 'CUSTOM TRACK', 'YES');
 }
 
 /** Several homes: a line each, the name and the price, the room it holds under it. */
@@ -96,7 +98,7 @@ function addHomeLines(card: HTMLElement, homes: Home[]): void {
     const room = addElement(card, 'div', '');
     room.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;'
       + 'line-height:16px;text-align:left;color:' + MENU_COL.dim;
-    addElement(room, 'span', home.cars + ' CARS · ' + home.rack + ' TYRE SETS');
+    addElement(room, 'span', roomText(home));
     addElement(room, 'span', pounds(home.deposit) + ' DEPOSIT').style.color = MENU_COL.gold;
   }
 }
