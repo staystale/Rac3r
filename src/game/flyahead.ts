@@ -15,12 +15,15 @@ import { sheetHigh, SHEET_WIDE } from './fieldpath.ts';
 import { CLEAR_M } from './flyjoin.ts';
 import { shared } from './state.ts';
 
-// sheets painted ahead: as many as the strips the fields first cover the screen with
-const SHEETS = 3;
+// sheets painted ahead: the last ones over the floor (what the climb shows: a tap waits for them),
+// and as many past it as the strips the fields first cover the screen with
+export const FLOOR_SHEETS = 2;
+const SHEETS = FLOOR_SHEETS + 3;
 // MB they may take together (they and the first strips stay under what the strips alone take later)
-const MOST_MB = 16;
-// ms of a frame that must be left over for a piece to be painted in it, and ms of a piece
-const IDLE_MS = 8, PIECE_MS = 2;
+const MOST_MB = 26;
+// ms of a frame left over for its picture to be finished in, the least and the most ms we work in
+// one, and ms of a piece
+const SPARE_MS = 6, LEAST_MS = 2, MOST_MS = 6, PIECE_MS = 2;
 // m of ground past the view shaded on the GPU (its grids wrap at 512 m)
 const PAST_VIEW_M = 200;
 // ms the menu must have run since the level came up
@@ -42,6 +45,8 @@ interface Ahead extends AheadPlan {
   wideM: number;
   jobs: OverviewJob[];
   isShaded: boolean;
+  /** pieces painted so far: the climb's ground and the sheets take turns */
+  turns: number;
 }
 
 let ahead: Ahead | null = null, isWaiting = false;
@@ -61,9 +66,9 @@ export function dropAhead(): void {
   ahead = null;
 }
 
-/** @returns the world y of the middle of a sheet: number 0 starts at the floor's edge */
+/** @returns the world y of the middle of a sheet: number FLOOR_SHEETS starts at the floor's edge */
 const sheetY = ({ way, size }: AheadPlan, index: number): number =>
-  (way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M) - way * (index + 0.5) * size.stepM;
+  (way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M) - way * (index - FLOOR_SHEETS + 0.5) * size.stepM;
 
 /** Starts what a plan needs. */
 function begin(plan: AheadPlan): Ahead {
@@ -73,7 +78,8 @@ function begin(plan: AheadPlan): Ahead {
   const middleX = lineX ?? (FX0 + FX1) / 2;
   const jobs = Array.from({ length: SHEETS }, (none, index) => shared.renderer.flyView.startSheet(
     { x: middleX, y: sheetY(plan, index) }, wideM, sheetHigh(size), size.artPerM));
-  return { ...plan, level: LEVEL, land: landNow(), middleX, wideM, jobs, isShaded: false };
+  return { ...plan, level: LEVEL, land: landNow(), middleX, wideM, jobs, isShaded: false,
+    turns: 0 };
 }
 
 /** @returns true when what is there serves a plan */
@@ -82,36 +88,48 @@ const serves = (one: Ahead, plan: AheadPlan): boolean => one.level === LEVEL
   && one.size.stepM === plan.size.stepM && one.size.wideM === plan.size.wideM
   && (plan.lineX === null) === (one.lineX === null);
 
-/** Makes the shading and the water of the ground the climb will show. */
-function warmClimb({ way, size, lineX }: AheadPlan): void {
+/** Makes the shading and the water of the ground the climb will show: true when all is there. */
+function warmClimb({ way, size, lineX }: AheadPlan): boolean {
   const { cam, flyView } = shared.renderer, middleX = lineX ?? cam.x;
   const half = size.highM / 2, far = half + PAST_VIEW_M;
-  flyView.warmLand({ x0: middleX - size.wideM / 2, x1: middleX + size.wideM / 2,
+  return flyView.warmLand({ x0: middleX - size.wideM / 2, x1: middleX + size.wideM / 2,
     y0: cam.y - (way > 0 ? far : half), y1: cam.y + (way > 0 ? half : far) });
 }
 
-/** Paints the next piece: the sheets, their shading, then the ground the climb will show. */
-function paintPiece(one: Ahead): void {
-  if (one.isShaded) {
-    warmClimb(one);
-    return;
+/**
+ * Paints the next piece: the floor's sheets, then the ground the climb will show (shaded where the
+ * camera is by now) in turn with the other sheets and their shading.
+ * @returns false when there was nothing to do
+ */
+function paintPiece(one: Ahead): boolean {
+  const index = one.jobs.findIndex(({ isDone }) => !isDone);
+  if (index < 0 || index >= FLOOR_SHEETS) {
+    if ((one.isShaded || one.turns++ % 2) && !warmClimb(one)) return true;
+    if (one.isShaded) return false;
   }
-  const job = one.jobs.find(({ isDone }) => !isDone);
-  if (job) {
-    shared.renderer.flyView.paintSheet(job, 'ahead');
-    return;
+  if (index >= 0) {
+    shared.renderer.flyView.paintSheet(one.jobs[index], 'ahead');
+    return true;
   }
-  const half = one.wideM / 2, edges = [sheetY(one, -0.5), sheetY(one, SHEETS - 0.5)];
+  const half = one.wideM / 2;
+  const edges = [sheetY(one, FLOOR_SHEETS - 0.5), sheetY(one, SHEETS - 0.5)];
   one.isShaded = readyFarShade({ x0: one.middleX - half, x1: one.middleX + half,
     y0: Math.min(...edges), y1: Math.max(...edges) }, performance.now() + PIECE_MS);
+  return true;
 }
 
 const { port1: bell, port2: waiting } = new MessageChannel();
-waiting.onmessage = () => {
+waiting.onmessage = ({ data: budgetMs }: MessageEvent<number>) => {
   isWaiting = false;
   if (!ahead || shared.flyStep || !shared.renderer.flyView.canPaint()) return;
   const began = performance.now();
-  paintPiece(ahead);
+  // (another piece only where the longest so far would still fit)
+  let isMore = true, longest = 0;
+  while (isMore && performance.now() - began + longest < budgetMs) {
+    const from = performance.now();
+    isMore = paintPiece(ahead);
+    longest = Math.max(longest, performance.now() - from);
+  }
   noteWork('ahead', began);
 };
 
@@ -129,20 +147,21 @@ export function stepAhead(plan: AheadPlan, frameMs: number, workMs: number): voi
   }
   if (isWaiting || shared.flyStep || performance.now() - seenAt < SETTLE_MS) return;
   if (ahead && !serves(ahead, plan)) dropAhead();
-  if (workMs > frameMs - IDLE_MS) return;
+  const spareMs = Math.min(MOST_MS, frameMs - workMs - SPARE_MS);
+  if (spareMs < LEAST_MS) return;
   if (!ahead) {
     ahead = begin(plan);
     return;
   }
   isWaiting = true;
-  bell.postMessage(0);
+  bell.postMessage(spareMs);
 }
 
 /**
  * A fly starts: what was painted ahead for it.
  * @param plan the fly's way, sizes and line
  * @returns the line a hair aside, so that the sheets' px lie on the screen's, and the sheets that
- *   are whole (the first starts at the floor's edge); null: none serve
+ *   are whole (number FLOOR_SHEETS starts at the floor's edge); null: none serve
  */
 export function takeAhead(plan: AheadPlan & { lineX: number }):
   { lineX: number; jobs: (OverviewJob | null)[] } | null {

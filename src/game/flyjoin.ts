@@ -6,7 +6,7 @@ import { farmlandFrom, joinedLand, landNow, linesFrom } from '../world/countrysi
 import type { LandLine } from '../world/countryside.ts';
 import { TRAVEL_STEPS } from './flypath.ts';
 import type { Trip } from './flytrip.ts';
-import { shared } from './state.ts';
+import { game, shared } from './state.ts';
 
 // s from the join being laid to the new light's coming in, as reckoned for the join's place, and
 // the ms that takes
@@ -44,6 +44,18 @@ function nearestPair(mine: LandLine[], theirs: LandLine[]): [LandLine, LandLine]
     best = [first, second];
   }
   return best;
+}
+
+// m past the screen's edge a car (with a trailer) has nothing of it on the screen
+const CAR_CLEAR_M = 20;
+
+/** @returns true when all the level's cars are behind the view for good (it is faster than any) */
+export function isRacePast(one: Trip): boolean {
+  const behind = one.metres - one.size.highM / 2;
+  if (behind > one.exitM) return true;
+  if (shared.hub) return false;
+  const isPast = ({ y }: { y: number }) => one.path.metresAt(y) < behind - CAR_CLEAR_M;
+  return isPast(game.car) && (game.ai ?? []).every(({ car }) => isPast(car));
 }
 
 /**

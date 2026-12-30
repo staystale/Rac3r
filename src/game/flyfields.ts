@@ -10,7 +10,7 @@
 // the new level's tiles) is done in timers between the frames: a little a frame while the game is
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
-import { takeAhead } from './flyahead.ts';
+import { FLOOR_SHEETS, takeAhead } from './flyahead.ts';
 import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
@@ -26,7 +26,7 @@ import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLaye
   from './flyhand.ts';
 import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
-import { CLEAR_M, coveredFrom, layJoin, LOOK_FADE_MS } from './flyjoin.ts';
+import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS } from './flyjoin.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { easeFly, smooth, speedShare, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
@@ -153,8 +153,8 @@ function aim(one: Trip): void {
     one.metres = one.startM = (one.firstStrip - 0.5) * size.stepM - exit;
     path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM });
     ready?.jobs.forEach((job, index) => {
-      if (!job) return;
-      path.adopt(one.firstStrip + index, job);
+      if (!job || one.firstStrip + index < FLOOR_SHEETS) return;
+      path.adopt(one.firstStrip + index - FLOOR_SHEETS, job);
       shared.renderer.flyView.stats.ahead++;
     });
   }
@@ -431,8 +431,8 @@ function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
   if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
-  // (?flyworld: nothing of the level is on the screen any more: its race need not run)
-  if (FIX.flyworld && one.metres - one.size.highM / 2 > one.exitM) shared.flyHold = true;
+  // (?flyworld: no car of the level's race is on the screen any more: it need not run)
+  if (FIX.flyworld && isRacePast(one)) shared.flyHold = true;
   const least = FIX.flyworld ? STRIPS_FIRST : stripsAhead(one);
   if (one.metres < coveredFrom(one, one.firstStrip) || inHand(one, one.metres) <= least) return;
   // (?flyhand: the layer's first frame shows its place a frame on: it starts a frame back, so the
