@@ -1,6 +1,6 @@
 // _n60shots.mjs - pictures of a Story home with 0, half and all of its cars outside and a passing car
 // in view (?homepass): node tools/scratch/_n60shots.mjs <out dir> [ids terrace,semi] [sizes 440x746,844x390]
-// env: EXTRA=&homestreets=1 more switches, FULL=n the cars of "all" (default the home's limit),
+// env: STREETS=1 (adds ?homestreets=1), EXTRA=&x=1 more switches, FULL=n the cars of "all" (default the home's limit),
 // WAIT=s the longest wait for a passer, REST=1 (default) ends a passer's rest out of view at once
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -36,7 +36,7 @@ for (const id of IDS) {
     page.on('pageerror', (err) => console.log('PAGE ERROR', id, err));
     await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1`
       + `&storyhub=1&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&night=0`
-      + `&homeshow=${id}&homepass=1${process.env.EXTRA || ''}`);
+      + `&homeshow=${id}&homepass=1${process.env.STREETS ? '&homestreets=1' : ''}${process.env.EXTRA || ''}`);
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
     await page.waitForTimeout(2000);
     await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
