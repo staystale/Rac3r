@@ -648,14 +648,14 @@ export function planGrips(spec: AiCar["spec"], kBo: number | undefined, paceK: n
  * the fitted tyre gives on the ground at that point (physics/tyres.ts tyreGripOn: its own number
  * for the surface, the wet number as the ground is wet). The measured stock grip (carstats) is of
  * the stock tyre, which counts 1 everywhere, so the ratio is the tyre's own factor.
- * @param path the path (muPlan made)
+ * @param path the path (muPlan made, its surfaces read)
  * @param tyre the fitted tyre
  * @returns the grip per point
  */
 function tyreGrips(path: Path, tyre: Parameters<typeof tyreGripOn>[0]): Float64Array {
   const grips = new Float64Array(path.n);
   for (let i = 0; i < path.n; i++) {
-    const point = path.pts[i], surface = groundAt(point.x, point.y).surface;
+    const surface = path.surfaces![i];
     grips[i] = path.muPlan![i] * (surface ? tyreGripOn(tyre, surface) : 1);
   }
   return grips;
