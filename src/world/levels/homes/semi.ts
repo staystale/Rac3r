@@ -32,8 +32,6 @@ const WAY_IN = { turnX: 74, turnR: 8, paveFrom: 33.5, paveTo: 64, paveM: 1.6 };
 // the places a visitor goes between (Learners.visit); s it stays out of view between visits
 const VISIT = { awayAt: [WAY_IN.turnX, -WAY_IN.turnR] as [number, number],
   roundAt: [LOOP.x0, 0] as [number, number] };
-// the visitors' two marked bays, north of the way in (the rows' tails on rearY)
-const VISIT_BAYS = { eastX: 38.3, slots: 2, slotM: 2.9, rearY: -4.75, rowDeepM: 0, rows: 1 };
 const VISIT_GAP_S: [number, number] = [45, 75];
 
 /** @returns the semis: yours and its other half, then the next pair, each with a chimney */
@@ -70,8 +68,7 @@ function zones(): Zone[] {
     { x: 23.5, y: -23.5, w: 26, h: 7.6, surface: SURFACES.tarmac, wear: 0.3 },
     ...(FIX.racksbycars ? [] : [{ x: -30.9, y: -31.6, w: 16, h: 12.4,
       surface: SURFACES.concrete, wear: 0.3 }]),
-    ...(FIX.homestreets ? [...wayInPavements(), bayZone(VISIT_BAYS, 0.8, SURFACES.concrete, 0.3)]
-      : []),
+    ...(FIX.homestreets ? wayInPavements() : []),
   ];
 }
 
@@ -92,36 +89,19 @@ function wayInPavements(): Zone[] {
 
 /** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
 function paint(): Paint[] {
-  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)),
-    ...(FIX.homestreets ? bayPaint(VISIT_BAYS) : [])];
-}
-
-/** @returns the two marked visitor bays by the way in (?homestreets): free, nose north */
-function visitorBays(): Bay[] {
-  return Array.from({ length: VISIT_BAYS.slots }, (unused, slot): Bay => ({
-    x: VISIT_BAYS.eastX - (slot + 0.5) * VISIT_BAYS.slotM, y: VISIT_BAYS.rearY - 2.5,
-    heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward', lot: 'visit' }));
-}
-
-/**
- * @returns two reserved bays at the island's corners (?homestreets): the traffic's route field
- * shuts the box between them, so a visitor never cuts across the island where your cars stand
- */
-function islandShut(): Bay[] {
-  return [-1, 1].map((side): Bay => ({ x: side * 17.5, y: side * 7.5, heading: 0, len: 5, wid: 2.4,
-    kind: 'forward', lot: 'island', flowRad: 0, reserved: true }));
+  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y))];
 }
 
 /** @returns the real cars standing on the two drives */
 function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
     wid: 2.4, kind: 'forward', lot: 'semi', carId });
-  const visitor: Bay = { x: 16, y: -23.4, heading: -Math.PI / 2, len: 5, wid: 2.4,
-    kind: 'forward', lot: 'semi' };
-  // (?homepass: a free bay on the next pair's hardstanding, where a visitor stops now and then)
-  const visitors = FIX.homestreets ? visitorBays() : [visitor];
+  const visitor: Bay = { x: 16, y: -23.4, heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward',
+    lot: 'semi' };
+  // (?homepass: a free bay on the next pair's hardstanding, where a visitor stops now and then;
+  // ?homestreets: none, the visitors drive in, round once and out)
   return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza'),
-    ...(FIX.homepass ? [...visitors, ...(FIX.homestreets ? islandShut() : [])] : [])];
+    ...(FIX.homepass && !FIX.homestreets ? [visitor] : [])];
 }
 
 /**
@@ -190,6 +170,6 @@ export const semiScene: HomeScene = {
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => FIX.racksbycars ? islandRack(count)
     : gridRack(count, RACK_FIRST, 9),
-  traffic: FIX.homestreets ? { ...PASSERS.semi, visitGapS: VISIT_GAP_S, visit: VISIT }
-    : PASSERS.semi,
+  traffic: FIX.homestreets ? { ...PASSERS.semi, parks: undefined, visitGapS: VISIT_GAP_S,
+    visit: VISIT } : PASSERS.semi,
 };

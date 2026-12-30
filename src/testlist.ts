@@ -113,7 +113,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &homebuy=1&homepass=1&homestreets=1: HOMES, VIEW the terrace and the semi',
     try: 'Terrace: the row stands back, your cars and stacks on the front gardens, the street '
       + 'clear for passing cars. Semi: a road comes in from the right; visitors come in, drive '
-      + 'the ring once and leave, or park in the neighbour\'s drive, then reverse out. At every '
+      + 'the ring once and leave. At every '
       + 'home a car that has left comes back as another model and paint.',
     wrong: 'A car on the road or pavement, one that loops the ring twice, stops on grass, climbs '
       + 'the island or touches a parked car, the same model back at once, a car that changes '

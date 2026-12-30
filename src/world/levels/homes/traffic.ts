@@ -100,8 +100,7 @@ export function homeLearners(traffic: HomeTraffic): Learners {
     waitS: traffic.parks?.waitS ?? [600, 900], selfWakeShare: traffic.parks ? 1 : 0,
     // (a parked visitor wakes nobody else: the neighbours' cars stay where they are)
     wakeAfterS: traffic.parks ? [1e7, 1e7 + 1] : [600, 900], keepLeftM: traffic.keepLeftM,
-    freshCar: FIX.homestreets, wakeAwayM: FIX.homestreets && traffic.parks ? 0 : undefined,
-    visit: FIX.homestreets ? traffic.visit : undefined,
+    freshCar: FIX.homestreets, visit: FIX.homestreets ? traffic.visit : undefined,
     paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
   };

@@ -1,7 +1,7 @@
 // ai/roamVisit.ts - A CUL-DE-SAC'S VISIT (Learners.visit; ?homestreets): where a visitor goes
 // next. It is on its way in from the turning circle out of view (awayAt) to a place on the far
-// side of the ring (roundAt), or on its way back out to the turning circle; a car that parked
-// and has reversed out goes out. So it drives the ring once and never twice.
+// side of the ring (roundAt), or on its way back out to the turning circle. So it drives the
+// ring once and never twice.
 import { nearestNode } from './roadGraph.ts';
 import type { RoadGraph } from './roadGraph.ts';
 import type { Learners } from '../world/learners.ts';
@@ -35,14 +35,3 @@ export function visitGoal(graph: RoadGraph, visit: NonNullable<Learners['visit']
   return isGoingIn(graph, visit, from) ? nearestNode(graph, ...visit.roundAt)
     : nearestNode(graph, ...visit.awayAt);
 }
-
-/**
- * Whether a leg starting at a node may end in a bay: every leg of an ordinary road, but on a
- * visit's way in only.
- * @param graph the graph
- * @param visit the level's visit data, if it has any
- * @param from the node the leg starts at
- * @returns true when it may
- */
-export const mayParkFrom = (graph: RoadGraph, visit: Learners['visit'], from: number): boolean =>
-  !visit || isGoingIn(graph, visit, from);

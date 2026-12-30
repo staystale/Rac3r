@@ -14,7 +14,7 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import { isResting } from './roamRest.ts';
 import { hasJustLeft, renewCar } from './roamFresh.ts';
-import { mayParkFrom, visitGoal } from './roamVisit.ts';
+import { visitGoal } from './roamVisit.ts';
 import { stepCop } from './roamCop.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
@@ -209,9 +209,7 @@ function passGoal(world: RoamWorld, roamCar: RoamCar, from: number): number {
  */
 function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], from: number):
   { goal: number; isPark: boolean } {
-  // (a cul-de-sac's visitor parks only on its way in: ai/roamVisit.ts)
-  const wantsBay = mayParkFrom(world.graph, world.level.learners?.visit, from)
-    && world.draw() < (world.level.learners?.parkShare ?? 0)
+  const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0)
     && world.clock >= world.planAt && mayPlan(world);
   if (wantsBay) world.planAt = world.clock + PLAN_GAP_S;
   if (wantsBay) notePlan(world);

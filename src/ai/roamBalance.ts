@@ -85,8 +85,7 @@ export function noteParked(world: RoamWorld, roamCar: RoamCar): void {
  * @returns true when it may
  */
 function mayWake(world: RoamWorld, car: TrafficVehicle, player: { x: number; y: number }): boolean {
-  const awayM = world.level.learners?.wakeAwayM ?? WAKE_AWAY_M;
-  if (Math.hypot(car.x - player.x, car.y - player.y) < awayM) return false;
+  if (Math.hypot(car.x - player.x, car.y - player.y) < WAKE_AWAY_M) return false;
   return !(world.level.bays ?? []).some((bay) => bay.reserved
     && Math.hypot(bay.x - car.x, bay.y - car.y) < RESERVED_NEAR_M);
 }
@@ -193,15 +192,6 @@ function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: numb
 }
 
 /**
- * Whether the look at too few cars moving is due: not on a cul-de-sac's visit (Learners.visit),
- * where the one visitor parking leaves the street quiet and wakes no neighbour's car.
- * @param world the roaming traffic
- * @returns true when due
- */
-const isTopUpDue = (world: RoamWorld): boolean => world.clock >= world.balance.topUpAt
-  && !world.level.learners?.visit && mayPlan(world);
-
-/**
  * One step of the balance: the cars on the move counted, the wakes that are due made (or put off
  * when too many are moving), and one woken when too few move.
  * @param ctx the traffic
@@ -234,7 +224,7 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
       balance.moving++;
     }
   }
-  if (isTopUpDue(world)) {
+  if (world.clock >= balance.topUpAt && mayPlan(world)) {
     if (balance.moving < world.moving[0]) notePlan(world);
     balance.topUpAt = world.clock + (world.busy?.topUpS ?? TOP_UP_S);
     if (balance.moving < world.moving[0]) wakeOne(ctx, world, player, null);
