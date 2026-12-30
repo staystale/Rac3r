@@ -1,4 +1,5 @@
 // wear.ts - the SURFACE DEGRADATION & WEAR MAP (below).
+import { noteRutChange } from './rutfield.ts';
 import { clearWearSteps, isNewWearStep } from './wearstep.ts';
 import { LEVEL } from "./state.ts";
 import { FIX } from "../core/fixes.ts";
@@ -119,6 +120,7 @@ let wearClock = 0;
 export let wearEpoch = 0;
 export function clearWear(): void {
   wearMap.clear();
+  noteRutChange();
   wearClock = 0;
   clearWearSteps();
   wearDirty.length = 0;
@@ -142,6 +144,7 @@ export function pruneWear(x: number, y: number, far: number): number {
     if (!drop) drop = groundOrig(layersAt(cellX, cellY)) !== cell.orig;
     if (drop) {
       wearMap.delete(key);
+      noteRutChange();
       dropped++;
       if (cell.current !== cell.orig) {
         cell.current = cell.orig;
@@ -350,6 +353,7 @@ function digRut(cell: WearCell, damp: number): void {
   if (!rutRule || Math.random() >= rutRule.chance) return;
   const was = cell.rut || 0;
   cell.rut = Math.min(rutRule.max, was + rutRule.step * digPace(cell.base, damp >= WET_WEAR_FROM));
+  noteRutChange();
   // repaint the shading only when the depth crosses a 2 cm band (a repaint per pass would
   // thrash the tile cache)
   if (Math.floor(cell.rut / 0.02) !== Math.floor(was / 0.02)) wearDirty.push(cell);
@@ -402,29 +406,6 @@ export function recordWearAt(
   if (timeMs / 1000 - cell.lastSeenTime > 0.35) passCell(cell, tyreT);
   cell.lastSeenTime = timeMs / 1000;
   return cell.current;
-}
-
-// Rut depth at a point, BILINEAR between cell centres so the groove has smooth sides (a step would
-// be an infinite slope).
-/**
- * The rut depth of one wear cell (0 when it is not worn).
- * @param cellI the cell column
- * @param cellJ the cell row
- * @returns the depth, m
- */
-function depthAt(cellI: number, cellJ: number): number {
-  const neighbour = wearMap.get(wearKey(cellI, cellJ));
-  return neighbour && neighbour.rut ? neighbour.rut : 0;
-}
-export function rutAt(x: number, y: number): number {
-  if (wearMap.size === 0) return 0;
-  const gridX = x / WEAR_CELL - 0.5, gridY = y / WEAR_CELL - 0.5;
-  const i = Math.floor(gridX), j = Math.floor(gridY), fracX = gridX - i, fracY = gridY - j;
-  const d00 = depthAt(i, j), d10 = depthAt(i + 1, j), d01 = depthAt(i, j + 1), d11 = depthAt(i + 1,
-    j + 1);
-  if (!(d00 || d10 || d01 || d11)) return 0;
-  return (d00 * (1 - fracX) + d10 * fracX) * (1 - fracY)
-    + (d01 * (1 - fracX) + d11 * fracX) * fracY;
 }
 
 export function getWornSurface(x: number, y: number): Surface | null {

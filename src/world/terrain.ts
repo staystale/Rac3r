@@ -4,7 +4,8 @@ import { addToGrid, cellAt } from "../core/cellgrid.ts";
 import { KERB_RIDGE, KERB_RIDGE_L } from "./bounds.ts";
 import { LEVEL } from "./state.ts";
 import { querySubtrack, querySubtrackInto } from "./tyrewall.ts";
-import { rutAt, layersAt } from "./wear.ts";
+import { layersAt } from "./wear.ts";
+import { rutAt } from "./rutfield.ts";
 import type { Bump, Camber, Level, NatCell, Slope, Subtrack, SubtrackHit } from "./types.ts";
 
 // What a bump profile reads. Every kind always has the fields it uses (the "!" below),
