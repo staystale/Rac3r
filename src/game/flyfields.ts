@@ -522,7 +522,8 @@ function isGroundAhead(one: Trip, metres: number): boolean {
 /** Live again over the new level's land, on to where the landing starts. */
 function stepOver(one: Trip, dt: number): void {
   const start = one.homeMetres - one.landing[TRAVEL_STEPS];
-  one.metres = Math.min(start, one.metres + liveMetres(one, one.speed * dt / 1000, dt));
+  const wanted = one.metres + liveMetres(one, one.speed * dt / 1000, dt);
+  one.metres = Math.min(start, wanted);
   holdCruise(one);
   if (one.hand.isOn) stepHand(one, dt, () => rainOn(one, dt));
   // (?flywarm: the denser sheet is on the GPU before the landing first draws it, a few frames
@@ -538,6 +539,10 @@ function stepOver(one: Trip, dt: number): void {
   setPhase(one, 'landing');
   shared.flyHold = false;
   if (!one.isRocked) one.rock!(plan.rockAt * plan.landMs * plan.slow);
+  if (!FIX.flyworld) return;
+  // (the rest of the frame is flown in the landing: left out, the picture stood still for it)
+  one.phaseMs = (wanted - start) / one.speed * 1000;
+  stepLanding(one);
 }
 
 /**

@@ -1,7 +1,8 @@
 // game/flyahead.ts - THE STORY FLY'S FIRST FIELDS PAINTED WHILE THE MENU IDLES (?flyworld): the
 // land just past a level's floor is the same whenever the fly starts, so its sheets
-// (game/fieldpath.ts) and its shading are made a piece at a time in what is left of the menu's frames. A fly that
-// starts too soon, or from a place they do not reach, paints its own as it always did.
+// (game/fieldpath.ts) and its shading are made a piece at a time in what is left of the menu's
+// frames. A fly that starts too soon, or from a place they do not reach, paints its own as it
+// always did.
 import { FY0, FY1, FX0, FX1 } from '../world/bounds.ts';
 import { landNow } from '../world/countryside.ts';
 import type { Land } from '../world/countryside.ts';
