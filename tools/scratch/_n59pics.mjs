@@ -12,7 +12,8 @@ mkdirSync(OUT, { recursive: true });
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
   .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend',
   'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin']
-  .filter((name, index, list) => list.indexOf(name) === index);
+  .filter((name, index, list) => list.indexOf(name) === index
+    && !(process.env.NOADVICE && name === 'raceadvice'));
 for (const name of SW) process.env[name.toUpperCase()] = '1';
 const EVENT = process.env.EVENT || 'bumper-to-bumper';
 const E = await import('../../src/story/events.ts');
@@ -128,14 +129,14 @@ const measure = () => page.evaluate(() => {
     start: view(/START/), tyres: view(/TYRES/), upgrades: view(/UPGRADES/), back: view(/BACK/),
     more: view(/MORE INFO/), rows };
 });
-const out = {};
+const out = {}, TAG = process.env.NOADVICE ? 'off-' : '';
 for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')) {
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await freshPage(CASES[name], width, height);
     await openCard(width, height);
     out[name + '-' + label] = await measure();
-    console.log(name, label, JSON.stringify(out[name + '-' + label]));
-    await page.screenshot({ path: OUT + '/n59-' + name + '-' + label + '.png' });
+    console.log(TAG + name, label, JSON.stringify(out[name + '-' + label]));
+    await page.screenshot({ path: OUT + '/n59-' + TAG + name + '-' + label + '.png' });
   }
 }
 writeFileSync(OUT + '/n59-measure.json', JSON.stringify(out, null, 1));
