@@ -11,6 +11,7 @@ import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
 import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
+import { stacksOut } from './hubrack.ts';
 import { LEVEL } from '../world/state.ts';
 import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
@@ -229,11 +230,17 @@ export function focusCar(): void {
 export function zoomBack(): void {
   isCloseUp = false;
   isGarageOn = false;
-  if (!free) return;
+  if (!free) {
+    stacksOut(false);
+    return;
+  }
   const area = free, car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W,
     h: shared.renderer.H };
-  ease(viewAt(car, GARAGE_ZOOM, screen), viewAt(pitchMiddle(), fitZoom(area), area),
-    () => holdPitch(area));
+  // (?homegarage: the sets go back in the garage only once the camera is back)
+  ease(viewAt(car, GARAGE_ZOOM, screen), viewAt(pitchMiddle(), fitZoom(area), area), () => {
+    holdPitch(area);
+    stacksOut(false);
+  });
 }
 
 /**

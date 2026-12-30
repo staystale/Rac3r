@@ -5,6 +5,8 @@
 // outer bailey's walled yard holds the tyre rack, the lorry has its bay by the gate, and the
 // private test track runs round the grounds: its near edge is the ring road. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
+import { FIX } from '../../../core/fixes.ts';
+import type { Yard } from '../../../story/yardpark.ts';
 import { edgeSpots, treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage,
   roundedLoop, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
@@ -17,9 +19,27 @@ const TRACK = { x0: -74, x1: 74, y0: -76, y1: 52 };
 const TRACK_CORNER_M = 20, TRACK_WIDE_M = 9;
 export const CAGE = { x0: -68, x1: -43.8, y0: 18, y1: 34.4 };
 export const RACK_FIRST: Point = [-66.5, 19.5];
+// ?homegarage: the stable-block garage east of the apron, three doors facing the cars (its box as
+// the ground sees it: 8 m east to west, 15 m along), and the tyres' pad behind it
+const GARAGE = { x: 46, y: 30.5, w: 8, h: 15 };
+const PAD_BOX = { x0: 50, x1: 68, y0: 19, y1: 43 };
+const RACK_BEHIND: Point = [52.5, 20.5];
+// ?homegarage: the field the cars spill onto when the gravel is full, in the order they fill it:
+// west of the apron, west of the moat's bank, north of that, then the lawn east of the moat
+const FIELD_ROW_M = 7.6, FIELD_CALM = 1.7;
 export const STAND = { noseX: 60, y: 14.5 };
 // the curtain wall: its corners' centres (x west, east; y north, south), its thickness, the gate
 export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6 };
+
+/** @returns the field's yards for the cars the gravel has no room for (?homegarage) */
+export function fieldYards(): Yard[] {
+  const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
+  return [{ ...field, eastX: -39, westX: -80, rearY: 17.5, rows: 4, keepOut: [] },
+    { ...field, eastX: -51.5, westX: -80, rearY: 3, rows: 2, keepOut: [] },
+    { ...field, eastX: -51.5, westX: -79, rearY: -50.2, rows: 5, keepOut: [] },
+    { ...field, eastX: 69.5, westX: 51, rearY: -22, rows: 5, keepOut: [] },
+    { ...field, eastX: 68.5, westX: 52, rearY: 49.5, rows: 1, keepOut: [] }];
+}
 
 /** Where a track goes through the curtain wall: the middle (m) along the north and west sides. */
 export interface WallGaps { north?: number; west?: number }
@@ -88,8 +108,18 @@ export function parkland(): Prop[] {
   ];
 }
 
+/** @returns the stable-block garage east of the apron, doors west (?homegarage; none off) */
+export const garageProps = (): Prop[] => (FIX.homegarage ? [{ kind: 'house', x: GARAGE.x,
+  y: GARAGE.y, w: GARAGE.h, h: GARAGE.w, rot: Math.PI / 2, look: 'hip', pal: 'stone', doors: 3,
+  s: 1.6, seed: 61 }] : []);
+
 // the lorry bay's gravel (its east end is where a service road leaves it)
 export const LORRY_BAY = { x: 53, y: 14.5, w: 33, h: 6.2 };
+
+/** @returns the gravel in front of the garage and its pad behind it (?homegarage) */
+const garageZones = (): Zone[] => [{ x: 39.4, y: GARAGE.y, w: 5.2, h: 18, surface: SURFACES.gravel,
+  wear: 0 }, { x: (PAD_BOX.x0 + PAD_BOX.x1) / 2, y: (PAD_BOX.y0 + PAD_BOX.y1) / 2,
+  w: PAD_BOX.x1 - PAD_BOX.x0, h: PAD_BOX.y1 - PAD_BOX.y0, surface: SURFACES.gravel, wear: 0 }];
 
 /** @returns the zones: the courtyard's flags, the gravel apron, the lorry bay and the bailey */
 export function zones(): Zone[] {
@@ -98,7 +128,8 @@ export function zones(): Zone[] {
     { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete, wear: 0 },
     bayZone(BAYS, 2, SURFACES.gravel, 0),
     { ...LORRY_BAY, surface: SURFACES.gravel, wear: 0 },
-    { x: -55.9, y: 26.2, w: 28, h: 20, surface: SURFACES.gravel, wear: 0 },
+    ...(FIX.homegarage ? garageZones() : [{ x: -55.9, y: 26.2, w: 28, h: 20,
+      surface: SURFACES.gravel, wear: 0 }]),
     { x: 0, y: 46, w: 8, h: 6, surface: SURFACES.gravel, wear: 0 },
   ];
 }
@@ -119,14 +150,20 @@ function barriers(): Barrier[] {
     const pts = roundedLoop(box, TRACK_CORNER_M + offsetM, 2);
     return { kind: 'line', col: '#c8302c', pts: [...pts, pts[0]] };
   };
-  return [...rackCage(CAGE, 3.2), edge(TRACK_WIDE_M / 2), edge(-TRACK_WIDE_M / 2)];
+  return [...(FIX.homegarage ? [] : rackCage(CAGE, 3.2)), edge(TRACK_WIDE_M / 2),
+    edge(-TRACK_WIDE_M / 2)];
 }
 
 /** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
 export function lamps(): Prop[] {
-  return [lampAt(-11, 7.2, [-9, 7.2]), lampAt(11, 7.2, [9, 7.2]), lampAt(-37.3, 12, [-35, 12]),
-    lampAt(37.3, 12, [35, 12]), lampAt(-37.3, 40, [-35, 40]), lampAt(37.3, 40, [35, 40]),
-    lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
+  const gate = [lampAt(-11, 7.2, [-9, 7.2]), lampAt(11, 7.2, [9, 7.2]),
+    lampAt(-37.3, 12, [-35, 12]), lampAt(37.3, 12, [35, 12]), lampAt(-37.3, 40, [-35, 40]),
+    lampAt(37.3, 40, [35, 40])];
+  // (?homegarage: none where the field's cars stand; two by the garage and its pad)
+  return FIX.homegarage ? [...gate, lampAt(51, 45, [51, 42]), lampAt(51.5, 19.5, [51.5, 22]),
+    lampAt(-85.6, 24, [-83, 24]), lampAt(-85.6, 44, [-83, 44]), lampAt(-85.6, -22, [-83, -22]),
+    lampAt(70, -8, [67, -8])]
+    : [...gate, lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
 }
 
 /** @returns the trees: an orchard west, lime trees by the apron and the belt round the track */
@@ -147,7 +184,10 @@ export function trees(): Prop[] {
 const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 },
   { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
   { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
-  { x0: -69.9, x1: -41.9, y0: 16.2, y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 }];
+  FIX.homegarage ? { x0: -88, x1: -36, y0: -58, y1: 46 } : { x0: -69.9, x1: -41.9, y0: 16.2,
+    y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 },
+  ...(FIX.homegarage ? [{ x0: 36.5, x1: 70, y0: 19, y1: 46 }, { x0: 50, x1: 70, y0: -24, y1: 9 }]
+    : [])];
 
 /**
  * The props that stand clear of the castle, the moat, the car yard, the lorry bay, the cage and
@@ -171,11 +211,15 @@ export const carstleScene: HomeScene = {
   exit: { fromX: TRACK.x1, y: 22, widthM: 5.5 },
   floor: { x0: -110, x1: 124, y0: -100, y1: 100 },
   zones, paint, covers: COVERS, bumps: () => [],
-  props: () => [...moat(), ...castle(), ...parkland(), ...trees()], barriers, lamps,
+  props: () => [...moat(), ...castle(), ...parkland(), ...garageProps(), ...trees()], barriers,
+  lamps,
   bays: () => [], hedge: () => [],
   house: { x: 0, y: -30, w: 30, h: 30 },
   stand: STAND,
   view: { x: 0, y: -12, wantW: 160, wantH: 114, minZoom: 0.08 },
-  yard: () => yardOfBays(BAYS), isRigInRow: false,
-  rack: (count) => gridRack(count, RACK_FIRST, 15),
+  garage: FIX.homegarage ? GARAGE : undefined,
+  yard: () => yardOfBays(BAYS, [], FIX.homegarage ? fieldYards() : undefined),
+  isRigInRow: false,
+  rack: (count) => (FIX.homegarage ? gridRack(count, RACK_BEHIND, 10)
+    : gridRack(count, RACK_FIRST, 15)),
 };

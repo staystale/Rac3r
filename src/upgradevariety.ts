@@ -8,7 +8,7 @@
 // stands (the car is exactly its race build at its race levels, and below stock the car is worn as
 // before), past it the profile's spread carries on to 10. The Fiester's RX engine swap is the
 // game's own engine path, untouched.
-import { ROSTER } from './cars.ts';
+import { rosterRowOf } from './rosterrow.ts';
 import { CAGE_LEVEL } from './carchassis.ts';
 import {
   levelModsToday, rallyLevels, rallyRowOf, stockLevels, hasRallyBox, RACE_BUILDS,
@@ -93,7 +93,7 @@ function massAt(ref: string, levels: CarLevels, stock: CarLevels, profile: Upgra
   if (levels.body <= stock.body || stock.body >= LEVEL_MAX) return 1;
   const stepShare = profile.strip / (LEVEL_MAX - stock.body);
   const rally = rallyLevels(ref), rallyRow = rallyRowOf(ref);
-  const road = ROSTER.find((row) => row.id === roadIdOf(ref));
+  const road = rosterRowOf(roadIdOf(ref));
   const stripped = 1 - stepShare * (levels.body - stock.body);
   if (!rally || !rallyRow || !road || rally.body <= stock.body) return stripped;
   const raceShare = rallyRow.mass / road.mass;
@@ -150,7 +150,7 @@ export function varietyMods(carId: string, levels: CarLevels | null): LevelMods 
  */
 export function steerLockAt(carId: string, levels: CarLevels | null): number | null {
   const base = roadIdOf(carId), stock = stockLevels(base);
-  const row = ROSTER.find((each) => each.id === base);
+  const row = rosterRowOf(base);
   if (!levels || !stock || !row || !profileOf(base) || levels.suspension <= stock.suspension) {
     return null;
   }

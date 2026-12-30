@@ -83,6 +83,7 @@ function addSecondVersion() {
   delete row.aeroK;
   BATCH3_RALLY.push(row);
   versions.RACE_VERSIONS[key] = { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true };
+  versions.buildKeysOf('flabia-r5').push(key);
   const wrc = { family: 'rally', type: 'WRC', band: '', cars: [], builds: [key] };
   carclass.CAR_CLASSES.push(wrc);
   return { key, wrc, row };
@@ -91,7 +92,7 @@ function addSecondVersion() {
 /** The second version through the chain, the first untouched. */
 function secondVersion() {
   // (the Flabia may already hold later versions: the new one goes after all of them)
-  const firstKey = 'flabia-r5:r5', before = versions.buildKeysOf('flabia-r5');
+  const firstKey = 'flabia-r5:r5', before = [...versions.buildKeysOf('flabia-r5')];
   const { key, wrc } = addSecondVersion();
   const road = ROSTER.find((row) => row.id === 'flabia-r5');
   check('two versions listed in order', same(versions.buildKeysOf('flabia-r5'), [...before, key]));
