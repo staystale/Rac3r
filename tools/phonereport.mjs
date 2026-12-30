@@ -259,6 +259,17 @@ function printHints(run) {
       + run.stats.reduce((sum, stat) => sum + stat.longMs, 0) + ' ms)' : 'no API'}`);
   if (events.length) console.log(`  page events: ${events.map(([at, what]) => `${(at / 1000)
     .toFixed(1)} s ${what}`).join(', ')}`);
+  // (the menu buttons whose handler took 40 ms or more, by label: ui/slowtaps.ts)
+  const taps = run.stats.flatMap((stat) => stat.slowTaps ?? []);
+  if (taps.length) console.log(`  slow button handlers: ${taps.map((tap) => `${tap.label} ${tap.ms} ms`)
+    .join(', ')}`);
+  // (the frames' spriteReadMs column: car sprite read-backs in a drive, a part of the warm-up column)
+  const at = run.stats[0].fields.indexOf('spriteReadMs');
+  if (at >= 0) {
+    const reads = run.frames.map((frame) => frame[13 + at]).filter((ms) => ms > 0);
+    console.log(`  sprite read-backs: ${reads.length} frames, longest ${Math.max(0, ...reads)} ms, `
+      + `over 25 ms ${reads.filter((ms) => ms > 25).length}`);
+  }
 }
 
 /**

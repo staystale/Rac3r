@@ -18,6 +18,7 @@
 // the battery, the CPU pressure (Compute Pressure, where there is one), long tasks, the GPU's name.
 import { atLoad } from '../core/fixes.ts';
 import { SIM_FIELDS, resetSimClock, takeSimStats } from './simclock.ts';
+import { takeSlowTaps } from './slowtaps.ts';
 
 // on with the phone report (?report=1; REPORT=1 for the node tools), read as this module loads:
 // the renderer's layer painters are wrapped as it is made, before the reporter is
@@ -268,14 +269,14 @@ export function takePostStats() {
     // ?flyhand's: live frames under the fields (0 none), the lag used (ms), the fields' lead (css
     // px), the frames of the last hand-over, game/flyhand.ts)
     fields: [...STAT_FIELDS, ...SIM_FIELDS, 'flyPhase', 'paceMode', 'flyHand', 'flyLagMs',
-      'flyLeadPx', 'flyHandFrames'], fenceEvery: FENCE_EVERY,
+      'flyLeadPx', 'flyHandFrames', 'spriteReadMs'], fenceEvery: FENCE_EVERY,
     timer: timer.ext ? 'EXT_disjoint_timer_query_webgl2' : timer.ext === null ? 'none'
       : 'not looked for',
     longTask: !!PerformanceObserver.supportedEntryTypes?.includes('longtask'),
     pressureApi: 'PressureObserver' in globalThis, batteryApi: 'getBattery' in navigator,
     cores: navigator.hardwareConcurrency ?? null, memoryGb: nav.deviceMemory ?? null,
     gpuName: hints.gpuName, pressure: hints.pressure, battery: hints.battery,
-    events: hints.events.splice(0), longTasks: hints.longTasks, longMs: Math.round(hints.longMs),
+    slowTaps: takeSlowTaps(), events: hints.events.splice(0), longTasks: hints.longTasks, longMs: Math.round(hints.longMs),
   };
   hints.longTasks = hints.longMs = 0;
   return post;

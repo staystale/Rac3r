@@ -791,7 +791,7 @@ export function createCarSprite() {
     const out = paintCarSprite(spec);
     spriteCache.set(key, out);
     // its pixels, for the dents it may take, read on a quiet frame (render/spritepixels.ts)
-    readSoon(out.c);
+    readSoon(out.c, key);
     return out;
   }
 

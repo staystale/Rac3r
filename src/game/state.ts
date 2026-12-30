@@ -313,7 +313,7 @@ export interface Shared {
   testDrive?: boolean;   // ?flogger: a test drive is on: no tyre wear or highway best is kept
   openTrack?: boolean;   // ?opentrack: this session is open track (game/opentrack.ts)
   meterTiles: number; meterTouches: number; meterUploads: number; meterMipmaps: number;
-  warmMs: number; loadMs?: number; nanReports: number;
+  warmMs: number; spriteReadMs?: number; loadMs?: number; nanReports: number;
 }
 
 declare global {

@@ -555,11 +555,11 @@ const groundEpoch = () => WEATHER.epoch * 1e6 + coverEpoch();
  * @param path the path (changed in place)
  */
 function regripPath(path: Path) {
-  // (the ground read ONCE per point: the grip, the patches' bare road and the braking grip share it;
-  // the bare road's own surface never changes, so it is kept)
+  // (the ground read ONCE per point: the grip, the patches' bare road and the braking grip
+  // share it; the bare road's own surface never changes, so it is kept)
   const surfaces = path.surfaces ??= new Array<Surface | undefined>(path.n);
-  path.pts.forEach((point, at) => {
-    const surface = surfaces[at] = groundSurfaceOnly(point.x, point.y);
+  path.pts.forEach((point, place) => {
+    const surface = surfaces[place] = groundSurfaceOnly(point.x, point.y);
     point.mu = surfaceLineMu(surface) * (point.edge ?? 1);
   });
   path.prof = {};
@@ -567,7 +567,8 @@ function regripPath(path: Path) {
   path.muPlan ??= new Float64Array(path.n);
   path.bareSurfaces ??= path.pts.map((point) => surfaceById(layersAt(point.x, point.y).base));
   planPatches(path.pts, path.closed, path.sp, path.muPlan, path.bareSurfaces);
-  if (FIX.wideline && path.closed && !debugValue("WNOBRAKE")) path.brakeK = brakeKOf(path, surfaces);
+  if (FIX.wideline && path.closed && !debugValue("WNOBRAKE"))
+    path.brakeK = brakeKOf(path, surfaces);
 }
 
 /**

@@ -35,10 +35,11 @@ const lv = process.argv[2] || 'test-track';
 // launch a session, then let the demo driver drive it (the same driver as the menu demo lap)
 const damageAt = process.env.DAMAGE_AT ? Number(process.env.DAMAGE_AT) : -1;
 const spanMs = process.env.SPAN_S ? Number(process.env.SPAN_S) * 1000 : 0;
-const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive, simClock]) => {
+const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive, simClock, wetSwing]) => {
   // (an async function, not a promise with an async executor: an error in it rejects the evaluate)
   const g = window.__game;
   const A = await import('/src/ai/autodrive.ts');
+  window.__spriteStats = (await import('/src/render/spritepixels.ts')).READ_STATS;
   // SIMCLOCK=1 (with &report=1): each frame's sim clock (ui/simclock.ts), printed below
   if (simClock) { window.__simRows = []; window.__simGet = (await import('/src/ui/simclock.ts')).takeSimStats; }
   if (hwDrive && lv === 'highway') {
@@ -59,16 +60,18 @@ const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive, simCloc
       g.input.update = () => ({ ...drv.drive(g.car), reverse: 0, shiftUp: false, shiftDown: false });
     } catch (err) { if (!spanMs) throw err; window.__noDrive = String(err.message).slice(0, 80); }
   }
+  // WETSWING=1: the ground's wetness steps a band every second (as a changing weather does), so the AI's grip plan is made again each time
+  if (wetSwing) { const wx = await import('/src/world/weather.ts'); let wet = 0.3; setInterval(() => { wet = wet >= 0.9 ? 0.3 : wet + 0.1; wx.setWetness(wet); }, 1000); }
   // (the start lights: the field goes on the green, ~4 s after the start)
   await new Promise((wait) => setTimeout(wait, 6000));
   const w0 = window.__work.length; const times = []; let last = performance.now(), n = 0;
   const panelsOff = () => { for (const car of [g.car, ...(g.ai || []).map((entry) => entry.car)]) { car.partLost = 'bonnet:0,bumper:0,wing:0,wing:1,wing:2,wing:3,boot:2,bumper:2,panel:1'; if (crush) Object.assign(car, { dmg: [0.5, 0.45, 0.45, 0.5], crushL: [0.5, 0.4, 0.4, 0.3], crushS: [0.1, 0.3, 0.1, 0.3] }); } };
   return new Promise((res) => {
     const tStart = performance.now();
-    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, noDrive: window.__noDrive || '', steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy), simRows: window.__simRows || [] }); }
+    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ sprites: window.__spriteStats ? JSON.parse(JSON.stringify(window.__spriteStats)) : null, work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, noDrive: window.__noDrive || '', steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy), simRows: window.__simRows || [] }); }
     window.__raf(f);
   });
-}, [lv, damageAt, !!process.env.DAMAGE_CRUSH, spanMs, !!process.env.HW_DRIVE, !!process.env.SIMCLOCK]);
+}, [lv, damageAt, !!process.env.DAMAGE_CRUSH, spanMs, !!process.env.HW_DRIVE, !!process.env.SIMCLOCK, !!process.env.WETSWING]);
 const t = r.times.slice(30).sort((a, b) => a - b);
 const pct = (q) => t[Math.floor(q * (t.length - 1))].toFixed(1);
 console.log(`${lv} (CPU x${rate}, autodrive lap): frame ms median ${pct(0.5)} | p95 ${pct(0.95)} | worst ${t[t.length - 1].toFixed(1)} | frames over 33 ms: ${t.filter((x) => x > 33).length} of ${t.length} | tiles painted ${r.tiles}, ${(r.tileMs / r.tiles).toFixed(1)} ms each`);
@@ -78,6 +81,8 @@ console.log(`${lv} work ms median ${wp(0.5)} | p95 ${wp(0.95)} | worst ${wk[wk.l
   `| over 8 ms: ${wk.filter((x) => x > 8).length} ` +
   `| over 14 ms: ${wk.filter((x) => x > 14).length} ` +
   `| over 16.7 ms: ${wk.filter((x) => x > 16.7).length} | over 33 ms: ${wk.filter((x) => x > 33).length} of ${wk.length} frames`);
+console.log(`${lv} gaps over 25 ms: ${t.filter((x) => x > 25).length} | over 50 ms: ${t.filter((x) => x > 50).length} | longest ${t[t.length - 1].toFixed(0)} ms of ${t.length} frames`);
+if (r.sprites) console.log(`${lv} SPRITE reads: queued ${r.sprites.queued} (${r.sprites.queuedMs.toFixed(0)} ms), on demand ${r.sprites.demand} (${r.sprites.demandMs.toFixed(0)} ms) ${r.sprites.demandLabels.join(' ; ')}`);
 if (process.env.SIMCLOCK) {
   // the sim's clock per frame (SIM_FIELDS order): mean ms over all frames, and over the frames whose
   // steps took over 6 ms together (the phone report's "sim over 6 ms"), with the slowest step

@@ -330,9 +330,11 @@ function reportFrame(frame: Frame, draw: number, tiles: number, slide: number) {
   // (the GPU side, the layers, the fences - ui/gpustat.ts)
   row.push(...takeFrameStats(shared.renderer.ctx.canvas),
     FLY_PHASE_NAMES.indexOf(shared.renderer.flyView.stats.phase),
-    shared.pacer.mode === 'free' ? 1 : 0, ...handColumns());
+    shared.pacer.mode === 'free' ? 1 : 0, ...handColumns(),
+    Math.round(shared.spriteReadMs || 0));
   shared.reporter!.add(row);
   shared.warmMs = 0;
+  shared.spriteReadMs = 0;
   shared.meterUploads = gpu.uploads;
   shared.meterMipmaps = gpu.mipmaps;
 }
@@ -448,7 +450,11 @@ export function loop(now: number) {
   // one car sprite built since read back now, not in the frames of the crash that dents it
   // (render/spritepixels.ts); counted with the texture warm-up in the phone report
   const readT0 = performance.now();
-  if (readNextSprite()) shared.warmMs = (shared.warmMs || 0) + performance.now() - readT0;
+  if (readNextSprite()) {
+    const took = performance.now() - readT0;
+    shared.warmMs = (shared.warmMs || 0) + took;
+    shared.spriteReadMs = (shared.spriteReadMs || 0) + took;
+  }
   // one rolled car's body may be made in the next frame (render/rollbody.ts)
   newBodyFrame();
 }
