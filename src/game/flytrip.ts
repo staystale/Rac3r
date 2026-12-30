@@ -58,7 +58,7 @@ export interface Trip {
   lastMs: number;
   cruiseAt: number;
   phaseMs: number;
-  /** ms: the last frame's length */
+  /** ms: the mean length of the last frames */
   frameMs: number;
   /** the climb's middle of the follow camera */
   from: Spot;

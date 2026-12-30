@@ -52,7 +52,8 @@ const SHEETS_MOST = 11;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 30;
 // ?flyworld: a frame this long is not made smooth by a thin slice: the ground is painted faster
-const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 40;
+// (the mean of the last frames, each taken in by a share: one long frame is not a slow device)
+const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 40, FRAME_TAKE = 0.15;
 const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
@@ -310,7 +311,7 @@ function step(now: number, pacedMs: number): void {
   const dt = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, passed));
   one.lastMs = now;
   one.phaseMs += dt;
-  one.frameMs = dt;
+  one.frameMs += (Math.min(dt, SLOW_FRAME_MS * 3) - one.frameMs) * FRAME_TAKE;
   noteFrame(one.hand, dt);
   if (one.phase === 'ready') stepReady(one);
   else if (one.phase === 'climb') stepClimb(one, dt);
@@ -609,7 +610,8 @@ function pump(one: Trip): void {
     return;
   }
   const began = performance.now();
-  const isSlow = FIX.flyworld && one.frameMs > SLOW_FRAME_MS;
+  // (over the level come to the ground is painted already: thin slices do)
+  const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > SLOW_FRAME_MS;
   const live = isSlow ? SLOW_SLICE_MS : LIVE_SLICE_MS;
   const until = began + (isLive(one) || one.lead ? live : COVER_SLICE_MS);
   let isMore = work(one);
