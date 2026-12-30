@@ -4,7 +4,7 @@
 // flight. n61-flyread.mjs reads the rows, n61-flypics.mjs the pictures.
 // node tools/scratch/n61-flyrec.mjs   env: ON=1 (&flyworld=1) LEVELS=thruston,yasmarina SIZE=440x746
 //   CPU=4 GPU=1 HOME_ID=caravan CLOCK=game seconds SHOTS=1 SLOW=12 RUNS=1 OUTDIR=dir EXTRA=&x=1
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const { env } = process, ON = env.ON === '1', SHOTS = env.SHOTS === '1';
@@ -222,6 +222,14 @@ async function flights(level, run) {
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err.stack || err)));
+  // (REPORT=1 with EXTRA=,report=1: the flights' posts kept, for tools/phonereport.mjs)
+  if (env.REPORT === '1') page.on('request', (asked) => {
+    const body = asked.method() === 'POST' ? asked.postData() ?? '' : '';
+    if (/"kind":"flight"/.test(body)) {
+      appendFileSync(`${OUT}/posts.jsonl`,
+        JSON.stringify({ at: new Date().toISOString(), ...JSON.parse(body) }) + '\n');
+    }
+  });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
   await page.waitForFunction(() => {
