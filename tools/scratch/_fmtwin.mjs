@@ -28,23 +28,27 @@ await page.locator('#menu button', { hasText: /^STORY/ }).first().click();
 await page.waitForFunction("window.__game.level?.id === 'storyhub-semi' && document.querySelector('.hmenu')",
   null, { timeout: 180000 });
 await page.waitForTimeout(6000);
-let shots = 0;
+let shots = 0, backs = 0;
 const look = async (tag) => {
-  const found = await page.evaluate(() => {
+  const found = await page.evaluate((ids) => {
     const game = window.__game, all = [];
     const add = (what, car) => all.push({ what, id: String(car.spec.id), x: +car.x.toFixed(2), y: +car.y.toFixed(2),
       h: +car.heading.toFixed(2) });
     add('YOURS', game.car);
     for (const entry of game.traffic.parked) add(entry.isHome ? 'home' : 'bay', entry.car);
     for (const slot of game.traffic.list) if (!slot.parked) add('traffic', slot.car);
+    for (const each of game.traffic.roamWorld()?.cars ?? []) add('roaming', each.car);
     for (const each of game.ai) add('ai', each.car);
     if (game.ghostCar) add('ghost', game.ghostCar);
     const pairs = [];
     all.forEach((one, i) => all.slice(i + 1).forEach((two) => {
       if (Math.hypot(one.x - two.x, one.y - two.y) < 2.4) pairs.push([one, two]);
     }));
-    return { pairs, cars: all.length, yours: all[0], extra: all.filter((each) => !['home', 'YOURS'].includes(each.what)) };
-  });
+    return { pairs, cars: all.length, yours: all[0], extra: all.filter((each) => !['home', 'YOURS', 'bay'].includes(each.what)),
+      twice: all.filter((one, i) => one.what !== 'ghost' && ids.includes(one.id)
+        && all.some((two, j) => j !== i && two.id === one.id)) };
+  }, IDS);
+  if (found.twice.length) console.log('  TWICE', JSON.stringify(found.twice));
   console.log(tag, JSON.stringify(found.yours), found.cars, 'extra', JSON.stringify(found.extra).slice(0, 260));
   if (found.pairs.length) {
     console.log('  CLOSE', JSON.stringify(found.pairs));
@@ -71,6 +75,7 @@ for (const index of [7, 9, 0, 1, 0, 9, 0]) {
     /BACK/.test(each.textContent))?.click());
   await page.waitForTimeout(4500);
   await look('back');
+  await page.screenshot({ path: `../_twin-back${index}-${++backs}.png` });
 }
 for (let s = 0; s < waitS; s += 5) {
   await page.waitForTimeout(5000);
