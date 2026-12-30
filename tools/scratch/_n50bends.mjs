@@ -20,7 +20,7 @@ for (const id of [...KEYS.map((key) => `storyhub-carstle-${key}-track`), ...REFS
   const page = await context.newPage();
   page.setDefaultTimeout(240000);
   page.on('pageerror', (err) => errors.push(`${id}: ${err}`));
-  await page.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0${SW}&night=0&level=${id}`);
+  await page.goto(`${server.url}/?touch=1&pc=1&guide=0&menu=0&noaudio=1&loadscreen=0${SW}${process.env.LOOK || '&night=0'}&level=${id}`);
   await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 300000 });
   await page.mouse.click(WIDE.length ? 750 : 220, WIDE.length ? 750 : 370);
   await page.waitForTimeout(2500);
