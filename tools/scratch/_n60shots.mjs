@@ -59,6 +59,10 @@ for (const id of IDS) {
       });
       if (!seen) await page.waitForTimeout(120);
     }
+    const landed = await page.evaluate(() => { const game = window.__game, view = game.renderer;
+      return [game.car.x, game.car.y].map((one, i) => +((i ? view.toScreenY(one) / view.H
+        : view.toScreenX(one) / view.W)).toFixed(2)); });
+    console.log('your car on screen (fraction of width, height):', landed.join(', '));
     const name = `${OUT}${id}-${size}-${count}${seen ? '' : '-nopasser'}.png`;
     await page.screenshot({ path: name });
     console.log(name, 'passer in view', seen);
