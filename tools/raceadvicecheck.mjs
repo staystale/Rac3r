@@ -11,7 +11,7 @@ for (const name of ['CAREERRAMP', 'FRONTRUNNERS', 'RIVALMIX2', 'FIELDBLEND', 'AL
   'STATLIMITS', 'ONECARD', 'OWNLIMITS', 'EARLYEVENTS', 'INCLASS', 'EVENTFORECAST']) {
   if (process.env.PLAIN !== '1') process.env[name] = '1';
 }
-const { EVENTS, rawPoolOf, specOf, LIMIT_STATS, carLimitOf } = await import(
+const { EVENTS, rawPoolOf, specOf, LIMIT_STATS, carLimitOf, isFolkLimited } = await import(
   '../src/story/events.ts');
 const { stockLevels, LEVEL_MAX } = await import('../src/carlevels.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
@@ -33,7 +33,7 @@ function parts(row) {
   for (const piece of row.split(' · ').slice(1)) {
     const [name, figure] = piece.split(' ');
     const stat = Object.keys(NAMES).find((key) => NAMES[key] === name || SHORT[key] === name);
-    out[stat] = Number(figure);
+    out[stat] = Math.abs(Number(figure));
   }
   return out;
 }
@@ -74,7 +74,8 @@ for (const event of events) {
       const limit = carLimitOf(event, carId)?.[stat] ?? LEVEL_MAX;
       check(tag + ': room not on an over part ' + stat, !over.includes(stat));
       check(tag + ': room within the allowed ' + stat, room[stat] <= limits.more[stat]);
-      if (limit >= LEVEL_MAX) {
+      const isHeld = isFolkLimited(event) && (stat === 'engine' || stat === 'body');
+      if (limit >= LEVEL_MAX && !isHeld) {
         freeSeen++;
         const top = rule?.[stat]?.aiTop ?? 0;
         check(tag + ': free part ' + stat + ' only to the rivals', levels[stat] + room[stat] <= top,
