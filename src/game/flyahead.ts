@@ -19,8 +19,8 @@ import { shared } from './state.ts';
 const SHEETS = 3;
 // MB they may take together (they and the first strips stay under what the strips alone take later)
 const MOST_MB = 16;
-// a frame's share its own work may take for the rest to be idle, and ms of a piece of our work
-const BUSY_SHARE = 0.7, PIECE_MS = 2;
+// ms of a frame that must be left over for a piece to be painted in it, and ms of a piece
+const IDLE_MS = 8, PIECE_MS = 2;
 // m of ground past the view shaded on the GPU (its grids wrap at 512 m)
 const PAST_VIEW_M = 200;
 // ms the menu must have run since the level came up
@@ -129,8 +129,11 @@ export function stepAhead(plan: AheadPlan, frameMs: number, workMs: number): voi
   }
   if (isWaiting || shared.flyStep || performance.now() - seenAt < SETTLE_MS) return;
   if (ahead && !serves(ahead, plan)) dropAhead();
-  if (workMs > frameMs * BUSY_SHARE - PIECE_MS) return;
-  ahead ??= begin(plan);
+  if (workMs > frameMs - IDLE_MS) return;
+  if (!ahead) {
+    ahead = begin(plan);
+    return;
+  }
   isWaiting = true;
   bell.postMessage(0);
 }

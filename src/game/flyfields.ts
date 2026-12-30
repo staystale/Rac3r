@@ -52,7 +52,7 @@ const SHEETS_MOST = 11;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 30;
 // ?flyworld: a frame this long is not made smooth by a thin slice: the ground is painted faster
-const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 12;
+const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 40;
 const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;

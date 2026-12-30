@@ -126,11 +126,20 @@ export type PaintTime = 'covered' | 'live' | 'ahead';
 const BAND_ROWS: Record<PaintTime, number> = { covered: SHEET_BAND_PX, live: LIVE_BAND_PX,
   ahead: AHEAD_BAND_PX };
 
+// ?flyworld: the rows a band may have now (ground with much on it takes thinner ones), and the ms
+// a band should take
+let rowsNow = SHEET_BAND_PX;
+const BAND_MS = 6;
+
 /** Paints the next band of a sheet (?flylook: its fields are laid with their patterns). */
 function paintBand(job: OverviewJob, paint: PaintBand, when: PaintTime): void {
   flightLook.isOn = FIX.flylook;
+  const began = performance.now(), most = BAND_ROWS[when];
   try {
-    paintNextBand(job, paint, BAND_ROWS[when]);
+    paintNextBand(job, paint, FIX.flyworld ? Math.min(most, rowsNow) : most);
+    const took = performance.now() - began;
+    if (took > BAND_MS * 1.5) rowsNow = Math.max(AHEAD_BAND_PX, Math.min(most, rowsNow) >> 1);
+    else if (took < BAND_MS / 2) rowsNow = Math.min(SHEET_BAND_PX, rowsNow * 2);
   } finally {
     flightLook.isOn = false;
     FLY_VIEW_STATS.lookMs = { ...lookMs };
