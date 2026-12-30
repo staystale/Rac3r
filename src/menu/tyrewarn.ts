@@ -34,19 +34,35 @@ export interface WrongTyre {
 export function wrongTyreOf(forecast: RoundForecast | undefined, tyreId: string):
 WrongTyre | null {
   if (!forecast || forecast.pct < PLAIN_PCT) return null;
-  const uses = usesOf(tyreId), isDryOnly = uses.length > 0 && uses.every((use) => use === 'dry');
-  const hasSnow = uses.includes('snow');
-  if (forecast.kind && RAIN_KINDS.includes(forecast.kind) && isDryOnly) {
+  const uses = usesOf(tyreId), kind = forecast.kind ?? '';
+  if (RAIN_KINDS.includes(kind) && isOnly(uses, ['dry'])) {
     return { weather: 'RAIN', tyres: 'DRY TYRES', likely: 'RAIN LIKELY' };
   }
-  if (forecast.kind && SNOW_KINDS.includes(forecast.kind) && !hasSnow && !uses.includes('mix')) {
+  if (SNOW_KINDS.includes(kind) && !uses.includes('snow') && !uses.includes('mix')) {
     return { weather: 'SNOW', tyres: 'NO SNOW TYRES', likely: 'SNOW LIKELY' };
   }
-  const isWetOnly = uses.length > 0 && uses.every((use) => use === 'wet' || use === 'snow');
-  if (forecast.kind || !isWetOnly) return null;
-  const tyres = INTER_IDS.includes(tyreId) ? 'DAMP' : hasSnow && !uses.includes('wet') ? 'SNOW'
-    : 'WET';
-  return { weather: 'DRY', tyres: tyres + ' TYRES', likely: 'LOOKS DRY' };
+  if (kind || !isOnly(uses, ['wet', 'snow'])) return null;
+  return { weather: 'DRY', tyres: wetTyreWord(tyreId, uses) + ' TYRES', likely: 'LOOKS DRY' };
+}
+
+/**
+ * Whether a tyre is made for nothing but some conditions.
+ * @param uses what it is made for
+ * @param only the conditions
+ * @returns true when it is made for something, all of it among those conditions
+ */
+const isOnly = (uses: string[], only: string[]): boolean => uses.length > 0
+  && uses.every((use) => only.includes(use));
+
+/**
+ * What a wet or snow tyre is called on the card.
+ * @param tyreId the tyre
+ * @param uses what it is made for
+ * @returns DAMP (an intermediate), SNOW (snow and no wet) or WET
+ */
+function wetTyreWord(tyreId: string, uses: string[]): string {
+  if (INTER_IDS.includes(tyreId)) return 'DAMP';
+  return uses.includes('snow') && !uses.includes('wet') ? 'SNOW' : 'WET';
 }
 
 /**

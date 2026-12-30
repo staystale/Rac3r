@@ -39,8 +39,8 @@ import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { eventGivesWarmers } from '../story/warmer.ts';
 import {
-  addClearButtons, addFactsBox, addRoundRows, addStopper, adviceForEvent, addTyreButton, addTyresAndUpgrades,
-  addTyreStopper, clearPane,
+  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyresAndUpgrades,
+  addTyreStopper, adviceForEvent, clearPane,
   isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
 import { addFieldBox } from './onecard.ts';

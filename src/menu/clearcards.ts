@@ -310,6 +310,13 @@ export interface FactsInfo {
 }
 
 /**
+ * Whether the advice already says a part is over the limit (then the red words are not repeated).
+ * @param advice the card's advice, if any
+ * @returns true when its OVER LIMIT line is there
+ */
+const isOverSaid = (advice?: Advice): boolean => !!advice?.over;
+
+/**
  * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
  * ENTRY, WIN and YOUR BEST with its cup.
  * @param menu the menu context
@@ -322,7 +329,7 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
   addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
-    info.change?.isLit ? undefined : info.tip, !!info.advice?.over);
+    info.change?.isLit ? undefined : info.tip, isOverSaid(info.advice));
   if (info.change) {
     const change = addButton(menu, box, info.change.words, info.change.run,
       info.change.isLit ? 'go' : '');
