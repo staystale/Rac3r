@@ -311,8 +311,11 @@ interface GlParts {
   sink: GroundSink;
   textures: Map<HTMLCanvasElement, TexEntry>;
   painter: NonNullable<ReturnType<typeof createGlPaint>>;
-  shade: GlShade;
-  field: GlField;
+  shade: Omit<GlShade, 'another'>;
+  field: Omit<GlField, 'another'>;
+  /** the shading and the field of land far from the view (the Story fly's strips), or null */
+  far: Pick<GlParts, 'shade' | 'field'> | null;
+  makeFar: () => Pick<GlParts, 'shade' | 'field'>;
 }
 
 /**
@@ -335,7 +338,8 @@ function buildParts(webgl: WebGL2RenderingContext, colours: ColourCache,
   const painter = createGlPaint(webgl, (rgb) => parseColour(colours, rgb));
   const shade = createGlShade(webgl), field = createGlField(webgl);
   if (!painter || !shade || !field) throw new Error('a GPU ground program did not build');
-  return { sink, textures, painter, shade, field };
+  return { sink, textures, painter, shade, field, far: null,
+    makeFar: () => ({ shade: shade.another(), field: field.another() }) };
 }
 
 /**
@@ -404,8 +408,29 @@ function shadeCalls(parts: () => GlParts, state: SinkState) {
     warmShade: (rect: ShadeRect): boolean => parts().shade.warm(rect),
     /** Forgets the field's and the shading's chunks: other land lies there now (the Story fly). */
     forgetLand(): void {
-      parts().shade.forget();
-      parts().field.forget();
+      const { shade, field, far } = parts();
+      for (const one of [shade, field, far?.shade, far?.field]) one?.forget();
+    },
+    /**
+     * Runs a painter with the shading and the field of land far from the view (their own grids:
+     * the view's would be made anew each frame).
+     * @param paint the painter
+     */
+    inFarLand(paint: () => void): void {
+      const all = parts(), { shade, field } = all;
+      Object.assign(all, all.far ??= all.makeFar());
+      try {
+        paint();
+      } finally {
+        Object.assign(all, { shade, field });
+      }
+    },
+    /** The far land's grids are given back. */
+    dropFarLand(): void {
+      const all = parts();
+      all.far?.shade.drop();
+      all.far?.field.drop();
+      all.far = null;
     },
     /**
      * Draws the hill shading over the whole GPU ground (after the tiles).

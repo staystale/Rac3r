@@ -28,6 +28,7 @@ interface CameraHelpers {
   drawPatches: () => void;
   drawCovers: () => void;
   drawCurvedKerbs: () => void;
+  drawTileLayers: () => void;
   prefetch: (k: number, cx: number, cy: number, z: number, budget: TileBudget) => void;
 }
 

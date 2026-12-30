@@ -47,3 +47,24 @@ vec4 wetten(vec4 shade) {
   return vec4(cool * (1.0 - ${WET_DARK} * wet), shade.a);
 }`;
 
+/**
+ * Uploads a block of 8-bit texels (bytes as they are: no premultiplying, tight rows).
+ * @param webgl the WebGL2 context
+ * @param tex the texture
+ * @param format RED or RG
+ * @param left the block's first column
+ * @param top the block's first row
+ * @param width its width
+ * @param height its height
+ * @param pixels its bytes
+ */
+export function uploadBytes(webgl: WebGL2RenderingContext, tex: WebGLTexture, format: number,
+  left: number, top: number, width: number, height: number, pixels: Uint8Array) {
+  webgl.bindTexture(webgl.TEXTURE_2D, tex);
+  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
+  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, left, top, width, height, format, webgl.UNSIGNED_BYTE,
+    pixels);
+  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 4);
+  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+}

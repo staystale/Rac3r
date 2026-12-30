@@ -220,8 +220,22 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
   try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'hill shade'); } catch { return null; }
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
-  const vao = webgl.createVertexArray();
-  const tex = buildGridTexture(webgl);
+  const kit = { webgl, program, uniforms, vao: webgl.createVertexArray() };
+  // (another grid, for land elsewhere - the Story fly's strips: the two never share a slot)
+  return Object.assign(shadeOn(kit), { another: () => shadeOn(kit) });
+}
+
+/** What every grid of the shading is drawn with. */
+interface ShadeKit { webgl: WebGL2RenderingContext; program: WebGLProgram; uniforms: Uniforms;
+  vao: WebGLVertexArrayObject | null }
+
+/**
+ * The shading on a grid of its own.
+ * @param kit what it is drawn with
+ * @returns the calls
+ */
+function shadeOn(kit: ShadeKit) {
+  const { webgl, program, uniforms, vao } = kit, tex = buildGridTexture(webgl);
   const grid: ShadeGrid = {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     stale: new Uint8Array(GRID_CHUNKS * GRID_CHUNKS),
@@ -229,6 +243,7 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
     chunks: 0, ms: 0,
   };
   return {
+    drop: () => webgl.deleteTexture(tex),
     /** chunks computed and the ms they took, for the tools */
     get stats() { return { chunks: grid.chunks, ms: grid.ms }; },
     /**

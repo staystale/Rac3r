@@ -138,6 +138,7 @@ export interface AiEntry {
   hurtWait?: number | null; hurtT?: number;   // a hurt car waiting to be repaired
   jLap?: number | null;   // the lap it took its joker
   id?: string; cls?: string; sub?: string;
+  easeStep?: number; easeWant?: CarInput;   // steps since it thought, and what it wanted then
   // a held car (game/crashbench.ts): drives with these, no driver, never put back on a road
   held?: CarInput;
 }
@@ -293,6 +294,7 @@ export interface Shared {
   flyStep?: ((now: number, pacedMs: number) => void) | null;
   flyCovers?: boolean;
   flyHold?: boolean;
+  thinkSteps?: number;   // ?flyworld: physics steps between a rival's thoughts (game/ai.ts)
   demoHurt?: HurtEntry;   // the menu demo car, hurt (game/ai.ts stepAIInjury)
   autoDrv: AiDriver | null; autoStill: number;
   DEMO_LEVEL: string; DEMO_CAR: string; DEMO_AI: number; DEMO_DIFF: number;

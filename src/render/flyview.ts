@@ -32,7 +32,7 @@ interface FlyViewCtx {
   canvas: HTMLCanvasElement;
   gpu: { canvas: HTMLCanvasElement; active: boolean;
     warmField: (rect: Box) => number; warmShade: (rect: Box) => boolean;
-    forgetLand: () => void;
+    forgetLand: () => void; inFarLand: (paint: () => void) => void; dropFarLand: () => void;
     bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array) => boolean;
     sink: GroundSink };
   state: { blockPx: number; isStrip?: boolean };
@@ -141,6 +141,14 @@ function landCalls(gpu: FlyViewCtx['gpu']) {
       clearNaturalCache();
       gpu.forgetLand();
     },
+    /** ?flyworld: runs a painter of land far from the live view. */
+    inFarLand: (paint: () => void): void => {
+      if (FIX.flyworld) gpu.inFarLand(paint);
+      else paint();
+    },
+    dropFarLand: (): void => {
+      if (gpu.active) gpu.dropFarLand();
+    },
   };
 }
 
@@ -240,6 +248,8 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   denseSkipped: 0, veil: 0, fieldMissing: -1,
   // (the phone's report: css px a metre as shown now, ms of the pieces of work between frames)
   shownPpm: 0, pieceMs: 0,
+  // (the tools: slices of work, the longest, and the longest single piece of each kind)
+  pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
   fieldMissingAtVeil: -1,
   // ?flyhand: frames the live game has run under the layer (0: none), the frame lag used (ms),
   // the layer's lead over the live place (css px), frames at the end of the last hand-over,
@@ -247,5 +257,20 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
   // ?flylook: ms spent on its parts in the sheets (render/ground/flylook.ts lookMs)
   lookMs: { ground: 0, tone: 0, loose: 0, hedge: 0 } };
+
+/** The kinds of the fly's pieces of work: their sums and longest are in the stats. */
+const KINDS = { piece: ['pieceMs', 'pieceMost'], sheet: ['sheetMs', 'sheetMost'],
+  strip: ['stripMs', 'stripMost'], land: ['landMs', 'landMost'] } as const;
+
+/**
+ * Notes a piece of the fly's work that ends now.
+ * @param kind its kind
+ * @param began performance.now() when it began
+ */
+export function noteWork(kind: keyof typeof KINDS, began: number): void {
+  const took = performance.now() - began, [sum, most] = KINDS[kind];
+  FLY_VIEW_STATS[sum] += took;
+  FLY_VIEW_STATS[most] = Math.max(FLY_VIEW_STATS[most], took);
+}
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;

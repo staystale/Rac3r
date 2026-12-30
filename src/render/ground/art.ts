@@ -1,7 +1,7 @@
 // The surface art of the ground painter: the table saying how each surface is painted,
 // and the painters of its base colour and pattern layers, live or from a cached texture.
 import type { ArtLayer, SurfaceArt } from "../types.ts";
-import { TEX_PPM, fillTexture, paintTexture } from "../textures.ts";
+import { TEX_PPM, fillTexture, lesserTexture, paintTexture } from "../textures.ts";
 import type { GroundCtx } from "./types.ts";
 import { BUSH_LOOKS } from "./bushes.ts";
 import { FIX } from "../../core/fixes.ts";
@@ -356,7 +356,9 @@ export function paintLayers(
   }
   const art = SURFACE_ART[artId];
   if (!art) return;
-  fillTexture(view.ctx, surfaceTexture(groundCtx, artId, art), PPMz(), [minX, minY, maxX, maxY]);
+  const full = surfaceTexture(groundCtx, artId, art), ppm = PPMz();
+  fillTexture(view.ctx, flightLook.isOn ? lesserTexture(full, ppm) : full, ppm,
+    [minX, minY, maxX, maxY]);
 }
 
 /** One surface laid in the traced path: what to fill it with and how its texture is placed. */

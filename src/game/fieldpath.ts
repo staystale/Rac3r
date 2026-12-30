@@ -3,6 +3,7 @@
 // painted flat, a band at a time: render/flyview.ts) ahead of the camera, dropped behind it.
 import { withLand } from '../world/countryside.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteWork } from '../render/flyview.ts';
 import { createDenseSheet } from './flydense.ts';
 import type { Land } from '../world/countryside.ts';
 import type { FlyView, StripSize } from '../render/flyview.ts';
@@ -139,7 +140,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       }
       const painting = job;
       inLand(() => view.paintSheet(painting, isLive));
-      view.stats.sheetMs += performance.now() - began;
+      noteWork('sheet', began);
       if (!job.isDone) return null;
       relink();
       return job.pictures[0].overview;

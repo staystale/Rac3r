@@ -35,7 +35,7 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
-import { buildProgram } from "./glprogram.ts";
+import { buildProgram, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
 
@@ -539,33 +539,11 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
   }
   maskWornCells(grid, chunkX, chunkY);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
-  upload(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
-    grid.catchPixels);
-  upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
+  uploadBytes(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ,
+    CHUNK_SQ, grid.catchPixels);
+  uploadBytes(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
     grid.maskPixels);
   grid.owner[slotY * GRID_CHUNKS + slotX] = chunkKey(chunkX, chunkY);
-}
-
-/**
- * Uploads a block of 8-bit texels (bytes as they are: no premultiplying, tight rows).
- * @param webgl the WebGL2 context
- * @param tex the texture
- * @param format RED or RG
- * @param left the block's first column
- * @param top the block's first row
- * @param width its width
- * @param height its height
- * @param pixels its bytes
- */
-function upload(webgl: WebGL2RenderingContext, tex: WebGLTexture, format: number, left: number,
-    top: number, width: number, height: number, pixels: Uint8Array) {
-  webgl.bindTexture(webgl.TEXTURE_2D, tex);
-  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
-  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, left, top, width, height, format, webgl.UNSIGNED_BYTE,
-    pixels);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 4);
-  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 }
 
 /**
@@ -604,7 +582,7 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
       }
     }
   }
-  upload(webgl, maskTex, webgl.RED, wrapIndex(sqX, GRID_SQ), wrapIndex(sqY, GRID_SQ), CELL_SQ,
+  uploadBytes(webgl, maskTex, webgl.RED, wrapIndex(sqX, GRID_SQ), wrapIndex(sqY, GRID_SQ), CELL_SQ,
     CELL_SQ, cellMask);
 }
 
@@ -635,8 +613,8 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
       }
       if (isWarming) continue;
       if (grid.blank[slot] === key) continue;
-      upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
-        fullMask);
+      uploadBytes(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ,
+        CHUNK_SQ, fullMask);
       grid.owner[slot] = NaN;
       grid.blank[slot] = key;
     }
@@ -707,7 +685,34 @@ export function createGlField(webgl: WebGL2RenderingContext) {
   try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'cover field'); } catch { return null; }
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
-  const vao = webgl.createVertexArray();
+  const kit = { webgl, program, uniforms, vao: webgl.createVertexArray() };
+  // (another grid, for land elsewhere: the Story fly's strips)
+  return Object.assign(fieldOn(kit), { another: () => fieldOn(kit) });
+}
+
+/** What every grid of the field is drawn with. */
+interface FieldKit { webgl: WebGL2RenderingContext; program: WebGLProgram; uniforms: Uniforms;
+  vao: WebGLVertexArrayObject | null }
+
+/** The field's levels for its shader. */
+function setLevels(webgl: WebGL2RenderingContext, uniforms: Uniforms,
+    areaLevels: Float32Array): void {
+  webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
+  AREA_KINDS.forEach((kind, index) => {
+    const area = AREAS[kind];
+    areaLevels.set([area.water, area.snow, area.ice, area.packed], index * 4);
+  });
+  webgl.uniform4fv(uniforms.areaLevels, areaLevels);
+  webgl.uniform2f(uniforms.frost, FROST.mud, FROST.thickMud);
+}
+
+/**
+ * The field on a grid of its own.
+ * @param kit what it is drawn with
+ * @returns the calls
+ */
+function fieldOn(kit: FieldKit) {
+  const { webgl, program, uniforms, vao } = kit;
   const tex = { catchTex: gridTexture(webgl, 3, 0), maskTex: gridTexture(webgl, 1, 255) };
   const grid = newFieldGrid();
   const areaLevels = new Float32Array(AREA_KINDS.length * 4);
@@ -724,6 +729,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       const deadline = performance.now() + CHUNK_BUDGET_MS;
       for (const rect of [view, widest]) fillRect(webgl, tex, grid, rect, deadline);
     },
+    drop: () => Object.values(tex).forEach((one) => webgl.deleteTexture(one)),
     // (other land lies at the same places now: the Story fly)
     forget: () => { grid.level = null; },
     /** Makes missing chunks over a rectangle within the budget; returns how many are left. */
@@ -771,13 +777,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       webgl.uniform2f(uniforms.camInSq, camera.x - sqX * FIELD_SQ, camera.y - sqY * FIELD_SQ);
       webgl.uniform2i(uniforms.camSq, sqX, sqY);
       setEdgeUniforms(webgl, uniforms);
-      webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
-      AREA_KINDS.forEach((kind, index) => {
-        const area = AREAS[kind];
-        areaLevels.set([area.water, area.snow, area.ice, area.packed], index * 4);
-      });
-      webgl.uniform4fv(uniforms.areaLevels, areaLevels);
-      webgl.uniform2f(uniforms.frost, FROST.mud, FROST.thickMud);
+      setLevels(webgl, uniforms, areaLevels);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };

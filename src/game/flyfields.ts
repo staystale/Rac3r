@@ -10,6 +10,7 @@
 // the new level's tiles) is done in timers between the frames: a little a frame while the game is
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
+import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
 import { reachFieldSteps } from '../world/reachfield.ts';
@@ -77,6 +78,8 @@ const HOLD_S = 0.5;
 // more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
+// ?flyworld: physics steps between a rival's thoughts while the race is seen from high up (1/30 s)
+const THINK_STEPS = 4;
 // ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
 // slow frame moves the camera as far as the time it took
 const PAUSE_MAX_MS = 1000;
@@ -122,12 +125,15 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
+    pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
   if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
+  // (the strips' own shading and water are set up now, before anything moves)
+  flyView.inFarLand(() => {});
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
   shared.flyStep = step;
@@ -208,6 +214,8 @@ function finish(): void {
   shared.flyStep = null;
   shared.flyCovers = shared.flyHold = false;
   shared.renderer.flyView.stats.phase = '';
+  shared.thinkSteps = 1;
+  shared.renderer.flyView.dropFarLand();
   removeEventListener('resize', noteTurn);
   document.removeEventListener('visibilitychange', noteHidden);
   document.removeEventListener('pointerdown', noteTailTap, true);
@@ -243,6 +251,7 @@ function breakOff(one: Trip): void {
   one.path.enter(one.path.leg());
   shared.renderer.flyView.stats.dropped++;
   shared.flyCovers = shared.flyHold = false;
+  shared.thinkSteps = 1;
   shared.flyStep = null;
   shared.renderer.setLift(null);
   if (plain) plain();
@@ -333,9 +342,13 @@ function note(one: Trip): void {
   const { stats } = shared.renderer.flyView, isCovered = !!shared.flyCovers;
   const metres = isCovered || one.isUncovering ? one.layer.placeNow() : one.metres;
   const place = one.path.placeAt(metres);
+  // (from up here a driver who looks up every THINK_STEPS steps drives the same to the eye)
+  const isHigh = one.phase === 'cruise'
+    || (one.phase === 'climb' && (shared.renderer.drawnZoom ?? 1) < SHEETS_FROM_ZOOM);
+  shared.thinkSteps = FIX.flyworld && isHigh ? THINK_STEPS : 1;
   Object.assign(stats, { metres, x: place.x, y: place.y, ppm: one.size.cssPerM, isCovered,
     shownPpm: isCovered ? one.size.cssPerM
-      : one.plan.basePpm() * shared.renderer.drawnZoom });
+      : one.plan.basePpm() * (shared.renderer.drawnZoom ?? 1) });
 }
 
 /** Between the tap and the climb: the race goes on, the climb's ground is painted. */
@@ -564,7 +577,8 @@ function pump(one: Trip): void {
   const until = began + (isLive(one) || one.lead ? LIVE_SLICE_MS : COVER_SLICE_MS);
   let isMore = work(one);
   while (isMore && performance.now() < until) isMore = work(one);
-  shared.renderer.flyView.stats.pieceMs += performance.now() - began;
+  noteWork('piece', began);
+  shared.renderer.flyView.stats.pieces++;
   if (isMore && shared.flyCovers) pumpSoon(one);
 }
 
@@ -664,10 +678,12 @@ function readyStrip(one: Trip, index: number): boolean {
   const { x, y } = path.placeAt(index * size.stepM);
   const box = { x0: x - size.wideM / 2, x1: x + size.wideM / 2, y0: y - size.highM / 2,
     y1: y + size.highM / 2 };
+  const began = performance.now();
   let isMade = false;
-  path.inLand(() => {
+  path.inLand(() => flyView.inFarLand(() => {
     isMade = flyView.warmShade(box) && !flyView.warmField(box);
-  });
+  }));
+  noteWork('land', began);
   return !isMade;
 }
 
@@ -680,11 +696,11 @@ function paintStrip(one: Trip): boolean {
   // (the strip itself is a piece of work of its own)
   if (!ground || !wasWhole) return true;
   const began = performance.now(), canvas = layer.canvas();
-  path.inLand(() => flyView.paintStrip(game as unknown as RenderGame,
-    { ...path.placeAt(index * size.stepM), zoom: plan.peakZoom }, ground, canvas));
+  path.inLand(() => flyView.inFarLand(() => flyView.paintStrip(game as unknown as RenderGame,
+    { ...path.placeAt(index * size.stepM), zoom: plan.peakZoom }, ground, canvas)));
   layer.add(index, canvas);
   one.nextStrip++;
-  flyView.stats.stripMs += performance.now() - began;
+  noteWork('strip', began);
   flyView.stats.stripsPainted++;
   if (shared.flyCovers) path.dropBehind(layer.placeNow());
   return true;
