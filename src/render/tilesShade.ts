@@ -56,6 +56,19 @@ function sampleHeightsCoarse(heights: Float32Array, side: number, minX: number, 
   for (let rowNum = 0; rowNum < coarseSide; rowNum++) for (let colNum = 0; colNum
       < coarseSide; colNum++) coarse[rowNum * coarseSide + colNum] = heightAt(minX + (2
       * colNum - 0.5) * cell, minY + (2 * rowNum - 0.5) * cell);
+  heightsBetween(coarse, side, heights);
+}
+
+/**
+ * The heights between every other one.
+ * @param coarse every other cell's height
+ * @param side the grid side
+ * @param heights the grid to fill, side squared
+ * @returns the grid
+ */
+export function heightsBetween(coarse: Float32Array, side: number,
+    heights = new Float32Array(side * side)): Float32Array {
+  const coarseSide = Math.ceil(side / 2) + 1;
   for (let rowNum = 0; rowNum < side; rowNum++) for (let colNum = 0; colNum < side; colNum++) {
     const coarseCol = colNum >> 1, coarseRow = rowNum >> 1, fracCol = (colNum & 1) * 0.5,
         fracRow = (rowNum & 1) * 0.5;
@@ -65,6 +78,7 @@ function sampleHeightsCoarse(heights: Float32Array, side: number, minX: number, 
     heights[rowNum * side + colNum] = (h00 * (1 - fracCol) + h10 * fracCol) * (1 - fracRow)
         + (h01 * (1 - fracCol) + h11 * fracCol) * fracRow;
   }
+  return heights;
 }
 
 /**
@@ -130,6 +144,32 @@ export function shadeLevels(heights: Float32Array, cells: number, cell: number,
     levels[rowNum * cells + colNum] = SHADE.depth * quant;
   }
   return { levels, any };
+}
+
+// the steps of light, and of shadow
+export const SHADE_BANDS = SHADE.bands;
+
+/**
+ * A shade cell's step (its height from sea level: shadeLevels).
+ * @param heights the heights with a one-cell border
+ * @param centre the cell's place in them
+ * @param side their side
+ * @returns -SHADE_BANDS (shadow) .. SHADE_BANDS (light)
+ */
+export const cellBand = (heights: Float32Array, centre: number, side: number): number =>
+  Math.round(cellShade((heights[centre + 1] - heights[centre - 1]) / (2 * SHADE_CELL_M),
+    (heights[centre + side] - heights[centre - side]) / (2 * SHADE_CELL_M), heights[centre])
+    * SHADE.bands);
+
+/**
+ * A step's colour as the GPU's shade grid keeps it (off the lab's near-white floor).
+ * @param band the step
+ * @returns premultiplied RGBA, 0..255
+ */
+export function shadeOfBand(band: number): number[] {
+  const strength = Math.abs(Math.fround(SHADE.depth * (band / SHADE.bands)));
+  return [...(band < 0 ? SHD : LIT_N).map((part) => Math.round(part * strength)),
+    Math.round(strength * 255)];
 }
 
 const levelGroundAt = (x: number, y: number): Surface => groundAt(x, y).surface;

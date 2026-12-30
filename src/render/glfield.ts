@@ -33,8 +33,9 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
-import { blockOf, FAR_BLOCK, farGroundAt, isWornIn } from './farland.ts';
-import { edgeOf, ROAD_IDS } from './roadedge.ts';
+import { farFieldBlock } from './farfield.ts';
+import { blockOf, FAR_BLOCK, isWornIn } from './farland.ts';
+import { edgeOf } from './roadedge.ts';
 import { buildProgram, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
@@ -473,8 +474,8 @@ function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): voi
 }
 
 /**
- * Computes a block of chunks of land with nothing of the level in it (render/farland.ts): each
- * square's ground is asked once, and the block goes up in one piece.
+ * Computes a block of chunks of land with nothing of the level in it (render/farland.ts): the
+ * block goes up in one piece.
  * @param webgl the WebGL2 context
  * @param tex the catch and mask textures
  * @param grid the grid
@@ -484,14 +485,9 @@ function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): voi
 function computeFarBlock(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
     maskTex: WebGLTexture }, grid: FieldGrid, firstX: number, firstY: number): void {
   const side = CHUNK_SQ * FAR_BLOCK, { farCatch, farMask } = grid;
-  for (let row = 0; row < side; row++) for (let col = 0; col < side; col++) {
-    const x = firstX * CHUNK_M + (col + 0.5) * FIELD_SQ, index = row * side + col;
-    const y = firstY * CHUNK_M + (row + 0.5) * FIELD_SQ, { id } = farGroundAt(x, y);
-    farCatch[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
-    farCatch[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
-    farCatch[index * 3 + 2] = ROAD_IDS.has(id) ? edgeOf(x, y) : 0;
-    farMask[index] = grid.frosty ? mudCode(id) : 0;
-  }
+  farFieldBlock({ left: (firstX * CHUNK_SQ + 0.5) * FIELD_SQ,
+    top: (firstY * CHUNK_SQ + 0.5) * FIELD_SQ, stepM: FIELD_SQ, side }, grid.frosty, farCatch,
+  farMask);
   const slotX = wrapIndex(firstX, GRID_CHUNKS), slotY = wrapIndex(firstY, GRID_CHUNKS);
   const left = slotX * CHUNK_SQ, top = slotY * CHUNK_SQ;
   uploadBytes(webgl, tex.catchTex, webgl.RGB, left, top, side, side, farCatch);

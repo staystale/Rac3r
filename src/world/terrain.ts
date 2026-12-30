@@ -414,8 +414,8 @@ function camberHeightAt(x: number, y: number, qIn?: SubtrackHit | null): number 
 // NAT_CELL grid, averaged over the cell and interpolated between cells, so where gravel meets
 // tarmac the bumps FADE over a few metres instead of stepping (a step is an infinite slope). Seeded
 // per level, so a track is the same every visit.
-const NAT_CELL = 3;
-const NAT_FAMILY = {            // wavelength (m) of each family
+export const NAT_CELL = 3;
+export const NAT_FAMILY = {            // wavelength (m) of each family
   small: 2.5,                   // gravel chatter
   medium: 4.5,                  // mud: medium, aggressive (sharpened)
   rolling: 26,                  // grass: rolling hills (+ a half-size octave)
@@ -431,7 +431,8 @@ const NAT_SURF: Record<string, Record<string, number>> = {
   sand: { whoops: 0.15, small: 0.02 },
   snow: { small: 0.02 },
 };
-function hash2(i: number, j: number, seed: number): number {
+/** A noise corner's value, 0..1. */
+export function hash2(i: number, j: number, seed: number): number {
   let mixed = (i * 374761393 + j * 668265263 + seed * 2147483647) | 0;
   mixed = (mixed ^ (mixed >>> 13)) * 1274126177 | 0;
   return ((mixed ^ (mixed >>> 16)) >>> 0) / 4294967295;
@@ -446,12 +447,13 @@ function vnoise(x: number, y: number, seed: number): number {   // smooth value 
 }
 let natCache = new Map<number, NatCell>(), natLevel: Level | null = null, natSeed = 0;
 /** What says which ground lies at a point (its id): the level's, or a quicker one there. */
-type GroundIdAt = (x: number, y: number) => string;
+export type GroundIdAt = (x: number, y: number) => string;
 const levelBaseAt: GroundIdAt = (x, y) => layersAt(x, y).base;
 const NAT_CACHE_MAX = 60000;   // cap on cached cells: the endless highway would grow it forever
 // NUMBER keys (perf): string keys made every height lookup ~5x slower (0.04 -> 0.7
 // us).
-function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt): NatCell {
+/** How much of each family a cell of the ground has. */
+export function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt): NatCell {
   const key = (i + 32768) * 65536 + (j + 32768);
   let cell = natCache.get(key);
   if (cell) return cell;
@@ -476,11 +478,16 @@ function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt): NatCel
  * @param baseAt says the ground at a point (the same as the level would)
  * @returns m
  */
-export function naturalHeightAt(x: number, y: number, baseAt: GroundIdAt = levelBaseAt): number {
+/** @returns the seed of the level's natural ground (the cells of the one before forgotten) */
+export function natSeedNow(): number {
   if (natLevel !== LEVEL) {
     natCache = new Map(); natLevel = LEVEL; natSeed = 0;
     for (const char of LEVEL.id) natSeed = (natSeed * 31 + char.charCodeAt(0)) | 0;
   }
+  return natSeed;
+}
+export function naturalHeightAt(x: number, y: number, baseAt: GroundIdAt = levelBaseAt): number {
+  natSeedNow();
   // amplitudes at this point: bilinear between the four surrounding cell CENTRES
   const fracX = x / NAT_CELL - 0.5, fracY = y / NAT_CELL - 0.5,
     i = Math.floor(fracX), j = Math.floor(fracY), blendX = fracX - i, blendY = fracY - j;

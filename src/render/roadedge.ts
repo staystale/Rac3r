@@ -35,13 +35,14 @@ function isRoadAt(x: number, y: number): boolean {
  * made.
  * @param x the square's centre x, m
  * @param y its centre y, m
+ * @param isRoad whether a point is on a driven road (far land: its ground alone says it)
  * @returns 255 in the band, else 0
  */
-export function edgeOf(x: number, y: number): number {
-  if (!isRoadAt(x, y)) return 0;
+export function edgeOf(x: number, y: number, isRoad = isRoadAt): number {
+  if (!isRoad(x, y)) return 0;
   for (let probe = 0; probe < PROBES; probe++) {
     const angle = probe * Math.PI * 2 / PROBES;
-    if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
+    if (!isRoad(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
       y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) {
       return 255;
     }

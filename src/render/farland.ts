@@ -111,7 +111,7 @@ export const farGroundAt = (x: number, y: number): Surface =>
   patchAt(x, y) ?? countrySurfaceAt(x, y);
 
 /** The ground a point's natural humps go by: under snow or ice, what it lies on. */
-function humpGroundAt(x: number, y: number): string {
+export function humpGroundAt(x: number, y: number): string {
   const surface = farGroundAt(x, y), kind = areaKindOf(surface.id);
   return kind ? areaUnder(kind, surface.under, surface === LEVEL.base) : surface.id;
 }

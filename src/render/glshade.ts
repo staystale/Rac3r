@@ -13,6 +13,7 @@ import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShad
 import { wrapTexels } from "./glpaint.ts";
 import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
+import { farShadeBlock, isPlainShade } from './farshade.ts';
 import { blockOf, FAR_BLOCK, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
 import type { PaintCamera } from "./glpaint.ts";
@@ -164,9 +165,11 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const cells = CHUNK_CELLS * count, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (the height read from the nearest road on a level with one, render/roadheight.ts)
-  const drawn = shadeCells(cells, minX, minY,
+  const isBlock = count > 1 && isPlainShade();
+  if (isBlock) farShadeBlock(cells, minX, minY, pixels);
+  const drawn = isBlock ? [] : shadeCells(cells, minX, minY,
     LEVEL.roadRiseAt ? roadHeights(cells, cell, minX, minY) : undefined);
-  for (let offset = 0; offset < cells * cells * 4; offset += 4) {
+  for (let offset = 0; offset < drawn.length; offset += 4) {
     pixels[offset] = Math.round(drawn[offset]);
     pixels[offset + 1] = Math.round(drawn[offset + 1]);
     pixels[offset + 2] = Math.round(drawn[offset + 2]);
