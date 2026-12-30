@@ -37,15 +37,13 @@ export function lockRelease(state: CircuitState, car: AiCar, skill: number, brak
   speed: number, dt: number): number {
   // (a car with ABS lets go of a locking wheel itself: its pedal is the plan's, as before)
   if (!FIX.wideline || debugValue("WNOLOCK") || car.absOn) return brake;
-  const cut = (debugValue("WLOCK_CUT") as number | undefined) ?? CUT,
-    recover = (debugValue("WLOCK_REC") as number | undefined) ?? RECOVER_PER_S;
   let cap = state.lockCap ?? 1;
   const locked = (car.t.lockedF || car.t.lockedR) && speed > LOCK_FROM && brake > 0.05;
   state.lockT = locked ? (state.lockT ?? 0) + dt : 0;
   if (locked && state.lockT >= reactSeconds(skill)) {
-    cap = Math.max(FLOOR, Math.min(cap, brake) * cut);
+    cap = Math.max(FLOOR, Math.min(cap, brake) * CUT);
   }
-  else if (!locked) cap = Math.min(1, cap + recover * dt);
+  else if (!locked) cap = Math.min(1, cap + RECOVER_PER_S * dt);
   state.lockCap = cap;
   return Math.min(brake, cap);
 }
