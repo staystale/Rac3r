@@ -653,16 +653,21 @@ function workCovered(one: Trip): boolean {
     // (all that is heavy is painted: the page's own frames can move the fields evenly)
     if (isMore) return true;
     one.isPainted = true;
-    // (?flyworld: the ground all the way to the landing, while no live frame waits for it)
-    const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
-    return FIX.flyworld && !one.lead
-      && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here));
+    return FIX.flyworld && workOn(one, here);
   }
   const isShort = one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_KEPT + 1;
   // (the first strip of the new look, then the landing while the old strips last, then the rest)
   const isSpare = one.phase === 'look' && one.nextStrip > one.firstStrip
     && one.oldReach - one.layer.placeNow() > READY_SPARE_S * one.speed * one.plan.slow;
   return isShort && !isSpare ? paintStrip(one) : workReadying(one);
+}
+
+/** ?flyworld: all is painted for the take-over: what a later one shows, then on to the landing. */
+function workOn(one: Trip, here: number): boolean {
+  if (one.layer.placeNow() > one.takeOver && warmTakeOver(one)) return true;
+  // (the ground all the way to the landing, while no live frame waits for it)
+  const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
+  return !one.lead && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here));
 }
 
 /** Paints the first ground sheet missing among so many from a place on; false: none is. */

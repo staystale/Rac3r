@@ -63,12 +63,14 @@ const TAKE_OVER_AHEAD_M = 130;
 
 /**
  * A piece of the light and shade, and the water lying, that the first live view over the level come
- * to will show (on the strips' grids, which are the live view's from then on).
+ * to will show (on the strips' grids, which are the live view's from then on), also when it comes
+ * later than planned.
  * @returns true while there was some to do
  */
-export function warmTakeOver({ path, size, takeOver }: Trip): boolean {
-  const { flyView } = shared.renderer, { x, y } = path.placeAt(takeOver);
-  const far = path.placeAt(takeOver + TAKE_OVER_AHEAD_M).y, half = size.highM / 2;
+export function warmTakeOver({ path, size, takeOver, layer }: Trip): boolean {
+  const place = Math.max(takeOver, layer.placeNow());
+  const { flyView } = shared.renderer, { x, y } = path.placeAt(place);
+  const far = path.placeAt(place + TAKE_OVER_AHEAD_M).y, half = size.highM / 2;
   let isMade = false;
   path.inLand(() => flyView.inFarLand(() => {
     isMade = flyView.warmLand({ x0: x - size.wideM / 2, x1: x + size.wideM / 2,
