@@ -8,6 +8,7 @@
 // / gold in autumn, bare branches in winter (light passes through them); firs and scrub keep
 // theirs. Snow settles on them from the weather (it snows, or the weather's snow lies), never
 // from level art.
+import { FIX } from '../core/fixes.ts';
 import { calendarAt, CLOCK, treeSeason } from '../world/clock.ts';
 import { FIR_SHARE } from '../world/countryside.ts';
 import { FIELD } from '../world/coverfield.ts';
@@ -175,6 +176,37 @@ export interface FarLook { season: number; snowy: boolean }
 /** @returns the season and the snow now, for drawFarTree */
 export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() });
 
+// ?flylook: the far trees are the game's own whole tree (crown and shadow, or bare branches),
+// painted once a kind, season, colour and size into a small picture that is drawn a tree
+const FLIGHT_TREES = new Map<string, HTMLCanvasElement>();
+// the most pictures kept; the share of the side added each way for the shadow and branches
+const FLIGHT_TREES_MOST = 160, FLIGHT_TREE_PAD = 0.45;
+
+/** Draws a far tree as the game's own tree from its small picture (?flylook). */
+function drawFlightTree(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
+  prop: Prop, look: FarLook): void {
+  const side = Math.max(4, Math.round(size / 2) * 2);
+  const key = [treeKind(prop), look.season, look.snowy, (prop.seed || 0) % 6, side].join('|');
+  let picture = FLIGHT_TREES.get(key);
+  if (!picture) {
+    const total = Math.ceil(side * (1 + 2 * FLIGHT_TREE_PAD));
+    picture = document.createElement('canvas');
+    picture.width = picture.height = total;
+    const gfx = picture.getContext('2d')!;
+    gfx.translate(total / 2, total / 2);
+    drawSeasonTree(gfx, prop, side);
+    if (FLIGHT_TREES.size >= FLIGHT_TREES_MOST) {
+      FLIGHT_TREES.delete(FLIGHT_TREES.keys().next().value!);
+    }
+    FLIGHT_TREES.set(key, picture);
+  }
+  const scale = size / side, shown = picture.width * scale;
+  const smooth = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(picture, x - shown / 2, y - shown / 2, shown, shown);
+  ctx.imageSmoothingEnabled = smooth;
+}
+
 /**
  * Draws a tree for a view far out (the Story fly's peak, where a tree is a few px and hundreds
  * are on the screen): its shadow, its canopy and a small lit square, three fills, no branches or
@@ -191,6 +223,10 @@ export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() }
  */
 export function drawFarTree(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
   prop: Prop, look: FarLook): void {
+  if (FIX.flylook) {
+    drawFlightTree(ctx, x, y, size, prop, look);
+    return;
+  }
   const left = x - size / 2, top = y - size / 2;
   ctx.fillStyle = 'rgba(10,12,16,0.32)';
   ctx.fillRect(left + 0.25 * size, top + 0.35 * size, size, size);

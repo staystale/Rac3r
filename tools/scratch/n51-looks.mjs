@@ -10,13 +10,22 @@ const { env } = process;
 const [WIDTH, HEIGHT] = (env.SIZE || '440x746').split('x').map(Number);
 const OUT = env.OUTDIR || 'shots/n51looks';
 mkdirSync(OUT, { recursive: true });
+const HOME = env.HOME_ID || 'caravan';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
-  owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
+  owned: [], done: ['tc1', 'tc2'], tried: true, started: true,
+  ...(HOME === 'caravan' ? {} : { home: HOME }) } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&flysharp=1&flyjoin=1&flywarm=1&menu=1'
-  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0';
+  + '&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0' + (process.env.ON === '1' ? '&flylook=1' : '') + (HOME === 'caravan' ? '' : '&homebuy=1');
+const TAG = (process.env.ON === '1' ? 'after' : 'before') + (HOME === 'caravan' ? '' : '-' + HOME);
 const server = await startServer();
 const browser = await launchBrowser({ args: [] });
 const errors = [];
+// (a failed run must not leave its server on the port)
+process.on('uncaughtException', (err) => {
+  console.log(String(err));
+  server.stop();
+  process.exit(1);
+});
 
 /** Before the page's scripts: the save, the dice, the menu's level. */
 function prepare([store, levelId]) {
@@ -49,7 +58,7 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1${QUERY}&level=${level}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 280000 });
   await page.waitForFunction(() => {
     const bar = document.getElementById('bootbar');
     return !bar || bar.className === 'gone';
@@ -70,18 +79,42 @@ for (const level of (env.LEVELS || 'dongington,croughed').split(',')) {
   console.log('back on ' + await page.evaluate(() => window.__game.level.id));
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   const taken = new Set(), began = Date.now();
+  let lastLandZoom = -1;
   while (Date.now() - began < 200000) {
     const stats = await page.evaluate(() => ({ ...window.__game.renderer.flyView.stats }));
     if (!stats.phase && taken.size) break;
-    const key = stats.phase === 'cruise' || stats.phase === 'over' || stats.phase === 'joining'
-      ? stats.phase + (stats.phase === 'cruise' ? '' : stats.isCovered ? '-layer' : '-live') : '';
+    const zoomNow = await page.evaluate(() => window.__game.renderer.drawnZoom);
+    const key = stats.phase === 'climb' && zoomNow > 0.28 && zoomNow < 0.45 ? 'yardstick'
+      : stats.phase === 'cruise' || stats.phase === 'over' || stats.phase === 'joining'
+        ? stats.phase + (stats.phase === 'cruise' ? '' : stats.isCovered ? '-layer' : '-live') : '';
+    // (the landing's zoom crosses 0.28, where the live tiles take over from the sheets)
+    const landKey = stats.phase === 'landing' && zoomNow > 0.2 && zoomNow < 0.4
+      && Math.abs(zoomNow - lastLandZoom) > 0.025 ? 'landing-z' + zoomNow.toFixed(2) : '';
+    if (landKey) {
+      lastLandZoom = zoomNow;
+      writeFileSync(`${OUT}/${TAG}-${level}-${landKey}.png`, await page.screenshot({ type: 'png' }));
+      console.log(`${level} ${landKey}`);
+    }
     if (key && !taken.has(key)) {
       taken.add(key);
-      writeFileSync(`${OUT}/${level}-${key}.png`, await page.screenshot({ type: 'png' }));
+      writeFileSync(`${OUT}/${TAG}-${level}-${key}.png`, await page.screenshot({ type: 'png' }));
       console.log(`${level} ${key} at ${Math.round(stats.metres)} m ppm ${stats.ppm}`);
+      // (six more pictures one after the other: does a field's fine drawing crawl as it moves?)
+      if (key === 'joining-layer' && env.MOVE === '1') {
+        for (let frame = 1; frame <= 6; frame++) {
+          writeFileSync(`${OUT}/${TAG}-${level}-move${frame}.png`, await page.screenshot({
+            type: 'png', clip: { x: 0, y: 0, width: WIDTH, height: 300 } }));
+        }
+      }
     }
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(40);
   }
+  console.log(TAG + ' ' + level + ' stats ' + JSON.stringify(await page.evaluate(() => {
+    const { stats } = window.__game.renderer.flyView;
+    return { sheetMs: stats.sheetMs, stripMs: stats.stripMs, strips: stats.stripsPainted,
+      mostStripMb: stats.mostStripMb, mostSheetMb: stats.mostSheetMb, waits: stats.waits,
+      slowed: stats.slowed, lateLooks: stats.lateLooks, denseMissed: stats.denseMissed, lookMs: stats.lookMs };
+  })));
   await context.close();
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join('\n') : 'page errors: 0');

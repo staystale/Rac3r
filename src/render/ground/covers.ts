@@ -13,6 +13,8 @@ import { drawGroundField } from "./fieldpaint.ts";
 import { viewBox } from "./zones.ts";
 import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
+import { flightHedge, flightLook, hedgeSkips, HEDGE_JUDGED_M, HEDGE_PAIR_M }
+  from "./flylook.ts";
 
 // COVERS — snow, ice and puddles lying ON any surface (LEVEL.covers, lab.ts).
 // Static, so they are painted into the ground tiles. Snow and ice are opaque and use their own
@@ -152,20 +154,40 @@ export function drawPatches(groundCtx: GroundCtx) {
   }
   // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
-    eachCountryCell(viewBox(groundCtx), (cell) => {
+    if (flightLook.isOn) paintFlightHedges(groundCtx);
+    else eachCountryCell(viewBox(groundCtx), (cell) => {
       for (const patch of cell.bushes) paintPatch(groundCtx, patch);
     });
   }
 }
 
 /**
+ * ?flylook: the hedges in a fly sheet; where two run side by side only one is drawn (the cells
+ * beside the view are read too, so a pair is judged the same in every band).
+ * @param groundCtx the shared ground painter context
+ */
+function paintFlightHedges(groundCtx: GroundCtx) {
+  const box = viewBox(groundCtx), all: Patch[] = [], reach = HEDGE_PAIR_M + HEDGE_JUDGED_M;
+  eachCountryCell({ x0: box.x0 - reach, y0: box.y0 - reach, x1: box.x1 + reach,
+    y1: box.y1 + reach }, (cell) => all.push(...cell.bushes));
+  const skips = hedgeSkips(all, { x0: box.x0 - HEDGE_JUDGED_M, y0: box.y0 - HEDGE_JUDGED_M,
+    x1: box.x1 + HEDGE_JUDGED_M, y1: box.y1 + HEDGE_JUDGED_M });
+  flightLook.isHedge = true;
+  for (const patch of new Set(all)) if (!skips.has(patch)) paintPatch(groundCtx, patch);
+  flightLook.isHedge = false;
+}
+
+/**
  * Paints one patch of another surface (a bush: its shadow, volume and leaves) when on screen.
  *
  * @param groundCtx the shared ground painter context
- * @param patch the patch
+ * @param source the patch
  */
-function paintPatch(groundCtx: GroundCtx, patch: Patch) {
+function paintPatch(groundCtx: GroundCtx, source: Patch) {
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
+  // (?flylook: a fly sheet's hedge squares are thinner, one family of greens, with gaps)
+  const patch = flightLook.isOn && flightLook.isHedge ? flightHedge(source) : source;
+  if (!patch) return;
   const ppm = PPMz();
   const reach = Math.max(patch.w, patch.h) / 2;
   if (

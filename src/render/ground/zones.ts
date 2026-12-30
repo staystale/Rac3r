@@ -7,6 +7,7 @@ import type { Surface, Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
+import { flightLook } from "./flylook.ts";
 import { paintAs } from "../../world/coverfield.ts";
 import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
@@ -160,7 +161,13 @@ export function drawZones(groundCtx: GroundCtx) {
   if (isCountryOn() && !isViewOnFloor(groundCtx)) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
       paintBand(groundCtx, cell.band);
-      for (const zone of cell.zones) paintZone(groundCtx, zone);
+      for (const zone of cell.zones) {
+        // (?flylook: a field of the countryside in a fly sheet gets its kind's pattern)
+        flightLook.zone = zone;
+        flightLook.artId = zoneArtId(zone);
+        paintZone(groundCtx, zone);
+        flightLook.zone = null;
+      }
     });
   }
   for (let i = ZONES.length - 1; i >= 0; i--) paintZone(groundCtx, ZONES[i]);

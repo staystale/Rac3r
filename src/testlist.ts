@@ -20,6 +20,12 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive on the highway for a minute after the return (RESUME from the pause).',
     wrong: 'A single long frame while driving after the return, a blank or wrong ground, '
       + 'a loading screen that hangs.' },
+  { id: 'flylook', added: '2026-12-29', name: 'The fly\'s fields look like the game (?flylook=1)',
+    where: 'Test link + the flyfields switches + &flylook=1: STORY from the menu race',
+    try: 'The same fly as before. The fields from up high should have mown bands, furrows and a '
+      + 'broad light and dark, in tones near our circuits\' grass, not flat blocks.',
+    wrong: 'A change of tone or a line where the fly meets the level or the home, a hitch, a '
+      + 'longer trip, anything different without the switch.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
     where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
       + 'race, and MAIN MENU from home',
