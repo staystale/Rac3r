@@ -361,7 +361,8 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
     flicker.play(shape);
     setTimeout(act, flickerLengthMs());
   };
-  const rackTap = isNew && opts.hasCar ? addRackTap(menu, flickerThen) : null;
+  const rackTap = isNew && opts.hasCar ? addRackTap(menu, flickerThen)
+    : { stack: null, garage: null };
   const tap = addButton(menu, menu.root, '', opts.hasCar ? opts.garage : opts.shop,
     isNew ? 'htap tytap' : 'htap');
   // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
@@ -377,7 +378,7 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
   const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () =>
     flickerThen(houseOutline(menu), () => showTrophyRoom(menu, () => renderHome(menu)))) : null;
   if (isNew) house?.classList.add('tytap');
-  return { tap, carTaps, stack: rackTap?.stack ?? null, house, garage: rackTap?.garage ?? null };
+  return { tap, carTaps, stack: rackTap.stack, house, garage: rackTap.garage };
 }
 
 /**
@@ -411,7 +412,7 @@ function addRackTap(menu: Menu, flickerThen: (shape: () => FlickerShape, act: ()
 }
 
 /**
- * ?homegarage: the tap over your garage; it flickers the garage's outline, then opens the TYRE RACK.
+ * ?homegarage: the tap over your garage: the garage flickers, then the TYRE RACK opens.
  * @param menu the menu context
  * @param flickerThen plays a flicker and then acts
  * @returns the zone
