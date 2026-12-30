@@ -584,7 +584,7 @@ function work(one: Trip): boolean {
 function paintAhead(one: Trip, first: number, count: number): boolean {
   for (let index = first; index < first + count; index++) {
     if (one.path.isWhole(index)) continue;
-    one.path.paint(index, FIX.flyworld && !shared.flyCovers);
+    one.path.paint(index, FIX.flyworld && one.phase === 'over');
     return true;
   }
   return false;
@@ -639,8 +639,7 @@ function workJoined(one: Trip, here: number): boolean {
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
   const { path, size, plan, layer } = one, index = one.nextStrip, { flyView } = shared.renderer;
-  const wasWhole = path.isWhole(index), ground = path.paint(index,
-    FIX.flyworld && !shared.flyCovers);
+  const wasWhole = path.isWhole(index), ground = path.paint(index);
   // (the strip itself is a piece of work of its own)
   if (!ground || !wasWhole) return true;
   const began = performance.now(), canvas = layer.canvas();

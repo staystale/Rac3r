@@ -18,7 +18,8 @@ const EDGE_ROWS = 2, SHARED_ROWS = 1;
 // px: the longest side of a sheet, and the rows of it painted at a time
 const SHEET_MAX_PX = 4096;
 export const SHEET_BAND_PX = 96;
-// px: the rows painted at a time between live frames (?flyworld: a band there holds up the frame)
+// px: the rows painted at a time over the level come to (?flyworld: a band there holds up the
+// frame, and no strip waits for it)
 const LIVE_BAND_PX = 40;
 
 /** What the fly's view reads of the renderer. */

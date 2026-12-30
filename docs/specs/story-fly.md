@@ -138,7 +138,8 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - THE CLIMB'S OWN HAND-OVER (`climbVeil`): the denser sheet comes up over the live tiles from the
   climb's start to the zoom the sheets take over at (0.2 s), as the landing's veil goes the other way.
 - GROUND SHEETS: once all that is needed is painted, the sheets on to the landing are painted too,
-  still under the fields (up to 11 kept); between live frames a sheet grows 40 rows at a time, not 96.
+  still under the fields (up to 11 kept); over the level come to a sheet grows 40 rows at a time,
+  not 96 (before the change the strips wait for the sheets: thin bands there made the flight longer).
 - THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
   not told of each step of the wetness (every one would plan the whole track again in one frame).
   The race come to has its own true weather before its first step.
