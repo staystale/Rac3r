@@ -37,7 +37,7 @@ async function open(extra) {
     JSON.stringify(data)), store);
   const page = await context.newPage();
   page.setDefaultTimeout(180000);
-  const errors = [];
+  const errors = [], regions = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1&storyhub=1`
     + '&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&homebuy=1&carstle=1&owncards=1'
@@ -49,23 +49,35 @@ async function open(extra) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(SETTLE * 1000);
+  // (the part of the screen the home's scene fills, device px: the far fields under the menu are
+  // made fresh by every page, so they are left out)
+  const region = await page.evaluate(() => {
+    const box = document.querySelector('.hmenu').getBoundingClientRect(), dpr = 2;
+    return innerWidth > innerHeight ? [box.right * dpr, 130, innerWidth * dpr, innerHeight * dpr]
+      : [0, 130, innerWidth * dpr, box.top * dpr];
+  });
   await page.addStyleTag({ content: '#menu, .hmenu, .hstrip { opacity: 0 !important; }' });
   await page.waitForTimeout(800);
-  return { page, context, errors };
+  return { page, context, errors, region };
 }
 
 /** Compares two pictures: pixels that differ at all, by more than 2, and the biggest step. */
-function compare(one, two) {
+function compare(one, two, region) {
   const first = decodePng(readFileSync(one)), second = decodePng(readFileSync(two));
   let any = 0, big = 0, most = 0;
+  const [left, top, right, bottom] = region.map(Math.round);
+  let seen = 0;
   for (let i = 0; i < first.rgba.length; i += 4) {
+    const column = (i / 4) % first.width, row = Math.floor(i / 4 / first.width);
+    if (column < left || column >= right || row < top || row >= bottom) continue;
+    seen++;
     const step = Math.max(Math.abs(first.rgba[i] - second.rgba[i]),
       Math.abs(first.rgba[i + 1] - second.rgba[i + 1]), Math.abs(first.rgba[i + 2] - second.rgba[i + 2]));
     if (step) any++;
     if (step > 2) big++;
     most = Math.max(most, step);
   }
-  return `${any} pixels differ (${(100 * any / (first.width * first.height)).toFixed(3)} %), `
+  return `${any} of ${seen} pixels differ (${(100 * any / seen).toFixed(3)} %), `
     + `${big} by more than 2, biggest step ${most}`;
 }
 
@@ -75,6 +87,8 @@ const errors = [];
 for (const [side, extra] of [['baked', ''], ['live', '&skip=parkedbake']]) {
   const opened = await open(extra);
   await opened.page.screenshot({ path: `${tag}-settled-${side}.png` });
+  console.log(side, 'layer stats', JSON.stringify(await opened.page.evaluate(() =>
+    window.__game.bakeStats ?? null)));
   // (a car woken and moved: it must leave the layer in the same frame)
   await opened.page.evaluate(() => {
     const rows = window.__game.traffic.parked.filter((row) => row.isHome);
@@ -85,12 +99,13 @@ for (const [side, extra] of [['baked', ''], ['live', '&skip=parkedbake']]) {
   await opened.page.waitForTimeout(1500);
   await opened.page.screenshot({ path: `${tag}-moved-${side}.png` });
   errors.push(...opened.errors);
+  regions.push(opened.region);
   await opened.context.close();
 }
 console.log(HOME, COUNT, NIGHT ? 'night' : 'day', 'settled, baked against live:',
-  compare(`${tag}-settled-baked.png`, `${tag}-settled-live.png`));
+  compare(`${tag}-settled-baked.png`, `${tag}-settled-live.png`, regions[0]));
 console.log(HOME, COUNT, 'one car moved, baked against live:',
-  compare(`${tag}-moved-baked.png`, `${tag}-moved-live.png`));
+  compare(`${tag}-moved-baked.png`, `${tag}-moved-live.png`, regions[0]));
 writeFileSync(`${tag}-errors.txt`, errors.join('\n'));
 console.log('page errors:', errors.length);
 await browser.close();

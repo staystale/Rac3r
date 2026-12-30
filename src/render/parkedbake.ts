@@ -71,7 +71,8 @@ function signOf(car: RenderCar, ids: Ids): string {
 
 /** The parked-cars layer: one per renderer. */
 export class ParkedBake<Screen extends BakeScreen = BakeScreen> {
-  readonly stats = { baked: 0, removed: 0 };
+  // (the tools read these off window.__game.bakeStats: cars in the layer, ever baked, ever removed)
+  readonly stats = { inLayer: 0, baked: 0, removed: 0 };
   private layer: HTMLCanvasElement | null = null;
   private layerCtx: CanvasRenderingContext2D | null = null;
   // the screen passes' context with the layer's canvas in place of the screen's
@@ -130,6 +131,7 @@ export class ParkedBake<Screen extends BakeScreen = BakeScreen> {
       mainCtx.drawImage(this.layer, 0, 0);
       mainCtx.restore();
     }
+    this.stats.inLayer = this.members.size;
     return this.members;
   }
 

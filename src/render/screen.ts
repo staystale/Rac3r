@@ -193,6 +193,7 @@ function bakedParkedCars(ctx: ScreenCtx, game: RenderGame, sharp: SharpScale): S
     DAYLIGHT.darkness > 0].join('|');
   let bake = bakes.get(ctx);
   if (!bake) bakes.set(ctx, bake = new ParkedBake<ScreenCtx>(drawSharpCar));
+  (game as unknown as { bakeStats?: object }).bakeStats = bake.stats;
   return bake.frame(ctx, sharp, rows, key);
 }
 
