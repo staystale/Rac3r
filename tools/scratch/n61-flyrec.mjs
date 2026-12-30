@@ -1,0 +1,199 @@
+// n61-flyrec.mjs - A WHOLE STORY FLIGHT ON RECORD (?flyworld): both ways from a menu race on a
+// chosen track, a row a frame (time, phase, camera, zoom, the layer's place, the sky, our own work),
+// the long animation frames with what ran in them, and in SHOTS mode pictures all along a slowed
+// flight. n61-flyread.mjs reads the rows, n61-flypics.mjs the pictures.
+// node tools/scratch/n61-flyrec.mjs   env: ON=1 (&flyworld=1) LEVELS=thruston,yasmarina SIZE=440x746
+//   CPU=4 GPU=1 HOME_ID=caravan CLOCK=game seconds SHOTS=1 SLOW=12 RUNS=1 OUTDIR=dir EXTRA=&x=1
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+
+const { env } = process, ON = env.ON === '1', SHOTS = env.SHOTS === '1';
+const [WIDTH, HEIGHT] = (env.SIZE || '440x746').split('x').map(Number);
+const OUT = env.OUTDIR || 'shots/n61', CPU = Number(env.CPU || 1), HOME = env.HOME_ID || 'caravan';
+const LEVELS = (env.LEVELS || 'thruston').split(',');
+const TRACE = env.TRACE === '1';
+mkdirSync(OUT, { recursive: true });
+const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
+  owned: [], done: ['tc1', 'tc2'], tried: true, started: true,
+  ...(HOME === 'caravan' ? {} : { home: HOME }) } };
+const QUERY = '&menu=1&loadscreen=0&tapgate=0&hubcar=hatch-rwd&flyhand=1&flylook=1'
+  + (ON ? '&flyworld=1' : '') + (SHOTS ? `&flyslow=${env.SLOW || 12}` : '')
+  + (env.EXTRA || '').replace(/,/g, '&') + extraQuery();
+
+/** Before the page's scripts: the save, the clock, the dice, the menu race's track, the logger. */
+function prepare([store, levelId, clockS, seed]) {
+  const { find, filter } = Array.prototype;
+  Array.prototype.find = function noRoad(test, self) {
+    return /level\.endless/.test(String(test)) ? undefined : find.call(this, test, self);
+  };
+  Array.prototype.filter = function pick(test, self) {
+    const found = filter.call(this, test, self);
+    if (!found.length || !/MENU_CATS/.test(String(test))) return found;
+    return filter.call(this, (level) => level.id === levelId);
+  };
+  localStorage.setItem('carsim.story.v1', JSON.stringify(store));
+  localStorage.setItem('carsim.clock.v1', String(clockS));
+  let state = seed;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+  window.__rows = [];
+  window.__long = [];
+  window.__on = false;
+  let work = 0, depth = 0;
+  // (our own work: every frame callback and timer, the time inside the outermost one)
+  const timed = (call) => function run(...values) {
+    const began = performance.now();
+    depth++;
+    try {
+      return call.apply(this, values);
+    } finally {
+      depth--;
+      if (!depth) work += performance.now() - began;
+    }
+  };
+  const realFrame = window.requestAnimationFrame.bind(window), realTimer = window.setTimeout.bind(window);
+  window.requestAnimationFrame = (call) => realFrame(timed(call));
+  window.setTimeout = (call, ...rest) => realTimer(typeof call === 'function' ? timed(call) : call,
+    ...rest);
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!window.__on) continue;
+        window.__long.push({ t: entry.startTime, ms: entry.duration, render: entry.renderStart
+          ? entry.startTime + entry.duration - entry.renderStart : 0,
+        scripts: entry.scripts.map((one) => [one.invoker, one.sourceFunctionName,
+          Math.round(one.duration)].join(' ')) });
+      }
+    }).observe({ type: 'long-animation-frame', buffered: false });
+  } catch { /* not this browser */ }
+  // (runs before the game's frame: what it reads is the frame before, the time it kept)
+  let pending = 0;
+  const tick = (now) => {
+    const game = window.__game, view = game?.renderer, stats = view?.flyView?.stats;
+    if (window.__on && stats) {
+      if (pending) {
+        window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
+          covered: stats.isCovered, up: stats.handUp, ppm: stats.ppm, lead: stats.handOffsetPx,
+          camX: view.cam.x, camY: view.cam.y, zoom: view.drawnZoom, waits: stats.waits,
+          slowed: stats.slowed, way: stats.way, veil: stats.veil, work,
+          dark: game.daylight.darkness, rain: game.weather.rain, snow: game.weather.snow,
+          wet: game.weather.wetness, lying: game.coverField.snow, water: game.coverField.water,
+          level: game.level.id });
+      }
+      pending = now;
+    } else pending = 0;
+    work = 0;
+    realFrame(tick);
+  };
+  realFrame(tick);
+}
+
+const server = await startServer();
+const browser = await launchBrowser({ args: env.GPU === '0' ? ['--disable-gpu'] : [] });
+let failed = 0;
+
+/** One way of the trip recorded (with pictures in SHOTS mode). */
+async function record(page, tag, pattern) {
+  await page.evaluate(() => {
+    window.__rows.length = window.__long.length = 0;
+    window.__on = true;
+  });
+  await page.locator('#menu button', { hasText: pattern }).first().click();
+  await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
+    { timeout: 60000, polling: 20 });
+  const shots = [];
+  if (SHOTS) {
+    const began = Date.now();
+    mkdirSync(`${OUT}/${tag}`, { recursive: true });
+    while (Date.now() - began < 400000) {
+      const read = () => page.evaluate(() => {
+        const { stats } = window.__game.renderer.flyView, { weather, daylight } = window.__game;
+        return { phase: stats.phase, metres: stats.metres, zoom: window.__game.renderer.drawnZoom,
+          ppm: stats.ppm, rain: weather.rain, wet: weather.wetness, dark: daylight.darkness };
+      });
+      const before = await read();
+      const picture = await page.screenshot({ type: 'png', scale: 'css' });
+      const after = await read(), name = String(shots.length).padStart(3, '0');
+      writeFileSync(`${OUT}/${tag}/${name}.png`, picture);
+      shots.push({ name, before, after });
+      if (!after.phase) break;
+      await page.waitForTimeout(Number(env.GAP || 200));
+    }
+    writeFileSync(`${OUT}/${tag}/shots.json`, JSON.stringify(shots));
+  } else {
+    await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase, null,
+      { timeout: 200000, polling: 100 });
+  }
+  await page.waitForTimeout(1000);
+  const got = await page.evaluate(() => {
+    window.__on = false;
+    return { rows: window.__rows.slice(), long: window.__long.slice(),
+      stats: { ...window.__game.renderer.flyView.stats } };
+  });
+  writeFileSync(`${OUT}/${tag}.json`, JSON.stringify(got));
+  console.log(`${tag}: ${got.rows.length} frames, ${shots.length} pictures, `
+    + JSON.stringify(got.stats));
+}
+
+/** A page on a track's menu race, the home seen once, then the flights out and in. */
+async function flights(level, run) {
+  const errors = [];
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
+    isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  await context.addInitScript(prepare, [STORE, level, Number(env.CLOCK || 10 * 86400 + 50400),
+    3 + run]);
+  const page = await context.newPage();
+  page.setDefaultTimeout(150000);
+  page.on('pageerror', (err) => errors.push(String(err.stack || err)));
+  await page.goto(`${server.url}/?touch=1${QUERY}`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
+  await page.waitForFunction(() => {
+    const bar = document.getElementById('bootbar');
+    return !bar || bar.className === 'gone';
+  }, null, { timeout: 90000 });
+  await page.waitForTimeout(6000);
+  await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
+  const cdp = await context.newCDPSession(page);
+  if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  const tag = `${ON ? 'on' : 'off'}-${level}-${HOME}${CPU > 1 ? '-x' + CPU : ''}${SHOTS ? '-shots'
+    : ''}-r${run}`;
+  if (env.FIRST === '1') await record(page, tag + '-first', /^STORY$/);
+  else {
+    await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+    await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
+      { timeout: 8000, polling: 20 }).catch(() => console.log('(no fly the first time)'));
+    await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase, null,
+      { timeout: 200000, polling: 100 });
+  }
+  await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().waitFor({ timeout: 90000 });
+  await page.waitForTimeout(3000);
+  if (TRACE) await browser.startTracing(page, { path: `${OUT}/${tag}.trace.json`,
+    categories: ['devtools.timeline', 'v8.execute', 'disabled-by-default-v8.cpu_profiler'] });
+  await record(page, tag + '-out', /MAIN MENU/);
+  await page.waitForTimeout(4000);
+  await record(page, tag + '-in', /^STORY$/);
+  if (TRACE) await browser.stopTracing();
+  if (errors.length) failed++;
+  console.log(errors.length ? `${tag} PAGE ERRORS ${errors.slice(0, 3).join('\n')}`
+    : `${tag} page errors: 0`);
+  await context.close();
+}
+
+try {
+  for (const level of LEVELS) {
+    for (let run = 0; run < Number(env.RUNS || 1); run++) {
+      await flights(level, run).catch((err) => {
+        failed++;
+        console.log(`${level} FAILED ${err}`);
+      });
+    }
+  }
+} finally {
+  await browser.close();
+  server.stop();
+}
+process.exit(failed ? 1 : 0);
