@@ -48,7 +48,8 @@ const SAVE_FILE = fileURLToPath(new URL(IS_EXTRA ? './.simhash-extra-' + SEED.to
   : './.simhash', import.meta.url));
 const SAMPLE_EVERY = 30;
 // RAC3R_QUERY=<switches> (tools/lib/browser.mjs) runs it with a switch, e.g. an old path
-const SKIP = '&skip=world,ground,car' + extraQuery();
+// (under its standard switches, core/standard.ts, so a base from before them compares)
+const SKIP = '&skip=world,ground,car&standard=0' + extraQuery();
 const CIRCUITS = ['thruston', 'castle-cum', 'brands-snatch', 'naffcar', 'knobhill', 'grass-track'];
 const HIGHWAY_TRAFFIC = { ai: 3, traffic: 1, litter: 1.5 };
 const HELD = { steer: 0, throttle: 1 };
