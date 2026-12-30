@@ -437,8 +437,18 @@ function tightenForAdvice(panel: HTMLElement): void {
   for (const kid of Array.from(panel.children) as HTMLElement[]) {
     if (kid.classList.contains('picker')) kid.style.margin = '0';
     if (kid.dataset.rows) kid.style.gap = ADVICE_ROUND_GAP_PX + 'px';
-    if (kid.dataset.sponsor) kid.style.margin = '0';
+    if (kid.dataset.sponsor) shrinkSponsor(kid);
   }
+}
+
+/**
+ * The sponsor's row on a lower row: no margin round it and its sign a quarter smaller.
+ * @param row the sponsor's row
+ */
+function shrinkSponsor(row: HTMLElement): void {
+  row.style.margin = '0';
+  const sign = row.querySelector('img');
+  if (sign) sign.style.cssText += ';width:33px;height:24px';
 }
 
 /**
@@ -483,7 +493,8 @@ export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundFo
   const over = layoutRow(advice.over, fits), room = layoutRow(advice.room, fits);
   probe.remove();
   addAdviceLines(box, over, MENU_COL.bad);
-  if ((advice.tyres ? 1 : 0) + over.length + room.length <= MAX_ROWS) {
+  // (the gold rows give way only while a part is over: that has to be put right first)
+  if (!over.length || (advice.tyres ? 1 : 0) + over.length + room.length <= MAX_ROWS) {
     addAdviceLines(box, room, MENU_COL.gold);
   }
   if (box.children.length) tightenForAdvice(panel);
