@@ -12,7 +12,7 @@ const OUT = process.env.OUT || 'n59out';
 mkdirSync(OUT, { recursive: true });
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
   .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend',
-  'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin', 'challenges', ...(process.env.CARS ? ['carflick'] : [])]
+  'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin', 'challenges', ...(process.env.CARS && !process.env.NOFLICK ? ['carflick'] : [])]
   .filter((name, index, list) => list.indexOf(name) === index
     && !(process.env.NOADVICE && name === 'raceadvice'));
 for (const name of SW) process.env[name.toUpperCase()] = '1';

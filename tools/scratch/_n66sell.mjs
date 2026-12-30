@@ -20,7 +20,8 @@ const LINK = SW.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
 const errors = [];
-for (const count of [3, 60]) {
+// ALL=1: every car of the roster once, measuring each picture against its room (no 60 list)
+for (const count of process.env.ALL ? [cars.length] : [3, 60]) {
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     const save = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving'],
       owned: ownedOf(count), done: ['tc5', 'hw-first'], tried: true, started: true,
@@ -72,6 +73,21 @@ for (const count of [3, 60]) {
     console.log('SELL', count, label, process.env.NOPICS ? 'no pictures' : 'pictures',
       JSON.stringify(timing));
     await page.waitForTimeout(800);
+    if (process.env.ALL) {
+      const widest = await page.evaluate(() => [...document.querySelectorAll('#menu .pane button.cat')]
+        .map((row) => ({ name: row.querySelector('.nm')?.textContent, room: row.firstChild
+          .getBoundingClientRect(), picture: row.querySelector('canvas')?.getBoundingClientRect() }))
+        .filter((row) => row.picture).map((row) => ({ name: row.name, width: Math.round(
+          row.picture.width), clearLeft: Math.round(row.picture.left - row.room.left),
+        clearRight: Math.round(row.room.right - row.picture.right) }))
+        .sort((one, two) => two.width - one.width));
+      console.log('WIDEST', JSON.stringify(widest.slice(0, 8)), 'least clear', Math.min(
+        ...widest.map((row) => Math.min(row.clearLeft, row.clearRight))));
+      await page.evaluate((name) => [...document.querySelectorAll('#menu .pane button.cat')].find(
+        (row) => row.querySelector('.nm')?.textContent === name)?.scrollIntoView({ block: 'center' }),
+      widest[0].name);
+      await page.waitForTimeout(400);
+    }
     await page.screenshot({ path: OUT + '/n66-sell-' + (process.env.NOPICS ? 'off-' : '') + count
       + '-' + label + '.png' });
     await context.close();
