@@ -3,7 +3,7 @@
 // open, from one view the screen builds (menu/tyrescreen.ts). No state of its own.
 import { FIX } from '../core/fixes.ts';
 import { paintWarmer } from './warmerrack.ts';
-import { simpleTopHtml, moreInfoHtml } from './tysimple.ts';
+import { simpleTopHtml } from './tysimple.ts';
 import { fillSimpleBottom } from './tysimplebottom.ts';
 import { paintSheet } from './tysheets.ts';
 import { addElement } from './widgets.ts';
@@ -66,7 +66,6 @@ export function paintSimple(parts: SimpleParts, view: SimpleView,
   const above = parts.top.getBoundingClientRect(), below = parts.bottom.getBoundingClientRect();
   const band = isTall ? { left: 0, top: above.bottom, bottom: below.top }
     : { left: above.right, top: 0, bottom: below.top };
-  const sheet: SheetView = { ...view.sheet, isTall, band,
-    moreHtml: view.sheet.kind === 'more' && model.entry ? moreInfoHtml(model) : '' };
+  const sheet: SheetView = { ...view.sheet, isTall, band };
   paintSheet(parts.menu, parts.sheet, sheet, calls);
 }

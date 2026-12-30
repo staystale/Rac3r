@@ -1,13 +1,13 @@
-// menu/tysheets.ts - THE SIMPLE TYRE SCREEN'S TWO SHEETS (?tyresimple): FILTER (the nine
-// conditions and the brand) and MORE INFO (the nine grounds), each laid over the scene between
-// the two bands while it is open. A tap on a condition applies it and closes the sheet.
+// menu/tysheets.ts - THE SIMPLE TYRE SCREEN'S SHEET (?tyresimple): FILTER (the nine conditions
+// and the brand), laid over the scene between the two bands while it is open. A tap on a
+// condition applies it and closes the sheet.
 import { USE_CONDITIONS } from '../tyreuse.ts';
 import { addStepper } from './tyrebottom.ts';
 import { addButton, addElement } from './widgets.ts';
 import type { Menu } from '../menu.ts';
 
 /** Which sheet is open. */
-export type SheetKind = 'none' | 'filter' | 'more';
+export type SheetKind = 'none' | 'filter';
 
 /** What a sheet shows. */
 export interface SheetView {
@@ -18,7 +18,6 @@ export interface SheetView {
   condition: string;
   enabled: string[];   // the conditions with something in them
   brand: { words: string; colour: string };
-  moreHtml: string;
 }
 
 /** What the filter sheet's buttons do. */
@@ -55,10 +54,6 @@ export function paintSheet(menu: Menu, host: HTMLElement, view: SheetView,
   host.style.left = view.band.left + 'px';
   host.style.top = view.band.top + 'px';
   host.style.bottom = innerHeight - view.band.bottom + 'px';
-  if (view.kind === 'more') {
-    host.innerHTML = view.moreHtml;
-    return;
-  }
   addConditions(menu, host, view, calls);
   addStepper(menu, host, 'brand', { top: 'BRAND', words: view.brand.words,
     colour: view.brand.colour }, calls.brand);

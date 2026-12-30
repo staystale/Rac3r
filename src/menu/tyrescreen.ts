@@ -172,7 +172,7 @@ function simpleViewOf(screen: Screen, list: TyreEntry[]): SimpleView {
       : undefined },
   bottom: { isTall: isTallNow(), mode: screen.mode, isStory: !!screen.save,
     hasShop: canBuyTyres(screen.save), filter: { words: filterWords(screen),
-      isOpen: screen.sheet === 'filter' }, isMoreOpen: screen.sheet === 'more',
+      isOpen: screen.sheet === 'filter' },
     action: { ...main, extra: buttons[1] } },
   sheet: { kind: screen.sheet, condition: screen.condition,
     enabled: CONDITION_IDS.filter((cond) => narrow(entriesOf(screen), cond, 'all').length > 0),
@@ -322,10 +322,6 @@ function makeCalls(screen: Screen, leave: () => void,
     back: leave,
     filter: () => {
       screen.sheet = screen.sheet === 'filter' ? 'none' : 'filter';
-      redraw();
-    },
-    more: () => {
-      screen.sheet = screen.sheet === 'more' ? 'none' : 'more';
       redraw();
     },
     warmer: goTo.warmer,

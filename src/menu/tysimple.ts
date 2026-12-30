@@ -1,16 +1,13 @@
-// menu/tysimple.ts - THE SIMPLE TYRE SCREEN'S TOP BAND AND SHEETS (?tyresimple): what is ON YOUR
-// CAR first, in a box of its own; under it the set looked at, beside the one on the car (better
-// in blue, worse in red, as the garage shows upgrades); MORE INFO's nine grounds as a sheet.
-// Returns markup. The figures are menu/tycompare.ts's and the game's own (cars.ts).
+// menu/tysimple.ts - THE SIMPLE TYRE SCREEN'S TOP BAND (?tyresimple): what is ON YOUR CAR first,
+// in a box of its own; under it the set looked at with its nine grip bars, each with the change
+// from the car's tyre (better in blue, worse in red, as the garage shows upgrades) and a white
+// mark where the car's tyre is. Returns markup. The figures are the game's own (cars.ts).
 import { TYRE_BRANDS, TYRE_SURFS, tyreOf } from '../cars.ts';
 import { forWordsOf, surfacesOf } from '../tyreuse.ts';
 import { MENU_COL } from './palette.ts';
 import { pounds } from './storystrip.ts';
 import { gripsNow, meanOf } from './tyredata.ts';
 import { TITLES, ON_CAR_WORDS, widthOf } from './tyrebars.ts';
-import { compareRows } from './tycompare.ts';
-import type { CompareRow } from './tycompare.ts';
-import type { TyreEntry } from './tyredata.ts';
 import type { TopModel } from './tyrebars.ts';
 
 /** @returns the maker's block and the tyre's name */
@@ -29,25 +26,13 @@ function headHtml(model: TopModel, count: string): string {
     + `<span class="mny"><span class="s">${count}</span> ${money}</span></div>`;
 }
 
-/** @returns the ON YOUR CAR box: the car, the tyre, how worn, what it is good for */
+/** @returns the ON YOUR CAR box: the car, how worn, the tyre, what it is good for */
 function onCarHtml(model: TopModel): string {
   const set = model.onCar!, worn = Math.round(meanOf(set.wear) * 100);
   return `<div class="box oncar" data-slot="oncar"><div class="bh"><span class="up">`
-    + `${ON_CAR_WORDS}</span><span class="s" data-slot="car">${model.carName}</span></div>`
-    + `<div class="sn">${nameHtml(set.tyre)}<span class="s">${worn}% WORN</span></div>`
-    + `<div class="s for">FOR ${forWordsOf(set.tyre)}</div></div>`;
-}
-
-/** @returns one comparison row */
-function rowHtml(row: CompareRow): string {
-  return `<div class="cr"><span class="l">${row.label}</span><span class="c">${row.car}</span>`
-    + `<b class="${row.tone}">${row.here}<i>${row.change}</i></b></div>`;
-}
-
-/** @returns one narrow cell: the thing, then this set's figure and its change */
-function chipHtml(row: CompareRow): string {
-  return `<div class="cp"><span class="l">${row.short}</span>`
-    + `<b class="${row.tone}">${row.here}<i>${row.change}</i></b></div>`;
+    + `${ON_CAR_WORDS} <span class="s" data-slot="car">${model.carName}</span></span>`
+    + `<span class="s">${worn}% WORN</span></div><div class="sn">${nameHtml(set.tyre)}`
+    + `<span class="s fw"><span class="for">FOR ${forWordsOf(set.tyre)}</span></span></div></div>`;
 }
 
 /** @returns what stands at the right of the first line: how worn, or the price, or sold */
@@ -59,17 +44,59 @@ function sideHtml(model: TopModel): string {
   return model.mode === 'rack' ? worn : '';
 }
 
+/** The grips of both sets and the bars to mark best, for one ground. */
+interface Ground { index: number; here: number[]; car: number[]; best: number[] }
+
+/** @returns one ground's bar: its name, its mark and the change, the car's mark as a tick */
+function barHtml(grounds: Ground): string {
+  const { index, here, car, best } = grounds, words = TYRE_SURFS[index][1];
+  const mark = Math.round(widthOf(here[index])), tick = Math.round(widthOf(car[index]));
+  const gap = mark - tick, isBest = best.includes(index);
+  const tone = gap > 0 ? 'up' : gap < 0 ? 'dn' : 'eq';
+  const change = gap ? ` <i>${gap > 0 ? '+' : ''}${gap}</i>` : '';
+  return `<div class="bar${isBest ? ' best' : ''}"><span class="l">${words}</span>`
+    + `<span class="v ${tone}">${mark}${change}</span>`
+    + `<div class="trk"><i style="width:${mark}%;background:`
+    + `${isBest ? MENU_COL.good : MENU_COL.dim}">`
+    + `</i><b style="left:${tick}%"></b></div></div>`;
+}
+
+/** @returns the nine grounds' bars of the set looked at, the car's tyre as a mark on each */
+function barsHtml(model: TopModel): string {
+  const entry = model.entry!, best = surfacesOf(entry.tyre);
+  const here = gripsNow(entry), car = gripsNow(model.onCar!);
+  return TYRE_SURFS.map((unused, index) => barHtml({ index, here, car, best })).join('');
+}
+
+/** @returns a rate's word, blue where it is better than the car's tyre and red where worse */
+function rateHtml(rate: number, onCar: number, words: string[]): string {
+  const wordOf = (each: number): string => words[each < 0.9 ? 0 : each > 1.1 ? 2 : 1];
+  const word = wordOf(rate);
+  const tone = word === wordOf(onCar) ? 'eq' : rate < onCar ? 'up' : 'dn';
+  return `<b class="${tone}">${word}</b>`;
+}
+
+/** @returns the three figures under the bars: how fast it wears, its punctures, its best heat */
+function factsHtml(model: TopModel): string {
+  const tyre = tyreOf(model.entry!.tyre), onCar = tyreOf(model.onCar!.tyre);
+  const heat = tyre.opt ?? [65, 110];
+  return [['WEARS', rateHtml(tyre.wearK ?? 1, onCar.wearK ?? 1, ['SLOW', 'NORMAL', 'FAST'])],
+    ['PUNCTURES', rateHtml(tyre.punct ?? 1, onCar.punct ?? 1, ['RARE', 'NORMAL', 'OFTEN'])],
+    ['BEST HEAT', `<b>${heat[0]}-${heat[1]}°</b>`]]
+    .map(([name, value]) => `<div><span class="s">${name}</span>${value}</div>`).join('');
+}
+
 /** @returns the box for the set looked at, beside the one on the car */
 function compareHtml(model: TopModel, place: string): string {
-  const entry = model.entry!, compared = compareRows(entry, model.onCar!);
+  const entry = model.entry!;
   const note = model.fits ? `<span class="for">FOR ${forWordsOf(entry.tyre)}</span>`
     : '<span class="dn">DOES NOT FIT THIS CAR</span>';
   return `<div class="box cmp"><div class="bh"><span class="up">LOOKING AT <span class="s">`
     + `${place}</span></span><span class="s">${sideHtml(model)}</span></div>`
     + `<div class="sn">${nameHtml(entry.tyre)}<span class="s fw">${note}</span></div>`
-    + `<div class="chips">${compared.map(chipHtml).join('')}</div>`
-    + `<div class="ct"><span></span><span class="c">ON CAR</span><span class="c">THIS</span>`
-    + `</div><div class="cg">${compared.map(rowHtml).join('')}</div></div>`;
+    + `<div class="bars">${barsHtml(model)}</div>`
+    + `<div class="s key"><b></b>YOUR CAR'S TYRE</div>`
+    + `<div class="fx">${factsHtml(model)}</div></div>`;
 }
 
 /** @returns the box that says nothing is picked, and why */
@@ -91,37 +118,4 @@ export function simpleTopHtml(model: TopModel, words: { place: string; count?: s
   const head = headHtml(model, words.count ?? '');
   return head + `<div class="boxes">${onCarHtml(model)}`
     + (model.entry ? compareHtml(model, words.place) : emptyHtml(model)) + '</div>';
-}
-
-/** The grips of both sets and the bars to mark best, for one ground. */
-interface Ground { index: number; here: number[]; car: number[]; best: number[] }
-
-/** @returns one ground's bar: its name, its mark and the change, the car's mark as a tick */
-function barHtml(grounds: Ground): string {
-  const { index, here, car, best } = grounds, words = TYRE_SURFS[index][1];
-  const mark = Math.round(widthOf(here[index])), tick = Math.round(widthOf(car[index]));
-  const gap = mark - tick, isBest = best.includes(index);
-  const tone = gap > 0 ? 'up' : gap < 0 ? 'dn' : 'eq';
-  return `<div class="bar${isBest ? ' best' : ''}"><span class="l">${words}</span>`
-    + `<span class="v ${tone}">${mark}${gap ? ' ' + (gap > 0 ? '+' : '') + gap : ''}</span>`
-    + `<div class="trk"><i style="width:${mark}%;background:`
-    + `${isBest ? MENU_COL.good : MENU_COL.dim}">`
-    + `</i><b style="left:${tick}%"></b></div></div>`;
-}
-
-/**
- * MORE INFO's sheet: all nine grounds with the car's figure as a tick, then the rest.
- * @param model what the screen shows (entry and onCar are set)
- * @returns the markup
- */
-export function moreInfoHtml(model: TopModel): string {
-  const entry: TyreEntry = model.entry!, tyre = tyreOf(entry.tyre);
-  const here = gripsNow(entry), car = gripsNow(model.onCar!), best = surfacesOf(entry.tyre);
-  const bars = TYRE_SURFS.map((unused, index) => barHtml({ index, here, car, best })).join('');
-  const punct = tyre.punct ?? 1;
-  const puncture = punct < 0.9 ? 'RARE' : punct > 1.1 ? 'OFTEN' : 'NORMAL';
-  return `<div class="bh"><span class="up">ALL NINE GROUNDS</span><span class="s">`
-    + `THE TICK IS YOUR CAR'S TYRE</span></div><div class="bars">${bars}</div>`
-    + `<div class="s facts">PUNCTURES ${puncture}${tyre.note ? ' · ' + tyre.note.toUpperCase()
-      : ''}</div>`;
 }

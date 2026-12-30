@@ -1,8 +1,7 @@
-// menu/tysimplebottom.ts - THE SIMPLE TYRE SCREEN'S BOTTOM BAND (?tyresimple): FILTER and MORE
-// INFO with the two arrows (a backup for tapping the stacks), the tyre warmer, the one main
+// menu/tysimplebottom.ts - THE SIMPLE TYRE SCREEN'S BOTTOM BAND (?tyresimple): FILTER with
+// the two arrows (a backup for tapping the stacks), the tyre warmer, the one main
 // button (FIT THESE, orange) and SELL, SHOP and BACK. The menu's own buttons (menu/widgets.ts),
-// laid out in two shapes (portrait, landscape); FILTER and MORE INFO open sheets
-// (menu/tysheets.ts).
+// laid out in two shapes (portrait, landscape); FILTER opens a sheet (menu/tysheets.ts).
 import { addButton, addElement } from './widgets.ts';
 import type { Menu } from '../menu.ts';
 import type { TyreMode } from './tyredata.ts';
@@ -14,7 +13,6 @@ export interface SimpleBottom {
   isStory: boolean;
   hasShop: boolean;   // false during a championship: your own tyres only
   filter: { words: string; isOpen: boolean };   // what is set, e.g. WET · KUM
-  isMoreOpen: boolean;
   action: { words: string; locked: boolean; extra?: { words: string; locked: boolean } };
   /** Paints the tyre warmer's row into the host (none: not in this band). */
   warmer?: (host: HTMLElement) => void;
@@ -24,7 +22,6 @@ export interface SimpleBottom {
 export interface SimpleCalls {
   tab: (mode: TyreMode) => void;
   filter: () => void;
-  more: () => void;
   step: (way: number) => void;
   act: () => void;
   extra: () => void;
@@ -37,7 +34,7 @@ function addArrow(menu: Menu, host: HTMLElement, way: number, calls: SimpleCalls
   arrow.setAttribute('aria-label', way < 0 ? 'Previous tyre' : 'Next tyre');
 }
 
-/** Adds the arrows round FILTER (what is set under it) and MORE INFO. */
+/** Adds the arrows round FILTER (what is set under it). */
 function addViewRow(menu: Menu, host: HTMLElement, view: SimpleBottom,
   calls: SimpleCalls): void {
   const row = addElement(host, 'div', '', 'row views');
@@ -45,8 +42,6 @@ function addViewRow(menu: Menu, host: HTMLElement, view: SimpleBottom,
   const filter = addButton(menu, row, `FILTER<br><span class="s">${view.filter.words}</span>`,
     calls.filter, view.filter.isOpen ? 'on' : '');
   filter.setAttribute('aria-expanded', String(view.filter.isOpen));
-  addButton(menu, row, view.isMoreOpen ? 'LESS INFO' : 'MORE INFO', calls.more,
-    view.isMoreOpen ? 'on' : '');
   addArrow(menu, row, 1, calls);
 }
 

@@ -26,7 +26,6 @@ const rackOf = (sets) => Array.from({ length: sets }, (unused, i) => {
 export const STATES = {
   better: { set: { tyre: 'pre-spun', wear: WORN(0.45) }, pick: 'ROAD SPORT' },
   worse: { set: { tyre: 'road-sport', wear: WORN(0.1) }, pick: 'ALL-SEASON' },
-  more: { set: { tyre: 'pre-spun', wear: WORN(0.45) }, pick: 'ROAD SPORT', press: 'MORE INFO' },
   filter: { set: { tyre: 'pre-spun', wear: WORN(0.45) }, press: 'FILTER' },
   empty: { rack: [] },
   twenty: { sets: 20, set: { tyre: 'pre-spun', wear: WORN(0.45) } },
