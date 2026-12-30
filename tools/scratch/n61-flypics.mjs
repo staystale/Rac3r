@@ -62,7 +62,7 @@ function fit(one, two, scales) {
 /** Ten pictures of a flight side by side, two rows. */
 function contactSheet(pictures, path) {
   const wide = Math.floor(pictures[0].width / SHRINK), high = Math.floor(pictures[0].height / SHRINK);
-  const across = SHEET / 2, rgba = new Uint8Array(wide * across * high * 2 * 4).fill(255);
+  const across = SHEET / 2, rgba = Buffer.alloc(wide * across * high * 2 * 4, 255);
   pictures.forEach((picture, index) => {
     const atX = (index % across) * wide, atY = Math.floor(index / across) * high;
     for (let row = 0; row < high; row++) {
