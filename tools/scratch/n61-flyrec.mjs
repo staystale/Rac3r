@@ -30,8 +30,6 @@ function prepare([store, levelId, clockS, seed, asSnow]) {
   Array.prototype.filter = function pick(test, self) {
     const found = filter.call(this, test, self);
     if (!found.length || !/MENU_CATS/.test(String(test))) return found;
-    // (the menu race is dealt from here on: the same dice, so the same race on both sides)
-    state = seed;
     // (as=snow: the track in a snowy country, for a snow flight: no snowy track is in the menu)
     const picked = filter.call(this, (level) => level.id === levelId);
     if (asSnow) for (const level of picked) Object.assign(level, { snowy: true, venue: 'turini-1' });
@@ -39,6 +37,13 @@ function prepare([store, levelId, clockS, seed, asSnow]) {
   };
   localStorage.setItem('carsim.story.v1', JSON.stringify(store));
   localStorage.setItem('carsim.clock.v1', String(clockS));
+  // (asked just before the menu race is dealt: the same dice from there, so the same field, grid and
+  // drivers on both sides)
+  const { has } = URLSearchParams.prototype;
+  URLSearchParams.prototype.has = function deal(...asked) {
+    if (asked[0] === 'menuai') state = seed;
+    return has.apply(this, asked);
+  };
   Math.random = () => {
     state = (state + 0x6D2B79F5) | 0;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
@@ -201,7 +206,8 @@ async function dwell(page) {
     return { frames: gaps.length, over25: over(25), over34: over(34), longest: gaps.at(-1),
       mean: gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length,
       work: rows.reduce((sum, row) => sum + row.work, 0) / rows.length,
-      race: (window.__game.ai ?? []).map(({ car }) => car.spec.id ?? car.spec.name).join(' '),
+      race: `${(window.__game.ai ?? []).length} rivals, you ${Math.round(window.__game.car.x)} ${
+        Math.round(window.__game.car.y)}, first rival ${Math.round(window.__game.ai?.[0]?.car.x)}`,
       aheadMs: stats.aheadMs, aheadMost: stats.aheadMost };
   });
 }
