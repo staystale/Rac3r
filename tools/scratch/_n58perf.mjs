@@ -26,6 +26,16 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
     deviceScaleFactor: Number(process.env.DSF || 2), isMobile: true, hasTouch: true });
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
     JSON.stringify(store)), storeOf(count));
+  // (every canvas the page makes, so the pictures' memory can be added up: width x height x 4)
+  await context.addInitScript(() => {
+    const make = document.createElement.bind(document);
+    window.__canv = [];
+    document.createElement = (tag, ...rest) => {
+      const element = make(tag, ...rest);
+      if (String(tag).toLowerCase() === 'canvas') window.__canv.push(new WeakRef(element));
+      return element;
+    };
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   await page.goto('/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1&homebuy=1'
@@ -55,7 +65,9 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
   }));
   const memory = await page.evaluate(() => ({
     heapMb: +(((performance.memory || {}).usedJSHeapSize || 0) / 1048576).toFixed(1),
-    canvases: document.querySelectorAll('canvas').length,
+    canvases: window.__canv.map((ref) => ref.deref()).filter(Boolean).length,
+    canvasMb: +(window.__canv.map((ref) => ref.deref()).filter(Boolean)
+      .reduce((sum, el) => sum + el.width * el.height * 4, 0) / 1048576).toFixed(1),
     parked: window.__game.traffic.parked.length }));
   const sorted = [...times].sort((a, b) => a - b);
   const mean = times.reduce((a, b) => a + b, 0) / times.length;
@@ -63,14 +75,14 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
     appearedMs, ...memory });
   console.log(`round ${round + 1} cars=${count} parked=${memory.parked} frames=${times.length} `
     + `mean=${mean.toFixed(2)} p95=${results[count].at(-1).p95.toFixed(2)} appeared=${appearedMs} ms `
-    + `heap=${memory.heapMb} MB canvases=${memory.canvases}`);
+    + `heap=${memory.heapMb} MB canvases=${memory.canvases} (${memory.canvasMb} MB)`);
   await context.close();
 }
 for (const count of COUNTS) {
   const runs = results[count], avg = (key) => runs.reduce((a, b) => a + b[key], 0) / runs.length;
   console.log(`SUMMARY cars=${count}: mean ${avg('mean').toFixed(2)} ms, p95 ${avg('p95').toFixed(2)} ms,`
     + ` appears ${avg('appearedMs').toFixed(0)} ms, heap ${avg('heapMb').toFixed(1)} MB,`
-    + ` canvases ${avg('canvases').toFixed(0)}`);
+    + ` canvases ${avg('canvases').toFixed(0)} = ${avg('canvasMb').toFixed(1)} MB`);
 }
 await browser.close();
 server.stop?.();

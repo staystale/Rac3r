@@ -58,7 +58,11 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
   const report = await page.evaluate(() => {
     const rect = (el) => { const box = el.getBoundingClientRect(); return [Math.round(box.x),
       Math.round(box.y), Math.round(box.width), Math.round(box.height)]; };
-    const hub = window.__game.menu.api.hub, boxes = hub.carsOnScreen().filter(Boolean);
+    const game = window.__game, renderer = game.renderer;
+    const standing = [game.car, ...game.traffic.parked.filter((entry) => entry.isHome)
+      .map((entry) => entry.car)];
+    const boxes = standing.map((car) => ({ x: renderer.toScreenX(car.x),
+      y: renderer.toScreenY(car.y) }));
     const blocks = ['.hmenu', '.hstrip', '.hcap'].map((sel) => document.querySelector(sel))
       .filter(Boolean).map((el) => el.getBoundingClientRect());
     const inView = (box) => box.x > 0 && box.y > 0 && box.x < innerWidth && box.y < innerHeight
