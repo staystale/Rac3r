@@ -37,6 +37,14 @@ for (const id of IDS) {
       isMobile: true, hasTouch: true });
     await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
       JSON.stringify(store)), storeOf(count, Math.round(count * rackLimit / limit)));
+    if (process.env.PATCH) {
+      // PATCH="old=>new": the page is given terrace.ts with that text replaced (to find a cause)
+      const [from, to] = process.env.PATCH.split('=>');
+      await context.route('**/homes/terrace.ts*', async (route) => {
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(from, to) });
+      });
+    }
     const page = await context.newPage();
     page.setDefaultTimeout(120000);
     page.on('pageerror', (err) => console.log('PAGE ERROR', id, err));
