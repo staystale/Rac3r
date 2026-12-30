@@ -464,7 +464,7 @@ function updateGpuShade(ctx: RenderCtx) {
   const viewRect = { x0: cam.x - halfW, y0: cam.y - halfH, x1: cam.x + halfW, y1: cam.y + halfH };
   const widest = { x0: cam.x - wideW, y0: cam.y - wideH, x1: cam.x + wideW, y1: cam.y + wideH };
   ctx.gpu.updateShade(viewRect, widest);
-  ctx.gpu.updateField(viewRect, widest);
+  if (!ctx.camState.lift?.isShaded || ctx.gpu.isFieldShown()) ctx.gpu.updateField(viewRect, widest);
 }
 
 /**

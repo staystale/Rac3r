@@ -3,6 +3,7 @@
 import { BUMPS, LEVEL } from "../world/state.ts";
 import { groundAt } from "../world/wear.ts";
 import { visualHeightAt } from "../world/terrain.ts";
+import type { Surface } from "../world/types.ts";
 
 // Hill-shading: light from the TOP-LEFT: ground sloping toward it is brighter, away from it
 // darker, in STEPPED bands on square cells (pixel art: squares, no smooth gradients). It reads the
@@ -46,13 +47,14 @@ function sampleHeightsFine(heights: Float32Array, side: number, minX: number, mi
  * @param minX the west edge of the tile, m
  * @param minY the north edge of the tile, m
  * @param cell the cell size, m
+ * @param heightAt the height at a point
  */
 function sampleHeightsCoarse(heights: Float32Array, side: number, minX: number, minY: number,
-    cell: number) {
+    cell: number, heightAt = visualHeightAt) {
   const coarseSide = Math.ceil(side / 2) + 1, coarse = new Float32Array(coarseSide
       * coarseSide);
   for (let rowNum = 0; rowNum < coarseSide; rowNum++) for (let colNum = 0; colNum
-      < coarseSide; colNum++) coarse[rowNum * coarseSide + colNum] = visualHeightAt(minX + (2
+      < coarseSide; colNum++) coarse[rowNum * coarseSide + colNum] = heightAt(minX + (2
       * colNum - 0.5) * cell, minY + (2 * rowNum - 0.5) * cell);
   for (let rowNum = 0; rowNum < side; rowNum++) for (let colNum = 0; colNum < side; colNum++) {
     const coarseCol = colNum >> 1, coarseRow = rowNum >> 1, fracCol = (colNum & 1) * 0.5,
@@ -74,17 +76,18 @@ function sampleHeightsCoarse(heights: Float32Array, side: number, minX: number, 
  * @param tileWidth the tile width, m
  * @param centreX the tile centre x, m
  * @param centreY the tile centre y, m
+ * @param heightAt the height at a point (one as good and quicker: render/farland.ts)
  * @returns the (cells + 2) squared heights
  */
 export function sampleHeights(cells: number, cell: number, tileWidth: number, centreX: number,
-    centreY: number) {
+    centreY: number, heightAt = visualHeightAt) {
   const minX = centreX - tileWidth / 2, minY = centreY - tileWidth / 2;
   const side = cells + 2, heights = new Float32Array(side * side);
   const fine = BUMPS.some((bump) => bump.kind === 'washboard' && Math.abs(bump.x - centreX)
       < tileWidth / 2 + bump.len! / 2 && Math.abs(bump.y - centreY) < tileWidth / 2 + bump.len!
       / 2);
   if (fine || cells < 8) sampleHeightsFine(heights, side, minX, minY, cell);
-  else sampleHeightsCoarse(heights, side, minX, minY, cell);
+  else sampleHeightsCoarse(heights, side, minX, minY, cell, heightAt);
   return heights;
 }
 
@@ -129,17 +132,21 @@ export function shadeLevels(heights: Float32Array, cells: number, cell: number,
   return { levels, any };
 }
 
+const levelGroundAt = (x: number, y: number): Surface => groundAt(x, y).surface;
+
 /**
  * The colour a shade cell moves toward: the warm light (only on the lab's near-white floor, where
  * white cannot show), white, or the cool shadow.
  * @param level the cell's shade level (+ toward the light, - toward the shadow, 0 none)
  * @param centreX the cell centre x, m
  * @param centreY the cell centre y, m
+ * @param groundAtPoint the ground at a point (one as good and quicker: render/farland.ts)
  * @returns the RGB colour
  */
-export function shadeTint(level: number, centreX: number, centreY: number) {
+export function shadeTint(level: number, centreX: number, centreY: number,
+    groundAtPoint = levelGroundAt) {
   if (level < 0) return SHD;
   // only the lab-floor levels have the near-white floor; a full ground lookup per cell cost more
   // than the shading itself
-  return LEVEL.base!.id === 'lab' && groundAt(centreX, centreY).surface.id === 'lab' ? LIT : LIT_N;
+  return LEVEL.base!.id === 'lab' && groundAtPoint(centreX, centreY).id === 'lab' ? LIT : LIT_N;
 }

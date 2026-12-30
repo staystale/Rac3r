@@ -35,7 +35,7 @@ async function shoot({ zoom, outM, dark, wide, isLevel, isRoad, isOn }) {
   if (!isLevel && isOn) {
     const box = { x0: place.x - size.wideM / 2, x1: place.x + size.wideM / 2,
       y0: place.y - size.highM / 2, y1: place.y + size.highM / 2 };
-    while (!flyView.warmShade(box) || flyView.warmField(box));
+    while (!flyView.warmLand(box));
   }
   // (the live tiles are painted within a budget a frame: drawn till none is missing)
   for (let round = 0; round < (isLevel ? 220 : 4); round++) {

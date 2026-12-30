@@ -19,9 +19,7 @@ import { liquidLooksGlsl } from "./liquidglsl.ts";
 import { isPartlyWiped } from "../world/liquids.ts";
 import { pieceCode, waterPieceCode } from "./liquidmask.ts";
 import { LEVEL } from "../world/state.ts";
-import { querySubtrackInto } from "../world/tyrewall.ts";
 import { groundDirtyAreas } from "../world/puddles.ts";
-import type { SubtrackHit } from "../world/types.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
 } from "../world/wear.ts";
@@ -35,6 +33,8 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
+import { farGroundAt, isFarLand } from './farland.ts';
+import { edgeOf, ROAD_IDS } from './roadedge.ts';
 import { buildProgram, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
@@ -454,19 +454,11 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
 // blue-grey. The band: a square on the road (isRoadAt) with non-road ground within
 // SNOW_EDGE_WIDTH_M of it. Computed once when a chunk is made (edgeOf) and carried in the catch
 // texture's third channel.
-const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
+const SNOW_EDGE_STRENGTH = 0.6;
 const SNOW_EDGE_LIGHT = [1.0, 1.0, 1.0], SNOW_EDGE_DARK = [0.78, 0.84, 0.93];
 // the snow thickness (0 thin .. 1 opaque, `thick` in lookOf) at which the band is fully dark, and
 // the range under it over which it changes from the light shade
 const SNOW_EDGE_SWITCH = 0.9;
-// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
-// a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
-// road) is road wherever the level has a subtrack (isRoadAt)
-const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb', 'wood']);
-// the ribbon query's hit, reused (no allocation per square)
-const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
-// directions probed around a square
-const PROBES = 8;
 /**
  * Uploads the road-edge band's two shades, strength and switch point.
  * @param webgl the WebGL2 context
@@ -479,37 +471,13 @@ function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): voi
     SNOW_EDGE_SWITCH);
 }
 
-/**
- * Whether a point is on a driven road: inside the level's track ribbon (whatever its surface), or
- * on a road ground (a pit lane, a bridge deck, a kerb).
- * @param x world x, m
- * @param y world y, m
- * @returns true on the road
- */
-function isRoadAt(x: number, y: number): boolean {
-  const track = LEVEL.subtrack;
-  if (track && querySubtrackInto(track, x, y, RIBBON_HIT).dist <= track.width / 2) return true;
-  return ROAD_IDS.has(groundSurfaceAt(x, y).id);
-}
-
-/**
- * Whether a square lies in the road's edge band: on road ground with non-road ground within
- * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is
- * made.
- * @param x the square's centre x, m
- * @param y its centre y, m
- * @returns 255 in the band, else 0
- */
-function edgeOf(x: number, y: number): number {
-  if (!isRoadAt(x, y)) return 0;
-  for (let probe = 0; probe < PROBES; probe++) {
-    const angle = probe * Math.PI * 2 / PROBES;
-    if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
-      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) {
-      return 255;
-    }
-  }
-  return 0;
+/** A square of land with nothing of the level in it: its ground is asked once. */
+function farSquare(grid: FieldGrid, index: number, x: number, y: number): void {
+  const { id } = farGroundAt(x, y), isRoad = ROAD_IDS.has(id);
+  grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
+  grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+  grid.catchPixels[index * 3 + 2] = isRoad ? edgeOf(x, y) : 0;
+  grid.maskPixels[index] = grid.frosty ? mudCode(id) : 0;
 }
 
 /**
@@ -526,10 +494,16 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
   const levelCovers = levelCoversNear({
     x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
   }, grid.everywhere);
+  const isFar = !levelCovers && isFarLand({ x0: minX - 1, y0: minY - 1, x1: minX + CHUNK_M + 1,
+    y1: minY + CHUNK_M + 1 });
   for (let row = 0; row < CHUNK_SQ; row++) {
     for (let col = 0; col < CHUNK_SQ; col++) {
       const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
       const index = row * CHUNK_SQ + col;
+      if (isFar) {
+        farSquare(grid, index, x, y);
+        continue;
+      }
       grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
       grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
       grid.catchPixels[index * 3 + 2] = edgeOf(x, y);
@@ -707,6 +681,17 @@ function setLevels(webgl: WebGL2RenderingContext, uniforms: Uniforms,
 }
 
 /**
+ * Whether the field has anything to show. The tyre-made covers are drawn here too - oil, glass, a
+ * radiator's water - so with one masked in, a dry day draws the field (MEASURED 11-03: skipped,
+ * every leak and spill on a dry track was there, slippery, and never drawn).
+ */
+function isShown(grid: FieldGrid): boolean {
+  resetOnChange(grid);
+  const isFrozen = grid.frosty && FROST.mud + FROST.thickMud > 0;
+  return levelsShow(FIELD) || grid.anyArea || isFrozen || grid.owned;
+}
+
+/**
  * The field on a grid of its own.
  * @param kit what it is drawn with
  * @returns the calls
@@ -732,6 +717,8 @@ function fieldOn(kit: FieldKit) {
     drop: () => Object.values(tex).forEach((one) => webgl.deleteTexture(one)),
     // (other land lies at the same places now: the Story fly)
     forget: () => { grid.level = null; },
+    // (?flyworld: whether there is anything to draw; none is made for the fly on a dry day)
+    isShown: () => isShown(grid),
     /** Makes missing chunks over a rectangle within the budget; returns how many are left. */
     warm(rect: ShadeRect): number {
       resetOnChange(grid);
@@ -756,11 +743,7 @@ function fieldOn(kit: FieldKit) {
      * @param camera where the world lands on the canvas this frame
      */
     draw(size: { width: number; height: number }, camera: PaintCamera) {
-      const frozen = grid.frosty && FROST.mud + FROST.thickMud > 0;
-      // the tyre-made covers are drawn here too - oil, glass, a radiator's water - so
-      // with one masked in, a dry day draws the field (MEASURED 11-03: skipped, every leak and
-      // spill on a dry track was there, slippery, and never drawn)
-      if (!levelsShow(FIELD) && !grid.anyArea && !frozen && !grid.owned) return;
+      if (!isShown(grid)) return;
       webgl.useProgram(program);
       webgl.bindVertexArray(vao);
       webgl.activeTexture(webgl.TEXTURE2);

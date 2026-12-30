@@ -362,6 +362,8 @@ function fieldCalls(parts: () => GlParts, state: SinkState) {
      * @returns how many chunks of it are still missing
      */
     warmField(rect: ShadeRect): number { return parts().field.warm(rect); },
+    /** Whether the field has anything to show now (none lying on a dry day). */
+    isFieldShown: (): boolean => parts().field.isShown(),
     /** Bakes the next surface of a list not on the GPU yet (glpaint.ts bakeNext). */
     bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array): boolean =>
       parts().painter.bakeNext(patches, count, lookup),

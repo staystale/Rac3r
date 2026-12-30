@@ -274,10 +274,11 @@ const halves = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
  */
 export function lesserTexture(tex: HTMLCanvasElement, ppm: number): HTMLCanvasElement {
   let texture = tex;
-  while (texture.width % 2 === 0 && texture.width / TEX_M >= 2 * ppm) {
+  while (texture.width / TEX_M >= 2 * ppm && texture.width > 1) {
     let half = halves.get(texture);
     if (!half) {
-      half = cpuCanvas(texture.width / 2, texture.height / 2);
+      const side = Math.ceil(texture.width / 2);
+      half = cpuCanvas(side, side);
       half.getContext('2d')!.drawImage(texture, 0, 0, half.width, half.height);
       halves.set(texture, half);
     }

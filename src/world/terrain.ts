@@ -435,10 +435,13 @@ function vnoise(x: number, y: number, seed: number): number {   // smooth value 
     + (v01 * (1 - smoothX) + v11 * smoothX) * smoothY) * 2 - 1;
 }
 let natCache = new Map<number, NatCell>(), natLevel: Level | null = null, natSeed = 0;
+/** What says which ground lies at a point (its id): the level's, or a quicker one there. */
+type GroundIdAt = (x: number, y: number) => string;
+const levelBaseAt: GroundIdAt = (x, y) => layersAt(x, y).base;
 const NAT_CACHE_MAX = 60000;   // cap on cached cells: the endless highway would grow it forever
 // NUMBER keys (perf): string keys made every height lookup ~5x slower (0.04 -> 0.7
 // us).
-function natCell(i: number, j: number): NatCell {
+function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt): NatCell {
   const key = (i + 32768) * 65536 + (j + 32768);
   let cell = natCache.get(key);
   if (cell) return cell;
@@ -449,15 +452,21 @@ function natCell(i: number, j: number): NatCell {
   // ONE sample at the cell centre (perf): 9 per cell cost ~1200 surface lookups per new ground tile
   // (tiles 22 -> ~30 ms at CPU x4). The bilinear blend between cell centres is what keeps the edges
   // smooth; the averaging added little.
-  const layers = layersAt((i + 0.5) * NAT_CELL, (j + 0.5) * NAT_CELL);
-  const surf = NAT_SURF[layers.base];
+  const surf = NAT_SURF[baseAt((i + 0.5) * NAT_CELL, (j + 0.5) * NAT_CELL)];
   // cast: for-in gives string, and the families are the only keys
   if (surf) for (const family in surf) cell[family as NatFamily] += surf[family];
   cell.zero = !(cell.small || cell.medium || cell.rolling || cell.whoops);
   natCache.set(key, cell);
   return cell;
 }
-function naturalHeightAt(x: number, y: number): number {
+/**
+ * The height of the ground's own humps.
+ * @param x world x, m
+ * @param y world y, m
+ * @param baseAt says the ground at a point (the same as the level would)
+ * @returns m
+ */
+export function naturalHeightAt(x: number, y: number, baseAt: GroundIdAt = levelBaseAt): number {
   if (natLevel !== LEVEL) {
     natCache = new Map(); natLevel = LEVEL; natSeed = 0;
     for (const char of LEVEL.id) natSeed = (natSeed * 31 + char.charCodeAt(0)) | 0;
@@ -465,8 +474,8 @@ function naturalHeightAt(x: number, y: number): number {
   // amplitudes at this point: bilinear between the four surrounding cell CENTRES
   const fracX = x / NAT_CELL - 0.5, fracY = y / NAT_CELL - 0.5,
     i = Math.floor(fracX), j = Math.floor(fracY), blendX = fracX - i, blendY = fracY - j;
-  const c00 = natCell(i, j), c10 = natCell(i + 1, j),
-    c01 = natCell(i, j + 1), c11 = natCell(i + 1, j + 1);
+  const c00 = natCell(i, j, baseAt), c10 = natCell(i + 1, j, baseAt),
+    c01 = natCell(i, j + 1, baseAt), c11 = natCell(i + 1, j + 1, baseAt);
   // hard ground all round: flat, no noise
   if (c00.zero && c10.zero && c01.zero && c11.zero) return 0;
   // no allocation per call (memory diet: inline, no amp closure)

@@ -678,7 +678,7 @@ function readyStrip(one: Trip, index: number): boolean {
   const began = performance.now();
   let isMade = false;
   path.inLand(() => flyView.inFarLand(() => {
-    isMade = flyView.warmShade(box) && !flyView.warmField(box);
+    isMade = flyView.warmLand(box);
   }));
   noteWork('land', began);
   return !isMade;

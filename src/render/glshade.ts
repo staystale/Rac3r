@@ -13,6 +13,7 @@ import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShad
 import { wrapTexels } from "./glpaint.ts";
 import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
+import { farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -22,6 +23,8 @@ const GRID_CELLS = CHUNK_CELLS * GRID_CHUNKS;
 const CHUNK_M = CHUNK_CELLS * SHADE_CELL_M;
 // ms a frame for chunks outside the current view (the ones inside are always done at once)
 const SHADE_BUDGET_MS = 2;
+// m round a chunk its cells' heights are read from
+const FAR_EDGE_M = 5;
 
 /** A world rectangle, m. */
 export interface ShadeRect { x0: number; y0: number; x1: number; y1: number }
@@ -115,7 +118,10 @@ const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
  */
 function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32Array) {
   const cell = SHADE_CELL_M, width = span * cell;
-  const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2);
+  const isFar = isFarLand({ x0: minX - FAR_EDGE_M, y0: minY - FAR_EDGE_M,
+    x1: minX + width + FAR_EDGE_M, y1: minY + width + FAR_EDGE_M });
+  const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2,
+    isFar ? farHeightAt : undefined);
   const { levels } = shadeLevels(heights, span, cell, fromRoad);
   const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0];
   const rgba = new Float64Array(span * span * 4);
@@ -123,8 +129,10 @@ function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32
     const centreX = minX + ((index % span) + 0.5) * cell,
       centreY = minY + (Math.floor(index / span) + 0.5) * cell;
     // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed)
-    const level = bushAt(centreX, centreY) ? 0 : levels[index], strength = Math.abs(level);
-    const tint = level === 0 ? null : shadeTint(level, centreX, centreY);
+    const level = levels[index] && !bushAt(centreX, centreY) ? levels[index] : 0;
+    const strength = Math.abs(level);
+    const tint = level === 0 ? null : shadeTint(level, centreX, centreY,
+      isFar ? farGroundAt : undefined);
     cellRgba[0] = tint ? tint[0] * strength : 0;
     cellRgba[1] = tint ? tint[1] * strength : 0;
     cellRgba[2] = tint ? tint[2] * strength : 0;
