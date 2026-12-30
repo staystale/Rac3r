@@ -77,7 +77,10 @@ export function flickOf(menu: Menu, save: StorySave, car: OwnedCar,
     step: (delta) => {
       viewed = { key: pick.key, order, home,
         id: order[(index + delta + order.length) % order.length] };
+      // (the card is only drawn again for another car: the next press is not a ghost tap)
+      const opened = menu.openedAt;
       pick.again();
+      menu.openedAt = opened;
     },
     settle: () => {
       const shown = save.owned.find((each) => each.id === viewed?.id);

@@ -205,21 +205,16 @@ async function timePresses() {
   await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const times = [];
   for (let press = 0; press < 10; press++) {
-    // (from the tap until the row says another place, and the next frame is drawn)
-    times.push(await page.evaluate(() => new Promise((resolve) => {
-      const button = [...document.querySelectorAll('#menu button')].find((each) => each.innerText
-        .trim() === '\u25b6');
-      const place = () => document.querySelector('#menu .val')?.textContent;
-      const was = place(), before = performance.now();
-      button.click();
-      const watch = () => {
-        if (place() !== was || performance.now() - before > 3000) {
-          requestAnimationFrame(() => resolve(performance.now() - before));
-        } else requestAnimationFrame(watch);
-      };
-      watch();
-    })));
-    await page.waitForTimeout(150);
+    // (the button handler's own time: the card drawn again for the next car; the press blink before
+    // it is wanted and not counted)
+    await page.evaluate(async () => {
+      (await import('/src/menu/widgets.ts')).takeMenuTaps();
+      [...document.querySelectorAll('#menu button')].find((each) => each.innerText.trim()
+        === '\u25b6').click();
+    });
+    await page.waitForTimeout(700);
+    times.push(await page.evaluate(async () => (await import('/src/menu/widgets.ts'))
+      .takeMenuTaps().handlerMs));
   }
   if (process.env.PROFILE) {
     // (where the time goes: the top functions by self time over five presses)
