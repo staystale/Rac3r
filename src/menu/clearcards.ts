@@ -376,6 +376,8 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   addMoneyRows(box, info);
   // (?raceadvice: the advice is rows at the foot of the car's own box)
   if (info.advice && FIX.raceadvice) addAdviceFacts(box, info.advice);
+  // (?carflick: the stepping row takes the CHANGE CAR button's room: the card closes up the same)
+  if (info.change?.flick) tightenForAdvice(panel);
 }
 
 /**
