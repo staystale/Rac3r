@@ -7,7 +7,7 @@
 import { addElement, addButton } from './widgets.ts';
 import { addStrip, ensureHubStyle, pounds, stripHeight } from './storystrip.ts';
 import { followView } from './homecartaps.ts';
-import { captionOf, holdsText } from '../story/homes.ts';
+import { captionOf, roomLines } from '../story/homes.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
 import { buyHome, buyHomeOnMortgage, homeBuyWhy, homeMortgageWhy, homeOfSave, saleOf }
   from '../story/homebuy.ts';
@@ -118,7 +118,7 @@ export function showHomeView(menu: Menu, home: Home, ways: ViewWays): void {
   addInfo(box, home.name, [[pounds(home.price), 'REP ' + home.rep],
     ...(home.deposit > 0 && home.id !== homeOfSave(save).id
       ? [['OR A MORTGAGE', pounds(home.deposit) + ' NOW', true] as [string, string, boolean]] : []),
-    [holdsText(home), '']]);
+    ...roomLines(home).map((line): [string, string] => [line, ''])]);
   const buy = () => (home.id === 'carstle' ? showTrackPick(menu, home, ways,
     () => showHomeView(menu, home, ways)) : showBuySheet(menu, home, ways));
   addButton(menu, box, 'BUY', buy, 'go big', !!why, why ?? '');
@@ -137,7 +137,7 @@ function showBuySheet(menu: Menu, home: Home, ways: ViewWays): void {
   addInfo(box, 'BUY THE ' + home.name, [...saleRows(save), ['PRICE', pounds(home.price)],
     ['YOU HAVE', pounds(save.money)],
     ...(fullWhy ? [] : [['AFTER PAYING', pounds(left)] as [string, string]]),
-    [holdsText(home), '']]);
+    ...roomLines(home).map((line): [string, string] => [line, ''])]);
   const done = (buy: (target: typeof save, bought: typeof home) => string | null) => () => {
     if (buy(storyStore().save!, home)) return;
     autoSave();
