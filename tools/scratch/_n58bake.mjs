@@ -69,32 +69,30 @@ function compare(one, two) {
     + `${big} by more than 2, biggest step ${most}`;
 }
 
-const baked = await open(''), live = await open('&skip=parkedbake');
 const tag = `${OUT}${HOME}-${COUNT}${NIGHT ? '-night' : ''}`;
-const shot = async (side, name) => {
-  const path = `${tag}-${name}-${side}.png`;
-  await (side === 'baked' ? baked : live).page.screenshot({ path });
-  return path;
-};
-const settled = [await shot('baked', 'settled'), await shot('live', 'settled')];
-console.log(HOME, COUNT, NIGHT ? 'night' : 'day', 'settled, baked against live:',
-  compare(settled[0], settled[1]));
-// a car woken and moved in each: it must leave the layer in the same frame
-for (const side of [baked, live]) {
-  await side.page.evaluate(() => {
+const errors = [];
+// (one page at a time: two busy hubs at once starve each other on a shared machine)
+for (const [side, extra] of [['baked', ''], ['live', '&skip=parkedbake']]) {
+  const opened = await open(extra);
+  await opened.page.screenshot({ path: `${tag}-settled-${side}.png` });
+  // (a car woken and moved: it must leave the layer in the same frame)
+  await opened.page.evaluate(() => {
     const rows = window.__game.traffic.parked.filter((row) => row.isHome);
     const row = rows[Math.min(rows.length - 1, 12)];
     row.car.x += 3.2;
     row.car.heading += 0.3;
   });
-  await side.page.waitForTimeout(1500);
+  await opened.page.waitForTimeout(1500);
+  await opened.page.screenshot({ path: `${tag}-moved-${side}.png` });
+  errors.push(...opened.errors);
+  await opened.context.close();
 }
-const moved = [await shot('baked', 'moved'), await shot('live', 'moved')];
-console.log(HOME, COUNT, 'one car moved, baked against live:', compare(moved[0], moved[1]));
-writeFileSync(`${tag}-errors.txt`, [...baked.errors, ...live.errors].join('\n'));
-console.log('page errors:', baked.errors.length + live.errors.length);
-await baked.context.close();
-await live.context.close();
+console.log(HOME, COUNT, NIGHT ? 'night' : 'day', 'settled, baked against live:',
+  compare(`${tag}-settled-baked.png`, `${tag}-settled-live.png`));
+console.log(HOME, COUNT, 'one car moved, baked against live:',
+  compare(`${tag}-moved-baked.png`, `${tag}-moved-live.png`));
+writeFileSync(`${tag}-errors.txt`, errors.join('\n'));
+console.log('page errors:', errors.length);
 await browser.close();
 server.stop?.();
 process.exit(0);
