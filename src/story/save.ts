@@ -19,6 +19,8 @@ import { readRep } from './repfloor.ts';
 import { CARSTLE, CARSTLE_TRACKS, LADDER } from './homes.ts';
 import { toCarstleBest } from './carstlebest.ts';
 import type { CarstleBest } from './carstlebest.ts';
+import { toCardsTold } from './cardssave.ts';
+import type { CardsTold } from './cardssave.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -144,6 +146,8 @@ export interface StorySave {
   // unlocked: the highest rep and the licences it was told at (story/newevents.ts)
   opened?: string[];
   told?: Told;
+  // ?owncards: the homes and sponsor offers their own cards have told (story/owncards.ts)
+  cards?: CardsTold;
   warmer?: number;   // ?tyrewarmer: the tyre warmer bought, and the heat it is set to, C
   repBy?: Record<string, number>;   // ?tyrewarmer: the rep earned by kind of event (repbykind.ts)
 }
@@ -594,13 +598,14 @@ export function sanitise(raw: unknown): StorySave | null {
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
   Pick<StorySave, 'street' | 'deals' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'
   | 'opened'
-  | 'told' | 'challenges' | 'warmer' | 'repBy'> {
+  | 'told' | 'cards' | 'challenges' | 'warmer' | 'repBy'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const challenges = toChallenges(data.challenges), deals = toDeals(data.deals);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
     ...newEventsFields(data), ...warmerFields(data),
+    ...(toCardsTold(data.cards) ? { cards: toCardsTold(data.cards) } : {}),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
     ...(challenges ? { challenges } : {}), ...(deals ? { deals } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };

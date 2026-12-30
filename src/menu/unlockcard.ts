@@ -14,6 +14,7 @@ import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { takeMilestone } from '../story/milestones.ts';
 import { takeUnlocks, wordsOfUnlocks } from '../story/newevents.ts';
+import { ensureCards } from '../story/owncards.ts';
 import { showLicenceSub } from './licencehub.ts';
 import { showEvents, showLicences, showMore } from './storyscreens.ts';
 import type { UnlockWords } from '../story/newevents.ts';
@@ -21,7 +22,7 @@ import type { HomeWays } from './storyscreens.ts';
 import type { Menu } from '../menu.ts';
 
 // the confetti by size, as the trophy card's (trophypresent.ts) third, second and first place
-const CONFETTI: Record<UnlockWords['size'], ConfettiSize> = {
+export const CONFETTI: Record<UnlockWords['size'], ConfettiSize> = {
   small: { pieces: 45, flyMs: 1500, launchMs: 400, fromTop: true, grain: 1.8 },
   middle: { pieces: 120, flyMs: 1500, launchMs: 900, fromTop: true, grain: 1.8 },
   big: { pieces: 220, flyMs: 1500, launchMs: 1500, fromTop: true, grain: 1.8 } };
@@ -38,9 +39,10 @@ const STEP_LINE = `color:${MENU_COL.gold};padding-bottom:12px;margin-bottom:14px
  * Sets the headline's look: blue, big, its figures as tall as its letters.
  * @param title the headline's element
  * @param words its words
+ * @param size the headline's size, px
  */
-function styleHeadline(title: HTMLElement, words: string): void {
-  title.style.cssText = 'font-size:' + HEADLINE_PX + 'px;line-height:' + Math.round(HEADLINE_PX
+export function styleHeadline(title: HTMLElement, words: string, size = HEADLINE_PX): void {
+  title.style.cssText = 'font-size:' + size + 'px;line-height:' + Math.round(size
     * 1.25) + 'px;color:' + MENU_COL.good;
   title.textContent = '';
   for (const part of words.split(/(\d+)/).filter((each) => each)) {
@@ -55,16 +57,20 @@ function styleHeadline(title: HTMLElement, words: string): void {
  * Tells what has unlocked, once, over the screen now shown.
  * @param menu the menu context, its screen already shown
  * @param ways where SHOW ME goes
+ * @param later (?owncards) what LATER does after it puts the card away: the next card
  * @returns a card was shown (a rep warning waits for the next screen)
  */
-export function showUnlocks(menu: Menu, ways: HomeWays): boolean {
+export function showUnlocks(menu: Menu, ways: HomeWays, later?: () => void): boolean {
   const save = FIX.newevents ? storyStore().save : null;
   if (!save) return false;
-  const fresh = takeUnlocks(save);
+  // (?owncards: a home has its own card, and the lists start before this card tells the rep)
+  ensureCards(save);
+  const taken = takeUnlocks(save);
+  const fresh = FIX.owncards ? taken.filter((each) => each.kind !== 'home') : taken;
   const step = FIX.milestones ? takeMilestone(save, FIX.repgrid) : null;
   autoSave();
   if (!fresh.length && !step) return false;
-  openUnlockCard(menu, ways, wordsOfUnlocks(fresh, step));
+  openUnlockCard(menu, ways, wordsOfUnlocks(fresh, step), later);
   return true;
 }
 
@@ -73,8 +79,10 @@ export function showUnlocks(menu: Menu, ways: HomeWays): boolean {
  * @param menu the menu context
  * @param ways where SHOW ME goes
  * @param words what the card says (story/newevents.ts wordsOfUnlocks)
+ * @param later what LATER does after the card is put away
  */
-export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords): void {
+export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords,
+  later?: () => void): void {
   const { layer, card } = openCard(menu, words.title, words.lines);
   const title = card.querySelector('h2');
   if (title) styleHeadline(title, words.title);
@@ -89,7 +97,10 @@ export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords): 
     layer.remove();
     goes[words.goes]();
   }, 'go');
-  addButton(menu, card, 'LATER', () => layer.remove());
+  addButton(menu, card, 'LATER', () => {
+    layer.remove();
+    later?.();
+  });
   burst(new Run(1), layer, { x: innerWidth / 2, y: innerHeight * 0.4 },
     [MENU_COL.good, MENU_COL.title, MENU_COL.fg, '#bff4ff'], CONFETTI[words.size]);
   sfx('upgrade');

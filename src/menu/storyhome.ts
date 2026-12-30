@@ -10,6 +10,7 @@ import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
 import { whenShown } from '../game/loading.ts';
 import { showUnlocks } from './unlockcard.ts';
+import { showOwnCards } from './owncards.ts';
 import { showCareerOver, showRepWarning } from './repcards.ts';
 import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
@@ -137,7 +138,13 @@ function tellNews(menu: Menu): void {
     showRepWarning(menu);
     return;
   }
-  if (FIX.newevents && showUnlocks(menu, ways(menu))) return;
+  // (?owncards: the events card, then the home, then the sponsors, one after another)
+  const way = ways(menu), rest = (): void => showRepWarning(menu);
+  const next = (): void => {
+    if (!showOwnCards(menu, way, rest)) rest();
+  };
+  if (FIX.newevents && showUnlocks(menu, way, FIX.owncards ? next : undefined)) return;
+  if (FIX.owncards && showOwnCards(menu, way, rest)) return;
   showMilestone(menu);
   showRepWarning(menu);
 }
