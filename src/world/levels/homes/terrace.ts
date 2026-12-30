@@ -37,7 +37,7 @@ const ROW_B_TAIL = FIX.homestreets ? -14.2 : -8;
 // ?homestreets: the rows run in front of the east houses and the shop, and on the grass in front
 // of the pub west of the tyre stacks (x from, x to, m)
 const EAST_ROW: [number, number] = [MINE_X + 3.3, 33];
-const WEST_ROW: [number, number] = [-34, -21.5];
+const WEST_ROW: [number, number] = [-40, -21.5];
 // m: the forecourt's paving runs on east to the end of the east row
 const PAVED_MORE_M = FIX.homestreets ? EAST_ROW[1] - 28.2 : 0;
 // the front wall's line, and the tyre stacks behind it: first against the wall either side of YOUR
@@ -132,8 +132,9 @@ function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: ROW_A_TAIL - 2.4,
     heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward', lot: 'street', carId });
   const [near, far] = FIX.homestreets ? [36, 39.5] : [33.5, 37];
-  return [car(near, 'toyoter-corolla'), car(far, 'seat-ibiza'), car(-39.5, 'pugoat-306est'),
-    car(-43, 'fjord-fiestah')];
+  const [west, farWest] = FIX.homestreets ? [-47, -50.4] : [-39.5, -43];
+  return [car(near, 'toyoter-corolla'), car(far, 'seat-ibiza'), car(west, 'pugoat-306est'),
+    car(farWest, 'fjord-fiestah')];
 }
 
 /** @returns the front wall and the fences between the back yards */
@@ -186,7 +187,7 @@ function frontYard(): Yard {
  * @returns the yard
  */
 function gardenYard(): Yard {
-  const row = (tailY: number, [x0, x1]: [number, number]) => ({ tailY, x0, x1 });
+  const row = (tailY: number, span: [number, number]) => ({ tailY, x0: span[0], x1: span[1] });
   return { eastX: 0, westX: 0, rearY: ROW_A_TAIL, rowDeepM: 0, rows: 2, keepOut: [],
     slotM: SLOT_M, calm: 0.4, spread: { centreX: MINE_X, rows: [
       row(ROW_A_TAIL, EAST_ROW), row(ROW_B_TAIL, EAST_ROW), row(ROW_A_TAIL, WEST_ROW),

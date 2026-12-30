@@ -141,7 +141,7 @@ export function learnerBody(ctx: TrafficCtx, data: Learners,
     }
     return item;
   };
-  const carId = pick(data.carIds, (id) => avoid!.carIds.includes(id));
+  const carId = pick(data.carIds, (name) => avoid!.carIds.includes(name));
   const car = roadCar(carId);
   const paint = pick(PAINTS, (one) => avoid!.paints.includes(one[0]));
   const own = data.paintOf?.[carId];

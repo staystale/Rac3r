@@ -41,8 +41,9 @@ const TURN_POINTS = 24;
 function turnLanes(scene: HomeScene, endX: number): Lane[] {
   const { fromX, y, widthM, turn } = scene.exit;
   const { x: middleX, radiusM } = turn!;
-  const straight = (from: number, to: number): Lane => ({ width: widthM, surface: SURFACES.tarmac,
-    pts: FIX.flyfields ? [[from, y], [to, y]] : lineSteps([from, y], [to, y], 2) });
+  const straight = (startX: number, stopX: number): Lane => ({ width: widthM,
+    surface: SURFACES.tarmac, pts: FIX.flyfields ? [[startX, y], [stopX, y]]
+      : lineSteps([startX, y], [stopX, y], 2) });
   const circle: Point[] = Array.from({ length: TURN_POINTS }, (unused, i): Point => [
     middleX + radiusM * Math.cos(Math.PI + (i * 2 * Math.PI) / TURN_POINTS),
     y + radiusM * Math.sin(Math.PI + (i * 2 * Math.PI) / TURN_POINTS)]);

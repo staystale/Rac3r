@@ -14,7 +14,7 @@ import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import { isResting } from './roamRest.ts';
 import { hasJustLeft, renewCar } from './roamFresh.ts';
-import { isGoingIn, visitGoal } from './roamVisit.ts';
+import { mayParkFrom, visitGoal } from './roamVisit.ts';
 import { stepCop } from './roamCop.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
@@ -185,6 +185,20 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
 }
 
 /**
+ * The place a leg passes through: a cul-de-sac's visit goes between its two places, any other
+ * road a random one.
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @param from the node the leg starts at
+ * @returns the node
+ */
+function passGoal(world: RoamWorld, roamCar: RoamCar, from: number): number {
+  const visit = world.level.learners?.visit;
+  return visit ? visitGoal(world.graph, visit, from)
+    : randomNode(world.graph, world.draw, roamCar.car, world.stats.passes);
+}
+
+/**
  * Where a leg goes: the node a bay's road meets the graph at (a bay picked, when the draw says
  * so and one is free and reachable), else a place to pass through.
  * @param world the roaming traffic
@@ -195,9 +209,8 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
  */
 function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], from: number):
   { goal: number; isPark: boolean } {
-  const visit = world.level.learners?.visit;
   // (a cul-de-sac's visitor parks only on its way in: ai/roamVisit.ts)
-  const wantsBay = (!visit || isGoingIn(world.graph, visit, from))
+  const wantsBay = mayParkFrom(world.graph, world.level.learners?.visit, from)
     && world.draw() < (world.level.learners?.parkShare ?? 0)
     && world.clock >= world.planAt && mayPlan(world);
   if (wantsBay) world.planAt = world.clock + PLAN_GAP_S;
@@ -207,8 +220,7 @@ function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], fr
       { cars: cars as unknown as AiCar[] } as never) : null;
   if (wantsBay && !pick) world.stats.noBay++;
   if (!pick) {
-    return { goal: visit ? visitGoal(world.graph, visit, from)
-      : randomNode(world.graph, world.draw, roamCar.car, world.stats.passes), isPark: false };
+    return { goal: passGoal(world, roamCar, from), isPark: false };
   }
   const keep = keepRoadTo(world.graph, pick.road);
   return { goal: nearestNode(world.graph, pick.road[keep - 2], pick.road[keep - 1]),
