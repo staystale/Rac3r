@@ -18,7 +18,7 @@ import { openCorners } from "./wideLine.ts";
 import { linkedOffsets } from "./linkedLine.ts";
 import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
-import { groundAt, layersAt } from "../world/wear.ts";
+import { groundAt, groundSurfaceOnly, layersAt } from "../world/wear.ts";
 import { tyreGripOn } from "../physics/tyres.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
@@ -28,6 +28,7 @@ import { querySubtrack } from "../world/tyrewall.ts";
 import { hairpinLimits, coneLimits, wallLimits, looseLimits, isLoose } from "./lineLimits.ts";
 import type { LineCtx } from "./lineLimits.ts";
 import { GRAVITY } from "../cars.ts";
+import type { Surface } from "../world/types.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { brakeReach } from "./planBrake.ts";
 import { tipCapOf } from "./tipplan.ts";
@@ -84,7 +85,16 @@ const MU_SMOOTH = 20;
  * @returns mu
  */
 function lineMu(x: number, y: number): number {
-  const surface = groundAt(x, y).surface, grip = (surface && surface.mu) || 1;
+  return surfaceLineMu(groundAt(x, y).surface);
+}
+
+/**
+ * lineMu for a surface already read.
+ * @param surface the ground's surface at the point
+ * @returns mu
+ */
+function surfaceLineMu(surface: Surface | undefined): number {
+  const grip = (surface && surface.mu) || 1;
   if (!surface || surface.id !== 'puddle' || !surface.under) return grip;
   return dampSurface(surfaceById(surface.under), WEATHER.wetness).mu || 1;
 }
@@ -539,18 +549,43 @@ export function carGrip(spec: AiCar["spec"]) {
 const groundEpoch = () => WEATHER.epoch * 1e6 + coverEpoch();
 
 /**
+ * Whether the ground along a path is what its plans were made on: the same surface at every point
+ * and the same wetness (a patch of mud drying off the line moves the epoch too).
+ * @param path the path, read before
+ * @returns true when its plans still hold
+ */
+function isGroundSame(path: Path): boolean {
+  const { surfaces, pts } = path;
+  return !!surfaces && path.wetnessRead === WEATHER.wetness
+    && pts.every((point, place) => surfaces[place] === groundSurfaceOnly(point.x, point.y));
+}
+
+/**
  * The track got wetter or drier by a step (weather.ts): the path's grip is read again from the
  * ground (damp surfaces, the dry line) and every car's speed plan is made again from it, so the AI
  * brakes for the grip that is there.
  * @param path the path (changed in place)
  */
 function regripPath(path: Path) {
-  for (const point of path.pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
+  if (path.muPlan && isGroundSame(path)) {
+    path.wetEpoch = groundEpoch();
+    return;
+  }
+  // (the ground read ONCE per point: the grip, the patches' bare road and the braking grip
+  // share it; the bare road's own surface never changes, so it is kept)
+  const surfaces = path.surfaces ??= new Array<Surface | undefined>(path.n);
+  path.pts.forEach((point, place) => {
+    const surface = surfaces[place] = groundSurfaceOnly(point.x, point.y);
+    point.mu = surfaceLineMu(surface) * (point.edge ?? 1);
+  });
   path.prof = {};
   path.wetEpoch = groundEpoch();
+  path.wetnessRead = WEATHER.wetness;
   path.muPlan ??= new Float64Array(path.n);
-  planPatches(path.pts, path.closed, path.sp, path.muPlan);
-  if (FIX.wideline && path.closed && !debugValue("WNOBRAKE")) path.brakeK = brakeKOf(path);
+  path.bareSurfaces ??= path.pts.map((point) => surfaceById(layersAt(point.x, point.y).base));
+  planPatches(path.pts, path.closed, path.sp, path.muPlan, path.bareSurfaces);
+  if (FIX.wideline && path.closed && !debugValue("WNOBRAKE"))
+    path.brakeK = brakeKOf(path, surfaces);
 }
 
 /**
@@ -559,12 +594,13 @@ function regripPath(path: Path) {
  * full-brake decel on a level's ground is its lab decel x mu x longK (gravel: 8.35 m/s2 real,
  * 4.5 planned from mu alone).
  * @param path the path
+ * @param surfaces the ground's surface at each point
  * @returns longK per point
  */
-function brakeKOf(path: Path): Float64Array {
+function brakeKOf(path: Path, surfaces: (Surface | undefined)[]): Float64Array {
   const out = new Float64Array(path.n);
   for (let i = 0; i < path.n; i++) {
-    out[i] = groundAt(path.pts[i].x, path.pts[i].y).surface?.longK || 1;
+    out[i] = surfaces[i]?.longK || 1;
   }
   return out;
 }
@@ -612,14 +648,14 @@ export function planGrips(spec: AiCar["spec"], kBo: number | undefined, paceK: n
  * the fitted tyre gives on the ground at that point (physics/tyres.ts tyreGripOn: its own number
  * for the surface, the wet number as the ground is wet). The measured stock grip (carstats) is of
  * the stock tyre, which counts 1 everywhere, so the ratio is the tyre's own factor.
- * @param path the path (muPlan made)
+ * @param path the path (muPlan made, its surfaces read)
  * @param tyre the fitted tyre
  * @returns the grip per point
  */
 function tyreGrips(path: Path, tyre: Parameters<typeof tyreGripOn>[0]): Float64Array {
   const grips = new Float64Array(path.n);
   for (let i = 0; i < path.n; i++) {
-    const point = path.pts[i], surface = groundAt(point.x, point.y).surface;
+    const surface = path.surfaces![i];
     grips[i] = path.muPlan![i] * (surface ? tyreGripOn(tyre, surface) : 1);
   }
   return grips;

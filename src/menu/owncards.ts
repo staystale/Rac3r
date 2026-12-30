@@ -20,7 +20,7 @@ import { homeTitle, offerTitle, takeGuides, takeHomes, takeOffers } from '../sto
 import type { Guide } from '../story/guides.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
-import { hasTrack, roomText } from '../story/homes.ts';
+import { hasTrack, roomLines } from '../story/homes.ts';
 import type { Home } from '../story/homes.ts';
 import type { Offer } from '../story/dealoffers.ts';
 import type { StorySave } from '../story/save.ts';
@@ -101,7 +101,7 @@ function addHomeLines(card: HTMLElement, homes: Home[]): void {
     const room = addElement(card, 'div', '');
     room.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;'
       + 'line-height:16px;text-align:left;color:' + MENU_COL.dim;
-    addElement(room, 'span', roomText(home));
+    addElement(room, 'span', roomLines(home).join(' · '));
     addElement(room, 'span', pounds(home.deposit) + ' DEPOSIT').style.color = MENU_COL.gold;
   }
 }

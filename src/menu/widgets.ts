@@ -4,6 +4,7 @@ import { PRESS_BLINK_MS } from './pixelstyle.ts';
 import { sfx } from '../audiosfx.ts';
 import { pressShort } from './shortbutton.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { noteTapTime } from '../ui/slowtaps.ts';
 
 // MENU TAPS for the phone report (?report=1, game/loop.ts): taps a new screen ignored (inside its
 // GHOST_MS window) and the slowest button handler, since the last frame took them
@@ -109,7 +110,9 @@ export function addButton(menu: MenuCtx, parent: HTMLElement, label: string, onC
     const act = () => {
       const actAt = performance.now();
       onClick();
-      menuTaps.handlerMs = Math.max(menuTaps.handlerMs, performance.now() - actAt);
+      const took = performance.now() - actAt;
+      menuTaps.handlerMs = Math.max(menuTaps.handlerMs, took);
+      noteTapTime(label, took);
     };
     // the press shows - electric blue, two blinks - then the button acts (owner 11-03)
     if (button.classList.contains('hit')) return;

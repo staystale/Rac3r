@@ -66,7 +66,7 @@ export interface Care { back: number; aware: number }
 const NONE: Care = { back: 0, aware: 0 };
 
 /** Where the opening's real corners end, m from the grid. */
-interface Window { oneEnd: number; twoEnd: number }
+interface Window { oneEnd: number; twoEnd: number; threeEnd: number }
 
 /**
  * How far the road turns along a run of the line, rad (every step's turn counted).
@@ -91,7 +91,7 @@ function turnOf(line: Drv['line'], start: number, end: number): number {
  * @param gridIndex the path index it starts from
  * @returns the window
  */
-function windowOf(drv: Drv, gridIndex: number): Window {
+export function windowOf(drv: Drv, gridIndex: number): Window {
   const { line } = drv, size = line.n, spacing = line.sp;
   const ahead = (index: number) => ((index - gridIndex + size) % size) * spacing;
   const runs: { begin: number; finish: number; turn: number }[] = [];
@@ -115,7 +115,8 @@ function windowOf(drv: Drv, gridIndex: number): Window {
   }
   groups.splice(0, groups.length, ...groups.filter((group) => group.turn >= MIN_TURN_RAD));
   const oneEnd = groups.length ? groups[0].finish + EXIT_M : 150;
-  return { oneEnd, twoEnd: groups.length > 1 ? groups[1].finish + EXIT_M : oneEnd + 150 };
+  const twoEnd = groups.length > 1 ? groups[1].finish + EXIT_M : oneEnd + 150;
+  return { oneEnd, twoEnd, threeEnd: groups.length > 2 ? groups[2].finish + EXIT_M : twoEnd + 150 };
 }
 
 /**
@@ -124,7 +125,7 @@ function windowOf(drv: Drv, gridIndex: number): Window {
  * @param others the other cars
  * @returns 0..1
  */
-function packOf(car: AiCar, others: AiCar[]): number {
+export function packOf(car: AiCar, others: AiCar[]): number {
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let count = 0;
   for (const other of others) {
@@ -236,7 +237,7 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], dt: number): Car
     * Math.min(1, dt / PACK_SMOOTH_S);
   state.fcPack = pack;
   // (each driver its own: the same place and the same pack still lift a little differently)
-  const own = 0.8 + 0.4 * (((traits.seed * 2654435761) >>> 0) % 1000) / 1000;
+  const own = ownOf(traits);
   const scale = share * own * (CLEAR_SHARE + (1 - CLEAR_SHARE) * pack);
   // (a driver that seeks gaps backs off less, a clean one more: its aggression as it is)
   const back = (traits.careBack ?? 0) * scale * Math.max(0.5, 1.25 - 0.5 * traits.aggression);
@@ -246,11 +247,29 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], dt: number): Car
   return { back, aware };
 }
 
-/** The backing off a driver does now, 0 when off or ended (read by the traffic and racecraft). */
-export const backOf = (state: { fcBack?: number }): number => state.fcBack ?? 0;
+/** The state fields the backing off reads. */
+type BackState = { fcBack?: number; ocBack?: number };
+
+/**
+ * A driver's own factor, 0.8 to 1.2 (the same place and pack still make drivers lift a little
+ * differently, so no queue moves as one).
+ * @param traits the driver's traits (seed)
+ * @returns the factor
+ */
+export const ownOf = (traits: { seed: number }): number => 0.8 + 0.4
+  * (((traits.seed * 2654435761) >>> 0) % 1000) / 1000;
+
+/** The backing off a driver does now, 0 when off or ended (read by the traffic and racecraft);
+ * ?opencare's own care counts too (ai/openCare.ts). */
+export const backOf = (state: BackState): number => Math.max(
+  state.fcBack ?? 0, state.ocBack ?? 0);
+
+/** The first corner care's own backing off: what stops a dive (?opencare gaps the lane instead). */
+export const diveBackOf = (state: { fcBack?: number }): number => state.fcBack ?? 0;
 
 /** The awareness a driver has now, 0 when off or ended. */
-export const awareOf = (state: { fcAware?: number }): number => state.fcAware ?? 0;
+export const awareOf = (state: { fcAware?: number; ocAware?: number }): number => Math.max(
+  state.fcAware ?? 0, state.ocAware ?? 0);
 
 // at full backing off: m more room beside, m more room across that counts a car as in my way, the
 // share more gap kept behind a car; at full awareness the share more of the way ahead that is read
@@ -263,17 +282,18 @@ const CARE_SIDE_M = 0.5, CARE_CLEAR_M = 0.4, CARE_GAP = 0.5, CARE_LOOK = 0.4;
  * @param startGap the start's extra room, m
  * @returns m
  */
-export const careSide = (state: { fcBack?: number }, startK: number, startGap: number): number =>
+export const careSide = (state: BackState, startK: number, startGap: number): number =>
   startGap * (Math.max(startK, backOf(state)) - startK) + CARE_SIDE_M * backOf(state);
 
 /** The room across, m, that counts a car as in my way, more while backing off. */
-export const careClear = (state: { fcBack?: number }): number => CARE_CLEAR_M * backOf(state);
+export const careClear = (state: BackState): number => CARE_CLEAR_M * backOf(state);
 
 /** The factor on the gap kept behind a car, more than 1 while backing off. */
-export const careGap = (state: { fcBack?: number }): number => 1 + CARE_GAP * backOf(state);
+export const careGap = (state: BackState): number => 1 + CARE_GAP * backOf(state);
 
 /** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
-export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
+export const careLook = (state: { fcAware?: number; ocAware?: number }): number => 1
+  + CARE_LOOK * awareOf(state);
 
 // THE GAP TEST OF AN ATTACK: the margin kept beside a car it passes, m, for the best driver and the
 // weakest (an expert takes a tight gap, a weak one wants room), the s ahead a car moving over is
@@ -281,7 +301,8 @@ export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK *
 const GAP_MARGIN_BEST = 0.25, GAP_MARGIN_WEAK = 1.5, MOVE_OVER_S = 0.7, SAME_CAR_M = 0.6;
 
 /** Whether the gap test is on: ?gaptest, before corner 2's exit (with or without the care). */
-export const gapTestOn = (state: { fcGap?: boolean }): boolean => FIX.gaptest && !!state.fcGap;
+export const gapTestOn = (state: { fcGap?: boolean; ocOn?: boolean }): boolean => (
+  FIX.gaptest && !!state.fcGap) || (FIX.opencare && FIX.firstcorner && !!state.ocOn);
 
 /**
  * Whether the lane an attack would take is free: no car seen in it from a car length behind me to
@@ -299,7 +320,9 @@ export function laneFree(drv: Drv, car: AiCar, seen: SeenCar[] | undefined,
   if (!seen) return true;
   const skill = Math.max(0, Math.min(1, drv.traits.skill));
   const half = car.spec.wid / 2;
-  const margin = GAP_MARGIN_WEAK + (GAP_MARGIN_BEST - GAP_MARGIN_WEAK) * skill;
+  // (?opencare: a dirty driver accepts a smaller gap, a clean one waits for more)
+  const style = FIX.opencare ? Math.max(0.5, 1.3 - 0.6 * drv.traits.aggression) : 1;
+  const margin = (GAP_MARGIN_WEAK + (GAP_MARGIN_BEST - GAP_MARGIN_WEAK) * skill) * style;
   for (const other of seen) {
     if (Math.abs(other.fwd - lead.f) < SAME_CAR_M && Math.abs(other.lat - lead.oc) < SAME_CAR_M) {
       continue;

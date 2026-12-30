@@ -1,4 +1,5 @@
-// _setuprows.mjs <out.png> - the Test race setup with VS AI on, the whole panel (upright phone)
+// _setuprows.mjs <out.png> - the Test race setup with VS AI on, the whole panel (upright phone); then
+// the TYRE WARMER row on each choice: the tyres of your car and of the rivals as the race is laid out
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
@@ -23,6 +24,38 @@ for (const words of ['TEST MODE', 'CIRCUITS', 'CASTLE KUM', 'VS AI']) {
   await page.waitForTimeout(1500);
 }
 await page.screenshot({ path: process.argv[2] || 'setuprows.png' });
+for (const words of ['OFF', 'COOL30', 'WARM60', 'HOT90']) {
+  await page.evaluate((text) => {
+    const hit = [...document.querySelectorAll('button')].filter((button) => button.offsetParent
+      && button.textContent.toUpperCase().replace('°', '') === text).at(-1);
+    hit?.scrollIntoView({ block: 'center' });
+    hit?.click();
+  }, words);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: (process.argv[2] || 'setuprows.png').replace('.png', `-${words}.png`) });
+  // (the page's own LAUNCH: the choice must reach the race it starts)
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((button) =>
+    button.offsetParent && button.textContent.startsWith('LAUNCH'))?.click());
+  await page.waitForFunction('window.__game.ai.length > 0', null, { timeout: 120000 }).catch(() => {});
+  const heats = await page.evaluate(() => {
+    const read = (car) => Math.round(car?.tyreT?.[0] ?? -99), { car, ai } = window.__game;
+    return { you: read(car), rivals: ai.map((each) => read(each.car)) };
+  });
+  console.log('HEATS', words, JSON.stringify(heats));
+  if (words !== 'HOT90') {
+    await page.goto(page.url());
+    await page.waitForFunction('window.__game && window.__game.level');
+    await page.waitForTimeout(3000);
+    await page.locator('button.tapbtn').first().click({ force: true, noWaitAfter: true })
+      .catch(() => {});
+    await page.waitForTimeout(3000);
+    for (const next of ['TEST MODE', 'CIRCUITS', 'CASTLE KUM', 'VS AI']) {
+      await page.evaluate((text) => [...document.querySelectorAll('button')].find((button) =>
+        button.offsetParent && button.textContent.toUpperCase().includes(text))?.click(), next);
+      await page.waitForTimeout(1500);
+    }
+  }
+}
 await browser.close();
 server.stop?.();
 process.exit(0);
