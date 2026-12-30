@@ -778,4 +778,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'Experts still take a gap that fits. From corner 2 it is racing.',
     wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
       + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
+  { id: 'raceadvice', added: '2026-12-30', name: 'Advice above START (?raceadvice=1)',
+    where: 'Story link + &clearcards=1&onecard=1&statlimits=1&raceadvice=1: any pre-race card',
+    try: 'Up to three lines above START: red WRONG TYRES with the weather symbol, red OVER LIMIT '
+      + 'with each part and how many levels to take off, gold CAN UPGRADE with each part that has '
+      + 'room. Is it clear, short and one row each? Does it ever feel like nagging?',
+    wrong: 'A line that wraps or hides START, a part named twice, room told past what the event '
+      + 'allows, advice that blocks START, the same thing said twice on the card.' },
 ];

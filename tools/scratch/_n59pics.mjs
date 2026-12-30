@@ -1,0 +1,136 @@
+// _n59pics.mjs - the ?raceadvice pictures and fit measures on the circuit event card: a stock-built
+// Coarsa in an event with limits, in cases built from limitsOf (nothing, tyres, over in two parts,
+// room in two parts, all three, four over, four room), at 440x746 and 844x390 (2x). Each case sets
+// the game clock to an hour whose forecast makes the tyres wrong (or not). Measures the pane
+// height, START / TYRES / UPGRADES / BACK / MORE INFO in view, and each advice row's width.
+// CHECK_PORT=8191 OUT=C:/path ONLY=tyres,over node tools/scratch/_n59pics.mjs
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const OUT = process.env.OUT || 'n59out';
+mkdirSync(OUT, { recursive: true });
+const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
+  .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend',
+  'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin']
+  .filter((name, index, list) => list.indexOf(name) === index);
+for (const name of SW) process.env[name.toUpperCase()] = '1';
+const CAR = process.env.CAR || 'coarsa-c', EVENT = process.env.EVENT || 'bumper-to-bumper';
+const E = await import('../../src/story/events.ts');
+const { stockLevels } = await import('../../src/carlevels.ts');
+const { limitsOf } = await import('../../src/story/carlimits.ts');
+const { forecastRounds } = await import('../../src/story/forecast.ts');
+const { climateOf } = await import('../../src/world/clock.ts');
+const { LEVELS } = await import('../../src/world/levels/index.ts');
+const { eventAdviceOf } = await import('../../src/menu/raceadvice.ts');
+const event = E.EVENTS.find((each) => each.id === EVENT);
+const climate = climateOf(LEVELS.find((each) => each.id === event.venues[0]));
+const forecastAt = (hour) => forecastRounds({ eventId: event.id, seriesSeason: 1,
+  nowS: hour * 3600 + 600, climates: [climate], firstRound: 0 })[0];
+// the first game hour (from day 9) whose forecast is rain at 60 % or more, and one that is dry
+const START_H = 9 * 24;
+let rainHour = 0, dryHour = 0;
+for (let hour = START_H; hour < START_H + 24 * 60 && !(rainHour && dryHour); hour++) {
+  const next = forecastAt(hour);
+  if (!rainHour && next?.kind === 'rain' && next.pct >= 60) rainHour = hour;
+  if (!dryHour && !next?.kind && next?.pct >= 60) dryHour = hour;
+}
+console.log('rain hour', rainHour, forecastAt(rainHour), 'dry hour', dryHour, forecastAt(dryHour));
+const stock = stockLevels(CAR);
+// maxed: every part taken up as far as the event allows
+let maxed = { ...stock };
+for (let pass = 0; pass < 12; pass++) {
+  const limits = limitsOf(event, CAR, maxed);
+  for (const stat of E.LIMIT_STATS) maxed[stat] += limits?.more[stat] ?? 0;
+}
+const lift = (levels, change) => Object.fromEntries(Object.entries(levels).map(([stat, level]) =>
+  [stat, Math.max(1, Math.min(10, level + (change[stat] ?? 0)))]));
+const CASES = {
+  none: { levels: maxed, tyre: 'all-season', hour: dryHour },
+  tyres: { levels: maxed, tyre: 'yk-asport', hour: rainHour },
+  tyresdamp: { levels: maxed, tyre: 'yk-damp', hour: dryHour },
+  over: { levels: lift(maxed, { engine: 2, suspension: 1 }), tyre: 'all-season', hour: dryHour },
+  room: { levels: lift(maxed, { engine: -2, body: -1 }), tyre: 'all-season', hour: dryHour },
+  all: { levels: lift(maxed, { engine: -2, body: -1, suspension: 1 }), tyre: 'yk-asport',
+    hour: rainHour },
+  fourover: { levels: lift(maxed, { engine: 1, body: 1, suspension: 1, drivetrain: 1 }),
+    tyre: 'all-season', hour: dryHour },
+  fourroom: { levels: stock, tyre: 'all-season', hour: dryHour },
+};
+for (const [name, spec] of Object.entries(CASES)) {
+  console.log(name, JSON.stringify(spec.levels), JSON.stringify(eventAdviceOf(event, { carId: CAR,
+    levels: spec.levels }, { forecast: forecastAt(spec.hour), tyreId: spec.tyre }, true)));
+}
+const LINK = SW.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&guide=0&noaudio=1';
+const errors = [];
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--mute-audio'] });
+let page;
+async function freshPage(spec, width, height) {
+  if (page) await page.context().close();
+  const save = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving', 'ards'],
+    owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: spec.levels,
+      set: { tyre: spec.tyre, wear: [0, 0, 0, 0] } }], done: ['tc5', 'hw-first'], tried: true,
+    started: true, market: { seed: 4242, bought: [], saved: [] } };
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
+    hasTouch: true, deviceScaleFactor: 2 });
+  await context.addInitScript(([arg, clock]) => {
+    if (localStorage.getItem('carsim.story.v1')) return;
+    localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
+    localStorage.setItem('carsim.clock.v1', String(clock));
+    localStorage.setItem('carsim.profile.v1', JSON.stringify({ name: 'G' }));
+  }, [save, spec.hour * 3600]);
+  page = await context.newPage();
+  page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+}
+async function tap(words, wait = 1000) {
+  const button = page.locator('#menu button:visible', { hasText: words }).first();
+  await button.waitFor({ state: 'attached', timeout: 120000 });
+  await button.evaluate((each) => each.click());
+  await page.waitForTimeout(wait);
+}
+async function openCard(width, height) {
+  await page.goto(`${server.url}/?touch=1${LINK}`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+  await page.waitForTimeout(2500);
+  await tap(/^STORY$/, 1000);
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  await tap(/^EVENTS/);
+  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+    { hasText: 'STOCK CARS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.waitForTimeout(1200);
+  await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await page.waitForTimeout(800);
+}
+const measure = () => page.evaluate(() => {
+  const menu = document.querySelector('#menu'), pane = menu.querySelector('.pane');
+  const view = (re) => {
+    const el = [...menu.querySelectorAll('button')].find((each) => each.offsetParent
+      && re.test(each.innerText));
+    if (!el) return 'missing';
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight + 1 ? 'in view' : 'OUT ' + Math.round(
+      rect.top) + '-' + Math.round(rect.bottom);
+  };
+  const rows = [...menu.querySelectorAll('div')].filter((el) => el.offsetParent
+    && /^(OVER LIMIT|CAN UPGRADE|[A-Z]+ · .* ON$)/.test(el.textContent.trim()) && !el.children.length)
+    .map((el) => ({ text: el.textContent.trim(), width: Math.round(el.scrollWidth), box:
+      Math.round(el.clientWidth), height: Math.round(el.getBoundingClientRect().height) }));
+  return { pane: Math.round(pane.scrollHeight), paneBox: Math.round(pane.clientHeight),
+    start: view(/START/), tyres: view(/TYRES/), upgrades: view(/UPGRADES/), back: view(/BACK/),
+    more: view(/MORE INFO/), rows };
+});
+const out = {};
+for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')) {
+  for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
+    await freshPage(CASES[name], width, height);
+    await openCard(width, height);
+    out[name + '-' + label] = await measure();
+    console.log(name, label, JSON.stringify(out[name + '-' + label]));
+    await page.screenshot({ path: OUT + '/n59-' + name + '-' + label + '.png' });
+  }
+}
+writeFileSync(OUT + '/n59-measure.json', JSON.stringify(out, null, 1));
+console.log('page errors', errors.length);
+await browser.close();
+server.stop();
