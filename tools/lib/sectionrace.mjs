@@ -84,7 +84,7 @@ export function makeSection(ctx) {
     if (links.refs.mist) st.mist = fromSnap(links.refs.mist);
   };
   const stateOf = (entry, index) => ({ idx: prep ? prep.indices[index] : index, prog: entry.prog, dist: entry.lastQ, lastOn: entry.lastOn ?? null,
-    car: carState(entry.car), drv: driverState(entry.drv), links: crashRec ? linksOf(entry) : null, laps: entry.laps.length });
+    car: carState(entry.car), drv: driverState(entry.drv), links: crashRec ? linksOf(entry) : null, hidden: crashRec ? (entry.drv.hidden?.snap?.() ?? null) : null, laps: entry.laps.length });
 
   /** The field put to the recorded state (section or replay). */
   function restore() {
@@ -94,6 +94,8 @@ export function makeSection(ctx) {
       entry.drv.relocate();
       if (prep.mode === 'replay' && env.REPLAY_DRV !== '0') putDriverState(entry.drv, sn.drv);
       if (prep.mode === 'replay' && env.REPLAY_DRV !== '0' && env.REPLAY_LINKS !== '0' && sn.links) pendingLinks.push([entry, sn.links]);
+      // (only a driver built with its closure state exposed - an experiment - has a hidden part to put back)
+      if (prep.mode === 'replay' && env.REPLAY_HIDDEN !== '0' && sn.hidden && entry.drv.hidden?.put) entry.drv.hidden.put(sn.hidden);
       entry.prog = sn.prog; entry.lastQ = sn.dist; entry.lastOn = sn.lastOn; entry.tl = 0; entry.laps = [];
       secOf(entry);
     });
