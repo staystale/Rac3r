@@ -56,8 +56,9 @@ const LOOK_WAIT_S = 0.3;
 // s of flight before the first strip in the new level's light; s of the old strips that must be
 // left for the landing to be readied before more strips are painted
 const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
-// ?flyworld: s of flight before it comes on the screen a strip may still be painted again
-const REPAINT_S = 1.5;
+// ?flyworld: how far before the screen a strip may still be painted again: so many times what a
+// strip has taken on this device so far, within these s of flight
+const REPAINT_TIMES = 6, REPAINT_LEAST_S = 0.7, REPAINT_MOST_S = 1.8;
 // m: past a floor's edge the land is whole (hedges, crowns, the floor's edge band)
 const CLEAR_M = 20, JOIN_CLEAR_M = 150;
 // m from a level the fields are painted at while neither level is near, and how far along the
@@ -681,8 +682,10 @@ function workReadying(one: Trip): boolean {
 
 /** @returns the first strip in hand that is far enough ahead of the screen to be painted again */
 function firstUnseen(one: Trip): number {
-  const { size, plan } = one;
-  const ahead = one.layer.placeNow() + one.speed * plan.slow * REPAINT_S + size.highM / 2;
+  const { size, plan } = one, { stats } = shared.renderer.flyView;
+  const stripS = (stats.stripMs + stats.sheetMs) / Math.max(1, stats.stripsPainted) / 1000;
+  const spareS = Math.max(REPAINT_LEAST_S, Math.min(REPAINT_MOST_S, REPAINT_TIMES * stripS));
+  const ahead = one.layer.placeNow() + one.speed * plan.slow * spareS + size.highM / 2;
   return Math.min(one.nextStrip, Math.ceil(ahead / size.stepM + 0.5));
 }
 

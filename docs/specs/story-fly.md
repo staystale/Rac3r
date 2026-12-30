@@ -129,8 +129,8 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
   none left; the live camera goes by the paced frame time; the speed on the screen and the zoom
   start and stop smoothly (`speedShare`, `easeFly`). The menu's pieces are set to rock in while the
   fields still cover the screen.
-- THE JOIN is laid as soon as the new level is up, in strips at least 1.5 s ahead of the screen
-  (`firstUnseen`); strips already painted past it are dropped and painted again, unseen. The last
+- THE JOIN is laid as soon as the new level is up, in strips still 0.7 to 1.8 s ahead of the
+  screen by how fast the device paints (`firstUnseen`); strips already painted past it are dropped and painted again, unseen. The last
   200 m of a land's way, nearly all green, count as farmland to join to.
 - WORK UNDER THE FIELDS (`readyLand`, game/racewarm.ts): the landing's tiles, the walls' reach field
   and the race drivers' speed plans are made while the fields cover the screen; the fields stay till
