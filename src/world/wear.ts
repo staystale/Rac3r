@@ -120,7 +120,7 @@ let wearClock = 0;
 export let wearEpoch = 0;
 export function clearWear(): void {
   wearMap.clear();
-  noteRutChange();
+  noteRutChange(null);
   wearClock = 0;
   clearWearSteps();
   wearDirty.length = 0;
@@ -144,7 +144,7 @@ export function pruneWear(x: number, y: number, far: number): number {
     if (!drop) drop = groundOrig(layersAt(cellX, cellY)) !== cell.orig;
     if (drop) {
       wearMap.delete(key);
-      noteRutChange();
+      noteRutChange(cell.rut ? -1 : 0);
       dropped++;
       if (cell.current !== cell.orig) {
         cell.current = cell.orig;
@@ -353,7 +353,7 @@ function digRut(cell: WearCell, damp: number): void {
   if (!rutRule || Math.random() >= rutRule.chance) return;
   const was = cell.rut || 0;
   cell.rut = Math.min(rutRule.max, was + rutRule.step * digPace(cell.base, damp >= WET_WEAR_FROM));
-  noteRutChange();
+  noteRutChange(was === 0 && (cell.rut ?? 0) > 0 ? 1 : 0);
   // repaint the shading only when the depth crosses a 2 cm band (a repaint per pass would
   // thrash the tile cache)
   if (Math.floor(cell.rut / 0.02) !== Math.floor(was / 0.02)) wearDirty.push(cell);

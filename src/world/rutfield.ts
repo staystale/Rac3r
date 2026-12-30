@@ -7,11 +7,18 @@ import { wearMap, wearKey, WEAR_CELL } from './wear.ts';
 // only where a rut is dug (digRut), a cell is dropped (pruneWear) or the map is cleared
 // (clearWear), and each of those calls noteRutChange. Nothing else writes a cell's rut.
 let rutVersion = 0, blockVersion = -1, blockI = NaN, blockJ = NaN;
+// how many wear cells hold a rut: with none, no point has a rut depth and nothing is read
+let rutCells = 0;
 const blockDepth = [0, 0, 0, 0];
 
-/** The ruts changed (a depth was dug, a cell dropped, the wear cleared): read them again. */
-export function noteRutChange(): void {
+/**
+ * The ruts changed (a depth was dug, a cell dropped, the wear cleared): read them again.
+ * @param cellsWithRut how many more cells hold a rut now (+1 a first rut dug, -1 one dropped),
+ *   or null when the whole wear was cleared
+ */
+export function noteRutChange(cellsWithRut: number | null): void {
   rutVersion++;
+  rutCells = cellsWithRut === null ? 0 : rutCells + cellsWithRut;
 }
 
 /**
@@ -32,7 +39,7 @@ function depthAt(cellI: number, cellJ: number): number {
  * @returns the depth, m
  */
 export function rutAt(x: number, y: number): number {
-  if (wearMap.size === 0) return 0;
+  if (wearMap.size === 0 || rutCells === 0) return 0;
   const gridX = x / WEAR_CELL - 0.5, gridY = y / WEAR_CELL - 0.5;
   const i = Math.floor(gridX), j = Math.floor(gridY), fracX = gridX - i, fracY = gridY - j;
   if (blockVersion !== rutVersion || blockI !== i || blockJ !== j) {
