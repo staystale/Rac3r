@@ -28,7 +28,7 @@ const RACK_BY = { x: 16.4, y: -9, rowsOfStacks: [3, ...Array(11).fill(4), 3] };
 const STAND = { noseX: 33, y: -24.2 };
 // ?homestreets: the way in is the exit road east from the ring (y 0), with a pavement each side;
 // its turning circle lies out of view (x, radius, m), where a visitor turns about
-const WAY_IN = { turnX: 74, turnR: 8, paveFrom: 28.8, paveTo: 64, paveM: 1.6 };
+const WAY_IN = { turnX: 74, turnR: 8, paveFrom: 33.5, paveTo: 64, paveM: 1.6 };
 // the places a visitor goes between (Learners.visit); s it stays out of view between visits
 const VISIT = { awayAt: [WAY_IN.turnX, -WAY_IN.turnR] as [number, number],
   roundAt: [LOOP.x0, 0] as [number, number] };
@@ -72,12 +72,19 @@ function zones(): Zone[] {
   ];
 }
 
-/** @returns the pavements along the way in, one each side of its road (?homestreets) */
+/**
+ * @returns the pavements along the way in, one each side of its road, and the road's flared
+ * corners where it meets the ring (?homestreets)
+ */
 function wayInPavements(): Zone[] {
   const { paveFrom, paveTo, paveM } = WAY_IN;
   const offsetM = ROAD_WIDE_M / 2 + paveM / 2 + 0.2;
-  return [-offsetM, offsetM].map((y): Zone => ({ x: (paveFrom + paveTo) / 2, y,
-    w: paveTo - paveFrom, h: paveM, surface: SURFACES.concrete, wear: 0.3 }));
+  const flareM = paveM + 0.2, ringEdgeX = LOOP.x1 + ROAD_WIDE_M / 2;
+  return [-offsetM, offsetM].flatMap((y): Zone[] => [
+    { x: (paveFrom + paveTo) / 2, y, w: paveTo - paveFrom, h: paveM, surface: SURFACES.concrete,
+      wear: 0.3 },
+    { x: (ringEdgeX + paveFrom) / 2, y: Math.sign(y) * (ROAD_WIDE_M / 2 + flareM / 2),
+      w: paveFrom - ringEdgeX, h: flareM, surface: SURFACES.tarmac }]);
 }
 
 /** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
