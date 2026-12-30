@@ -13,9 +13,9 @@ import type { LimitStat, StoryEvent } from '../story/events.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 
 /**
- * The lines. A row has its words in up to three forms, longest first (full part names, short
- * names, short names without the dots); the card shows the first that fits one row. A row that
- * is not true has none.
+ * The lines. A row has its words in up to five forms, longest first (full part names, short
+ * names, short names without the dots, the head shortened, no space before the figures); the
+ * card shows the first that fits one row. A row that is not true has none.
  */
 export interface Advice {
   tyres: string;
@@ -45,18 +45,24 @@ const LONG_NAMES: Record<LimitStat, string> = { engine: 'ENGINE', body: 'BODY',
 const SHORT_NAMES: Record<LimitStat, string> = { engine: 'ENG', body: 'BODY', suspension: 'SUSP',
   drivetrain: 'DRIVE' };
 
+// the head of a row, in the shorter form the last two forms use
+const SHORT_HEADS: Record<string, string> = { 'OVER LIMIT': 'OVER', 'CAN UPGRADE': 'UPGRADE' };
+
 /**
- * One row in its three forms: the head, then each part with its signed number.
+ * One row in its forms: the head, then each part with its signed number.
  * @param head OVER LIMIT or CAN UPGRADE
  * @param parts the parts and their figures, in the garage's order
  * @param sign '-' or '+'
- * @returns the forms (none when there are no parts)
+ * @returns the forms, longest first (none when there are no parts)
  */
 function rowOf(head: string, parts: [LimitStat, number][], sign: string): string[] {
   if (!parts.length) return [];
-  const make = (names: Record<LimitStat, string>, join: string) => [head, ...parts.map(
-    ([stat, count]) => names[stat] + ' ' + sign + count)].join(join);
-  return [make(LONG_NAMES, ' · '), make(SHORT_NAMES, ' · '), make(SHORT_NAMES, ' ')];
+  const make = (title: string, names: Record<LimitStat, string>, join: string, gap = ' ') =>
+    [title, ...parts.map(([stat, count]) => names[stat] + gap + sign + count)].join(join);
+  const short = SHORT_HEADS[head];
+  return [make(head, LONG_NAMES, ' · '), make(head, SHORT_NAMES, ' · '),
+    make(head, SHORT_NAMES, ' '), make(short, SHORT_NAMES, ' '),
+    make(short, SHORT_NAMES, ' ', '')];
 }
 
 /**

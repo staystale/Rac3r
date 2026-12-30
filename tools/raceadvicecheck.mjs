@@ -30,7 +30,7 @@ const SHORT = { engine: 'ENG', body: 'BODY', suspension: 'SUSP', drivetrain: 'DR
 /** Parses a row's "NAME +n" parts into a map by part (long or short names). */
 function parts(row) {
   const out = {};
-  for (const [, name, figure] of row.matchAll(/(ENGINE|ENG|BODY|SUSPENSION|SUSP|DRIVETRAIN|DRIVE) ([+-]\d+)/g)) {
+  for (const [, name, figure] of row.matchAll(/(ENGINE|ENG|BODY|SUSPENSION|SUSP|DRIVETRAIN|DRIVE) ?([+-]\d+)/g)) {
     const stat = Object.keys(NAMES).find((key) => NAMES[key] === name || SHORT[key] === name);
     out[stat] = Math.abs(Number(figure));
   }
