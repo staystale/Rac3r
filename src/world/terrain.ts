@@ -4,7 +4,8 @@ import { addToGrid, cellAt } from "../core/cellgrid.ts";
 import { KERB_RIDGE, KERB_RIDGE_L } from "./bounds.ts";
 import { LEVEL } from "./state.ts";
 import { querySubtrack, querySubtrackInto } from "./tyrewall.ts";
-import { rutAt, layersAt } from "./wear.ts";
+import { layersAt } from "./wear.ts";
+import { rutAt } from "./rutfield.ts";
 import type { Bump, Camber, Level, NatCell, Slope, Subtrack, SubtrackHit } from "./types.ts";
 
 // What a bump profile reads. Every kind always has the fields it uses (the "!" below),
@@ -471,13 +472,10 @@ export function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt):
   natCache.set(key, cell);
   return cell;
 }
-/**
- * The height of the ground's own humps.
- * @param x world x, m
- * @param y world y, m
- * @param baseAt says the ground at a point (the same as the level would)
- * @returns m
- */
+// the last four cells read and where (a cell is a pure function of its place and the level, and
+// the cache they come from is replaced with the level: blockCache names it)
+let blockCache: Map<number, NatCell> | null = null, blockI = NaN, blockJ = NaN;
+const block: NatCell[] = [];
 /** @returns the seed of the level's natural ground (the cells of the one before forgotten) */
 export function natSeedNow(): number {
   if (natLevel !== LEVEL) {
@@ -486,13 +484,25 @@ export function natSeedNow(): number {
   }
   return natSeed;
 }
+/**
+ * The height of the ground's own humps.
+ * @param x world x, m
+ * @param y world y, m
+ * @param baseAt says the ground at a point (the same as the level would)
+ * @returns m
+ */
 export function naturalHeightAt(x: number, y: number, baseAt: GroundIdAt = levelBaseAt): number {
   natSeedNow();
   // amplitudes at this point: bilinear between the four surrounding cell CENTRES
   const fracX = x / NAT_CELL - 0.5, fracY = y / NAT_CELL - 0.5,
     i = Math.floor(fracX), j = Math.floor(fracY), blendX = fracX - i, blendY = fracY - j;
-  const c00 = natCell(i, j, baseAt), c10 = natCell(i + 1, j, baseAt),
-    c01 = natCell(i, j + 1, baseAt), c11 = natCell(i + 1, j + 1, baseAt);
+  // (the same four cells as the last lookup: the wheels' points lie a few tenths of a metre apart)
+  if (blockCache !== natCache || blockI !== i || blockJ !== j) {
+    blockCache = natCache; blockI = i; blockJ = j;
+    block[0] = natCell(i, j, baseAt); block[1] = natCell(i + 1, j, baseAt);
+    block[2] = natCell(i, j + 1, baseAt); block[3] = natCell(i + 1, j + 1, baseAt);
+  }
+  const c00 = block[0], c10 = block[1], c01 = block[2], c11 = block[3];
   // hard ground all round: flat, no noise
   if (c00.zero && c10.zero && c01.zero && c11.zero) return 0;
   // no allocation per call (memory diet: inline, no amp closure)

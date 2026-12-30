@@ -22,7 +22,6 @@ export interface Spray {
 
 /** What the marks and the spray read of the ground under one wheel (either Surface type). */
 export interface WheelGround { mark?: Mark | null; spray?: Spray | null; mu?: number }
-
 export interface Surface {
   id: string;
   label?: string;
@@ -556,6 +555,7 @@ export interface Level {
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];
   boards: Board[];
+  dressKeepOut?: { x: number; y: number; w: number; h: number }[]; // no hoardings (dressgrid)
   cones: Cone[];
   spawn: Spawn;
   zones: Zone[];

@@ -513,17 +513,14 @@ export const FIX = {
   // weave 0.8-1.1 m, a very drunk one 1.5-2.0 m and more common, falling asleep rarer (5 % by day,
   // 8-12 % at night); with a hard shoulder a weave may cross its line by a metre; off, as it was
   drunk2: atLoad('drunk2'),
-  // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
-  // docs/specs/home-scenes.md): STORY shows that home's outside in place of the caravan park, to
-  // look at. Off (or any other word), the caravan park
+  // ?homeshow=flat (or terrace, semi, detached, mansion, carstle; needs ?storyhub=1): STORY shows
+  // that home in place of the caravan park, to look at; off, the caravan park
   homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
-  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
-  // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
+  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home; VIEW looks, BUY moves you in
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homepass=1 (needs ?storyhub=1): cars, now and then police, pass your home; off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
-  // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
-  // mansion's or the Carstle's), your race number in the cars' own digits
+  // ?houseplate=1 (needs ?homebuy=1): a number plate beside each home's door (your race number)
   houseplate: atLoad('houseplate') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?carstle=1 (needs ?homebuy=1): the Carstle is on sale; buying it picks one of three tracks
   // round the castle (kept in the save), driven from home as free laps (home-scenes.md)
@@ -648,9 +645,8 @@ export const FIX = {
   // (TOO FAST FOR THIS ONE); off, only the class decides
   eventlimit: atLoad('eventlimit') && atLoad('storyevents'),
   // ?clearlimits=1 (needs ?clearcards and ?eventlimit): MORE INFO draws the car's ENGINE and BODY
-  // blocks (allowed, blocked, how many more), the card's red line says which stat is too high and
-  // names the car of yours that fits, the strongest fitting car is the one offered, and the garage
-  // warns for the last event card opened (story/carlimits.ts)
+  // blocks (allowed, blocked, how many more), the red line says which stat is too high and names
+  // the car that fits (the strongest is offered); the garage warns (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
   // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
@@ -660,8 +656,7 @@ export const FIX = {
   // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "progressive limits"):
   // an event has one limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and
   // every rival, more levels over the class's best stock car the later it opens (story/events.ts
-  // LEVELS_OVER_STOCK); rivals get all four parts too (story/fieldblend.ts BUILD_BY_REP); QUALITY
-  // has no limit
+  // LEVELS_OVER_STOCK; fieldblend.ts BUILD_BY_REP gives rivals all four); QUALITY has none
   statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
@@ -677,12 +672,11 @@ export const FIX = {
   // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
-  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run. Between
-  // rounds the series card shows each round's place and the standing, with START ROUND, CHANGE
-  // TYRES, UPGRADE, REPAIR and BAIL OUT; Story opens on it until the series is finished or bailed
-  // out (nothing else to enter); an upgrade that takes the car out of the event's bracket asks
-  // first; bailing out loses the entry and the bonus and keeps the prizes won; the last round
-  // ends on the final card (story/eventbail.ts, menu/betweenrounds.ts); off, as before
+  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run: between
+  // rounds the series card shows places and the standing, with START ROUND, CHANGE TYRES, UPGRADE,
+  // REPAIR and BAIL OUT; an upgrade out of the bracket asks first; bailing out loses the entry
+  // and the bonus, keeps the prizes; the last round ends on the final card
+  // (story/eventbail.ts, menu/betweenrounds.ts)
   onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
@@ -789,11 +783,17 @@ export const FIX = {
   testlimits: atLoad('testlimits'),
   // ?racksbycars=1: the flat's and semi's tyre stacks stand by the parked cars, the cage gone
   racksbycars: atLoad('racksbycars'),
+  // ?homestreets=1 (needs ?storyhub=1): the terrace's cars and stacks off the street, the semi's
+  // cul-de-sac with visitors in and out, a new car each visit at every home with traffic
+  homestreets: atLoad('homestreets') && atLoad('storyhub') && atLoad('story'),
   // ?homesounds=1 (needs ?storyhub=1): each Story home's ambient sound (audiohomes.ts); off, none
   homesounds: atLoad('homesounds') && atLoad('storyhub') && atLoad('story'),
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor
   // offers get their own cards after the events card (story/owncards.ts, menu/owncards.ts)
   owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
+  // ?raceadvice=1 (needs ?clearcards; owner 12-30): rows at the foot of the car's box on every
+  // pre-race card: wrong tyres, over the limit, room to upgrade (menu/raceadvice.ts)
+  raceadvice: atLoad('raceadvice') && numberAtLoad('clearcards') > 0,
   // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
   // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),

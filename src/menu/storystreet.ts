@@ -30,6 +30,10 @@ import { addRepMark, lowerReason } from './rowmark.ts';
 import { RUNG_START, bandKeyOf, gateRepOf } from '../story/eventladder.ts';
 import { blendStreet, streetPoints, streetRanks } from '../story/fieldblend.ts';
 import { classMates, racingClassOf } from '../carclass.ts';
+import { classAdviceOf } from './raceadvice.ts';
+import type { Advice } from './raceadvice.ts';
+import { classTops } from '../story/events.ts';
+import type { RoundForecast } from '../story/forecast.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
@@ -259,6 +263,26 @@ Record<'engine' | 'body', number> | null {
 }
 
 /**
+ * The advice of a street race's card (?raceadvice): the tyres, and the parts with room before the
+ * car leaves the race's class, up to the level the rivals usually have (all four parts with
+ * ?statlimits, else ENGINE and BODY, as MORE INFO tells).
+ * @param version the race
+ * @param car your car
+ * @param forecast the race's forecast
+ * @returns the lines, or undefined when the switch is off
+ */
+function streetAdviceOf(version: StreetVersion, car: OwnedCar, forecast?: RoundForecast):
+Advice | undefined {
+  if (!FIX.raceadvice) return undefined;
+  const rivals = version.rivals ? rivalLevels(version, car) : null;
+  const tops = FIX.statlimits ? classTops(classMates(car.carId, car.levels), version.rampRep)
+    : rivals;
+  return classAdviceOf({ forecast, tyreId: setOnCar(car).tyre, levels: car.levels,
+    rivalTop: version.rivals && tops ? tops : {} },
+  (levels) => !specReason(version, car.carId, levels), !isLocked(car));
+}
+
+/**
  * The class box of MORE INFO: yours and the race's, what the class allows (a street race limits by
  * class, not by level, so no limit is drawn), and your levels against the rivals'.
  * @param box MORE INFO's box
@@ -323,6 +347,7 @@ function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
     grid: { entry: version.specIndex < 0 ? 'ANY CAR' : specWords(version),
       ...(version.rivals ? { cars: version.rivals + 1, rivals: ranks } : {}) }, save, car,
     words: why || 'FITS', forecast, canTyre: !isLocked(car),
+    advice: streetAdviceOf(version, car, forecast),
     tip: why && specReason(version, car.carId, car.levels) ? { words: 'THIS RACE: ' + specWords(
       version) + ' CLASS', colour: MENU_COL.gold } : undefined,
     money: [['ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee)],

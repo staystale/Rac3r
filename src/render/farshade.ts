@@ -3,7 +3,8 @@
 // laptop: a 150 x 200 m strip of fields 65 ms the common way).
 import { LEVEL } from '../world/state.ts';
 import { hedgesOver } from '../world/countryblock.ts';
-import { bushAt, rutAt } from '../world/wear.ts';
+import { rutAt } from '../world/rutfield.ts';
+import { bushAt } from '../world/wear.ts';
 import { withBumps } from '../world/terrain.ts';
 import { naturalHeights } from '../world/naturalblock.ts';
 import { FAR_BLOCK, FAR_EDGE_M, humpGroundAt, isFarLand, isWornIn, SHADE_CHUNK_M }

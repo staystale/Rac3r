@@ -18,8 +18,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
     try: 'Tap the garage: tyre rack.', wrong: 'Pop-in, a car drawn twice, a hitch.' },
   { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
-    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
-      + 'changing weather (snow, ice, rain)',
+    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in changing '
+    + 'weather',
     try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
     wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
       + 'steering any differently.' },
@@ -115,9 +115,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'night crickets, an owl, at the castle ghost wind), cars and the police pass with their '
       + 'own engine and siren, the garage and tyre rack duck it, leaving fades it out.',
     wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or '
-      + 'doubled'
-      + 'sound after the app was in the background, a bark or call that repeats, voices you can '
-      + 'understand, birdsong early on, a played car clip instead of the real car.' },
+      + 'doubled sound after the app was in the background, a bark or call that repeats, '
+      + 'voices you can understand, birdsong early on, a played car clip, not the real car.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '
@@ -203,14 +202,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'driving test part, the ARDS test',
     try: 'A short, dry line while you are doing it right (over the line at speed, the first turn '
       + 'done, a slide held, halfway on time). Nothing said once you have passed.',
-    wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
-      + 'pass.' },
+    wrong: 'Praise over an instruction or a warning, said twice close together, '
+      + 'said after the pass.' },
   { id: 'testprogress', added: '2026-12-27', name: 'Progress in lessons and learner tests',
     where: 'Story link + &testprogress=1: any advanced lesson or driving test',
     try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, '
       + '1 speed, brake, weave, 4 the lap and time left; tests cones, parking, the test. The first '
-      + 'start of '
-      + 'each rings the box on a card; the minimap bar is gone in them.',
+      + 'start of each rings the box on a card; the minimap bar is gone in them.',
     wrong: 'A bar full before the part is passed, a cut-off label, the orange bar still showing, '
       + 'the ring card on every RETRY.' },
   { id: 'clearlessons', added: '2026-12-27', name: 'Advanced lessons as a training course',
@@ -785,16 +783,11 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
       + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
     try: 'In these two the field runs from rookies at the back through amateurs, locals '
-      + 'and veterans to a few pros at the front. Is there always a car to chase and one '
-      + 'behind you? '
-      + 'MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
+      + 'and veterans to a few pros at the front. Is there always a car to chase and one behind '
+      + 'you? MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
     wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
       + 'bunch, the card not matching the race, any other event changed.' },
-  { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
-    where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
-    try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '
-      + 'ROOKIE take corner 1 with room: a gap kept, no dives, wider round a spun car. '
-      + 'Experts still take a gap that fits. From corner 2 it is racing.',
-    wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
-      + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
+  { id: 'raceadvice', added: '2026-12-30', name: 'Advice rows (?raceadvice=1)',
+    where: 'Story link + &clearcards=1&raceadvice=1', try: 'Red tyres, red over, gold room: clear?',
+    wrong: 'A wrapped line, START, TYRES or UPGRADES hidden, a part named twice.' },
 ];

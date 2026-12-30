@@ -2,7 +2,7 @@
 // underside is in
 // the ground, from what it sinks into and the ruts its wheels run in (world/wear.ts sets
 // car.bellyDepth each step; physics/tyres.ts drags it).
-import { rutAt } from "./wear.ts";
+import { rutAt } from "./rutfield.ts";
 import type { CarBody } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
 

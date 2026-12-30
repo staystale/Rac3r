@@ -99,15 +99,12 @@ function wideBrakeGain(skill: number): number {
 
 /**
  * How far up the braking grip's spread a driver plans (?wideline, ai/line.ts planBrakeOf): the
- * skill share 0..1 (0 at skill 0.3, 1 at 1.0); tools' dial WAGG leans it on aggression.
+ * skill share 0..1 (0 at skill 0.3, 1 at 1.0).
  * @param skill the driver's skill, 0..1
- * @param aggression the driver's aggression, 0..1
  * @returns the share 0..1
  */
-function wideBrakeShare(skill: number, aggression: number): number {
-  const share = Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
-  return Math.max(0, Math.min(1, share * (1 + ((debugValue("WAGG") as number) ?? 0)
-    * (aggression - 0.5))));
+function wideBrakeShare(skill: number): number {
+  return Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
 }
 
 const unit = (value: number) => Math.max(0, Math.min(1, value));
@@ -210,7 +207,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune):
     // (rounded so the drivers share speed profiles: line.ts caches one per braking grip)
     kBrake: Math.round((K_BRAKE + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
     brakeGain: FIX.wideline ? wideBrakeGain(skill) : 0,
-    brakeShare: wideBrakeShare(skill, aggression),
+    brakeShare: wideBrakeShare(skill),
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),

@@ -11,7 +11,8 @@ import { hasOpenEdge } from '../world/openedge.ts';
 import { LEVEL } from '../world/state.ts';
 import { naturalHeightAt, withBumps } from '../world/terrain.ts';
 import { isDeckX } from '../world/deckwear.ts';
-import { patchAt, rutAt, wearKey, wearMap, WEAR_CELL } from '../world/wear.ts';
+import { rutAt } from '../world/rutfield.ts';
+import { patchAt, wearKey, wearMap, WEAR_CELL } from '../world/wear.ts';
 import type { ShadeRect } from './glshade.ts';
 import type { Level, Surface } from '../world/types.ts';
 

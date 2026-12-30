@@ -161,34 +161,37 @@ const busyLotsOf = (ctx: TrafficCtx): string[] => ctx.cars.flatMap((car) => {
  * @param world the roaming traffic
  * @param player where you are
  * @param who the car to wake, or null for any
+ * @returns whether one was woken
  */
 function wakeOne(ctx: TrafficCtx, world: RoamWorld, player: { x: number; y: number },
-  who: RoamCar | null): void {
+  who: RoamCar | null): boolean {
   const busy = busyLotsOf(ctx);
   const lotOf = (roamCar: RoamCar) => (roamCar.car as unknown as BayCar)._parkBay?.lot ?? '';
   if (who && isParked(who) && mayWake(world, who.car, player) && !busy.includes(lotOf(who))
     && wakeRoamer(ctx, world, who)) {
     world.stats.selfWakes++;
-    return;
+    return true;
   }
   const roamers = world.cars.filter((roamCar) => isParked(roamCar)
     && mayWake(world, roamCar.car, player) && !busy.includes(lotOf(roamCar)));
   const bayIdx: number[] = [];
   (ctx.parked ?? []).forEach((entry, i) => {
-    if (standingOwner(entry.car) === 'bay' && isStanding(entry.car) && !busy.includes(entry.bay.lot)
-      && mayWake(world, entry.car, player)) bayIdx.push(i);
+    // (a car of your own home never drives off: only its place there says where it stands)
+    if (!entry.isHome && standingOwner(entry.car) === 'bay' && isStanding(entry.car)
+      && !busy.includes(entry.bay.lot) && mayWake(world, entry.car, player)) bayIdx.push(i);
   });
   for (let tries = 0; tries < 6 && roamers.length + bayIdx.length; tries++) {
     const choice = Math.floor(world.draw() * (roamers.length + bayIdx.length));
     if (choice < roamers.length) {
-      if (wakeRoamer(ctx, world, roamers[choice])) return;
+      if (wakeRoamer(ctx, world, roamers[choice])) return true;
       roamers.splice(choice, 1);
       continue;
     }
     const slot = choice - roamers.length;
-    if (wakeBayCar(ctx, world, bayIdx[slot])) return;
+    if (wakeBayCar(ctx, world, bayIdx[slot])) return true;
     bayIdx.splice(slot, 1);
   }
+  return false;
 }
 
 /**
@@ -220,7 +223,11 @@ export function stepBalance(ctx: TrafficCtx, world: RoamWorld, player: { x: numb
     if (balance.moving >= world.moving[1]) {
       balance.events.push({ at: world.clock + between(world.draw, DEFER_S), who: event.who });
     } else {
-      wakeOne(ctx, world, player, event.who);
+      const isWoken = wakeOne(ctx, world, player, event.who);
+      // (a car whose way out is blocked, with none to go in its stead, tries again later)
+      if (!isWoken && event.who) {
+        balance.events.push({ at: world.clock + between(world.draw, DEFER_S), who: event.who });
+      }
       balance.moving++;
     }
   }
