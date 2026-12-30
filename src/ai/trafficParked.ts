@@ -9,7 +9,7 @@ import { applyLivery } from "../cars.ts";
 import { parkCar, standingInput } from "./standing.ts";
 import type { Bay } from "../world/bays.ts";
 import type { Livery } from "../menu/profile.ts";
-import type { TrafficCtx } from "./trafficCtx.ts";
+import type { TrafficCtx, VisFn } from "./trafficCtx.ts";
 import { stepTrafficBody } from "./trafficPhys.ts";
 import { roadCar } from "./trafficDrop.ts";
 import { rebuildCars } from "./trafficSpawn.ts";
@@ -27,11 +27,14 @@ export interface ParkedCar {
   homeX: number;      // where it was put to sleep, m
   homeY: number;
   isHome?: boolean;   // a car of YOUR home (?homecars): always among the traffic, drawn
+  isYard?: boolean;   // a car of your home's yard in a level that is driven: woken by what comes near
 }
 
 // m: a mover this near wakes a parked car into the contact pass (a car at 60 m/s covers 12 m in
 // CHECK_S, so 40 m is never crossed unseen); s: how often the movers are looked for
 const WAKE_M = 40, CHECK_S = 0.2;
+// m: a yard car this near the screen's edge is awake (drawn) as well
+const YARD_VIEW_M = 8;
 // m/s, rad/s, m: a car this slow and still, for SLEEP_AFTER_S, goes back to sleep; one that moves
 // more than MOVED_M from where it slept, or any faster, is awake
 const REST_SPEED = 0.05, REST_YAW = 0.03, SLEEP_AFTER_S = 1, MOVED_M = 0.02;
@@ -78,8 +81,10 @@ const isMoved = (entry: ParkedCar): boolean => Math.hypot(entry.car.vx, entry.ca
  * @param ctx the traffic
  * @param dt the step, s
  * @param movers the cars that move about (the player, the AI)
+ * @param visible the renderer's screen test: a yard car is awake while in view (it is drawn)
  */
-export function stepParked(ctx: TrafficCtx, dt: number, movers: { x: number; y: number }[]): void {
+export function stepParked(ctx: TrafficCtx, dt: number, movers: { x: number; y: number }[],
+  visible?: VisFn): void {
   const list = ctx.parked;
   if (!list || !list.length) return;
   const looking = (ctx.parkedClock = (ctx.parkedClock ?? 0) + dt) >= CHECK_S;
@@ -87,9 +92,11 @@ export function stepParked(ctx: TrafficCtx, dt: number, movers: { x: number; y: 
   let changed = false;
   for (const entry of list) {
     if (entry.live) stepLive(entry, dt);
+    // (the renderer keeps a still car's picture while this is set: render/cars.ts)
+    (entry.car as { parkedStill?: boolean }).parkedStill = entry.asleep;
     if (!looking || entry.isHome) continue;
     const near = movers.some((mover) => Math.hypot(mover.x - entry.car.x, mover.y - entry.car.y)
-      < WAKE_M);
+      < WAKE_M) || (!!entry.isYard && !!visible && visible(entry.car.x, entry.car.y, YARD_VIEW_M));
     if (near !== entry.live && (near || entry.asleep)) {
       entry.live = near;
       changed = true;
@@ -119,6 +126,25 @@ function stepLive(entry: ParkedCar, dt: number): void {
     entry.homeX = entry.car.x;
     entry.homeY = entry.car.y;
   }
+}
+
+/**
+ * Stands your home's cars in a level that is driven (the Carstle's track): real parked cars, each
+ * asleep and not among the traffic until something comes near or it is in view; hit, one moves,
+ * dents and sounds as any parked car does. Nothing is kept: they stand again at the next start.
+ * @param ctx the traffic
+ * @param stands the cars, each with its bay
+ */
+export function parkYard(ctx: TrafficCtx, stands: HomeStand[]): void {
+  ctx.parked = (ctx.parked ?? []).filter((entry) => !entry.isYard);
+  for (const stand of stands) {
+    const car = roadCar(stand.bay.carId!);
+    car.spec = applyLivery({ ...car.spec }, stand.livery);
+    if (stand.hurt) wearLook(car, stand.hurt);
+    parkOne(ctx, stand.bay, car);
+    ctx.parked[ctx.parked.length - 1].isYard = true;
+  }
+  rebuildCars(ctx);
 }
 
 /**

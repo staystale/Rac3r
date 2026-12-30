@@ -3,6 +3,7 @@
 //   shared: the module-level variables of main.ts that more than one module reads or writes
 //     (settings, renderer, hud, mode, started, acc ...), assigned in main.ts in boot order
 import type { DrivenRecord } from './drivenspot.ts';
+import type { HomeStand } from '../ai/trafficParked.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { AiFront, AiUp } from './aiupgrades.ts';
 import type { RivalLook } from '../rivallooks.ts';
@@ -111,6 +112,8 @@ export interface LaunchOpts {
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   aiLine?: number[];   // a Story race: each rival's place in the line of rivals (none: as dealt)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
+  // ?homegarage: your home's cars, parked as in its hub, for the Carstle's track (game/hubcars.ts)
+  homeStands?: HomeStand[];
   // ?opentrack: a track day's rolling traffic, no start, no race (game/opentrack.ts)
   openTrack?: boolean;
   // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
@@ -311,6 +314,7 @@ export interface Shared {
   pitsOn?: boolean;   // ?pitstops: the setup's PIT STOPS (game/pitstop.ts)
   ghostOn?: boolean;   // the setup's GHOST (game/ghostrun.ts)
   testDrive?: boolean;   // ?flogger: a test drive is on: no tyre wear or highway best is kept
+  homeStands?: HomeStand[] | null;   // the home's cars this level stands (LaunchOpts.homeStands)
   openTrack?: boolean;   // ?opentrack: this session is open track (game/opentrack.ts)
   meterTiles: number; meterTouches: number; meterUploads: number; meterMipmaps: number;
   warmMs: number; spriteReadMs?: number; loadMs?: number; nanReports: number;
