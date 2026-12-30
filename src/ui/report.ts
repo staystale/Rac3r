@@ -131,6 +131,15 @@ export function createReporter(query: string, level: () => string,
       fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
     },
     /**
+     * Posts a Story flight's sums (game/flyreport.ts): one post of its own, no frames.
+     * @param flight where from and to, and each phase's frames
+     */
+    flight(flight: object) {
+      const body = JSON.stringify({ session, part: part++, kind: 'flight', query, level: level(),
+        weather: weatherNow(), flight, frames: [] });
+      fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
+    },
+    /**
      * Posts a drift run's TRACE at once (?driftrec, game/driftrec.ts): one post of its own, no
      * frames (the readers skip it), read by tools/drifttrace.mjs.
      * @param trace the recorded run: header and sample rows

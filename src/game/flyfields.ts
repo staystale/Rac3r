@@ -332,7 +332,9 @@ function note(one: Trip): void {
   const { stats } = shared.renderer.flyView, isCovered = !!shared.flyCovers;
   const metres = isCovered || one.isUncovering ? one.layer.placeNow() : one.metres;
   const place = one.path.placeAt(metres);
-  Object.assign(stats, { metres, x: place.x, y: place.y, ppm: one.size.cssPerM, isCovered });
+  Object.assign(stats, { metres, x: place.x, y: place.y, ppm: one.size.cssPerM, isCovered,
+    shownPpm: isCovered ? one.size.cssPerM
+      : one.plan.basePpm() * shared.renderer.drawnZoom });
 }
 
 /** Between the tap and the climb: the race goes on, the climb's ground is painted. */
@@ -560,10 +562,11 @@ function pump(one: Trip): void {
     breakOff(one);
     return;
   }
-  const until = performance.now() + (isLive(one) || one.lead ? LIVE_SLICE_MS
-    : COVER_SLICE_MS);
+  const began = performance.now();
+  const until = began + (isLive(one) || one.lead ? LIVE_SLICE_MS : COVER_SLICE_MS);
   let isMore = work(one);
   while (isMore && performance.now() < until) isMore = work(one);
+  shared.renderer.flyView.stats.pieceMs += performance.now() - began;
   if (isMore && shared.flyCovers) pumpSoon(one);
 }
 

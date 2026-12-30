@@ -30,6 +30,7 @@ import { newBodyFrame } from '../render/rollbody.ts';
 import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
 import { FLY_PHASE_NAMES } from '../render/flyview.ts';
+import { noteFlyReport } from './flyreport.ts';
 import { handColumns } from './flyhand.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
@@ -414,6 +415,7 @@ export function loop(now: number) {
   // (the report's frame start and how late it began - ui/gpustat.ts)
   statFrameStart(now);
   const frameMs = now - shared.last;   // the meter's dt, before the clamp below
+  if (shared.reporter) noteFlyReport(frameMs);
   // whole display refreshes, not the browser's rounded timestamps (game/pacing.ts)
   const gameMs = shared.pacer.step(now, shared.last);
   const wallDt = Math.min(0.1, gameMs / 1000);
