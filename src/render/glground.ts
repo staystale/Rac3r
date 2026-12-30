@@ -428,6 +428,11 @@ function shadeCalls(parts: () => GlParts, state: SinkState) {
         Object.assign(all, { shade, field });
       }
     },
+    /** The far land is the view's from now on: its grids are, and the view's are the far ones. */
+    enterFarLand(): void {
+      const all = parts(), { shade, field, far } = all;
+      if (far) Object.assign(all, far, { far: { shade, field } });
+    },
     /** The far land's grids are given back. */
     dropFarLand(): void {
       const all = parts();

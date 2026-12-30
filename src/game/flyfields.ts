@@ -480,6 +480,7 @@ function stepCovered(one: Trip, dt: number): void {
   one.metres = place;
   shared.flyCovers = false;
   // (from here on the land is the level's own: the same fields)
+  if (FIX.flyworld) shared.renderer.flyView.enterFarLand();
   holdCruise(one);
   if (FIX.flyhand) {
     // (the live game draws under the fields from this frame; the fields go after smooth frames)

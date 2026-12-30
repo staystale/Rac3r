@@ -44,5 +44,11 @@ for (const [key, sides] of [...flights].sort()) {
     } (sheet ${one(of(({ stats }) => stats.sheetMost ?? 0), 1)}, land ${one(of(({ stats }) =>
       stats.landMost ?? 0), 1)}, strip ${one(of(({ stats }) => stats.stripMost ?? 0), 1)}); MB ${
       one(of(({ stats }) => stats.mostStripMb + stats.mostSheetMb + stats.denseMb))}`);
+    const idle = of(({ stats }) => stats.idle ?? {});
+    const each = (name, digits) => one(idle.map((had) => had[name] ?? 0), digits);
+    console.log(`      the menu or home before it, left alone: frames ${each('frames')}, mean ${
+      each('mean', 1)} ms, over 25: ${each('over25')}, over 34: ${each('over34')}, longest ${
+      each('longest')}, own work ${each('work', 1)} ms a frame; painted ahead since the start ${
+      each('aheadMs')} ms, longest piece ${each('aheadMost', 1)}`);
   }
 }

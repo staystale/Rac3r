@@ -16,9 +16,9 @@ for (let round = 0; round < Number(process.env.ROUNDS || 1); round++) {
 }
 run(process.env.SHOTS === '1' ? 'n61-flypics.mjs' : 'n61-flyread.mjs', [dir], {});
 if (process.env.TRACE === '1') {
-  for (const ON of sides) for (const level of ['thruston', 'yasmarina', 'dongington']) {
+  for (const ON of sides) for (const level of tracks) {
     console.log(`\n#### CPU ${ON === '1' ? 'on' : 'off'} ${level}`);
-    run('n61-flytrace.mjs', [`${dir}/${ON === '1' ? 'on' : 'off'}-${level}-caravan-r0.trace.json`,
+    run('n61-flytrace.mjs', [`${dir}/${ON === '1' ? 'on' : 'off'}-${level}-caravan${process.env.CPU ? `-x${process.env.CPU}` : ''}-r0.trace.json`,
       '25', '6'], {});
   }
 }

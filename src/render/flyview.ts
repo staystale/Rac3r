@@ -37,6 +37,7 @@ interface FlyViewCtx {
     warmField: (rect: Box) => number; warmShade: (rect: Box) => boolean;
     isFieldShown: () => boolean;
     forgetLand: () => void; inFarLand: (paint: () => void) => void; dropFarLand: () => void;
+    enterFarLand: () => void;
     bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array) => boolean;
     sink: GroundSink };
   state: { blockPx: number; isStrip?: boolean };
@@ -162,6 +163,10 @@ function landCalls(gpu: FlyViewCtx['gpu']) {
     inFarLand: (paint: () => void): void => {
       if (FIX.flyworld) gpu.inFarLand(paint);
       else paint();
+    },
+    /** ?flyworld: the live view comes to the strips' land: what was made for them is its. */
+    enterFarLand: (): void => {
+      if (gpu.active) gpu.enterFarLand();
     },
     dropFarLand: (): void => {
       if (gpu.active) gpu.dropFarLand();

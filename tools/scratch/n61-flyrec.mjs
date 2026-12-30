@@ -132,7 +132,7 @@ async function startCast(page, tag) {
 }
 
 /** One way of the trip recorded (with pictures in SHOTS mode). */
-async function record(page, tag, pattern) {
+async function record(page, tag, pattern, idle) {
   await page.evaluate(() => {
     window.__rows.length = window.__long.length = 0;
     window.__on = true;
@@ -178,10 +178,29 @@ async function record(page, tag, pattern) {
     return { rows: window.__rows.slice(), long: window.__long.slice(),
       stats: { ...window.__game.renderer.flyView.stats } };
   });
-  got.stats.load = load;
+  Object.assign(got.stats, { load, idle });
   writeFileSync(`${OUT}/${tag}.json`, JSON.stringify(got));
   console.log(`${tag}: ${got.rows.length} frames, ${shots.length} pictures, `
     + JSON.stringify(got.stats));
+}
+
+/** The menu or the home left alone for some s (DWELL=6000): its frames, for what is painted there. */
+async function dwell(page) {
+  await page.evaluate(() => {
+    window.__rows.length = 0;
+    window.__on = true;
+  });
+  await page.waitForTimeout(Number(env.DWELL || 6000));
+  return page.evaluate(() => {
+    window.__on = false;
+    const { __rows: rows } = window, { stats } = window.__game.renderer.flyView;
+    const gaps = rows.slice(1).map((row, index) => row.t - rows[index].t).sort((one, two) => one - two);
+    const over = (ms) => gaps.filter((gap) => gap > ms).length;
+    return { frames: gaps.length, over25: over(25), over34: over(34), longest: gaps.at(-1),
+      mean: gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length,
+      work: rows.reduce((sum, row) => sum + row.work, 0) / rows.length,
+      aheadMs: stats.aheadMs, aheadMost: stats.aheadMost };
+  });
 }
 
 /** A page on a track's menu race, the home seen once, then the flights out and in. */
@@ -221,12 +240,11 @@ async function flights(level, run) {
       { timeout: 200000, polling: 100 });
   }
   await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().waitFor({ timeout: 90000 });
-  await page.waitForTimeout(3000);
+  const home = await dwell(page);
   if (TRACE) await browser.startTracing(page, { path: `${OUT}/${tag}.trace.json`,
     categories: ['devtools.timeline', 'v8.execute', 'disabled-by-default-v8.cpu_profiler'] });
-  await record(page, tag + '-out', /MAIN MENU/);
-  await page.waitForTimeout(4000);
-  await record(page, tag + '-in', /^STORY$/);
+  await record(page, tag + '-out', /MAIN MENU/, home);
+  await record(page, tag + '-in', /^STORY$/, await dwell(page));
   if (TRACE) await browser.stopTracing();
   if (errors.length) failed++;
   console.log(errors.length ? `${tag} PAGE ERRORS ${errors.slice(0, 3).join('\n')}`

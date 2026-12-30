@@ -453,18 +453,18 @@ function isGpuShadeOn(ctx: RenderCtx) {
 /**
  * Brings the GPU hill shading's cells up to date: the view now, and what the widest zoom (plus
  * SHADE_MARGIN_M) would show, so a zoom-out never meets ground without its shading.
- *
  * @param ctx the renderer context
  */
 function updateGpuShade(ctx: RenderCtx) {
-  const { view, cam } = ctx;
+  const { view, cam, camState: { lift } } = ctx;
   const halfW = view.W / 2 / ctx.PPMz(), halfH = view.H / 2 / ctx.PPMz();
   const wideW = view.W / 2 / (view.PPM * ZOOM_MIN) + SHADE_MARGIN_M;
-  const wideH = view.H / 2 / (view.PPM * ZOOM_MIN) + SHADE_MARGIN_M;
+  // (over a Story fly's ground: 40 m further, so that its next row is made in several frames)
+  const wideH = lift?.isShaded ? halfH + 40 : view.H / 2 / (view.PPM * ZOOM_MIN) + SHADE_MARGIN_M;
   const viewRect = { x0: cam.x - halfW, y0: cam.y - halfH, x1: cam.x + halfW, y1: cam.y + halfH };
   const widest = { x0: cam.x - wideW, y0: cam.y - wideH, x1: cam.x + wideW, y1: cam.y + wideH };
   ctx.gpu.updateShade(viewRect, widest);
-  if (!ctx.camState.lift?.isShaded || ctx.gpu.isFieldShown()) ctx.gpu.updateField(viewRect, widest);
+  if (!lift?.isShaded || ctx.gpu.isFieldShown()) ctx.gpu.updateField(viewRect, widest);
 }
 
 /**

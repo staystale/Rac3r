@@ -20,7 +20,9 @@ const SHEETS = 3;
 // MB they may take together (they and the first strips stay under what the strips alone take later)
 const MOST_MB = 16;
 // a frame's share its own work may take for the rest to be idle, and ms of a piece of our work
-const BUSY_SHARE = 0.55, PIECE_MS = 2;
+const BUSY_SHARE = 0.7, PIECE_MS = 2;
+// m of ground past the view shaded on the GPU (its grids wrap at 512 m)
+const PAST_VIEW_M = 200;
 // ms the menu must have run since the level came up
 const SETTLE_MS = 2000;
 
@@ -80,8 +82,20 @@ const serves = (one: Ahead, plan: AheadPlan): boolean => one.level === LEVEL
   && one.size.stepM === plan.size.stepM && one.size.wideM === plan.size.wideM
   && (plan.lineX === null) === (one.lineX === null);
 
-/** Paints the next piece. */
+/** Makes the shading and the water of the ground the climb will show. */
+function warmClimb({ way, size, lineX }: AheadPlan): void {
+  const { cam, flyView } = shared.renderer, middleX = lineX ?? cam.x;
+  const half = size.highM / 2, far = half + PAST_VIEW_M;
+  flyView.warmLand({ x0: middleX - size.wideM / 2, x1: middleX + size.wideM / 2,
+    y0: cam.y - (way > 0 ? far : half), y1: cam.y + (way > 0 ? half : far) });
+}
+
+/** Paints the next piece: the sheets, their shading, then the ground the climb will show. */
 function paintPiece(one: Ahead): void {
+  if (one.isShaded) {
+    warmClimb(one);
+    return;
+  }
   const job = one.jobs.find(({ isDone }) => !isDone);
   if (job) {
     shared.renderer.flyView.paintSheet(job, 'ahead');
@@ -117,7 +131,6 @@ export function stepAhead(plan: AheadPlan, frameMs: number, workMs: number): voi
   if (ahead && !serves(ahead, plan)) dropAhead();
   if (workMs > frameMs * BUSY_SHARE - PIECE_MS) return;
   ahead ??= begin(plan);
-  if (ahead.isShaded) return;
   isWaiting = true;
   bell.postMessage(0);
 }
