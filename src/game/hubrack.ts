@@ -27,6 +27,8 @@ let pickedSet: number | null = null;
 // ?tyrescreens: the sets the stacks show instead of the save's rack (null: the rack itself); the
 // save is never touched by it
 let shownSets: TyreSet[] | null = null;
+// a tyre screen is up (its stacks stand outside even at a home whose sets are in the garage)
+let isScreenUp = false;
 
 /**
  * Marks one stack as the one looked at (none: no mark) and redraws the rack's stacks.
@@ -61,9 +63,11 @@ export function liftStack(index: number | null, startMs: number): void {
  * ?tyrescreens: the stacks at home show these sets (the shop's choice) in place of the rack, until
  * called with null (every way out of the screen does).
  * @param sets the sets to show, or null for the real rack
+ * @param isScreen false when the screen is going (the stacks go back in the garage)
  */
-export function showSets(sets: TyreSet[] | null): void {
+export function showSets(sets: TyreSet[] | null, isScreen = true): void {
   shownSets = sets;
+  isScreenUp = isScreen;
   syncHomeRack();
 }
 
@@ -80,7 +84,7 @@ export function stackLook(tyre: Tyre): { brand?: string; tread?: TreadKind } {
 /** @returns the stacks the rack asks for now: one a set, at its place, with its wear */
 function wantedStacks(): LevelObj[] {
   // (?homegarage: the sets are inside the garage, outside only while a tyre screen is up)
-  if (FIX.homegarage && homeScene().garage && shownSets === null) return [];
+  if (FIX.homegarage && homeScene().garage && !isScreenUp) return [];
   const sets = shownSets ?? storyStore().save?.rack ?? [];
   const spots = homeRackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
