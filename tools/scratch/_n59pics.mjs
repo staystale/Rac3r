@@ -26,7 +26,9 @@ const event = E.EVENTS.find((each) => each.id === EVENT);
 // the car of the event's pool with the most room at stock (so every case can be built)
 const roomAt = (id) => E.LIMIT_STATS.reduce((sum, stat) => sum + (limitsOf(event, id, stockLevels(id))
   ?.more[stat] ?? 0), 0);
-const CAR = process.env.CAR || E.rawPoolOf(event).filter((id) => stockLevels(id))
+const { ROSTER } = await import('../../src/cars.ts');
+const CAR = process.env.CAR || E.rawPoolOf(event).filter((id) => stockLevels(id)
+  && ROSTER.some((row) => row.id === id))
   .sort((one, two) => roomAt(two) - roomAt(one))[0];
 console.log('car', CAR, 'room at stock', roomAt(CAR));
 const climate = climateOf(LEVELS.find((each) => each.id === event.venues[0]));
