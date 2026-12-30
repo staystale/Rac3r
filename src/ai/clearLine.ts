@@ -3,10 +3,11 @@
 // today) and the QUICK line (ai/linkedLine.ts, by rank). Alone on the road it takes the quick
 // line; with a car alongside, within PACK_AHEAD_S ahead or PACK_BEHIND_S behind it keeps to the
 // pack line, which the others on it expect. The blend (0 pack .. 1 quick) moves only on the
-// straights, never in a corner, and not at all from the grid to the exit of corner 2. The speed
+// straights, never in a corner (a fall only well before the next one), and not at all from the
+// grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
 import { debugValue } from '../core/debug.ts';
-import { openingWindow } from './firstcorner.ts';
+import { openingFromPole } from './firstcorner.ts';
 import { planBrakeOf, profileOf } from './line.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, RacingLine } from './types.ts';
@@ -16,8 +17,10 @@ import type { AiCar, RacingLine } from './types.ts';
 const PACK_AHEAD_S = 1.5, PACK_BEHIND_S = 0.7, ALONGSIDE_M = 6, ACROSS_M = 5;
 // s of clear road for the clear value to rise 0 to 1, and s for it to fall 1 to 0
 const RISE_S = 1.5, FALL_S = 0.2;
-// the blend's rate toward the clear value, a second: up (a gentle move over) and down
-const BLEND_UP = 0.4, BLEND_DOWN = 1;
+// the blend's rate toward the clear value, a second: up (a gentle move over) and down; it falls
+// only while the next corner is further than the braking distance (speed^2 / 2 DROP_DECEL) +
+// DROP_ROOM_M
+const BLEND_UP = 0.4, BLEND_DROP = 0.3, DROP_DECEL = 6, DROP_ROOM_M = 40;
 // the slowest speed the gaps are counted at, m/s
 const MIN_SPEED = 8;
 
@@ -45,6 +48,43 @@ function isPacked(car: AiCar, speed: number, others: AiCar[]): boolean {
   return false;
 }
 
+const CORNER_DISTANCE = new WeakMap<RacingLine, Float32Array>();
+
+/**
+ * The metres from each point of a line to the start of the next corner (0 in a corner), made once.
+ * @param line the pack line
+ * @returns metres per point
+ */
+function cornerDistance(line: RacingLine): Float32Array {
+  const known = CORNER_DISTANCE.get(line);
+  if (known) return known;
+  const size = line.n, out = new Float32Array(size);
+  let ahead = 0;
+  for (let step = 2 * size - 1; step >= 0; step--) {
+    const place = step % size;
+    ahead = line.cid[place] >= 0 ? 0 : ahead + line.sp;
+    if (step < size) out[place] = ahead;
+  }
+  CORNER_DISTANCE.set(line, out);
+  return out;
+}
+
+/**
+ * Whether the opening still holds every driver on the pack line: from the grid to corner 2's exit,
+ * counted from the pole slot for all (a car at the back of the grid does not get the quick line
+ * before the pole car's exit, once, for good).
+ * @param drv the driver
+ * @returns true until it has passed
+ */
+function inOpening(drv: Drv): boolean {
+  const { state, line } = drv;
+  if (state.qDone) return false;
+  const open = openingFromPole(drv), size = line.n;
+  const ahead = (((state.i! - open.start + size + size / 2) % size) - size / 2) * line.sp;
+  if (ahead >= open.exit) state.qDone = true;
+  return !state.qDone;
+}
+
 /**
  * The quick line's part in this think: the clear value, the blend and what they ask of the
  * lateral target and the plan.
@@ -66,7 +106,7 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
     state.qw = 0;
     return none;
   }
-  if (openingWindow(drv)) {
+  if (inOpening(drv)) {
     state.qClear = 0;
     state.qw = 0;
     return none;
@@ -75,9 +115,14 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
   state.qClear = isPacked(car, speed, others) ? Math.max(0, clear - dt / FALL_S)
     : Math.min(1, clear + dt / RISE_S);
   const blend = state.qw ?? 0;
-  // (only on a straight: the pack line's corner windows are the corners)
+  // (only on a straight: the pack line's corner windows are the corners; a fall to the pack line
+  // only well before the next corner, so a car meets a corner on the line it entered it on)
   if (main.cid[nearIdx] < 0) {
-    const rate = state.qClear > blend ? BLEND_UP : BLEND_DOWN;
+    const falling = state.qClear < blend;
+    const room = cornerDistance(main)[nearIdx] > speed * speed / (2 * DROP_DECEL) + DROP_ROOM_M;
+    // (tool dial LB_OLDDROP: the earlier fall, 1 a second at any place, for the comparison)
+    const old = !!debugValue('LB_OLDDROP');
+    const rate = falling ? (old ? 1 : room ? BLEND_DROP : 0) : BLEND_UP;
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;

@@ -9,6 +9,7 @@
 import { FIX } from '../core/fixes.ts';
 import { debugValue } from '../core/debug.ts';
 import type { SeenCar } from './gapPick.ts';
+import { nearestIdx } from './line.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, Traits } from './types.ts';
 
@@ -157,6 +158,21 @@ function isAccident(other: AiCar, mine: AiCar, sinceGo: number): boolean {
  */
 const travelledOf = (drv: Drv): number => ((drv.state.i! - drv.state.fcFirst! + drv.line.n)
   % drv.line.n) * drv.line.sp;
+
+/**
+ * Where the opening ends for every driver alike: the exit of corner 2 counted from the pole slot
+ * (the place the opening studies count it from), not from each car's own grid place.
+ * @param drv the driver (its state keeps the answer)
+ * @returns the pole slot's path index and the metres from it to corner 2's exit
+ */
+export function openingFromPole(drv: Drv): { start: number; exit: number } {
+  const { state, level, line } = drv;
+  if (!state.qOpen) {
+    const start = nearestIdx(line.pts, level.spawn.x, level.spawn.y);
+    state.qOpen = { start, exit: Math.min(windowOf(drv, start).twoEnd, LONGEST_M) };
+  }
+  return state.qOpen;
+}
 
 /**
  * Whether the opening is still on: from the grid to the exit of corner 2 (once, for good). Sets
