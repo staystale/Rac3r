@@ -414,8 +414,6 @@ export interface CircuitState extends DriveOutState {
   ocOpen?: { start: number; three: number };
   ocTouchT?: number; ocSide?: number;
   ocCare?: number; ocOn?: boolean; ocEnd?: boolean; ocBack?: number; ocAware?: number;
-  // ?opencare (ai/openCare.ts): its window, the care, backing off, awareness, the touch reaction
-  ocOpen?: { start: number; three: number }; ocTouchT?: number; ocSide?: number;
   fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
   fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;
