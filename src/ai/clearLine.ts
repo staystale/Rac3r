@@ -7,8 +7,10 @@
 // grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
 import { debugValue } from '../core/debug.ts';
+import { FIX } from '../core/fixes.ts';
 import { openingFromPole } from './firstcorner.ts';
 import { planBrakeOf, profileOf } from './line.ts';
+import { carefulStep } from './openCare.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, RacingLine } from './types.ts';
 
@@ -23,9 +25,16 @@ const RISE_S = 1.5, FALL_S = 0.2;
 const BLEND_UP = 0.4, BLEND_DROP = 0.3, DROP_DECEL = 6, DROP_ROOM_M = 40;
 // the slowest speed the gaps are counted at, m/s
 const MIN_SPEED = 8;
+// the care (ai/openCare.ts) above which the quick line may not be taken
+const CARE_BLOCK = 0.05;
 
 /** What the quick line adds this think: lateral m, the line the bends are read on, the plan. */
-export interface QuickView { lat: number; view: RacingLine | null; prof: Float64Array }
+export interface QuickView {
+  lat: number;
+  view: RacingLine | null;
+  prof: Float64Array;
+  vMul: number;
+}
 
 /**
  * Whether a car is close enough to hold me on the pack line.
@@ -86,6 +95,20 @@ function inOpening(drv: Drv): boolean {
 }
 
 /**
+ * How fast the blend moves this think, a second: up (none while ?opencare's care is on) or down
+ * (only with room before the next corner; tool dial LB_OLDDROP: the earlier fall, 1 a second
+ * anywhere, for the comparison).
+ * @param state the driver's state
+ * @param falling whether the blend is falling
+ * @param room whether the next corner is far enough
+ * @returns the rate
+ */
+function blendRate(state: Drv['state'], falling: boolean, room: boolean): number {
+  if (falling) return debugValue('LB_OLDDROP') ? 1 : room ? BLEND_DROP : 0;
+  return FIX.opencare && state.ocOn && (state.ocCare ?? 0) > CARE_BLOCK ? 0 : BLEND_UP;
+}
+
+/**
  * The quick line's part in this think: the clear value, the blend and what they ask of the
  * lateral target and the plan.
  * @param drv the driver (drv.quick: its quick line, or none)
@@ -97,9 +120,9 @@ function inOpening(drv: Drv): boolean {
  * @param packPlan the pack line's speed plan
  * @returns the lateral target to add (m), the line to read the bends on and the plan
  */
-export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed: number,
+function quickBase(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed: number,
   dt: number, packPlan: Float64Array): QuickView {
-  const none: QuickView = { lat: 0, view: null, prof: packPlan };
+  const none: QuickView = { lat: 0, view: null, prof: packPlan, vMul: 1 };
   const { quick, main, state, traits } = drv;
   // (tool dial LB_BLEND0: the quick line never taken, to prove the rest changes nothing)
   if (!quick || state.path !== main || debugValue('LB_BLEND0')) {
@@ -120,15 +143,33 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
   if (main.cid[nearIdx] < 0) {
     const falling = state.qClear < blend;
     const room = cornerDistance(main)[nearIdx] > speed * speed / (2 * DROP_DECEL) + DROP_ROOM_M;
-    // (tool dial LB_OLDDROP: the earlier fall, 1 a second at any place, for the comparison)
-    const old = !!debugValue('LB_OLDDROP');
-    const rate = falling ? (old ? 1 : room ? BLEND_DROP : 0) : BLEND_UP;
+    const rate = blendRate(state, falling, room);
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;
   if (weight <= 0) return none;
   const lat = weight * (quick.pts[nearIdx].off! - main.pts[nearIdx].off!) * traits.lineQ;
-  return { lat, view: weight >= 0.5 ? quick : null, prof: quickPlan(drv, car.spec, packPlan) };
+  return { lat, view: weight >= 0.5 ? quick : null, prof: quickPlan(drv, car.spec, packPlan),
+    vMul: 1 };
+}
+
+/**
+ * The quick line's part in this think and the opening care's: ?opencare and ?coldplan add their
+ * lateral target and speed factor (ai/openCare.ts).
+ * @param drv the driver (drv.quick: its quick line, or none)
+ * @param car my car
+ * @param others the other cars
+ * @param nearIdx my place on the line
+ * @param speed my speed, m/s
+ * @param dt the step, s
+ * @param packPlan the pack line's speed plan
+ * @returns the lateral target to add (m), the line to read the bends on, the plan, the speed factor
+ */
+export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed: number,
+  dt: number, packPlan: Float64Array): QuickView {
+  const extra = carefulStep(drv, car, others, nearIdx, speed, dt);
+  const base = quickBase(drv, car, others, nearIdx, speed, dt, packPlan);
+  return { lat: base.lat + extra.lat, view: base.view, prof: base.prof, vMul: extra.vMul };
 }
 
 /**

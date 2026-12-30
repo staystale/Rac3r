@@ -111,8 +111,7 @@ export const FIX = {
   // ?story=1 (Story stage 1; docs/specs/story-stage1.md): STORY opens in the main menu with its own
   // save (apart from Test mode), the start (difficulty once, then name and race number), the save
   // code, RESTART STORY, TEST MODE gated (greyed until the driving test is tried or Story backed
-  // out of; then the Test Centre only until the licence) (story/save.ts, menu/story.ts); off, the
-  // menu as it was
+  // out of; then the Test Centre until the licence) (story/save.ts, menu/story.ts); off, as before
   story: atLoad('story'),
   // ?storyhub=1 (needs ?story=1; docs/specs/story-hub.md): STORY opens on YOUR HOME, a real little
   // level drawn from above (a holiday park, your caravan and pitch), with the MONEY / REP / LOAN
@@ -446,10 +445,9 @@ export const FIX = {
   // its fitted tyre's brand strip, and the RIMS screen shows that wheel; each kind of tyre has its
   // own tread, on mounted and lying ones (render/treadlook.ts); off, as it was
   realtyres: atLoad('realtyres'),
-  // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
-  // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each
-  // centre rounded on its own half pixel (the bottom tyres stuck out a pixel more, every car);
-  // off, as it was
+  // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift draws
+  // its wheels as mirror images about the body's middle (render/wheelrows.ts), not each centre
+  // rounded on its own half pixel (the bottom tyres stuck out a pixel more); off, as it was
   tyresym: atLoad('tyresym'),
   // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
   // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
@@ -613,8 +611,7 @@ export const FIX = {
   // advanced lessons rebuilt as a training course: each has an area, leaving it or hitting anything
   // restarts; 1 weaves a second set of cones, 2 is one coned lane into one box with a painted
   // arrow, one turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block
-  // with calls and bent arrows ahead of each left turn; one headline and one short line a step;
-  // off, as is
+  // with calls and arrows ahead of each left turn; a headline and a short line a step; off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
   // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
@@ -771,6 +768,9 @@ export const FIX = {
   linkedbends: atLoad('linkedbends') && atLoad('cornerpace') && atLoad('careerramp'),
   // ?gaptest=1 (owner 12-29): an attack needs a free lane to corner 2's exit (ai/firstcorner.ts)
   gaptest: atLoad('gaptest'),
+  // ?opencare=1 (needs ?firstcorner; owner 12-30): opening care; ?coldplan=1: plan counts tyre heat
+  opencare: atLoad('opencare') && atLoad('firstcorner'),
+  coldplan: atLoad('coldplan'),
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,

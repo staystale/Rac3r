@@ -22,7 +22,12 @@ import { firstFree, lapStepBack } from '../src/game/resetspot.ts';
 import { clearOfUnder } from '../src/world/trackunder.ts';
 import { tyreGrip } from '../src/vehicle.ts';
 import { RESET_BACK, RESET_ANG } from '../src/game/session.ts';   // DMG=1: damage on, as main.ts
+// TRACKC=2: the track (and the air) at that many degrees C when the cars are made, so their tyres start there
+if (process.env.TRACKC) { const { WEATHER } = await import('../src/world/weather.ts'); WEATHER.trackC = +process.env.TRACKC; WEATHER.tempC = +process.env.TRACKC; }
 const DMG = !!process.env.DMG;
+// THINKLOG=1: every car's drive() time per step; at the end the 20 worst, the worst-step/median ratio and the spread by car
+const THINKLOG = process.env.THINKLOG ? [] : null, GCS = [];
+if (THINKLOG) { const { PerformanceObserver } = await import('node:perf_hooks'); new PerformanceObserver((list) => { for (const e of list.getEntries()) GCS.push([e.startTime, e.duration]); }).observe({ entryTypes: ['gc'] }); }
 // RANKMIX=0,0.85,1.85: driver i rides the career ramp's dials at that place on the climb (story/careerramp.ts), cycled
 const RANKMIX = process.env.RANKMIX ? process.env.RANKMIX.split(',').map(Number) : null;
 const { climbDials } = await import('../src/story/careerramp.ts');
@@ -42,7 +47,7 @@ const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
   return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0', 'LB_OLDDROP']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0', 'LB_OLDDROP', 'OC_PARTS']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
@@ -134,7 +139,8 @@ function evt(kind, f, other) {
   let near = 1e9; for (const o of field) if (o !== f) near = Math.min(near, Math.hypot(o.car.x - c.x, o.car.y - c.y));
   const q = L.querySubtrack(sub, c.x, c.y);
   console.log('TRACE EVT ' + JSON.stringify({ kind, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, t: +t.toFixed(1), lap: Math.floor((f.prog ?? 0) / total), dist: +q.trackDist.toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1),
-    qw: +(st.qw ?? 0).toFixed(2), qwMax: +Math.max(0, ...ring).toFixed(2), near: +near.toFixed(1), with: other ? field.indexOf(other) : null }));
+    qw: +(st.qw ?? 0).toFixed(2), qwMax: +Math.max(0, ...ring).toFixed(2), near: +near.toFixed(1), with: other ? field.indexOf(other) : null,
+    over: +(Math.hypot(c.vx, c.vy) - (st.vPlan ?? NaN)).toFixed(1), tyre: +(c.tyreT.reduce((x, y) => x + y, 0) / 4).toFixed(0), dmg: +(c.dmgBill || 0).toFixed(0), skill: +f.drv.traits.skill.toFixed(2) }));
 }
 /** TRACE: a car leaving the road in the opening: its last second and what it was doing. */
 function traceOff(f, q, now) {
@@ -144,7 +150,17 @@ function traceOff(f, q, now) {
   const near = row.some((r) => r.ahead < 12);
   const lineMax = row.length ? Math.max(...row.map((r) => r.line ?? 0)) : 0;
   const cause = touchAgo < 1.5 || hitAgo < 1.5 ? 'touched' : near || Math.abs(st.dodge) > 0.3 || st.atk || st.cover ? 'avoiding' : lineMax > 3 ? 'offline' : tooFast > 1 ? 'toofast' : 'other';
-  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), full: TRACE_FULL ? ring : undefined, v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
+  // squeezed: a car within 4 m beside me on BOTH sides (alongside, 6 m along); accident: a car ahead within 40 m that is nearly stopped or sliding across its way
+  const cosH = Math.cos(c.heading), sinH = Math.sin(c.heading);
+  let left = false, right = false, accident = false;
+  for (const o of field) {
+    if (o === f) continue; const dx = o.car.x - c.x, dy = o.car.y - c.y, fwd = dx * cosH + dy * sinH, across = -dx * sinH + dy * cosH;
+    if (Math.abs(fwd) < 6 && Math.abs(across) < 4) { if (across > 0) left = true; else right = true; }
+    const ov = Math.hypot(o.car.vx, o.car.vy);
+    if (fwd > 0 && fwd < 40 && Math.abs(across) < 8) { let slide = Math.atan2(o.car.vy, o.car.vx) - o.car.heading; slide = Math.abs(Math.atan2(Math.sin(slide), Math.cos(slide))); if ((ov < 3 && now > 3) || (ov > 4 && slide > 1)) accident = true; }
+  }
+  const squeezed = left && right;
+  console.log('TRACE OFF ' + JSON.stringify({ squeezed, accident, car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), full: TRACE_FULL ? ring : undefined, v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
 }
 /** ROLLS=1: the car's step as the game's (game/ai.ts stepAIPhysics): a roll, the two-wheel state, the trip check. */
 function stepWithRolls(f, now) {
@@ -164,14 +180,15 @@ function stepWithRolls(f, now) {
     if (TRACE) console.log('TRACE ROLL ' + JSON.stringify({ car: c.spec.id, t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1), kickDv: kick ? +kick.dv.toFixed(1) : null, ride: !!ride, pull: +(pull ?? 0).toFixed(1), surf: c.surface?.id ?? c.surface?.name, suspension: c.levelsUsed?.suspension, body: c.levelsUsed?.body, lastHitAgo: +(now - (f.lastHitT ?? -99)).toFixed(2), lastHitV: f.lastHitV, lastHitWith: f.lastHitWith }));
   }
 }
-while (t < 200 + LAPS * 120) {
+// EPOCHEVERY=s: the ground's grip step (weather epoch) moved every s seconds, as a changing weather does (the AI plans again)
+const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : null; let lastEp = 0; while (t < 200 + LAPS * 120) { if (wxm && t > 5 && t - lastEp >= +process.env.EPOCHEVERY) { lastEp = t; wxm.WEATHER.epoch++; }
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
     // (a level with bridges and tunnels - the stadiums' crossover: the car's level stepped and
     // held to it, as the game's physics step does - world/crossings.ts; else the barriers and solids)
     const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { const hits0 = c.dmgHits || 0; hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if ((c.dmgHits || 0) > hits0) Object.assign(f, { lastHitT: t, lastHitV: +Math.hypot(v0x, v0y).toFixed(1), lastHitWith: 'wall' }); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; evt('reset', f); OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
-    const tDrive = performance.now(); f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }); driveMs += performance.now() - tDrive;
+    const tDrive = performance.now(); f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }); { const took = performance.now() - tDrive; driveMs += took; if (THINKLOG) { THINKLOG.push([t, field.indexOf(f), took, tDrive]); if (process.env.THINKSPIKE && took > +process.env.THINKSPIKE) console.log(`SPIKE t ${t.toFixed(2)} car ${field.indexOf(f) + 1} ${took.toFixed(1)} ms cpu ${((p) => ((p.user + p.system) / 1000).toFixed(1))(process.cpuUsage(cpu0))} ${JSON.stringify(Object.fromEntries(Object.entries(globalThis.__SEC).filter(([, v]) => v > 0.3).map(([k, v]) => [k, +v.toFixed(1)])))}`); } }
     if (ROLLS) stepWithRolls(f, t); else step(c, f.lastU, PHYSICS_STEP_SECONDS);
     if (f.drv.state.edgeReturn) { const st = f.drv.state; edgeSteps.all++; if (st.atk || st.cover || Math.abs(st.dodge) > 0.3) edgeSteps.avoid++; if (field.some((o) => o !== f && Math.hypot(o.car.x - c.x, o.car.y - c.y) < 6)) edgeSteps.beside++; }
     if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
@@ -208,7 +225,7 @@ while (t < 200 + LAPS * 120) {
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
-      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < 40) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
+      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < (+process.env.TRACE_T || 40)) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; evt('off', f); OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
   }
@@ -258,3 +275,17 @@ if (STAGE) console.log('STAGE ' + JSON.stringify({ hard: inc.hit, spins: inc.spi
 if (PROFILE) console.log('PROFILE ' + JSON.stringify(PROFILE.speed.map((s, i) => [Math.round(100 * s / PROFILE.count[i]) / 100, Math.round(100 * PROFILE.brake[i] / PROFILE.count[i]) / 100])));
 if (process.env.SURF) for (const [k, S] of Object.entries(surf).sort((x, y) => y[1].t - x[1].t)) console.log(`  SURF ${k.padEnd(11)} mu ${S.mu} | ${S.t.toFixed(0)} car-s | v ${(S.v / S.t).toFixed(1)} vs target ${(S.vT / S.t).toFixed(1)} | braking ${(100 * S.brk / S.t).toFixed(0)} % lifting ${(100 * S.lift / S.t).toFixed(0)} % front-slip>0.14 ${(100 * S.under / S.t).toFixed(0)} %`);
 for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${RANKMIX ? 'along ' + RANKMIX[field.indexOf(f) % RANKMIX.length] + ' ' : POINTS ? 'along ' + POINTS[field.indexOf(f)].toFixed(2) + ' ' : ''}${f.drv.traits.persona.padEnd(10)} pace ${f.drv.traits.pace.toFixed(3)} skill ${f.drv.traits.skill.toFixed(2)} | laps ${f.laps.length} [${f.laps.map((x) => x.toFixed(1)).join(', ')}] | off ${f.off.toFixed(1)} s | inc ${f.inc || 0} | resets ${f.resets} dmgR ${f.dmgResets || 0} bill ${Math.round(f.car.dmgBill || 0)} | near ${(f.drv.state.nearT || 0).toFixed(0)} s atk ${f.drv.state.nAtk || 0} | done ${(f.prog / total).toFixed(2)}`);
+if (THINKLOG) {
+  const ms = THINKLOG.map((row) => row[2]).sort((x, y) => x - y), med = ms[ms.length >> 1];
+  await new Promise((done) => setTimeout(done, 200));
+  const gcIn = (from, len) => GCS.reduce((sum, [at, dur]) => sum + Math.max(0, Math.min(from + len, at + dur) - Math.max(from, at)), 0);
+  const clean = THINKLOG.map((row) => [row[0], row[1], row[2] - gcIn(row[3], row[2]), row[3]]);
+  const cms = clean.map((row) => row[2]).sort((x, y) => x - y);
+  console.log(`THINKNOGC max ${cms[cms.length - 1].toFixed(2)} ms, p99.9 ${cms[Math.floor(cms.length * 0.999)].toFixed(2)} ms; GC total ${GCS.reduce((sum, e) => sum + e[1], 0).toFixed(0)} ms in ${GCS.length} runs`);
+  const worst = [...THINKLOG].sort((x, y) => y[2] - x[2]).slice(0, 20);
+  console.log(`THINK ${THINKLOG.length} calls, median ${med.toFixed(3)} ms, p99 ${ms[Math.floor(ms.length * 0.99)].toFixed(3)} ms, max ${ms[ms.length - 1].toFixed(2)} ms, max/median ${(ms[ms.length - 1] / med).toFixed(0)}x`);
+  for (const [at, who, took, from] of worst) console.log(`  THINKWORST t ${at.toFixed(2)} car ${who + 1} ${took.toFixed(2)} ms (gc inside ${gcIn(from, took).toFixed(2)})`);
+  const steps = new Map(); for (const [at, , took] of THINKLOG) steps.set(at, (steps.get(at) || 0) + took);
+  const sums = [...steps.values()].sort((x, y) => x - y);
+  console.log(`THINKSTEP median ${sums[sums.length >> 1].toFixed(2)} ms, p99 ${sums[Math.floor(sums.length * 0.99)].toFixed(2)} ms, max ${sums[sums.length - 1].toFixed(2)} ms (all cars in one step)`);
+}
