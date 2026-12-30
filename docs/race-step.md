@@ -117,7 +117,11 @@ player. Stepping is the same 1/120 s.
   `tools/chicanes.mjs <level>` lists the corners and chicanes to choose a stretch from.
 - `tools/aireplaycheck.mjs <crash file>`: the 6 s of a recorded crash (cars within 60 m, from 4 s before), with a
   changed switch, and whether it still happens. Records: `CRASH_FILE=f` on a full `aifieldcheck` race.
-- Both put back what a car and a driver's state hold as plain data (`tools/lib/racesnap.mjs`, `sectionrace.mjs`).
-  Not in the record, so not put back: a driver's reaction phase and random stream (closures), the ground wear.
-  A section starts with every driver's own clock and numbers as recorded, which matters: a fresh driver
-  behaves as at the start.
+- Both put back what a car and a driver's state hold as plain data (`tools/lib/racesnap.mjs`,
+  `sectionrace.mjs`), and for a replay everything else a step reads: every driver's reaction phase, random
+  stream and held steering (read-only getters on the driver: `ai/circuit.ts hidden`), what it remembers of the
+  other cars, the ground wear and its clock, and the seeded random's place. A replay is then EXACT (the same
+  incident, to the millisecond and the centimetre: `aireplaycheck` counts them). A section starts with the
+  drivers' own numbers and clocks as recorded but no reaction memory.
+- `tools/aisectionbatch.mjs` runs many sections in one process (the level built once; every job of a batch
+  carries the same switches, which the game reads when it loads); `aisectioncheck` uses it.
