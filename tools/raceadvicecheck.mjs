@@ -87,8 +87,8 @@ for (const event of events) {
         .test(part)));
       // (a row laid out at 34 characters: nothing lost, never more than two lines of four parts)
       const lines = layoutRow(row, (words) => words.length <= 34);
-      check(tag + ': layout keeps every part', lines.join(' · ').split(' · ').length
-        === row.parts.length + (row.parts.length ? 1 : 0), lines.join(' | '));
+      check(tag + ': layout keeps every part', !row.parts.length ? !lines.length
+        : lines.join(' · ').split(' · ').length === row.parts.length + 1, lines.join(' | '));
       check(tag + ': four parts in two lines at most', lines.length <= 2, lines.join(' | '));
     }
     const damaged = eventAdviceOf(event, car, { forecast: rain, tyreId: 'road-sport' }, false);
