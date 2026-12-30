@@ -28,7 +28,7 @@ import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
-import { eventAdviceOf } from './raceadvice.ts';
+import { MAX_ROWS, eventAdviceOf, layoutRow } from './raceadvice.ts';
 import type { Advice } from './raceadvice.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
@@ -176,6 +176,7 @@ export function addCardRow(list: HTMLElement, spec: CardRow): HTMLElement {
  */
 export function addRowList(panel: HTMLElement): HTMLElement {
   const list = addElement(panel, 'div', '');
+  list.dataset.rows = '1';
   list.style.cssText = 'display:flex;flex-direction:column;gap:' + (isCompactMenu() ? 4 : 6) + 'px';
   return list;
 }
@@ -314,7 +315,7 @@ export interface FactsInfo {
  * @param advice the card's advice, if any
  * @returns true when its OVER LIMIT line is there
  */
-const isOverSaid = (advice?: Advice): boolean => !!advice?.over.length;
+const isOverSaid = (advice?: Advice): boolean => !!advice?.over.parts.length;
 
 /**
  * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
@@ -423,50 +424,69 @@ export function adviceForEvent(event: StoryEvent, forecast: RoundForecast | unde
   return eventAdviceOf(event, car, { forecast, tyreId: setOnCar(car).tyre }, !carReasonOf(car));
 }
 
-// the advice rows' text size, px: as large as fits one row, never under the floor
-const ADVICE_PX = 14, ADVICE_FLOOR_PX = 11;
+// the gaps of a card that shows advice, px: the player has to reach TYRES and UPGRADES
+const ADVICE_GAP_PX = 8, ADVICE_ROUND_GAP_PX = 4;
 
 /**
- * Puts a row's words in, in the first of its forms that fits the row, and if none does at the
- * full size, the last form smaller down to the floor. The row never wraps.
- * @param element the row's text element, already in the page
- * @param forms the words, longest first
+ * Closes the empty space of a card that shows advice, so TYRES and UPGRADES stay in view: the gap
+ * between the boxes, the rounds' gaps and the margins round the boxes. No text changes.
+ * @param panel the column the advice is in
  */
-function fitAdviceText(element: HTMLElement, forms: string[]): void {
-  element.textContent = forms[0];
-  if (!element.clientWidth) return;
-  const isCut = () => element.scrollWidth > element.clientWidth;
-  for (const words of forms) {
-    element.textContent = words;
-    if (!isCut()) return;
-  }
-  for (let size = ADVICE_PX - 1; size >= ADVICE_FLOOR_PX && isCut(); size--) {
-    element.style.fontSize = size + 'px';
+function tightenForAdvice(panel: HTMLElement): void {
+  panel.style.gap = ADVICE_GAP_PX + 'px';
+  for (const kid of Array.from(panel.children) as HTMLElement[]) {
+    if (kid.classList.contains('picker')) kid.style.margin = '0';
+    if (kid.dataset.rows) kid.style.gap = ADVICE_ROUND_GAP_PX + 'px';
+    if (kid.dataset.sponsor) kid.style.margin = '0';
   }
 }
 
 /**
+ * A row's lines drawn as text rows, each one line that never wraps.
+ * @param box the advice box
+ * @param lines the lines' words
+ * @param colour their colour
+ * @returns the elements
+ */
+function addAdviceLines(box: HTMLElement, lines: string[], colour: string): HTMLElement[] {
+  return lines.map((words) => {
+    const text = addElement(box, 'div', words);
+    text.style.cssText = `font-size:14px;color:${colour};white-space:nowrap;overflow:hidden;`
+      + 'min-width:0';
+    return text;
+  });
+}
+
+/**
  * The advice block: the wrong tyres with the weather's symbol, then what is over, in red; then
- * what has room, in gold. Rows of one line each, never wrapping.
+ * what has room, in gold. Parts that do not fit one line go on the next line, in full. When all
+ * the rows are more than MAX_ROWS the gold ones are left out.
  * @param panel the pane
  * @param advice the lines
  * @param forecast the race's forecast (its symbol)
  */
 export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundForecast): void {
-  const lines: [string[], string][] = [[advice.tyres ? [advice.tyres] : [], MENU_COL.bad],
-    [advice.over, MENU_COL.bad], [advice.room, MENU_COL.gold]];
   const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:4px';
-  lines.forEach(([forms, colour], index) => {
-    if (!forms.length) return;
+  box.style.cssText = 'display:flex;flex-direction:column;gap:2px';
+  if (advice.tyres) {
     const row = addElement(box, 'div', '');
     row.style.cssText = 'display:flex;align-items:center;gap:8px';
-    if (index === 0) addSymbol(row, weatherSymbolOf(forecast?.kind ?? null), 2);
-    const text = addElement(row, 'div', '');
-    text.style.cssText = `flex:1;font-size:${ADVICE_PX}px;color:${colour};white-space:nowrap;`
-      + 'overflow:hidden;min-width:0';
-    fitAdviceText(text, forms);
-  });
+    addSymbol(row, weatherSymbolOf(forecast?.kind ?? null), 2);
+    addAdviceLines(row, [advice.tyres], MENU_COL.bad)[0].style.flex = '1';
+  }
+  // (the width a line has is what the box gives it: measured with the words in)
+  const probe = addAdviceLines(box, [' '], MENU_COL.bad)[0];
+  const fits = (words: string) => {
+    probe.textContent = words;
+    return probe.scrollWidth <= probe.clientWidth || !probe.clientWidth;
+  };
+  const over = layoutRow(advice.over, fits), room = layoutRow(advice.room, fits);
+  probe.remove();
+  addAdviceLines(box, over, MENU_COL.bad);
+  if ((advice.tyres ? 1 : 0) + over.length + room.length <= MAX_ROWS) {
+    addAdviceLines(box, room, MENU_COL.gold);
+  }
+  if (box.children.length) tightenForAdvice(panel);
 }
 
 /**
@@ -478,7 +498,7 @@ export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundFo
 export function addForecastStopper(panel: HTMLElement, forecast: RoundForecast | undefined,
   car: OwnedCar | undefined, advice?: Advice): void {
   if (advice) {
-    if (advice.tyres || advice.over.length || advice.room.length) {
+    if (advice.tyres || advice.over.parts.length || advice.room.parts.length) {
       addAdvice(panel, advice, forecast);
     }
     return;

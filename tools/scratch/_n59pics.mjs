@@ -3,6 +3,7 @@
 // room in two parts, all three, four over, four room), at 440x746 and 844x390 (2x). Each case sets
 // the game clock to an hour whose forecast makes the tyres wrong (or not). Measures the pane
 // height, START / TYRES / UPGRADES / BACK / MORE INFO in view, and each advice row's width.
+// CARD=circuit|between|street|hw|challenge picks the card (the others use the stock car).
 // CHECK_PORT=8191 OUT=C:/path ONLY=tyres,over node tools/scratch/_n59pics.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -37,12 +38,14 @@ const forecastAt = (hour) => forecastRounds({ eventId: event.id, seriesSeason: 1
   nowS: hour * 3600 + 600, climates: [climate], firstRound: 0 })[0];
 // the first game hour (from day 9) whose forecast is rain at 60 % or more, and one that is dry
 const START_H = 9 * 24;
-let rainHour = 0, dryHour = 0;
-for (let hour = START_H; hour < START_H + 24 * 60 && !(rainHour && dryHour); hour++) {
+let rainHour = 0, dryHour = 0, snowHour = 0;
+for (let hour = START_H; hour < START_H + 24 * 120 && !(rainHour && dryHour && snowHour); hour++) {
   const next = forecastAt(hour);
+  if (!snowHour && ['snow', 'flurry'].includes(next?.kind) && next.pct >= 60) snowHour = hour;
   if (!rainHour && next?.kind === 'rain' && next.pct >= 60) rainHour = hour;
   if (!dryHour && !next?.kind && next?.pct >= 60) dryHour = hour;
 }
+console.log('snow hour', snowHour, forecastAt(snowHour));
 console.log('rain hour', rainHour, forecastAt(rainHour), 'dry hour', dryHour, forecastAt(dryHour));
 const stock = stockLevels(CAR);
 // maxed: every part taken up as far as the event allows
@@ -53,7 +56,9 @@ for (let pass = 0; pass < 12; pass++) {
 }
 const lift = (levels, change) => Object.fromEntries(Object.entries(levels).map(([stat, level]) =>
   [stat, Math.max(1, Math.min(10, level + (change[stat] ?? 0)))]));
-const CASES = {
+const CARD = process.env.CARD || 'circuit';
+const CIRCUIT_CASES = {
+  snow: { levels: maxed, tyre: 'yk-asport', hour: snowHour },
   none: { levels: maxed, tyre: 'all-season', hour: dryHour },
   tyres: { levels: maxed, tyre: 'yk-asport', hour: rainHour },
   tyresdamp: { levels: maxed, tyre: 'yk-damp', hour: dryHour },
@@ -65,6 +70,15 @@ const CASES = {
     tyre: 'all-season', hour: dryHour },
   fourroom: { levels: stock, tyre: 'all-season', hour: dryHour },
 };
+// the other cards: the stock car, wrong tyres in the rain, in the dry (damp), in the snow
+const STOCK_CASES = {
+  rain: { levels: stock, tyre: 'yk-asport', hour: rainHour },
+  dry: { levels: stock, tyre: 'yk-damp', hour: dryHour },
+  snow: { levels: stock, tyre: 'yk-asport', hour: snowHour },
+  all: { levels: lift(maxed, { engine: -2, body: -1, suspension: 1 }), tyre: 'yk-asport',
+    hour: rainHour },
+};
+const CASES = CARD === 'circuit' ? CIRCUIT_CASES : STOCK_CASES;
 for (const [name, spec] of Object.entries(CASES)) {
   console.log(name, JSON.stringify(spec.levels), JSON.stringify(eventAdviceOf(event, { carId: CAR,
     levels: spec.levels }, { forecast: forecastAt(spec.hour), tyreId: spec.tyre }, true)));
@@ -79,7 +93,10 @@ async function freshPage(spec, width, height) {
   const save = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving', 'ards'],
     owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: spec.levels,
       set: { tyre: spec.tyre, wear: [0, 0, 0, 0] } }], done: ['tc5', 'hw-first'], tried: true,
-    started: true, market: { seed: 4242, bought: [], saved: [] } };
+    started: true, market: { seed: 4242, bought: [], saved: [] },
+    ...(CARD === 'between' ? { events: { [event.id]: { season: 1, paid: true, dealt: 30,
+      places: [2], pts: [12], best: [], bonus: false, rv: [8, 9, 10], top: 0, last: 0,
+      carUid: 'c1' } } } : {}) };
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript(([arg, clock]) => {
@@ -97,18 +114,42 @@ async function tap(words, wait = 1000) {
   await button.evaluate((each) => each.click());
   await page.waitForTimeout(wait);
 }
-async function openCard(width, height) {
+async function openCard() {
   await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await tap(/^STORY$/, 1000);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(1500);
+  const isSeries = await page.locator('#menu button:visible', { hasText: /START ROUND/ }).count();
+  if (CARD === 'between' && isSeries) return;
   await tap(/^EVENTS/);
-  await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
-    { hasText: 'STOCK CARS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
-  await page.waitForTimeout(1200);
-  await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  if (CARD === 'challenge') {
+    await tap(/CHALLENGE/);
+  } else if (CARD === 'street') {
+    await tap(/STREET RACES/);
+    const name = await page.evaluate(async () => {
+      const { racesNow } = await import('/src/story/elusive.ts');
+      const { storyStore } = await import('/src/story/store.ts');
+      const { clockNow } = await import('/src/story/hwclock.ts');
+      const { specReason } = await import('/src/story/streetrace.ts');
+      const save = storyStore().save, car = save.owned[0];
+      return racesNow(Date.now(), save, clockNow()).find((each) => !specReason(each, car.carId,
+        car.levels))?.name;
+    });
+    console.log('STREET RACE', name);
+    await tap(new RegExp(name));
+  } else if (CARD === 'hw') {
+    await tap(/HIGHWAY RUN/);
+    if (await page.locator('#menu button:visible', { hasText: /^START RUN/ }).count() === 0) {
+      await page.locator('#menu .pick:visible').first().evaluate((each) => each.click());
+    }
+  } else {
+    await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+      { hasText: 'STOCK CARS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+    await page.waitForTimeout(1200);
+    await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
   await page.waitForTimeout(800);
 }
 const measure = () => page.evaluate(() => {
@@ -117,8 +158,8 @@ const measure = () => page.evaluate(() => {
     const el = [...menu.querySelectorAll('button')].find((each) => each.offsetParent
       && re.test(each.innerText));
     if (!el) return 'missing';
-    const rect = el.getBoundingClientRect();
-    return rect.top >= 0 && rect.bottom <= innerHeight + 1 ? 'in view' : 'OUT ' + Math.round(
+    const rect = el.getBoundingClientRect(), edge = pane.getBoundingClientRect().bottom;
+    return rect.top >= 0 && rect.bottom <= Math.min(innerHeight, edge) + 1 ? 'in view' : 'OUT ' + Math.round(
       rect.top) + '-' + Math.round(rect.bottom);
   };
   const rows = [...menu.querySelectorAll('div')].filter((el) => el.offsetParent
@@ -133,10 +174,10 @@ const out = {}, TAG = process.env.NOADVICE ? 'off-' : '';
 for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')) {
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
     await freshPage(CASES[name], width, height);
-    await openCard(width, height);
+    await openCard();
     out[name + '-' + label] = await measure();
     console.log(TAG + name, label, JSON.stringify(out[name + '-' + label]));
-    await page.screenshot({ path: OUT + '/n59-' + TAG + name + '-' + label + '.png' });
+    await page.screenshot({ path: OUT + '/n59-' + TAG + CARD + '-' + name + '-' + label + '.png' });
   }
 }
 writeFileSync(OUT + '/n59-measure.json', JSON.stringify(out, null, 1));

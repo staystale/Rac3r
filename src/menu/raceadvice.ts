@@ -12,15 +12,17 @@ import type { CarLevels } from '../carlevels.ts';
 import type { LimitStat, StoryEvent } from '../story/events.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 
-/**
- * The lines. A row has its words in up to five forms, longest first (full part names, short
- * names, short names without the dots, the head shortened, no space before the figures); the
- * card shows the first that fits one row. A row that is not true has none.
- */
+/** OVER LIMIT or CAN UPGRADE: its head and each part with its signed figure (none: not true). */
+export interface AdviceRow {
+  head: string;
+  parts: string[];
+}
+
+/** The lines: the tyres' words ('' when fine) and the two rows of parts. */
 export interface Advice {
   tyres: string;
-  over: string[];
-  room: string[];
+  over: AdviceRow;
+  room: AdviceRow;
 }
 
 /** What the advice is worked from; each part a map by part, a missing part says nothing. */
@@ -39,30 +41,44 @@ export interface AdviceInput {
   isPlain: boolean;
 }
 
-// the part names, long and short (the game has no short ones: these are new)
-const LONG_NAMES: Record<LimitStat, string> = { engine: 'ENGINE', body: 'BODY',
+// the part names in full
+const NAMES: Record<LimitStat, string> = { engine: 'ENGINE', body: 'BODY',
   suspension: 'SUSPENSION', drivetrain: 'DRIVETRAIN' };
-const SHORT_NAMES: Record<LimitStat, string> = { engine: 'ENG', body: 'BODY', suspension: 'SUSP',
-  drivetrain: 'DRIVE' };
-
-// the head of a row, in the shorter form the last two forms use
-const SHORT_HEADS: Record<string, string> = { 'OVER LIMIT': 'OVER', 'CAN UPGRADE': 'UPGRADE' };
+/** the most text rows the advice may take; over it the gold row is left out */
+export const MAX_ROWS = 3;
 
 /**
- * One row in its forms: the head, then each part with its signed number.
+ * One row: the head and each part with its signed number.
  * @param head OVER LIMIT or CAN UPGRADE
  * @param parts the parts and their figures, in the garage's order
  * @param sign '-' or '+'
- * @returns the forms, longest first (none when there are no parts)
+ * @returns the row (no parts when there is nothing to say)
  */
-function rowOf(head: string, parts: [LimitStat, number][], sign: string): string[] {
-  if (!parts.length) return [];
-  const make = (title: string, names: Record<LimitStat, string>, join: string, gap = ' ') =>
-    [title, ...parts.map(([stat, count]) => names[stat] + gap + sign + count)].join(join);
-  const short = SHORT_HEADS[head];
-  return [make(head, LONG_NAMES, ' · '), make(head, SHORT_NAMES, ' · '),
-    make(head, SHORT_NAMES, ' '), make(short, SHORT_NAMES, ' '),
-    make(short, SHORT_NAMES, ' ', '')];
+const rowOf = (head: string, parts: [LimitStat, number][], sign: string): AdviceRow => ({ head,
+  parts: parts.map(([stat, count]) => NAMES[stat] + ' ' + sign + count) });
+
+/**
+ * Lays a row out in lines: the head and as many parts as fit on the first, the rest on lines
+ * under it, parts joined by dots, full names always.
+ * @param row the row
+ * @param fits tells whether some words fit one line
+ * @returns the lines (none when the row has no parts)
+ */
+export function layoutRow(row: AdviceRow, fits: (words: string) => boolean): string[] {
+  if (!row.parts.length) return [];
+  const lines: string[] = [];
+  let current = row.head;
+  for (const part of row.parts) {
+    const next = current ? current + ' · ' + part : part;
+    if (current && current !== row.head && !fits(next)) {
+      lines.push(current);
+      current = part;
+    } else {
+      current = next;
+    }
+  }
+  lines.push(current);
+  return lines;
 }
 
 /**
@@ -86,7 +102,8 @@ function roomOf(input: AdviceInput, stat: LimitStat): number {
 export function adviceOf(input: AdviceInput): Advice {
   const wrong = input.tyreId ? wrongTyreOf(input.forecast, input.tyreId) : null;
   const tyres = wrong ? wrong.weather + ' · ' + wrong.tyres + ' ON' : '';
-  if (!input.isPlain) return { tyres, over: [], room: [] };
+  const none: AdviceRow = { head: '', parts: [] };
+  if (!input.isPlain) return { tyres, over: none, room: none };
   const over = LIMIT_STATS.filter((stat) => input.take?.[stat] != null)
     .map((stat): [LimitStat, number] => [stat, input.levels[stat] - input.take![stat]!]);
   const overStats = over.map(([stat]) => stat);
