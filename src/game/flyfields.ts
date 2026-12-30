@@ -356,8 +356,9 @@ function note(one: Trip): void {
   const { stats } = shared.renderer.flyView, isCovered = !!shared.flyCovers;
   const metres = isCovered || one.isUncovering ? one.layer.placeNow() : one.metres;
   const place = one.path.placeAt(metres);
-  // (from up here a driver who looks up every THINK_STEPS steps drives the same to the eye)
-  const isHigh = (shared.renderer.drawnZoom ?? 1) < SHEETS_FROM_ZOOM;
+  // (from the menu's height up a driver who looks up every THINK_STEPS steps drives the same to
+  // the eye)
+  const isHigh = one.phase === 'ready' || (shared.renderer.drawnZoom ?? 1) < SHEETS_FROM_ZOOM;
   shared.thinkSteps = FIX.flyworld && isHigh ? THINK_STEPS : 1;
   Object.assign(stats, { metres, x: place.x, y: place.y, ppm: one.size.cssPerM, isCovered,
     shownPpm: isCovered ? one.size.cssPerM
@@ -370,6 +371,7 @@ function stepReady(one: Trip): void {
   if (!one.isAimed) aim(one);
   for (let index = 0; index < climbSheets(one); index++) if (!one.path.isWhole(index)) return;
   setPhase(one, 'climb');
+  one.frameMs -= READY_SLICE_MS;
   stepClimb(one, 0);
 }
 
@@ -612,8 +614,10 @@ function pump(one: Trip): void {
   }
   const began = performance.now();
   // (over the level come to the ground is painted already: thin slices do)
-  const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > SLOW_FRAME_MS;
+  // (nor is a frame slow by our own longer slice while the climb waits for its ground)
   const thin = FIX.flyworld && one.phase === 'ready' ? READY_SLICE_MS : LIVE_SLICE_MS;
+  const slowMs = SLOW_FRAME_MS + thin - LIVE_SLICE_MS;
+  const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > slowMs;
   const live = isSlow ? SLOW_SLICE_MS : thin;
   const until = began + (isLive(one) || one.lead ? live : COVER_SLICE_MS);
   let isMore = work(one);
