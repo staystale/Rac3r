@@ -52,7 +52,7 @@ for (const id of IDS) {
     await page.waitForTimeout(3000);
     // (the game runs slow in this browser: the passer is put on the road in view, in front of the
     // middle of the screen, rolling)
-    await page.evaluate(async () => {
+    await page.evaluate(async (maxY) => {
       const game = window.__game, view = game.renderer, world = game.traffic.roamWorld();
       const { reset } = await import('/src/vehicle.ts');
       const roam = world && world.cars.find((one) => !one.isCop);
@@ -60,7 +60,7 @@ for (const id of IDS) {
       let best = null, bestGap = Infinity;
       world.graph.nodes.forEach((node, i) => {
         const x = view.toScreenX(node.x) / view.W, y = view.toScreenY(node.y) / view.H;
-        const gap = Math.abs(x - 0.25) + (y > 0.2 && y < 0.5 ? 0 : 5);
+        const gap = Math.abs(x - 0.25) + (y > 0.2 && y < maxY ? 0 : 5);
         if (gap < bestGap) { bestGap = gap; best = i; }
       });
       const node = world.graph.nodes[best], next = world.graph.nodes[node.out.find((out) => !out.link).to];
@@ -71,20 +71,20 @@ for (const id of IDS) {
       roam.car.vy = 8 * Math.sin(heading);
       roam.route = null;
       roam.restUntil = 0;
-    });
+    }, width > height ? 0.85 : 0.6);
     const began = Date.now();
     let seen = false;
     while (Date.now() - began < WAIT_MS && !seen) {
-      seen = await page.evaluate(() => {
+      seen = await page.evaluate((landscape) => {
         const game = window.__game, world = game.traffic.roamWorld && game.traffic.roamWorld();
         const view = game.renderer;
         if (!world) return false;
         return world.cars.some((roam) => {
           if (roam.restUntil > world.clock) roam.restUntil = 0;
           const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
-          return x > 0.2 * view.W && x < 0.8 * view.W && y > 0.15 * view.H && y < 0.6 * view.H;
+          return x > 0.2 * view.W && x < 0.8 * view.W && y > 0.15 * view.H && y < (landscape ? 0.85 : 0.6) * view.H;
         });
-      });
+      }, width > height);
       if (!seen) await page.waitForTimeout(120);
     }
     const landed = await page.evaluate(() => { const game = window.__game, view = game.renderer;
