@@ -12,11 +12,15 @@ import type { CarLevels } from '../carlevels.ts';
 import type { LimitStat, StoryEvent } from '../story/events.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 
-/** The lines, each '' when it is not true. */
+/**
+ * The lines. A row has its words in up to three forms, longest first (full part names, short
+ * names, short names without the dots); the card shows the first that fits one row. A row that
+ * is not true has none.
+ */
 export interface Advice {
   tyres: string;
-  over: string;
-  room: string;
+  over: string[];
+  room: string[];
 }
 
 /** What the advice is worked from; each part a map by part, a missing part says nothing. */
@@ -33,8 +37,6 @@ export interface AdviceInput {
   rivalTop?: Partial<Record<LimitStat, number>>;
   /** the car is of the right class and sound: lines 2 and 3 are only for such a car */
   isPlain: boolean;
-  /** the row's room in characters (see PART_FIT) */
-  isShort?: boolean;
 }
 
 // the part names, long and short (the game has no short ones: these are new)
@@ -42,35 +44,19 @@ const LONG_NAMES: Record<LimitStat, string> = { engine: 'ENGINE', body: 'BODY',
   suspension: 'SUSPENSION', drivetrain: 'DRIVETRAIN' };
 const SHORT_NAMES: Record<LimitStat, string> = { engine: 'ENG', body: 'BODY', suspension: 'SUSP',
   drivetrain: 'DRIVE' };
-/** how many characters one row holds at 440 px (measured in the browser: tools/advicecheck) */
-export const ROW_CHARS = 40;
 
 /**
- * One row: its head, then each part with its signed number.
+ * One row in its three forms: the head, then each part with its signed number.
  * @param head OVER LIMIT or CAN UPGRADE
  * @param parts the parts and their figures, in the garage's order
  * @param sign '-' or '+'
- * @param isShort the short part names
- * @returns the row, '' when there are no parts
+ * @returns the forms (none when there are no parts)
  */
-function rowOf(head: string, parts: [LimitStat, number][], sign: string, isShort: boolean): string {
-  if (!parts.length) return '';
-  const names = isShort ? SHORT_NAMES : LONG_NAMES;
-  return [head, ...parts.map(([stat, count]) => names[stat] + ' ' + sign + count)].join(' · ');
-}
-
-/**
- * A row in long names, in short ones when the long do not fit one row.
- * @param head the row's head
- * @param parts the parts
- * @param sign '-' or '+'
- * @param isShort always the short names
- * @returns the row
- */
-function fitRow(head: string, parts: [LimitStat, number][], sign: string, isShort = false):
-string {
-  const long = rowOf(head, parts, sign, isShort);
-  return long.length <= ROW_CHARS || isShort ? long : rowOf(head, parts, sign, true);
+function rowOf(head: string, parts: [LimitStat, number][], sign: string): string[] {
+  if (!parts.length) return [];
+  const make = (names: Record<LimitStat, string>, join: string) => [head, ...parts.map(
+    ([stat, count]) => names[stat] + ' ' + sign + count)].join(join);
+  return [make(LONG_NAMES, ' · '), make(SHORT_NAMES, ' · '), make(SHORT_NAMES, ' ')];
 }
 
 /**
@@ -94,14 +80,13 @@ function roomOf(input: AdviceInput, stat: LimitStat): number {
 export function adviceOf(input: AdviceInput): Advice {
   const wrong = input.tyreId ? wrongTyreOf(input.forecast, input.tyreId) : null;
   const tyres = wrong ? wrong.weather + ' · ' + wrong.tyres + ' ON' : '';
-  if (!input.isPlain) return { tyres, over: '', room: '' };
+  if (!input.isPlain) return { tyres, over: [], room: [] };
   const over = LIMIT_STATS.filter((stat) => input.take?.[stat] != null)
     .map((stat): [LimitStat, number] => [stat, input.levels[stat] - input.take![stat]!]);
   const overStats = over.map(([stat]) => stat);
   const room = LIMIT_STATS.filter((stat) => !overStats.includes(stat))
     .map((stat): [LimitStat, number] => [stat, roomOf(input, stat)]).filter(([, left]) => left > 0);
-  return { tyres, over: fitRow('OVER LIMIT', over, '-', input.isShort),
-    room: fitRow('CAN UPGRADE', room, '+', input.isShort) };
+  return { tyres, over: rowOf('OVER LIMIT', over, '-'), room: rowOf('CAN UPGRADE', room, '+') };
 }
 
 /**

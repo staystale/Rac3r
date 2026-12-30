@@ -314,7 +314,7 @@ export interface FactsInfo {
  * @param advice the card's advice, if any
  * @returns true when its OVER LIMIT line is there
  */
-const isOverSaid = (advice?: Advice): boolean => !!advice?.over;
+const isOverSaid = (advice?: Advice): boolean => !!advice?.over.length;
 
 /**
  * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
@@ -423,6 +423,28 @@ export function adviceForEvent(event: StoryEvent, forecast: RoundForecast | unde
   return eventAdviceOf(event, car, { forecast, tyreId: setOnCar(car).tyre }, !carReasonOf(car));
 }
 
+// the advice rows' text size, px: as large as fits one row, never under the floor
+const ADVICE_PX = 14, ADVICE_FLOOR_PX = 11;
+
+/**
+ * Puts a row's words in, in the first of its forms that fits the row, and if none does at the
+ * full size, the last form smaller down to the floor. The row never wraps.
+ * @param element the row's text element, already in the page
+ * @param forms the words, longest first
+ */
+function fitAdviceText(element: HTMLElement, forms: string[]): void {
+  element.textContent = forms[0];
+  if (!element.clientWidth) return;
+  const isCut = () => element.scrollWidth > element.clientWidth;
+  for (const words of forms) {
+    element.textContent = words;
+    if (!isCut()) return;
+  }
+  for (let size = ADVICE_PX - 1; size >= ADVICE_FLOOR_PX && isCut(); size--) {
+    element.style.fontSize = size + 'px';
+  }
+}
+
 /**
  * The advice block: the wrong tyres with the weather's symbol, then what is over, in red; then
  * what has room, in gold. Rows of one line each, never wrapping.
@@ -431,17 +453,19 @@ export function adviceForEvent(event: StoryEvent, forecast: RoundForecast | unde
  * @param forecast the race's forecast (its symbol)
  */
 export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundForecast): void {
-  const lines: [string, string][] = [[advice.tyres, MENU_COL.bad], [advice.over, MENU_COL.bad],
-    [advice.room, MENU_COL.gold]];
+  const lines: [string[], string][] = [[advice.tyres ? [advice.tyres] : [], MENU_COL.bad],
+    [advice.over, MENU_COL.bad], [advice.room, MENU_COL.gold]];
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:flex;flex-direction:column;gap:4px';
-  lines.forEach(([words, colour], index) => {
-    if (!words) return;
+  lines.forEach(([forms, colour], index) => {
+    if (!forms.length) return;
     const row = addElement(box, 'div', '');
     row.style.cssText = 'display:flex;align-items:center;gap:8px';
     if (index === 0) addSymbol(row, weatherSymbolOf(forecast?.kind ?? null), 2);
-    addElement(row, 'div', words).style.cssText = `font-size:14px;color:${colour};`
-      + 'white-space:nowrap;overflow:hidden;min-width:0';
+    const text = addElement(row, 'div', '');
+    text.style.cssText = `flex:1;font-size:${ADVICE_PX}px;color:${colour};white-space:nowrap;`
+      + 'overflow:hidden;min-width:0';
+    fitAdviceText(text, forms);
   });
 }
 
@@ -454,7 +478,9 @@ export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundFo
 export function addForecastStopper(panel: HTMLElement, forecast: RoundForecast | undefined,
   car: OwnedCar | undefined, advice?: Advice): void {
   if (advice) {
-    if (advice.tyres || advice.over || advice.room) addAdvice(panel, advice, forecast);
+    if (advice.tyres || advice.over.length || advice.room.length) {
+      addAdvice(panel, advice, forecast);
+    }
     return;
   }
   const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';

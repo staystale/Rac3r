@@ -16,7 +16,7 @@ const { EVENTS, rawPoolOf, specOf, LIMIT_STATS, carLimitOf, isFolkLimited } = aw
 const { stockLevels, LEVEL_MAX } = await import('../src/carlevels.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
 const { limitsOf } = await import('../src/story/carlimits.ts');
-const { adviceOf, eventAdviceOf, ROW_CHARS } = await import('../src/menu/raceadvice.ts');
+const { adviceOf, eventAdviceOf } = await import('../src/menu/raceadvice.ts');
 const { wrongTyreOf, tyreWarningOf } = await import('../src/menu/tyrewarn.ts');
 const { ROSTER } = await import('../src/cars.ts');
 
@@ -30,8 +30,7 @@ const SHORT = { engine: 'ENG', body: 'BODY', suspension: 'SUSP', drivetrain: 'DR
 /** Parses a row's "NAME +n" parts into a map by part (long or short names). */
 function parts(row) {
   const out = {};
-  for (const piece of row.split(' · ').slice(1)) {
-    const [name, figure] = piece.split(' ');
+  for (const [, name, figure] of row.matchAll(/(ENGINE|ENG|BODY|SUSPENSION|SUSP|DRIVETRAIN|DRIVE) ([+-]\d+)/g)) {
     const stat = Object.keys(NAMES).find((key) => NAMES[key] === name || SHORT[key] === name);
     out[stat] = Math.abs(Number(figure));
   }
@@ -58,18 +57,18 @@ for (const event of events) {
     const tag = event.id + ' ' + carId + ' ' + JSON.stringify(levels);
     check(tag + ': tyres line', advice.tyres === 'RAIN · DRY TYRES ON', advice.tyres);
     if (!limits) {
-      check(tag + ': no limits, no lines 2 and 3', !advice.over && !advice.room);
+      check(tag + ': no limits, no lines 2 and 3', !advice.over.length && !advice.room.length);
       continue;
     }
     const over = LIMIT_STATS.filter((stat) => limits.take[stat] !== null);
-    const got = advice.over ? parts(advice.over) : {};
+    const got = advice.over.length ? parts(advice.over[0]) : {};
     overSeen += over.length ? 1 : 0;
     check(tag + ': over parts', JSON.stringify(Object.keys(got).sort())
-      === JSON.stringify([...over].sort()), advice.over);
+      === JSON.stringify([...over].sort()), advice.over[0]);
     over.forEach((stat) => check(tag + ': over ' + stat, got[stat] === levels[stat]
-      - limits.take[stat], advice.over));
-    const room = advice.room ? parts(advice.room) : {};
-    roomSeen += advice.room ? 1 : 0;
+      - limits.take[stat], advice.over[0]));
+    const room = advice.room.length ? parts(advice.room[0]) : {};
+    roomSeen += advice.room.length ? 1 : 0;
     for (const stat of Object.keys(room)) {
       const limit = carLimitOf(event, carId)?.[stat] ?? LEVEL_MAX;
       check(tag + ': room not on an over part ' + stat, !over.includes(stat));
@@ -79,16 +78,17 @@ for (const event of events) {
         freeSeen++;
         const top = rule?.[stat]?.aiTop ?? 0;
         check(tag + ': free part ' + stat + ' only to the rivals', levels[stat] + room[stat] <= top,
-          advice.room + ' rivals ' + top);
+          advice.room[0] + ' rivals ' + top);
       }
     }
-    for (const row of [advice.over, advice.room]) {
-      check(tag + ': row fits', row.length <= ROW_CHARS, row);
-      check(tag + ': no QUALITY', !/QUALIT/.test(row));
+    for (const forms of [advice.over, advice.room]) {
+      for (const row of forms) check(tag + ': no QUALITY', !/QUALIT/.test(row));
+      check(tag + ': the short forms say what the long one does', forms.every((row) =>
+        JSON.stringify(parts(row)) === JSON.stringify(parts(forms[0]))), forms.join(' | '));
     }
     const damaged = eventAdviceOf(event, car, { forecast: rain, tyreId: 'road-sport' }, false);
     check(tag + ': damaged keeps the tyres and gets no 2 or 3', damaged.tyres
-      && !damaged.over && !damaged.room);
+      && !damaged.over.length && !damaged.room.length);
   }
 }
 // the tyre rule is the old one: the line and the new lines agree on every forecast and tyre
@@ -119,10 +119,10 @@ const cases = {
   'damaged': adviceOf({ ...base, isPlain: false, take: { engine: 3 }, more: { body: 2 } }),
 };
 for (const [name, advice] of Object.entries(cases)) console.log(name.padEnd(32), JSON.stringify(advice));
-check('no limit: room stops at the rivals', cases['no limit, rivals at 8 and 5'].room
+check('no limit: room stops at the rivals', cases['no limit, rivals at 8 and 5'].room[0]
   === 'CAN UPGRADE · ENGINE +3');
-check('damaged: nothing', !cases.damaged.over && !cases.damaged.room);
-check('over part gets no room', !/ENGINE/.test(cases['all three'].room));
+check('damaged: nothing', !cases.damaged.over.length && !cases.damaged.room.length);
+check('over part gets no room', !/ENGINE/.test(cases['all three'].room[0]));
 console.log(checked + ' checks, ' + failed + ' failed; events with an over car ' + overSeen
   + ', with room ' + roomSeen + ', free parts ' + freeSeen);
 process.exit(failed ? 1 : 0);
