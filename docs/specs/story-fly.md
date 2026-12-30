@@ -129,5 +129,14 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
   none left; the live camera goes by the paced frame time; the speed on the screen and the zoom
   start and stop smoothly (`speedShare`, `easeFly`). The menu's pieces are set to rock in while the
   fields still cover the screen.
+- THE JOIN is laid as soon as the new level is up, in strips at least 1.5 s ahead of the screen
+  (`firstUnseen`); strips already painted past it are dropped and painted again, unseen. The last
+  200 m of a land's way, nearly all green, count as farmland to join to.
+- WORK UNDER THE FIELDS (`readyLand`, game/racewarm.ts): the landing's tiles, the walls' reach field
+  and the race drivers' speed plans are made while the fields cover the screen; the fields stay till
+  they are. These calls only fill caches: no step, no dice, no time, so the race is the same one.
+- THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
+  not told of each step of the wetness (every one would plan the whole track again in one frame).
+  The race come to has its own true weather before its first step.
 - Checked by tools/scratch/n61-landcheck.mjs (a land moved 25 km is the same land),
   n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).
