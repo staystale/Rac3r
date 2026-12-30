@@ -64,7 +64,9 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
   // the garage lives in test mode (owner 11-03): main menu > TEST MODE > a track > GARAGE
   await tap('TEST MODE'); await tap('OVALS'); await tap('Naffcar'); await tap('GARAGE'); await shot('6-garage');
   await tap('PAINT'); await shot('7-paint'); await tap('BACK');   // paint shop, back to the garage with its BACK button
-  await tap('TYRES'); await shot('8-tyres'); await tap('BACK');
+  await tap('TYRES'); await shot('8-tyres');
+  // (sideways the tyre screen's back button is an arrow alone: found by its label)
+  await p.locator('#menu button[aria-label="Back"]:visible').first().tap({ timeout: STEP_MS });
   // RESULTS and TESTING are not reachable by a tap from the menu (a finished race / the pause chip open them), but the game
   // exposes window.__game.menu (pause / results), so call those with a stand-in race flow / pause actions
   await p.evaluate(() => {
