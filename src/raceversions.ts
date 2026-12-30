@@ -160,13 +160,21 @@ export const roadIdOf = (ref: string): string => String(ref).split('#')[0].split
  */
 export const seriesIdOf = (key: string): string => key.slice(key.indexOf(SEPARATOR) + 1);
 
+// each road car's race versions, sorted out once (asked thousands of times by an event's limits)
+const NO_KEYS: readonly string[] = [], KEYS_OF_ROAD = new Map<string, string[]>();
+for (const key of Object.keys(RACE_VERSIONS)) {
+  const roadId = roadIdOf(key), known = KEYS_OF_ROAD.get(roadId);
+  if (known) known.push(key);
+  else KEYS_OF_ROAD.set(roadId, [key]);
+}
+
 /**
  * A road car's race versions' keys, in the table's order.
  * @param roadId the road id
  * @returns the keys (none: no race version)
  */
-export const buildKeysOf = (roadId: string): string[] =>
-  Object.keys(RACE_VERSIONS).filter((key) => roadIdOf(key) === roadIdOf(roadId));
+export const buildKeysOf = (roadId: string): readonly string[] =>
+  KEYS_OF_ROAD.get(roadIdOf(roadId)) ?? NO_KEYS;
 
 /**
  * A road car's first race version.

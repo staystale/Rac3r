@@ -9,27 +9,12 @@
 // CLAUDE.md sim rule 4): ENGINE -> power, the speed limiter and the final drive (geared for the
 // power); DRIVETRAIN -> the gear change and the drivetrain's inertia. BODY, SUSPENSION and QUALITY
 // come with the later steps.
-import { ROSTER, type Mods, type Curve, type RosterRow } from './cars.ts';
+import { type Mods, type Curve, type RosterRow } from './cars.ts';
+import { raceRows, rosterRowOf } from './rosterrow.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
 import { RACE_VERSIONS, raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
 import { FIX } from './core/fixes.ts';
-import { BATCH3_RALLY } from './newcars4.ts';
-import { BATCH4_RALLY } from './newcars5.ts';
-import { BATCH13_RALLY } from './newcars19.ts';
-import { BATCH14_RALLY } from './newcars21.ts';
-import { BATCH15_RALLY } from './newcars22.ts';
-import { BATCH16_RALLY } from './newcars23.ts';
-import { BATCH17_RALLY } from './newcars25.ts';
-import { BATCH18_RALLY } from './newcars26.ts';
-import { BATCH18_RALLY2 } from './newcars27.ts';
-import { BATCH18_BTCC } from './newcars28.ts';
-import { BATCH18_GT3 } from './newcars29.ts';
-import { BATCH19_RALLY } from './newcars31.ts';
-import { BATCH19B_RALLY } from './newcars33.ts';
-import { BATCH19C_RALLY } from './newcars34.ts';
-import { BATCH18_RX } from './newcars30.ts';
-import { BATCH19_RACE } from './newcars32.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { BATCH18_ENGINES, BATCH18_LEVELS } from './cars18tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';
@@ -454,12 +439,8 @@ export function rallyLevels(ref: string): CarLevels | null {
   return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]])) as CarLevels;
 }
 
-// every race row (a race version's: its own row, newcars4.ts ... newcars25.ts)
-const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
-  ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY,
-  ...BATCH18_RALLY, ...BATCH18_RALLY2, ...BATCH18_BTCC,
-  ...BATCH18_GT3, ...BATCH18_RX, ...BATCH19_RALLY, ...BATCH19B_RALLY, ...BATCH19_RACE,
-  ...BATCH19C_RALLY];
+// the race rows found so far, by build key
+const RACE_ROWS = new Map<string, RosterRow>();
 
 /**
  * A race version's row: the row whose id is its key, or (a car's first version) its road id.
@@ -469,8 +450,12 @@ const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH1
 export const rallyRowOf = (ref: string): RosterRow | null => {
   const key = resolveBuild(ref);
   if (!key) return null;
-  const isFirst = key === resolveBuild(roadIdOf(key));
-  return raceRows().find((row) => row.id === key || (isFirst && row.id === roadIdOf(key))) ?? null;
+  const known = RACE_ROWS.get(key);
+  if (known) return known;
+  const roadId = roadIdOf(key), isFirst = key === resolveBuild(roadId);
+  const found = raceRows().find((row) => row.id === key || (isFirst && row.id === roadId));
+  if (found) RACE_ROWS.set(key, found);
+  return found ?? null;
 };
 
 /**
@@ -515,7 +500,7 @@ function runsNaEngine(ref: string, levels: CarLevels | null, rally: CarLevels): 
  */
 export function rallyBuildSpec(ref: string, levels: CarLevels | null): RallyBuildSpec | null {
   const rally = rallyLevels(ref), rallyRow = rallyRowOf(ref);
-  const base = roadIdOf(ref), road = ROSTER.find((row) => row.id === base);
+  const base = roadIdOf(ref), road = rosterRowOf(base);
   if (!rally || !rallyRow || !road) return null;
   const isRallyBox = !!levels && hasRallyBox(ref, levels.drivetrain);
   const box = isRallyBox ? rallyRow : road;
@@ -541,7 +526,7 @@ export function rallyBuildSpec(ref: string, levels: CarLevels | null): RallyBuil
  */
 function rallyMassFloor(carId: string, levels: CarLevels): number | null {
   const rally = rallyLevels(carId), rallyRow = rallyRowOf(carId);
-  const road = ROSTER.find((row) => row.id === roadIdOf(carId));
+  const road = rosterRowOf(roadIdOf(carId));
   if (!rally || !rallyRow || !road || levels.body < rally.body) return null;
   return rallyRow.mass / road.mass;
 }
@@ -555,7 +540,7 @@ function rallyMassFloor(carId: string, levels: CarLevels): number | null {
 function rallyAnchor(carId: string): EngineAnchor | null {
   const rally = rallyLevels(carId);
   const rallyRow = rallyRowOf(carId);
-  const roadCurve = ROSTER.find((row) => row.id === roadIdOf(carId))?.curve;
+  const roadCurve = rosterRowOf(roadIdOf(carId))?.curve;
   if (!rally || !rallyRow || !roadCurve) return null;
   const ratio = peakPowerKw(rallyRow.curve) / peakPowerKw(roadCurve);
   // (a race build its class holds BELOW the road car's power is no step on the road car's climb: an
@@ -658,7 +643,7 @@ export function enginePowerAt(stock: number, level: number, climb: EngineClimb):
  * @returns the multiplier at level 8
  */
 function ownPeak(carId: string, stock: number): number {
-  const spec = ENGINE_SPECS[carId], curve = ROSTER.find((row) => row.id === carId)?.curve;
+  const spec = ENGINE_SPECS[carId], curve = rosterRowOf(carId)?.curve;
   const floor = (1 + MIN_STEP) ** Math.max(0, PEAK_LEVEL - stock);
   if (!spec || !curve) return floor;
   const [litres, fuel] = spec;
@@ -749,7 +734,7 @@ function drivetrainAt(ladder: number[], stock: number, level: number): number {
 function engineAnchor(carId: string): EngineAnchor | null {
   const buildId = RACE_BUILDS[carId];
   const buildLevels = buildId ? stockLevels(buildId) : null;
-  const curveOf = (rosterId: string) => ROSTER.find((row) => row.id === rosterId)?.curve;
+  const curveOf = (rosterId: string) => rosterRowOf(rosterId)?.curve;
   const roadCurve = curveOf(carId), buildCurve = buildId ? curveOf(buildId) : null;
   if (!buildLevels || !roadCurve || !buildCurve) return null;
   return { level: buildLevels.engine, ratio: peakPowerKw(buildCurve) / peakPowerKw(roadCurve) };
