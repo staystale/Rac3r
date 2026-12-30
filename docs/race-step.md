@@ -108,3 +108,16 @@ with `ROLLS=1`), then lap reading, stuck and spin bookkeeping, then every pair `
 per step. It does NOT run: `stepAIInjury`, the traffic, the order and flow, the world clock,
 weather and cover stepping, cones, marks, wake (only with its own `wakeStep` call), lamps, the
 player. Stepping is the same 1/120 s.
+
+## The short tests (tools only; they run the node tool's step, so see the end of the section above)
+
+- `tools/aisectioncheck.mjs <level> <from m> <to m>`: a stretch (run-in to exit) with the cars put where, and as,
+  a recorded full race had them when its leader reached the run-in (speed, tyre temperature, wear, line offset,
+  gaps); per rank: section time, exit speed, off-road seconds, incidents, contacts, places changed, wall time.
+  `tools/chicanes.mjs <level>` lists the corners and chicanes to choose a stretch from.
+- `tools/aireplaycheck.mjs <crash file>`: the 6 s of a recorded crash (cars within 60 m, from 4 s before), with a
+  changed switch, and whether it still happens. Records: `CRASH_FILE=f` on a full `aifieldcheck` race.
+- Both put back what a car and a driver's state hold as plain data (`tools/lib/racesnap.mjs`, `sectionrace.mjs`).
+  Not in the record, so not put back: a driver's reaction phase and random stream (closures), the ground wear.
+  A section starts with every driver's own clock and numbers as recorded, which matters: a fresh driver
+  behaves as at the start.
