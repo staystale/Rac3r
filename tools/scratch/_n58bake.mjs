@@ -37,7 +37,7 @@ async function open(extra) {
     JSON.stringify(data)), store);
   const page = await context.newPage();
   page.setDefaultTimeout(180000);
-  const errors = [], regions = [];
+  const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1&storyhub=1`
     + '&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&homebuy=1&carstle=1&owncards=1'
@@ -82,7 +82,7 @@ function compare(one, two, region) {
 }
 
 const tag = `${OUT}${HOME}-${COUNT}${NIGHT ? '-night' : ''}`;
-const errors = [];
+const errors = [], regions = [];
 // (one page at a time: two busy hubs at once starve each other on a shared machine)
 for (const [side, extra] of [['baked', ''], ['live', '&skip=parkedbake']]) {
   const opened = await open(extra);
