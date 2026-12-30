@@ -21,7 +21,7 @@ const QUERY = '&menu=1&loadscreen=0&tapgate=0&hubcar=hatch-rwd&flyhand=1&flylook
   + (env.EXTRA || '').replace(/,/g, '&') + extraQuery();
 
 /** Before the page's scripts: the save, the clock, the dice, the menu race's track, the logger. */
-function prepare([store, levelId, clockS, seed]) {
+function prepare([store, levelId, clockS, seed, asSnow]) {
   const { find, filter } = Array.prototype;
   Array.prototype.find = function noRoad(test, self) {
     return /level\.endless/.test(String(test)) ? undefined : find.call(this, test, self);
@@ -29,7 +29,10 @@ function prepare([store, levelId, clockS, seed]) {
   Array.prototype.filter = function pick(test, self) {
     const found = filter.call(this, test, self);
     if (!found.length || !/MENU_CATS/.test(String(test))) return found;
-    return filter.call(this, (level) => level.id === levelId);
+    // (as=snow: the track in a snowy country, for a snow flight: no snowy track is in the menu)
+    const picked = filter.call(this, (level) => level.id === levelId);
+    if (asSnow) for (const level of picked) Object.assign(level, { snowy: true, venue: 'turini-1' });
+    return picked;
   };
   localStorage.setItem('carsim.story.v1', JSON.stringify(store));
   localStorage.setItem('carsim.clock.v1', String(clockS));
@@ -56,7 +59,16 @@ function prepare([store, levelId, clockS, seed]) {
     }
   };
   const realFrame = window.requestAnimationFrame.bind(window), realTimer = window.setTimeout.bind(window);
-  window.requestAnimationFrame = (call) => realFrame(timed(call));
+  // (the camera as the frame drew it: a strip painted after it moves the renderer's camera)
+  let drawn = null;
+  const noteDrawn = () => {
+    const view = window.__game?.renderer;
+    if (view?.cam) drawn = { camX: view.cam.x, camY: view.cam.y, zoom: view.drawnZoom };
+  };
+  window.requestAnimationFrame = (call) => realFrame(timed((now) => {
+    call(now);
+    noteDrawn();
+  }));
   window.setTimeout = (call, ...rest) => realTimer(typeof call === 'function' ? timed(call) : call,
     ...rest);
   try {
@@ -78,7 +90,7 @@ function prepare([store, levelId, clockS, seed]) {
       if (pending) {
         window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
           covered: stats.isCovered, up: stats.handUp, ppm: stats.ppm, lead: stats.handOffsetPx,
-          camX: view.cam.x, camY: view.cam.y, zoom: view.drawnZoom, waits: stats.waits,
+          ...drawn, waits: stats.waits,
           slowed: stats.slowed, way: stats.way, veil: stats.veil, work,
           dark: game.daylight.darkness, rain: game.weather.rain, snow: game.weather.snow,
           wet: game.weather.wetness, lying: game.coverField.snow, water: game.coverField.water,
@@ -145,7 +157,7 @@ async function flights(level, run) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript(prepare, [STORE, level, Number(env.CLOCK || 10 * 86400 + 50400),
-    3 + run]);
+    3 + run, env.AS_SNOW === '1']);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err.stack || err)));
