@@ -71,6 +71,21 @@ Call chain: `main.ts` frame loop -> `game/loop.ts runSimSteps` (drains the time 
 4. `stepLooseCones` (cones, tyres, bales; hit by cars and thrown), `stepTyreMarks` (each car
    stamps its wheels; the marks fade; stored tracks change the ground a little).
 
+## What is remembered between reads (so a change to the sources must say so)
+
+- Ground height (`world/terrain.ts bumpAt`, 16 reads a car-step) adds three small fields; each is
+  remembered only for the point's neighbourhood: `naturalHeightAt` keeps the last four cells of
+  its 3 m grid; `world/rutfield.ts rutAt` keeps the last four rut depths and reads nothing at all
+  while no wear cell holds a rut. A rut is written in ONE place (`wear.ts digRut`); a cell is
+  dropped only by `pruneWear` and `clearWear`. Each of the three calls `noteRutChange`. Anything
+  new that writes `cell.rut`, or sets, deletes or clears the wear map, MUST call it too.
+- The wake pass (`physics/wake.ts`) works out each car's speed and heading cosine and sine once
+  a step and shares them over the pairs.
+- A rival's plan (`ai/line.ts profileOf`) is kept per car; it is made again for every car when
+  the ground's grip step moves (`regripPath`, which reads each point's surface once).
+- `debugValue` (`core/debug.ts`) makes the key of each switch once. A switch a tool sets is read
+  live, at every use.
+
 ## What this order means (for the next tests)
 
 - Every car is stepped with the world as the LAST step left it: the clamp, the ground and the
@@ -87,7 +102,7 @@ Call chain: `main.ts` frame loop -> `game/loop.ts runSimSteps` (drains the time 
 
 ## What the node tool runs (`tools/aifieldcheck.mjs`)
 
-Per step, per car: `clampWorld` (or barrier and solid clamps), `hit` (with `DMG=1`),
+Per step, per car (its list of the other cars is made once, its dials are read once): `clampWorld` (or barrier and solid clamps), `hit` (with `DMG=1`),
 `applyGround`, `drive` (the driver only, no `aiWant` context building), `vehicle.step` (rolls
 with `ROLLS=1`), then lap reading, stuck and spin bookkeeping, then every pair `carContact` once
 per step. It does NOT run: `stepAIInjury`, the traffic, the order and flow, the world clock,
