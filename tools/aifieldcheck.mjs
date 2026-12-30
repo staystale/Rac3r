@@ -42,7 +42,7 @@ const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
   return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
@@ -57,6 +57,7 @@ const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 
 // NOPLANGRIP=1: the plan ignores the suspension's grip. TRACE=1: every car's way off the road in the opening, and every roll, as a TRACE line
 const CARS = process.env.CARS ? process.env.CARS.split(',') : null;
 const LIMITS = process.env.LIMITS ? Object.fromEntries(['engine', 'body', 'suspension', 'drivetrain'].map((stat, at) => [stat, +process.env.LIMITS.split(',')[at]])) : null;
+if (process.env.FCDIAL) globalThis.__FCDIAL = process.env.FCDIAL;
 const ROLLS = !!process.env.ROLLS, TRACE = !!process.env.TRACE, TRACE_FULL = !!process.env.TRACEFULL;
 const { rolling, tripCheck, stepRoll, clearPendingRoll } = await import('../src/roll.ts'), { isTipping, stepTipping, tipEase, tipSave } = await import('../src/physics/tip.ts'), { hitRoll } = await import('../src/damage.ts');
 L.setLevel(lv); L.clearWear();
@@ -95,6 +96,7 @@ let lead1Order = null, driveMs = 0, exitSeen = null; const wall0 = performance.n
 // until clear of the other cars. (Before: the nearest point of the road - beside Moanaco's tunnel
 // mouth that was where the car already stood, against the tunnel's wall: 140+ put-backs in a run.)
 function putBack(f) {
+  f.troubleT = t;
   const c = f.car, rec = f.lastOn || (() => { const q = L.querySubtrack(sub, c.x, c.y); return { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist }; })();
   const side = Math.sign(rec.off) || 1, ang = (RESET_ANG[0] + RESET_ANG[1]) / 2 * Math.PI / 180;
   let dist = clearOfUnder(sub, (rec.dist - RESET_BACK + total) % total);
@@ -111,7 +113,7 @@ function putBack(f) {
 for (const f of field) f.acts = { mist: 0, covers: 0, atkStart: 0, atkLost: 0, atkGaps: [], alongT: 0, room: 0, touchT: 0, sideT: 0 };
 const PROFILE = N === 1 ? { speed: [], brake: [], count: [] } : null;
 const edgeSteps = { all: 0, avoid: 0, beside: 0 }; let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0, roll: 0 };
-const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch = new Set(); let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
+const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch = new Set(); const passKinds = { clean: 0, free: 0, regain: 0 }; let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
 /** TRACE: a car's state every 0.1 s, the last 2.5 s kept. */
 function traceSample(f, q, now) {
   f.tick = (f.tick || 0) + 1;
@@ -177,7 +179,7 @@ while (t < 200 + LAPS * 120) {
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
     if (f.stuck > 3 || f.drv.state.giveUp) { if (process.env.RESETLOG) { const q = L.querySubtrack(sub, c.x, c.y); console.log(`PUTBACK #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} lapdist ${q.trackDist.toFixed(0)} off ${(q.side === "left" ? 1 : -1) * q.dist | 0} at ${c.x.toFixed(0)},${c.y.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} giveUp ${!!f.drv.state.giveUp}`); } putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; }
-    { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = t; inc.spin++; OPEN?.note(field.indexOf(f), 'spin'); f.inc = (f.inc || 0) + 1; } } }
+    { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = f.troubleT = t; inc.spin++; OPEN?.note(field.indexOf(f), 'spin'); f.inc = (f.inc || 0) + 1; } } }
     // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
     // crosses itself on the ground - tools/lib/lapread.mjs)
     const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
@@ -191,7 +193,7 @@ while (t < 200 + LAPS * 120) {
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
-      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < 40) traceOff(f, q, t); f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
+      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < 40) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
   }
@@ -219,6 +221,8 @@ while (t < 200 + LAPS * 120) {
   OPEN?.tick(t);
   // (UNTIL=c2: 20 s after the first car leaves the opening - a long lap, only its start wanted)
   if (OPEN && process.env.UNTIL === 'c2') { if (exitSeen === null && field.some((f) => f.prog >= OPEN.exitDist)) exitSeen = t; if (exitSeen !== null && t > exitSeen + 20) break; }
+  // (UNTIL=finish: the race ends when every car has done its laps)
+  if (process.env.UNTIL === 'finish' && field.every((f) => f.laps.length >= LAPS)) break;
   if (OPEN && process.env.UNTIL === 'lead1' && field.some((f) => f.prog >= total)) { lead1Order = OPEN.order(); break; }
   // overtakes: the running order by progress, once a second
   if (Math.abs(t % 1) < PHYSICS_STEP_SECONDS && t > 5) { const o = field.map((f, i) => [f.prog, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).join(','); if (order && o !== order) { const A = order.split(','), B = o.split(','); for (let k = 0; k < N; k++) if (A[k] !== B[k]) { overtakes++; break; } } order = o; }
@@ -226,15 +230,15 @@ while (t < 200 + LAPS * 120) {
   if (t > 12 && Math.abs(t % 0.5) < PHYSICS_STEP_SECONDS) for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     const k = a + ':' + b, ahead = field[a].prog > field[b].prog, P = pairs[k] || (pairs[k] = { ahead, since: t, held: ahead });
     if (ahead !== P.ahead) { P.ahead = ahead; P.since = t; }
-    if (P.ahead !== P.held && t - P.since >= 3) { P.held = P.ahead; passes++; }
+    if (P.ahead !== P.held && t - P.since >= 3) { P.held = P.ahead; passes++; const [win, lose] = P.ahead ? [field[a], field[b]] : [field[b], field[a]]; passKinds[t - (lose.troubleT ?? -99) < 11 ? 'free' : t - (win.troubleT ?? -99) < 23 ? 'regain' : 'clean']++; }
   }
   if (STAGE && t > STAGE_T) break;
   if (field.every((f) => f.prog != null && f.prog >= total * LAPS)) break;
 }
-console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | EDGE-RETURN s ${(edgeSteps.all * PHYSICS_STEP_SECONDS).toFixed(1)} avoiding ${(edgeSteps.avoid * PHYSICS_STEP_SECONDS).toFixed(1)} beside ${(edgeSteps.beside * PHYSICS_STEP_SECONDS).toFixed(1)} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
+console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} PASSKINDS ${JSON.stringify(passKinds)} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | EDGE-RETURN s ${(edgeSteps.all * PHYSICS_STEP_SECONDS).toFixed(1)} avoiding ${(edgeSteps.avoid * PHYSICS_STEP_SECONDS).toFixed(1)} beside ${(edgeSteps.beside * PHYSICS_STEP_SECONDS).toFixed(1)} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
 console.log('ACTS ' + JSON.stringify({ minutes: (t - 12) / 60 * N, cars: field.map((f) => ({ ...f.acts, lastMist: undefined, lastCover: undefined, lastAtk: undefined, lap: f.laps[1] ?? null, bill: Math.round(f.car.dmgBill || 0), done: f.prog == null ? 0 : f.prog / total })) }));
 if (OPEN) console.log('OPEN ' + JSON.stringify({ ...OPEN.report(lead1Order), drive: field.map((f) => ({ persona: f.drv.traits.persona, skill: +f.drv.traits.skill.toFixed(2), laps: f.laps.map((x) => +x.toFixed(1)) })), points: POINTS || (RANKMIX ? field.map((f, i) => RANKMIX[i % RANKMIX.length]) : null), wallS: +((performance.now() - wall0) / 1000).toFixed(1), driveMs: +driveMs.toFixed(0) }));
 if (STAGE) console.log('STAGE ' + JSON.stringify({ hard: inc.hit, spins: inc.spin, off: inc.off, events, light: events - inc.hit, touchT }));
 if (PROFILE) console.log('PROFILE ' + JSON.stringify(PROFILE.speed.map((s, i) => [Math.round(100 * s / PROFILE.count[i]) / 100, Math.round(100 * PROFILE.brake[i] / PROFILE.count[i]) / 100])));
 if (process.env.SURF) for (const [k, S] of Object.entries(surf).sort((x, y) => y[1].t - x[1].t)) console.log(`  SURF ${k.padEnd(11)} mu ${S.mu} | ${S.t.toFixed(0)} car-s | v ${(S.v / S.t).toFixed(1)} vs target ${(S.vT / S.t).toFixed(1)} | braking ${(100 * S.brk / S.t).toFixed(0)} % lifting ${(100 * S.lift / S.t).toFixed(0)} % front-slip>0.14 ${(100 * S.under / S.t).toFixed(0)} %`);
-for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${RANKMIX ? 'along ' + RANKMIX[field.indexOf(f) % RANKMIX.length] + ' ' : ''}${f.drv.traits.persona.padEnd(10)} pace ${f.drv.traits.pace.toFixed(3)} skill ${f.drv.traits.skill.toFixed(2)} | laps ${f.laps.length} [${f.laps.map((x) => x.toFixed(1)).join(', ')}] | off ${f.off.toFixed(1)} s | inc ${f.inc || 0} | resets ${f.resets} dmgR ${f.dmgResets || 0} bill ${Math.round(f.car.dmgBill || 0)} | near ${(f.drv.state.nearT || 0).toFixed(0)} s atk ${f.drv.state.nAtk || 0} | done ${(f.prog / total).toFixed(2)}`);
+for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${RANKMIX ? 'along ' + RANKMIX[field.indexOf(f) % RANKMIX.length] + ' ' : POINTS ? 'along ' + POINTS[field.indexOf(f)].toFixed(2) + ' ' : ''}${f.drv.traits.persona.padEnd(10)} pace ${f.drv.traits.pace.toFixed(3)} skill ${f.drv.traits.skill.toFixed(2)} | laps ${f.laps.length} [${f.laps.map((x) => x.toFixed(1)).join(', ')}] | off ${f.off.toFixed(1)} s | inc ${f.inc || 0} | resets ${f.resets} dmgR ${f.dmgResets || 0} bill ${Math.round(f.car.dmgBill || 0)} | near ${(f.drv.state.nearT || 0).toFixed(0)} s atk ${f.drv.state.nAtk || 0} | done ${(f.prog / total).toFixed(2)}`);

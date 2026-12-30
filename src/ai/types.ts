@@ -51,6 +51,7 @@ export interface Traits {
   careAware?: number;   // ?firstcorner: how far it looks and how soon it reacts, 0..1
   careBack?: number;   // ?firstcorner: how far it backs off at the first corner, 0..1
   cornerGain?: number;   // ?cornerpace: the plan's grip x this on a dry circuit (cornerpace.ts)
+  linkShare?: number;   // ?linkedbends: its share of the quickest line through linked bends
   power?: number;    // its engine power share (a weak driver gives a little away)
   // ?packstyle: 0..1, the room it keeps beside a car it races: today's at 0, paint on paint at 1
   lean?: number;
@@ -406,6 +407,9 @@ export interface CircuitState extends DriveOutState {
   goT?: number;   // drive: the time the car first moved off
   gridLat?: number;   // drive: set with goT, its offset from the line when it set off
   // ?firstcorner (ai/firstcorner.ts): the opening's care and what it reads
+  // ?linkedbends (ai/clearLine.ts): the clear value, the blend toward the quick line, the opening
+  qClear?: number; qw?: number;
+  fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
   fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;
   wide?: number;   // drive: the width allowed while going round a car outside the usual edge

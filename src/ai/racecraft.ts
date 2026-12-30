@@ -4,10 +4,45 @@ import { debugValue } from "../core/debug.ts";
 import type { AiCar, CircuitState, Lead, Threat, Traits } from "./types.ts";
 import type { RacingLine } from "./types.ts";
 
+// s a driver waits before it looks again for a gap to attack into
+const GAP_RETRY_S = 0.4;
 const YIELD = 0.05;          // speed given up to a car alongside on the inside (x 1.2 - defence)
 
 // (?opentrack drivers never attack: they go round a car only where there is room)
 const attackAllowed = (traits: Traits): boolean => !debugValue("NOATK") && !traits.followGap;
+
+/**
+ * (?gaptest) The side an attack takes: the wanted one, the other if the wanted one is taken, none
+ * (stay behind and look again soon; the corner is not given up) when neither is free.
+ * @param state the driver's state
+ * @param wanted the side wanted (+1 / -1)
+ * @param laneOk whether a side is free (none: the test is off)
+ * @returns the side, or null
+ */
+function freeSide(state: CircuitState, wanted: number, laneOk?: (side: number) => boolean) {
+  if (!laneOk || laneOk(wanted)) return wanted;
+  if (laneOk(-wanted)) return -wanted;
+  state.atkWait = state.t + GAP_RETRY_S;
+  return null;
+}
+
+/**
+ * Whether an attack is due: sat behind a slower car with a corner coming and no gap wait on.
+ * @param state the driver's state
+ * @param traits its traits
+ * @param lead the car ahead
+ * @param nxt the corners ahead
+ * @param speed my speed, m/s
+ * @returns true when due
+ */
+function attackDue(state: CircuitState, traits: Traits, lead: Lead, nxt: { nextCorner: number;
+  nextDist: number }, speed: number): boolean {
+  const { nextCorner, nextDist } = nxt;
+  return !state.atk && nextCorner >= 0 && nextCorner !== state.atkCorner
+    && nextDist > 15 && nextDist < 140 && lead.vAlong < speed + 2
+    && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)
+    && state.t >= (state.atkWait ?? 0);
+}
 
 export function createAttackSteps(
   state: CircuitState, line: RacingLine, traits: Traits, rnd: () => number,
@@ -56,16 +91,15 @@ export function createAttackSteps(
 
   /** ATTACK: sat behind the same car with a corner coming -> commit to a side for that corner. */
   function startAttack(lead: Lead | null, nxt: Corners, speed: number, lineOff: number,
-      latLim: number) {
-    const { nextCorner, nextDist } = nxt;
-    if (!state.atk && lead && nextCorner >= 0 && nextCorner !== state.atkCorner &&
-        nextDist > 15 && nextDist < 140 && lead.vAlong < speed + 2
-      && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)) {
+      latLim: number, laneOk?: (side: number) => boolean) {
+    const { nextCorner } = nxt;
+    if (lead && attackDue(state, traits, lead, nxt, speed)) {
+      const turn = line.corners[nextCorner].turn, leadAbs = lineOff + lead.oc;
+      const wanted = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ? -turn : turn;
+      const attackSide = freeSide(state, wanted, laneOk);
+      if (attackSide === null) return;
       state.atkCorner = nextCorner;
       if (attackAllowed(traits) && rnd() < 0.6 + 0.4 * traits.aggression) {
-        const turn = line.corners[nextCorner].turn, leadAbs = lineOff + lead.oc;
-        const attackSide = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ?
-            -turn : turn;
         state.atk = {
           car: lead.c, side: attackSide, corner: nextCorner, t0: state.t
         };

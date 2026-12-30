@@ -24,6 +24,7 @@ import { parkTurn } from "./driverPark.ts";
 import { driftOr, driftScale } from "./driftEvent.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { openingCare } from "./firstcorner.ts";
+import { quickSteer, quickStep } from "./clearLine.ts";
 
 /**
  * The most a driver drives at (a speeder's, ai/trafficSpeeder.ts), m/s.
@@ -287,6 +288,31 @@ function planOn(drv: Drv, path: AiPath, spec: AiCar["spec"]) {
   return profileOf(path, spec, main, planBrakeOf(path, traits), traits.paceK, traits.tipShare);
 }
 
+/**
+ * The soft rejoin's reading this think: how far off its target the car is, the cap on the
+ * steering's error and the aim.
+ * @param ctx the driver, car, others, path, place, speed and step
+ * @param moving making a move (a dodge, an attack, a cover, a pit move)
+ * @param target the lateral target (latT) and the line's place (lineOff), m
+ * @param mistakeLat the running mistake's lateral, m
+ * @param shape the driver's own line through this corner
+ * @returns the aim and the cap
+ */
+function rejoinStep(ctx: { drv: Drv; car: AiCar; others: AiCar[]; path: AiPath; nearIdx: number;
+  speed: number; dt: number }, moving: boolean, target: { latT: number; lineOff: number },
+  mistakeLat: number, shape: Parameters<typeof rejoinAim>[5]) {
+  const { drv, car, others, path, nearIdx, speed, dt } = ctx, { state, main } = drv;
+  // (off the track, back at a racer's angle, the harder the longer off - ai/rejoin.ts)
+  const actual = lateralOf(car, path, nearIdx);
+  // (a car at the road's edge, not only past it - ai/edgeReturn.ts)
+  const reach = Math.abs(target.lineOff + actual);
+  state.offT = offTrackTime(state, path === main, reach, drv.line.hw,
+    moving || (reach > drv.line.hw - EDGE_NEAR_M && carBeside(car, others)), dt);
+  const cross = rejoinCross(drv.traits.skill, actual - target.latT, speed, state.offT);
+  const crossMax = crossCap(moving, actual, target.latT, cross, isFirm(drv, path));
+  return { aim: rejoinAim(car, path, nearIdx, mistakeLat, cross, shape), crossMax };
+}
+
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
 export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const { rnd, main, state, jLaps } = drv;
@@ -333,7 +359,10 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
 
   // ---- the line and the start lane
   const lane = laneStep(drv, car, path, nearIdx, speed, mistakes.latT);
-  let latT = lane.latT;
+  // (?linkedbends: the quick line on clear road, ai/clearLine.ts)
+  const quick = quickStep(drv, car, others, nearIdx, speed, dt, prof);
+  prof = quick.prof;
+  let latT = lane.latT + quick.lat;
   const lineOff = lane.lineOff, startK = lane.startK;
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
@@ -353,20 +382,16 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // and tow passes on their inside slid off: off-road 0 -> 14 car-s, MEASURED)
   // (R2) not making a move -> a soft rejoin, and corners taken for where it really is
   const moving = traffic.conflict || !!state.atk || !!state.cover || !!pitWant.move;
-  // (off the track, back at a racer's angle, the harder the longer off - ai/rejoin.ts)
-  const actual = lateralOf(car, path, nearIdx);
-  // (a car at the road's edge, not only past it - ai/edgeReturn.ts)
-  const reach = Math.abs(lineOff + actual);
-  state.offT = offTrackTime(state, path === main, reach, drv.line.hw,
-    moving || (reach > drv.line.hw - EDGE_NEAR_M && carBeside(car, others)), dt);
-  const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
-  const crossMax = crossCap(moving, actual, latT, cross, isFirm(drv, path));
-  const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);
-  const slide = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax);
-  state.steerHold = { path, nearIdx, latT, lineOff, crossMax };
+  const { aim, crossMax } = rejoinStep({ drv, car, others, path, nearIdx, speed, dt }, moving,
+    { latT, lineOff }, mistakes.latT, lane.shape);
+  const steer = quickSteer(quick.view, path, nearIdx, lineOff, latT);
+  const slide = steerSlideStep(drv, car, steer.path, nearIdx, idx, speed, steer.lineOff, steer.latT,
+    crossMax);
+  state.steerHold = { path: steer.path, nearIdx, latT: steer.latT, lineOff: steer.lineOff,
+    crossMax };
   return driftOr(drv, ctx, { car, path, nearIdx, idx, speed, dt }, pedalStep(drv, car, path,
-      nearIdx, idx, speed, dt, prof, latT, lineOff, { push, vMul, jCap, followCap, thrForce, aim },
-      slide));
+      nearIdx, idx, speed, dt, prof, latT, lineOff,
+      { push, vMul, jCap, followCap, thrForce, aim, view: quick.view }, slide));
 }
 
 /**

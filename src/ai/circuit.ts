@@ -46,8 +46,10 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   // has just made the branches)
   const highway = level.endless ? level as unknown as HighwayLevel : null;
   // (its own line on loose ground by its skill - ai/line.ts looseBandOf)
-  const line = highway ? roadLine(highway) : racingLine(level, looseBandOf(level, traits.skill)),
-    main = line;
+  const band = highway ? null : looseBandOf(level, traits.skill);
+  const line = highway ? roadLine(highway) : racingLine(level, band), main = line;
+  // (?linkedbends: the quick line of its rank, driven on clear road - ai/clearLine.ts)
+  const quick = highway || !traits.linkShare ? null : racingLine(level, band, traits.linkShare);
   const branches = highway ? {} : branchesOf(level, line), count = line.n;
   const rnd = parkMiller(traits.seed || 4242);
   const jLaps = (level.joker && level.joker.laps) || 5;
@@ -68,7 +70,7 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   const handbrakeStep = createHandbrakeStep(state, line, traits, rnd);
   const slideStep = createSlideStep(state, line, traits, rnd);
   const drv: Drv = {
-    level, traits, rnd, line, main, branches, count, state, attack, moves, handbrakeStep,
+    level, traits, rnd, line, main, quick, branches, count, state, attack, moves, handbrakeStep,
     slideStep, jLaps,
   };
 

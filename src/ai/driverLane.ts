@@ -6,14 +6,18 @@ import { querySubtrack } from "../world/tyrewall.ts";
 import { K_BRAKE, nearestIdx, planBrakeOf, profileOf } from "./line.ts";
 import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
 import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types.ts";
+import type { SeenCar } from "./gapPick.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
-import { backOf, carePush } from "./firstcorner.ts";
+import { backOf, carePush, gapTestOn, laneFree } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
 const ATK_KB = 0.12;
+// m behind the car attacked from which an attack is committed (no longer dropped for a closed
+// lane), and the s before it looks for another gap
+const ATK_ALONG_M = 4, ATK_RETRY_S = 0.4;
 const ALONG_GAP = 2.7;       // m kept from a car alongside by an attack or a cover move
 const ATK_ROOM = 0.3;        // m more than that an attack aims beside the car
 // MEASURED (aifieldsuite Realish, 24 races): before start-contacts 765, contact 231 s, resets 14,
@@ -294,6 +298,30 @@ function attackAim(side: number, latLim: number, lineOff: number, atkLat: number
   return side > 0 ? Math.min(edge, beside) : Math.max(edge, beside);
 }
 
+/**
+ * (?gaptest) An attack needs a free lane (ai/firstcorner.ts laneFree); a car gives up an attack
+ * whose lane closes before it is alongside, and slots in behind.
+ * @param drv the driver
+ * @param car my car
+ * @param cars the cars read (seen, lead)
+ * @param lead the car attacked, or null
+ * @param lineOff the line's place, m
+ * @param latLim the room each side, m
+ * @returns whether a side is free, or undefined with the test off
+ */
+function gapLane(drv: Drv, car: AiCar, cars: CarsAcc, lead: CarsAcc["lead"], lineOff: number,
+  latLim: number): ((side: number) => boolean) | undefined {
+  const { state } = drv;
+  if (!lead || !gapTestOn(state)) return undefined;
+  const laneOk = (side: number) => laneFree(drv, car, cars.seen as SeenCar[] | undefined, lead,
+    attackAim(side, latLim, lineOff, lead.oc) - lineOff);
+  if (state.atk && lead.c === state.atk.car && lead.f > ATK_ALONG_M && !laneOk(state.atk.side)) {
+    state.atk = null;
+    state.atkWait = state.t + ATK_RETRY_S;
+  }
+  return laneOk;
+}
+
 /** RACECRAFT on the main line: attack, tow pass, giving room, cover; the target it sets. */
 export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, lineOff: number, latLim: number,
@@ -305,8 +333,11 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   const nxt = attack.scanCorners(lead, nearIdx, dt);
   const { cur, nextCorner, nextDist } = nxt;
   attack.endAttack(car, nearIdx, cur);
+  const laneOk = gapLane(drv, car, cars, lead, lineOff, latLim);
   // (?firstcorner: no dive for a gap while backing off - ai/firstcorner.ts)
-  if (backOf(state) <= NO_DIVE_BACK) attack.startAttack(lead, nxt, speed, lineOff, latLim);
+  if (backOf(state) <= NO_DIVE_BACK) {
+    attack.startAttack(lead, nxt, speed, lineOff, latLim, laneOk);
+  }
   moves.towPass(car, lead, nxt, lineOff, latLim,
       pts[idx(nearIdx + Math.round(80 / path.sp))].turn);
   vMul = moves.yieldRoom(side, nxt, vMul);

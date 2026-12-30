@@ -7,6 +7,8 @@
 // queue forms, and it ends for good once the second real corner is behind. No pace is given up:
 // MEASURED, a 2.5 % cut into the corner cost 0.2 s and bought nothing the behaviour did not.
 import { FIX } from '../core/fixes.ts';
+import { debugValue } from '../core/debug.ts';
+import type { SeenCar } from './gapPick.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, Traits } from './types.ts';
 
@@ -54,6 +56,9 @@ export function careTraits(along: number | undefined): Partial<Traits> {
   return { careAware: round(lerpTable(AWARE_BY_ALONG, along)),
     careBack: round(lerpTable(BACK_BY_ALONG, along)) };
 }
+
+// TRIAL (tools: globalThis.__FCDIAL has the letter): Q the care's own settings off
+const trial = (letter: string): boolean => String(debugValue('FCDIAL') ?? '').includes(letter);
 
 /** What a driver does with its care this think. */
 export interface Care { back: number; aware: number }
@@ -146,6 +151,31 @@ function isAccident(other: AiCar, mine: AiCar, sinceGo: number): boolean {
 }
 
 /**
+ * How far the driver has come from its grid place, m.
+ * @param drv the driver (its state keeps the first path index)
+ * @returns m
+ */
+const travelledOf = (drv: Drv): number => ((drv.state.i! - drv.state.fcFirst! + drv.line.n)
+  % drv.line.n) * drv.line.sp;
+
+/**
+ * Whether the opening is still on: from the grid to the exit of corner 2 (once, for good). Sets
+ * the window and the flag the gap test and the quick line read.
+ * @param drv the driver (its state keeps the first path index, the window and the flags)
+ * @returns true until corner 2's exit is behind
+ */
+export function openingWindow(drv: Drv): boolean {
+  const { state } = drv;
+  if (state.fcEnd || state.i === null || state.path !== drv.main) return !state.fcEnd;
+  state.fcFirst ??= state.i;
+  state.fcWin ??= windowOf(drv, state.fcFirst);
+  const travelled = travelledOf(drv);
+  state.fcGap = travelled < state.fcWin.twoEnd && travelled <= LONGEST_M;
+  if (!state.fcGap) state.fcEnd = true;
+  return state.fcGap;
+}
+
+/**
  * The share of the care left: full to corner 1's exit, then half through corner 2 only after an
  * accident was seen, then none for good.
  * @param drv the driver (its state keeps the window and the accident read)
@@ -154,8 +184,8 @@ function isAccident(other: AiCar, mine: AiCar, sinceGo: number): boolean {
  * @returns 1, the half, or 0 when the care has ended
  */
 function shareOf(drv: Drv, car: AiCar, others: AiCar[]): number {
-  const { state, line } = drv, win = state.fcWin!;
-  const travelled = ((state.i! - state.fcFirst! + line.n) % line.n) * line.sp;
+  const { state } = drv, win = state.fcWin!;
+  const travelled = travelledOf(drv);
   const sinceGo = state.goT == null ? 0 : state.t - state.goT;
   if (travelled < win.oneEnd && others.some((other) => isAccident(other, car, sinceGo))) {
     state.fcSawAccident = true;
@@ -175,13 +205,13 @@ function shareOf(drv: Drv, car: AiCar, others: AiCar[]): number {
  */
 export function careStep(drv: Drv, car: AiCar, others: AiCar[], dt: number): Care {
   const { state, traits } = drv;
-  if (state.fcDone || (!traits.careAware && !traits.careBack)) return NONE;
+  if (state.fcEnd || (!traits.careAware && !traits.careBack)) return NONE;
   if (state.i === null || state.path !== drv.main) return NONE;
-  state.fcFirst ??= state.i;
-  state.fcWin ??= windowOf(drv, state.fcFirst);
-  const share = shareOf(drv, car, others);
-  if (share === 0) {
-    state.fcDone = true;
+  // (the gap test of an attack runs through corner 2's exit, the care only as far as its window)
+  openingWindow(drv);
+  const share = state.fcDone ? 0 : shareOf(drv, car, others);
+  if (share === 0 || trial('Q')) {
+    if (share === 0) state.fcDone = true;
     state.fcBack = 0;
     state.fcAware = 0;
     return NONE;
@@ -229,6 +259,43 @@ export const careGap = (state: { fcBack?: number }): number => 1 + CARE_GAP * ba
 /** The factor on how far ahead a driver reads the cars, more than 1 when aware. */
 export const careLook = (state: { fcAware?: number }): number => 1 + CARE_LOOK * awareOf(state);
 
+// THE GAP TEST OF AN ATTACK: the margin kept beside a car it passes, m, for the best driver and the
+// weakest (an expert takes a tight gap, a weak one wants room), the s ahead a car moving over is
+// counted where it will be, and how close in m a car's place matches the car attacked
+const GAP_MARGIN_BEST = 0.25, GAP_MARGIN_WEAK = 1.5, MOVE_OVER_S = 0.7, SAME_CAR_M = 0.6;
+
+/** Whether the gap test is on: ?gaptest, before corner 2's exit (with or without the care). */
+export const gapTestOn = (state: { fcGap?: boolean }): boolean => FIX.gaptest && !!state.fcGap;
+
+/**
+ * Whether the lane an attack would take is free: no car seen in it from a car length behind me to
+ * just past the car attacked, counting a car moving over into it where it will be. The car
+ * attacked is not a car in the way.
+ * @param drv the driver (its skill sets the margin)
+ * @param car my car
+ * @param seen the cars seen (what the driver reads already, none: free)
+ * @param lead the car attacked (m ahead, m off my path)
+ * @param lane the lane's place, m off my path
+ * @returns true when it is free
+ */
+export function laneFree(drv: Drv, car: AiCar, seen: SeenCar[] | undefined,
+  lead: { f: number; oc: number }, lane: number): boolean {
+  if (!seen) return true;
+  const skill = Math.max(0, Math.min(1, drv.traits.skill));
+  const half = car.spec.wid / 2;
+  const margin = GAP_MARGIN_WEAK + (GAP_MARGIN_BEST - GAP_MARGIN_WEAK) * skill;
+  for (const other of seen) {
+    if (Math.abs(other.fwd - lead.f) < SAME_CAR_M && Math.abs(other.lat - lead.oc) < SAME_CAR_M) {
+      continue;
+    }
+    if (other.fwd < -(car.spec.len + other.along) || other.fwd > lead.f + other.along + 2) continue;
+    const limit = other.across + half + margin;
+    const moved = other.lat + (other.drift ?? 0) * MOVE_OVER_S;
+    if (Math.abs(other.lat - lane) < limit || Math.abs(moved - lane) < limit) return false;
+  }
+  return true;
+}
+
 /**
  * The push of a battle, held back while backing off.
  * @param back the backing off now, 0..1
@@ -239,12 +306,15 @@ export const carePush = (back: number, push: number): number => (back > 0
   ? 1 + (push - 1) * Math.max(0, 1 - 2 * back) : push);
 
 /**
- * The care this think with the switch on, else none.
+ * The care this think with the switch on, else none (and the opening's window, see openingWindow).
  * @param drv the driver
  * @param car my car
  * @param others the other cars
  * @param dt the step, s
  * @returns the care, or null with the switch off
  */
-export const openingCare = (drv: Drv, car: AiCar, others: AiCar[], dt: number): Care | null => (
-  FIX.firstcorner ? careStep(drv, car, others, dt) : null);
+export function openingCare(drv: Drv, car: AiCar, others: AiCar[], dt: number): Care | null {
+  // (the window also serves the gap test and the quick line, with or without the care)
+  if (FIX.gaptest || drv.quick) openingWindow(drv);
+  return FIX.firstcorner ? careStep(drv, car, others, dt) : null;
+}
