@@ -275,6 +275,27 @@ function lorryGap(scene, home) {
   return +least.toFixed(2);
 }
 
+/**
+ * The car at home is the live car: reset into its place it is pushed out of any solid the level
+ * holds there (a hoarding block, a bin, a wall). So at the fewest and at the full number of cars
+ * every place must be clear of every solid; the ones that are not are returned.
+ */
+function placesInSolids(scene, home, level) {
+  const found = new Set();
+  const solids = (level.solids || []).map((solid) => ({ solid, box: boxOf(solid.x, solid.y,
+    solid.w, solid.h, solid.rot || 0) }));
+  for (const count of [1, home.cars]) {
+    for (const one of fillYard(scene, count, LARGEST).placed) {
+      for (const { solid, box } of solids) {
+        const overlaps = one.box.x0 + 0.06 < box.x1 && box.x0 + 0.06 < one.box.x1
+          && one.box.y0 + 0.06 < box.y1 && box.y0 + 0.06 < one.box.y1;
+        if (overlaps) found.add(`${solid.kind}@${solid.x.toFixed(1)},${solid.y.toFixed(1)}`);
+      }
+    }
+  }
+  return [...found];
+}
+
 const rows = [];
 for (const id of IDS) {
   const scene = sceneOf(id), home = HOME_OF[id] ?? { id, cars: 100, rack: 150 };
@@ -285,13 +306,23 @@ for (const id of IDS) {
     placed: filled.placed.length, spareOrdinaryCars: spareCars(
     scene, home), rack: home.rack, stacksPlaced: rack.length, spareStacks: rackMore,
   ordinarySizes: ORDINARY.length };
-  if (scene.traffic) {
+  let stuck = [];
+  try {
     L.setLevel(scene.levelId);
+    stuck = placesInSolids(scene, home, L.LEVEL);
+  } catch (err) {
+    row.levelNotBuilt = String(err).slice(0, 80);
+  }
+  if (stuck.length) {
+    row.FAILED = [...(row.FAILED || []), 'a car at home stands in a solid: ' + stuck.join(' ')];
+    process.exitCode = 1;
+  }
+  if (scene.traffic) {
     const level = L.LEVEL;
     const obstacles = obstaclesOf(scene, home, level);
     const ran = runTraffic(scene, home, level, obstacles);
     if (ran.failures.length) {
-      row.FAILED = ran.failures;
+      row.FAILED = [...(row.FAILED || []), ...ran.failures];
       process.exitCode = 1;
     }
     row.propsTouched = [...touched];
