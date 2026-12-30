@@ -103,6 +103,15 @@ function visitorBays(): Bay[] {
     heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward', lot: 'visit' }));
 }
 
+/**
+ * @returns two reserved bays at the island's corners (?homestreets): the traffic's route field
+ * shuts the box between them, so a visitor never cuts across the island where your cars stand
+ */
+function islandShut(): Bay[] {
+  return [-1, 1].map((side): Bay => ({ x: side * 17.5, y: side * 7.5, heading: 0, len: 5, wid: 2.4,
+    kind: 'forward', lot: 'island', flowRad: 0, reserved: true }));
+}
+
 /** @returns the real cars standing on the two drives */
 function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
@@ -111,7 +120,8 @@ function neighbourBays(): Bay[] {
     kind: 'forward', lot: 'semi' };
   // (?homepass: a free bay on the next pair's hardstanding, where a visitor stops now and then)
   const visitors = FIX.homestreets ? visitorBays() : [visitor];
-  return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza'), ...(FIX.homepass ? visitors : [])];
+  return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza'),
+    ...(FIX.homepass ? [...visitors, ...(FIX.homestreets ? islandShut() : [])] : [])];
 }
 
 /**

@@ -15,7 +15,7 @@ const scene = sceneOf(process.env.HOME_ID || 'semi');
 L.setLevel(scene.levelId);
 const level = L.LEVEL;
 // VARIANT=lot: the visitor's bay is a lot of its own; VISITX=m moves it along the drive
-const visitor = level.bays.find((bay) => !bay.carId);
+const visitor = level.bays.find((bay) => !bay.carId && !bay.reserved);
 if (visitor && process.env.VARIANT === 'lot') visitor.lot = 'visit';
 if (visitor && process.env.VISITX) visitor.x = Number(process.env.VISITX);
 // BAYSPEC=x,y,heading[,kind]: the visitor's bay put there, the other visitor bays taken away
@@ -23,7 +23,7 @@ if (visitor && process.env.BAYSPEC) {
   const [bayX, bayY, bayHeading, bayKind, bayFlow] = process.env.BAYSPEC.split(',');
   Object.assign(visitor, { x: Number(bayX), y: Number(bayY), heading: Number(bayHeading), lot: 'visit',
     kind: bayKind || 'forward', ...(bayFlow ? { flowRad: Number(bayFlow) } : {}) });
-  level.bays.splice(0, level.bays.length, ...level.bays.filter((bay) => bay.carId || bay === visitor));
+  level.bays.splice(0, level.bays.length, ...level.bays.filter((bay) => bay.carId || bay.reserved || bay === visitor));
 }
 if (process.env.GAP) level.learners.visitGapS = process.env.GAP.split(',').map(Number);
 const traffic = createTraffic({ rnd: parkMiller(7919) });
