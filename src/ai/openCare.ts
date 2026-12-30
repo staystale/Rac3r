@@ -65,10 +65,10 @@ function windowFromPole(drv: Drv): { start: number; three: number } {
 function careNow(drv: Drv, car: AiCar, others: AiCar[], dt: number): number {
   const { state, line, traits } = drv;
   const open = windowFromPole(drv), size = line.n;
-  // (what it does today: the place is wrapped to plus or minus half a lap, so where corner 3's exit is
-  // half a lap or more from the pole slot - 38 of 91 levels with a lap - the window never ends and the
-  // care lasts all race. Kept on purpose: ending it was measured (Croughed Club, 10 paired seeds, dry
-  // and wet, ranks 2 and 4): no lap time gained, about 48 s more off the road in all)
+  // (what it does today: the place is wrapped to plus or minus half a lap, so where corner 3's
+  // exit is half a lap or more from the pole slot - 38 of 91 levels with a lap - the window never
+  // ends and the care lasts all race. Kept on purpose: ending it was measured (Croughed Club, 10
+  // paired seeds, dry and wet, ranks 2 and 4): no lap time gained, about 48 s more off the road)
   const gone = (((state.i! - open.start + size + size / 2) % size) - size / 2) * line.sp;
   if (gone >= open.three) {
     state.ocEnd = true;
