@@ -1,0 +1,70 @@
+// _n60shots.mjs - pictures of a Story home with 0, half and all of its cars outside and a passing car
+// in view (?homepass): node tools/scratch/_n60shots.mjs <out dir> [ids terrace,semi] [sizes 440x746,844x390]
+// env: EXTRA=&homestreets=1 more switches, FULL=n the cars of "all" (default the home's limit),
+// WAIT=s the longest wait for a passer, REST=1 (default) ends a passer's rest out of view at once
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { ROSTER } from '../../src/cars.ts';
+import { CAR_VALUES } from '../../src/carvalues.ts';
+import { stockLevels } from '../../src/carlevels.ts';
+import { HOMES } from '../../src/story/homes.ts';
+
+const OUT = (process.argv[2] || 'n60') + '/';
+const IDS = (process.argv[3] || 'terrace,semi').split(',');
+const SIZES = (process.argv[4] || '440x746,844x390').split(',');
+const WAIT_MS = (Number(process.env.WAIT) || 70) * 1000;
+mkdirSync(OUT, { recursive: true });
+const POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
+  .filter((row, index) => index % 7 === 3).map((row) => row.id);
+const storeOf = (count) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
+  rep: 4, licences: [], done: ['tc1', 'tc2'], tried: true, started: true,
+  owned: Array.from({ length: count }, (unused, i) => ({ id: 'c' + (i + 1),
+    carId: POOL[(i * 5) % POOL.length], condition: 'fair',
+    levels: stockLevels(POOL[(i * 5) % POOL.length]), uses: i * 3 })) } });
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+for (const id of IDS) {
+  const limit = Number(process.env.FULL) || HOMES.find((home) => home.id === id).cars;
+  for (const size of SIZES) for (const count of [0, Math.round(limit / 2), limit]) {
+    const [width, height] = size.split('x').map(Number);
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
+      isMobile: true, hasTouch: true });
+    await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
+      JSON.stringify(store)), storeOf(count));
+    const page = await context.newPage();
+    page.setDefaultTimeout(120000);
+    page.on('pageerror', (err) => console.log('PAGE ERROR', id, err));
+    await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1`
+      + `&storyhub=1&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&night=0`
+      + `&homeshow=${id}&homepass=1${process.env.EXTRA || ''}`);
+    await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+    await page.waitForTimeout(2000);
+    await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+    await page.waitForFunction(`window.__game.level && window.__game.level.id === 'storyhub-${id}'`
+      + " && document.querySelector('.hmenu')", null, { timeout: 120000 });
+    await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
+    await page.waitForTimeout(3000);
+    const began = Date.now();
+    let seen = false;
+    while (Date.now() - began < WAIT_MS && !seen) {
+      seen = await page.evaluate(() => {
+        const game = window.__game, world = game.traffic.roamWorld && game.traffic.roamWorld();
+        const view = game.renderer;
+        if (!world) return false;
+        return world.cars.some((roam) => {
+          if (roam.restUntil > world.clock) roam.restUntil = 0;
+          const x = view.toScreenX(roam.car.x), y = view.toScreenY(roam.car.y);
+          return x > 0.2 * view.W && x < 0.8 * view.W && y > 0.15 * view.H && y < 0.6 * view.H;
+        });
+      });
+      if (!seen) await page.waitForTimeout(120);
+    }
+    const name = `${OUT}${id}-${size}-${count}${seen ? '' : '-nopasser'}.png`;
+    await page.screenshot({ path: name });
+    console.log(name, 'passer in view', seen);
+    await context.close();
+  }
+}
+await browser.close();
+server.stop?.();
+process.exit(0);
