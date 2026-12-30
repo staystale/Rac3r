@@ -5,7 +5,7 @@ const [dir, only] = process.argv.slice(2);
 // SET=off,both: the settings compared (off first); SEEDS=101-120: the seeds taken; POOL=1: all tracks as one
 const SET = (process.env.SET || 'off,clear,gap,both').split(','), [seedMin, seedMax] = (process.env.SEEDS || '0-9999').split('-').map(Number);
 const races = [];
-for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.txt'))) for (const row of fs.readFileSync(`${dir}/${file}`, 'utf8').split('\n')) {
+for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.txt') && new RegExp(process.env.FILES || '.').test(name))) for (const row of fs.readFileSync(`${dir}/${file}`, 'utf8').split('\n')) {
   if (!row.startsWith('{')) continue;
   try { const one = JSON.parse(row); if (!one.error && one.seed >= seedMin && one.seed <= seedMax) races.push(one); } catch { /* a cut line */ }
 }
