@@ -18,8 +18,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
     try: 'Tap the garage: tyre rack.', wrong: 'Pop-in, a car drawn twice, a hitch.' },
   { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
-    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
-      + 'changing weather (snow, ice, rain)',
+    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in changing '
+    + 'weather',
     try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
     wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
       + 'steering any differently.' },
@@ -115,9 +115,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'night crickets, an owl, at the castle ghost wind), cars and the police pass with their '
       + 'own engine and siren, the garage and tyre rack duck it, leaving fades it out.',
     wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or '
-      + 'doubled'
-      + 'sound after the app was in the background, a bark or call that repeats, voices you can '
-      + 'understand, birdsong early on, a played car clip instead of the real car.' },
+      + 'doubled sound after the app was in the background, a bark or call that repeats, '
+      + 'voices you can understand, birdsong early on, a played car clip, not the real car.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '
@@ -203,14 +202,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'driving test part, the ARDS test',
     try: 'A short, dry line while you are doing it right (over the line at speed, the first turn '
       + 'done, a slide held, halfway on time). Nothing said once you have passed.',
-    wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
-      + 'pass.' },
+    wrong: 'Praise over an instruction or a warning, said twice close together, '
+      + 'said after the pass.' },
   { id: 'testprogress', added: '2026-12-27', name: 'Progress in lessons and learner tests',
     where: 'Story link + &testprogress=1: any advanced lesson or driving test',
     try: 'The lap box shows a label, a value and a bar: 3 slide then round, 2 turn 1 of 2, '
       + '1 speed, brake, weave, 4 the lap and time left; tests cones, parking, the test. The first '
-      + 'start of '
-      + 'each rings the box on a card; the minimap bar is gone in them.',
+      + 'start of each rings the box on a card; the minimap bar is gone in them.',
     wrong: 'A bar full before the part is passed, a cut-off label, the orange bar still showing, '
       + 'the ring card on every RETRY.' },
   { id: 'clearlessons', added: '2026-12-27', name: 'Advanced lessons as a training course',

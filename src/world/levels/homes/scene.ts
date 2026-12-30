@@ -20,8 +20,13 @@ import { mansionScene } from './mansion.ts';
 import { carstleScene } from './carstle.ts';
 import { carstleViewScene, trackScenes } from './carstletracks.ts';
 
-/** The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. */
-export interface HomeExit { fromX: number; y: number; widthM: number }
+/**
+ * The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. With turn
+ * (?homestreets) a turning circle of radiusM lies on it at x, out of view, where a visitor
+ * turns about.
+ */
+export interface HomeExit { fromX: number; y: number; widthM: number;
+  turn?: { x: number; radiusM: number } }
 
 /**
  * The view the hub holds: its centre (m), the least ground it shows across and down (m) and how
@@ -61,6 +66,10 @@ export interface HomeScene {
   view: HomeView;
   /** the yard the cars outside stand in */
   yard: () => Yard;
+  /** ground the sponsor hoardings (world/trackdressing.ts) keep off: your cars' gardens */
+  keepClear?: Rect[];
+  /** true: your cars stand on grass (a field, as the castle's), not on hard ground */
+  isFieldParking?: boolean;
   /** true: a rig standing at home lies in the yard's first row (the cars park beyond its tail) */
   isRigInRow: boolean;
   /** the stacks of a rack of this many sets, m, in rack order */

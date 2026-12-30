@@ -117,6 +117,7 @@ export function addRoads(grid: BlockGrid, level: Level, marginM: number): void {
 export function buildBlockGrid(level: Level, roadMarginM: number): BlockGrid {
   const grid: BlockGrid = new Map();
   for (const solid of (level.solids || []) as Solid[]) addRect(grid, solid, 0);
+  for (const box of level.dressKeepOut || []) addRect(grid, { ...box, rot: 0 }, 0);
   for (const prop of level.props || []) addProp(grid, prop);
   for (const cone of (level.cones || []) as Cone[]) {
     addBlock(grid, cone.x, cone.y, cone.kind === 'bale' ? BALE_M : LOOSE_M);

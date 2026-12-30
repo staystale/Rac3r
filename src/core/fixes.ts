@@ -513,17 +513,14 @@ export const FIX = {
   // weave 0.8-1.1 m, a very drunk one 1.5-2.0 m and more common, falling asleep rarer (5 % by day,
   // 8-12 % at night); with a hard shoulder a weave may cross its line by a metre; off, as it was
   drunk2: atLoad('drunk2'),
-  // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
-  // docs/specs/home-scenes.md): STORY shows that home's outside in place of the caravan park, to
-  // look at. Off (or any other word), the caravan park
+  // ?homeshow=flat (or terrace, semi, detached, mansion, carstle; needs ?storyhub=1): STORY shows
+  // that home in place of the caravan park, to look at; off, the caravan park
   homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
-  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
-  // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
+  // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home; VIEW looks, BUY moves you in
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?homepass=1 (needs ?storyhub=1): cars, now and then police, pass your home; off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
-  // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
-  // mansion's or the Carstle's), your race number in the cars' own digits
+  // ?houseplate=1 (needs ?homebuy=1): a number plate beside each home's door (your race number)
   houseplate: atLoad('houseplate') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?carstle=1 (needs ?homebuy=1): the Carstle is on sale; buying it picks one of three tracks
   // round the castle (kept in the save), driven from home as free laps (home-scenes.md)
@@ -786,6 +783,9 @@ export const FIX = {
   testlimits: atLoad('testlimits'),
   // ?racksbycars=1: the flat's and semi's tyre stacks stand by the parked cars, the cage gone
   racksbycars: atLoad('racksbycars'),
+  // ?homestreets=1 (needs ?storyhub=1): the terrace's cars and stacks off the street, the semi's
+  // cul-de-sac with visitors in and out, a new car each visit at every home with traffic
+  homestreets: atLoad('homestreets') && atLoad('storyhub') && atLoad('story'),
   // ?homesounds=1 (needs ?storyhub=1): each Story home's ambient sound (audiohomes.ts); off, none
   homesounds: atLoad('homesounds') && atLoad('storyhub') && atLoad('story'),
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor

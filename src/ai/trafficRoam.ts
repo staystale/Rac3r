@@ -13,6 +13,8 @@ import { aheadCap, parkMarked, parkStateOf, planPark, startParkIn } from './driv
 import type { BayCar } from './parkPick.ts';
 import { makeRoamCar } from './roamCar.ts';
 import { isResting } from './roamRest.ts';
+import { hasJustLeft, renewCar } from './roamFresh.ts';
+import { visitGoal } from './roamVisit.ts';
 import { stepCop } from './roamCop.ts';
 import type { RoamCar, RoamWorld } from './roamCar.ts';
 import { noteParked, stepBalance } from './roamBalance.ts';
@@ -162,7 +164,7 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
   const seed = Math.floor(world.draw() * 1e9);
   const from = old ? old.nodes[old.nodes.length - 1] : joining.node;
   const afterNode = old ? old.nodes[Math.max(0, old.nodes.length - 2)] : joining.came;
-  let { goal, isPark } = pickGoal(world, roamCar, cars);
+  let { goal, isPark } = pickGoal(world, roamCar, cars, from);
   let nodes = findRoute(world.graph, from, afterNode, goal, seed, world.stats.passes);
   if (!nodes && isPark) {
     cancelPark(roamCar);
@@ -183,14 +185,29 @@ function chooseLeg(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]): 
 }
 
 /**
+ * The place a leg passes through: a cul-de-sac's visit goes between its two places, any other
+ * road a random one.
+ * @param world the roaming traffic
+ * @param roamCar the car
+ * @param from the node the leg starts at
+ * @returns the node
+ */
+function passGoal(world: RoamWorld, roamCar: RoamCar, from: number): number {
+  const visit = world.level.learners?.visit;
+  return visit ? visitGoal(world.graph, visit, from)
+    : randomNode(world.graph, world.draw, roamCar.car, world.stats.passes);
+}
+
+/**
  * Where a leg goes: the node a bay's road meets the graph at (a bay picked, when the draw says
  * so and one is free and reachable), else a place to pass through.
  * @param world the roaming traffic
  * @param roamCar the car
  * @param cars everyone
+ * @param from the node the leg starts at
  * @returns the node, and whether the leg ends in a bay
  */
-function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
+function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[], from: number):
   { goal: number; isPark: boolean } {
   const wantsBay = world.draw() < (world.level.learners?.parkShare ?? 0)
     && world.clock >= world.planAt && mayPlan(world);
@@ -201,8 +218,7 @@ function pickGoal(world: RoamWorld, roamCar: RoamCar, cars: TrafficVehicle[]):
       { cars: cars as unknown as AiCar[] } as never) : null;
   if (wantsBay && !pick) world.stats.noBay++;
   if (!pick) {
-    return { goal: randomNode(world.graph, world.draw, roamCar.car, world.stats.passes),
-      isPark: false };
+    return { goal: passGoal(world, roamCar, from), isPark: false };
   }
   const keep = keepRoadTo(world.graph, pick.road);
   return { goal: nearestNode(world.graph, pick.road[keep - 2], pick.road[keep - 1]),
@@ -526,7 +542,7 @@ export function startRoam(ctx: TrafficCtx, level: Level, share = TRAFFIC_SHARE_M
       holdMaxS: 0, stuckPutBacks: 0, yields: 0,
       wakes: 0, selfWakes: 0, legs: 0, parkLegs: 0, noBay: 0,
       passes: new Uint16Array(graph.nodes.length),
-      movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0 } };
+      movingMin: Infinity, movingMax: 0, movingSum: 0, movingSteps: 0, fresh: 0 }, recent: [] };
   const count = data.startMoving ?? moving[0] + Math.floor(ctx.rnd() * (moving[1] - moving[0] + 1));
   const placed: { x: number; y: number }[] = [level.spawn];
   for (let made = 0; made < count; made++) {
@@ -569,7 +585,13 @@ export function stepRoam(ctx: TrafficCtx, dt: number, player: TrafficVehicle,
     world.byBody.clear();
     for (const roamCar of world.cars) world.byBody.set(roamCar.car, roamCar);
   }
-  for (const roamCar of world.cars) {
+  for (let index = 0; index < world.cars.length; index++) {
+    if (hasJustLeft(world, world.cars[index], visible)) {
+      const old = world.cars[index].car;
+      renewCar(ctx, world, index);
+      cars[cars.indexOf(old)] = world.cars[index].car;
+    }
+    const roamCar = world.cars[index];
     if (!isResting(world, roamCar, visible)) stepOne(world, roamCar, cars, dt);
   }
   stepBalance(ctx, world, player);

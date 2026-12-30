@@ -6,9 +6,19 @@ import { SURFACES } from '../../surfaces.ts';
 import { ISLAND_Y, SITE, STATIC, EXIT, PARK_FLOOR, siteRoad, myPitch, southRowX, northRowX,
   islandRowX, rackSpots, homeYard } from '../storyhubmap.ts';
 import { hedgeBeds, neighbourBays, parkLamps, parkProps } from '../storyhubdress.ts';
-import type { Barrier, Cover, Paint, Zone } from '../../types.ts';
+import type { Barrier, Cover, Paint, Prop, Zone } from '../../types.ts';
+import { FIX } from '../../../core/fixes.ts';
 import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
+
+// ?homestreets: the lamp by the north fence at x 78 stood on a passing bus's swing: 3 m further out
+const NORTH_LAMP = { x: 78, y: -30, outM: 3 };
+
+/** @returns the park's lamps (?homestreets: the north fence's last lamp set back off the road) */
+function lampsOf(): Prop[] {
+  return parkLamps().map((lamp) => (FIX.homestreets && lamp.x === NORTH_LAMP.x
+    && lamp.y === NORTH_LAMP.y ? { ...lamp, y: lamp.y - NORTH_LAMP.outM } : lamp));
+}
 
 // a pitch's hardstanding: the concrete pad under a neighbour's static (w x h m)
 const PAD = { w: 14, h: 7.5 };
@@ -68,7 +78,7 @@ export const caravanScene: HomeScene = {
   floor: PARK_FLOOR,
   zones, paint, covers: COVERS,
   bumps: () => [{ kind: 'table', x: -20, y: SITE.y1, rot: 0, len: 3, wid: SITE.widthM, h: 0.1 }],
-  props: parkProps, barriers: kerbs, lamps: parkLamps, bays: neighbourBays, hedge: hedgeBeds,
+  props: parkProps, barriers: kerbs, lamps: lampsOf, bays: neighbourBays, hedge: hedgeBeds,
   plate: { x: 25.4, y: 44.6 },
   house: { get x() { return myPitch().caravan.x; }, get y() { return myPitch().caravan.y; },
     w: STATIC.long, h: STATIC.wide },

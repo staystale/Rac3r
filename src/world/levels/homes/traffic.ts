@@ -5,6 +5,7 @@
 // A list names a roster car once for each time in the street it should come (the traffic draws
 // from it evenly). The car tables' used values (src/carvalues.ts) set what is worth what.
 import { CLOCK, calendarAt } from '../../clock.ts';
+import { FIX } from '../../../core/fixes.ts';
 import type { Learners } from '../../learners.ts';
 
 /** Who passes one home. */
@@ -30,6 +31,9 @@ export interface HomeTraffic {
    * off (share of the legs that end in a bay, seconds it stands), then drives on: a street that
    * a ring road lies wholly in view of, where a car cannot leave the view */
   parks?: { share: number; waitS: [number, number] };
+  /** (?homestreets) a cul-de-sac's visit: out of view at the turning circle (awayAt), one lap of
+   * the ring, to a place on its far side (roundAt) and out (Learners.visit) */
+  visit?: { awayAt: [number, number]; roundAt: [number, number] };
 }
 
 // m/s: 20 and 30 mph, the pace a street is driven at (a cul-de-sac's is slower: PASSERS)
@@ -96,6 +100,7 @@ export function homeLearners(traffic: HomeTraffic): Learners {
     waitS: traffic.parks?.waitS ?? [600, 900], selfWakeShare: traffic.parks ? 1 : 0,
     // (a parked visitor wakes nobody else: the neighbours' cars stay where they are)
     wakeAfterS: traffic.parks ? [1e7, 1e7 + 1] : [600, 900], keepLeftM: traffic.keepLeftM,
+    freshCar: FIX.homestreets, visit: FIX.homestreets ? traffic.visit : undefined,
     paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
   };
