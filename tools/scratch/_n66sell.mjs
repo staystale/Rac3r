@@ -7,8 +7,8 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const OUT = process.env.OUT || 'n66out';
 mkdirSync(OUT, { recursive: true });
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
-  .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'buycars', 'flogger',
-  ...(process.env.NOPICS ? [] : ['sellpics'])].filter((name, at, list) => list.indexOf(name) === at);
+  .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'flogger',
+  ...(process.env.NOPICS ? [] : ['sellpics'])].filter((name, at, list) => list.indexOf(name) === at && name !== 'buycars');
 for (const name of SW) process.env[name.toUpperCase()] = '1';
 const { ROSTER } = await import('../../src/cars.ts');
 const { stockLevels } = await import('../../src/carlevels.ts');
