@@ -149,9 +149,11 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
   tools/scratch/n61-chunkbench.mjs. The strips' shading has grids of its own (`inFarLand`), which
   become the live view's when it comes to that land (`enterFarLand`).
 - PAINTED AHEAD (game/flyahead.ts): sheets lie on a grid that starts at the floor's edge, so they are
-  the same from one fly to the next. While the menu race or the home idles, those a climb from here
+  the same from one fly to the next. While the home idles, those a climb from here
   shows, the first three past the floor and the climb's shading are made in what is left of a frame;
-  a fly takes what is there and paints the rest itself.
+  a fly takes what is there and paints the rest itself. Not over the menu race: measured, it had no
+  frame time to spare, so the way in paints all its own from the tap on.
+- THE HIGHWAY MENU RACE (about 1 in 5) keeps the old way with its cross-fade in this version.
 - THE RACE BEHIND THE CLIMB: from the zoom of the sheets on its drivers think every 4th step
   (`thinkSteps`), and it is held once none of its cars is in view (`isRacePast`).
 - A SLOW DEVICE (mean frame over 50 ms) paints in 40 ms pieces, so that the fields cover the screen

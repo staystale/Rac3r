@@ -50,5 +50,6 @@ for (const [key, sides] of [...flights].sort()) {
       each('mean', 1)} ms, over 25: ${each('over25')}, over 34: ${each('over34')}, longest ${
       each('longest')}, own work ${each('work', 1)} ms a frame; painted ahead since the start ${
       each('aheadMs')} ms, longest piece ${each('aheadMost', 1)}`);
+    console.log(`      race: ${idle.map((had) => had.race || '-').join(' / ')}`);
   }
 }

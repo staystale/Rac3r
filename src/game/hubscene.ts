@@ -474,20 +474,19 @@ const peakOver = (landing: number): number =>
   Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
 
 /**
- * ?flyworld: a frame of the menu or the home is drawn: a piece of the next fly's first fields is
- * painted if there is time (game/flyahead.ts).
+ * ?flyworld: a frame of the home is drawn: a piece of the next fly's first fields is painted if
+ * there is time (game/flyahead.ts). Not over the menu race: that has no frame time to spare.
  * @param frameMs ms from the last frame to this one
  * @param workMs ms of it the game's own work took
  */
 export function stepFlyAhead(frameMs: number, workMs: number): void {
-  if (shared.mode !== 'menu' || LEVEL.endless || !canFlyFields()) {
+  if (shared.mode !== 'menu' || !shared.hub || !canFlyFields()) {
     if (!shared.flyStep) dropAhead();
     return;
   }
-  if (shared.hub && !current) return;
-  const way = shared.hub ? -1 : 1, peak = peakOver(way > 0 ? fitZoom(guessArea()) : Infinity);
-  stepAhead({ way, size: shared.renderer.flyView.size(peak),
-    lineX: shared.hub ? current!.x : null }, frameMs, workMs);
+  if (!current) return;
+  stepAhead({ way: -1, size: shared.renderer.flyView.size(peakOver(Infinity)), lineX: current.x },
+    frameMs, workMs);
 }
 
 /**

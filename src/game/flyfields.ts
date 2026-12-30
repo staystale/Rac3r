@@ -611,7 +611,9 @@ function pump(one: Trip): void {
   const began = performance.now();
   // (over the level come to the ground is painted already: thin slices do)
   const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > SLOW_FRAME_MS;
-  const live = isSlow ? SLOW_SLICE_MS : LIVE_SLICE_MS;
+  // (the climb waits for its ground: a longer slice shortens the wait after the tap)
+  const thin = FIX.flyworld && one.phase === 'ready' ? COVER_SLICE_MS : LIVE_SLICE_MS;
+  const live = isSlow ? SLOW_SLICE_MS : thin;
   const until = began + (isLive(one) || one.lead ? live : COVER_SLICE_MS);
   let isMore = work(one);
   while (isMore && performance.now() < until) isMore = work(one);
