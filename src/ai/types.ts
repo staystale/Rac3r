@@ -1,7 +1,7 @@
 // The AI's shared shapes. Car shapes describe ONLY the fields src/ai/ and src/highwayrace.ts read
 // (types from vehicle.ts / cars.ts); road-level shapes come from JavaScript not converted yet
 // (highway.js).
-import type { Lane } from "../world/types.ts";
+import type { Lane, Surface as GroundSurface } from "../world/types.ts";
 import type { Quirk } from './trafficQuirk.ts';
 import type { Spec, Surface } from "../cars.ts";
 import type { Car, CarTelemetry } from "../vehicle.ts";
@@ -217,6 +217,9 @@ export interface Path<P extends PathPoint = PathPoint> {
   muPlan?: Float64Array;
   // (?wideline) the ground's braking grip over its cornering grip per point (surface longK)
   brakeK?: Float64Array;
+  // the ground's surface at each point as last read, and the bare road's (ai/line.ts regripPath)
+  surfaces?: (GroundSurface | undefined)[];
+  bareSurfaces?: GroundSurface[];
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)

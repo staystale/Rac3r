@@ -519,6 +519,21 @@ export function groundAt(x: number, y: number): Ground {
   return boxEdgeGround(x, y, overX, overY, over);
 }
 
+/**
+ * groundAt(x, y).surface, without working out the heights (the AI's plan reads the surface of
+ * thousands of points when the ground's grip moves).
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the surface
+ */
+export function groundSurfaceOnly(x: number, y: number): Surface {
+  if (!Number.isFinite(x + y)) return dampSurface(SURFACES.grass, WEATHER.wetness);
+  const overX = Math.max(x - FX1, FX0 - x), overY = Math.max(y - FY1, FY0 - y),
+    over = overX > overY ? overX : overY;
+  if (over <= -KERB_W || hasOpenEdge()) return floorSurfaceAt(x, y);
+  return boxEdgeGround(x, y, overX, overY, over).surface;
+}
+
 // A HOT tyre (above HOT_TYRE) over snow or water counts its pass TWICE with HOT_EXTRA_CHANCE; on
 // ice the slip it scrubs with is multiplied by heatScrub.
 const HOT_TYRE = 80, HOT_EXTRA_CHANCE = 0.5;
