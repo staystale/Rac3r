@@ -14,7 +14,7 @@ import type { DenseLook } from './flydense.ts';
 // a sheet is this much wider than the screen; those at a level's own view wider, as the camera
 // eases there between the moving car and its line
 export const SHEET_WIDE = 1.2;
-export const VIEW_WIDE = 2;
+export const VIEW_WIDE = FIX.flyworld ? 1.6 : 2;
 // m more than a screen a sheet is high (neighbours lie over each other: no line between them)
 const SHEET_MORE_M = 8;
 
