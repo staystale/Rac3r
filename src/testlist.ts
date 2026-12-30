@@ -14,13 +14,9 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'homegarage', added: '2026-12-30', name: 'Garages and the Carstle\'s 250 (?homegarage=1)',
-    where: 'Story link + &homebuy=1&owncards=1&homegarage=1 at the detached, mansion or Carstle',
-    try: 'A garage stands by the parked cars with doors toward them; tap it: the tyre rack opens. '
-      + 'No tyre yard or stacks outside. Once, a card: YOUR GARAGE, TAP IT FOR YOUR TYRES. The '
-      + 'Carstle holds 250 cars: the gravel first, then the field; the mansion ring is wider.',
-    wrong: 'A garage you cannot tap, a tap that opens the wrong thing or two things, the card '
-      + 'twice or while driving, a car on a tree, a track or the moat, a hitch at the Carstle.' },
+  { id: 'homegarage', added: '2026-12-30', name: 'Garages, castle 250 (?homegarage=1)',
+    where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
+    try: 'Tap the garage: tyre rack, the sets out first.', wrong: 'Pop-in, a car drawn twice, a hitch.' },
   { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
     where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
       + 'changing weather (snow, ice, rain)',

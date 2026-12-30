@@ -16,7 +16,8 @@ import type { Crossing } from "../world/types.ts";
 import { addLayerMs, statNow } from "../ui/gpustat.ts";
 import { FIX } from '../core/fixes.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
-import type { HomeParked, ParkedBake } from './parkedbake.ts';
+import { ParkedBake } from './parkedbake.ts';
+import type { HomeParked } from './parkedbake.ts';
 
 /** What the screen passes read from the renderer (render.ts RenderCtx has all of it). */
 export interface ScreenCtx {
@@ -34,8 +35,6 @@ export interface ScreenCtx {
   drawPixelCar: (car: RenderCar) => void;
   paintCarPicture: (car: RenderCar, enlarge: number) => CarPicture;
   releaseCarPicture: (car: RenderCar) => void;
-  // ?homegarage: the cars standing at your home, painted once onto one layer (render/parkedbake.ts)
-  parkedBake: ParkedBake;
   drawProps: (overhead?: boolean) => void;
   drawCrossingGround: (kind: 'bridge' | 'tunnel') => void;
   drawMarks: (marks: RenderMarks) => void;
@@ -172,6 +171,9 @@ export function drawSharpCarLayers(ctx: ScreenCtx, game: RenderGame, lock: Scree
   mainCtx.restore();
 }
 
+// ?homegarage: each renderer's layer of the cars standing at your home (render/parkedbake.ts)
+const bakes = new WeakMap<object, ParkedBake<ScreenCtx>>();
+
 /**
  * ?homegarage: the cars standing at your home that the parked-cars layer holds (drawn by one blit
  * now, not again).
@@ -189,7 +191,9 @@ function bakedParkedCars(ctx: ScreenCtx, game: RenderGame, sharp: SharpScale): S
   const key = [ctx.canvas.width, ctx.canvas.height, ctx.view.dpr, ctx.state.blockPx, ctx.PPMz(),
     ctx.toScreenX(0), ctx.toScreenY(0), sharp.subX, sharp.subY, sharp.enlarge,
     DAYLIGHT.darkness > 0].join('|');
-  return ctx.parkedBake.frame(ctx, sharp, rows, key);
+  let bake = bakes.get(ctx);
+  if (!bake) bakes.set(ctx, bake = new ParkedBake<ScreenCtx>(drawSharpCar));
+  return bake.frame(ctx, sharp, rows, key);
 }
 
 /**
