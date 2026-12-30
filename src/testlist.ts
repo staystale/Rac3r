@@ -109,6 +109,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'doubled'
       + 'sound after the app was in the background, a bark or call that repeats, voices you can '
       + 'understand, birdsong early on, a played car clip instead of the real car.' },
+  { id: 'homestreets', added: '2026-12-30', name: 'Home streets (?homestreets=1)',
+    where: 'Story link + &homebuy=1&homepass=1&homestreets=1: HOMES, VIEW the terrace and the semi',
+    try: 'Terrace: the row stands back, your cars and stacks on the front gardens, the street '
+      + 'clear for passing cars. Semi: a road comes in from the right; visitors come in, drive '
+      + 'the ring once and leave, or park in the neighbour\'s drive, then reverse out. At every '
+      + 'home a car that has left comes back as another model and paint.',
+    wrong: 'A car on the road or pavement, one that loops the ring twice, stops on grass, climbs '
+      + 'the island or touches a parked car, the same model back at once, a car that changes '
+      + 'while you can see it.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '
