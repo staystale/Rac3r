@@ -122,7 +122,7 @@ const measure = () => page.evaluate(() => {
   };
   const rows = [...menu.querySelectorAll('div')].filter((el) => el.offsetParent
     && /^(OVER LIMIT|CAN UPGRADE|[A-Z]+ · .* ON$)/.test(el.textContent.trim()) && !el.children.length)
-    .map((el) => ({ text: el.textContent.trim(), width: Math.round(el.scrollWidth), box:
+    .map((el) => ({ text: el.textContent.trim(), width: Math.round(el.scrollWidth), px: getComputedStyle(el).fontSize, box:
       Math.round(el.clientWidth), height: Math.round(el.getBoundingClientRect().height) }));
   return { pane: Math.round(pane.scrollHeight), paneBox: Math.round(pane.clientHeight),
     start: view(/START/), tyres: view(/TYRES/), upgrades: view(/UPGRADES/), back: view(/BACK/),
