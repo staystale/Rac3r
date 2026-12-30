@@ -11,7 +11,8 @@
 //   --link ai|normal the switch set (linkflags.json; default normal)                  laps 2.. give starts, lap 1 is the grid start)
 //   --env A=1,B=2    extra switches for the section run (the test); --base A=1 for the comparison run
 //   --n 20           cars from the pack (default all within --gap 200 m)
-//   --record-env     extra switches for the recorded race too (default none: the record is the plain race)
+//   --record-env     extra switches for the recorded race too (default none: the record is the plain race); give --tag name
+//                    with it so the record keeps its own file (e.g. --record-env LINECUT=1 --tag lc)
 // SCRATCH=dir (default Desktop/G/_n64). Prints one line per pass with --detail.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ function run(extra, lvl, d, fieldN, seed, lapArg) {
     { cwd: ROOT, env: { ...process.env, LINK: link, ...extra }, encoding: 'utf8', maxBuffer: 1 << 28 });
   return { lines: (out.stdout || '').split('\n'), wall: (performance.now() - began) / 1000, err: out.stderr };
 }
-const snapName = (d, seed) => join(scratch, `${level}-${fromArg}-${toArg}-d${d}-s${seed}-${link}-${car}.snap.json`);
+const snapName = (d, seed) => join(scratch, `${level}-${fromArg}-${toArg}-d${d}-s${seed}-${link}-${car}${opt.tag ? '-' + opt.tag : ''}.snap.json`);
 const passesOf = (lines) => lines.filter((line) => line.startsWith('SECPASS ')).map((line) => JSON.parse(line.slice(8)));
 const groupsOf = (lines) => lines.filter((line) => line.startsWith('SECGROUP ')).map((line) => JSON.parse(line.slice(9)));
 
