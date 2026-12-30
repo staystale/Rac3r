@@ -447,7 +447,8 @@ const ADVICE_GAP_PX = 8, ADVICE_ROUND_GAP_PX = 4;
 function tightenForAdvice(panel: HTMLElement): void {
   panel.style.gap = ADVICE_GAP_PX + 'px';
   for (const kid of Array.from(panel.children) as HTMLElement[]) {
-    if (kid.classList.contains('picker')) kid.style.margin = '0';
+    // (the boxes close up as the short wide screen's do)
+    if (kid.classList.contains('picker')) kid.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
     if (kid.dataset.rows) kid.style.gap = ADVICE_ROUND_GAP_PX + 'px';
     if (kid.dataset.sponsor) shrinkSponsor(kid);
   }
