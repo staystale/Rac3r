@@ -13,8 +13,7 @@ export const FIX = {
   evenpace: atLoad('evenpace'),
   // ?wheelcache=1 (owner 12-28): the ground under a wheel asks only the zones near it (zones.ts)
   wheelcache: atLoad('wheelcache'),
-  // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
-  // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
+  // ?halflight=1 (owner 12-28): the night light map is half the art buffer's size
   halflight: atLoad('halflight'),
   // ?grassovals=1 (owner 12-27): two short loose-surface ovals, by level id only
   // (grassoval-speedway, grassoval-meet), never in a menu (world/levels/grassovals-venue.ts)
@@ -512,11 +511,9 @@ export const FIX = {
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;
   // the band width, spacing and colours as they were; off, as it was
   steepsheen: atLoad('steepsheen'),
-  // ?drunk2=1 (owner 12-24: "I don't see many lane weavers, but I did see people fully fall
-  // asleep"): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight weave is wider
-  // (0.8-1.1 m), a very drunk one wider again (1.5-2.0 m) and more common, falling asleep rarer
-  // (5 % by day, 8-12 % at night); on a road with a hard shoulder a weave may also cross its line
-  // by about a metre; off, as it was
+  // ?drunk2=1 (owner 12-24): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight
+  // weave 0.8-1.1 m, a very drunk one 1.5-2.0 m and more common, falling asleep rarer (5 % by day,
+  // 8-12 % at night); with a hard shoulder a weave may cross its line by a metre; off, as it was
   drunk2: atLoad('drunk2'),
   // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
   // docs/specs/home-scenes.md): STORY shows that home's outside in place of the caravan park, to
@@ -797,4 +794,7 @@ export const FIX = {
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor
   // offers get their own cards after the events card (story/owncards.ts, menu/owncards.ts)
   owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
+  // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
+  // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
+  homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
 };

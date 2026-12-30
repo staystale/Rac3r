@@ -185,6 +185,8 @@ export interface Prop {
   blue?: boolean;
   bars?: number;
   n?: number;
+  /** a pitched house that is a garage: how many doors face its +y side (?homegarage) */
+  doors?: number;
   snow?: boolean; pal?: string; fir?: boolean; firShare?: number;   // (countryside.ts, -biome.ts)
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat

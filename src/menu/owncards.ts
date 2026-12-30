@@ -16,7 +16,8 @@ import { sponsorImage } from '../sponsors.ts';
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { homeTitle, offerTitle, takeHomes, takeOffers } from '../story/owncards.ts';
+import { homeTitle, offerTitle, takeGuides, takeHomes, takeOffers } from '../story/owncards.ts';
+import type { Guide } from '../story/guides.ts';
 import { brandShort, wordsOf } from '../story/dealwords.ts';
 import { storyDay } from '../story/storyday.ts';
 import { hasTrack, roomText } from '../story/homes.ts';
@@ -59,19 +60,21 @@ function openNewsCard(menu: Menu, title: string): { layer: HTMLElement; card: HT
 
 /** SHOW ME and LATER, then the confetti and the sound. */
 function finishCard(menu: Menu, cardParts: { layer: HTMLElement; card: HTMLElement },
-  actions: { show: () => void; later: () => void }, size: 'small' | 'big'): void {
+  actions: { show?: () => void; later: () => void }, size: 'small' | 'big'): void {
   const { layer, card } = cardParts;
   // (on a screen on its side the two buttons stand side by side)
   const isSide = isCompactMenu();
   const holder = isSide ? addElement(card, 'div', '') : card;
   if (isSide) holder.style.cssText = 'display:flex;gap:12px';
-  const buttons = [addButton(menu, holder, 'SHOW ME ▶', () => {
+  // (a how-to card has nothing to show: its one button is GOT IT)
+  const show = actions.show;
+  const buttons = [...(show ? [addButton(menu, holder, 'SHOW ME ▶', () => {
     layer.remove();
-    actions.show();
-  }, 'go'), addButton(menu, holder, 'LATER', () => {
+    show();
+  }, 'go')] : []), addButton(menu, holder, show ? 'LATER' : 'GOT IT', () => {
     layer.remove();
     actions.later();
-  })];
+  }, show ? '' : 'go')];
   if (isSide) buttons.forEach((each) => each.style.cssText += 'width:auto;flex:1 1 0');
   burst(new Run(1), layer, { x: innerWidth / 2, y: innerHeight * 0.4 },
     [MENU_COL.good, MENU_COL.title, MENU_COL.fg, '#bff4ff'], CONFETTI[size]);
@@ -183,8 +186,37 @@ function showOfferCard(menu: Menu, ways: HomeWays, later: () => void): boolean {
 }
 
 /**
- * Tells the home that opened for sale, then the sponsor offers that arrived, each on its own
- * card, the next when the one before is put away.
+ * One how-to card: its headline, its line in the card's own words, one button.
+ * @param menu the menu context
+ * @param guide the guide
+ * @param later what GOT IT does after it
+ */
+function openGuideCard(menu: Menu, guide: Guide, later: () => void): void {
+  const parts = openNewsCard(menu, guide.title);
+  addElement(parts.card, 'div', guide.line).style.cssText = NAME_CSS;
+  finishCard(menu, parts, { later }, 'small');
+}
+
+/**
+ * Tells the how-to cards of the home you own not told yet (?homegarage), one after another.
+ * @param menu the menu context
+ * @param done what follows the last one
+ * @returns a card was shown
+ */
+export function showGuideCards(menu: Menu, done: () => void): boolean {
+  const save = FIX.owncards ? storyStore().save : null;
+  const guides = takeGuides(save);
+  if (!guides.length) return false;
+  autoSave();
+  const open = (index: number): void => openGuideCard(menu, guides[index],
+    () => (index + 1 < guides.length ? open(index + 1) : done()));
+  open(0);
+  return true;
+}
+
+/**
+ * Tells the home that opened for sale, then the sponsor offers that arrived, then the how-to
+ * cards, each on its own card, the next when the one before is put away.
  * @param menu the menu context, its screen already shown
  * @param ways where SHOW ME goes
  * @param done what follows the last card put away with LATER (the rep warning)
@@ -194,10 +226,13 @@ export function showOwnCards(menu: Menu, ways: HomeWays, done: () => void): bool
   const save = FIX.owncards ? storyStore().save : null;
   if (!save) return false;
   const homes = takeHomes(save);
-  const offersNext = (): void => {
-    if (!showOfferCard(menu, ways, done)) done();
+  const guidesNext = (): void => {
+    if (!showGuideCards(menu, done)) done();
   };
-  if (!homes.length) return showOfferCard(menu, ways, done);
+  const offersNext = (): void => {
+    if (!showOfferCard(menu, ways, guidesNext)) guidesNext();
+  };
+  if (!homes.length) return showOfferCard(menu, ways, guidesNext) || showGuideCards(menu, done);
   autoSave();
   openHomeCard(menu, ways, homes, offersNext);
   return true;

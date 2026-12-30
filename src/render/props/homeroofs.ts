@@ -203,6 +203,39 @@ export function drawHouse(propCtx: PropCtx, prop: Prop, ppm: number): void {
     paint(halfL * 0.35 + 0.25, 1.05, 0.2, 0.2, '#6a6e74');
   }
   drawChimneys(paint, prop.n ?? 0, halfL, prop.roof ? -halfD * 0.5 : 0);
+  if (prop.doors) drawGarageDoors(propCtx, { halfL, halfD, count: prop.doors }, ppm);
+}
+
+// a garage's doors: the panel and its slat lines, the frame, the dark floor behind (m deep)
+const DOOR_PANEL = '#d3d7da', DOOR_SLAT = '#9aa1a8', DOOR_FRAME = '#33373d', DOOR_DEEP_M = 0.95;
+
+/**
+ * The doors of a garage along the front of its roof (the +y side, towards the cars): a frame, a
+ * row of roller doors with slat lines and a dark gap between them, and on the roof a tyre.
+ * @param propCtx the view and painter helpers
+ * @param shape the roof's half length and half depth (m) and how many doors
+ * @param ppm pixels per metre
+ */
+function drawGarageDoors(propCtx: PropCtx, shape: { halfL: number; halfD: number;
+  count: number }, ppm: number): void {
+  const paint = painterOf(propCtx, ppm), { halfL, halfD, count } = shape;
+  const left = -halfL + 0.5, wide = (halfL - 0.5) * 2, top = halfD - DOOR_DEEP_M - 0.1;
+  paint(left - 0.12, top - 0.12, wide + 0.24, DOOR_DEEP_M + 0.24, DOOR_FRAME);
+  const each = wide / count;
+  for (let door = 0; door < count; door++) {
+    const from = left + door * each + 0.1;
+    paint(from, top, each - 0.2, DOOR_DEEP_M, DOOR_PANEL);
+    for (let slat = 1; slat < 5; slat++) paint(from, top + slat * DOOR_DEEP_M / 5, each - 0.2,
+      0.06, DOOR_SLAT);
+  }
+  const ctx = propCtx.view.ctx, radius = Math.min(1.25, halfD * 0.3) * ppm;
+  const middleX = 0, middleY = -halfD * 0.45;
+  for (const [size, tone] of [[1, '#23252a'], [0.62, '#4b5058'], [0.3, '#bfc4ca']]) {
+    ctx.fillStyle = tone as string;
+    ctx.beginPath();
+    ctx.arc(middleX * ppm, middleY * ppm, radius * (size as number), 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 /**

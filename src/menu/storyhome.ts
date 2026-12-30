@@ -10,15 +10,15 @@ import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
 import { whenShown } from '../game/loading.ts';
 import { showUnlocks } from './unlockcard.ts';
-import { showOwnCards } from './owncards.ts';
+import { showGuideCards, showOwnCards } from './owncards.ts';
 import { showCareerOver, showRepWarning } from './repcards.ts';
 import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, addHouseTap, followView, houseOutline, placeCarTaps, placeGroupTap,
-  placeHouseTap, placeTap } from './homecartaps.ts';
+import { addCarTaps, addGarageTap, addHouseTap, followView, garageOutline, houseOutline,
+  placeCarTaps, placeGarageTap, placeGroupTap, placeHouseTap, placeTap } from './homecartaps.ts';
 import { showTrophyRoom } from './trophyroom.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { allStackRings, carOutline } from './tyremiddle.ts';
@@ -36,8 +36,9 @@ import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
-import { LADDER, bindHouseNumber, captionOf, ownedHome, setViewedHome, startHome }
+import { LADDER, bindHouseNumber, captionOf, isOwnHome, ownedHome, setViewedHome, startHome }
   from '../story/homes.ts';
+import { homeScene } from '../world/levels/homes/scene.ts';
 import { houseNumberOf } from '../game/racenumber.ts';
 import { showHomeView } from './homeview.ts';
 import type { ViewWays } from './homeview.ts';
@@ -245,11 +246,14 @@ function viewHome(menu: Menu, homeId: string): void {
         changeScene(menu, () => {
           renderHome(menu);
           veilUntilPainted(menu);
+          showGuideCards(menu, () => undefined);
         });
         return;
       }
       standCars(menu);
       renderHome(menu);
+      // (?homegarage: a home with a garage tells how to use it the first time you own one)
+      showGuideCards(menu, () => undefined);
     },
   };
   if (homeId === ownId) {
@@ -285,7 +289,8 @@ function addCaption(menu: Menu): HTMLElement {
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null }): void {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null;
+  garage: HTMLElement | null }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -310,6 +315,11 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   if (pieces.house) {
     placeHouseTap(menu, pieces.house);
     pieces.house.hidden = pieces.house.hidden || overlapsBox(pieces.house, pieces.menuBox);
+  }
+  if (pieces.garage) {
+    placeGarageTap(menu, pieces.garage, [...pieces.carTaps, ...(pieces.house ? [pieces.house]
+      : [])]);
+    pieces.garage.hidden = overlapsBox(pieces.garage, pieces.menuBox);
   }
   if (pieces.stack) {
     placeGroupTap(menu, pieces.stack.zone, pieces.stack.count);
@@ -340,7 +350,8 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
  */
 function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; hasCar: boolean;
   menuBox: HTMLElement }): { tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null } {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null;
+  garage: HTMLElement | null } {
   const isNew = FIX.tyrescreens;
   const flicker = isNew ? addFlickerLayer(menu.root, () => opts.menuBox.isConnected) : null;
   if (isNew) ensureTyreStyle();
@@ -350,7 +361,9 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
     flicker.play(shape);
     setTimeout(act, flickerLengthMs());
   };
-  const stack = isNew && opts.hasCar ? addStackZone(menu, flickerThen) : null;
+  // (?homegarage: your garage holds the sets, so the group of stacks outside is not there to tap)
+  const hasGarage = garageHere();
+  const stack = isNew && opts.hasCar && !hasGarage ? addStackZone(menu, flickerThen) : null;
   const tap = addButton(menu, menu.root, '', opts.hasCar ? opts.garage : opts.shop,
     isNew ? 'htap tytap' : 'htap');
   // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
@@ -366,7 +379,10 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
   const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () =>
     flickerThen(houseOutline(menu), () => showTrophyRoom(menu, () => renderHome(menu)))) : null;
   if (isNew) house?.classList.add('tytap');
-  return { tap, carTaps, stack, house };
+  const garageTap = hasGarage && opts.hasCar && isNew ? addGarageTap(menu, () =>
+    flickerThen(garageOutline(menu), () => openRack(menu))) : null;
+  garageTap?.classList.add('tytap');
+  return { tap, carTaps, stack, house, garage: garageTap };
 }
 
 /**
@@ -378,17 +394,26 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
  */
 function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: () => void) =>
   void): { zone: HTMLElement; count: number } | null {
-  const count = storyStore().save?.rack?.length ?? 0, hub = menu.api.hub!;
+  const count = storyStore().save?.rack?.length ?? 0;
   if (!FIX.storymoney || count <= 0) return null;
   const zone = addButton(menu, menu.root, '', () => flickerThen(allStackRings(menu, count),
-    () => hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: activeCarOf(menu),
-      back: () => {
-        hub.zoomOut();
-        comeHome(menu, () => renderHome(menu));
-      } }))), 'htap tytap');
+    () => openRack(menu)), 'htap tytap');
   zone.setAttribute('aria-label', 'Tyre rack');
   return { zone, count };
 }
+
+/** Opens the TYRE RACK (the camera comes close on the car); its BACK is the home. */
+function openRack(menu: Menu): void {
+  const hub = menu.api.hub!;
+  hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: activeCarOf(menu),
+    back: () => {
+      hub.zoomOut();
+      comeHome(menu, () => renderHome(menu));
+    } }));
+}
+
+/** @returns whether your own home has a garage to tap (?homegarage; a home on view has none) */
+const garageHere = (): boolean => FIX.homegarage && isOwnHome() && !!homeScene().garage;
 
 /** @returns what the BANK row says is in there */
 const bankWords = (): string => (FIX.homebuy ? 'LOANS · MORTGAGES' : 'LOANS');
@@ -442,7 +467,8 @@ function renderHome(menu: Menu): void {
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
   const tap = taps.tap, carTaps = taps.carTaps;
-  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house: taps.house };
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house: taps.house,
+    garage: taps.garage };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));

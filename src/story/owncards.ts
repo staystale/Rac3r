@@ -8,6 +8,8 @@ import { FIX } from '../core/fixes.ts';
 import { DEAL_MIN_REP } from './dealdata.ts';
 import { HOMES, LADDER } from './homes.ts';
 import { OFFERS_KEPT } from './cardssave.ts';
+import { GUIDES } from './guides.ts';
+import type { Guide } from './guides.ts';
 import { homeOfSave } from './homebuy.ts';
 import { ensureLists } from './newevents.ts';
 import { balanceRep } from './repfloor.ts';
@@ -45,6 +47,22 @@ export function takeHomes(save: StorySave | null | undefined): Home[] {
   save.cards!.homes = [...told, ...fresh.map((each) => each.id)];
   const owned = LADDER.indexOf(homeOfSave(save));
   return fresh.filter((each) => LADDER.indexOf(each) > owned);
+}
+
+/**
+ * The how-to cards of the home you own that have not been told, told from now on (one a guide, in
+ * its order). A save made before guides existed has told none: a player who already owns such a
+ * home is told once.
+ * @param save the save, changed in place
+ * @returns the guides (none: nothing to tell)
+ */
+export function takeGuides(save: StorySave | null | undefined): Guide[] {
+  if (!save || !FIX.homegarage || !FIX.homebuy || !ensureCards(save)) return [];
+  const told = save.cards!.guides ?? [], homeId = homeOfSave(save).id;
+  const fresh = GUIDES.filter((each) => each.homes.includes(homeId) && !told.includes(each.id));
+  if (!fresh.length) return [];
+  save.cards!.guides = [...told, ...fresh.map((each) => each.id)];
+  return fresh;
 }
 
 /**

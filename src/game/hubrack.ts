@@ -4,7 +4,7 @@
 // live loose objects as the rack changes (a purchase, a fit, a sale, SPUM's auto-sale), so the
 // level is never rebuilt; a worn set's stack is drawn greyer (render/tyresprite.ts).
 import { FIX } from '../core/fixes.ts';
-import { homeRackSpots } from '../world/levels/homes/scene.ts';
+import { homeRackSpots, homeScene } from '../world/levels/homes/scene.ts';
 import { LEVEL } from '../world/state.ts';
 import { isHomeLevel } from '../story/homes.ts';
 import { meanWear } from '../story/tyrebuy.ts';
@@ -79,6 +79,8 @@ export function stackLook(tyre: Tyre): { brand?: string; tread?: TreadKind } {
 
 /** @returns the stacks the rack asks for now: one a set, at its place, with its wear */
 function wantedStacks(): LevelObj[] {
+  // (?homegarage: the sets are inside the garage, outside only while a tyre screen is up)
+  if (FIX.homegarage && homeScene().garage && shownSets === null) return [];
   const sets = shownSets ?? storyStore().save?.rack ?? [];
   const spots = homeRackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],

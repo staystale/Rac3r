@@ -5,6 +5,7 @@
 // stand in rows, a walled yard behind the garages for the tyre rack, a service court at the east
 // wing for the lorry, and stone gates on the long drive out. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
+import { FIX } from '../../../core/fixes.ts';
 import { arcPoints } from '../tcgeo.ts';
 import { edgeSpots, treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint,
   rackCage, yardOfBays } from './parts.ts';
@@ -14,12 +15,16 @@ import type { HomeScene } from './scene.ts';
 // the forecourt's rows: thirty bays wide, four rows (cobbles: no lines)
 const BAYS = { eastX: 43.5, slots: 30, slotM: 2.9, rearY: 12, rowDeepM: 8, rows: 4 };
 // the ring drive round the fountain: its centre (m) and the radius of its centre line (m)
-const RING = { centre: [0, -14] as Point, radiusM: 13 };
-const ROAD_WIDE_M = 5.5;
+// (?homegarage: wider and a little larger, so a vehicle of 8 m and more keeps over a metre from
+// the fountain, the hedges and the road's edges: tools/scratch/_n58ring.mjs)
+const RING = { centre: [0, -14] as Point, radiusM: FIX.homegarage ? 13.5 : 13 };
+const ROAD_WIDE_M = 5.5, RING_WIDE_M = FIX.homegarage ? 7.2 : ROAD_WIDE_M;
 const CAGE = { x0: -61, x1: -44.2, y0: -31.5, y1: -14.8 };
 const RACK_FIRST: Point = [-59.5, -30];
 const STAND = { noseX: 56, y: -22 };
 const STONE_PARAPET = '#e4ddc8';
+// ?homegarage: the garage stands above the forecourt's east end, its doors facing the cars
+const GARAGE = { x: 49.5, y: -0.4, w: 11, h: 7 };
 
 /** @returns the house: the main block, its two wings, the portico and the garages' roofs */
 function house(): Prop[] {
@@ -33,6 +38,8 @@ function house(): Prop[] {
     { kind: 'portico', x: 0, y: -36, w: 9, h: 4 },
     { kind: 'house', x: -52, y: -46, w: 14, h: 8, pal: 'stone', n: 1, s: 1.4, seed: 9 },
     { kind: 'house', x: 52, y: -50, w: 14, h: 8, pal: 'stone', n: 1, s: 1.4, seed: 10 },
+    ...(FIX.homegarage ? [{ kind: 'house', x: GARAGE.x, y: GARAGE.y, w: GARAGE.w, h: GARAGE.h,
+      pal: 'stone', n: 0, doors: 2, s: 1.4, seed: 11 }] : []),
   ];
 }
 
@@ -70,6 +77,8 @@ function zones(): Zone[] {
     { x: -52.5, y: -23, w: 20, h: 20, surface: SURFACES.concrete, wear: 0 },
     { x: 46.5, y: -22, w: 27, h: 6.2, surface: stone, wear: 0 },
     { x: 40, y: -16.5, w: 8, h: 6, surface: stone, wear: 0 },
+    ...(FIX.homegarage ? [{ x: GARAGE.x, y: 4.5, w: GARAGE.w + 3, h: 3.2, surface: stone,
+      wear: 0 }] : []),
     ...stripes,
   ];
 }
@@ -79,16 +88,19 @@ const paint = (): Paint[] => lorryPaint(lorryBayAt(STAND.noseX, STAND.y));
 
 /** @returns the walls and railings: the rack's walled yard, the estate's boundary and gates */
 function barriers(): Barrier[] {
-  return [...rackCage(CAGE, 3.6),
+  return [...(FIX.homegarage ? [] : rackCage(CAGE, 3.6)),
     { kind: 'fence', pts: [[58, -64], [58, -19]] }, { kind: 'fence', pts: [[58, -9], [58, 44]] },
     { kind: 'fence', pts: [[58, -19], [58, -9]], col: '#c8a64a' }];
 }
 
 /** @returns the lamps: the drive, the forecourt, the gates, the service court */
 function lamps(): Prop[] {
-  return [lampAt(-16, -8, [-13, -8]), lampAt(16, -8, [13, -8]), lampAt(-45, 4, [-45, 7]),
-    lampAt(45, 4, [45, 7]), lampAt(0, 4, [0, 7]), lampAt(55, -26, [52, -24]),
-    lampAt(54, -19.5, [54, -17]), lampAt(34, -12, [34, -14]), lampAt(-34, -12, [-34, -14])];
+  const ringLamps = FIX.homegarage ? [lampAt(-13.2, -0.8, [-11, -3]), lampAt(13.2, -0.8, [11, -3])]
+    : [lampAt(-16, -8, [-13, -8]), lampAt(16, -8, [13, -8])];
+  return [...ringLamps, lampAt(-45, 4, [-45, 7]),
+    FIX.homegarage ? lampAt(56.4, 5, [54, 5]) : lampAt(45, 4, [45, 7]), lampAt(0, 4, [0, 7]),
+    lampAt(55, -26, [52, -24]), lampAt(54, -19.5, [54, -17]), lampAt(34, -12, [34, -14]),
+    lampAt(-34, -12, [-34, -14])];
 }
 
 /** @returns the trees: a belt round the grounds and lime trees along the drive */
@@ -107,13 +119,14 @@ const COVERS: Cover[] = [{ x: 0, y: 24, w: 6, h: 2.8, cover: 'wet', shape: 'elli
 export const mansionScene: HomeScene = {
   id: 'mansion', levelId: 'storyhub-mansion',
   road: { pts: () => arcPoints(RING.centre, RING.radiusM, 0, 360, 6).slice(0, -1),
-    widthM: ROAD_WIDE_M },
+    widthM: RING_WIDE_M },
   exit: { fromX: RING.centre[0] + RING.radiusM, y: RING.centre[1], widthM: ROAD_WIDE_M },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
   hedge: () => [],
   house: { x: 0, y: -46, w: 52, h: 16 },
+  garage: FIX.homegarage ? GARAGE : undefined,
   stand: STAND,
   view: { x: 0, y: -8, wantW: 124, wantH: 88, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

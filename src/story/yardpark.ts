@@ -26,7 +26,9 @@ export interface KeepOut { x0: number; x1: number; y0: number; y1: number }
 export interface Yard { eastX: number; westX: number; rearY: number; rowDeepM: number;
   rows: number; keepOut: KeepOut[]; slotM?: number; calm?: number;
   /** (optional) rows of slots round a middle, filled nearest the middle first (parkSpread) */
-  spread?: { centreX: number; rows: { tailY: number; x0: number; x1: number }[] } }
+  spread?: { centreX: number; rows: { tailY: number; x0: number; x1: number }[] };
+  /** (optional) yards for the cars this one has no room for, tried in this order (a field) */
+  overflow?: Yard[] }
 /** Where a car stands: its middle, m, and its heading, rad. */
 export interface Standing { x: number; y: number; heading: number }
 
@@ -45,12 +47,27 @@ function extentOf(car: YardCar, tiltRad: number): { along: number; across: numbe
 }
 
 /**
- * Parks cars in a yard, in the order given.
+ * Parks cars in a yard, in the order given; those it has no room for go to the yards of its
+ * overflow, in order, each parked in the order given.
  * @param cars the cars to park
  * @param yard the yard
  * @returns where each stands, in the same order (null: no room left for it)
  */
 export function parkInYard(cars: YardCar[], yard: Yard): (Standing | null)[] {
+  const places = parkRows(cars, yard);
+  for (const next of yard.overflow ?? []) {
+    const left = places.flatMap((place, index) => (place ? [] : [index]));
+    if (!left.length) break;
+    const more = parkRows(left.map((index) => cars[index]), next);
+    left.forEach((index, order) => {
+      places[index] = more[order];
+    });
+  }
+  return places;
+}
+
+/** Parks cars in one yard's own rows (no overflow). */
+function parkRows(cars: YardCar[], yard: Yard): (Standing | null)[] {
   if (yard.spread) return parkSpread(cars, yard);
   let cursor = yard.eastX, row = 0;
   return cars.map((car) => {

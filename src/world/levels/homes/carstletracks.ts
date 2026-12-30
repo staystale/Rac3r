@@ -15,6 +15,7 @@ import { deckRailsFor, edgePaint, lampPlaceOk, railsFor, trapsFor } from './cars
 import { nearTrap } from '../../venueedge.ts';
 import { rackCage, treesAt, edgeSpots } from './parts.ts';
 import { CARSTLE_TRACKS } from '../../../story/homes.ts';
+import { FIX } from '../../../core/fixes.ts';
 import { dressTrack } from './carstledress.ts';
 import type { Stretch, TrackDress } from './carstledress.ts';
 import type { WallGaps } from './carstle.ts';
@@ -331,7 +332,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     bumps: () => [ditchBump(crossings)],
     props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
       ...groundsFor(line, aside().traps)],
-    barriers: () => [...rackCage(CAGE, 3.2), ...aside().rails], lamps: dryLamps,
+    barriers: () => [...cageOf(), ...aside().rails], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
       gatePosts: gate.posts, get dress() {
@@ -351,7 +352,7 @@ export function carstleViewScene(): HomeScene {
   const crossings = crossingsOf([]);
   return { ...carstleScene, road: { pts: () => stub, widthM: TRACK_WIDE_M },
     exit: serviceRoad(),
-    floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => rackCage(CAGE, 3.2),
+    floor: { x0: -226, x1: 236, y0: -206, y1: 130 }, barriers: () => cageOf(),
     zones: () => [...dryZones(), ...bedZones(crossings), ...deckZones(crossings)],
     covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,
@@ -360,6 +361,9 @@ export function carstleViewScene(): HomeScene {
       ...clearOfGrounds(trees(), TREE_GROUND_M)],
     paint: () => [...lorryBayPaint(), ...bankPaint(crossings)] };
 }
+
+/** @returns the bailey's tyre cage (none with ?homegarage: the sets are in the garage) */
+const cageOf = (): Barrier[] => (FIX.homegarage ? [] : rackCage(CAGE, 3.2));
 
 /** Every track's scene, by key. */
 export const trackScenes = (): HomeScene[] => TRACK_KEYS.map((key) => carstleTrackScene(

@@ -45,12 +45,14 @@ const BAY_DEPTH_M = 5.4, BAY_TAIL_M = 0.3;
  * little less wonky than in the open, and keep off the keep-outs.
  * @param bays the rows
  * @param keepOut what the cars must keep clear of
+ * @param overflow yards for the cars these bays have no room for
  * @returns the yard
  */
-export function yardOfBays(bays: BayRows, keepOut: KeepOut[] = []): Yard {
+export function yardOfBays(bays: BayRows, keepOut: KeepOut[] = [], overflow?: Yard[]): Yard {
   const yardM = (bays.yardSlots ?? bays.slots) * bays.slotM;
   return { eastX: bays.eastX, westX: bays.eastX - yardM, rearY: bays.rearY,
-    rowDeepM: bays.rowDeepM, rows: bays.rows, keepOut, slotM: bays.slotM, calm: 0.4 };
+    rowDeepM: bays.rowDeepM, rows: bays.rows, keepOut, slotM: bays.slotM, calm: 0.4,
+    ...(overflow ? { overflow } : {}) };
 }
 
 /**
