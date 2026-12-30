@@ -16,7 +16,7 @@ const run = ({ seed, name }) => new Promise((resolve) => {
     const head = /contact ([\d.]+) s in (\d+) events .*PASSES (\d+).*INCIDENTS (\d+) (\{[^}]*\})/.exec(text);
     const open = text.split('\n').find((row) => row.startsWith('OPEN '));
     if (!head || !open) return resolve({ track, seed, setting: name, error: String(error).slice(0, 120) });
-    const inc = JSON.parse(head[5]), exitDist = JSON.parse(open.slice(5)).exitDist;
+    const kinds = /PASSKINDS (\{[^}]*\})/.exec(text), inc = JSON.parse(head[5]), exitDist = JSON.parse(open.slice(5)).exitDist;
     const offs = text.split('\n').filter((row) => row.startsWith('TRACE OFF ')).map((row) => JSON.parse(row.slice(10)));
     const cars = [];
     for (const row of text.split('\n')) {
@@ -26,7 +26,7 @@ const run = ({ seed, name }) => new Promise((resolve) => {
       cars.push({ rank: rankOf(+m[1]), time: +m[2] >= +lapsArg ? +laps.slice(0, +lapsArg).reduce((a, b) => a + b, 0).toFixed(2) : null });
     }
     resolve({ track, seed, setting: name, openLeave: offs.filter((one) => one.prog < exitDist).length, wholeOff: inc.off, hit: inc.hit, spin: inc.spin,
-      reset: inc.reset, touches: +head[2], passes: +head[3], cars });
+      reset: inc.reset, touches: +head[2], passes: +head[3], passKinds: kinds ? JSON.parse(kinds[1]) : null, cars });
   });
 });
 const pool = async () => { while (jobs.length) { const job = jobs.shift(); console.log(JSON.stringify(await run(job))); } };
