@@ -28,6 +28,9 @@ import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
+import { eventAdviceOf } from './raceadvice.ts';
+import type { Advice } from './raceadvice.ts';
+import { carReasonOf } from '../story/runcosts.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
 import { lookOfOwned } from '../story/hurtlook.ts';
 import { meanWear, setOnCar } from '../story/tyrebuy.ts';
@@ -225,9 +228,11 @@ export function addCashFact(box: HTMLElement, name: string, value: string): HTML
  * @param isTyreShown the set on the car is told here (else MORE INFO tells it with the rack)
  * @param tip a line under the red one (?clearlimits: the car that fits, or the level to take
  * it down to)
+ * @param isSaid ?raceadvice: the advice says what is over, so only the cross, and the car that
+ * fits, are left here
  */
 export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
-  words: string, isTyreShown = true, tip?: LimitNotes['tip']): void {
+  words: string, isTyreShown = true, tip?: LimitNotes['tip'], isSaid = false): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:'
     + (isCompactMenu() ? 0 : 4) + 'px';
@@ -241,6 +246,12 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
   const isFit = words === 'FITS';
   addSymbol(row, isFit ? 'tick' : 'cross', 3);
   if (isFit) return;
+  if (isSaid) {
+    if (tip?.colour === MENU_COL.good) {
+      addElement(box, 'div', tip.words).style.cssText = `font-size:14px;color:${tip.colour}`;
+    }
+    return;
+  }
   addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
   if (tip) addElement(box, 'div', tip.words).style.cssText = `font-size:14px;color:${tip.colour}`;
 }
@@ -294,6 +305,8 @@ export interface FactsInfo {
   rows?: [string, string][];
   /** ?onecard: CHANGE CAR under the car line (none: the car is locked, or the only one) */
   change?: ChangeCar;
+  /** ?raceadvice: the card's advice (its OVER LIMIT line replaces the red words) */
+  advice?: Advice;
 }
 
 /**
@@ -309,7 +322,7 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
   addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
-    info.change?.isLit ? undefined : info.tip);
+    info.change?.isLit ? undefined : info.tip, !!info.advice?.over);
   if (info.change) {
     const change = addButton(menu, box, info.change.words, info.change.run,
       info.change.isLit ? 'go' : '');
@@ -386,8 +399,43 @@ export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string
  * @param car your car (none: no line)
  */
 export function addTyreStopper(panel: HTMLElement, event: StoryEvent, record: EventRecord,
-  car: OwnedCar | undefined): void {
-  addForecastStopper(panel, roundForecasts(event, record)[0], car);
+  car: OwnedCar | undefined, advice?: Advice): void {
+  addForecastStopper(panel, roundForecasts(event, record)[0], car, advice);
+}
+
+/**
+ * The advice of an event card (?raceadvice).
+ * @param event the event
+ * @param forecast the forecast of the round about to run
+ * @param car your car
+ * @returns the lines, or undefined when the switch is off or there is no car
+ */
+export function adviceForEvent(event: StoryEvent, forecast: RoundForecast | undefined,
+  car: OwnedCar | undefined): Advice | undefined {
+  if (!FIX.raceadvice || !car) return undefined;
+  return eventAdviceOf(event, car, { forecast, tyreId: setOnCar(car).tyre }, !carReasonOf(car));
+}
+
+/**
+ * The advice block: the wrong tyres with the weather's symbol, then what is over, in red; then
+ * what has room, in gold. Rows of one line each, never wrapping.
+ * @param panel the pane
+ * @param advice the lines
+ * @param forecast the race's forecast (its symbol)
+ */
+export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundForecast): void {
+  const lines: [string, string][] = [[advice.tyres, MENU_COL.bad], [advice.over, MENU_COL.bad],
+    [advice.room, MENU_COL.gold]];
+  const box = addElement(panel, 'div', '');
+  box.style.cssText = 'display:flex;flex-direction:column;gap:4px';
+  lines.forEach(([words, colour], index) => {
+    if (!words) return;
+    const row = addElement(box, 'div', '');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px';
+    if (index === 0) addSymbol(row, weatherSymbolOf(forecast?.kind ?? null), 2);
+    addElement(row, 'div', words).style.cssText = `font-size:14px;color:${colour};`
+      + 'white-space:nowrap;overflow:hidden;min-width:0';
+  });
 }
 
 /**
@@ -397,7 +445,11 @@ export function addTyreStopper(panel: HTMLElement, event: StoryEvent, record: Ev
  * @param car your car (none: no line)
  */
 export function addForecastStopper(panel: HTMLElement, forecast: RoundForecast | undefined,
-  car: OwnedCar | undefined): void {
+  car: OwnedCar | undefined, advice?: Advice): void {
+  if (advice) {
+    if (advice.tyres || advice.over || advice.room) addAdvice(panel, advice, forecast);
+    return;
+  }
   const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
   if (line) addStopper(panel, weatherSymbolOf(forecast?.kind ?? null), line);
 }

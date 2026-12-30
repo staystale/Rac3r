@@ -39,7 +39,7 @@ import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { eventGivesWarmers } from '../story/warmer.ts';
 import {
-  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyresAndUpgrades,
+  addClearButtons, addFactsBox, addRoundRows, addStopper, adviceForEvent, addTyreButton, addTyresAndUpgrades,
   addTyreStopper, clearPane,
   isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
@@ -589,12 +589,13 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
   const today = car ? carWords(event, car, save.owned) : 'NO CAR';
   const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;
+  const advice = adviceForEvent(event, roundForecasts(event, record)[0], car);
   addFactsBox(menu, factsColumn(left, right), { save, event, car, standing, old, isMore,
-    words: notes ? notes.red : today, tip: notes?.tip, change });
+    words: notes ? notes.red : today, tip: notes?.tip, change, advice });
   if (FIX.clearlimits) noteCardOpened(event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
-  else addTyreStopper(right, event, record, car);
+  else addTyreStopper(right, event, record, car, advice);
   addCardButtons(menu, right, info, back);
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
