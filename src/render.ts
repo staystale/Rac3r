@@ -440,15 +440,14 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
 }
 
 /**
- * Whether the GPU hill shading is drawn this frame: not with ?noshade, and not over the fly-in's
- * whole-level picture.
- *
+ * Whether the GPU hill shading is drawn: not with ?noshade, not over the fly-in's picture.
  * @param ctx the renderer context
  * @returns true to shade
  */
 function isGpuShadeOn(ctx: RenderCtx) {
   const { fly, lift } = ctx.camState;
-  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER);
+  const isPicture = (fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER;
+  return !ctx.noShade && (!isPicture || !!lift?.isShaded);
 }
 
 /**
@@ -624,6 +623,7 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     PPMz, drawFloor: ground.drawFloor, drawZones: ground.drawZones, drawLanes: road.drawLanes,
     drawTrackRibbon: road.drawTrackRibbon, drawPatches: ground.drawPatches,
     drawCovers: ground.drawCovers, drawCurvedKerbs: road.drawCurvedKerbs,
+    drawTileLayers: () => tiles.drawLayers(),
     prefetch: (...args: [number, number, number, number, TileBudget]) => tiles.prefetch(...args),
   });
   const tiles = createTiles(view, cam, settings, {

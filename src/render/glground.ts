@@ -401,7 +401,12 @@ function shadeCalls(parts: () => GlParts, state: SinkState) {
      * Readies the hill shading over a rectangle within its budget, drawing nothing (glshade.ts).
      * @param rect the rectangle, m
      */
-    warmShade(rect: ShadeRect) { parts().shade.warm(rect); },
+    warmShade: (rect: ShadeRect): boolean => parts().shade.warm(rect),
+    /** Forgets the field's and the shading's chunks: other land lies there now (the Story fly). */
+    forgetLand(): void {
+      parts().shade.forget();
+      parts().field.forget();
+    },
     /**
      * Draws the hill shading over the whole GPU ground (after the tiles).
      * @param camera where the world lands on the canvas this frame

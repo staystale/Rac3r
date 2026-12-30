@@ -181,19 +181,21 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
  * @param grid the grid
  * @param rect the rectangle, m
  * @param deadline performance.now() to stop at, or Infinity
+ * @returns true when none is missing
  */
 function fillRect(webgl: WebGL2RenderingContext, grid: ShadeGrid, rect: ShadeRect,
-    deadline: number) {
+    deadline: number): boolean {
   const left = Math.floor(rect.x0 / CHUNK_M), right = Math.floor(rect.x1 / CHUNK_M);
   const top = Math.floor(rect.y0 / CHUNK_M), bottom = Math.floor(rect.y1 / CHUNK_M);
   for (let chunkY = top; chunkY <= bottom; chunkY++) {
     for (let chunkX = left; chunkX <= right; chunkX++) {
       const slot = wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS + wrapIndex(chunkX, GRID_CHUNKS);
       if (grid.owner[slot] === chunkKey(chunkX, chunkY)) continue;
-      if (performance.now() > deadline) return;
+      if (performance.now() > deadline) return false;
       computeChunk(webgl, grid, chunkX, chunkY);
     }
   }
+  return true;
 }
 
 /**
@@ -256,11 +258,16 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
      * Computes missing chunks over a rectangle within SHADE_BUDGET_MS, drawing nothing: the
      * fly-in readies the hand-over view, which otherwise computed it all at once.
      * @param rect the rectangle, m
+     * @returns true when none is missing
      */
-    warm(rect: ShadeRect) {
+    warm(rect: ShadeRect): boolean {
       resetOnChange(grid);
       webgl.bindTexture(webgl.TEXTURE_2D, tex);
-      fillRect(webgl, grid, rect, performance.now() + SHADE_BUDGET_MS);
+      return fillRect(webgl, grid, rect, performance.now() + SHADE_BUDGET_MS);
+    },
+    /** Forgets every chunk: other land lies at the same places now (the Story fly). */
+    forget(): void {
+      grid.level = null;
     },
     /**
      * Draws the shading over everything on the GPU canvas.

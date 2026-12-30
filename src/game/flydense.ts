@@ -3,6 +3,7 @@
 // from the live tiles' hand-over zoom down to a lower one, the ground is the sheet stretched. A
 // denser sheet round the camera's way there is painted as finely as the tiles are at the hand-over,
 // so the swap to them shows nothing. This works out the rectangle it must cover.
+import { FIX } from '../core/fixes.ts';
 import { easeFly } from './flypath.ts';
 import type { FlyView } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
@@ -154,7 +155,8 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
       }
       const picture = job.pictures[0].overview;
       // (it lies over the finished sheets, which are the ground wherever it does not reach)
-      picture.under = chain ?? undefined;
+      // (?flyworld: a sheet is clear where the fields show: it lies alone, over all of the frame)
+      picture.under = FIX.flyworld ? undefined : chain ?? undefined;
       const isWithin = look.x - look.halfWideM >= picture.x0 + DENSE_EDGE_M
         && look.x + look.halfWideM <= picture.x1 - DENSE_EDGE_M
         && look.y - look.halfHighM >= picture.y0 + DENSE_EDGE_M

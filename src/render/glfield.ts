@@ -722,9 +722,10 @@ export function createGlField(webgl: WebGL2RenderingContext) {
     update(view: ShadeRect, widest: ShadeRect) {
       resetOnChange(grid);
       const deadline = performance.now() + CHUNK_BUDGET_MS;
-      fillRect(webgl, tex, grid, view, deadline);
-      fillRect(webgl, tex, grid, widest, deadline);
+      for (const rect of [view, widest]) fillRect(webgl, tex, grid, rect, deadline);
     },
+    // (other land lies at the same places now: the Story fly)
+    forget: () => { grid.level = null; },
     /** Makes missing chunks over a rectangle within the budget; returns how many are left. */
     warm(rect: ShadeRect): number {
       resetOnChange(grid);

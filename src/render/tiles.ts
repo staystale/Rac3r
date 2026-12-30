@@ -548,6 +548,8 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
       return tileState.paletteLUT;
     },
     paintTile: (step: number, i: number, j: number) => paintTile(tcx, step, i, j),
+    /** A tile's layers into the view as it is set (a fly sheet: render/camera.ts). */
+    drawLayers: () => drawLayerCalls(tcx),
     startTile: (step: number, i: number, j: number) => startTile(tcx, step, i, j),
     stepTile: (job: TileJob) => stepTile(tcx, job),
     finishTile: (job: TileJob) => finishTile(tcx, job),

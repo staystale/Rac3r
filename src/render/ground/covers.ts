@@ -1,5 +1,6 @@
 // The covers of the ground painter: random patches and covers such as puddles and snow,
 // merged per kind and drawn over the surface.
+import { FIX } from '../../core/fixes.ts';
 import { LEVEL } from "../../world/state.ts";
 import {
   coverCut, layersAt, PATCH_CELL, PATCH_GRID, PATCH_ORDER, patchKey,
@@ -155,7 +156,8 @@ export function drawPatches(groundCtx: GroundCtx) {
   }
   // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
-    if (flightLook.isOn) paintFlightHedges(groundCtx);
+    // (?flyworld: the hedges as the level has them)
+    if (flightLook.isOn && !FIX.flyworld) paintFlightHedges(groundCtx);
     else eachCountryCell(viewBox(groundCtx), (cell) => {
       for (const patch of cell.bushes) paintPatch(groundCtx, patch);
     });

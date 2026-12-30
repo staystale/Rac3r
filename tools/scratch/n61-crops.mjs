@@ -15,7 +15,7 @@ const server = await startServer();
 const browser = await launchBrowser();
 
 /** In the page: one drawing of a place, as RGBA rows in base64. */
-async function shoot({ zoom, outM, dark, wide, isLevel, isRoad }) {
+async function shoot({ zoom, outM, dark, wide, isLevel, isRoad, isOn }) {
   const game = window.__game, { renderer, daylight } = game, { flyView } = renderer;
   const { floor } = game.level, half = typeof floor === 'number' ? floor : 260;
   const [FX0, FX1, FY0] = floor?.x1 !== undefined ? [floor.x0, floor.x1, floor.y0]
@@ -30,6 +30,12 @@ async function shoot({ zoom, outM, dark, wide, isLevel, isRoad }) {
     const job = flyView.startSheet(place, size.wideM * 1.2, size.highM + 8, size.artPerM);
     while (!flyView.paintSheet(job));
     sheet = job.pictures[0].overview;
+  }
+  // (?flyworld: the hill shading and the lying water there are made first, as a flight does)
+  if (!isLevel && isOn) {
+    const box = { x0: place.x - size.wideM / 2, x1: place.x + size.wideM / 2,
+      y0: place.y - size.highM / 2, y1: place.y + size.highM / 2 };
+    while (!flyView.warmShade(box) || flyView.warmField(box));
   }
   // (the live tiles are painted within a budget a frame: drawn till none is missing)
   for (let round = 0; round < (isLevel ? 220 : 4); round++) {
@@ -71,13 +77,19 @@ for (const entry of (env.LEVELS || 'thruston,yasmarina,dongington:snow').split('
       const base = { zoom: Number(env.ZOOM || 0.15), outM, dark, wide: WIDE,
         isRoad: kind === 'road' };
       const got = [await pages[0].page.evaluate(shoot, base), await pages[1].page.evaluate(shoot,
-        base), await pages[1].page.evaluate(shoot, { ...base, isLevel: true })];
+        { ...base, isOn: true }), await pages[1].page.evaluate(shoot, { ...base, isLevel: true })];
       const all = new Uint8ClampedArray((WIDE * 3 + GAP * 2) * WIDE * 4).fill(255);
       got.forEach(({ rgba }, index) => {
         const bytes = Buffer.from(rgba, 'base64'), across = WIDE * 3 + GAP * 2;
         for (let row = 0; row < WIDE; row++) all.set(bytes.subarray(row * WIDE * 4, (row + 1) * WIDE
           * 4), (row * across + index * (WIDE + GAP)) * 4);
       });
+      let far = 0;
+      const [, mine, real] = got.map(({ rgba }) => Buffer.from(rgba, 'base64'));
+      for (let at = 0; at < mine.length; at += 4) {
+        if ([0, 1, 2].some((way) => Math.abs(mine[at + way] - real[at + way]) > 8)) far++;
+      }
+      console.log(`mine against the level: ${(far / WIDE / WIDE * 100).toFixed(1)} % differ`);
       const name = `${OUT}/${level}-${spot}-${light}.png`;
       writeFileSync(name, encodePng(WIDE * 3 + GAP * 2, WIDE, Buffer.from(all)));
       console.log(`${name}: ${got[0].artPx.toFixed(2)} screen px an art px, ${

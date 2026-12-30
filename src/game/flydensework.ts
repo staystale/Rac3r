@@ -40,7 +40,8 @@ export function denseLook(one: Trip, zoom: number, camera: Spot,
  * @returns 0..1
  */
 export function veilAt(one: Trip, zoom: number): number {
-  if (zoom < SHEETS_FROM_ZOOM) return 0;
+  // (?flyworld: the sheets are the tiles' own painting: nothing to veil)
+  if (FIX.flyworld || zoom < SHEETS_FROM_ZOOM) return 0;
   if (one.veilFromMs < 0) {
     one.veilFromMs = one.phaseMs;
     shared.renderer.flyView.stats.fieldMissingAtVeil = shared.renderer.flyView.stats.fieldMissing;
@@ -49,23 +50,6 @@ export function veilAt(one: Trip, zoom: number): number {
   if (one.tapMs < 0) return veil;
   // (a tap: what was left goes in VEIL_TAP_MS)
   return Math.min(veil, one.tapVeil * (1 - (one.phaseMs - one.tapMs) / VEIL_TAP_MS));
-}
-
-/**
- * ?flyworld: how much of the first sheet lies over the live ground on the climb: none at its
- * start, all of it when the sheets take over from the tiles (their look is not the same: the
- * whole ground stepped to another in one frame). The first sheet is always whole by then.
- * @param one the trip
- * @param share how far the climb is, 0..1
- * @param zoom the zoom now
- * @returns 0..1
- */
-export function climbVeil(one: Trip, share: number, zoom: number): number {
-  if (!FIX.flyworld || zoom < SHEETS_FROM_ZOOM) return 0;
-  const { plan } = one, start = plan.zoomNow();
-  const takenAt = shareAtZoom((along) => zoomBetween(start, plan.peakZoom, easeFly(along)),
-    SHEETS_FROM_ZOOM);
-  return smooth(share / Math.max(0.01, takenAt));
 }
 
 /** @returns the camera over the climb, as stepClimb moves it */

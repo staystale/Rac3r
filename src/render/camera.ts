@@ -14,6 +14,7 @@ import { fitBox, isReversing, leadForRig, longRig, pushLimits, rigZoom, type Are
 import type { ClearRect, PushAxis } from './hudclear.ts';
 import { countryRing } from '../world/countryside.ts';
 import { FIX } from '../core/fixes.ts';
+import { flightLook } from './ground/flylook.ts';
 import { FLY_PREP_STATS } from './landing.ts';
 import { overviewPixels, startOverviewJob, paintNextBand, overviewOf } from './overviewjob.ts';
 
@@ -46,6 +47,8 @@ interface CameraCtx {
   drawPatches: () => void;
   drawCovers: () => void;
   drawCurvedKerbs: () => void;
+  /** the layers of a ground tile, which lies over the fields the GPU paints (tiles.ts) */
+  drawTileLayers: () => void;
   // the HUD pieces the car keeps out from under (hudclear; main.ts sets it), or null
   keepout: ((width: number, height: number) => ClearRect[]) | null;
   // the push on screen now, css px (eased toward what the HUD asks); the car's place last frame,
@@ -217,11 +220,18 @@ function paintOverview(
   view.ctx = c2d; view.W = width; view.H = height;
   view.zoom = width / (view.PPM * (right - left)); cam.x = (left + right) / 2;
   cam.y = (top + bottom) / 2;
-  view.noPatterns = true;
-  try { drawFloor(); drawZones(); drawLanes(); drawTrackRibbon(); drawPatches(); drawCovers();
-    drawCurvedKerbs(); }
+  // (?flyworld: a fly sheet is one big tile, painted by the tiles' own painter, over the level's
+  // own fields: the GPU paints those every frame)
+  const isTile = FIX.flyworld && flightLook.isOn;
+  view.noPatterns = !isTile;
+  view.fillsOnGpu = isTile;
+  try {
+    if (isTile) ctx.drawTileLayers();
+    else { drawFloor(); drawZones(); drawLanes(); drawTrackRibbon(); drawPatches(); drawCovers();
+      drawCurvedKerbs(); }
+  }
   finally { view.ctx = keep.ctx; view.W = keep.W; view.H = keep.H; view.zoom = keep.zoom;
-    cam.x = keep.cx; cam.y = keep.cy; view.noPatterns = false; }
+    cam.x = keep.cx; cam.y = keep.cy; view.noPatterns = view.fillsOnGpu = false; }
   return { c: canvas, x0: left, y0: top, x1: right, y1: bottom };
 }
 
@@ -536,14 +546,14 @@ function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
 export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
   const {
     PPMz, drawFloor, drawZones, drawLanes, drawTrackRibbon, drawPatches, drawCovers,
-    drawCurvedKerbs,
+    drawCurvedKerbs, drawTileLayers,
   } = helpers;
   const camState: CamState = {
     fly: null, ovCache: null, vZoom: null, pinZoom: null, zoomSpring: null,
   };
   const ctx: CameraCtx = {
     view, cam, camState, PPMz, drawFloor, drawZones, drawLanes, drawTrackRibbon, drawPatches,
-    drawCovers, drawCurvedKerbs, keepout: null,
+    drawCovers, drawCurvedKerbs, drawTileLayers, keepout: null,
     clear: { x: { pos: 0, vel: 0, goal: 0 }, y: { pos: 0, vel: 0, goal: 0 }, carX: NaN,
       carY: NaN },
   };

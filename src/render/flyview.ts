@@ -7,6 +7,7 @@
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
+import { clearNaturalCache } from '../world/terrain.ts';
 import { flightLook, lookMs } from './ground/flylook.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { GroundSink } from './glground.ts';
@@ -30,7 +31,8 @@ interface FlyViewCtx {
   camState: CamState;
   canvas: HTMLCanvasElement;
   gpu: { canvas: HTMLCanvasElement; active: boolean;
-    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }) => number;
+    warmField: (rect: Box) => number; warmShade: (rect: Box) => boolean;
+    forgetLand: () => void;
     bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array) => boolean;
     sink: GroundSink };
   state: { blockPx: number; isStrip?: boolean };
@@ -120,6 +122,28 @@ function paintBand(job: OverviewJob, paint: PaintBand, isLive: boolean): void {
   }
 }
 
+/** A rectangle of the world, m. */
+interface Box { x0: number; y0: number; x1: number; y1: number }
+
+/**
+ * The calls that make the land's fields and shading on the GPU.
+ * @param gpu the GPU ground
+ * @returns the calls
+ */
+function landCalls(gpu: FlyViewCtx['gpu']) {
+  return {
+    /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
+    warmField: (rect: Box): number => gpu.warmField(rect),
+    /** ?flyworld: makes hill shading chunks over a rectangle; true when none is missing. */
+    warmShade: (rect: Box): boolean => gpu.warmShade(rect),
+    /** ?flyworld: other land lies at the same places now: its heights and chunks are made anew. */
+    newLand: (): void => {
+      clearNaturalCache();
+      gpu.forgetLand();
+    },
+  };
+}
+
 /**
  * The fly's calls of the renderer.
  * @param ctx the renderer
@@ -133,9 +157,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     size: (zoom: number) => stripSize(ctx, zoom),
     /** false while the GPU ground's context is lost (no strip can be painted) */
     canPaint: () => ctx.gpu.active,
-    /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
-    warmField: (rect: { x0: number; y0: number; x1: number; y1: number }): number =>
-      ctx.gpu.warmField(rect),
+    ...landCalls(ctx.gpu),
     /** Puts the next surface of the level's ground on the GPU; false: all of them are there. */
     bakeNext: (): boolean => ctx.gpu.bakeNext(ctx.groundPatches,
       ctx.listGroundPatches(ctx.groundPatches), ctx.paletteLUT()),
@@ -167,6 +189,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
+      lift.isShaded = FIX.flyworld;
       lift.veil = veil;
     },
     /** ?flywarm: puts a picture on the GPU now (true: uploaded); sets those kept there */
@@ -183,7 +206,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
       camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, warm: kept?.warm,
-        hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
+        isShaded: FIX.flyworld, hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {
         drawFrame(game);
@@ -215,6 +238,8 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
   mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
   denseSkipped: 0, veil: 0, fieldMissing: -1,
+  // (the phone's report: css px a metre as shown now, ms of the pieces of work between frames)
+  shownPpm: 0, pieceMs: 0,
   fieldMissingAtVeil: -1,
   // ?flyhand: frames the live game has run under the layer (0: none), the frame lag used (ms),
   // the layer's lead over the live place (css px), frames at the end of the last hand-over,

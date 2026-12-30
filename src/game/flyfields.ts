@@ -23,7 +23,7 @@ import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLayer, stepHand }
   from './flyhand.ts';
-import { climbVeil, denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
+import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
@@ -172,6 +172,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   giveFrame(LEVEL.id, { seed: studio.seed, offX: studio.offX,
     offY: one.landFrom.offY - way * FURTHER_M });
   path.enter({ x, y0: leg.y0 + dy, land: studio, viewY: null });
+  if (FIX.flyworld) shared.renderer.flyView.newLand();
   if (FIX.flyworld) {
     // (one land, one light: the strips in hand stay, the next ones go on from the last of them)
     setPhase(one, 'joining');
@@ -366,11 +367,8 @@ function stepClimb(one: Trip, dt: number): void {
   const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
     y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
   if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
-  const veil = climbVeil(one, share, zoom);
-  const sheet = veil > 0 && one.path.isWhole(0) ? one.path.paint(0) : one.path.ground(look);
-  shared.renderer.flyView.stats.veil = veil;
-  shared.renderer.flyView.hold({ ...from, zoom }, sheet,
-    { shareX: left, shareY: left, south: -plan.way * one.metres }, veil);
+  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
+    { shareX: left, shareY: left, south: -plan.way * one.metres });
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
@@ -472,7 +470,7 @@ function lookFadeMs(one: Trip, place: number): number {
 /** @returns true when the ground sheets the live camera needs from a place on are painted */
 function isGroundAhead(one: Trip, metres: number): boolean {
   const index = Math.floor(metres / one.size.stepM + 0.5);
-  for (let ahead = 0; ahead <= SHEETS_AHEAD; ahead++) {
+  for (let ahead = FIX.flyworld ? -1 : 0; ahead <= SHEETS_AHEAD; ahead++) {
     if (!one.path.isWhole(index + ahead)) return false;
   }
   return true;
@@ -646,15 +644,39 @@ function workJoined(one: Trip, here: number): boolean {
     readyLand(one);
     return true;
   }
-  const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
+  const takenAt = Math.floor(one.takeOver / size.stepM + 0.5) - (FIX.flyworld ? 1 : 0);
   return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || warmSheets(one)
     || paintDense(one, 'landing') || warmHome(one);
+}
+
+/**
+ * ?flyworld: a piece of what a strip needs before it is drawn: its sheet and those it meets (a
+ * strip shows a row of each), then the light and shade of its humps and the water lying on it.
+ * @returns true while there was some to do
+ */
+function readyStrip(one: Trip, index: number): boolean {
+  const { path, size } = one, { flyView } = shared.renderer;
+  for (const near of [index - 1, index, index + 1]) {
+    if (path.isWhole(near)) continue;
+    path.paint(near);
+    return true;
+  }
+  const { x, y } = path.placeAt(index * size.stepM);
+  const box = { x0: x - size.wideM / 2, x1: x + size.wideM / 2, y0: y - size.highM / 2,
+    y1: y + size.highM / 2 };
+  let isMade = false;
+  path.inLand(() => {
+    isMade = flyView.warmShade(box) && !flyView.warmField(box);
+  });
+  return !isMade;
 }
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
   const { path, size, plan, layer } = one, index = one.nextStrip, { flyView } = shared.renderer;
-  const wasWhole = path.isWhole(index), ground = path.paint(index);
+  if (FIX.flyworld && readyStrip(one, index)) return true;
+  const wasWhole = path.isWhole(index);
+  const ground = FIX.flyworld ? path.whole() : path.paint(index);
   // (the strip itself is a piece of work of its own)
   if (!ground || !wasWhole) return true;
   const began = performance.now(), canvas = layer.canvas();
@@ -753,6 +775,7 @@ function layJoin(one: Trip): void {
   const [first, second] = nearestPair(mine, theirs);
   path.enter({ x: leg.x, y0: leg.y0 + second.y - first.y,
     land: joinedLand(leg.land!, first, land, second, way), viewY: home.y });
+  if (FIX.flyworld) shared.renderer.flyView.newLand();
   one.joinAt = path.metresAt(second.y);
   one.homeMetres = path.metresAt(home.y);
   const joinStrip = Math.floor((one.joinAt - CLEAR_M) / size.stepM + 0.5);

@@ -2,6 +2,7 @@
 // trip's straight way as a row of places one strip apart, each with its SHEET (the ground there
 // painted flat, a band at a time: render/flyview.ts) ahead of the camera, dropped behind it.
 import { withLand } from '../world/countryside.ts';
+import { FIX } from '../core/fixes.ts';
 import { createDenseSheet } from './flydense.ts';
 import type { Land } from '../world/countryside.ts';
 import type { FlyView, StripSize } from '../render/flyview.ts';
@@ -73,6 +74,16 @@ function warmList(sheets: Map<number, OverviewJob>, denser: HTMLCanvasElement | 
 }
 
 /**
+ * A sheet's height. ?flyworld: a sheet is clear where the fields show, so no two may lie over each
+ * other: they meet a hundredth of an art px short.
+ * @param size the strips' sizes
+ * @returns m
+ */
+function sheetHigh(size: StripSize): number {
+  return FIX.flyworld ? size.stepM - 0.01 / size.artPerM : size.highM + SHEET_MORE_M;
+}
+
+/**
  * The row of sheets.
  * @param view the renderer's fly calls
  * @param size the strips' sizes
@@ -122,7 +133,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       if (!job) {
         const place = placeAt(index * size.stepM);
         job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
-          size.highM + SHEET_MORE_M, size.artPerM);
+          sheetHigh(size), size.artPerM);
         sheets.set(index, job);
         view.stats.mostSheetMb = Math.max(sheets.size * megabytesOf(job), view.stats.mostSheetMb);
       }
@@ -134,6 +145,8 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       return job.pictures[0].overview;
     },
     warmPictures: (isDenseIn: boolean) => warmList(sheets, dense.canvas(), isDenseIn),
+    /** @returns the finished sheets, linked */
+    whole: (): Overview | null => chain,
     isWhole: (index: number) => !!sheets.get(index)?.isDone,
     /**
      * The ground of a live frame.
