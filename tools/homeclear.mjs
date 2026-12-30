@@ -137,6 +137,17 @@ function noteGaps(least, car, obstacles) {
   }
 }
 
+/** How far a point is beyond the edge of the nearest road (negative: on it), m. */
+function beyondRoadM(roads, x, y) {
+  let best = Infinity;
+  for (const road of roads) {
+    for (let i = 1; i < road.pts.length; i++) {
+      best = Math.min(best, gapToSegment(x, y, road.pts[i - 1], road.pts[i]) - road.half);
+    }
+  }
+  return best;
+}
+
 /** The longest vehicles of a home's list. */
 const longestOf = (carIds, count) => [...new Set(carIds)].map((id) => ROSTER.find((row) => row.id
   === id)).filter((row) => row).sort((one, two) => two.len - one.len).slice(0, count)
@@ -168,7 +179,9 @@ function runTraffic(scene, home, level, obstacles) {
   const least = Object.fromEntries([...Object.keys(obstacles.kinds), 'walls and fences']
     .map((kind) => [kind, Infinity]));
   const visits = [], live = new Map();
-  let ownRoadM = Infinity, steps = 0, contacts = 0;
+  const roads = [{ pts: [...scene.road.pts(), scene.road.pts()[0]], half: scene.road.widthM / 2 },
+    ...level.lanes.map((lane) => ({ pts: lane.pts, half: lane.width / 2 }))];
+  let ownRoadM = Infinity, steps = 0, contacts = 0, offRoadM = -Infinity, islandSteps = 0;
   for (let time = 0; time < SECONDS * (VISITS ? 4 : 1) && visits.length < (VISITS || 1e9);
     time += DT, steps++) {
     traffic.step(DT, { player, others: [], visible, held: false });
@@ -177,6 +190,13 @@ function runTraffic(scene, home, level, obstacles) {
     for (const roam of world.cars) {
       if (roam.isCop) continue;
       noteGaps(least, roam.car, obstacles);
+      const phase = parkStateOf(roam.host).phase;
+      if (phase === 'ring') {
+        offRoadM = Math.max(offRoadM, beyondRoadM(roads, roam.car.x, roam.car.y));
+      }
+      if (scene.id === 'semi' && Math.abs(roam.car.x) < 20 && Math.abs(roam.car.y) < 12) {
+        islandSteps++;
+      }
       ownRoadM = Math.min(ownRoadM, Math.hypot(roam.car.x - player.x, roam.car.y - player.y));
       trackVisit(live, visits, roam, visible, scene, least, obstacles);
     }
@@ -187,7 +207,8 @@ function runTraffic(scene, home, level, obstacles) {
       }
     }
   }
-  return { least, visits, ownRoadM, fresh: world.stats.fresh, parks: world.stats.parkLegs,
+  return { least, visits, offRoadM, islandSteps, ownRoadM, fresh: world.stats.fresh,
+    parks: world.stats.parkLegs,
     putBacks: world.stats.stuckPutBacks, contacts };
 }
 
@@ -253,7 +274,9 @@ for (const id of IDS) {
     const ran = runTraffic(scene, home, level, obstacles);
     Object.assign(row, { gaps: Object.fromEntries(Object.entries(ran.least).map(([key, value]) =>
       [key, value === Infinity ? 'never near' : +value.toFixed(2)])), roamed: ran.fresh,
-    parksDone: ran.parks, putBacks: ran.putBacks, visitorToYourCarM: +ran.ownRoadM.toFixed(1) });
+    parksDone: ran.parks, putBacks: ran.putBacks,
+    mostOffRoadWhileDrivingM: +ran.offRoadM.toFixed(2), samplesOnTheIsland: ran.islandSteps,
+    visitorToYourCarM: +ran.ownRoadM.toFixed(1) });
     if (VISITS && id === 'semi') row.visits = ran.visits.map((visit, i) => `${i + 1} ${visit.model}`
       + ` laps ${(Math.abs(visit.turned) / (2 * Math.PI)).toFixed(2)}`
       + `${visit.parked ? ' parked' : ''} least ${visit.least.toFixed(2)} m`);
