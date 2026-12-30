@@ -17,19 +17,41 @@ mkdirSync(OUT, { recursive: true });
 const POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id));
 const TYRES = ['pre-spun', 'all-season', 'mud-plugger', 'road-sport', 'semi-slick'];
 const storeOf = () => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 900000,
-  rep: 1700, licences: [], done: ['tc1', 'tc2'], tried: true, started: true, home: HOME,
+  rep: 1700, licences: [], done: ['tc1', 'tc2'], tried: true, started: true, home: MODE === 'buy' ? 'semi' : HOME,
   ...(HOME === 'carstle' ? { carstleTrack: 'a' } : {}),
   cards: { homes: ['flat', 'terrace', 'semi', 'detached', 'mansion', 'carstle'], offers: [],
-    ...(MODE === 'card' ? {} : { guides: ['garage'] }) },
+    ...(MODE === 'buy' ? {} : { guides: ['garage'] }) },
   owned: Array.from({ length: COUNT }, (unused, i) => ({ id: 'c' + (i + 1),
     carId: POOL[(i * 7) % POOL.length].id, condition: 'fair',
     levels: stockLevels(POOL[(i * 7) % POOL.length].id), uses: i * 3 })),
   rack: Array.from({ length: SETS }, (unused, i) => ({ tyre: TYRES[i % TYRES.length],
     wear: [0, 0.3, 0.7, 0.95].map((w) => Math.min(0.98, (w + i * 0.13) % 1)) })) } });
+/** MORE, HOMES, the detached, BUY, PAY: the purchase, the card after it, GOT IT, the save's word. */
+async function buyDetached(page, tag) {
+  const press = async (text) => {
+    await page.locator('#menu button', { hasText: text }).first().click();
+    await page.waitForTimeout(1200);
+  };
+  await press(/^MORE/);
+  await press(/^HOMES/);
+  await press(/DETACHED/);
+  await press(/^BUY/);
+  await page.screenshot({ path: `${tag}-1-sheet.png` });
+  await press(/^PAY/);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${tag}-2-card.png` });
+  const words = await page.evaluate(() => document.querySelector('#menu').innerText.replace(/\n/g, ' | '));
+  console.log('after the purchase the screen says:', words.slice(0, 160));
+  await press(/GOT IT/);
+  await page.screenshot({ path: `${tag}-3-after.png` });
+  console.log('saved guides', await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.cards.guides));
+}
+
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-const levelId = 'storyhub-' + HOME + (HOME === 'carstle' ? '-a' : '');
+const levelId = MODE === 'buy' ? 'storyhub-semi' : 'storyhub-' + HOME + (HOME === 'carstle' ? '-a' : '');
 for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
   const [width, height] = size.split('x').map(Number);
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DSF,
@@ -53,6 +75,11 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   console.log('hub up after ms', Date.now() - began);
   await page.waitForTimeout(5000);
+  if (MODE === 'buy') {
+    await buyDetached(page, `${OUT}buy-${width}x${height}`);
+    await context.close();
+    continue;
+  }
   const tag = `${OUT}${HOME}-${COUNT}${HAS_GARAGE ? '' : '-off'}-${width}x${height}`
     + (MODE === 'night' ? '-night' : '');
   const report = await page.evaluate(() => {
