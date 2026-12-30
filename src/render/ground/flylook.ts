@@ -138,12 +138,37 @@ function isBeaten(patch: Patch, near: Patch[]): boolean {
 
 const decided = new WeakMap<Patch, boolean>();
 
+/** Judges squares against the squares near them and keeps the verdicts; adds the beaten to out. */
+function judge(todo: Patch[], bushes: Patch[], out: Set<Patch>): void {
+  const grid = new Map<number, Patch[]>();
+  const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
+  const keyOf = (col: number, row: number) => col * 100003 + row;
+  for (const patch of bushes) {
+    const key = keyOf(cellOf(patch.x), cellOf(patch.y)), list = grid.get(key);
+    if (list) list.push(patch);
+    else grid.set(key, [patch]);
+  }
+  for (const patch of todo) {
+    const near: Patch[] = [];
+    for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
+      near.push(...(grid.get(keyOf(cellOf(patch.x) + across, cellOf(patch.y) + down)) ?? []));
+    }
+    const beaten = isBeaten(patch, near);
+    decided.set(patch, beaten);
+    if (beaten) out.add(patch);
+  }
+}
+
 /**
  * The squares of the hedges in view not to draw: where the hedges of two fields run side by side
  * within a few m (the slit between two borders) one is left out. A lane between hedges is further
  * across than that and stays. A square's verdict is kept (its neighbours do not change).
  * @param bushes the bush squares of the cells in and beside the view
  * @param box the view and a little more, m: the squares judged now
+ * @param box.x0 west edge
+ * @param box.y0 north edge
+ * @param box.x1 east edge
+ * @param box.y1 south edge
  * @returns the squares left out
  */
 export function hedgeSkips(bushes: Patch[], box: { x0: number; y0: number; x1: number;
@@ -155,26 +180,7 @@ export function hedgeSkips(bushes: Patch[], box: { x0: number; y0: number; x1: n
     if (known === undefined) todo.push(patch);
     else if (known) out.add(patch);
   }
-  if (todo.length) {
-    const grid = new Map<number, Patch[]>();
-    const cellOf = (value: number) => Math.floor(value / HEDGE_PAIR_M);
-    const keyOf = (col: number, row: number) => col * 100003 + row;
-    for (const patch of bushes) {
-      const key = keyOf(cellOf(patch.x), cellOf(patch.y)), list = grid.get(key);
-      if (list) list.push(patch);
-      else grid.set(key, [patch]);
-    }
-    for (const patch of todo) {
-      const near: Patch[] = [];
-      for (let across = -1; across <= 1; across++) for (let down = -1; down <= 1; down++) {
-        const list = grid.get(keyOf(cellOf(patch.x) + across, cellOf(patch.y) + down));
-        if (list) near.push(...list);
-      }
-      const beaten = isBeaten(patch, near);
-      decided.set(patch, beaten);
-      if (beaten) out.add(patch);
-    }
-  }
+  if (todo.length) judge(todo, bushes, out);
   lookMs.hedge += performance.now() - began;
   return out;
 }
@@ -229,7 +235,8 @@ function toneCanvas(): HTMLCanvasElement {
   if (tone) return tone;
   const cells = Math.round(TONE_M / TONE_CELL_M), canvas = document.createElement('canvas');
   canvas.width = canvas.height = cells;
-  const gfx = canvas.getContext('2d')!, rnd = dice(21), wrap = (at: number) => (at + cells) % cells;
+  const gfx = canvas.getContext('2d')!, rnd = dice(21);
+  const wrap = (index: number) => (index + cells) % cells;
   const steps = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let clump = 0; clump < TONE_CLUMPS; clump++) {
     const own: number[][] = [[Math.floor(rnd() * cells), Math.floor(rnd() * cells)]];
