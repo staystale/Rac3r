@@ -41,6 +41,9 @@ const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
 const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
+// ?flyworld: the sheets kept painted ahead under the fields (with the strips well under the memory
+// the strips alone took before)
+const SHEETS_MOST = 11;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
@@ -560,8 +563,12 @@ function work(one: Trip): boolean {
   if (one.isJoined) {
     const isMore = workJoined(one, here);
     // (all that is heavy is painted: the page's own frames can move the fields evenly)
-    if (!isMore) one.isPainted = true;
-    return isMore;
+    if (isMore) return true;
+    one.isPainted = true;
+    // (?flyworld: the ground all the way to the landing, while no live frame waits for it)
+    const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
+    return FIX.flyworld && !one.lead
+      && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here));
   }
   const isShort = one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_KEPT + 1;
   // (the first strip of the new look, then the landing while the old strips last, then the rest)
@@ -574,7 +581,7 @@ function work(one: Trip): boolean {
 function paintAhead(one: Trip, first: number, count: number): boolean {
   for (let index = first; index < first + count; index++) {
     if (one.path.isWhole(index)) continue;
-    one.path.paint(index);
+    one.path.paint(index, FIX.flyworld && !shared.flyCovers);
     return true;
   }
   return false;
@@ -629,7 +636,8 @@ function workJoined(one: Trip, here: number): boolean {
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
   const { path, size, plan, layer } = one, index = one.nextStrip, { flyView } = shared.renderer;
-  const wasWhole = path.isWhole(index), ground = path.paint(index);
+  const wasWhole = path.isWhole(index), ground = path.paint(index,
+    FIX.flyworld && !shared.flyCovers);
   // (the strip itself is a piece of work of its own)
   if (!ground || !wasWhole) return true;
   const began = performance.now(), canvas = layer.canvas();

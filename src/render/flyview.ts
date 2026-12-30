@@ -18,6 +18,8 @@ const EDGE_ROWS = 2, SHARED_ROWS = 1;
 // px: the longest side of a sheet, and the rows of it painted at a time
 const SHEET_MAX_PX = 4096;
 export const SHEET_BAND_PX = 96;
+// px: the rows painted at a time between live frames (?flyworld: a band there holds up the frame)
+const LIVE_BAND_PX = 40;
 
 /** What the fly's view reads of the renderer. */
 interface FlyViewCtx {
@@ -102,10 +104,10 @@ function startSheet(centre: { x: number; y: number }, wideM: number, highM: numb
 }
 
 /** Paints the next band of a sheet (?flylook: its fields are laid with their patterns). */
-function paintBand(job: OverviewJob, paint: PaintBand): void {
+function paintBand(job: OverviewJob, paint: PaintBand, isLive: boolean): void {
   flightLook.isOn = FIX.flylook;
   try {
-    paintNextBand(job, paint, SHEET_BAND_PX);
+    paintNextBand(job, paint, isLive ? LIVE_BAND_PX : SHEET_BAND_PX);
   } finally {
     flightLook.isOn = false;
     FLY_VIEW_STATS.lookMs = { ...lookMs };
@@ -129,13 +131,9 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     warmField: (rect: { x0: number; y0: number; x1: number; y1: number }): number =>
       ctx.gpu.warmField(rect),
     startSheet,
-    /**
-     * Paints the next band of a sheet.
-     * @param job the sheet
-     * @returns true when it is whole
-     */
-    paintSheet(job: OverviewJob): boolean {
-      if (!job.isDone) paintBand(job, ctx.paintFlat);
+    /** Paints a sheet's next band (a thinner one between live frames); true when it is whole. */
+    paintSheet(job: OverviewJob, isLive = false): boolean {
+      if (!job.isDone) paintBand(job, ctx.paintFlat, isLive);
       return job.isDone;
     },
     /**

@@ -39,6 +39,10 @@ for (const file of readdirSync(dir).filter((name) => name.endsWith('.json')
     + `${most(flown.map((row) => row.dt)).toFixed(0)}; waits ${stats.waits} slowed ${stats.slowed}`
     + ` capped ${stats.handCapped} strips ${stats.mostStripMb.toFixed(0)} MB sheets ${
       stats.mostSheetMb.toFixed(0)} MB dense ${stats.denseMb.toFixed(1)} missed ${stats.denseMissed}`);
+  const live = flown.filter((row) => ['climb', 'cruise', 'over', 'landing'].includes(row.phase));
+  const slow = (least) => live.filter((row) => row.dt > least).length;
+  console.log(`  LIVE frames ${live.length}: over 25 ms ${slow(25)}, over 34 ms ${slow(34)
+  }, over 50 ms ${slow(51)}, longest ${most(live.map((row) => row.dt)).toFixed(0)}`);
   for (const phase of PHASES) {
     const own = flown.filter((row) => row.phase === phase && row.dt);
     if (!own.length) continue;

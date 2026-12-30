@@ -135,6 +135,8 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - WORK UNDER THE FIELDS (`readyLand`, game/racewarm.ts): the landing's tiles, the walls' reach field
   and the race drivers' speed plans are made while the fields cover the screen; the fields stay till
   they are. These calls only fill caches: no step, no dice, no time, so the race is the same one.
+- GROUND SHEETS: once all that is needed is painted, the sheets on to the landing are painted too,
+  still under the fields (up to 11 kept); between live frames a sheet grows 40 rows at a time, not 96.
 - THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
   not told of each step of the wetness (every one would plan the whole track again in one frame).
   The race come to has its own true weather before its first step.

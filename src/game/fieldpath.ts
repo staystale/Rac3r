@@ -112,9 +112,10 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     /**
      * Paints the next band of the sheet of a place.
      * @param index the place: index x a strip's step along the trip
+     * @param isLive true between live frames: a thinner band
      * @returns the sheet when it is whole, else null
      */
-    paint(index: number): Overview | null {
+    paint(index: number, isLive = false): Overview | null {
       const began = performance.now();
       let job = sheets.get(index);
       if (job?.isDone) return job.pictures[0].overview;
@@ -126,7 +127,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
         view.stats.mostSheetMb = Math.max(sheets.size * megabytesOf(job), view.stats.mostSheetMb);
       }
       const painting = job;
-      inLand(() => view.paintSheet(painting));
+      inLand(() => view.paintSheet(painting, isLive));
       view.stats.sheetMs += performance.now() - began;
       if (!job.isDone) return null;
       relink();
