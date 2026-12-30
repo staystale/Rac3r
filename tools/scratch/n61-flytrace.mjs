@@ -1,6 +1,7 @@
 // n61-flytrace.mjs - WHAT THE LONG FRAMES OF A FLIGHT DO (n61-flyrec.mjs TRACE=1): from the trace's
 // CPU samples, the functions the time went to (with what they called, and alone), in the frame
-// callbacks and timers longer than some ms, and in all of them together.
+// callbacks and timers that took more than some ms of the page's own CPU time (not the wall clock:
+// on a busy machine a frame also waits for other programs).
 // node tools/scratch/n61-flytrace.mjs file.trace.json [ms, 40] [rows, 14]
 import { readFileSync } from 'node:fs';
 
@@ -49,10 +50,10 @@ function report(title, from, to) {
   console.log('  alone: ' + top(alone).map(([name, ms]) => `${name} ${ms.toFixed(1)}`).join(' | '));
 }
 const tasks = traceEvents.filter((event) => ['FireAnimationFrame', 'TimerFire'].includes(event.name)
-  && event.dur > Number(leastMs) * 1000);
+  && (event.tdur ?? event.dur) > Number(leastMs) * 1000);
 const first = Math.min(...traceEvents.filter((event) => event.name === 'FireAnimationFrame')
   .map((event) => event.ts));
 for (const task of tasks) {
   report(`${task.name} at ${((task.ts - first) / 1e6).toFixed(2)} s, ${(task.dur / 1000)
-    .toFixed(0)} ms`, task.ts, task.ts + task.dur);
+    .toFixed(0)} ms, CPU ${((task.tdur ?? 0) / 1000).toFixed(0)}`, task.ts, task.ts + task.dur);
 }
