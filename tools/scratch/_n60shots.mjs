@@ -18,27 +18,31 @@ const WAIT_MS = (Number(process.env.WAIT) || 70) * 1000;
 mkdirSync(OUT, { recursive: true });
 const POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
   .filter((row, index) => index % 7 === 3).map((row) => row.id);
-const storeOf = (count) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
+const TYRES = ['pre-spun', 'all-season', 'mud-plugger', 'road-sport', 'semi-slick'];
+const storeOf = (count, sets) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000,
   rep: 4, licences: [], done: ['tc1', 'tc2'], tried: true, started: true,
   owned: Array.from({ length: count }, (unused, i) => ({ id: 'c' + (i + 1),
     carId: POOL[(i * 5) % POOL.length], condition: 'fair',
-    levels: stockLevels(POOL[(i * 5) % POOL.length]), uses: i * 3 })) } });
+    levels: stockLevels(POOL[(i * 5) % POOL.length]), uses: i * 3 })),
+  rack: Array.from({ length: sets }, (unused, i) => ({ tyre: TYRES[i % TYRES.length],
+    wear: [0, 0.3, 0.7, 0.95].map((w) => Math.min(0.98, (w + i * 0.13) % 1)) })) } });
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 for (const id of IDS) {
   const limit = Number(process.env.FULL) || HOMES.find((home) => home.id === id).cars;
+  const rackLimit = HOMES.find((home) => home.id === id).rack;
   for (const size of SIZES) for (const count of FRACTIONS.map((share) => Math.round(limit * share))) {
     const [width, height] = size.split('x').map(Number);
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
       isMobile: true, hasTouch: true });
     await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
-      JSON.stringify(store)), storeOf(count));
+      JSON.stringify(store)), storeOf(count, Math.round(count * rackLimit / limit)));
     const page = await context.newPage();
     page.setDefaultTimeout(120000);
     page.on('pageerror', (err) => console.log('PAGE ERROR', id, err));
     await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1`
       + `&storyhub=1&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&night=0`
-      + `&homeshow=${id}&homepass=1${process.env.STREETS ? '&homestreets=1' : ''}${process.env.EXTRA || ''}`);
+      + `&realtyres=1&tyrebrand=1&homeshow=${id}&homepass=1${process.env.STREETS ? '&homestreets=1' : ''}${process.env.EXTRA || ''}`);
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
     await page.waitForTimeout(2000);
     await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
