@@ -21,7 +21,9 @@ const storeOf = (count) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game',
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const results = {};
-for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
+// (VARIANTS: the layer on, then every car live, in turn so the machine's load spreads over both)
+const VARIANTS = process.env.BOTH ? ['', '&skip=parkedbake'] : [process.env.EXTRA || ''];
+for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) for (const variant of VARIANTS) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: Number(process.env.DSF || 2), isMobile: true, hasTouch: true });
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
@@ -40,7 +42,7 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
   page.setDefaultTimeout(120000);
   await page.goto('/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1&homebuy=1'
     .replace('/?', `${server.url}/?`) + '&carstle=1&homegarage=1&owncards=1&menu=1&loadscreen=0'
-    + '&night=0&flylive=1&flyfields=1&noaudio=1&guide=0' + (process.env.EXTRA || ''));
+    + '&night=0&flylive=1&flyfields=1&noaudio=1&guide=0' + variant);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   const began = Date.now();
@@ -85,14 +87,15 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
     parked: window.__game.traffic.parked.length }));
   const sorted = [...times].sort((a, b) => a - b);
   const mean = times.reduce((a, b) => a + b, 0) / times.length;
-  (results[count] ||= []).push({ mean, p95: sorted[Math.floor(sorted.length * 0.95)],
+  const label = count + (variant ? ' live' : ' baked');
+  (results[label] ||= []).push({ mean, p95: sorted[Math.floor(sorted.length * 0.95)],
     appearedMs, longest: Math.max(...opening), ...memory });
-  console.log(`round ${round + 1} cars=${count} parked=${memory.parked} frames=${times.length} `
-    + `longest-in-opening=${Math.max(...opening).toFixed(1)} mean=${mean.toFixed(2)} p95=${results[count].at(-1).p95.toFixed(2)} appeared=${appearedMs} ms `
+  console.log(`round ${round + 1} cars=${label} parked=${memory.parked} frames=${times.length} `
+    + `longest-in-opening=${Math.max(...opening).toFixed(1)} mean=${mean.toFixed(2)} p95=${results[label].at(-1).p95.toFixed(2)} appeared=${appearedMs} ms `
     + `heap=${memory.heapMb} MB canvases=${memory.canvases} (${memory.canvasMb} MB)`);
   await context.close();
 }
-for (const count of COUNTS) {
+for (const count of Object.keys(results)) {
   const runs = results[count], avg = (key) => runs.reduce((a, b) => a + b[key], 0) / runs.length;
   console.log(`SUMMARY cars=${count}: mean ${avg('mean').toFixed(2)} ms, p95 ${avg('p95').toFixed(2)} ms,`
     + ` longest frame in the opening ${avg('longest').toFixed(1)} ms, appears ${avg('appearedMs').toFixed(0)} ms, heap ${avg('heapMb').toFixed(1)} MB,`
