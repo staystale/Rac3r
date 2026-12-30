@@ -50,7 +50,8 @@ type Phase = 'screen' | 'fly' | null;
 // (flyReady: the fly-in started; planned: its tiles planned; groundLeft: some still to paint;
 // uploadLeft: some still to upload)
 const state = { phase: null as Phase, generation: 0, shownAt: 0, fieldsQueued: 0,
-  groundLeft: false, flyReady: false, planned: false, uploadLeft: false, laidLeft: true };
+  groundLeft: false, flyReady: false, planned: false, uploadLeft: false, laidLeft: true,
+  texturesLeft: false };
 // ms a stage is thought to take the first time (the bar's shares and ease before it has
 // been timed): MEASURED, see ENGINE.md LOADING ALL
 const STAGE_MS_GUESS: Record<string, number> = {
@@ -183,6 +184,9 @@ export function readyStages(): LoadStage[] {
       state.laidLeft = laidReadyOn() && laidReadySlice();
     }, more: () => state.laidLeft, fraction: laidReadyFraction },
     { key: 'warm', weight: 0.05, work: warmReachField },
+    // (the surface textures a return to the page dropped, painted here, not in a ground tile)
+    { key: 'textures', weight: 0.02, more: () => state.texturesLeft,
+      work: () => { state.texturesLeft = shared.renderer.warmNextTexture(); } },
     { key: 'ground', weight: 0.2, work: () => {
       if (!state.planned) shared.renderer.planStartGround(game.car);
       state.planned = true;
@@ -215,6 +219,7 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   state.groundLeft = true;
   state.flyReady = state.planned = state.uploadLeft = false;
   state.laidLeft = true;
+  state.texturesLeft = false;
   resetLaidReady();
   screen ??= createLoadScreen();
   screen.show(name);

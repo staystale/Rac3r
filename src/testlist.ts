@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'backtex', added: '2026-12-30', name: 'No hitch after coming back to the game',
+    where: 'Any link: a highway drive, leave the app for a while (the phone may wipe '
+      + 'the pictures), come back',
+    try: 'Drive on the highway for a minute after the return (RESUME from the pause).',
+    wrong: 'A single long frame while driving after the return, a blank or wrong ground, '
+      + 'a loading screen that hangs.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
     where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
       + 'race, and MAIN MENU from home',

@@ -20,6 +20,36 @@ import { game, shared } from './state.ts';
 const LOOK_AGAIN_MS = [300, 1500];
 let timers: ReturnType<typeof setTimeout>[] = [];
 let isKeeping = false;
+// the surface textures painted again after a loss: one a slice, never in a drive (a texture
+// painted in a ground tile held a frame up 28-111 ms on the owner's phone), blades first
+const WARM_SLICE_MS = 60, WARM_WAIT_MS = 500;
+let isWarming = false, areBladesLeft = false;
+
+/**
+ * Paints the surface textures a loss dropped (main.ts paints them once at boot): the long-grass
+ * ones first, then one a slice, only while no drive is under way (a menu, the loading screen, a
+ * pause); the loading screen finishes what is left (game/loading.ts), and a texture still missing
+ * is painted at first use as before.
+ */
+function warmAgain(): void {
+  areBladesLeft = true;
+  if (isWarming) return;
+  isWarming = true;
+  const slice = (): void => {
+    if (isDriving()) {
+      setTimeout(slice, WARM_WAIT_MS);
+      return;
+    }
+    const began = performance.now();
+    let isMore = true;
+    if (areBladesLeft) areBladesLeft = (shared.renderer.warmBladeTextures(), false);
+    else isMore = shared.renderer.warmNextTexture();
+    shared.warmMs += performance.now() - began;
+    if (isMore) setTimeout(slice, WARM_SLICE_MS);
+    else isWarming = false;
+  };
+  setTimeout(slice, WARM_SLICE_MS);
+}
 
 /** What was lost is painted again: the ground's tiles and textures, the fly-in's pictures. */
 function repaint(isLate: boolean): void {
@@ -28,6 +58,7 @@ function repaint(isLate: boolean): void {
   // (a picture made while the page was hidden was not kept: the caches are emptied too)
   if (!isKeeping || loadingNow()) dropCachedPictures();
   shared.renderer.repaintGround(isLate);
+  warmAgain();
 }
 
 /** The canvases may have been dropped since the return: they are looked at again. */
