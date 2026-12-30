@@ -1,0 +1,47 @@
+// _n60trace.mjs - one semi visitor traced (?homestreets): every INTERVAL s of game time the roaming
+// cars' model, place, speed, phase, hold and rest; and the road graph's size by road.
+// HOMESTREETS=1 node tools/scratch/_n60trace.mjs [seconds 300] [interval 5]
+for (const [name, value] of Object.entries({ STORYHUB: '1', STORY: '1', HOMEPASS: '1' })) {
+  process.env[name] ??= value;
+}
+const { makeCar, reset, step, PHYSICS_STEP_SECONDS: DT } = await import('../../src/vehicle.ts');
+const L = await import('../../src/lab.ts');
+const { createTraffic } = await import('../../src/traffic.ts');
+const { parkMiller } = await import('../../src/core/random.ts');
+const { parkStateOf } = await import('../../src/ai/driverPark.ts');
+const { sceneOf } = await import('../../src/world/levels/homes/scene.ts');
+const SECONDS = Number(process.argv[2]) || 300, EVERY = Number(process.argv[3]) || 5;
+const scene = sceneOf(process.env.HOME_ID || 'semi');
+L.setLevel(scene.levelId);
+const level = L.LEVEL;
+if (process.env.GAP) level.learners.visitGapS = process.env.GAP.split(',').map(Number);
+const traffic = createTraffic({ rnd: parkMiller(7919) });
+traffic.reset(null, 0);
+traffic.parkBays(level.bays);
+traffic.startRoam(level);
+const world = traffic.roamWorld();
+const byRoad = {};
+world.graph.nodes.forEach((node) => { byRoad[node.road] = (byRoad[node.road] || 0) + 1; });
+console.log('graph nodes by road', JSON.stringify(byRoad), 'roads', world.graph.roads.length);
+const view = scene.view, zoom = Math.min(844 / view.wantW, 390 / view.wantH);
+const halfW = 422 / zoom + 3, halfH = 195 / zoom + 3;
+const visible = (x, y) => Math.abs(x - view.x) < halfW && Math.abs(y - view.y) < halfH;
+const player = makeCar('hatch-fwd');
+reset(player, scene.stand.noseX - 3, scene.stand.y, 0);
+let next = 0, steps = 0;
+for (let time = 0; time < SECONDS; time += DT, steps++) {
+  traffic.step(DT, { player, others: [], visible, held: false });
+  step(player, { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 }, DT);
+  if (time >= next) {
+    next += EVERY;
+    console.log(time.toFixed(0).padStart(4), world.cars.map((roam) => [roam.car.spec.id,
+      roam.car.x.toFixed(0), roam.car.y.toFixed(0), Math.hypot(roam.car.vx, roam.car.vy).toFixed(1),
+      parkStateOf(roam.host).phase, roam.holding ? 'H' + roam.holdS.toFixed(0) : '',
+      roam.parkedAt ? 'P' : '', visible(roam.car.x, roam.car.y) ? 'in' : 'out',
+      Math.max(0, roam.restUntil - world.clock).toFixed(0), roam.route ? roam.route.n - roam.at
+        : '-'].join(' ')).join(' | '));
+  }
+}
+console.log('fresh', world.stats.fresh, 'legs', world.stats.legs, 'parkLegs', world.stats.parkLegs,
+  'noBay', world.stats.noBay, 'putBacks', world.stats.stuckPutBacks);
+process.exit(0);
