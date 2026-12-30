@@ -28,7 +28,7 @@ import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
-import { MAX_ROWS, eventAdviceOf, layoutRow } from './raceadvice.ts';
+import { eventAdviceOf } from './raceadvice.ts';
 import type { Advice } from './raceadvice.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
@@ -339,13 +339,15 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   if (standing) addFact(box, 'STANDING', standing);
   if (info.rows || !event) {
     (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
-    return;
+  } else {
+    const money = cardMoneyOf(save, event);
+    addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+    addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+    const top = info.old ? finishesOf(info.old, event).top : 0;
+    if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
   }
-  const money = cardMoneyOf(save, event);
-  addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
-  addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
-  const top = info.old ? finishesOf(info.old, event).top : 0;
-  if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
+  // (?raceadvice=2: the advice is rows at the foot of the car's own box)
+  if (info.advice && FIX.raceadvice === 2) addAdviceFacts(box, info.advice);
 }
 
 /**
@@ -452,52 +454,35 @@ function shrinkSponsor(row: HTMLElement): void {
 }
 
 /**
- * A row's lines drawn as text rows, each one line that never wraps.
- * @param box the advice box
- * @param lines the lines' words
- * @param colour their colour
- * @returns the elements
+ * The advice as rows of the card's own kind: the label on the left, the words on the right in their
+ * colour (a long value wraps under itself on the right). Only the rows that apply.
+ * @param box the box the rows go in
+ * @param advice the advice
  */
-function addAdviceLines(box: HTMLElement, lines: string[], colour: string): HTMLElement[] {
-  return lines.map((words) => {
-    const text = addElement(box, 'div', words);
-    text.style.cssText = `font-size:14px;color:${colour};white-space:nowrap;overflow:hidden;`
-      + 'min-width:0';
-    return text;
-  });
+function addAdviceFacts(box: HTMLElement, advice: Advice): void {
+  const rows: [string, string, string][] = [['TYRES', advice.tyres, MENU_COL.bad],
+    ['OVER LIMIT', advice.over.parts.join(' · '), MENU_COL.bad],
+    ['CAN UPGRADE', advice.room.parts.join(' · '), MENU_COL.gold]];
+  for (const [name, words, colour] of rows) {
+    if (words) addFact(box, name, words).style.color = colour;
+  }
 }
 
 /**
- * The advice block: the wrong tyres with the weather's symbol, then what is over, in red; then
- * what has room, in gold. Parts that do not fit one line go on the next line, in full. When all
- * the rows are more than MAX_ROWS the gold ones are left out.
+ * The advice (?raceadvice): a box of the same style as the card's others (=1), or rows at the
+ * foot of the car's own box (=2, drawn by addFactsBox). The rest of the card closes up so TYRES
+ * and UPGRADES stay in view.
  * @param panel the pane
  * @param advice the lines
- * @param forecast the race's forecast (its symbol)
  */
-export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundForecast): void {
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:2px';
-  if (advice.tyres) {
-    const row = addElement(box, 'div', '');
-    row.style.cssText = 'display:flex;align-items:center;gap:8px';
-    addSymbol(row, weatherSymbolOf(forecast?.kind ?? null), 2);
-    addAdviceLines(row, [advice.tyres], MENU_COL.bad)[0].style.flex = '1';
+export function addAdvice(panel: HTMLElement, advice: Advice): void {
+  if (!advice.tyres && !advice.over.parts.length && !advice.room.parts.length) return;
+  if (FIX.raceadvice === 1) {
+    const box = addElement(panel, 'div', '', 'picker');
+    if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
+    addAdviceFacts(box, advice);
   }
-  // (the width a line has is what the box gives it: measured with the words in)
-  const probe = addAdviceLines(box, [' '], MENU_COL.bad)[0];
-  const fits = (words: string) => {
-    probe.textContent = words;
-    return probe.scrollWidth <= probe.clientWidth || !probe.clientWidth;
-  };
-  const over = layoutRow(advice.over, fits), room = layoutRow(advice.room, fits);
-  probe.remove();
-  addAdviceLines(box, over, MENU_COL.bad);
-  // (the gold rows give way only while a part is over: that has to be put right first)
-  if (!over.length || (advice.tyres ? 1 : 0) + over.length + room.length <= MAX_ROWS) {
-    addAdviceLines(box, room, MENU_COL.gold);
-  }
-  if (box.children.length) tightenForAdvice(panel);
+  tightenForAdvice(panel);
 }
 
 /**
@@ -509,9 +494,7 @@ export function addAdvice(panel: HTMLElement, advice: Advice, forecast?: RoundFo
 export function addForecastStopper(panel: HTMLElement, forecast: RoundForecast | undefined,
   car: OwnedCar | undefined, advice?: Advice): void {
   if (advice) {
-    if (advice.tyres || advice.over.parts.length || advice.room.parts.length) {
-      addAdvice(panel, advice, forecast);
-    }
+    addAdvice(panel, advice);
     return;
   }
   const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';

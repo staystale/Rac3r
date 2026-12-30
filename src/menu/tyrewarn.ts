@@ -21,6 +21,8 @@ export interface WrongTyre {
   weather: string;
   /** the tyre in short words: DRY TYRES, NO SNOW TYRES, DAMP TYRES, WET TYRES, SNOW TYRES */
   tyres: string;
+  /** the weather as the advice says it: RAIN DUE, SNOW DUE or DRY RACE */
+  due: string;
   /** the tyre's own line: RAIN LIKELY, SNOW LIKELY or LOOKS DRY */
   likely: string;
 }
@@ -36,13 +38,13 @@ WrongTyre | null {
   if (!forecast || forecast.pct < PLAIN_PCT) return null;
   const uses = usesOf(tyreId), kind = forecast.kind ?? '';
   if (RAIN_KINDS.includes(kind) && isOnly(uses, ['dry'])) {
-    return { weather: 'RAIN', tyres: 'DRY TYRES', likely: 'RAIN LIKELY' };
+    return { weather: 'RAIN', tyres: 'DRY TYRES', due: 'RAIN DUE', likely: 'RAIN LIKELY' };
   }
   if (SNOW_KINDS.includes(kind) && !uses.includes('snow') && !uses.includes('mix')) {
-    return { weather: 'SNOW', tyres: 'NO SNOW TYRES', likely: 'SNOW LIKELY' };
+    return { weather: 'SNOW', tyres: 'NO SNOW TYRES', due: 'SNOW DUE', likely: 'SNOW LIKELY' };
   }
   if (kind || !isOnly(uses, ['wet', 'snow'])) return null;
-  return { weather: 'DRY', tyres: wetTyreWord(tyreId, uses) + ' TYRES', likely: 'LOOKS DRY' };
+  return { weather: 'DRY', tyres: wetTyreWord(tyreId, uses) + ' TYRES', due: 'DRY RACE', likely: 'LOOKS DRY' };
 }
 
 /**

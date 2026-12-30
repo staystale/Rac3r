@@ -16,7 +16,7 @@ const { EVENTS, rawPoolOf, specOf, LIMIT_STATS, carLimitOf, isFolkLimited } = aw
 const { stockLevels, LEVEL_MAX } = await import('../src/carlevels.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
 const { limitsOf } = await import('../src/story/carlimits.ts');
-const { adviceOf, eventAdviceOf, layoutRow, MAX_ROWS } = await import('../src/menu/raceadvice.ts');
+const { adviceOf, eventAdviceOf } = await import('../src/menu/raceadvice.ts');
 const { wrongTyreOf, tyreWarningOf } = await import('../src/menu/tyrewarn.ts');
 const { ROSTER } = await import('../src/cars.ts');
 
@@ -55,7 +55,7 @@ for (const event of events) {
     const advice = eventAdviceOf(event, car, { forecast: rain, tyreId: 'road-sport' }, true);
     const limits = limitsOf(event, carId, levels), rule = specOf(event);
     const tag = event.id + ' ' + carId + ' ' + JSON.stringify(levels);
-    check(tag + ': tyres line', advice.tyres === 'RAIN · DRY TYRES ON', advice.tyres);
+    check(tag + ': tyres line', advice.tyres === 'DRY TYRES · RAIN DUE', advice.tyres);
     if (!limits) {
       check(tag + ': no limits, no lines 2 and 3', !advice.over.parts.length && !advice.room.parts.length);
       continue;
@@ -85,11 +85,6 @@ for (const event of events) {
       check(tag + ': no QUALITY', !/QUALIT/.test(row.parts.join(' ')));
       check(tag + ': full names only', row.parts.every((part) => /^(ENGINE|BODY|SUSPENSION|DRIVETRAIN) [+-]\d+$/
         .test(part)));
-      // (a row laid out at 34 characters: nothing lost, never more than two lines of four parts)
-      const lines = layoutRow(row, (words) => words.length <= 34);
-      check(tag + ': layout keeps every part', !row.parts.length ? !lines.length
-        : lines.join(' · ').split(' · ').length === row.parts.length + 1, lines.join(' | '));
-      check(tag + ': four parts in two lines at most', lines.length <= 2, lines.join(' | '));
     }
     const damaged = eventAdviceOf(event, car, { forecast: rain, tyreId: 'road-sport' }, false);
     check(tag + ': damaged keeps the tyres and gets no 2 or 3', damaged.tyres
@@ -128,11 +123,6 @@ check('no limit: room stops at the rivals', cases['no limit, rivals at 8 and 5']
   === 'ENGINE +3');
 check('damaged: nothing', !cases.damaged.over.parts.length && !cases.damaged.room.parts.length);
 check('over part gets no room', !/ENGINE/.test(cases['all three'].room.parts.join()));
-const four = layoutRow(cases['four over'].over, (words) => words.length <= 34);
-check('four parts over go on two lines in full', four.length === 2
-  && four[0] === 'OVER LIMIT · ENGINE -2 · BODY -1' && four[1] === 'SUSPENSION -1 · DRIVETRAIN -2',
-  four.join(' | '));
-console.log(four.join(' | '), '| max rows', MAX_ROWS);
 console.log(checked + ' checks, ' + failed + ' failed; events with an over car ' + overSeen
   + ', with room ' + roomSeen + ', free parts ' + freeSeen);
 process.exit(failed ? 1 : 0);

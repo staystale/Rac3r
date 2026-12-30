@@ -85,7 +85,8 @@ for (const [name, spec] of Object.entries(CASES)) {
   console.log(name, JSON.stringify(spec.levels), JSON.stringify(eventAdviceOf(event, { carId: CAR,
     levels: spec.levels }, { forecast: forecastAt(spec.hour), tyreId: spec.tyre }, true)));
 }
-const LINK = SW.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&guide=0&noaudio=1';
+const ADV = process.env.ADVICE || '1';
+const LINK = SW.map((name) => '&' + name + '=' + (name === 'raceadvice' ? ADV : '1')).join('') + '&menu=1&loadscreen=0&guide=0&noaudio=1';
 const errors = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
@@ -187,7 +188,7 @@ for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')
     await openCard();
     out[name + '-' + label] = await measure();
     console.log(TAG + name, label, JSON.stringify(out[name + '-' + label]));
-    await page.screenshot({ path: OUT + '/n59-' + TAG + CARD + '-' + name + '-' + label + '.png' });
+    await page.screenshot({ path: OUT + '/n59-' + TAG + 'a' + ADV + '-' + CARD + '-' + name + '-' + label + '.png' });
   }
 }
 writeFileSync(OUT + '/n59-measure.json', JSON.stringify(out, null, 1));

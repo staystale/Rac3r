@@ -44,8 +44,6 @@ export interface AdviceInput {
 // the part names in full
 const NAMES: Record<LimitStat, string> = { engine: 'ENGINE', body: 'BODY',
   suspension: 'SUSPENSION', drivetrain: 'DRIVETRAIN' };
-/** the most text rows the advice may take; over it the gold row is left out */
-export const MAX_ROWS = 3;
 
 /**
  * One row: the head and each part with its signed number.
@@ -56,30 +54,6 @@ export const MAX_ROWS = 3;
  */
 const rowOf = (head: string, parts: [LimitStat, number][], sign: string): AdviceRow => ({ head,
   parts: parts.map(([stat, count]) => NAMES[stat] + ' ' + sign + count) });
-
-/**
- * Lays a row out in lines: the head and as many parts as fit on the first, the rest on lines
- * under it, parts joined by dots, full names always.
- * @param row the row
- * @param fits tells whether some words fit one line
- * @returns the lines (none when the row has no parts)
- */
-export function layoutRow(row: AdviceRow, fits: (words: string) => boolean): string[] {
-  if (!row.parts.length) return [];
-  const lines: string[] = [];
-  let current = row.head;
-  for (const part of row.parts) {
-    const next = current ? current + ' · ' + part : part;
-    if (current && current !== row.head && !fits(next)) {
-      lines.push(current);
-      current = part;
-    } else {
-      current = next;
-    }
-  }
-  lines.push(current);
-  return lines;
-}
 
 /**
  * How many levels of room a part has: what the event allows, and where it sets no limit no more
@@ -101,7 +75,7 @@ function roomOf(input: AdviceInput, stat: LimitStat): number {
  */
 export function adviceOf(input: AdviceInput): Advice {
   const wrong = input.tyreId ? wrongTyreOf(input.forecast, input.tyreId) : null;
-  const tyres = wrong ? wrong.weather + ' · ' + wrong.tyres + ' ON' : '';
+  const tyres = wrong ? wrong.tyres + ' · ' + wrong.due : '';
   const none: AdviceRow = { head: '', parts: [] };
   if (!input.isPlain) return { tyres, over: none, room: none };
   const over = LIMIT_STATS.filter((stat) => input.take?.[stat] != null)
