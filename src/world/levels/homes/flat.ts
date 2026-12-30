@@ -81,7 +81,7 @@ function buildings(): Prop[] {
 /** @returns the trees: front gardens, the lawns beyond the road and the park's tree line */
 function trees(): Prop[] {
   // (?homestreets: the north-east tree set back from the loop, where a bus's swing touched it)
-  const near: Point[] = [[-17, -27.8], [11, -27.8], [-32, -26], FIX.homestreets ? [37, -31]
+  const near: Point[] = [[-17, -27.8], [11, -27.8], [-32, -26], FIX.homestreets ? [44, -40]
     : [34, -26], [-45, 8], [48, 8],
     [-30, 33], [-8, 34], [14, 34]];
   const edge = edgeSpots();
