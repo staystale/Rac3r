@@ -159,7 +159,7 @@ const longestOf = (carIds, count) => [...new Set(carIds)].map((id) => ROSTER.fin
  */
 function runTraffic(scene, home, level, obstacles) {
   const learners = level.learners;
-  learners.carIds = longestOf(scene.traffic.carIds, 3);
+  if (!VISITS) learners.carIds = longestOf(scene.traffic.carIds, 3);
   if (VISITS && learners.visitGapS) learners.visitGapS = [4, 8];
   const traffic = createTraffic({ rnd: parkMiller(7919) });
   traffic.reset(null, 0);

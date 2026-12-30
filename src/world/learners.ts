@@ -45,6 +45,9 @@ export interface Learners {
   startMoving?: number;
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
+  // (optional) m a parked car must be from you to wake (unset: 20; a home, where your own car
+  // stands by the road: 0)
+  wakeAwayM?: number;
   // (optional) true: a car that has left the view comes back as another model in another paint,
   // never one of the last three (ai/roamFresh.ts)
   freshCar?: boolean;

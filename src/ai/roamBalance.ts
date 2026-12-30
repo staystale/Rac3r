@@ -85,7 +85,8 @@ export function noteParked(world: RoamWorld, roamCar: RoamCar): void {
  * @returns true when it may
  */
 function mayWake(world: RoamWorld, car: TrafficVehicle, player: { x: number; y: number }): boolean {
-  if (Math.hypot(car.x - player.x, car.y - player.y) < WAKE_AWAY_M) return false;
+  const awayM = world.level.learners?.wakeAwayM ?? WAKE_AWAY_M;
+  if (Math.hypot(car.x - player.x, car.y - player.y) < awayM) return false;
   return !(world.level.bays ?? []).some((bay) => bay.reserved
     && Math.hypot(bay.x - car.x, bay.y - car.y) < RESERVED_NEAR_M);
 }
