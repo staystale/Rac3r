@@ -69,21 +69,26 @@ async function limoShots(page, tag) {
   }
 }
 
-/** After the rack screen: BACK, then every 120 ms the sets standing and where the camera is, until it rests. */
+/** After the rack screen: BACK, with the page noting every 25 ms the sets out, standing and the camera. */
 async function backShots(page) {
-  const log = [];
-  const sample = () => page.evaluate(async () => [(await import('/src/game/hubrack.ts')).areStacksOut(),
-    window.__game.cones.list.filter((obj) => obj.rack !== undefined).length,
-    Math.round(window.__game.renderer.cam.x * 10) / 10]);
-  log.push(['before BACK', ...(await sample())]);
+  await page.evaluate(async () => {
+    const rack = await import('/src/game/hubrack.ts');
+    window.__rec = [];
+    const begun = performance.now();
+    setInterval(() => window.__rec.push([Math.round(performance.now() - begun), rack.areStacksOut(),
+      window.__game.cones.list.filter((obj) => obj.rack !== undefined).length,
+      Math.round(window.__game.renderer.cam.x * 10) / 10]), 25);
+  });
   await page.locator('#menu button', { hasText: /BACK/ }).first().click();
-  for (let step = 0; step < 40; step++) {
-    log.push(await page.evaluate(async () => [(await import('/src/game/hubrack.ts')).areStacksOut(),
-      window.__game.cones.list.filter((obj) => obj.rack !== undefined).length, Math.round(window.__game.renderer.cam.x * 10) / 10, Math.round(window.__game.renderer.cam.y
-      * 10) / 10]));
-    await page.waitForTimeout(120);
-  }
-  console.log('BACK: [stacks out, sets standing, camera x, camera y] every 120 ms', JSON.stringify(log));
+  await page.waitForTimeout(4000);
+  const rec = await page.evaluate(() => window.__rec);
+  // (only the moments something changed: the sets out, the sets standing, the camera moving or still)
+  const moves = [];
+  rec.forEach((row, i) => {
+    const last = moves[moves.length - 1];
+    if (!last || last[1] !== row[1] || last[2] !== row[2] || (i % 8 === 0)) moves.push(row);
+  });
+  console.log('BACK: [ms, stacks out, sets standing, camera x]', JSON.stringify(moves));
 }
 
 /** MODE film: the pictures the page itself shows, one after another, from the garage tap on (a screencast). */
