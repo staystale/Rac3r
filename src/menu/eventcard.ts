@@ -46,7 +46,7 @@ import { addClearMore } from './clearmore.ts';
 import { addFieldBox } from './onecard.ts';
 import { showSeriesUpgrade } from './cardupgrade.ts';
 import { changeCarOf } from './pickcar.ts';
-import { carShown } from './carflick.ts';
+import { carShown, settling } from './carflick.ts';
 import type { ChangeCar } from './pickcar.ts';
 import type { GridInfo } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
@@ -628,16 +628,8 @@ function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () =
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
   // (?carflick: the car shown becomes the car at home when you start with it or leave on it)
-  const flick = info.change?.flick;
-  const go: GoWords = flick ? { ...start, run: () => {
-    flick.settle();
-    start.run();
-  } } : start;
-  const leave = flick ? () => {
-    flick.settle();
-    back();
-  } : back;
-  addClearButtons(menu, panel, go, { back: leave, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+  const ways = settling(info.change?.flick, start, back);
+  addClearButtons(menu, panel, ways.start, { back: ways.back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyres(menu, row, { save, car: car!, again }) : undefined });
 }

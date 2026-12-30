@@ -21,6 +21,7 @@ import type { LimitNotes } from './limitwords.ts';
 import { FIX } from '../core/fixes.ts';
 import { MENU_COL } from './palette.ts';
 import { adviceOf } from './raceadvice.ts';
+import { settling } from './carflick.ts';
 import type { Advice } from './raceadvice.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import type { RoundForecast } from '../story/forecast.ts';
@@ -148,16 +149,8 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   addForecastStopper(right, card.forecast, car, advice);
   const isTyres = !!car && card.canTyre && FIX.tyrescreens && !!menu.api.hub;
   // (?carflick: the car shown becomes the car at home when you start with it or leave on it)
-  const flick = card.change?.flick;
-  const go: GoWords = flick ? { ...card.start, run: () => {
-    flick.settle();
-    card.start.run();
-  } } : card.start;
-  const leave = flick ? () => {
-    flick.settle();
-    card.back();
-  } : card.back;
-  addClearButtons(menu, right, go, { back: leave,
+  const ways = settling(card.change?.flick, card.start, card.back);
+  addClearButtons(menu, right, ways.start, { back: ways.back,
     moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼', more: () => card.again(!isMore),
     between: isTyres ? (row) => addTyresAndUpgrades(menu, row, { save, car: car!,
       again: () => card.again(isMore), upgrade: () => showSeriesUpgrade(menu, car!,

@@ -97,3 +97,22 @@ export function addFlickRow(menu: Menu, box: HTMLElement, flick: Flick): void {
     () => flick.step(1));
   value.textContent = flick.index + ' / ' + flick.total;
 }
+
+/**
+ * START and BACK that first settle the car shown (it becomes the car at home when it fits).
+ * @param flick the card's stepping (none: START and BACK as they are)
+ * @param start the card's START
+ * @param back the card's BACK
+ * @returns the START and BACK to draw
+ */
+export function settling<Start extends { run: () => void }>(flick: Flick | undefined, start: Start,
+  back: () => void): { start: Start; back: () => void } {
+  if (!flick) return { start, back };
+  return { start: { ...start, run: () => {
+    flick.settle();
+    start.run();
+  } }, back: () => {
+    flick.settle();
+    back();
+  } };
+}
