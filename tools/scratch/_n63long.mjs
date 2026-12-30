@@ -84,7 +84,7 @@ for (let run = 1; run <= RUNS; run++) for (const count of [250, 0]) {
   await page.waitForTimeout(3000);
   // (what each frame took: the renderer's draw, the repaints, the zoom)
   await page.evaluate(async () => {
-    const cars = await import('/src/render/cars.ts'), renderer = window.__game.renderer;
+    const cars = await import('/src/render/repaintshare.ts'), renderer = window.__game.renderer;
     const real = renderer.frame;
     window.__draw = 0;
     renderer.frame = (...args) => {

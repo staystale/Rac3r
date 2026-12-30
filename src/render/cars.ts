@@ -37,6 +37,7 @@ import type {
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
+import { mayRepaint, noteRepaint } from './repaintshare.ts';
 import { drawFlatDrawbar } from './caravansprite.ts';
 import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
@@ -668,23 +669,6 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.restore();
 }
 
-// pictures of still cars repainted in one frame when the zoom steps (the rest wait a frame, drawn
-// from their picture at the old size)
-// (a share of the frame's time, not a count: the tools read the totals)
-const REPAINT_MS_PER_FRAME = 2, SAME_FRAME_GAP_MS = 8;
-export const REPAINT_STATS = { count: 0, ms: 0, stale: 0 };
-let lastCallAt = 0, spentMs = 0;
-
-/** @returns whether this frame's share of repaint time is still unspent */
-function mayRepaint(): boolean {
-  const now = performance.now();
-  if (now - lastCallAt > SAME_FRAME_GAP_MS) spentMs = 0;
-  lastCallAt = now;
-  if (spentMs < REPAINT_MS_PER_FRAME) return true;
-  REPAINT_STATS.stale++;
-  return false;
-}
-
 /** A car's own picture: the canvas and the car's centre in it, px. */
 export interface CarPicture {
   canvas: HTMLCanvasElement;
@@ -777,11 +761,7 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       }
       const paintBegan = performance.now();
       paintCarPicture(carsCtx, car, picture, enlarge);
-      const took = performance.now() - paintBegan;
-      spentMs += took;
-      lastCallAt = performance.now();
-      REPAINT_STATS.count++;
-      REPAINT_STATS.ms += took;
+      noteRepaint(performance.now() - paintBegan);
       picture.stillKey = key;
       picture.at = enlarge;
       return picture;
