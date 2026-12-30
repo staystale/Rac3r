@@ -790,4 +790,8 @@ export const TEST_LIST: TestEntry[] = [
   { id: 'raceadvice', added: '2026-12-30', name: 'Advice rows (?raceadvice=1)',
     where: 'Story link + &clearcards=1&raceadvice=1', try: 'Red tyres, red over, gold room: clear?',
     wrong: 'A wrapped line, START, TYRES or UPGRADES hidden, a part named twice.' },
+  { id: 'resultskept', added: '2026-12-30', name: 'Results kept till ACCEPT (?resultskept=1)',
+    where: 'Story link + &storycosts=1&resultskept=1: finish a run, close the game on its results',
+    try: 'Open Story again: the same results, ACCEPT and RETRY as before, then settle once.',
+    wrong: 'Another screen first, other numbers, money moved twice, RETRY missing.' },
 ];

@@ -1,0 +1,207 @@
+// pendingcheck.mjs - node test of ?resultskept (story/pendingrun.ts, story/storyrun.ts keepResults /
+// restoreKeptRun / acceptStoryRun, story/store.ts isPendingGone): for every kind of Story run (a
+// highway run, a street race, a challenge race, a championship round, a track day), finished,
+// crashed out and busted: the run closed at its results, the game opened again and ACCEPT pressed
+// gives the SAME save as ACCEPT at once, byte for byte; closing during ACCEPT (before or after its
+// write), two tabs, the save code out and in, and an old code are walked too. Prints the size of a
+// pending record and of a save code with and without one. node tools/pendingcheck.mjs
+const memory = new Map();
+globalThis.localStorage = { getItem: (key) => memory.get(key) ?? null,
+  setItem: (key, value) => memory.set(key, String(value)) };
+for (const name of ['STORY', 'STORYMONEY', 'STORYCOSTS', 'RESULTSKEPT', 'STORYEVENTS', 'STREETRACES',
+  'CHALLENGES', 'TICKETLOG']) process.env[name] ??= '1';
+const S = await import('../src/story/save.ts');
+const Code = await import('../src/story/savecode.ts');
+const Run = await import('../src/story/storyrun.ts');
+const Pending = await import('../src/story/pendingrun.ts');
+const Store = await import('../src/story/store.ts');
+const Events = await import('../src/story/events.ts');
+const EventRun = await import('../src/story/eventrun.ts');
+const Street = await import('../src/story/elusive.ts');
+const Challenge = await import('../src/story/challenge.ts');
+const ChallengeStreet = await import('../src/story/challengestreet.ts');
+const TrackDay = await import('../src/story/trackday.ts');
+const Clock = await import('../src/story/hwclock.ts');
+const { STORE_KEY } = S;
+
+let failed = 0;
+const check = (what, ok, detail = '') => {
+  console.log((ok ? 'ok   ' : 'FAIL ') + what + (detail ? ' - ' + detail : ''));
+  if (!ok) failed++;
+};
+const highway = { isFirst: false, key: 7, expires: 0, name: 'THE MILK RUN', mood: '',
+  finishCode: 'km5', km: 5, road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.5,
+  isNight: false, hour: 11, style: '', pay: 400, rep: 5 };
+
+/** A fresh save, written to the device, with one car. */
+function freshSave(rep = 300, money = 50000) {
+  const save = S.newSave('realish', ['driving']);
+  Object.assign(save, { rep, money, started: true });
+  save.owned.push({ id: 'c1', carId: 'hatch-fwd', condition: 'good',
+    levels: { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 } });
+  Store.setSave(save);
+  return Store.storyStore().save;
+}
+
+// the kinds: the version to run, and how the run goes
+const eventDef = Events.EVENTS.find((each) => each.rivals > 0 && !each.coming && each.venues.length
+  > 1) ?? Events.EVENTS.find((each) => !each.coming);
+const kinds = {
+  'highway run': () => ({ version: highway, place: 0 }),
+  'street race': () => {
+    const save = Store.storyStore().save;
+    const races = Street.racesNow(Date.now(), save, Clock.clockNow());
+    const race = races.find((each) => each.fee <= save.money) ?? races[0];
+    return { version: race, place: 2 };
+  },
+  'challenge': () => {
+    const save = Store.storyStore().save;
+    const def = Challenge.challengesOf('street', 'STREET', 0)[0];
+    return { version: ChallengeStreet.streetChallengeOf(def, save, 12), place: 1 };
+  },
+  'championship round': () => {
+    const save = Store.storyStore().save;
+    const record = EventRun.nextSeasonOf(save, eventDef);
+    return { version: EventRun.eventVersionOf(eventDef, 0, record), place: 3 };
+  },
+  'track day': () => ({ version: TrackDay.trackDayVersionOf('highway', 'TEST'), place: 0 }),
+};
+const endings = [['finish', 'finish'], ['crashout', 'crashout'], ['busted', 'busted']];
+
+/** Runs a kind to its end (results showing): the save, the run, its ledger filled. */
+function runTo(kind, ending, build) {
+  const save = freshSave();
+  const { version, place } = build();
+  Run.beginStoryRun({ carUid: 'c1', version });
+  Run.noteLaunchArgs('highway', 'hatch-fwd', { story: { carUid: 'c1', version }, laps: 3 });
+  Run.noteStoryTime(77.5);
+  Run.noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA 95 MPH', amount: 150, mph: 95 });
+  Run.noteStoryDamage({ engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 });
+  Run.endStoryRunAs(ending, { engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 }, place,
+    [2, 1, 3], 83.2);
+  return save;
+}
+const rows = [{ car: { spec: { num: 7 }, driverName: 'AN OTHER' }, player: true, num: 7,
+  paint: '#ff0000', pos: 2, time: 80.1, penalty: 0, total: 80.1, est: false, dnf: false,
+  best: 40.2, bill: 120 },
+{ car: { spec: { num: 0 }, driverName: 'SOME ONE' }, player: false, num: 12, pos: 1, time: 79.9,
+  penalty: 0, total: 79.9, est: false, dnf: true, best: null, bill: 0 }];
+const flow = { results: rows, t: 90, endT: 88, laps: 3, highway: false, stage: undefined,
+  endWhy: 'finish' };
+
+/** The save on the device as the game reads it back: one canonical text to compare. */
+const canon = () => JSON.stringify(S.sanitise(JSON.parse(onDevice()).save));
+
+/** The store as the device holds it now (a closed game leaves exactly this). */
+const onDevice = () => memory.get(STORE_KEY);
+/** Another game opened on this text: the device and the held copy are read again. */
+function reopen(text) {
+  memory.set(STORE_KEY, text);
+  Store.reloadStore();
+  Run.endStoryRun();
+}
+let sizeNote = '';
+
+for (const [kind, build] of Object.entries(kinds)) {
+  for (const [ending] of endings) {
+    const tag = kind + ' / ' + ending;
+    // A: ACCEPT at once (no pending kept)
+    memory.clear();
+    runTo(kind, ending, build);
+    const settledA = Run.acceptStoryRun();
+    const accepted = canon();
+    // B: closed at the results, opened, ACCEPT
+    memory.clear();
+    runTo(kind, ending, build);
+    const isKept = Run.keepResults('LEVEL', kind === 'track day' ? null : Pending.resultsOf(flow),
+      ending === 'busted' || kind === 'track day');
+    check(tag + ': results kept', isKept && !!Store.storyStore().save.pending);
+    const closed = onDevice();
+    reopen(closed);
+    const back = Run.restoreKeptRun();
+    check(tag + ': a pending run comes back', !!back && back.ended === ending);
+    check(tag + ': RETRY is offered as before', kind === 'track day' || ending === 'busted'
+      ? back.launch === null : back.launch?.levelId === 'highway');
+    const settledB = Run.acceptStoryRun();
+    const settledText = onDevice();
+    const kept = canon();
+    check(tag + ': ACCEPT after the reopen = ACCEPT at once, byte for byte', kept === accepted
+      && JSON.stringify(settledA) === JSON.stringify(settledB));
+    check(tag + ': no pending after ACCEPT', !Store.storyStore().save.pending
+      && !JSON.parse(onDevice()).save.pending);
+    // C: closed during ACCEPT, before the write: the device still holds the results
+    reopen(closed);
+    check(tag + ': closed before the ACCEPT write: results still pending', !!Run.restoreKeptRun());
+    // D: closed after the write: nothing pending any more
+    reopen(settledText);
+    check(tag + ': closed after the ACCEPT write: nothing comes back', Run.restoreKeptRun() === null
+      && canon() === accepted);
+    if (kind === 'street race' && ending === 'finish') {
+      // (the size of a pending record and of a code with it)
+      memory.clear();
+      runTo(kind, ending, build);
+      Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+      const withPending = Store.storyStore().save;
+      const sizePending = JSON.stringify(withPending.pending).length;
+      const plain = { ...withPending };
+      delete plain.pending;
+      sizeNote = 'pending record ' + sizePending + ' chars of JSON; save code '
+        + Code.encodeSave(plain).length + ' chars without it, '
+        + Code.encodeSave(withPending).length + ' with it (limit ' + Code.CODE_MAX + ')';
+    }
+  }
+}
+console.log(sizeNote);
+
+// TWO TABS: both read the same store; the first ACCEPT settles; the second pays nothing
+memory.clear();
+runTo('highway run', 'finish', kinds['highway run']);
+Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+const both = onDevice();
+reopen(both);
+Run.restoreKeptRun();
+const tabA = Run.acceptStoryRun();
+const afterA = onDevice();
+// tab B still holds the old copy in memory: it was loaded from `both`
+const heldB = JSON.parse(both).save;
+memory.set(STORE_KEY, afterA);
+Store.reloadStore();
+const moneyAfterA = Store.storyStore().save.money;
+// (the second tab's copy: its pending is not what the device holds now)
+check('two tabs: the first ACCEPT settles', !!tabA && !Store.storyStore().save.pending);
+check('two tabs: the device no longer holds those results', Store.isPendingGone(heldB.pending.id));
+Store.storyStore().save.pending = heldB.pending;
+Run.restoreKeptRun();
+const tabB = Run.acceptStoryRun();
+check('two tabs: the second ACCEPT pays nothing and reads the device again', tabB === null
+  && Store.storyStore().save.money === moneyAfterA && !Store.storyStore().save.pending);
+
+// SAVE CODE: out while pending carries the record; in settles once; an old code still loads
+memory.clear();
+runTo('street race', 'finish', kinds['street race']);
+Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+const code = Code.encodeSave(Store.storyStore().save, { name: 'TEST', raceNum: 7 });
+const decoded = Code.decodeSave(code);
+check('save code: a pending record goes out and comes back', 'save' in decoded
+  && decoded.save.pending?.id === Store.storyStore().save.pending.id
+  && JSON.stringify(decoded.save.pending.ledger) === JSON.stringify(
+    Store.storyStore().save.pending.ledger));
+const plainCode = Code.encodeSave({ ...Store.storyStore().save, pending: undefined });
+const plainDecoded = Code.decodeSave(plainCode);
+check('save code: a code with no pending record (as every old one) loads, none pending',
+  'save' in plainDecoded && !plainDecoded.save.pending);
+const forged = Code.decodeSave(Code.encodeSave({ ...Store.storyStore().save,
+  pending: { id: 'x', ledger: 5 } }));
+check('save code: a pending record that is not a whole one is dropped', 'save' in forged
+  && !forged.save.pending);
+memory.clear();
+Store.setSave(decoded.save);
+Run.restoreKeptRun();
+const money = Store.storyStore().save.money;
+Run.acceptStoryRun();
+const after = Store.storyStore().save;
+check('save code: the pending run pasted in is settled once', !after.pending
+  && Run.acceptStoryRun() === null && after.money !== money);
+
+console.log(failed ? failed + ' FAILED' : 'all ok');
+process.exit(failed ? 1 : 0);

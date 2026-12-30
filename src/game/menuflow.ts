@@ -23,8 +23,9 @@ import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { eventCardOf } from '../story/eventrun.ts';
 import { homeLevelId, isHomeLevel } from '../story/homes.ts';
-import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
-  storySettlement } from '../story/storyrun.ts';
+import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, keepResults, noteLaunchArgs,
+  settleStoryRun, storyRunNow, storySettlement } from '../story/storyrun.ts';
+import { resultsOf } from '../story/pendingrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
@@ -414,6 +415,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
  */
 export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   endHub();   // (?storyhub: leaving home)
+  noteLaunchArgs(levelId, carId, opts as Record<string, unknown>);
   beginStoryRun(opts.story ?? null);
   shared.mode = 'session';
   game.calm = false;   // (a trophy card's calm never carries into a race)
@@ -558,6 +560,7 @@ function leaveTrackDay(): boolean {
   if (!FIX.storycosts || !run || run.ended || !isTrackDay(run.version)) return false;
   saveTyreWear();
   endStoryRunAs('finish', game.car);
+  keepResults(LEVEL.name, null, true);
   shared.menu!.costs(storyCostsOf()!);
   return true;
 }
@@ -781,6 +784,9 @@ export function stepResults() {
   // (the jingle of the player's place, once, with the results)
   // (it plays when the results table opens, with the cheer stopped)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
+  // (?resultskept: a Story run's results are kept in the save until ACCEPT)
+  keepResults(LEVEL.name, resultsOf(flow as unknown as Parameters<typeof resultsOf>[0]),
+    !!bustedAction(flow).noRestart);
   // (a Story highway run over the line: paid now, once, and the results say so)
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
