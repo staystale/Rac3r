@@ -795,7 +795,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
       + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
   { id: 'raceadvice', added: '2026-12-30', name: 'Advice above START (?raceadvice=1)',
-    where: 'Story link + &clearcards=1&statlimits=1&raceadvice=1: any pre-race card',
-    try: 'Red wrong tyres, red over the limit, gold room to upgrade: clear, short, no nagging?',
+    where: 'Story link + &clearcards=1&raceadvice=1', try: 'Red tyres, red over, gold room: clear?',
     wrong: 'A wrapped line, START, TYRES or UPGRADES hidden, a part named twice.' },
 ];
