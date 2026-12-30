@@ -10,7 +10,7 @@ const jobs = [];
 for (const seed of seedsArg.split(',').map(Number)) for (const name of settingsArg.split(',')) jobs.push({ seed, name });
 const run = ({ seed, name }) => new Promise((resolve) => {
   const env = { ...process.env, ...SETTINGS[name], OPENING: '1', GRID: 'new', DMG: '1', RANKSTOP: '10', UNTIL: 'finish', LIMITS: '10,10,10,10',
-    CARS: 'ordi-arrs4avant,ordi-arrs2avant,estate-4x4,volvoh-850t5r', ROLLS: '1', TRACE: '1' };
+    CARS: 'ordi-arrs4avant,ordi-arrs2avant,estate-4x4,volvoh-850t5r', ROLLS: '1', TRACE: '1', EVT: '1' };
   execFile('node', ['tools/aifieldcheck.mjs', track, 'hatch-rwd', '4', '20', String(seed), lapsArg], { env, maxBuffer: 1e8, timeout: 900000 }, (error, out) => {
     const text = String(out || '');
     const head = /contact ([\d.]+) s in (\d+) events .*PASSES (\d+).*INCIDENTS (\d+) (\{[^}]*\})/.exec(text);
@@ -18,6 +18,10 @@ const run = ({ seed, name }) => new Promise((resolve) => {
     if (!head || !open) return resolve({ track, seed, setting: name, error: String(error).slice(0, 120) });
     const kinds = /PASSKINDS (\{[^}]*\})/.exec(text), inc = JSON.parse(head[5]), exitDist = JSON.parse(open.slice(5)).exitDist;
     const offs = text.split('\n').filter((row) => row.startsWith('TRACE OFF ')).map((row) => JSON.parse(row.slice(10)));
+    // (EVT=1: the incidents by where the quick-line blend stood, and the room kept beside cars)
+    const evts = text.split('\n').filter((row) => row.startsWith('TRACE EVT ')).map((row) => JSON.parse(row.slice(10))).filter((e) => e.lap >= 0);
+    const evt = { total: evts.length, onQuick: evts.filter((e) => e.qw > 0.5).length, justBack: evts.filter((e) => e.qw <= 0.5 && e.qwMax > 0.5).length };
+    const rows = JSON.parse(open.slice(5)).rows, sides = rows.map((row) => row.sideMin).filter((v) => Number.isFinite(v) && v < 90);
     const cars = [];
     for (const row of text.split('\n')) {
       const m = /along ([\d.]+) .*laps (\d+) \[([^\]]*)\]/.exec(row);
@@ -26,7 +30,7 @@ const run = ({ seed, name }) => new Promise((resolve) => {
       cars.push({ rank: rankOf(+m[1]), time: +m[2] >= +lapsArg ? +laps.slice(0, +lapsArg).reduce((a, b) => a + b, 0).toFixed(2) : null });
     }
     resolve({ track, seed, setting: name, openLeave: offs.filter((one) => one.prog < exitDist).length, wholeOff: inc.off, hit: inc.hit, spin: inc.spin,
-      reset: inc.reset, touches: +head[2], passes: +head[3], passKinds: kinds ? JSON.parse(kinds[1]) : null, cars });
+      reset: inc.reset, touches: +head[2], passes: +head[3], passKinds: kinds ? JSON.parse(kinds[1]) : null, evt, sideMin: sides.length ? +(sides.reduce((a, b) => a + b, 0) / sides.length).toFixed(2) : null, cars });
   });
 });
 const pool = async () => { while (jobs.length) { const job = jobs.shift(); console.log(JSON.stringify(await run(job))); } };

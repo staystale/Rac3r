@@ -3,7 +3,8 @@
 // today) and the QUICK line (ai/linkedLine.ts, by rank). Alone on the road it takes the quick
 // line; with a car alongside, within PACK_AHEAD_S ahead or PACK_BEHIND_S behind it keeps to the
 // pack line, which the others on it expect. The blend (0 pack .. 1 quick) moves only on the
-// straights, never in a corner, and not at all from the grid to the exit of corner 2. The speed
+// straights, never in a corner (a fall only well before the next one), and not at all from the
+// grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
 import { debugValue } from '../core/debug.ts';
 import { openingWindow } from './firstcorner.ts';
@@ -16,8 +17,10 @@ import type { AiCar, RacingLine } from './types.ts';
 const PACK_AHEAD_S = 1.5, PACK_BEHIND_S = 0.7, ALONGSIDE_M = 6, ACROSS_M = 5;
 // s of clear road for the clear value to rise 0 to 1, and s for it to fall 1 to 0
 const RISE_S = 1.5, FALL_S = 0.2;
-// the blend's rate toward the clear value, a second: up (a gentle move over) and down
-const BLEND_UP = 0.4, BLEND_DOWN = 1;
+// the blend's rate toward the clear value, a second: up (a gentle move over) and down; it falls
+// only while the next corner is further than the braking distance (speed^2 / 2 DROP_DECEL) +
+// DROP_ROOM_M
+const BLEND_UP = 0.4, BLEND_DROP = 0.3, DROP_DECEL = 6, DROP_ROOM_M = 40;
 // the slowest speed the gaps are counted at, m/s
 const MIN_SPEED = 8;
 
@@ -43,6 +46,27 @@ function isPacked(car: AiCar, speed: number, others: AiCar[]): boolean {
     if (fwd > 0 ? fwd < PACK_AHEAD_S * pace : -fwd < PACK_BEHIND_S * pace) return true;
   }
   return false;
+}
+
+const CORNER_DISTANCE = new WeakMap<RacingLine, Float32Array>();
+
+/**
+ * The metres from each point of a line to the start of the next corner (0 in a corner), made once.
+ * @param line the pack line
+ * @returns metres per point
+ */
+function cornerDistance(line: RacingLine): Float32Array {
+  const known = CORNER_DISTANCE.get(line);
+  if (known) return known;
+  const size = line.n, out = new Float32Array(size);
+  let ahead = 0;
+  for (let step = 2 * size - 1; step >= 0; step--) {
+    const at = step % size;
+    ahead = line.cid[at] >= 0 ? 0 : ahead + line.sp;
+    if (step < size) out[at] = ahead;
+  }
+  CORNER_DISTANCE.set(line, out);
+  return out;
 }
 
 /**
@@ -75,9 +99,12 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
   state.qClear = isPacked(car, speed, others) ? Math.max(0, clear - dt / FALL_S)
     : Math.min(1, clear + dt / RISE_S);
   const blend = state.qw ?? 0;
-  // (only on a straight: the pack line's corner windows are the corners)
+  // (only on a straight: the pack line's corner windows are the corners; a fall to the pack line
+  // only well before the next corner, so a car meets a corner on the line it entered it on)
   if (main.cid[nearIdx] < 0) {
-    const rate = state.qClear > blend ? BLEND_UP : BLEND_DOWN;
+    const falling = state.qClear < blend;
+    const room = cornerDistance(main)[nearIdx] > speed * speed / (2 * DROP_DECEL) + DROP_ROOM_M;
+    const rate = falling ? (room ? BLEND_DROP : 0) : BLEND_UP;
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;
