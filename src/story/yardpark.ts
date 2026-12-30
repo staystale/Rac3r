@@ -28,7 +28,9 @@ export interface Yard { eastX: number; westX: number; rearY: number; rowDeepM: n
   /** (optional) rows of slots round a middle, filled nearest the middle first (parkSpread) */
   spread?: { centreX: number; rows: { tailY: number; x0: number; x1: number }[] };
   /** (optional) yards for the cars this one has no room for, tried in this order (a field) */
-  overflow?: Yard[] }
+  overflow?: Yard[];
+  /** true: once the rows are full no car is put beyond the last (a yard that overflows) */
+  capped?: boolean }
 /** Where a car stands: its middle, m, and its heading, rad. */
 export interface Standing { x: number; y: number; heading: number }
 
@@ -71,6 +73,7 @@ function parkRows(cars: YardCar[], yard: Yard): (Standing | null)[] {
   if (yard.spread) return parkSpread(cars, yard);
   let cursor = yard.eastX, row = 0;
   return cars.map((car) => {
+    if (yard.capped && row >= yard.rows) return null;
     const draw = hash2d(seedOf(car.key));
     const wonky = (index: number): number => (draw(car.uses, index) - 0.5) * 2;
     const calm = yard.calm ?? 1, shift = WONKY_SHIFT_M * calm;

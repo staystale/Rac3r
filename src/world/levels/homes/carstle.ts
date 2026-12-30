@@ -34,7 +34,7 @@ export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6
 
 /** @returns the field's yards for the cars the gravel has no room for (?homegarage) */
 export function fieldYards(): Yard[] {
-  const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM };
+  const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
   return [{ ...field, eastX: -39, westX: -86, rearY: 1, rows: 7, keepOut: [MOAT_KEEP] },
     { ...field, eastX: -51.5, westX: -86, rearY: -27.4, rows: 3, keepOut: [] },
     { ...field, eastX: 68.5, westX: 52, rearY: -18, rows: 4, keepOut: [] }];

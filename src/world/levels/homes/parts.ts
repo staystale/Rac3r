@@ -52,7 +52,7 @@ export function yardOfBays(bays: BayRows, keepOut: KeepOut[] = [], overflow?: Ya
   const yardM = (bays.yardSlots ?? bays.slots) * bays.slotM;
   return { eastX: bays.eastX, westX: bays.eastX - yardM, rearY: bays.rearY,
     rowDeepM: bays.rowDeepM, rows: bays.rows, keepOut, slotM: bays.slotM, calm: 0.4,
-    ...(overflow ? { overflow } : {}) };
+    ...(overflow ? { overflow, capped: true } : {}) };
 }
 
 /**
