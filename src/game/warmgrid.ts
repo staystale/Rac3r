@@ -3,7 +3,8 @@
 // them on the grid as it does any tyre: physics/tyreheat.ts). Yours: the warmer you bought, at the
 // heat it is set to. A rival's: by its rank and the round's seed (story/warmer.ts), at the heat
 // that suits its own tyres. An event that opens at the PRO rank's rep or more gives every car one,
-// yours too. Test mode: the setup's WARMERS row gives every car one. Nothing else is touched.
+// yours too. Test mode: the setup's TYRE WARMER row gives every car one, yours at the heat chosen,
+// a rival's at the heat that suits its tyres. Nothing else is touched.
 import { FIX } from '../core/fixes.ts';
 import { hash2d } from '../core/random.ts';
 import { EVENTS } from '../story/events.ts';
@@ -17,24 +18,24 @@ import type { GameCar } from './state.ts';
 import type { Rank } from '../story/ranks.ts';
 import type { StoryEvent } from '../story/events.ts';
 
-// Test mode's WARMERS row: the page's LAUNCH arms it (shared.warmArm), the launch keeps it for
+// Test mode's TYRE WARMER row: the page's LAUNCH arms it (shared.warmArm), the launch keeps it for
 // its race (shared.warmRace); a later launch from elsewhere does not have it
-let rowIsOn = false;
+let rowHeat: number | undefined;
 
 /**
- * Sets Test mode's WARMERS row.
- * @param isOn true: the race launched from the setup starts every car on a warmer
+ * Sets Test mode's TYRE WARMER row.
+ * @param celsius the heat your tyres start at, C (none: no warmers in the race)
  */
-export const setTestWarmers = (isOn: boolean): void => {
-  rowIsOn = isOn;
+export const setTestWarmer = (celsius: number | undefined): void => {
+  rowHeat = celsius;
 };
 
-/** @returns Test mode's WARMERS row is ON */
-export const testWarmersOn = (): boolean => rowIsOn;
+/** @returns the heat Test mode's TYRE WARMER row is set to, or undefined (OFF) */
+export const testWarmerHeat = (): number | undefined => rowHeat;
 
 /** The LAUNCH of the Test setup was pressed: its race has the row's choice. */
 export const armTestWarmers = (): void => {
-  shared.warmArm = rowIsOn;
+  shared.warmArm = rowHeat;
 };
 
 // the words the ranks have without ?ranklooks (rivallooks.ts RivalType)
@@ -109,11 +110,11 @@ function yourHeat(event: StoryEvent | undefined): number | undefined {
  */
 export function warmTheGrid(): void {
   if (!FIX.tyrewarmer || game.openTrack) return;
-  const testGrid = !!shared.warmRace;
-  shared.warmArm = false;
+  const testHeat = shared.warmRace, testGrid = testHeat !== undefined;
+  shared.warmArm = undefined;
   const run = storyRunNow(), hasGrid = game.ai.length > 0 || !!game.aiDone?.length;
   if (run ? !hasGrid : !testGrid) return;
-  const event = eventNow(), you = run ? yourHeat(event) : suitingHeat(game.car.spec);
+  const event = eventNow(), you = run ? yourHeat(event) : testHeat;
   if (you !== undefined) heatTyres(game.car, you);
   for (const { car } of game.ai) {
     const isWarm = run ? !!event && rivalWarm(event, car._dealIx ?? 0) : testGrid;

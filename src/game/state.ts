@@ -278,8 +278,8 @@ export interface Shared {
   aiTypes?: (RivalLook | null)[] | null;   // ?rivallooks (none: from each driver's skill)
   // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
   fixedSlot?: number | null;
-  // ?tyrewarmer: Test setup's WARMERS ON armed by its LAUNCH, and kept for that launch's race
-  warmArm?: boolean; warmRace?: boolean;
+  // ?tyrewarmer: Test setup's warmer heat (C) armed by its LAUNCH, kept for that launch's race
+  warmArm?: number; warmRace?: number;
   aiLine?: number[] | null;   // each rival's place among the rivals on the grid (null: as dealt)
   trafficDensity: number;
   trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
@@ -313,7 +313,7 @@ export interface Shared {
   testDrive?: boolean;   // ?flogger: a test drive is on: no tyre wear or highway best is kept
   openTrack?: boolean;   // ?opentrack: this session is open track (game/opentrack.ts)
   meterTiles: number; meterTouches: number; meterUploads: number; meterMipmaps: number;
-  warmMs: number; loadMs?: number; nanReports: number;
+  warmMs: number; spriteReadMs?: number; loadMs?: number; nanReports: number;
 }
 
 declare global {

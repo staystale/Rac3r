@@ -1,7 +1,7 @@
 // The AI's shared shapes. Car shapes describe ONLY the fields src/ai/ and src/highwayrace.ts read
 // (types from vehicle.ts / cars.ts); road-level shapes come from JavaScript not converted yet
 // (highway.js).
-import type { Lane } from "../world/types.ts";
+import type { Lane, Surface as GroundSurface } from "../world/types.ts";
 import type { Quirk } from './trafficQuirk.ts';
 import type { Spec, Surface } from "../cars.ts";
 import type { Car, CarTelemetry } from "../vehicle.ts";
@@ -217,6 +217,10 @@ export interface Path<P extends PathPoint = PathPoint> {
   muPlan?: Float64Array;
   // (?wideline) the ground's braking grip over its cornering grip per point (surface longK)
   brakeK?: Float64Array;
+  // the ground's surface at each point as last read, and the bare road's (ai/line.ts regripPath)
+  surfaces?: (GroundSurface | undefined)[];
+  bareSurfaces?: GroundSurface[];
+  wetnessRead?: number;   // the weather's wetness at that reading
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
@@ -408,7 +412,12 @@ export interface CircuitState extends DriveOutState {
   gridLat?: number;   // drive: set with goT, its offset from the line when it set off
   // ?firstcorner (ai/firstcorner.ts): the opening's care and what it reads
   // ?linkedbends (ai/clearLine.ts): the clear value, the blend toward the quick line, the opening
-  qClear?: number; qw?: number; qDone?: boolean; qOpen?: { start: number; exit: number };
+  qClear?: number; qw?: number; qDone?: boolean;
+  qOpen?: { start: number; exit: number };
+  // ?opencare (ai/openCare.ts): its window, the care, backing off, awareness, the touch reaction
+  ocOpen?: { start: number; three: number };
+  ocTouchT?: number; ocSide?: number;
+  ocCare?: number; ocOn?: boolean; ocEnd?: boolean; ocBack?: number; ocAware?: number;
   fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
   fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;

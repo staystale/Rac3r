@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
+    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
+      + 'changing weather (snow, ice, rain)',
+    try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
+    wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
+      + 'steering any differently.' },
   { id: 'backtex', added: '2026-12-30', name: 'No hitch after coming back to the game',
     where: 'Any link: a highway drive, leave the app for a while (the phone may wipe '
       + 'the pictures), come back',
@@ -147,6 +153,16 @@ export const TEST_LIST: TestEntry[] = [
     where: 'AI link + &gaptest=1: a circuit race with a full grid, the start to corner 2',
     try: 'Rivals attack only into a lane with no car in it, and stay behind when there is none.',
     wrong: 'A queue that never passes, rivals stopped on the grid, more cars off the road.' },
+  { id: 'opencare', added: '2026-12-30', name: 'Careful opening, to corner 3 (?opencare=1)',
+    where: 'AI link + &opencare=1: a circuit race with a full grid, the start to corner 3',
+    try: 'Drive the first three corners among 19 rivals: they lift a little in a crowd, leave '
+      + 'room, wait for a real gap, back off a touch, and are quick again when the road clears.',
+    wrong: 'More rivals off the road or spinning than before, a slow procession, no passes.' },
+  { id: 'coldplan', added: '2026-12-30', name: 'Rivals plan for cold tyres (?coldplan=1)',
+    where: 'AI link + &coldplan=1: a circuit race on a cold day (track near 0 to 5 C)',
+    try: 'On the first laps the rivals brake earlier and take corners slower, quicker as the tyres '
+      + 'warm; a warm lap is unchanged.',
+    wrong: 'Rivals crawling on warm tyres, or still sliding off at the first corners.' },
   { id: 'pembank', added: '2026-12-28', name: 'Pembreezy crowd bank off the road (?pembank=1)',
     where: 'Any link + &pembank=1: Pembreezy, the bend at about 400 m of the lap',
     try: 'Drive the lap: the grass bank and its fence beside that bend are back from the road.',

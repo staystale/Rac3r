@@ -148,7 +148,7 @@ function picturesOf(spec: RenderCarSpec, clean: CarSprite): Pictures {
  * @param clean its top sprite, undamaged
  */
 export function prepareBody(clean: CarSprite) {
-  readSoon(clean.c);
+  readSoon(clean.c, 'rollbody');
 }
 
 /** A copy of a picture's pixels to change. */
