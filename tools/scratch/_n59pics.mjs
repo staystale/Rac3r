@@ -77,6 +77,8 @@ const STOCK_CASES = {
   snow: { levels: stock, tyre: 'yk-asport', hour: snowHour },
   all: { levels: lift(maxed, { engine: -2, body: -1, suspension: 1 }), tyre: 'yk-asport',
     hour: rainHour },
+  dry3: { levels: lift(maxed, { engine: -2, body: -1, suspension: 1 }), tyre: 'yk-damp',
+    hour: dryHour },
 };
 const CASES = CARD === 'circuit' ? CIRCUIT_CASES : STOCK_CASES;
 for (const [name, spec] of Object.entries(CASES)) {
