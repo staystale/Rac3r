@@ -110,7 +110,7 @@ function obstaclesOf(scene, home, level) {
   const yard = fillYard(scene, home.cars, LARGEST);
   const rigLen = longestVehicleM();
   const kinds = { 'your cars': yard.placed.map((one) => one.box),
-    'neighbour cars': scene.bays().map((bay) => boxOf(bay.x, bay.y, 2.4, 5, bay.heading
+    'neighbour cars': scene.bays().filter((bay) => bay.carId).map((bay) => boxOf(bay.x, bay.y, 2.4, 5, bay.heading
       + Math.PI / 2)),
     stacks: scene.rack(home.rack).map(([x, y]) => boxOf(x, y, 0.96, 0.96)),
     'props and lamps': [...scene.props(), ...scene.lamps()].map(footprint).filter((box) => box),
