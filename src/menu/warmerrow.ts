@@ -25,7 +25,7 @@ export function addWarmerRow(menu: Menu, panel: HTMLElement): void {
       setTestWarmer(celsius);
       paint();
     });
-    button.style.cssText += ';flex:1;padding:8px 2px;min-width:0';
+    button.style.cssText += ';flex:1;padding:8px 0;min-width:0;text-align:center;font-size:11px';
     return button;
   });
   const paint = (): void => buttons.forEach((button, index) =>
