@@ -356,8 +356,8 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   }
   if (standing) addFact(box, 'STANDING', standing);
   addMoneyRows(box, info);
-  // (?raceadvice=2: the advice is rows at the foot of the car's own box)
-  if (info.advice && FIX.raceadvice === 2) addAdviceFacts(box, info.advice);
+  // (?raceadvice: the advice is rows at the foot of the car's own box)
+  if (info.advice && FIX.raceadvice) addAdviceFacts(box, info.advice);
 }
 
 /**
@@ -485,20 +485,15 @@ function addAdviceFacts(box: HTMLElement, advice: Advice): void {
 }
 
 /**
- * The advice (?raceadvice): a box of the same style as the card's others (=1), or rows at the
- * foot of the car's own box (=2, drawn by addFactsBox). The rest of the card closes up so TYRES
- * and UPGRADES stay in view.
+ * Closes the rest of a card that shows advice (the rows are drawn by addFactsBox) so TYRES and
+ * UPGRADES stay in view.
  * @param panel the pane
  * @param advice the lines
  */
 export function addAdvice(panel: HTMLElement, advice: Advice): void {
-  if (!advice.tyres && !advice.over.parts.length && !advice.room.parts.length) return;
-  if (FIX.raceadvice === 1) {
-    const box = addElement(panel, 'div', '', 'picker');
-    if (isCompactMenu()) box.style.cssText += ';gap:0;padding:2px 8px;margin:0';
-    addAdviceFacts(box, advice);
+  if (advice.tyres || advice.over.parts.length || advice.room.parts.length) {
+    tightenForAdvice(panel);
   }
-  tightenForAdvice(panel);
 }
 
 /**

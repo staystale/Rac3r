@@ -794,7 +794,7 @@ export const FIX = {
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor
   // offers get their own cards after the events card (story/owncards.ts, menu/owncards.ts)
   owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
-  // ?raceadvice=1 (needs ?clearcards; owner 12-30): advice rows: wrong tyres, over the limit, room
-  // to upgrade (menu/raceadvice.ts), in a box of their own; =2: at the foot of the car's box
-  raceadvice: numberAtLoad('clearcards') > 0 ? numberAtLoad('raceadvice') : 0,
+  // ?raceadvice=1 (needs ?clearcards; owner 12-30): rows at the foot of the car's box on every
+  // pre-race card: wrong tyres, over the limit, room to upgrade (menu/raceadvice.ts)
+  raceadvice: atLoad('raceadvice') && numberAtLoad('clearcards') > 0,
 };
