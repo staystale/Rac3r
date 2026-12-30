@@ -169,8 +169,7 @@ export function lamps(): Prop[] {
     lampAt(37.3, 40, [35, 40])];
   // (?homegarage: none where the field's cars stand; two by the garage and its pad)
   return FIX.homegarage ? [...gate, lampAt(51, 45, [51, 42]), lampAt(51.5, 19.5, [51.5, 22]),
-    lampAt(-85.6, 24, [-83, 24]), lampAt(-85.6, 44, [-83, 44]), lampAt(-85.6, -22, [-83, -22]),
-    lampAt(70, -8, [67, -8])]
+    lampAt(-85.6, 24, [-83, 24]), lampAt(-85.6, 44, [-83, 44]), lampAt(-85.6, -22, [-83, -22])]
     : [...gate, lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
 }
 
