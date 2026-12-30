@@ -87,11 +87,15 @@ function lamps(): Prop[] {
     lampAt(12.5, 30, [14.5, 30]), lampAt(27.5, 30, [25.5, 30]), lampAt(-5, -29, [-5, -26])];
 }
 
+// the four corner trees; ?homestreets: set further out, clear of a bus's swing round the loop
+const CORNER_TREES: Point[] = [[-52, -38], [52, -38], [-52, 38], [52, 38]];
+const CORNER_TREES_OUT: Point[] = [[-59, -45], [59, -45], [-60, 45], [60, 45]];
+
 /** @returns the trees: ornamental in the garden, tall on the lane, the edge */
 function trees(): Prop[] {
   const near: Point[] = [[-40, -28], [-40, 28], [-12, 28], [36, -30], [53, 30], [-26, 32],
-    [-52, -38], [52, -38], FIX.homestreets ? [-60, 45] : [-52, 38], [52, 38], [82, 20],
-    [-80, -16], [66, -30], [-66, 30]];
+    ...(FIX.homestreets ? CORNER_TREES_OUT : CORNER_TREES), [82, 20], [-80, -16], [66, -30],
+    [-66, 30]];
   const edge = edgeSpots();
   return treesAt([...near, ...edge], 170, 8);
 }
