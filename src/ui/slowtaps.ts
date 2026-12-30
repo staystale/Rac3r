@@ -10,11 +10,11 @@ const slow: { label: string; ms: number; at: number }[] = [];
 /**
  * Notes a button handler's time, kept when it was slow.
  * @param label the button's HTML label
- * @param ms the handler's time
+ * @param took the handler's time
  */
-export function noteTapTime(label: string, ms: number): void {
-  if (ms < SLOW_MS || slow.length >= KEEP) return;
-  slow.push({ label: label.replace(/<[^>]*>/g, '').trim().slice(0, 40), ms: Math.round(ms),
+export function noteTapTime(label: string, took: number): void {
+  if (took < SLOW_MS || slow.length >= KEEP) return;
+  slow.push({ label: label.replace(/<[^>]*>/g, '').trim().slice(0, 40), ms: Math.round(took),
     at: Math.round(performance.now()) });
 }
 

@@ -276,7 +276,8 @@ export function takePostStats() {
     pressureApi: 'PressureObserver' in globalThis, batteryApi: 'getBattery' in navigator,
     cores: navigator.hardwareConcurrency ?? null, memoryGb: nav.deviceMemory ?? null,
     gpuName: hints.gpuName, pressure: hints.pressure, battery: hints.battery,
-    slowTaps: takeSlowTaps(), events: hints.events.splice(0), longTasks: hints.longTasks, longMs: Math.round(hints.longMs),
+    slowTaps: takeSlowTaps(),
+    events: hints.events.splice(0), longTasks: hints.longTasks, longMs: Math.round(hints.longMs),
   };
   hints.longTasks = hints.longMs = 0;
   return post;
