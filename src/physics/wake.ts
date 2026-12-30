@@ -183,6 +183,27 @@ interface WakeCar {
   trailer?: (WakeCar & { pinFree?: boolean }) | null;
 }
 
+/**
+ * What a wake pass reads of a car again and again, worked out once a step: its speed and the
+ * heading's cosine and sine, and the same for the body that makes its wake (a rig's trailer).
+ */
+interface WakeFacts {
+  speed: number; cos: number; sin: number;
+  last: WakeCar; lastCos: number; lastSin: number;
+}
+
+/**
+ * A car's facts for one wake pass.
+ * @param car the car
+ * @returns its speed, heading cosine and sine, and its wake body's
+ */
+function factsOf(car: WakeCar): WakeFacts {
+  const last = car.trailer && !car.trailer.pinFree ? car.trailer : car;
+  return { speed: Math.hypot(car.vx, car.vy), cos: Math.cos(car.heading),
+    sin: Math.sin(car.heading), last, lastCos: Math.cos(last.heading),
+    lastSin: Math.sin(last.heading) };
+}
+
 // a car that is in nobody's wake (shared: not to be changed)
 const NO_WAKE = { along: 0, across: 0, gap: Infinity };
 
@@ -190,19 +211,22 @@ const NO_WAKE = { along: 0, across: 0, gap: Infinity };
  * Where one car sits in another's wake.
  * @param car the car behind (maybe)
  * @param other the car in front (maybe)
+ * @param carFacts the car's facts (factsOf)
+ * @param otherFacts the other car's facts
  * @returns closeness along the wake (1 at the tail, decaying) and across it (0: not in it),
  *   and the gap ahead, m (as between two REF_LEN cars' middles)
  */
-function inWake(car: WakeCar, other: WakeCar): { along: number; across: number; gap: number } {
-  const speed = Math.hypot(other.vx, other.vy);
+function inWake(car: WakeCar, other: WakeCar, carFacts: WakeFacts, otherFacts: WakeFacts):
+  { along: number; across: number; gap: number } {
+  const speed = otherFacts.speed;
   if (other === car || speed < DRAFT_V) return NO_WAKE;
   // what makes the wake's tail: a rig's trailer while its pin holds
-  const last = other.trailer && !other.trailer.pinFree ? other.trailer : other;
-  const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
+  const last = otherFacts.last;
+  const cosH = carFacts.cos, sinH = carFacts.sin;
   const relX = last.x - car.x, relY = last.y - car.y;
   const gap = relX * cosH + relY * sinH + REF_LEN
     - ((last.spec.len || REF_LEN) + (car.spec.len || REF_LEN)) / 2;
-  const align = Math.cos(last.heading) * cosH + Math.sin(last.heading) * sinH;
+  const align = otherFacts.lastCos * cosH + otherFacts.lastSin * sinH;
   const wid = last.spec.wid || WAKE_WID_REF;
   const len = WAKE_LEN * Math.min(1.6, Math.max(0.6, speed / WAKE_V))
     * Math.sqrt(wid / WAKE_WID_REF);
@@ -224,13 +248,15 @@ const sideAir = (car: WakeCar) => SIDE_AIR[String(car.spec.id || '').split('#')[
  * rear quarter, none past its tail or its middle, fading with the gap between their doors.
  * @param car the car whose tail loses its air
  * @param other the car alongside
+ * @param carFacts the car's facts (factsOf)
+ * @param otherFacts the other car's facts
  * @returns 0..1 (0: not alongside)
  */
-function alongside(car: WakeCar, other: WakeCar): number {
-  const speed = Math.hypot(car.vx, car.vy), cosH = Math.cos(car.heading),
-    sinH = Math.sin(car.heading);
-  if (other === car || speed < DRAFT_V || Math.hypot(other.vx, other.vy) < DRAFT_V
-    || Math.cos(other.heading) * cosH + Math.sin(other.heading) * sinH < 0.9) return 0;
+function alongside(car: WakeCar, other: WakeCar, carFacts: WakeFacts, otherFacts: WakeFacts):
+  number {
+  const speed = carFacts.speed, cosH = carFacts.cos, sinH = carFacts.sin;
+  if (other === car || speed < DRAFT_V || otherFacts.speed < DRAFT_V
+    || otherFacts.cos * cosH + otherFacts.sin * sinH < 0.9) return 0;
   const relX = other.x - car.x, relY = other.y - car.y, half = (car.spec.len || 4.5) / 2,
     // its nose along the car: -1 at the car's tail, 1 at its nose
     nose = (relX * cosH + relY * sinH + (other.spec.len || 4.5) / 2) / half,
@@ -245,11 +271,12 @@ function alongside(car: WakeCar, other: WakeCar): number {
  * The side draft on every racer: more drag on a car with a nose alongside its rear quarter, a
  * little pull for the car alongside it.
  * @param cars the racers
+ * @param facts their facts (factsOf), by place
  */
-function sideDraft(cars: WakeCar[]): void {
+function sideDraft(cars: WakeCar[], facts: WakeFacts[]): void {
   const more = cars.map(() => 0), pull = cars.map(() => 0);
   cars.forEach((car, i) => cars.forEach((other, j) => {
-    const side = alongside(car, other);
+    const side = alongside(car, other, facts[i], facts[j]);
     if (!side) return;
     more[i] = Math.max(more[i], SIDE_DRAG * side * sideAir(car));
     pull[j] = Math.max(pull[j], SIDE_TOW * side * sideAir(other));
@@ -262,11 +289,11 @@ function sideDraft(cars: WakeCar[]): void {
  * @param cars the racers
  */
 export function wakeStep(cars: WakeCar[]): void {
-  const push = cars.map(() => 0);
-  cars.forEach((car) => {
+  const push = cars.map(() => 0), facts = cars.map(factsOf);
+  cars.forEach((car, i) => {
     let cut = 0, dirty = 0;
-    if (Math.hypot(car.vx, car.vy) >= DRAFT_V) cars.forEach((other, j) => {
-      const wake = inWake(car, other);
+    if (facts[i].speed >= DRAFT_V) cars.forEach((other, j) => {
+      const wake = inWake(car, other, facts[i], facts[j]);
       if (!wake.along) return;
       cut = Math.max(cut, DRAFT_MAX * wake.along * (0.5 + 0.5 * wake.across));
       dirty = Math.max(dirty, DIRTY_MAX * wake.along * wake.across);
@@ -279,5 +306,5 @@ export function wakeStep(cars: WakeCar[]): void {
     car.wakeDown = 1 - dirty;
   });
   cars.forEach((car, i) => { car.dragMul = (car.dragMul ?? 1) * (1 - push[i]); });
-  sideDraft(cars);
+  sideDraft(cars, facts);
 }
