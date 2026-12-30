@@ -40,7 +40,7 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
   page.setDefaultTimeout(120000);
   await page.goto('/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1&homebuy=1'
     .replace('/?', `${server.url}/?`) + '&carstle=1&homegarage=1&owncards=1&menu=1&loadscreen=0'
-    + '&night=0&flylive=1&flyfields=1&noaudio=1&guide=0');
+    + '&night=0&flylive=1&flyfields=1&noaudio=1&guide=0' + (process.env.EXTRA || ''));
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   const began = Date.now();
@@ -49,7 +49,21 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   const appearedMs = Date.now() - began;
-  await page.waitForTimeout(4000);
+  // (the opening: every frame's cost from the moment the hub is up, the longest one too)
+  const opening = await page.evaluate(() => new Promise((done) => {
+    const renderer = window.__game.renderer, real = renderer.frame, spent = [];
+    renderer.frame = (...args) => {
+      const start = performance.now();
+      const out = real.apply(renderer, args);
+      spent.push(performance.now() - start);
+      return out;
+    };
+    setTimeout(() => {
+      renderer.frame = real;
+      done(spent);
+    }, 8000);
+  }));
+  await page.waitForTimeout(6000);
   const times = await page.evaluate(() => new Promise((done) => {
     const renderer = window.__game.renderer, real = renderer.frame, spent = [];
     renderer.frame = (...args) => {
@@ -72,16 +86,16 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
   const sorted = [...times].sort((a, b) => a - b);
   const mean = times.reduce((a, b) => a + b, 0) / times.length;
   (results[count] ||= []).push({ mean, p95: sorted[Math.floor(sorted.length * 0.95)],
-    appearedMs, ...memory });
+    appearedMs, longest: Math.max(...opening), ...memory });
   console.log(`round ${round + 1} cars=${count} parked=${memory.parked} frames=${times.length} `
-    + `mean=${mean.toFixed(2)} p95=${results[count].at(-1).p95.toFixed(2)} appeared=${appearedMs} ms `
+    + `longest-in-opening=${Math.max(...opening).toFixed(1)} mean=${mean.toFixed(2)} p95=${results[count].at(-1).p95.toFixed(2)} appeared=${appearedMs} ms `
     + `heap=${memory.heapMb} MB canvases=${memory.canvases} (${memory.canvasMb} MB)`);
   await context.close();
 }
 for (const count of COUNTS) {
   const runs = results[count], avg = (key) => runs.reduce((a, b) => a + b[key], 0) / runs.length;
   console.log(`SUMMARY cars=${count}: mean ${avg('mean').toFixed(2)} ms, p95 ${avg('p95').toFixed(2)} ms,`
-    + ` appears ${avg('appearedMs').toFixed(0)} ms, heap ${avg('heapMb').toFixed(1)} MB,`
+    + ` longest frame in the opening ${avg('longest').toFixed(1)} ms, appears ${avg('appearedMs').toFixed(0)} ms, heap ${avg('heapMb').toFixed(1)} MB,`
     + ` canvases ${avg('canvases').toFixed(0)} = ${avg('canvasMb').toFixed(1)} MB`);
 }
 await browser.close();

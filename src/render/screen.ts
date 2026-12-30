@@ -14,6 +14,9 @@ import { LEVEL } from "../world/state.ts";
 import type { RenderCar, RenderGame, RenderMarks, View } from "./types.ts";
 import type { Crossing } from "../world/types.ts";
 import { addLayerMs, statNow } from "../ui/gpustat.ts";
+import { FIX } from '../core/fixes.ts';
+import { DAYLIGHT } from '../world/daylight.ts';
+import type { HomeParked, ParkedBake } from './parkedbake.ts';
 
 /** What the screen passes read from the renderer (render.ts RenderCtx has all of it). */
 export interface ScreenCtx {
@@ -30,6 +33,9 @@ export interface ScreenCtx {
   toScreenY: (worldY: number) => number;
   drawPixelCar: (car: RenderCar) => void;
   paintCarPicture: (car: RenderCar, enlarge: number) => CarPicture;
+  releaseCarPicture: (car: RenderCar) => void;
+  // ?homegarage: the cars standing at your home, painted once onto one layer (render/parkedbake.ts)
+  parkedBake: ParkedBake;
   drawProps: (overhead?: boolean) => void;
   drawCrossingGround: (kind: 'bridge' | 'tunnel') => void;
   drawMarks: (marks: RenderMarks) => void;
@@ -128,7 +134,9 @@ export function drawSharpCarLayers(ctx: ScreenCtx, game: RenderGame, lock: Scree
   if (game.ghostCar && !ctx.skip('car') && isNearView(ctx, game.ghostCar)) {
     drawGhostCar(ctx, game.ghostCar, sharp);
   }
+  const standing = bakedParkedCars(ctx, game, sharp);
   forEachDrawnCar(ctx, game, (car) => {
+    if (standing.has(car)) return;
     const way = crossingOf(car);
     if (!way) drawSharpCar(ctx, car, sharp);
     else if (way.kind === 'tunnel') {
@@ -162,6 +170,26 @@ export function drawSharpCarLayers(ctx: ScreenCtx, game: RenderGame, lock: Scree
     if (way && way.kind === 'bridge') drawSharpCar(ctx, car, sharp);
   });
   mainCtx.restore();
+}
+
+/**
+ * ?homegarage: the cars standing at your home that the parked-cars layer holds (drawn by one blit
+ * now, not again).
+ * @param ctx the renderer context
+ * @param game the game to draw
+ * @param sharp the frame's sharp-car scale
+ * @returns the cars to leave out of the live pass (none when the layer is not in use)
+ */
+function bakedParkedCars(ctx: ScreenCtx, game: RenderGame, sharp: SharpScale): Set<RenderCar> {
+  const none = new Set<RenderCar>();
+  if (!FIX.homegarage || LEVEL.crossings || ctx.skip('traffic') || ctx.skip('car')
+    || ctx.skip('parkedbake')) return none;
+  const rows = (game.traffic as { parked?: HomeParked[] } | undefined)?.parked;
+  // (what a car's picture is made of: the view and the light)
+  const key = [ctx.canvas.width, ctx.canvas.height, ctx.view.dpr, ctx.state.blockPx, ctx.PPMz(),
+    ctx.toScreenX(0), ctx.toScreenY(0), sharp.subX, sharp.subY, sharp.enlarge,
+    DAYLIGHT.darkness > 0].join('|');
+  return ctx.parkedBake.frame(ctx, sharp, rows, key);
 }
 
 /**
@@ -218,7 +246,7 @@ function sharpScale(ctx: ScreenCtx, lock: ScreenLock): SharpScale {
  * @param car the car
  * @param sharp the frame's sharp-car scale
  */
-function drawSharpCar(ctx: ScreenCtx, car: RenderCar, sharp: SharpScale) {
+export function drawSharpCar(ctx: ScreenCtx, car: RenderCar, sharp: SharpScale) {
   const { mainCtx } = ctx, picture = ctx.paintCarPicture(car, sharp.enlarge);
   mainCtx.setTransform(1, 0, 0, 1, 0, 0);
   mainCtx.translate(ctx.toScreenX(car.x) * sharp.devPerCss + sharp.subX,

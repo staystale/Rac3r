@@ -23,6 +23,9 @@ import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
 import { createCarDamage } from "./render/cardamage.ts";
 import { createCars } from "./render/cars.ts";
+import { createParkedBake } from './render/parkedbake.ts';
+import type { ParkedBake } from './render/parkedbake.ts';
+import { drawSharpCar } from './render/screen.ts';
 import { createParticles } from "./render/particles.ts";
 import { createRoad } from "./render/road.ts";
 import { createGround } from "./render/ground.ts";
@@ -114,6 +117,7 @@ type RenderCtx = {
   drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
     => void;
   drawNight: (game: RenderGame, lock: ViewLock) => void;   // ?night= (render/light.ts)
+  parkedBake: ParkedBake;   // ?homegarage: the cars standing at your home in one picture
   // the still night lights painted into a fly-in picture (render/light.ts)
   paintStillNight: PaintStill;
   // the fly-in's still layers as two pictures (render/flylayers.ts)
@@ -739,7 +743,8 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     groundPatches: [], toScreenX, toScreenY, noShade: settings.noShade, maxDpr: settings.maxDpr,
     gpuCamera: { x: 0, y: 0, devPerMetre: 1, screenX: 0, screenY: 0 },
     ...ground, ...road, ...particles, ...cars, ...props, ...objects, ...camera, ...tiles,
-    drawNight: night.draw, paintStillNight: night.paintStill };
+    drawNight: night.draw, paintStillNight: night.paintStill,
+    parkedBake: createParkedBake(drawSharpCar) };
   const { camState, tileState } = Object.assign(ctx, { flyLayers: createFlyLayers(ctx) });
   return {
     // the HUD draws on the full-resolution screen, even in pixel mode
