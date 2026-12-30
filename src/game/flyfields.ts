@@ -55,6 +55,8 @@ const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 
 // ?flyworld: a frame this long is not made smooth by a thin slice: the ground is painted faster
 // (the mean of the last frames, each taken in by a share: one long frame is not a slow device)
 const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 40, FRAME_TAKE = 0.15;
+// ?flyworld: ms of work between two frames while the climb waits for its ground (after the tap)
+const READY_SLICE_MS = 20;
 const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
@@ -611,8 +613,7 @@ function pump(one: Trip): void {
   const began = performance.now();
   // (over the level come to the ground is painted already: thin slices do)
   const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > SLOW_FRAME_MS;
-  // (the climb waits for its ground: a longer slice shortens the wait after the tap)
-  const thin = FIX.flyworld && one.phase === 'ready' ? COVER_SLICE_MS : LIVE_SLICE_MS;
+  const thin = FIX.flyworld && one.phase === 'ready' ? READY_SLICE_MS : LIVE_SLICE_MS;
   const live = isSlow ? SLOW_SLICE_MS : thin;
   const until = began + (isLive(one) || one.lead ? live : COVER_SLICE_MS);
   let isMore = work(one);

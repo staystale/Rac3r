@@ -17,7 +17,9 @@ for (const dir of process.argv.slice(2)) for (const name of readdirSync(dir)) {
   const phases = {};
   for (const { ms, phase } of gaps) if (ms > 34) phases[phase] = (phases[phase] ?? 0) + 1;
   const tapped = rows.filter((row) => row.phase === 'ready');
-  list[side].push({ ready: tapped.length ? flown[0].t - tapped[0].t : 0, s: (flown.at(-1).t - flown[0].t) / 1000, 25: over(25), 34: over(34),
+  list[side].push({ held: rows.filter((row, index) => index && rows[index - 1].phase === 'ready'
+      && row.t - rows[index - 1].t > 34).length,
+    ready: tapped.length ? flown[0].t - tapped[0].t : 0, s: (flown.at(-1).t - flown[0].t) / 1000, 25: over(25), 34: over(34),
     50: over(51), longest, stats, phases, broken: stats.dropped });
   flights.set(key, list);
 }
@@ -34,7 +36,7 @@ for (const [key, sides] of [...flights].sort()) {
     } | longest ${of(({ longest }) => `${longest.ms.toFixed(0)} ${longest.phase}`).join(', ')}`);
     console.log(`      over 34 by phase ${of(({ phases }) => JSON.stringify(phases)
       .replace(/[{}"]/g, '')).join(' / ')}; dropped ${one(of((run) => run.broken))}; ms from tap to climb ${
-      one(of((run) => run.ready))}; waits ${one(of(({ stats }) => stats.waits))}, fields slowed ${
+      one(of((run) => run.ready))} (over 34 in it ${of((run) => run.held).join('/')}); waits ${one(of(({ stats }) => stats.waits))}, fields slowed ${
       one(of(({ stats }) => stats.slowed))}; sheets the menu made ${
       one(of(({ stats }) => stats.ahead ?? 0))}; machine ${one(of(({ stats }) => stats.load ?? 0))
     }`);
