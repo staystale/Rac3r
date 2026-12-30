@@ -156,7 +156,7 @@ export function captionOf(home: Home, raceNumber: number): string {
  * @returns the words
  */
 export const holdsText = (home: Home): string => 'HOLDS ' + home.cars + ' CARS · ' + home.rack
-  + ' TYRE SETS';
+  + ' TYRE SETS' + (home.id === CARSTLE.id ? ' · CUSTOM TRACK' : '');
 
 /**
  * Whether the home being shown is the one you own (a VIEW of another home is not yours: its

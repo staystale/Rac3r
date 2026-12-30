@@ -24,7 +24,14 @@ const closeAll = async (code) => {
 setTimeout(() => { console.log('HARD END: time limit'); closeAll(3); },
   (Number(process.env.HARD_S) || 1500) * 1000);
 for (const kind of ['uncaughtException', 'unhandledRejection']) {
-  process.on(kind, (err) => { console.log('FAILED', String(err).slice(0, 400)); closeAll(2); });
+  process.on(kind, async (err) => {
+    console.log('FAILED', String(err).slice(0, 400));
+    const page = browser.contexts().at(-1)?.pages()[0];
+    await page?.screenshot({ path: '../_homebalance.png' }).catch(() => {});
+    console.log(await page?.evaluate(() => [window.__game?.level?.id,
+      document.querySelector('#menu')?.innerText.slice(0, 300)].join(' / ')).catch(() => ''));
+    closeAll(2);
+  });
 }
 
 /** In the page: a level meter through the phone's ear on every way to the speakers. */
@@ -80,15 +87,21 @@ async function openHome(id, carId) {
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => console.log('PAGE ERROR', id, String(err).slice(0, 200)));
   const shown = id === 'caravan' ? '' : `&homeshow=${id}`;
-  await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&homepass=1&homesounds=1&night=0${shown}`);
+  await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&menu=1&homepass=1&homesounds=1&night=0${shown}`);
+  const at = (step) => console.log('at', id, carId, step);
+  at('page open');
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  at('game');
   await page.mouse.click(220, 373);
   await page.waitForTimeout(1500);
   await page.locator('#menu button', { hasText: /^STORY/ }).first().click();
+  at('story tapped');
   const levelId = id === 'caravan' ? 'storyhub' : 'storyhub-' + id;
   await page.waitForFunction(`window.__game.level && window.__game.level.id === '${levelId}' `
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
-  await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
+  at('home');
+  await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase')
+    .catch(() => console.log('the fly never ended'));
   await page.evaluate(() => {
     const audio = window.__game.audio, ask = audio.homeSounds;
     window.__quiet = false;
