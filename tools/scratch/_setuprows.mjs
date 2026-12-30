@@ -12,7 +12,7 @@ if (await page.locator('button.tapbtn').count()) {
   await page.locator('button.tapbtn').first().click({ force: true, noWaitAfter: true });
 }
 await page.waitForTimeout(3000);
-for (const words of ['TEST MODE', 'CIRCUITS', 'THRUSTON', 'VS AI']) {
+for (const words of ['TEST MODE', 'CIRCUITS', 'CASTLE KUM', 'VS AI']) {
   const isHit = await page.evaluate((text) => {
     const hit = [...document.querySelectorAll('button')].find((button) => button.offsetParent
       && button.textContent.toUpperCase().includes(text));
