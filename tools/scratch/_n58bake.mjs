@@ -4,7 +4,7 @@
 // (menu hidden) and compared pixel by pixel, then one car is moved in each and they are compared
 // again (the car must leave the layer in the same frame: no double, no gap).
 // node tools/scratch/_n58bake.mjs <out dir> <home id> <cars> [night] ; env SIZE=440x746 SETTLE=15
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { decodePng } from '../lib/png.mjs';
 import { ROSTER } from '../../src/cars.ts';
@@ -56,7 +56,7 @@ async function open(extra) {
 
 /** Compares two pictures: pixels that differ at all, by more than 2, and the biggest step. */
 function compare(one, two) {
-  const first = decodePng(one), second = decodePng(two);
+  const first = decodePng(readFileSync(one)), second = decodePng(readFileSync(two));
   let any = 0, big = 0, most = 0;
   for (let i = 0; i < first.rgba.length; i += 4) {
     const step = Math.max(Math.abs(first.rgba[i] - second.rgba[i]),
