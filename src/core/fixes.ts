@@ -11,8 +11,7 @@ export const FIX = {
   // ?evenpace=1 (owner 12-28, highway judder): a phone that cannot hold 60 shows 19-21 ms a
   // frame, off the refresh grid; the game clock follows the real frame time (game/pacing.ts)
   evenpace: atLoad('evenpace'),
-  // ?wheelcache=1 (owner 12-28, less repeat work): the ground under a wheel asks only the zones
-  // near it (world/zones.ts), the same answer as asking them all
+  // ?wheelcache=1 (owner 12-28): the ground under a wheel asks only the zones near it (zones.ts)
   wheelcache: atLoad('wheelcache'),
   // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
   // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
@@ -27,8 +26,8 @@ export const FIX = {
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark (Melbourne) at 1/2 length (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
-  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy, rivals and top events have them
-  // (story/warmer.ts, game/warmgrid.ts); off, tyres start at the air's temperature as before
+  // ?tyrewarmer=1 (owner 12-28): a tyre warmer to buy; rivals and top events have them
+  // (story/warmer.ts, game/warmgrid.ts)
   tyrewarmer: atLoad('tyrewarmer'),
   // ?interlagos=1: Interlagoon, the Interlagos GP circuit (Sao Paulo) at 1/2 of real length
   // (4.309 km): Senna S down to the Juncao, hilly; with the F1 circuits (interlagos-venue.ts)
@@ -525,8 +524,7 @@ export const FIX = {
   // ?homebuy=1 (needs ?storyhub=1): the HOMES page shows each home, VIEW looks at its scene and BUY
   // moves you in (save.home); off, the HOMES page does nothing and you stay in the caravan
   homebuy: atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
-  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road (the game's
-  // own roaming traffic, ai/trafficRoam.ts, one car on the home's road; fewer at night); off, none
+  // ?homepass=1 (needs ?storyhub=1): cars, now and then police, pass your home; off, none
   homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
   // ?houseplate=1 (needs ?homebuy=1): a small number plate beside each home's door (not the
   // mansion's or the Carstle's), your race number in the cars' own digits
@@ -623,12 +621,11 @@ export const FIX = {
   // orange bar is hidden; the start cards point at it once; off, as is (missions/testprogress.ts)
   testprogress: atLoad('testprogress'),
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
-  // never opened (and "2 NEW" on its type's row, NEW on EVENTS), and one card back at the
-  // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
-  // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts)
+  // never opened ("2 NEW" on its type's row, NEW on EVENTS), and one card back at the home that
+  // says what has unlocked since, with confetti (story/newevents.ts, menu/unlockcard.ts)
   newevents: atLoad('storyevents') && atLoad('newevents'),
-  // ?mixrounds=1 (needs ?earlyevents and what it needs; owner 12-27): no championship runs the same
-  // race every round: other tracks, or on grass short heats and a longer final (story/mixrounds.ts)
+  // ?mixrounds=1 (needs ?earlyevents and what it needs; owner 12-27): no championship runs one
+  // race every round: other tracks, or on grass short heats and a longer final (mixrounds.ts)
   mixrounds: atLoad('mixrounds') && atLoad('earlyevents') && atLoad('moreevents')
     && atLoad('storyevents') && atLoad('morecircuits'),
   // ?ranks=1 (owner 12-27): your rank, by rep, beside the REP on the home strip (story/ranks.ts)
@@ -640,19 +637,16 @@ export const FIX = {
   // ?chaltalk=1 (needs ?challenges): challenges spread through each list, the challenger talks
   chaltalk: atLoad('chaltalk') && atLoad('challenges'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
-  // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
-  // of story/events.ts lapsOf
+  // (1-10) instead of the laps of story/events.ts lapsOf; 0 or off: lapsOf
   evlaps: numberAtLoad('evlaps'),
   // ?morecircuits=1 (needs ?storyevents=1; owner 12-25, docs/specs/circuit-championships.md): ten
-  // more road-car circuit championships for the lower end and five up the ladder (rep 300 to 800,
-  // greyed until then: small grids, rougher and faster drivers whose mix is dealt without
-  // ?eventmix, rounds of about eight minutes); story/circuitrows.ts holds the rows
+  // more road-car circuit championships low down and five up the ladder (rep 300 to 800, greyed
+  // until then; small grids, rounds of about eight minutes; story/circuitrows.ts)
   morecircuits: atLoad('morecircuits') && atLoad('storyevents'),
-  // ?moreevents=1 (needs ?storyevents=1 and ?morecircuits=1; owner 12-26, docs/specs/
-  // more-events.md): 24 more Story events (stock cars on tarmac ovals, grass track, rallies,
-  // rallycross, hill climbs, circuit racing) and bigger grids on seven events; a model may repeat
-  // on a grid when the cars differ in colour and number; an event whose track is switched off is
-  // left out (story/moreevents.ts)
+  // ?moreevents=1 (needs ?storyevents and ?morecircuits; owner 12-26, docs/specs/more-events.md):
+  // 24 more Story events (ovals, grass track, rallies, rallycross, hill climbs, circuits) and
+  // bigger grids on seven; a model may repeat on a grid in another colour and number; an event
+  // whose track is off is left out (story/moreevents.ts)
   moreevents: atLoad('moreevents') && atLoad('storyevents') && atLoad('morecircuits'),
   // ?eventlimit=1 (needs ?storyevents=1; owner 12-24: "a level or two above the rivals"):
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
@@ -677,10 +671,11 @@ export const FIX = {
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
-  // ?ownlimits=1 (needs ?statlimits; owner 12-29 "faster cars limited more, slower cars less,
-  // subtle"): each car has its own four limits in an event, the levels that bring it to the middle
-  // car's figure and no further, the same for you and a rival in that car (story/ownlimits.ts)
+  // ?ownlimits=1 (needs ?statlimits; owner 12-29): each car its own four limits in an event, the
+  // levels that bring it to the middle car's figure, the same for you and a rival (ownlimits.ts)
   ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
+  // ?classfit=1 (owner 12-29): 12 road cars move to the class their pace fits (carclass.ts)
+  classfit: atLoad('classfit'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),
@@ -794,7 +789,12 @@ export const FIX = {
   firstcorner: atLoad('firstcorner') && atLoad('careerramp'),
   // ?testlimits=1: the Test setup's CLASS and LIMITS rows under VS AI (menu/limitrow.ts)
   testlimits: atLoad('testlimits'),
-  // ?racksbycars=1 (owner 12-29): the flat's and semi's tyre stacks stand by the parked cars
-  // (homes/flat.ts, semi.ts), the cage gone; off, as before
+  // ?racksbycars=1: the flat's and semi's tyre stacks stand by the parked cars, the cage gone
   racksbycars: atLoad('racksbycars'),
+  // ?homesounds=1 (needs ?storyhub=1): each Story home's ambient sound (audiohomes.ts); off, none
+  homesounds: atLoad('homesounds') && atLoad('storyhub') && atLoad('story'),
+  // ?owncards=1 (needs ?newevents; the home card ?homebuy, the sponsor card ?deals; owner 12-29):
+  // a new home and new sponsor offers each get their own card after the events card
+  // (story/owncards.ts, menu/owncards.ts); off, as before
+  owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
 };

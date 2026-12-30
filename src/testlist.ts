@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'backtex', added: '2026-12-30', name: 'No hitch after coming back to the game',
+    where: 'Any link: a highway drive, leave the app for a while (the phone may wipe '
+      + 'the pictures), come back',
+    try: 'Drive on the highway for a minute after the return (RESUME from the pause).',
+    wrong: 'A single long frame while driving after the return, a blank or wrong ground, '
+      + 'a loading screen that hangs.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
     where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
       + 'race, and MAIN MENU from home',
@@ -21,6 +27,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'moment they come on: the land should keep one even pace, no step back or forward.',
     wrong: 'A step or hitch in the land at either moment, a longer trip, a gap or a line in the '
       + 'fields, a page error, anything different without the switch.' },
+  { id: 'owncards', added: '2026-12-29',
+    name: 'A new home and new offers have own cards (?owncards=1)',
+    where: 'Story link + the newevents, homebuy and deals switches + &owncards=1: earn the rep for '
+      + 'a home, or wait for a sponsor offer, then come home from a race',
+    try: 'After the events card (LATER) a NEW HOME card shows its name, PRICE, DEPOSIT, CARS and '
+      + 'TYRE SETS; then a SPONSOR OFFER card. SHOW ME opens the home or the offer; LATER closes. '
+      + 'Each is told once; the ribbon under MORE stays until you open the offer.',
+    wrong: 'The home still a line on the events card, a card told twice, a card over a race or '
+      + 'results, a clipped word, a button under 44 px, anything different without the switch.' },
   { id: 'flywarm', added: '2026-12-29', name: 'A smoother fly-in join and landing (?flywarm=1)',
     where: 'Test link + the flyjoin switches + &flywarm=1 (&report=1): STORY from the menu race',
     try: 'The same fly as before. Watch the moment the live game takes over from the fields (about '
@@ -79,6 +94,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'lines; the parts shop shows the cut; a reload keeps it. An end is told once.',
     wrong: 'Two deals of one kind, money paid twice, a part that sells for more than it cost, a '
       + 'sticker over a race number, anything about sponsors on screen while driving.' },
+  { id: 'homesounds', added: '2026-12-29', name: 'Home sounds (?homesounds=1)',
+    where: 'Story link + &storyhub=1&homebuy=1&homepass=1&homesounds=1: your home on STORY',
+    try: 'Once the home is on screen a quiet ambient sound fades in (wind, birds, the street; by '
+      + 'night crickets, an owl, at the castle ghost wind), cars and the police pass with their '
+      + 'own engine and siren, the garage and tyre rack duck it, leaving fades it out.',
+    wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or '
+      + 'doubled'
+      + 'sound after the app was in the background, a bark or call that repeats, voices you can '
+      + 'understand, birdsong early on, a played car clip instead of the real car.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '

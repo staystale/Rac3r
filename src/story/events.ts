@@ -6,7 +6,8 @@
 // node tests it (tools/storyeventscheck.mjs).
 import { FIX } from '../core/fixes.ts';
 import { isManner } from './packstyle.ts';
-import { CAR_CLASSES, classLabel, meetsSeriesSpec, racingClassOf } from '../carclass.ts';
+import { CAR_CLASSES, classBeforeFit, classLabel, meetsSeriesSpec, racingClassOf }
+  from '../carclass.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
@@ -257,6 +258,8 @@ export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): 
 export function fitsBracket(event: StoryEvent, carId: string, levels: CarLevels): boolean {
   const own = racingClassOf(carId, levels);
   if (own && event.bands.includes(bandKeyOf(own))) return true;
+  const old = isBeforeFit(event) ? classBeforeFit(carId) : undefined;
+  if (old && event.bands.includes(bandKeyOf(old))) return true;
   return !!event.roadCars && bandClassesOf(event).some((each) =>
     meetsSeriesSpec(carId, levels, each));
 }
@@ -353,18 +356,31 @@ function limitAs(event: StoryEvent, isFour: boolean): EventLimit | null {
 let isOldSeason: (event: StoryEvent) => boolean = () => false;
 // whether it was entered before ?ownlimits
 let isBeforeOwn: (event: StoryEvent) => boolean = () => false;
+// whether it was entered before ?classfit
+let isBeforeFitFn: (event: StoryEvent) => boolean = () => false;
 
 /**
  * Sets how to tell a season that was entered before ?statlimits (story/eventrun.ts): the player
  * finishes it under the limits it was entered with; the next season has the new ones.
  * @param isOld tells it for an event
  * @param isBefore tells it for an event of a season entered before ?ownlimits
+ * @param isBeforeFit tells it for an event of a season entered before ?classfit
  */
 export function followOldSeasons(isOld: (event: StoryEvent) => boolean,
-  isBefore: (event: StoryEvent) => boolean = () => false): void {
+  isBefore: (event: StoryEvent) => boolean = () => false,
+  isBeforeFit: (event: StoryEvent) => boolean = () => false): void {
   isOldSeason = isOld;
   isBeforeOwn = isBefore;
+  isBeforeFitFn = isBeforeFit;
 }
+
+/**
+ * Whether the season under way of an event was entered before ?classfit: its car is still taken in
+ * the class it was in.
+ * @param event the event
+ * @returns true when it was
+ */
+export const isBeforeFit = (event: StoryEvent): boolean => FIX.classfit && isBeforeFitFn(event);
 
 /**
  * The limits on the player's car now: the event's, or while a season entered before ?statlimits is
@@ -376,6 +392,15 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
   FIX.statlimits && !isOldSeason(event));
 
 /**
+ * Whether a folk race (a field of upgraded road cars) limits SUSPENSION and DRIVETRAIN (?ownlimits;
+ * not in a season entered before it). Its level rule stays none (specOf), so rivals are not pinned.
+ * @param event the event
+ * @returns true when it does
+ */
+export const isFolkLimited = (event: StoryEvent): boolean => FIX.ownlimits && !!event.roadCars
+  && event.rivals > 0 && !isOldSeason(event) && !isBeforeOwn(event);
+
+/**
  * The limits on one car now (?ownlimits: its own, by its pace; a season entered before them keeps
  * the event's): what the player's car and a rival in the same car may be built up to.
  * @param event the event
@@ -383,6 +408,14 @@ export const playerLimitOf = (event: StoryEvent): EventLimit | null => limitAs(e
  * @returns the limits, or null for an event with no such rule
  */
 export function carLimitOf(event: StoryEvent, carId: string): EventLimit | null {
+  if (isFolkLimited(event)) {
+    // (a folk race limits SUSPENSION and DRIVETRAIN as its rivals are held; ENGINE and BODY stay
+    // with the class. A car's own stock levels are never over: it is never shut out as it came)
+    const stock = stockLevels(roadIdOf(carId)), tops = classTops(poolOf(event), event.rep);
+    return { engine: STAT_LEVEL_MAX, body: STAT_LEVEL_MAX,
+      suspension: Math.max(tops.suspension, stock?.suspension ?? 0),
+      drivetrain: Math.max(tops.drivetrain, stock?.drivetrain ?? 0) };
+  }
   const shared = playerLimitOf(event);
   const isOwn = FIX.ownlimits && !isOldSeason(event) && !isBeforeOwn(event);
   return shared && isOwn ? ownLimitOf(event, carId) ?? shared : shared;

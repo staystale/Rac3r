@@ -37,7 +37,8 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${srv.url}/?pc=1&${query}`);
-  await page.waitForFunction('window.__game', null, { timeout: 60000 });
+  // (every switch at once on a busy machine: the page alone took over a minute)
+  await page.waitForFunction('window.__game', null, { timeout: 240000 });
   rows = await page.evaluate(async ({ only }) => {
     const cars = await import('/src/cars.ts'), lv = await import('/src/carlevels.ts'),
       ul = await import('/src/upgradelooks.ts');

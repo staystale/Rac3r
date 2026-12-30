@@ -11,7 +11,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readWav, SAMPLE_RATE } from './lib/dsp.mjs';
 
-const ROOT = fileURLToPath(new URL('../assets/sound/', import.meta.url));
+// SOUNDCLICKS_ROOT: another folder of WAVs (the home sounds cut folder, before they are added)
+const DEFAULT_ROOT = fileURLToPath(new URL('../assets/sound/', import.meta.url));
+const ROOT = (process.env.SOUNDCLICKS_ROOT ?? DEFAULT_ROOT).replace(/[/\\]?$/, '/');
 // ms at each end that is read
 const EDGE_MS = 5;
 // a loop's seam jump may be this many times the file's 95th-percentile step
@@ -25,7 +27,7 @@ const START_QUIET_DB = -45;
 // (?soundvariants' extra road beds: roadfx/ice-h1-B, mud-B, roll-B... are loops too)
 const LOOP = /(-loop\.wav|^engine\/|^roadfx[/][a-z]+-var-|^roadfx[/](ice-h\d|mud|roll)-[A-Z]\.wav|^rec-(siren|turbo|rim-|crash-scrape)|^crowdwind\/|^tyreliquid\/(slowleak|trickle|steam|spillglug))/;
 // one-shots that are not impacts: they fade in (a start that is hard is a click)
-const SOFT_START = /^(tyreliquid\/(slowstart|splash))/;
+const SOFT_START = /^(tyreliquid\/(slowstart|splash)|shots\/)/;
 
 /**
  * Every WAV under a folder.

@@ -117,7 +117,7 @@ export function takeEventFee(save: StorySave, event: StoryEvent): boolean {
   moveMoney(save, `Event fee - ${event.name}`, -fee);
   save.events = { ...save.events, [event.id]: { ...record, paid: true,
     dealt: Math.max(save.rep, event.rep), ...(FIX.statlimits ? { four: true } : {}),
-    ...(FIX.ownlimits ? { own: true } : {}) } };
+    ...(FIX.ownlimits ? { own: true } : {}), ...(FIX.classfit ? { fit: true } : {}) } };
   return true;
 }
 
@@ -142,6 +142,18 @@ export function isSeasonBeforeLimits(save: StorySave | null, event: StoryEvent):
 export function isSeasonBeforeOwn(save: StorySave | null, event: StoryEvent): boolean {
   const record = save ? recordOf(save, event.id) : null;
   return !!record && record.paid && !record.own && !isSeasonDone(record, event);
+}
+
+/**
+ * Whether the season under way of an event was entered before ?classfit (its fee paid then; a save
+ * from before the flag counts as before): its car is taken in the class it was in.
+ * @param save the save (none: no season)
+ * @param event the event
+ * @returns true until its last round is done or it is bailed out
+ */
+export function isSeasonBeforeFit(save: StorySave | null, event: StoryEvent): boolean {
+  const record = save ? recordOf(save, event.id) : null;
+  return !!record && record.paid && !record.fit && !isSeasonDone(record, event);
 }
 
 /** What a round pays and gives, worked out and nothing changed. */

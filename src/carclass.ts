@@ -321,7 +321,46 @@ function moveRoadVersions(classes: CarClass[]): CarClass[] {
   return classes;
 }
 
-export const CAR_CLASSES: CarClass[] = moveRoadVersions(ALL_CLASSES)
+// ?classfit: the road cars whose pace does not suit their class, and the road class they move to
+// (type, band); their race versions stay in their classes
+const CLASSFIT_MOVES: Record<string, [string, string]> = {
+  'lamburghini-countash': ['Sports', OVER_20], 'lamburghini-diabolo': ['Sports', OVER_20],
+  'lotuss-espree': ['Sports', OVER_20], 'jagwar-etype': ['Muscle', ''],
+  'aston-db5': ['Muscle', ''], 'renolt-cinqt2': ['Hatch', B13_14 + SPORT],
+};
+
+const FITTED_FROM = new Map<string, CarClass>();
+
+/**
+ * The road class a ?classfit car was in before it moved (a season entered before the move is
+ * finished in it).
+ * @param carId the roster id or build key
+ * @returns the old class, or undefined for a car that did not move
+ */
+export const classBeforeFit = (carId: string): CarClass | undefined =>
+  FITTED_FROM.get(roadIdOf(carId));
+
+/**
+ * Moves each CLASSFIT_MOVES car to its new road class (?classfit).
+ * @param classes the classes as listed
+ * @returns the classes (the same objects)
+ */
+function moveFitted(classes: CarClass[]): CarClass[] {
+  if (!FIX.classfit) return classes;
+  for (const [carId, [type, band]] of Object.entries(CLASSFIT_MOVES)) {
+    const from = classes.find((each) => each.family === 'road' && each.cars.includes(carId));
+    const target = classes.find((each) => each.family === 'road' && each.type === type
+      && each.band === band);
+    // (a car whose batch is not in the game has no class to leave: it is not added)
+    if (!target || !from || from === target) continue;
+    from.cars = from.cars.filter((entry) => entry !== carId);
+    target.cars.push(carId);
+    FITTED_FROM.set(carId, from);
+  }
+  return classes;
+}
+
+export const CAR_CLASSES: CarClass[] = moveFitted(moveRoadVersions(ALL_CLASSES))
   .filter((carClass) => carClass.cars.length > 0 || (carClass.builds || []).length > 0);
 
 const CLASS_OF_CAR = new Map<string, CarClass>();

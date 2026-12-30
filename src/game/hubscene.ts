@@ -29,6 +29,11 @@ const GARAGE_ZOOM = 1.15, EASE_S = 0.7;
 const HIDDEN = { x: 190, y: 70 };
 
 let free: Free | null = null;
+// the garage or the tyre rack holds the view (the home sounds duck: game/homesounds.ts)
+let isGarageOn = false;
+
+/** @returns true while a garage or tyre-rack screen holds the view */
+export const isGarageHeld = (): boolean => isGarageOn;
 // the view held now (to find where a world point is on screen)
 let current: Scene | null = null;
 
@@ -199,6 +204,7 @@ const RACK_PAD_M = 2, RACK_ZOOM_MAX = 2;
  * @param cars the corners of the parked cars, m
  */
 export function frameRack(sets: number, area: Free, cars: { x: number; y: number }[]): void {
+  isGarageOn = true;
   const points = [...homeRackSpots(Math.max(1, sets)).map((spot) => ({ x: spot[0], y: spot[1] })),
     ...cars], ppm = basePpm();
   const columns = points.map((spot) => spot.x), rows = points.map((spot) => spot.y);
@@ -213,6 +219,7 @@ export function frameRack(sets: number, area: Free, cars: { x: number; y: number
 
 /** Eases the view back on the vehicle, as the garage holds it (the whole screen). */
 export function focusCar(): void {
+  isGarageOn = true;
   const car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
   ease(current ?? viewAt(car, GARAGE_ZOOM, screen), viewAt(car, GARAGE_ZOOM, screen),
     () => undefined);
@@ -221,6 +228,7 @@ export function focusCar(): void {
 /** Eases the view back out to the pitch (the garage was left). */
 export function zoomBack(): void {
   isCloseUp = false;
+  isGarageOn = false;
   if (!free) return;
   const area = free, car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W,
     h: shared.renderer.H };
@@ -263,6 +271,7 @@ export function setHousePlate(number: number): void {
  * engine is let go.
  */
 export function endHub(): void {
+  isGarageOn = false;
   if (!shared.hub) return;
   shared.hub = false;
   isCloseUp = false;

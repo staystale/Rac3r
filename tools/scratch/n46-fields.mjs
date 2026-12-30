@@ -26,6 +26,7 @@ let sumSpread = 0, fields = 0;
 for (const id of process.argv[2].split(',')) {
   const event = EVENTS.find((each) => each.id === id), rep = Number(process.argv[3] ?? event.rep), ground = groundOf(event);
   let eventSpread = 0, eventFront = 0;
+  const overs = [];
   for (let season = 1; season <= 6; season++) {
     const seed = dealSeedOf(event.id, season, 0), slot = startSlotByRep(event.ladder ? 'ladder' : 'lower', rep, event.rivals, seed, event.rep);
     let front = frontOf(event, season, slot, rep);
@@ -37,12 +38,15 @@ for (const id of process.argv[2].split(',')) {
     const rows = ids.map((entry, i) => {
       const car = roadIdOf(entry), stock = stockLevels(car), levels = stock && (frontLevelsFor(front, car, seed, i) ?? stock);
       const fig = paceFigure(car, specAt(car, levels).kwPerTonne, ground) * partsWorth(car, levels, ground);
-      return { car, over: STATS.map((stat) => levels[stat] - stock[stat]).join(''), fig, rank: blend[i].rank, isFront: front.slots.includes(i) };
+      const raised = STATS.map((stat) => levels[stat] - stock[stat]);
+      overs.push(...raised);
+      return { car, over: raised.join(''), fig, rank: blend[i].rank, isFront: front.slots.includes(i) };
     });
     const best = Math.max(...rows.map((row) => row.fig)), lap = (row) => ((row.fig / best) ** -WORTH - 1) * 100;
     const spread = Math.max(...rows.map(lap)), frontMean = mean(rows.filter((row) => row.isFront).map(lap)), restMean = mean(rows.filter((row) => !row.isFront).map(lap));
     eventSpread += spread; eventFront += restMean - frontMean; sumSpread += spread; fields++;
     if (verbose) console.log(id, 'season', season, 'spread', spread.toFixed(1) + '%', 'rest behind front', (restMean - frontMean).toFixed(1) + '% |', rows.map((row) => (row.isFront ? '*' : '') + row.car + ' ' + row.over + ' ' + lap(row).toFixed(1)).join(', '));
   }
+  console.log('LEVELS OVER STOCK per part, rivals of', id, 'mean', mean(overs).toFixed(2), 'most', Math.max(...overs));
   console.log('EVENT', id, 'rep', rep, 'mean spread best to worst', (eventSpread / 6).toFixed(2) + '%', 'mean rest behind the front runners', (eventFront / 6).toFixed(2) + '%');
 }

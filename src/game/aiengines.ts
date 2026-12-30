@@ -7,6 +7,7 @@
 // cars or the sim.
 import { AI_ENGINE_REACH_M } from '../audioaiengines.ts';
 import type { EngineCandidate, EngineCar, EngineFrame } from '../audioaiengines.ts';
+import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
 import { isSirenQuiet } from './sirens.ts';
 
@@ -21,8 +22,9 @@ const FRAME: EngineFrame = { listener: { x: 0, y: 0, vx: 0, vy: 0 }, cars: POOL,
  * @param car the car
  * @param parked it idles
  * @param isReal its rpm, gear and throttle are the sim's
+ * @param scale its share of the level (a home street's cars: Learners.soundScale)
  */
-function consider(car: EngineCar, parked: boolean, isReal: boolean): void {
+function consider(car: EngineCar, parked: boolean, isReal: boolean, scale = 1): void {
   if (FRAME.count >= POOL_SIZE) return;
   const distM = Math.hypot(car.x - FRAME.listener.x, car.y - FRAME.listener.y);
   if (distM >= AI_ENGINE_REACH_M) return;
@@ -31,6 +33,18 @@ function consider(car: EngineCar, parked: boolean, isReal: boolean): void {
   slot.parked = parked;
   slot.isReal = isReal;
   slot.distM = distM;
+  slot.scale = scale;
+}
+
+/**
+ * The cars passing a home (ai/trafficRoam.ts, carried or driven, read from their speed), at the
+ * home's share of the level.
+ */
+function considerPassers(): void {
+  const scale = LEVEL?.learners?.soundScale ?? 1;
+  for (const roamCar of game.traffic.roamWorld?.()?.cars ?? []) {
+    if (!roamCar.car.engineOff) consider(roamCar.car as unknown as EngineCar, false, false, scale);
+  }
 }
 
 /** One frame: the cars within the engines' reach, into the sound engine. */
@@ -44,6 +58,7 @@ export function stepAiEngines(): void {
     for (const entry of game.ai) {
       if (!entry.car.engineOff) consider(entry.car as unknown as EngineCar, false, true);
     }
+    considerPassers();
     for (const slot of game.traffic.list) {
       // (a parked slot is a car taken away, not one that idles)
       if (slot.wreck || slot.parked || slot.car.engineOff) continue;

@@ -12,7 +12,7 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { groundOf, paceFigure, partsWorth } from './carpace.ts';
 import type { Ground } from './carpace.ts';
-import { LIMIT_STATS, fitsBracket, limitOf, poolOf } from './events.ts';
+import { LIMIT_STATS, fitsBracket, isBeforeFit, limitOf, poolOf } from './events.ts';
 import type { EventLimit, LimitStat, StoryEvent } from './events.ts';
 
 // how far over the middle car's figure a car's limits may reach (1: not at all)
@@ -36,7 +36,8 @@ export const figureOf = (carId: string, levels: CarLevels, ground: Ground): numb
 // whether a build is one of the event's classes (racingClassOf is slow, so the answers are kept)
 const IN_BRACKET = new Map<string, boolean>();
 const isInBracket = (event: StoryEvent, carId: string, levels: CarLevels): boolean => {
-  const key = [event.id, carId, ...LIMIT_STATS.map((stat) => levels[stat])].join('/');
+  const key = [event.id, carId, ...LIMIT_STATS.map((stat) => levels[stat]),
+    isBeforeFit(event) ? 'old' : ''].join('/');
   let known = IN_BRACKET.get(key);
   if (known === undefined) {
     known = fitsBracket(event, carId, levels);
@@ -87,6 +88,45 @@ export function raisedUnder(carId: string, ground: Ground, caps: EventLimit, mos
 const inClass = (event: StoryEvent, carId: string): IsAllowed => (levels) =>
   isInBracket(event, carId, levels);
 
+// HOW FAR OVER ITS OWN STOCK A CAR MAY BE BUILT, by the rep an event opens at: the middle car is
+// raised OVER levels a part to make the target, and no car goes more than MOST levels a part over
+// its own stock, so a low rep event never lets a slow car reach the top level and a beginner can
+// compete. Straight steps between the rows, to the nearest level, flat below the first row; from
+// OPEN_REP the class limits (story/events.ts limitOf) and the top level apply as before. An
+// upgraded event's boost is added to both.
+const REACH_BY_REP: { rep: number; over: number; most: number }[] = [
+  { rep: 100, over: 1, most: 3 }, { rep: 200, over: 2, most: 4 },
+  { rep: 400, over: 3, most: 5 }, { rep: 600, over: 4, most: 6 }];
+const OPEN_REP = 750;
+
+/**
+ * The levels over stock an event's target and a car's limits stand at.
+ * @param event the event
+ * @returns over (for the target) and most (for each car), or null from OPEN_REP
+ */
+export function reachOf(event: StoryEvent): { over: number; most: number } | null {
+  if (event.rep >= OPEN_REP) return null;
+  const rows = REACH_BY_REP, next = rows.findIndex((row) => event.rep <= row.rep);
+  const high = rows[next < 0 ? rows.length - 1 : next], low = rows[next - 1] ?? high;
+  const span = high.rep - low.rep;
+  const along = span > 0 ? Math.min(1, (event.rep - low.rep) / span) : 1;
+  const step = (from: number, until: number) => Math.round(from + (until - from) * along)
+    + (event.boost ?? 0);
+  return { over: step(low.over, high.over), most: step(low.most, high.most) };
+}
+
+/**
+ * Caps of a car: its own stock plus a number of levels.
+ * @param carId the roster id
+ * @param over the levels over stock
+ * @returns the caps
+ */
+function capsOver(carId: string, over: number): EventLimit {
+  const stock = stockLevels(carId)!;
+  return Object.fromEntries(LIMIT_STATS.map((stat) =>
+    [stat, Math.min(LEVEL_MAX, stock[stat] + over)])) as EventLimit;
+}
+
 // the targets, kept
 const TARGETS = new Map<string, number>();
 
@@ -99,9 +139,11 @@ const TARGETS = new Map<string, number>();
 export function targetOf(event: StoryEvent): number {
   const known = TARGETS.get(event.id);
   if (known !== undefined) return known;
-  const caps = limitOf(event), ground = groundOf(event);
-  const figures = caps ? [...new Set(poolOf(event).map(roadIdOf))].map((carId) => {
-    const levels = raisedUnder(carId, ground, caps, Infinity, inClass(event, carId));
+  const caps = limitOf(event), ground = groundOf(event), reach = reachOf(event);
+  const figures = caps ? [...new Set(poolOf(event).map(roadIdOf))].filter((carId) =>
+    stockLevels(carId)).map((carId) => {
+    const own = reach ? capsOver(carId, reach.over) : caps;
+    const levels = raisedUnder(carId, ground, own, Infinity, inClass(event, carId));
     return levels ? figureOf(carId, levels, ground) : NaN;
   }).filter((each) => each > 0).sort((one, two) => one - two) : [];
   const target = (figures[figures.length >> 1] ?? 0) * TARGET_SLACK;
@@ -126,8 +168,10 @@ export function ownLimitOf(event: StoryEvent, carId: string): EventLimit | null 
   const target = targetOf(event), road = roadIdOf(carId), stock = stockLevels(road);
   let limit: EventLimit | null = null;
   if (target > 0 && stock) {
-    // (no car may go past the highest level of the event's table: LEVEL_MAX)
-    const caps = Object.fromEntries(LIMIT_STATS.map((stat) => [stat, LEVEL_MAX])) as EventLimit;
+    // (no car may go past the highest level of the table, nor MOST levels over its own stock)
+    const reach = reachOf(event);
+    const caps = reach ? capsOver(road, reach.most)
+      : Object.fromEntries(LIMIT_STATS.map((stat) => [stat, LEVEL_MAX])) as EventLimit;
     const levels = raisedUnder(road, groundOf(event), caps, target, inClass(event, road)) ?? stock;
     limit = Object.fromEntries(LIMIT_STATS.map((stat) =>
       [stat, Math.max(stock[stat], levels[stat])])) as EventLimit;

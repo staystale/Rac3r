@@ -10,7 +10,7 @@ import { LEVEL_MAX, STAT_NAMES } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { limitsOf } from '../story/carlimits.ts';
 import type { CarLimits, LimitStat } from '../story/carlimits.ts';
-import { LIMIT_STATS, carLimitOf, playerLimitOf, specOf } from '../story/events.ts';
+import { LIMIT_STATS, carLimitOf, isFolkLimited, playerLimitOf, specOf } from '../story/events.ts';
 import { paceWordsOf } from '../story/ownlimits.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { OwnedCar } from '../story/save.ts';
@@ -145,12 +145,12 @@ export function addStatBar(box: HTMLElement, view: StatView,
  * @param rivals the rivals' level in the parts where it is known
  */
 function addStatBars(box: HTMLElement, levels: CarLevels, limits: CarLimits | null,
-  rivals: Partial<Record<StatName, number>>): void {
+  rivals: Partial<Record<StatName, number>>, held: readonly StatName[] = []): void {
   box.style.cssText = 'display:flex;flex-direction:column;gap:' + (FIX.onecard ? 8 : 12) + 'px';
   // (off ?onecard the card draws ENGINE and BODY only, and no rivals' mark)
   const shown = FIX.onecard ? STAT_NAMES : STAT_NAMES.filter((stat) => limits?.allowed[
     stat as LimitStat]);
-  shown.forEach((stat) => addStatBar(box, viewOf(limits, stat),
+  shown.forEach((stat) => addStatBar(box, held.includes(stat) ? HELD_VIEW : viewOf(limits, stat),
     { stat, level: levels[stat], rival: FIX.onecard ? rivals[stat] : undefined }));
 }
 
@@ -249,6 +249,26 @@ function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
   return limit ? limitsAgainst(limit, levels) : null;
 }
 
+// ENGINE and BODY of a folk race are held by the kW per tonne its class spans (weight counts too)
+const FOLK_HELD: readonly StatName[] = ['engine', 'body'];
+const HELD_VIEW: StatView = { allowed: null,
+  saying: { words: 'HELD BY KW/T', colour: MENU_COL.dim } };
+// the parts a folk race limits
+const FOLK_STATS: readonly LimitStat[] = ['suspension', 'drivetrain'];
+
+/**
+ * A car's limits cut down to some parts (the others read NO LIMIT).
+ * @param limits the limits
+ * @param stats the parts to keep
+ * @returns the limits of those parts only
+ */
+function onlyParts(limits: CarLimits, stats: readonly LimitStat[]): CarLimits {
+  const keep = <Value>(from: Record<LimitStat, Value>) => Object.fromEntries(
+    stats.map((stat) => [stat, from[stat]])) as unknown as Record<LimitStat, Value>;
+  return { goal: limits.goal, allowed: keep(limits.allowed), more: keep(limits.more),
+    take: keep(limits.take) };
+}
+
 /**
  * The bars of a car against an event with a level rule, and the rivals' usual level under them.
  * @param panel the pane
@@ -260,19 +280,23 @@ function plainLimits(event: StoryEvent, levels: CarLevels): CarLimits | null {
 export function addLimitBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): boolean {
   // (?onecard: a car that cannot fit the event however far it is taken down still shows the
   // event's own limits)
-  const limits = limitsOf(event, car.carId, car.levels)
-    ?? (FIX.onecard ? plainLimits(event, car.levels) : null), rule = specOf(event);
-  if (!limits || !rule) return false;
+  const isFolk = isFolkLimited(event), rule = specOf(event);
+  const found = limitsOf(event, car.carId, car.levels)
+    ?? (FIX.onecard ? plainLimits(event, car.levels) : null);
+  if (!found || !(rule || isFolk)) return false;
+  // (a folk race: only SUSPENSION and DRIVETRAIN have a limit; the other two read NO LIMIT)
+  const limits = isFolk ? onlyParts(found, FOLK_STATS) : found;
   const box = addElement(panel, 'div', '');
   // (?ownlimits: a rival in this car has this car's limits, and the card says what that means)
   const own = FIX.ownlimits ? carLimitOf(event, car.carId) : null;
   const words = own ? paceWordsOf(event, car.carId) : '';
   if (words) addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.gold}`;
-  const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule[stat])
-    .map((stat) => [stat, rule[stat]!.aiTop])) as Partial<Record<StatName, number>>;
-  const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule[stat]
-    || rule[stat]!.top === rule[stat]!.aiTop);
-  addStatBars(box, car.levels, limits, isSame || FIX.statlimits ? {} : rivals);
+  const rivals = Object.fromEntries(LIMIT_STATS.filter((stat) => rule?.[stat])
+    .map((stat) => [stat, rule![stat]!.aiTop])) as Partial<Record<StatName, number>>;
+  const isSame = FIX.onecard && LIMIT_STATS.every((stat) => !rule?.[stat]
+    || rule![stat]!.top === rule![stat]!.aiTop);
+  addStatBars(box, car.levels, limits, isSame || FIX.statlimits ? {} : rivals,
+    isFolk ? FOLK_HELD : []);
   addRivalsLine(box, rivals, isSame);
   return true;
 }
