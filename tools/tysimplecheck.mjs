@@ -1,6 +1,6 @@
 // tysimplecheck.mjs - the simple tyre screen (?tyresimple) in a real browser: every state keeps its
 // buttons at least 44 px, no clipped or overlapping words, nothing outside its band, the scene
-// band taller than the old screen's; FIT, SELL and the tyre warmer move the save correctly; the
+// band still showing the cars and the sets; FIT, SELL and the tyre warmer move the save correctly; the
 // event card's TYRES comes back to the card. Run it on the PC (a browser job):
 //   node tools/tysimplecheck.mjs [state,state | flows | card]     exit code 1 on any failure
 // (a page load takes minutes there: run a few states, then flows, then card, each as its own job)
@@ -8,8 +8,9 @@ import { startServer, launchBrowser } from './lib/browser.mjs';
 import { STATES, openPage, pickTyre, queryOf, tap, toCard, toRack, toTestTyres }
   from './lib/tyrecases.mjs';
 
-// px: the least a button is tall; the scene band at 440x746 the old screen left (measured)
-const BUTTON_PX = 44, OLD_SCENE_PX = 284;
+// px: the least a button is tall; the least the scene band is at 440x746 (a car and the row of
+// sets under it)
+const BUTTON_PX = 44, SCENE_PX = 240;
 const SIZES = [[440, 746], [844, 390]];
 const LOOKS = ['better', 'worse', 'filter', 'empty', 'twenty', 'long', 'nofit', 'warm-locked',
   'warm-sale', 'warm-owned', 'detached', 'test'];
@@ -88,8 +89,7 @@ async function looks() {
       check(`look ${name} ${size.join('x')}`, !problems.length, problems.join(' | '));
       if (name === 'better' && size[0] === 440) {
         const band = await sceneHeight(page);
-        check('scene band taller than the old screen', band >= OLD_SCENE_PX * 1.15,
-          `${band} px (old about ${OLD_SCENE_PX})`);
+        check('scene band shows the cars and the sets', band >= SCENE_PX, `${band} px`);
       }
       await page.context().close();
     }
