@@ -102,20 +102,27 @@ export function stepParked(ctx: TrafficCtx, dt: number, movers: Mover[], visible
     // (the renderer keeps a still car's picture while this is set: render/cars.ts)
     (entry.car as { parkedStill?: boolean }).parkedStill = entry.asleep;
     if (!looking || entry.isHome) continue;
-    const near = wakes(entry, moving);
-    if (near !== entry.live && (near || entry.asleep)) {
-      entry.live = near;
-      changed = true;
-    }
-    // (a yard car in view is drawn at once; it is a body only when something could reach it)
-    const isShown = entry.live || (!!entry.isYard && !!visible
-      && visible(entry.car.x, entry.car.y, YARD_VIEW_M));
-    if (isShown !== !!entry.shown) {
-      entry.shown = isShown;
-      changed = true;
-    }
+    if (lookAt(entry, moving, visible)) changed = true;
   }
   if (changed) rebuildCars(ctx);
+}
+
+/** One look at a parked car: a body or not, drawn or not; true when either changed. */
+function lookAt(entry: ParkedCar, moving: Mover[], visible?: VisFn): boolean {
+  let changed = false;
+  const near = wakes(entry, moving);
+  if (near !== entry.live && (near || entry.asleep)) {
+    entry.live = near;
+    changed = true;
+  }
+  // (a yard car in view is drawn at once; it is a body only when something could reach it)
+  const isShown = entry.live || (!!entry.isYard && !!visible
+    && visible(entry.car.x, entry.car.y, YARD_VIEW_M));
+  if (isShown !== !!entry.shown) {
+    entry.shown = isShown;
+    changed = true;
+  }
+  return changed;
 }
 
 /**

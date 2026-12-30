@@ -66,9 +66,9 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   // HIGHWAY TRAFFIC (traffic.js), only the ones near the view (they are spread over ~800 m),
   // under the AI and the player
   if (game.traffic && !skip('traffic')) {
-    for (const car of game.traffic.cars) if (isNearView(ctx, car)) draw(car);
-    // (?homegarage: the standing cars in view that nothing can reach yet)
-    for (const car of game.traffic.standing ?? []) if (isNearView(ctx, car)) draw(car);
+    // (?homegarage: the standing cars in view that nothing can reach yet come after)
+    drawNear(ctx, game.traffic.cars, draw);
+    drawNear(ctx, game.traffic.standing, draw);
   }
   // AI cars under the player's, only the ones near the view as the traffic (each drawn car's
   // picture is painted afresh each frame)
@@ -88,6 +88,11 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   // the cab: physics/trailer.ts)
   const trailer = (game.car as { trailer?: RenderCar | null }).trailer;
   if (trailer && !skip('car') && isNearView(ctx, trailer)) draw(trailer);
+}
+
+/** Draws the cars of a list that are near the view (none: no list). */
+function drawNear(ctx: ScreenCtx, cars: RenderCar[] | undefined, draw: (car: RenderCar) => void) {
+  if (cars) for (const car of cars) if (isNearView(ctx, car)) draw(car);
 }
 
 // m round the view a car is still drawn within: past its picture's reach (the longest body, its
