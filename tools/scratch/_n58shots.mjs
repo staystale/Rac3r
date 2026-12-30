@@ -121,7 +121,9 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
     const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
     if (tap) {
       await page.mouse.click(tap[1] + tap[3] / 2, tap[2] + tap[4] / 2);
-      await page.waitForTimeout(3500);
+      await page.waitForFunction("/TYRE RACK/.test(document.querySelector('#menu').innerText)",
+        null, { timeout: 60000 }).catch(() => console.log('the rack did not open in 60 s'));
+      await page.waitForTimeout(2500);
       await page.screenshot({ path: `${tag}-rackscreen.png` });
       console.log('tapped the garage; screen text:',
         (await page.evaluate(() => document.querySelector('#menu').innerText)).slice(0, 80)
