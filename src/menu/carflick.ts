@@ -1,8 +1,9 @@
 // menu/carflick.ts - CHOOSE YOUR CAR IN PLACE (?carflick; owner 12-30: "buttons to side scroll it,
 // so it doesn't obstruct the screen"): on a pre-race card the car box steps through your cars
 // with a left and a right button in the garage's CAR row style, the cars that fit first, the
-// others after, wrapping round. The card is drawn again for the car shown, but that car is only SHOWN: it becomes the car at home when you START with it, or
-// leave the card on it while it fits (settle). No scene change, no save write while stepping.
+// others after, wrapping round. The card is drawn again for the car shown, but that car is only
+// SHOWN: it becomes the car at home when you START with it, or leave the card on it while it
+// fits (settle). No scene change, no save write while stepping.
 import { FIX } from '../core/fixes.ts';
 import { addStepRow } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
