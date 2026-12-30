@@ -14,6 +14,7 @@ const IDS = (process.argv[3] || 'terrace,semi').split(',');
 const SIZES = (process.argv[4] || '440x746,844x390').split(',');
 // COUNTS=0,0.5,1 the shares of the home's cars to show
 const FRACTIONS = (process.env.COUNTS || '0,0.5,1').split(',').map(Number);
+const STREETS_ON = !!process.env.STREETS;
 const WAIT_MS = (Number(process.env.WAIT) || 70) * 1000;
 mkdirSync(OUT, { recursive: true });
 const POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
