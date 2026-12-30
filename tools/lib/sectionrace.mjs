@@ -92,7 +92,7 @@ export function makeSection(ctx) {
       const sn = prep.cars[prep.indices[index]];
       putCarState(entry.car, sn.car);
       entry.drv.relocate();
-      if (prep.mode === 'replay' && env.REPLAY_DRV !== '0') putDriverState(entry.drv, sn.drv);
+      if (env.REPLAY_DRV !== '0') putDriverState(entry.drv, sn.drv);
       if (prep.mode === 'replay' && env.REPLAY_DRV !== '0' && env.REPLAY_LINKS !== '0' && sn.links) pendingLinks.push([entry, sn.links]);
       // (only a driver built with its closure state exposed - an experiment - has a hidden part to put back)
       if (env.REPLAY_HIDDEN !== '0' && sn.hidden && entry.drv.hidden?.put) entry.drv.hidden.put(sn.hidden);
