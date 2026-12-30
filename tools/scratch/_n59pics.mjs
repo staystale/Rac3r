@@ -14,7 +14,7 @@ const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').
   'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin']
   .filter((name, index, list) => list.indexOf(name) === index);
 for (const name of SW) process.env[name.toUpperCase()] = '1';
-const CAR = process.env.CAR || 'coarsa-c', EVENT = process.env.EVENT || 'bumper-to-bumper';
+const EVENT = process.env.EVENT || 'bumper-to-bumper';
 const E = await import('../../src/story/events.ts');
 const { stockLevels } = await import('../../src/carlevels.ts');
 const { limitsOf } = await import('../../src/story/carlimits.ts');
@@ -23,6 +23,12 @@ const { climateOf } = await import('../../src/world/clock.ts');
 const { LEVELS } = await import('../../src/world/levels/index.ts');
 const { eventAdviceOf } = await import('../../src/menu/raceadvice.ts');
 const event = E.EVENTS.find((each) => each.id === EVENT);
+// the car of the event's pool with the most room at stock (so every case can be built)
+const roomAt = (id) => E.LIMIT_STATS.reduce((sum, stat) => sum + (limitsOf(event, id, stockLevels(id))
+  ?.more[stat] ?? 0), 0);
+const CAR = process.env.CAR || E.rawPoolOf(event).filter((id) => stockLevels(id))
+  .sort((one, two) => roomAt(two) - roomAt(one))[0];
+console.log('car', CAR, 'room at stock', roomAt(CAR));
 const climate = climateOf(LEVELS.find((each) => each.id === event.venues[0]));
 const forecastAt = (hour) => forecastRounds({ eventId: event.id, seriesSeason: 1,
   nowS: hour * 3600 + 600, climates: [climate], firstRound: 0 })[0];
