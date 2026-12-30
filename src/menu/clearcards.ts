@@ -264,16 +264,18 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * @param car the owned car
  * @param lengthPx the car's length on the card
  * @param livery another car's look (a rival's), instead of the owned car's dress
+ * @param maxPx the most the picture may be long (whole pixel steps of the art: none = no cap)
  * @returns the canvas
  */
 export function carCanvas(menu: Menu, car: OwnedCar, lengthPx = CAR_LENGTH_PX,
-  livery?: Livery): HTMLCanvasElement {
+  livery?: Livery, maxPx?: number): HTMLCanvasElement {
   const hurt = FIX.damagelook && !livery ? lookOfOwned(car) : null;
   const dress = livery ?? storyDress(menu, car.carId, car.id);
   const sprite = menu.api.carSprite(car.carId, dress, false, hurt).c;
   const isTall = sprite.height > sprite.width;
   const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
-  const scale = Math.max(1, Math.round(lengthPx / long));
+  const cap = maxPx ? Math.floor(maxPx / long) : Infinity;
+  const scale = Math.max(1, Math.min(Math.round(lengthPx / long), cap));
   const canvas = document.createElement('canvas');
   canvas.width = long * scale;
   canvas.height = short * scale;

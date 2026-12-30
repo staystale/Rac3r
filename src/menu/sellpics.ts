@@ -7,8 +7,9 @@ import { carCanvas } from './clearcards.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar } from '../story/save.ts';
 
-// the picture's length in a row, px; its room is a little more than a car is tall
-const PICTURE_PX = 64, ROOM_HEIGHT_PX = 32;
+// the picture's room in a row, px: 6 px clear each side of the longest picture; the pictures keep
+// whole pixel steps of the art
+const ROOM_PX = 88, CLEAR_PX = 6, PICTURE_PX = ROOM_PX - 2 * CLEAR_PX, ROOM_HEIGHT_PX = 32;
 // how many pictures are made in one frame
 const PER_FRAME = 3;
 
@@ -23,11 +24,17 @@ export function reservePicture(menu: Menu, button: HTMLButtonElement, car: Owned
   queue: (() => void)[]): void {
   button.style.cssText += ';display:flex;align-items:center;gap:12px';
   const room = document.createElement('div');
-  room.style.cssText = `flex:none;width:${PICTURE_PX}px;height:${ROOM_HEIGHT_PX}px;`
+  room.style.cssText = `flex:none;width:${ROOM_PX}px;height:${ROOM_HEIGHT_PX}px;`
+    + `box-sizing:border-box;padding:0 ${CLEAR_PX}px;`
     + 'display:flex;align-items:center;justify-content:center';
   button.insertBefore(room, button.firstChild);
   (button.querySelector('.tx') as HTMLElement).style.cssText += ';flex:1;min-width:0';
-  queue.push(() => room.appendChild(carCanvas(menu, car, PICTURE_PX)));
+  queue.push(() => {
+    const picture = carCanvas(menu, car, PICTURE_PX, undefined, PICTURE_PX);
+    // (a sprite longer than the room at its own size is scaled to fit it, never past the room)
+    picture.style.cssText += ';max-width:100%;height:auto;object-fit:contain';
+    room.appendChild(picture);
+  });
 }
 
 /**
