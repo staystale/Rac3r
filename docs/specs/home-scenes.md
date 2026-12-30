@@ -94,6 +94,15 @@ moat), all clear of the three tracks and their run-off. The mansion's ring drive
 little larger (13.5 m, 7.2 m wide) for long vehicles. Checks: tools/homecheck.mjs,
 tools/scratch/_n58fill.mjs (cars placed), _n58exit.mjs (every car can leave), _n58ring.mjs (the
 ring against long vehicles), _n58shots.mjs, _n58perf.mjs.
+THE PARKED CARS IN ONE PICTURE (same switch, every home; render/parkedbake.ts): the cars standing at
+your home (ai/trafficParked.ts isHome, asleep) are painted once onto a screen-sized layer with the live
+car's own call (render/screen.ts drawSharpCar) and blitted once a frame; 2 ms of baking a frame, after
+the view has stood still 8 frames; a car that moves, wakes or changes (read in full, 16 a frame) leaves
+the layer in its frame (its 128 px tiles are painted again from the cars left) and is drawn live; any
+change of view or light drops the layer to live drawing. Their own pictures are freed as baked and
+game/hubcars.ts paints the models' pictures a few a frame ahead (warmPictures). The sets stand out
+when the garage is tapped, before the camera moves, and go back in once it is back (game/hubrack.ts
+stacksOut, game/hubscene.ts zoomBack). Tools: _n58bake.mjs (layer against live), _n58perf.mjs BOTH=1.
 
 # HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
