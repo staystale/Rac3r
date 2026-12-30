@@ -167,8 +167,8 @@ function addLearnerSlider(menu: Menu, panel: HTMLElement, state: SetupState) {
 }
 
 /**
- * Adds the SOLO / VS AI buttons and the opponent-count row. VS AI (AI stage 1
- * preview): 1-10 opponents (a ticker), different colours.
+ * Adds the SOLO / VS AI buttons, how many rivals straight under them (a ticker), then how good
+ * they are: DIFFICULTY, the RIVALS slider, their class and upgrade limits.
  * @param menu the menu context
  * @param panel the setup pane
  * @param state the setup state (reads / writes opponents, aiN; fills ui)
@@ -185,10 +185,6 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
     state.ghost = undefined;
     state.paint();
   });
-  // (?rankslider: the big step first, then the slider's small ones within it)
-  if (FIX.rankslider) addDifficultyRow(menu, panel, state);
-  addRankRow(menu, panel, state, addSetupSlider);
-  addLimitRows(menu, panel, state);
   state.ui.nRow = addElement(panel, 'div', '', 'row');
   // the count is a ticker, 1 .. MAX_AI (owner 11-03; was a button per count)
   const nudge = (delta: number) => {
@@ -200,6 +196,10 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
   state.ui.nLbl = addElement(state.ui.nRow, 'div', '', 'val');
   state.ui.nLbl.style.cssText = 'flex:1;text-align:center;align-self:center';
   addButton(menu, state.ui.nRow, '+', () => nudge(1));
+  // (?rankslider: the big step first, then the slider's small ones within it)
+  if (FIX.rankslider) addDifficultyRow(menu, panel, state);
+  addRankRow(menu, panel, state, addSetupSlider);
+  addLimitRows(menu, panel, state);
 }
 
 /**
