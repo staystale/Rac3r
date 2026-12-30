@@ -166,7 +166,7 @@ export interface HomeStand { bay: Bay; livery: Livery | null; hurt?: HurtLook | 
  * @param stands the cars, each with its bay (the bay's carId is the model)
  */
 export function parkHome(ctx: TrafficCtx, stands: HomeStand[]): void {
-  ctx.parked = (ctx.parked ?? []).filter((entry) => !entry.isHome);
+  ctx.parked = (ctx.parked ?? []).filter((entry) => !entry.isHome && !entry.isYard);
   for (const stand of stands) {
     const car = roadCar(stand.bay.carId!);
     car.spec = applyLivery({ ...car.spec }, stand.livery);
