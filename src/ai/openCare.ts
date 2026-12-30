@@ -86,18 +86,14 @@ function careNow(drv: Drv, car: AiCar, others: AiCar[], dt: number): number {
 }
 
 /**
- * The touch reaction: a clean driver lifts and steers away from the car it touches or is about to
- * rub, for a moment; a dirty one holds.
- * @param drv the driver
+ * The cars touching or about to rub me, and the cars beside me on each side.
  * @param car my car
  * @param others the other cars
- * @returns the extra lateral (m) and the speed factor
+ * @returns the side of the touching car (+ left, 0 none) and whether a car is beside on each side
  */
-function touchStep(drv: Drv, car: AiCar, others: AiCar[]): Extra {
-  const { state, traits } = drv, cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const clean = Math.max(0, Math.min(1, (DIRTY_FROM - traits.aggression) / CLEAN_SPAN));
-  if (clean <= 0) return NONE;
-  let side = 0, blocked = false;
+function touchScan(car: AiCar, others: AiCar[]): { side: number; left: boolean; right: boolean } {
+  const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
+  let side = 0, left = false, right = false;
   for (const other of others) {
     if (other === car) continue;
     const dx = other.x - car.x, dy = other.y - car.y;
@@ -106,14 +102,32 @@ function touchStep(drv: Drv, car: AiCar, others: AiCar[]): Extra {
     const halfWid = (car.spec.wid + other.spec.wid) / 2;
     if (Math.abs(fwd) < halfLen + TOUCH_CLEAR_M && Math.abs(across) < halfWid + TOUCH_CLEAR_M) {
       side = Math.sign(across) || 1;
-    } else if (Math.abs(fwd) < halfLen + 2 && Math.abs(across) < OTHER_SIDE_M) {
-      blocked = blocked || Math.sign(across) !== (side || Math.sign(across));
+    }
+    if (Math.abs(fwd) < halfLen + 2 && Math.abs(across) < OTHER_SIDE_M) {
+      if (across > 0) left = true;
+      else right = true;
     }
   }
-  if (side) {
-    // (a car on the other side too: no room to move over, the lift only)
+  return { side, left, right };
+}
+
+/**
+ * The touch reaction: a clean driver lifts and steers away from the car it touches or is about to
+ * rub, for a moment; a dirty one holds.
+ * @param drv the driver
+ * @param car my car
+ * @param others the other cars
+ * @returns the extra lateral (m) and the speed factor
+ */
+function touchStep(drv: Drv, car: AiCar, others: AiCar[]): Extra {
+  const { state, traits } = drv;
+  const clean = Math.max(0, Math.min(1, (DIRTY_FROM - traits.aggression) / CLEAN_SPAN));
+  if (clean <= 0) return NONE;
+  const scan = touchScan(car, others);
+  if (scan.side) {
+    // (a car on the side I would move to: no room to move over, the lift only)
     state.ocTouchT = state.t;
-    state.ocSide = blocked ? 0 : side;
+    state.ocSide = (scan.side > 0 ? scan.right : scan.left) ? 0 : scan.side;
   }
   const age = state.t - (state.ocTouchT ?? -9);
   if (age >= AWAY_S) return NONE;

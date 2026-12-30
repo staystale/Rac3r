@@ -26,7 +26,7 @@ const GRIP_FLOOR = 0.5;
 export function coldFactor(traits: Traits, car: AiCar): number {
   const temps = (car as { tyreT?: number[] }).tyreT;
   if (!FIX.coldplan || !temps || !temps.length) return 1;
-  const grip = tyreGrip(temps.reduce((a, b) => a + b, 0) / temps.length, car.spec as never);
+  const grip = tyreGrip(temps.reduce((sum, one) => sum + one, 0) / temps.length, car.spec as never);
   if (grip >= 0.999) return 1;
   const skill = Math.max(0, Math.min(1, traits.skill));
   const spread = SPREAD_WEAK + (SPREAD_BEST - SPREAD_WEAK) * skill;

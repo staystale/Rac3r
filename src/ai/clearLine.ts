@@ -95,6 +95,20 @@ function inOpening(drv: Drv): boolean {
 }
 
 /**
+ * How fast the blend moves this think, a second: up (none while ?opencare's care is on) or down
+ * (only with room before the next corner; tool dial LB_OLDDROP: the earlier fall, 1 a second
+ * anywhere, for the comparison).
+ * @param state the driver's state
+ * @param falling whether the blend is falling
+ * @param room whether the next corner is far enough
+ * @returns the rate
+ */
+function blendRate(state: Drv['state'], falling: boolean, room: boolean): number {
+  if (falling) return debugValue('LB_OLDDROP') ? 1 : room ? BLEND_DROP : 0;
+  return FIX.opencare && state.ocOn && (state.ocCare ?? 0) > CARE_BLOCK ? 0 : BLEND_UP;
+}
+
+/**
  * The quick line's part in this think: the clear value, the blend and what they ask of the
  * lateral target and the plan.
  * @param drv the driver (drv.quick: its quick line, or none)
@@ -129,11 +143,7 @@ function quickBase(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number, speed
   if (main.cid[nearIdx] < 0) {
     const falling = state.qClear < blend;
     const room = cornerDistance(main)[nearIdx] > speed * speed / (2 * DROP_DECEL) + DROP_ROOM_M;
-    // (tool dial LB_OLDDROP: the earlier fall, 1 a second at any place, for the comparison)
-    const old = !!debugValue('LB_OLDDROP');
-    // (?opencare: no move over to the quick line while the care is on)
-    const careOn = FIX.opencare && !!state.ocOn && (state.ocCare ?? 0) > CARE_BLOCK;
-    const rate = falling ? (old ? 1 : room ? BLEND_DROP : 0) : (careOn ? 0 : BLEND_UP);
+    const rate = blendRate(state, falling, room);
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;
