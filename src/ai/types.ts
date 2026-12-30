@@ -410,9 +410,11 @@ export interface CircuitState extends DriveOutState {
   // ?linkedbends (ai/clearLine.ts): the clear value, the blend toward the quick line, the opening
   qClear?: number; qw?: number; qDone?: boolean;
   qOpen?: { start: number; exit: number };
+  // ?opencare (ai/openCare.ts): its window, the care, backing off, awareness, the touch reaction
   ocOpen?: { start: number; three: number };
   ocTouchT?: number; ocSide?: number;
   ocCare?: number; ocOn?: boolean; ocEnd?: boolean; ocBack?: number; ocAware?: number;
+  // ?opencare (ai/openCare.ts): its window, the care, backing off, awareness, the touch reaction
   ocOpen?: { start: number; three: number }; ocTouchT?: number; ocSide?: number;
   fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
