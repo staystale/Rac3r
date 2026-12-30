@@ -15,6 +15,11 @@ const CLOCK_SLACK = 1e-6;
 
 /** A drive function, as the circuit and highway drivers have. */
 type DriveFn = (car: AiCar, dt?: number, ctx?: DriveCtx) => DriveInput;
+/** What a driver's reaction keeps between steps (when it thinks next, what it aims at). */
+export interface ReactionState {
+  wait: number; since: number; aim: DriveInput | null;
+  from: { steer: number; throttle: number; brake: number }; out: DriveInput;
+}
 /** The context, or a maker run only when the driver thinks (the game's: a list of every car). */
 export type CtxOrMaker = DriveCtx | (() => DriveCtx);
 
@@ -78,5 +83,12 @@ export function withReaction(inner: DriveFn, skill: number, seed: number,
     return out;
   };
   const forget = () => { aim = null; since = 0; wait = 0; };
-  return { drive, forget };
+  /** The reaction's own state, for a tool that puts a recorded driver back. */
+  const snap = (): ReactionState => ({ wait, since, aim: aim && { ...aim }, from: { ...from },
+    out: { ...out } });
+  const put = (state: ReactionState) => {
+    wait = state.wait; since = state.since; aim = state.aim && { ...state.aim };
+    from = { ...state.from }; out = { ...state.out };
+  };
+  return { drive, forget, snap, put };
 }

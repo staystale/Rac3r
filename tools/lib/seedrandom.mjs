@@ -8,3 +8,5 @@ Math.random = () => {
   mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
   return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 };
+// (the stream's place, for the replay tool: tools/lib/sectionrace.mjs puts a recorded race's place back)
+globalThis.__rng = { get: () => state, set: (value) => { state = value >>> 0; }, seedFor: (arg) => ((+arg || 1) * 2654435761) >>> 0 };

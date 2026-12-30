@@ -45,15 +45,18 @@ const ACT_FROM = STAGE ? 1 : 12;
 const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
   const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
-  return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
+  return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: FN }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
 for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0', 'LB_OLDDROP', 'OC_PARTS']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
-const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
+// SECTION_FILE / REPLAY_FILE: a stretch or a crash instead of a race (tools/lib/sectionrace.mjs): the field is the recorded cars, made as the race made them (FN: the race's field size)
+const { prepareSection, makeSection } = await import('./lib/sectionrace.mjs');
+const SECP = prepareSection(process.env);
+const FN = SECP ? SECP.fieldN : +nArg, N = SECP ? SECP.indices.length : +nArg, LAPS = +lapsArg, seed = +seedArg;
 const { pointsOfMix } = await import('../src/menu/rankrow.ts'), { OWN_SPREAD } = await import('../src/story/fieldblend.ts');
 const POINTS = process.env.RANKSTOP == null ? null : (() => {
-  const points = pointsOfMix(+process.env.RANKSTOP, N); let state = seed * 7 + 1;
+  const points = pointsOfMix(+process.env.RANKSTOP, FN); let state = seed * 7 + 1;
   for (let i = points.length - 1; i > 0; i--) { state = (state * 16807) % 2147483647; const j = state % (i + 1); [points[i], points[j]] = [points[j], points[i]]; }
   return points; })();
 const dealtTune = () => ({ ...climbDials(+d, pointsOfMix(+process.env.RANKSTOP, 1)[0]), kinds: POINTS.map((point) => ({ own: { ...climbDials(+d, point), spread: OWN_SPREAD } })) });
@@ -75,7 +78,8 @@ const LIMITED = LIMITS ? await import('../src/game/testlimits.ts') : null;
 const { shared } = LIMITS ? await import('../src/game/state.ts') : { shared: null };
 if (LIMITS) Object.assign(shared, { aiLimits: LIMITS, aiCount: N, aiDiff: +d, aiTune: tuneOfRun(+d, 0) ?? null });
 const idOf = (i) => (CARS ? CARS[i % CARS.length] : carId);
-const makeEntry = (i) => {
+const makeEntry = (j) => {
+  const i = SECP ? SECP.indices[j] : j;
   const car = makeCar(idOf(i)); car.spec = { ...car.spec, id: idOf(i) + '#' + (i + 1) };
   if (LIMITS) car.levelsUsed = LIMITED.limitedBuildFor(car, idOf(i), seed, i);
   // (NOPLANGRIP=1: the built car's corner plan counts none of its suspension's extra grip, a test of the plan)
@@ -89,7 +93,7 @@ const makeEntry = (i) => {
   const d0 = NEW ? L.querySubtrack(sub, sp.x, sp.y).trackDist : total - 15;
   if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * bk - sh * side, sp.y - sh * bk + ch * side, sp.heading); }
   else { const p = L.onTrack(sub, ((d0 - bk) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
-  return ({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, STAGE ? 0 : i, N, seed, tuneOfRun(+d, STAGE ? 0 : i))); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
+  return ({ car, drv: (() => { const dv = createAIDriver(L.LEVEL, aiTraits(+d, STAGE ? 0 : i, FN, seed, tuneOfRun(+d, STAGE ? 0 : i))); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
 };
 for (let i = 0; i < N; i++) field.push(makeEntry(i));
 const { makeOpening } = await import('./lib/opening.mjs');
@@ -134,6 +138,7 @@ function traceSample(f, q, now) {
 }
 /** EVT=1: one line for an incident - kind, car, place along the lap, speed, the quick-line blend (now and the highest in the last 3 s), the nearest car (m). */
 function evt(kind, f, other) {
+  SEC?.incident(kind, f, other);
   if (!process.env.EVT) return;
   const c = f.car, st = f.drv.state, ring = f.qwRing || [];
   let near = 1e9; for (const o of field) if (o !== f) near = Math.min(near, Math.hypot(o.car.x - c.x, o.car.y - c.y));
@@ -187,6 +192,9 @@ const inspSession = process.env.CPUPROF || process.env.HEAPPROF ? new (await imp
 if (inspSession) { inspSession.connect(); const post = (m, p) => new Promise((ok) => inspSession.post(m, p, ok));
   if (process.env.CPUPROF) { await post('Profiler.enable'); await post('Profiler.setSamplingInterval', { interval: 250 }); await post('Profiler.start'); }
   if (process.env.HEAPPROF) { await post('HeapProfiler.enable'); await post('HeapProfiler.startSampling', { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); } }
+const SEC = process.env.SEC_FROM || SECP || process.env.CRASH_FILE || process.env.SNAP_FILE ? makeSection({ field, sub, total, dt: PHYSICS_STEP_SECONDS, prep: SECP, env: process.env,
+  meta: { level: lv, carId, d, seed, fieldN: FN, from: +process.env.SEC_FROM, to: +process.env.SEC_TO } }) : null;
+if (SECP) t = SEC.restore();
 if (SPEED) SPEED.loop0 = performance.now();
 // (process.env is slow to read: the dials the loop uses, read once; and each car's list of the other cars, made once
 // - the field and its cars never change in the loop)
@@ -237,6 +245,7 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
+      SEC?.car(f, q, t);
       if (q.dist > sub.width / 2 + 0.5) { if (ENVF.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < (+ENVF.TRACE_T || 40)) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; evt('off', f); OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
@@ -253,7 +262,7 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b; field[a].lastTouchT = field[b].lastTouchT = t;
     if (t > ACT_FROM) for (const k of [a, b]) { field[k].acts.touchT += PHYSICS_STEP_SECONDS; if (Math.abs(latAB) >= 1.6) field[k].acts.sideT += PHYSICS_STEP_SECONDS; }
-    if (!wasTouch.has(key)) { events++; OPEN?.contact(a, b, Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT); if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; evt('hit', field[a], field[b]); if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
+    if (!wasTouch.has(key)) { events++; OPEN?.contact(a, b, Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT); SEC?.contact(a, b, Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT); if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; evt('hit', field[a], field[b]); if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);
       kinds[t < START_S ? 'start' : Math.abs(l) < 1.6 ? 'noseTail' : 'side']++; }
     nowTouch.add(key);
@@ -263,6 +272,7 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
   wasTouch = nowTouch; nowTouch = new Set();
   t += PHYSICS_STEP_SECONDS;
   OPEN?.tick(t);
+  if (SEC?.tick(t)) break;
   // (UNTIL=c2: 20 s after the first car leaves the opening - a long lap, only its start wanted)
   if (OPEN && ENVF.UNTIL === 'c2') { if (exitSeen === null && field.some((f) => f.prog >= OPEN.exitDist)) exitSeen = t; if (exitSeen !== null && t > exitSeen + 20) break; }
   // (UNTIL=finish: the race ends when every car has done its laps)
@@ -302,6 +312,7 @@ if (THINKLOG) {
   console.log(`THINKSTEP median ${sums[sums.length >> 1].toFixed(2)} ms, p99 ${sums[Math.floor(sums.length * 0.99)].toFixed(2)} ms, max ${sums[sums.length - 1].toFixed(2)} ms (all cars in one step)`);
 }
 
+SEC?.report();
 if (SPEED) {
   const loopMs = performance.now() - SPEED.loop0, steps = Math.round(t / PHYSICS_STEP_SECONDS);
   console.log(`SPEED build ${SPEED.build.toFixed(0)} ms | loop ${loopMs.toFixed(0)} ms | ${steps} steps | ${(loopMs / steps).toFixed(3)} ms a step | ${(loopMs / steps / N * 1000).toFixed(1)} us a car-step | in the loop: drive() ${driveMs.toFixed(0)} ms`);

@@ -1,6 +1,19 @@
-export function parkMiller(state: number): () => number {
+/** A Park-Miller stream whose place can be read and set (a tool puts a driver back as recorded). */
+export interface SeededStream {
+  (): number;
+  seed: () => number;
+  reseed: (value: number) => void;
+}
+
+export function parkMiller(state: number): SeededStream {
   let seed = state;
-  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const next = (() => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }) as SeededStream;
+  next.seed = () => seed;
+  next.reseed = (value: number) => { seed = value; };
+  return next;
 }
 
 export function lcg(state: number): () => number {
