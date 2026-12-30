@@ -16,6 +16,9 @@
 //                         drivers' own state fresh. What happened is printed against what did.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { carState, driverState, putCarState, putDriverState, snapValue, fromSnap } from './racesnap.mjs';
+import { wearMap, wearKey, clearWear, bumpWearClock } from '../../src/world/wear.ts';
+// (a tree from before the rut cache has no rutfield: nothing to tell then)
+const noteRutChange = await import('../../src/world/rutfield.ts').then((module) => module.noteRutChange, () => () => {});
 
 const GAP_MAX_M = 200, SECTION_MAX_S = 60, REPLAY_TAIL_S = 2, NEAR_M = 60, BEFORE_S = 4;
 const RING_EVERY_S = 0.5, RING_KEEP = 12, SECTION_T0 = 100, MAX_RECORDS = 400;
@@ -78,28 +81,46 @@ export function makeSection(ctx) {
     for (const [k, value] of Object.entries(links.seenV)) if (byPlace(k)) st.seenV.set(byPlace(k), fromSnap(value));
     for (const key of ['atk', 'cover']) {
       const ref = links.refs[key];
-      if (ref && ref.car !== null && byPlace(ref.car)) st[key] = { ...fromSnap(ref), car: byPlace(ref.car) };
+      if (!ref) continue;
+      const { car: target, ...rest } = fromSnap(ref);
+      st[key] = target === null ? rest : { ...rest, car: byPlace(target) };
     }
     if (links.refs.leadCar !== undefined && byPlace(links.refs.leadCar)) st.leadCar = byPlace(links.refs.leadCar);
     if (links.refs.mist) st.mist = fromSnap(links.refs.mist);
   };
   const stateOf = (entry, index) => ({ idx: prep ? prep.indices[index] : index, prog: entry.prog, dist: entry.lastQ, lastOn: entry.lastOn ?? null,
-    car: carState(entry.car), drv: driverState(entry.drv), links: crashRec ? linksOf(entry) : null, hidden: crashRec || env.SNAP_FILE ? (entry.drv.hidden?.snap?.() ?? null) : null, laps: entry.laps.length });
+    car: carState(entry.car), drv: driverState(entry.drv), links: crashRec ? linksOf(entry) : null, hidden: crashRec || env.SNAP_FILE ? snapValue(entry.drv.hidden?.snap?.() ?? null) : null, laps: entry.laps.length });
 
+  /** The ground's wear, the wear clock and the seeded random's place, as recorded (a replay). */
+  const putWorld = (rec) => {
+    if (rec.wear) {
+      clearWear();
+      noteRutChange(null);
+      for (const plain of rec.wear) {
+        const cell = fromSnap(plain);
+        wearMap.set(wearKey(cell.cx, cell.cy), cell);
+        if (cell.rut > 0) noteRutChange(1);
+      }
+      bumpWearClock(rec.wearClock);
+    }
+    if (rec.rng !== undefined && globalThis.__rng) globalThis.__rng.set(rec.rng);
+  };
   /** The field put to the recorded state (section or replay). */
   function restore() {
     field.forEach((entry, index) => {
       const sn = prep.cars[prep.indices[index]];
       putCarState(entry.car, sn.car);
-      entry.drv.relocate();
-      if (env.REPLAY_DRV !== '0') putDriverState(entry.drv, sn.drv);
+      // (a replay keeps the driver as it was made and puts its place back; a section lets it find its place)
+      if (prep.mode !== 'replay') entry.drv.relocate();
+      if (env.REPLAY_DRV !== '0') putDriverState(entry.drv, sn.drv, prep.mode === 'replay');
       if (prep.mode === 'replay' && env.REPLAY_DRV !== '0' && env.REPLAY_LINKS !== '0' && sn.links) pendingLinks.push([entry, sn.links]);
       // (only a driver built with its closure state exposed - an experiment - has a hidden part to put back)
-      if (env.REPLAY_HIDDEN !== '0' && sn.hidden && entry.drv.hidden?.put) entry.drv.hidden.put(sn.hidden);
+      if (env.REPLAY_HIDDEN !== '0' && sn.hidden && entry.drv.hidden?.put) entry.drv.hidden.put(fromSnap(sn.hidden));
       entry.prog = sn.prog; entry.lastQ = sn.dist; entry.lastOn = sn.lastOn; entry.tl = 0; entry.laps = [];
       secOf(entry);
     });
     for (const [entry, links] of pendingLinks) putLinks(entry, links);
+    if (prep.mode === 'replay' && env.REPLAY_WORLD !== '0') putWorld(prep.rec);
     t0 = prep.t0;
     return t0;
   }
@@ -143,7 +164,7 @@ export function makeSection(ctx) {
       const s = secOf(entry);
       s.acc.inc[kind] = (s.acc.inc[kind] ?? 0) + 1;
       if (kind === 'hit' && other) { const so = secOf(other); so.acc.inc.hit++; }
-      if (prep?.mode === 'replay') found.push({ kind, car: prep.indices[field.indexOf(entry)], t: +(nowT - t0).toFixed(3) });
+      if (prep?.mode === 'replay') found.push({ kind, car: prep.indices[field.indexOf(entry)], t: +(nowT - t0).toFixed(3), x: entry.car.x, y: entry.car.y });
       if (!env.CRASH_FILE || !CRASH_KINDS.has(kind) || crashes.length >= MAX_RECORDS) return;
       const old = ring.filter((each) => each.t <= nowT - BEFORE_S).pop() ?? ring[0];
       if (!old) return;
@@ -152,7 +173,8 @@ export function makeSection(ctx) {
       const was = old.cars;
       for (let i = 0; i < was.length; i++) if (Math.hypot(was[i].car.x - c.x, was[i].car.y - c.y) < NEAR_M) chosen.add(i);
       crashes.push({ kind, t: +nowT.toFixed(3), tSnap: old.t, car: field.indexOf(entry), other: other ? field.indexOf(other) : null,
-        pos: { x: c.x, y: c.y, h: c.heading, v: speedOf(c) }, cars: [...chosen].sort((a, b) => a - b).map((index) => was[index]) });
+        pos: { x: c.x, y: c.y, h: c.heading, v: speedOf(c) }, rng: old.rng, wear: old.wear, wearClock: old.t,
+        cars: (env.CRASH_NEAR ? [...chosen].sort((a, b) => a - b) : was.map((unused, index) => index)).map((index) => was[index]) });
     },
     contact(a, b, big) {
       for (const entry of [field[a], field[b]]) { const s = secOf(entry); s.acc.contacts++; if (big) s.acc.big++; }
@@ -160,9 +182,12 @@ export function makeSection(ctx) {
     /** Once a step, after the time moved on; true ends the run. */
     tick(now) {
       nowT = now;
+      // TRAJ=from:to - every car's pose each step in that time span (a race and its replay can then be compared step by step)
+      if (env.TRAJCAR) { const [from, to] = env.TRAJ.split(':').map(Number); if (now >= from && now <= to) { const entry = field[+env.TRAJCAR]; console.log('TSTATE ' + now.toFixed(4) + ' ' + JSON.stringify({ u: entry.lastU, st: driverState(entry.drv), hid: snapValue(entry.drv.hidden?.snap?.() ?? null), links: linksOf(entry), t: snapValue(entry.car.t), tyreT: entry.car.tyreT, ground: entry.car.surface?.id }, (k, v) => (typeof v === 'number' ? +v.toPrecision(12) : v))); } }
+      if (env.TRAJ) { const [from, to] = env.TRAJ.split(':').map(Number); if (now >= from && now <= to) console.log('TRAJ ' + now.toFixed(4) + ' ' + field.map((entry) => [entry.car.x, entry.car.y, entry.car.heading, entry.car.vx, entry.car.vy].map((value) => value.toPrecision(10)).join(',')).join(' ')); }
       if (env.CRASH_FILE && now - lastRing >= RING_EVERY_S) {
         lastRing = now;
-        ring.push({ t: now, cars: field.map((entry, index) => stateOf(entry, index)) });
+        ring.push({ t: now, cars: field.map((entry, index) => stateOf(entry, index)), rng: globalThis.__rng?.get(), wear: [...wearMap.values()].map((cell) => snapValue(cell)) });
         if (ring.length > RING_KEEP) ring.shift();
       }
       if (prep?.mode === 'replay') {

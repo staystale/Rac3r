@@ -25,7 +25,8 @@ if (!level || !fromArg || !toArg) { console.log('usage: node tools/aisectionchec
 const car = opt.car || 'escourt-rs2000z', ranks = (opt.ranks || '2').split(',').map(Number), seeds = (opt.seeds || '1,2,3').split(',').map(Number);
 const laps = +(opt.laps || 4), link = opt.link || 'normal', scratch = process.env.SCRATCH || 'C:/Users/Admin/Desktop/G/_n64';
 mkdirSync(scratch, { recursive: true });
-const envOf = (text) => Object.fromEntries((text || '').split(',').filter(Boolean).map((pair) => pair.split('=')));
+const envOf = (text) => Object.fromEntries((text || '').split(text && text.includes('|') ? '|' : ',').filter(Boolean).map((pair) => pair.split('=')));
+const common = envOf(opt.common);   // --common "A=1|B=2,3": switches of every run, the recorded races too
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 /** Runs aifieldcheck once with extra switches; returns its lines and the wall seconds. */
@@ -43,7 +44,7 @@ const groupsOf = (lines) => lines.filter((line) => line.startsWith('SECGROUP '))
 function record(d, seed) {
   const file = snapName(d, seed);
   if (!existsSync(file) || opt.rerecord) {
-    const result = run({ SEC_FROM: fromArg, SEC_TO: toArg, SNAP_FILE: file, ...envOf(opt['record-env']) }, level, d, 20, seed, laps);
+    const result = run({ SEC_FROM: fromArg, SEC_TO: toArg, SNAP_FILE: file, ...common, ...envOf(opt['record-env']) }, level, d, 20, seed, laps);
     console.log(`recorded ${file.split('/').pop()} (${result.wall.toFixed(0)} s wall)`);
     writeFileSync(file + '.full.json', JSON.stringify({ wall: result.wall, passes: passesOf(result.lines) }));
   }
@@ -53,21 +54,34 @@ function record(d, seed) {
 const mean = (list) => (list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : NaN);
 const sd = (list) => { const m = mean(list); return list.length > 1 ? Math.sqrt(mean(list.map((value) => (value - m) ** 2)) * list.length / (list.length - 1)) : NaN; };
 
-/** Runs every (rank, seed, lap) section with the given switches. */
+/** Runs every (rank, seed, lap) section with the given switches: all in ONE process (--procs: one process each). */
 function sections(extra, label) {
-  const rows = [], groups = []; let wall = 0, runs = 0, fullWall = 0;
+  const rows = [], groups = []; let fullWall = 0;
+  const jobs = [];
   for (const d of ranks) for (const seed of seeds) {
     const full = record(d, seed);
     fullWall += full.wall;
-    for (let pick = 1; pick < laps; pick++) {
-      const result = run({ SECTION_FILE: snapName(d, seed), SECTION_PICK: String(pick), SEC_GAP: opt.gap || '200', ...(opt.n ? { SEC_N: opt.n } : {}), ...extra }, level, d, 20, seed, laps);
-      wall += result.wall; runs++;
-      for (const pass of passesOf(result.lines)) rows.push({ ...pass, d, seed, pick });
-      for (const group of groupsOf(result.lines)) groups.push({ ...group, d, seed, pick });
-      if (result.err && /Error/.test(result.err)) console.log(result.err.split('\n').slice(0, 4).join('\n'));
-    }
+    for (let pick = 1; pick < laps; pick++) jobs.push({ id: [d, seed, pick].join('|'), argv: [level, car, String(d), '20', String(seed), String(laps)],
+      env: { SECTION_FILE: snapName(d, seed), SECTION_PICK: String(pick), SEC_GAP: opt.gap || '200', ...(opt.n ? { SEC_N: opt.n } : {}), ...common, ...extra } });
   }
-  return { rows, groups, wall, runs, label, fullWall };
+  const began = performance.now();
+  const results = new Map();
+  if (opt.procs) {
+    for (const job of jobs) results.set(job.id, run(job.env, level, +job.argv[2], 20, +job.argv[4], laps).lines);
+  } else {
+    const file = join(scratch, 'jobs-' + process.pid + '.json');
+    writeFileSync(file, JSON.stringify(jobs));
+    const out = spawnSync(process.execPath, ['--import', './tools/lib/linkflags.mjs', 'tools/aisectionbatch.mjs', file], { cwd: ROOT, env: { ...process.env, LINK: link }, encoding: 'utf8', maxBuffer: 1 << 29 });
+    for (const line of (out.stdout || '').split('\n')) if (line.startsWith('{')) { const one = JSON.parse(line); results.set(one.job, one.lines); }
+    if (out.stderr && /Error/.test(out.stderr)) console.log(out.stderr.split('\n').slice(0, 4).join('\n'));
+  }
+  const wall = (performance.now() - began) / 1000;
+  for (const job of jobs) {
+    const [d, seed, pick] = job.id.split('|').map(Number), lines = results.get(job.id) ?? [];
+    for (const pass of passesOf(lines)) rows.push({ ...pass, d, seed, pick });
+    for (const group of groupsOf(lines)) groups.push({ ...group, d, seed, pick });
+  }
+  return { rows, groups, wall, runs: jobs.length, label, fullWall };
 }
 
 /** One summary line for a set of passes. */

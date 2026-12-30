@@ -4,10 +4,10 @@
 // left out: they are rebuilt by the new car and driver the state is put on.
 
 // car fields that point at the world or are made again every step
-const CAR_SKIP = new Set(['_p', 'prevWheels', 'wheelSurf', 'surface', 'roll', 'trailer', 'streamers']);
+const CAR_SKIP = new Set(['_p', 'wheelSurf', 'surface', 'trailer', 'streamers']);
 // driver state fields that point at other objects (a path, a car) or hold per-pair memory
 const DRV_SKIP = new Set(['path', 'atk', 'cover', 'leadCar', 'sights', 'seenV', 'steerHold', 'mist',
-  'quick', 'view', 'hold']);
+  'quick', 'view']);
 const MAX_DEPTH = 6;
 
 /**
@@ -89,8 +89,9 @@ export function putCarState(car, snap) {
  * A driver put back to a recorded state (the numbers and flags; the references it rebuilds).
  * @param drv the driver (a fresh one with the same traits)
  * @param snap its driverState
+ * @param keepPlace also its place on the line (a replay; a section finds it again)
  */
-export function putDriverState(drv, snap) {
+export function putDriverState(drv, snap, keepPlace = false) {
   const { i, ...rest } = snap;
-  deepAssign(drv.state, rest);
+  deepAssign(drv.state, keepPlace ? snap : rest);
 }

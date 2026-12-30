@@ -28,8 +28,10 @@ for (const pick of picks) {
   if (!line) { console.log(`#${pick} ${record.kind} car ${record.car} t ${record.t}: no replay (${(out.stderr || '').split('\n')[0]})`); continue; }
   const result = JSON.parse(line.slice(7)), expected = result.was.dt;
   const match = result.found.find((each) => each.car === record.car && each.kind === record.kind && Math.abs(each.t - expected) <= TIME_WINDOW_S);
-  const placeOk = result.posErr !== null && result.posErr <= PLACE_WINDOW_M;
+  // (the place is read where the incident happened: the replayed car's place then against the recorded one)
+  const posErr = match ? Math.hypot(match.x - record.pos.x, match.y - record.pos.y) : result.posErr;
+  const placeOk = posErr !== null && posErr <= PLACE_WINDOW_M;
   if (match && placeOk) same++;
-  console.log(`#${pick} ${record.kind.padEnd(4)} car ${String(record.car).padStart(2)} at ${record.t.toFixed(1)} s (${record.cars.length} cars): ${match ? 'HAPPENS again at +' + match.t.toFixed(2) + ' s (was +' + expected + ')' : 'does not happen'}; the car is ${result.posErr} m from where it was at that time; incidents in the replay: ${result.found.map((each) => `${each.kind} car ${each.car} +${each.t}`).join(', ') || 'none'}`);
+  console.log(`#${pick} ${record.kind.padEnd(4)} car ${String(record.car).padStart(2)} at ${record.t.toFixed(1)} s (${record.cars.length} cars): ${match ? 'HAPPENS again at +' + match.t.toFixed(2) + ' s (was +' + expected + ')' : 'does not happen'}; the incident is ${posErr === null ? '-' : (+posErr.toFixed(3))} m from where it was; incidents in the replay: ${result.found.map((each) => `${each.kind} car ${each.car} +${each.t}`).join(', ') || 'none'}`);
 }
 console.log(`${same} of ${picks.length} replays reproduce the crash (time within ${TIME_WINDOW_S} s, place within ${PLACE_WINDOW_M} m); ${(wall / picks.length).toFixed(1)} s wall each`);

@@ -14,7 +14,7 @@
 //
 // 4. DRIVING: Stanley steering onto the path + a lateral target (mistakes, avoidance),
 // target speed = profile x pace.
-import { parkMiller } from "../core/random.ts";
+import { parkMiller, type SeededStream } from "../core/random.ts";
 import { spreadLap } from "./driverJoker.ts";
 import { plannedStopLap } from "./driverPits.ts";
 import { aiTraits } from "./traits.ts";
@@ -24,7 +24,7 @@ import { branchesOf, looseBandOf, racingLine } from "./line.ts";
 import { createAttackSteps, createRaceMoves } from "./racecraft.ts";
 import { createHandbrakeStep, createSlideStep } from "./driverSteps.ts";
 import { drive as driveTick, steerNow } from "./driverDrive.ts";
-import { withReaction } from "./reaction.ts";
+import { withReaction, type ReactionState } from "./reaction.ts";
 import type { Drv } from "./driverCtx.ts";
 import { roadLine } from "./roadLine.ts";
 import type { Level } from "../world/types.ts";
@@ -102,10 +102,29 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   const steer = (car: AiCar) => steerNow(drv, car);
   // (its planned stop lap, drawn at the grid - ai/driverPits.ts plannedStopLap)
   const stopLap = (laps: number) => plannedStopLap(drv, laps);
+  // (the steering the hands hold between thinks, for a tool that puts a recorded driver back)
+  const hold = {
+    snap: () => {
+      const kept = state.steerHold;
+      return kept ? { nearIdx: kept.nearIdx, latT: kept.latT, lineOff: kept.lineOff,
+        crossMax: kept.crossMax, onQuick: kept.path !== state.path } : null;
+    },
+    put: (kept: HeldSteer | null) => {
+      state.steerHold = kept && { path: kept.onQuick ? quick! : state.path, nearIdx: kept.nearIdx,
+        latT: kept.latT, lineOff: kept.lineOff, crossMax: kept.crossMax };
+    },
+  };
   return reacting({ drive, state: state, total: line.total, traits, relocate, stopLap }, traits,
-    steer);
+    steer, rnd, hold);
 }
 export type AIDriver = ReturnType<typeof createAIDriver>;
+
+/** The steering a driver's hands hold between its thinks, as a tool records it. */
+interface HeldSteer {
+  nearIdx: number; latT: number; lineOff: number; crossMax: number; onQuick: boolean;
+}
+/** Reads and sets that steering. */
+interface HoldAccess { snap: () => HeldSteer | null; put: (kept: HeldSteer | null) => void }
 
 /**
  * Hands a driver a new line (the highway's next stretch): its steps made for it, its
@@ -137,8 +156,13 @@ function bindLine(drv: Drv, line: RacingLine) {
  */
 function reacting<D extends { drive: (car: AiCar, dt?: number, ctx?: DriveCtx) => DriveInput;
   relocate: () => void }>(driver: D, traits: { skill: number; seed: number },
-  steer?: (car: AiCar) => number | null) {
+  steer: ((car: AiCar) => number | null) | undefined, rnd: SeededStream, hold: HoldAccess) {
   const react = withReaction(driver.drive, traits.skill, traits.seed || 4242, steer);
   return { ...driver, drive: react.drive,
+    // (what the reaction and the random stream hold, for a tool that puts a recorded driver back)
+    hidden: { snap: () => ({ react: react.snap(), rnd: rnd.seed(), hold: hold.snap() }),
+      put: (kept: { react: ReactionState; rnd: number; hold: HeldSteer | null }) => {
+        react.put(kept.react); rnd.reseed(kept.rnd); hold.put(kept.hold);
+      } },
     relocate: () => { driver.relocate(); react.forget(); } };
 }
