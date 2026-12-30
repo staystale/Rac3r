@@ -78,6 +78,7 @@ async function filmOpening(page, tag, report) {
   const frames = [];
   frames.push(['before the tap', await stacks()]);
   await page.screenshot({ path: `${tag}-film-00.png` });
+  await page.evaluate(() => { window.__slow = Number(0.3); });
   await page.mouse.click(tap[1] + tap[3] / 2, tap[2] + tap[4] / 2);
   for (let frame = 1; frame <= 9; frame++) {
     await page.screenshot({ path: `${tag}-film-${String(frame).padStart(2, '0')}.png` });
@@ -97,6 +98,20 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
     isMobile: true, hasTouch: true });
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
     JSON.stringify(store)), storeOf());
+  // (MODE film: the page's clock can run slow from the tap on, so a slow screenshot is a short step)
+  if (MODE === 'film') {
+    await context.addInitScript(() => {
+      const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window);
+      let virtual = real(), last = virtual;
+      performance.now = () => {
+        const now = real();
+        virtual += (now - last) * (window.__slow ?? 1);
+        last = now;
+        return virtual;
+      };
+      window.requestAnimationFrame = (frame) => raf(() => frame(performance.now()));
+    });
+  }
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${HOME} ${width}: ${err}`));
