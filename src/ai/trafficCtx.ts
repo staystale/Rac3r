@@ -319,6 +319,8 @@ export interface TrafficCtx {
   // the real cars standing in a level's bays (ai/trafficParked.ts) and its look-out clock, s
   parked?: import("./trafficParked.ts").ParkedCar[];
   parkedClock?: number;
+  // the yard cars in view that are not bodies: only drawn (ai/trafficParked.ts)
+  standing?: TrafficVehicle[];
   // the roaming learner traffic (ai/trafficRoam.ts)
   roam?: import("./roamCar.ts").RoamWorld;
 }

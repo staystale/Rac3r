@@ -4,7 +4,8 @@
 // saved); the pause menu's HOME comes back to the home screen. The lap time is the game's own.
 import { hideMenu } from '../menu.ts';
 import { carToDrive } from './storyhwrun.ts';
-import { storyDress } from './storycars.ts';
+import { homeLineup, storyDress } from './storycars.ts';
+import { yardStands } from '../game/hubcars.ts';
 import { rowButton } from './storyscreens.ts';
 import { homeLevelId } from '../story/homes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -21,12 +22,15 @@ export function addCarstleTrackRow(menu: Menu, panel: HTMLElement): void {
   const save = storyStore().save;
   if (!FIX.carstle || save?.home !== 'carstle' || !save.carstleTrack) return;
   const car = carToDrive();
+  // (?homegarage: your other cars stand on the track as at home, the one you drive gone)
+  const lineup = FIX.homegarage ? homeLineup(menu) : null;
+  const stands = lineup ? yardStands(lineup.cars, lineup.current) : undefined;
   rowButton(menu, panel, 'THE CARSTLE TRACK', 'FREE LAPS · YOUR LAP TIME ONLY', () => {
     if (!car) return;
     autoSave();
     hideMenu(menu);
     menu.api.launch(homeLevelId('carstle') + '-track', car.carId, { ai: 0, laps: 0, ghost: false,
-      levels: car.levels, tyre: setOnCar(car).tyre, testDrive: true,
+      levels: car.levels, tyre: setOnCar(car).tyre, testDrive: true, homeStands: stands,
       livery: storyDress(menu, car.carId, car.id) ?? undefined });
   }, 'cat', car ? '' : 'NO CAR AT HOME');
 }

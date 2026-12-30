@@ -36,6 +36,8 @@ import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
+import { mayRepaint, noteRepaint } from './repaintshare.ts';
 import { drawFlatDrawbar } from './caravansprite.ts';
 import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
@@ -673,6 +675,10 @@ export interface CarPicture {
   ctx: CanvasRenderingContext2D;
   originX: number;
   originY: number;
+  /** what it was painted with while its car stood still (none: painted afresh each frame) */
+  stillKey?: string;
+  /** the enlargement it was painted at (a whole number of picture px to a sprite px) */
+  at?: number;
 }
 
 // room round the body for the wheels, the shadow and the lamps, sprite px
@@ -732,9 +738,11 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
      * Paints a car's own picture.
      * @param car the car
      * @param enlarge picture px per sprite px (a whole number)
+     * @param mayBeStale a still car's picture made at another enlargement may be drawn scaled
+     *   when this frame's share of repaints is spent (the zoom stepping does not repaint all)
      * @returns the picture
      */
-    paintCarPicture(car: RenderCar, enlarge: number): CarPicture {
+    paintCarPicture(car: RenderCar, enlarge: number, mayBeStale = false): CarPicture {
       let picture = pictures.get(car);
       if (!picture) {
         const canvas = trackCanvas(document.createElement('canvas'));
@@ -742,7 +750,20 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
         picture = { canvas, ctx, originX: 0, originY: 0 };
         pictures.set(car, picture);
       }
+      // (?homegarage: a parked car nothing has touched keeps its picture: the traffic marks it
+      // still while it sleeps, ai/trafficParked.ts)
+      const isStill = FIX.homegarage && !!(car as { parkedStill?: boolean }).parkedStill;
+      const key = isStill ? [car.dmg, car.crushL, car.crushS, car.partLost, car.roofDmg,
+        car.wheelOff].join('|') : '';
+      if (isStill && picture.stillKey === key) {
+        if (picture.at === enlarge) return picture;
+        if (mayBeStale && picture.at && !mayRepaint()) return picture;
+      }
+      const paintBegan = performance.now();
       paintCarPicture(carsCtx, car, picture, enlarge);
+      noteRepaint(performance.now() - paintBegan);
+      picture.stillKey = key;
+      picture.at = enlarge;
       return picture;
     },
     /**

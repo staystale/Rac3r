@@ -497,7 +497,7 @@ function launchSession(carId: string, opts: LaunchOpts) {
   // (a test run is on TRY's levels; they go back to stock when it ends)
   isTestRun = !!game.testMode && !opts.testDrive;
   loadTyreWear(game.car);   // this car's set, as worn as it was
-  shared.testDrive = !!opts.testDrive;
+  [shared.testDrive, shared.homeStands] = [!!opts.testDrive, opts.homeStands ?? null];
   if (opts.testDrive) {
     // (a test drive is on a fresh set that is never saved back: the car is not yours)
     game.car.tyreWear = [0, 0, 0, 0];
