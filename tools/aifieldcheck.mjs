@@ -188,6 +188,11 @@ if (inspSession) { inspSession.connect(); const post = (m, p) => new Promise((ok
   if (process.env.CPUPROF) { await post('Profiler.enable'); await post('Profiler.setSamplingInterval', { interval: 250 }); await post('Profiler.start'); }
   if (process.env.HEAPPROF) { await post('HeapProfiler.enable'); await post('HeapProfiler.startSampling', { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); } }
 if (SPEED) SPEED.loop0 = performance.now();
+// (process.env is slow to read: the dials the loop uses, read once; and each car's list of the other cars, made once
+// - the field and its cars never change in the loop)
+const ENVF = Object.fromEntries(["EVT","NODRAFT","OFFLOG","RESETLOG","SURF","TRACE_T","UNTIL","THINKSPIKE"].map((name) => [name, process.env[name]]));
+const othersCache = new Map();
+const othersOf = (self) => { let list = othersCache.get(self); if (!list) othersCache.set(self, list = Object.freeze(field.filter((o) => o !== self).map((o) => o.car))); return list; };
 const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : null; let lastEp = 0; while (t < 200 + LAPS * 120) { if (wxm && t > 5 && t - lastEp >= +process.env.EPOCHEVERY) { lastEp = t; wxm.WEATHER.epoch++; }
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
@@ -195,10 +200,10 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
     // held to it, as the game's physics step does - world/crossings.ts; else the barriers and solids)
     const v0x = c.vx, v0y = c.vy; if (L.LEVEL.crossings?.length) clampWorld(c, PHYSICS_STEP_SECONDS); else { L.barrierClamp(c); L.solidClamp(c); } if (DMG) { const hits0 = c.dmgHits || 0; hit(c, v0x, v0y, PHYSICS_STEP_SECONDS); if ((c.dmgHits || 0) > hits0) Object.assign(f, { lastHitT: t, lastHitV: +Math.hypot(v0x, v0y).toFixed(1), lastHitWith: 'wall' }); if (tooInjured(c)) { putBack(f); f.drv.relocate(); repair(c); f.dmgResets = (f.dmgResets || 0) + 1; inc.reset++; evt('reset', f); OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; } }
     L.applyGround(c, PHYSICS_STEP_SECONDS);
-    const tDrive = performance.now(); f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: field.filter((o) => o !== f).map((o) => o.car), lap, laps: LAPS }); { const took = performance.now() - tDrive; driveMs += took; if (THINKLOG) { THINKLOG.push([t, field.indexOf(f), took, tDrive]); if (process.env.THINKSPIKE && took > +process.env.THINKSPIKE) console.log(`SPIKE t ${t.toFixed(2)} car ${field.indexOf(f) + 1} ${took.toFixed(1)} ms cpu ${((p) => ((p.user + p.system) / 1000).toFixed(1))(process.cpuUsage(cpu0))} ${JSON.stringify(Object.fromEntries(Object.entries(globalThis.__SEC).filter(([, v]) => v > 0.3).map(([k, v]) => [k, +v.toFixed(1)])))}`); } }
+    const tDrive = performance.now(); f.lastU = f.drv.drive(c, PHYSICS_STEP_SECONDS, { cars: othersOf(f), lap, laps: LAPS }); { const took = performance.now() - tDrive; driveMs += took; if (THINKLOG) { THINKLOG.push([t, field.indexOf(f), took, tDrive]); if (ENVF.THINKSPIKE && took > +ENVF.THINKSPIKE) console.log(`SPIKE t ${t.toFixed(2)} car ${field.indexOf(f) + 1} ${took.toFixed(1)} ms cpu ${((p) => ((p.user + p.system) / 1000).toFixed(1))(process.cpuUsage(cpu0))} ${JSON.stringify(Object.fromEntries(Object.entries(globalThis.__SEC).filter(([, v]) => v > 0.3).map(([k, v]) => [k, +v.toFixed(1)])))}`); } }
     if (ROLLS) stepWithRolls(f, t); else step(c, f.lastU, PHYSICS_STEP_SECONDS);
     if (f.drv.state.edgeReturn) { const st = f.drv.state; edgeSteps.all++; if (st.atk || st.cover || Math.abs(st.dodge) > 0.3) edgeSteps.avoid++; if (field.some((o) => o !== f && Math.hypot(o.car.x - c.x, o.car.y - c.y) < 6)) edgeSteps.beside++; }
-    if (process.env.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
+    if (ENVF.SURF && t > 12) { const k = c.surface.id || c.surface.name || String(c.surface.mu), S = surf[k] || (surf[k] = { t: 0, v: 0, vT: 0, brk: 0, lift: 0, under: 0, mu: c.surface.mu }), u = f.lastU || {}, sF = Math.abs(c.t.slipF || 0);
       S.t += PHYSICS_STEP_SECONDS; S.v += Math.hypot(c.vx, c.vy) * PHYSICS_STEP_SECONDS; S.vT += Math.min(95, f.drv.state.vT) * PHYSICS_STEP_SECONDS; if (u.brake > 0) S.brk += PHYSICS_STEP_SECONDS; else if ((u.throttle || 0) < 0.3) S.lift += PHYSICS_STEP_SECONDS; if (sF > 0.14) S.under += PHYSICS_STEP_SECONDS; }
     { const st = f.drv.state, A = f.acts;
       if (st.mist && st.mist !== A.lastMist) A.mist++;
@@ -211,19 +216,19 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
       A.lastAtk = st.atk; }
     f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + PHYSICS_STEP_SECONDS : 0;
     if (f.drv.state.follow && t > 12) f.fol = (f.fol || 0) + PHYSICS_STEP_SECONDS;   // QUEUEING: seconds held to the speed of a car ahead (after the start)
-    if (f.stuck > 3 || f.drv.state.giveUp) { if (process.env.RESETLOG) { const q = L.querySubtrack(sub, c.x, c.y); console.log(`PUTBACK #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} lapdist ${q.trackDist.toFixed(0)} off ${(q.side === "left" ? 1 : -1) * q.dist | 0} at ${c.x.toFixed(0)},${c.y.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} giveUp ${!!f.drv.state.giveUp}`); } putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; evt('reset', f); OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; }
+    if (f.stuck > 3 || f.drv.state.giveUp) { if (ENVF.RESETLOG) { const q = L.querySubtrack(sub, c.x, c.y); console.log(`PUTBACK #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} lapdist ${q.trackDist.toFixed(0)} off ${(q.side === "left" ? 1 : -1) * q.dist | 0} at ${c.x.toFixed(0)},${c.y.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} giveUp ${!!f.drv.state.giveUp}`); } putBack(f); f.drv.relocate(); f.stuck = 0; f.resets++; inc.reset++; evt('reset', f); OPEN?.note(field.indexOf(f), 'reset'); f.inc = (f.inc || 0) + 1; }
     { const vv = Math.hypot(c.vx, c.vy); if (vv > 5 && t > 2) { let a = Math.atan2(c.vy, c.vx) - c.heading; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.22 && t - (f.spinT ?? -99) > 3) { f.spinT = f.troubleT = t; inc.spin++; evt('spin', f); OPEN?.note(field.indexOf(f), 'spin'); f.inc = (f.inc || 0) + 1; } } }
     // (the lap read as the game reads it: at the car's level, held on a bridge and where the lap
     // crosses itself on the ground - tools/lib/lapread.mjs)
     const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
     if (PROFILE && f.laps.length === 1 && isFinite(q.trackDist)) { const bin = Math.floor(q.trackDist / 5); PROFILE.speed[bin] = (PROFILE.speed[bin] || 0) + Math.hypot(c.vx, c.vy); PROFILE.brake[bin] = (PROFILE.brake[bin] || 0) + ((f.lastU && f.lastU.brake > 0.1) ? 1 : 0); PROFILE.count[bin] = (PROFILE.count[bin] || 0) + 1; }
     if (TRACE && t < 40 && isFinite(q.dist)) traceSample(f, q, t);
-    if (process.env.EVT && (f.ev = (f.ev || 0) + 1) % 12 === 0) {
+    if (ENVF.EVT && (f.ev = (f.ev || 0) + 1) % 12 === 0) {
       (f.qwRing ||= []).push(f.drv.state.qw ?? 0); if (f.qwRing.length > 30) f.qwRing.shift();
       let near = 1e9; for (const o of field) if (o !== f) near = Math.min(near, Math.hypot(o.car.x - c.x, o.car.y - c.y));
       f.gapMin = Math.min(f.gapMin ?? 1e9, near);
     }
-    if (process.env.EVT && f.prog != null) { const seg = Math.floor(f.prog / 100); f.spl ||= { t: [], gap: [] }; if (f.spl.t[seg] === undefined) { f.spl.t[seg] = +t.toFixed(2); f.spl.gap[seg] = +Math.min(f.gapMin ?? 99, 99).toFixed(0); f.gapMin = 1e9; } }
+    if (ENVF.EVT && f.prog != null) { const seg = Math.floor(f.prog / 100); f.spl ||= { t: [], gap: [] }; if (f.spl.t[seg] === undefined) { f.spl.t[seg] = +t.toFixed(2); f.spl.gap[seg] = +Math.min(f.gapMin ?? 99, 99).toFixed(0); f.gapMin = 1e9; } }
     // (where it was last on the road: the put-back's record)
     if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
     if (isFinite(q.trackDist)) {
@@ -232,11 +237,11 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
-      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < (+process.env.TRACE_T || 40)) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
+      if (q.dist > sub.width / 2 + 0.5) { if (ENVF.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < (+ENVF.TRACE_T || 40)) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; evt('off', f); OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
   }
-  if (!process.env.NODRAFT) wakeStep(field.map((f) => f.car));
+  if (!ENVF.NODRAFT) wakeStep(field.map((f) => f.car));
   const vS = DMG ? field.map((f) => [f.car.vx, f.car.vy]) : null;
   // every touching pair, classified in the REAR car's frame: NOSE-TAIL (lateral < 1.6 m) or SIDE; the first 8 s are the START
   let any = false;
@@ -259,10 +264,10 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
   t += PHYSICS_STEP_SECONDS;
   OPEN?.tick(t);
   // (UNTIL=c2: 20 s after the first car leaves the opening - a long lap, only its start wanted)
-  if (OPEN && process.env.UNTIL === 'c2') { if (exitSeen === null && field.some((f) => f.prog >= OPEN.exitDist)) exitSeen = t; if (exitSeen !== null && t > exitSeen + 20) break; }
+  if (OPEN && ENVF.UNTIL === 'c2') { if (exitSeen === null && field.some((f) => f.prog >= OPEN.exitDist)) exitSeen = t; if (exitSeen !== null && t > exitSeen + 20) break; }
   // (UNTIL=finish: the race ends when every car has done its laps)
-  if (process.env.UNTIL === 'finish' && field.every((f) => f.laps.length >= LAPS)) break;
-  if (OPEN && process.env.UNTIL === 'lead1' && field.some((f) => f.prog >= total)) { lead1Order = OPEN.order(); break; }
+  if (ENVF.UNTIL === 'finish' && field.every((f) => f.laps.length >= LAPS)) break;
+  if (OPEN && ENVF.UNTIL === 'lead1' && field.some((f) => f.prog >= total)) { lead1Order = OPEN.order(); break; }
   // overtakes: the running order by progress, once a second
   if (Math.abs(t % 1) < PHYSICS_STEP_SECONDS && t > 5) { const o = field.map((f, i) => [f.prog, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).join(','); if (order && o !== order) { const A = order.split(','), B = o.split(','); for (let k = 0; k < N; k++) if (A[k] !== B[k]) { overtakes++; break; } } order = o; }
   // PASSES: a pair swaps running order and HOLDS it 3 s (after the first 12 s, so the start's shuffle is not counted)
@@ -274,7 +279,7 @@ const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : n
   if (STAGE && t > STAGE_T) break;
   if (field.every((f) => f.prog != null && f.prog >= total * LAPS)) break;
 }
-if (process.env.EVT) for (const f of field) console.log('TRACE SPL ' + JSON.stringify({ point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, t: f.spl?.t ?? [], gap: f.spl?.gap ?? [] }));
+if (ENVF.EVT) for (const f of field) console.log('TRACE SPL ' + JSON.stringify({ point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, t: f.spl?.t ?? [], gap: f.spl?.gap ?? [] }));
 console.log(`${lv} ${carId} diff ${d} x${N} seed ${seed}: ${t.toFixed(0)} s | contact ${touchT.toFixed(1)} s in ${events} events (${JSON.stringify(kinds)}) | order changes ${overtakes} | PASSES ${passes} PASSKINDS ${JSON.stringify(passKinds)} | INCIDENTS ${inc.off + inc.spin + inc.hit + inc.reset} ${JSON.stringify(inc)} | START-BIG ${startBig} | EDGE-RETURN s ${(edgeSteps.all * PHYSICS_STEP_SECONDS).toFixed(1)} avoiding ${(edgeSteps.avoid * PHYSICS_STEP_SECONDS).toFixed(1)} beside ${(edgeSteps.beside * PHYSICS_STEP_SECONDS).toFixed(1)} | FOLLOW ${field.reduce((a, f) => a + (f.fol || 0), 0).toFixed(0)} s`);
 console.log('ACTS ' + JSON.stringify({ minutes: (t - 12) / 60 * N, cars: field.map((f) => ({ ...f.acts, lastMist: undefined, lastCover: undefined, lastAtk: undefined, lap: f.laps[1] ?? null, bill: Math.round(f.car.dmgBill || 0), done: f.prog == null ? 0 : f.prog / total })) }));
 if (OPEN) console.log('OPEN ' + JSON.stringify({ ...OPEN.report(lead1Order), drive: field.map((f) => ({ persona: f.drv.traits.persona, skill: +f.drv.traits.skill.toFixed(2), laps: f.laps.map((x) => +x.toFixed(1)) })), points: POINTS || (RANKMIX ? field.map((f, i) => RANKMIX[i % RANKMIX.length]) : null), wallS: +((performance.now() - wall0) / 1000).toFixed(1), driveMs: +driveMs.toFixed(0) }));
