@@ -8,6 +8,7 @@ import { WEATHER } from "../world/weather.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { layersAt } from "../world/wear.ts";
 import type { PathPoint } from "./types.ts";
+import type { Surface } from "../world/types.ts";
 
 // m of patch along the line under which none of its grip loss is planned, over which the share
 // rises to PATCH_SHARE_MAX at PATCH_FULL_M
@@ -35,6 +36,19 @@ export function bareMu(x: number, y: number): number {
 }
 
 /**
+ * The bare road's grip at a point, times its edge share.
+ * @param point the path point
+ * @param bases the bare road's surfaces, if kept
+ * @param place the point's place on the path
+ * @returns mu
+ */
+function bareOf(point: PathPoint, bases: Surface[] | undefined, place: number): number {
+  const surface = bases?.[place];
+  const grip = surface ? dampSurface(surface, WEATHER.wetness).mu || 1 : bareMu(point.x, point.y);
+  return grip * (point.edge ?? 1);
+}
+
+/**
  * The share of a patch's grip loss the plan counts, by the patch's length along the line.
  * @param lengthMetres the length of the stretch under one cover, m
  * @returns 0..1
@@ -57,12 +71,13 @@ export function patchShare(lengthMetres: number): number {
  * @param closed the path is a loop
  * @param spacingMetres the distance between points, m
  * @param plan the planned grip per point (filled)
+ * @param bases the bare road's surface at each point, if the caller keeps them
  */
 export function planPatches(pts: PathPoint[], closed: boolean, spacingMetres: number,
-  plan: Float64Array): void {
+  plan: Float64Array, bases?: Surface[]): void {
   const count = pts.length, loss = new Float64Array(count), bare = new Float64Array(count);
   for (let i = 0; i < count; i++) {
-    const edge = pts[i].edge ?? 1, base = bareMu(pts[i].x, pts[i].y) * edge;
+    const base = bareOf(pts[i], bases, i);
     bare[i] = pts[i].mu;
     plan[i] = pts[i].mu;
     if (pts[i].mu < base * (1 - PATCH_MIN_LOSS)) {

@@ -10,7 +10,7 @@ import type { SeenCar } from "./gapPick.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
 import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
-import { backOf, carePush, gapTestOn, laneFree } from "./firstcorner.ts";
+import { backOf, carePush, diveBackOf, gapTestOn, laneFree } from "./firstcorner.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -335,7 +335,7 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   attack.endAttack(car, nearIdx, cur);
   const laneOk = gapLane(drv, car, cars, lead, lineOff, latLim);
   // (?firstcorner: no dive for a gap while backing off - ai/firstcorner.ts)
-  if (backOf(state) <= NO_DIVE_BACK) {
+  if (diveBackOf(state) <= NO_DIVE_BACK) {
     attack.startAttack(lead, nxt, speed, lineOff, latLim, laneOk);
   }
   moves.towPass(car, lead, nxt, lineOff, latLim,

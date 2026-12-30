@@ -47,7 +47,7 @@ export const HOMES: Home[] = [
 // THE CARSTLE (the top of the ladder, not in HOMES: shown, and bought with ?carstle): the figures
 // of docs/specs/home-scenes.md
 export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
-  rep: 1500, cars: 100, rack: 150, price: 400000, deposit: 200000 };
+  rep: 1500, cars: FIX.homegarage ? 250 : 100, rack: 150, price: 400000, deposit: 200000 };
 
 /** The Carstle's tracks, as the save keeps them (world/levels/homes/carstletracks.ts). */
 export const CARSTLE_TRACKS: readonly string[] = ['a', 'b', 'c'];
@@ -154,15 +154,12 @@ export function captionOf(home: Home, raceNumber: number): string {
 export const hasTrack = (home: Home): boolean => home.id === CARSTLE.id;
 
 /**
- * What a home holds, in the words of its row and its card.
+ * What a home holds, a thing a line: its cars, its tyre sets and a track of its own.
  * @param home the home
- * @returns the words
+ * @returns the lines
  */
-export const roomText = (home: Home): string => home.cars + ' CARS · ' + home.rack
-  + ' TYRE SETS' + (hasTrack(home) ? ' · CUSTOM TRACK' : '');
-
-/** @returns the same with HOLDS before it */
-export const holdsText = (home: Home): string => 'HOLDS ' + roomText(home);
+export const roomLines = (home: Home): string[] => [home.cars + ' CARS', home.rack + ' TYRE SETS',
+  ...(hasTrack(home) ? ['CUSTOM TRACK'] : [])];
 
 /**
  * Whether the home being shown is the one you own (a VIEW of another home is not yours: its

@@ -363,6 +363,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   const quick = quickStep(drv, car, others, nearIdx, speed, dt, prof);
   prof = quick.prof;
   let latT = lane.latT + quick.lat;
+  vMul *= quick.vMul;
   const lineOff = lane.lineOff, startK = lane.startK;
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),

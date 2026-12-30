@@ -145,16 +145,40 @@ export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
   return house;
 }
 
+/** A footprint on the ground: its middle and size, m. */
+interface Footprint { x: number; y: number; w: number; h: number }
+
+/**
+ * A footprint as the flicker outlines it, read again each frame.
+ * @param menu the menu context
+ * @param footprint gives the footprint
+ * @returns gives the box of the footprint
+ */
+const outlineOf = (menu: Menu, footprint: () => Footprint) => (): FlickerShape => {
+  const hub = menu.api.hub!, home = footprint(), box = hub.screenAt(home.x, home.y);
+  const metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
+  return { box, half: { x: home.w * metre / 2, y: home.h * metre / 2 } };
+};
+
 /**
  * Your house as the flicker outlines it, read again each frame.
  * @param menu the menu context
  * @returns gives the box of the house's footprint
  */
-export const houseOutline = (menu: Menu) => (): FlickerShape => {
-  const hub = menu.api.hub!, home = homeScene().house, box = hub.screenAt(home.x, home.y);
+export const houseOutline = (menu: Menu) => outlineOf(menu, () => homeScene().house);
+
+/**
+ * Lays a tap over a footprint (at least the touch size each way).
+ * @param menu the menu context
+ * @param zone the zone
+ * @param footprint the footprint
+ */
+function placeOver(menu: Menu, zone: HTMLElement, footprint: Footprint): void {
+  const hub = menu.api.hub!, spot = hub.screenAt(footprint.x, footprint.y);
   const metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
-  return { box, half: { x: home.w * metre / 2, y: home.h * metre / 2 } };
-};
+  placeTap(zone, spot, { w: Math.max(TOUCH_PX, footprint.w * metre),
+    h: Math.max(TOUCH_PX, footprint.h * metre) });
+}
 
 /**
  * Lays the house tap over the house's footprint (at least the touch size each way).
@@ -162,8 +186,56 @@ export const houseOutline = (menu: Menu) => (): FlickerShape => {
  * @param house the zone
  */
 export function placeHouseTap(menu: Menu, house: HTMLElement): void {
-  const hub = menu.api.hub!, home = homeScene().house;
-  const spot = hub.screenAt(home.x, home.y), metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
-  placeTap(house, spot, { w: Math.max(TOUCH_PX, home.w * metre),
-    h: Math.max(TOUCH_PX, home.h * metre) });
+  placeOver(menu, house, homeScene().house);
+}
+
+/**
+ * ?homegarage: a tap over the garage, which opens the tyre rack.
+ * @param menu the menu context
+ * @param open what a tap does
+ * @returns the zone
+ */
+export function addGarageTap(menu: Menu, open: () => void): HTMLElement {
+  const garage = addButton(menu, menu.root, '', open, 'htap');
+  garage.setAttribute('aria-label', 'Garage: tyre rack');
+  return garage;
+}
+
+/** The garage as the flicker outlines it (none at a home without one). */
+export const garageOutline = (menu: Menu) => outlineOf(menu, () => homeScene().garage!);
+
+/**
+ * Cuts a zone back from every box it overlaps, along the way it overlaps least, so no two taps
+ * share any area.
+ * @param zone the zone
+ * @param others the boxes to keep clear of
+ */
+function clearOfBoxes(zone: HTMLElement, others: DOMRect[]): void {
+  for (const other of others) {
+    const own = zone.getBoundingClientRect();
+    if (!overlaps(own, other)) continue;
+    const depthX = Math.min(own.right, other.right) - Math.max(own.left, other.left);
+    const depthY = Math.min(own.bottom, other.bottom) - Math.max(own.top, other.top);
+    const isCutX = depthX <= depthY, isAfter = isCutX ? other.left + other.width / 2
+      > own.left + own.width / 2 : other.top + other.height / 2 > own.top + own.height / 2;
+    const left = isCutX && !isAfter ? other.right : own.left;
+    const right = isCutX && isAfter ? other.left : own.right;
+    const top = !isCutX && !isAfter ? other.bottom : own.top;
+    const bottom = !isCutX && isAfter ? other.top : own.bottom;
+    Object.assign(zone.style, { left: left + 'px', top: top + 'px',
+      width: Math.max(0, right - left) + 'px', height: Math.max(0, bottom - top) + 'px' });
+  }
+}
+
+/**
+ * ?homegarage: lays the garage tap over the garage (at least the touch size), cut back from the
+ * car taps and the house tap beside it.
+ * @param menu the menu context
+ * @param garage the zone
+ * @param beside the taps it must not overlap
+ */
+export function placeGarageTap(menu: Menu, garage: HTMLElement, beside: HTMLElement[]): void {
+  placeOver(menu, garage, homeScene().garage!);
+  clearOfBoxes(garage, beside.filter((zone) => !zone.hidden).map((zone) =>
+    zone.getBoundingClientRect()));
 }

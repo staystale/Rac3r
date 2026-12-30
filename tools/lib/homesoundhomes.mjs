@@ -103,11 +103,37 @@ export const HOMES = {
   },
 };
 
-// the game's table = the table above with the owner's changes after listening (round 3): every
-// bird 3 dB down (songs, chirps and the beds that hold birdsong), crickets 2 dB down, talk 4 dB up
-// (on the phone-filtered level), and no played car or police clips (the real cars sound: the
-// game's engine and siren voices)
-const BIRD_BEDS = new Set(['garden-day', 'formal-day', 'suburb-day']);
+// THE GAME'S LEVELS: every row against YOUR OWN CAR IDLING AT THE HOME, as a phone's small speaker
+// gives them (owner: all of them can be heard, and so can the engine). Measured with
+// tools/scratch/_homebalance.mjs at the game's default volumes, dB: the engine at idle (the middle
+// of six cars, -47.7 to -50.1), and each pool and kind at a row level of 0.
+const ENGINE_DB = -48;
+const AT_ZERO_DB = { 'field-day': -31.7, 'field-night': -31.7, 'estate-day': -32.1,
+  'estate-night': -33.2, 'street-day': -35.2, 'street-night': -35.3, 'suburb-day': -34.9,
+  'suburb-night': -34.9, 'garden-day': -36.9, 'garden-night': -35.3, 'formal-day': -32.1,
+  'formal-night': -35.3, 'hill-day': -37.2, 'hill-night': -31.9, 'game-wind': -39.6,
+  fountain: -31.6, moat: -31.5, crickets: -31.9, chirp: -31.3, song: -29.6, dog: -30.6,
+  voice: -29.6, door: -32.4, mower: -32, crow: -32, water: -28.3, owlA: -26.4, owlB: -28,
+  ghost: -27.3 };
+// dB against the engine: the beds under it, the one-shots about level with it (their loudest
+// 0.4 s), the ladder of the homes and the quieter night kept
+const AGAINST_ENGINE = {
+  caravan: { day: { 'field-day': -9, 'game-wind': -13, chirp: -6, dog: 1, voice: 1 },
+    night: { 'field-night': -11, 'game-wind': -14, crickets: -12, owlA: 0, voice: -1, dog: -2 } },
+  flat: { day: { 'estate-day': -9, chirp: -6, door: -1, voice: 0 },
+    night: { 'estate-night': -11, crickets: -12, door: -3, voice: -2 } },
+  terraced: { day: { 'street-day': -9, chirp: -6, dog: 0, mower: -5, voice: 0 },
+    night: { 'street-night': -11, crickets: -12, voice: -4, dog: -3 } },
+  semi: { day: { 'suburb-day': -10, chirp: -5, dog: -1, mower: -6, voice: -3 },
+    night: { 'suburb-night': -13, crickets: -11, voice: -5 } },
+  detached: { day: { 'garden-day': -10 }, night: { 'garden-night': -13, crickets: -10 } },
+  mansion: { day: { 'formal-day': -12, fountain: -9, song: -4 },
+    night: { 'formal-night': -14, fountain: -11, crickets: -10 } },
+  castle: { day: { 'hill-day': -11, 'game-wind': -14, moat: -10, crow: -3, water: -5 },
+    night: { 'hill-night': -13, 'game-wind': -14, moat: -11, crickets: -11, owlB: 0, ghost: -4,
+      water: -6 } },
+};
+// no played car or police clips: the real cars sound (the game's engine and siren voices)
 const DROPPED_KINDS = new Set(['car', 'police']);
 // the game's ids of the homes
 const GAME_IDS = { terraced: 'terrace', castle: 'carstle' };
@@ -121,15 +147,13 @@ export function gameTable() {
   for (const [home, times] of Object.entries(HOMES)) {
     const entry = {};
     for (const when of ['day', 'night']) {
-      const beds = times[when].beds.map((row) => ({ pool: row.pool, db: row.db
-        + (BIRD_BEDS.has(row.pool) ? -3 : 0) + (row.pool === 'crickets' ? -2 : 0) }));
+      const level = (name) => +(ENGINE_DB + AGAINST_ENGINE[home][when][name]
+        - AT_ZERO_DB[name]).toFixed(1);
       const shots = {};
       for (const [kind, row] of Object.entries(times[when].shots)) {
-        if (DROPPED_KINDS.has(kind)) continue;
-        const db = row.db + (kind === 'chirp' || kind === 'song' ? -3 : 0) + (kind === 'voice' ? 4 : 0);
-        shots[kind] = { db, gap: row.gap };
+        if (!DROPPED_KINDS.has(kind)) shots[kind] = { db: level(kind), gap: row.gap };
       }
-      entry[when] = { beds, shots };
+      entry[when] = { beds: times[when].beds.map(({ pool }) => ({ pool, db: level(pool) })), shots };
     }
     out[GAME_IDS[home] ?? home] = entry;
   }

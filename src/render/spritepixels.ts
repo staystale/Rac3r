@@ -10,6 +10,11 @@ const READ = new WeakMap<HTMLCanvasElement, ImageData>();
 // sprites made and not read yet, read one a frame (readNextSprite): a crash dents a whole field
 // in a quarter second, and their first reads all landed in its frames
 const WAITING: HTMLCanvasElement[] = [];
+// what the reads were (the tools read it): queued reads made, on-demand reads (a dent that found
+// its sprite unread, a stall), the time of each kind (ms), and the labels of the on-demand ones
+export const READ_STATS = { queued: 0, queuedMs: 0, demand: 0, demandMs: 0,
+  demandLabels: [] as string[] };
+const LABELS = new WeakMap<HTMLCanvasElement, string>();
 
 /**
  * Read a sprite back now: drawn onto a fresh canvas and read there, kept.
@@ -30,8 +35,10 @@ function readSprite(source: HTMLCanvasElement): ImageData {
 /**
  * A sprite just built that may be dented later: read it on a quiet frame (readNextSprite).
  * @param source the sprite's canvas (never painted again)
+ * @param label what it is, for the read statistics
  */
-export function readSoon(source: HTMLCanvasElement) {
+export function readSoon(source: HTMLCanvasElement, label = '') {
+  if (label) LABELS.set(source, label);
   if (!READ.has(source)) WAITING.push(source);
 }
 
@@ -43,7 +50,10 @@ export function readNextSprite(): boolean {
   while (WAITING.length) {
     const source = WAITING.shift()!;
     if (READ.has(source)) continue;
+    const began = performance.now();
     readSprite(source);
+    READ_STATS.queued++;
+    READ_STATS.queuedMs += performance.now() - began;
     return true;
   }
   return false;
@@ -75,7 +85,21 @@ export function notePutPixels(canvas: HTMLCanvasElement, img: ImageData) {
  * @returns its pixels
  */
 export function spritePixels(source: HTMLCanvasElement): ImageData {
-  return READ.get(source) || readSprite(source);
+  return READ.get(source) || readOnDemand(source);
+}
+
+/**
+ * A sprite read because something needed its pixels now (counted: it is a stall).
+ * @param source the sprite's canvas
+ * @returns its pixels
+ */
+function readOnDemand(source: HTMLCanvasElement): ImageData {
+  const began = performance.now();
+  const read = readSprite(source);
+  READ_STATS.demand++;
+  READ_STATS.demandMs += performance.now() - began;
+  if (READ_STATS.demandLabels.length < 20) READ_STATS.demandLabels.push(LABELS.get(source) ?? '?');
+  return read;
 }
 
 /** A fresh canvas the size of a sprite, its context, and the sprite's pixels to change and put. */
@@ -96,7 +120,7 @@ export function spriteToWork(source: HTMLCanvasElement): SpriteWork {
   const canvas = trackCanvas(document.createElement('canvas'));
   canvas.width = source.width;
   canvas.height = source.height;
-  const ctx = canvas.getContext('2d')!, read = READ.get(source) || readSprite(source);
+  const ctx = canvas.getContext('2d')!, read = READ.get(source) || readOnDemand(source);
   return { canvas, ctx, img: new ImageData(new Uint8ClampedArray(read.data), read.width,
     read.height) };
 }

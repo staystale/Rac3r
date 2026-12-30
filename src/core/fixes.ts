@@ -13,8 +13,7 @@ export const FIX = {
   evenpace: atLoad('evenpace'),
   // ?wheelcache=1 (owner 12-28): the ground under a wheel asks only the zones near it (zones.ts)
   wheelcache: atLoad('wheelcache'),
-  // ?halflight=1 (owner 12-28, "looks fine"): the night light map is made at half the size of the
-  // art buffer (a quarter of the pixels), drawn up smooth as before (render/lightscale.ts)
+  // ?halflight=1 (owner 12-28): the night light map is half the art buffer's size
   halflight: atLoad('halflight'),
   // ?grassovals=1 (owner 12-27): two short loose-surface ovals, by level id only
   // (grassoval-speedway, grassoval-meet), never in a menu (world/levels/grassovals-venue.ts)
@@ -111,8 +110,7 @@ export const FIX = {
   // ?story=1 (Story stage 1; docs/specs/story-stage1.md): STORY opens in the main menu with its own
   // save (apart from Test mode), the start (difficulty once, then name and race number), the save
   // code, RESTART STORY, TEST MODE gated (greyed until the driving test is tried or Story backed
-  // out of; then the Test Centre only until the licence) (story/save.ts, menu/story.ts); off, the
-  // menu as it was
+  // out of; then the Test Centre until the licence) (story/save.ts, menu/story.ts); off, as before
   story: atLoad('story'),
   // ?storyhub=1 (needs ?story=1; docs/specs/story-hub.md): STORY opens on YOUR HOME, a real little
   // level drawn from above (a holiday park, your caravan and pitch), with the MONEY / REP / LOAN
@@ -446,10 +444,9 @@ export const FIX = {
   // its fitted tyre's brand strip, and the RIMS screen shows that wheel; each kind of tyre has its
   // own tread, on mounted and lying ones (render/treadlook.ts); off, as it was
   realtyres: atLoad('realtyres'),
-  // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
-  // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each
-  // centre rounded on its own half pixel (the bottom tyres stuck out a pixel more, every car);
-  // off, as it was
+  // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift draws
+  // its wheels as mirror images about the body's middle (render/wheelrows.ts), not each centre
+  // rounded on its own half pixel (the bottom tyres stuck out a pixel more); off, as it was
   tyresym: atLoad('tyresym'),
   // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
   // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
@@ -512,11 +509,9 @@ export const FIX = {
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;
   // the band width, spacing and colours as they were; off, as it was
   steepsheen: atLoad('steepsheen'),
-  // ?drunk2=1 (owner 12-24: "I don't see many lane weavers, but I did see people fully fall
-  // asleep"): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight weave is wider
-  // (0.8-1.1 m), a very drunk one wider again (1.5-2.0 m) and more common, falling asleep rarer
-  // (5 % by day, 8-12 % at night); on a road with a hard shoulder a weave may also cross its line
-  // by about a metre; off, as it was
+  // ?drunk2=1 (owner 12-24): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight
+  // weave 0.8-1.1 m, a very drunk one 1.5-2.0 m and more common, falling asleep rarer (5 % by day,
+  // 8-12 % at night); with a hard shoulder a weave may cross its line by a metre; off, as it was
   drunk2: atLoad('drunk2'),
   // ?homeshow=flat (or terrace, semi, detached, mansion, carstle; needs ?storyhub=1): STORY shows
   // that home in place of the caravan park, to look at; off, the caravan park
@@ -610,8 +605,7 @@ export const FIX = {
   // advanced lessons rebuilt as a training course: each has an area, leaving it or hitting anything
   // restarts; 1 weaves a second set of cones, 2 is one coned lane into one box with a painted
   // arrow, one turn at a go, 3 is limited by a painted ring, 4 is one lap of the south-east block
-  // with calls and bent arrows ahead of each left turn; one headline and one short line a step;
-  // off, as is
+  // with calls and arrows ahead of each left turn; a headline and a short line a step; off, as is
   clearlessons: atLoad('clearlessons') && atLoad('lessonpath') && atLoad('advlessons2')
     && atLoad('cleartests'),
   // ?testprogress=1 (owner 12-27): while a lesson or a learner test runs, the lap box shows how far
@@ -771,6 +765,9 @@ export const FIX = {
   linkedbends: atLoad('linkedbends') && atLoad('cornerpace') && atLoad('careerramp'),
   // ?gaptest=1 (owner 12-29): an attack needs a free lane to corner 2's exit (ai/firstcorner.ts)
   gaptest: atLoad('gaptest'),
+  // ?opencare=1 (needs ?firstcorner; owner 12-30): opening care; ?coldplan=1: plan counts tyre heat
+  opencare: atLoad('opencare') && atLoad('firstcorner'),
+  coldplan: atLoad('coldplan'),
   // ?pembank=1 (owner 12-28): Pembreezy's crowd bank stood on the road (396-417 m); set back
   pembank: atLoad('pembank'),
   // ?rankslider=1 (needs ?careerramp; owner 12-28): the Test setup's RIVALS slider under VS AI,
@@ -797,4 +794,7 @@ export const FIX = {
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor
   // offers get their own cards after the events card (story/owncards.ts, menu/owncards.ts)
   owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
+  // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
+  // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
+  homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
 };

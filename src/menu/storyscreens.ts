@@ -7,7 +7,7 @@ import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
-import { HOMES, LADDER, holdsText, nextHome } from '../story/homes.ts';
+import { HOMES, LADDER, nextHome, roomLines } from '../story/homes.ts';
 import { homeOfSave } from '../story/homebuy.ts';
 import { addStrip, pounds } from './storystrip.ts';
 import { showAccoladeGrid } from './accoladegrid.ts';
@@ -304,7 +304,7 @@ function showHomesBuy(menu: Menu, ways: HomeWays, back: () => void): void {
   const panel = pane(menu), save = storyStore().save!, rep = save.rep;
   const mine = homeOfSave(save), mineAt = LADDER.indexOf(mine);
   addElement(panel, 'h2', 'HOMES');
-  addElement(panel, 'div', 'TAP A HOME TO LOOK AT IT. A HOME HOLDS THE CARS AND TYRE SETS SHOWN.',
+  addElement(panel, 'div', 'TAP A HOME TO LOOK AT IT. IT HOLDS THE CARS AND TYRE SETS SHOWN.',
     'sub');
   addNextHomeBar(panel, rep);
   LADDER.forEach((home, index) => {
@@ -312,8 +312,9 @@ function showHomesBuy(menu: Menu, ways: HomeWays, back: () => void): void {
     const kind = home === mine ? 'mine' : index < mineAt || rep < home.rep ? '' : 'gold';
     const tag = home === mine ? 'YOURS' : index < mineAt ? 'MOVED ON' : rep < home.rep
       ? 'REP ' + home.rep : pounds(home.price);
-    const row = rowButton(menu, panel, home.name, holdsText(home), () => ways.view?.(home.id),
-      'cat' + (home === mine ? ' passed' : ''));
+    const row = rowButton(menu, panel, home.name, roomLines(home).join('\n'),
+      () => ways.view?.(home.id), 'cat' + (home === mine ? ' passed' : ''));
+    (row.querySelector('.k') as HTMLElement).style.whiteSpace = 'pre-line';
     row.insertAdjacentHTML('beforeend', '<span class="tag ' + kind + '">' + tag + '</span>');
   });
   addButton(menu, panel, '◀ BACK', back);
