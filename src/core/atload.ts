@@ -5,15 +5,17 @@ import { STANDARD } from './standard.ts';
 
 /**
  * A setting's text: the page's ?name=, else NAME= for the node tools, else '1' in a page for a
- * switch that is part of the game (core/standard.ts).
+ * switch that is part of the game (core/standard.ts). ?standard=0 leaves those off too: the tools
+ * compare the pictures under the switches that way (tools/renderhash.mjs).
  * @param name the setting
  * @returns the text, or null when absent
  */
 function textAtLoad(name: string): string | null {
   const where = (globalThis as { location?: { search?: string } }).location;
-  const given = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  return given ?? (where && STANDARD.has(name) ? '1' : null);
+  const params = new URLSearchParams((where && where.search) || '');
+  const given = params.get(name) ?? envValue(name.toUpperCase());
+  const isStandard = !!where && STANDARD.has(name) && params.get('standard') !== '0';
+  return given ?? (isStandard ? '1' : null);
 }
 
 /**

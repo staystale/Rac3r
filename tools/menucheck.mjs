@@ -37,7 +37,8 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
       throw new Error(W + 'x' + H + ': ' + what + ' never happened');
     });
   };
-  await gotoGame(p, srv.url + '/?touch=1&menu=1&guide=0' + extraQuery());
+  // (TEST MODE is locked until the ARDS test is passed: this check looks at the menus behind it)
+  await gotoGame(p, srv.url + '/?touch=1&menu=1&guide=0&ardstest=0' + extraQuery());
   await waitFor('the menu demo', () => window.__game.mode === 'menu');
   await p.waitForTimeout(1500);
   await shot('1-main');

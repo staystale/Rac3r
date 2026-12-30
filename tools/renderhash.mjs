@@ -170,7 +170,8 @@ async function grab(page) {
 async function runLevel(browser, base, id, endless) {
   const errors = [];
   // RAC3R_QUERY adds page-link settings (e.g. "night=0.8")
-  const query = extraQuery();
+  // the game under its standard switches (core/standard.ts), so a base from before them compares
+  const query = '&standard=0' + extraQuery();
   const page = await openPage(browser, base, id, errors, query);
   await page.evaluate(() => {
     dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
