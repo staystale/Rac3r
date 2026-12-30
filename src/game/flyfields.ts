@@ -10,7 +10,7 @@
 // the new level's tiles) is done in timers between the frames: a little a frame while the game is
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
-import { FLOOR_SHEETS, takeAhead } from './flyahead.ts';
+import { takeAhead } from './flyahead.ts';
 import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
@@ -153,8 +153,7 @@ function aim(one: Trip): void {
     one.metres = one.startM = (one.firstStrip - 0.5) * size.stepM - exit;
     path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM });
     ready?.jobs.forEach((job, index) => {
-      if (!job || one.firstStrip + index < FLOOR_SHEETS) return;
-      path.adopt(one.firstStrip + index - FLOOR_SHEETS, job);
+      path.adopt(one.firstStrip + index, job);
       shared.renderer.flyView.stats.ahead++;
     });
   }
@@ -355,8 +354,7 @@ function note(one: Trip): void {
   const metres = isCovered || one.isUncovering ? one.layer.placeNow() : one.metres;
   const place = one.path.placeAt(metres);
   // (from up here a driver who looks up every THINK_STEPS steps drives the same to the eye)
-  const isHigh = one.phase === 'cruise'
-    || (one.phase === 'climb' && (shared.renderer.drawnZoom ?? 1) < SHEETS_FROM_ZOOM);
+  const isHigh = (shared.renderer.drawnZoom ?? 1) < SHEETS_FROM_ZOOM;
   shared.thinkSteps = FIX.flyworld && isHigh ? THINK_STEPS : 1;
   Object.assign(stats, { metres, x: place.x, y: place.y, ppm: one.size.cssPerM, isCovered,
     shownPpm: isCovered ? one.size.cssPerM

@@ -163,6 +163,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     },
     /** Takes a whole sheet of the same height painted elsewhere (game/flyahead.ts) for a place. */
     adopt(index: number, job: OverviewJob): void {
+      if (index < 0) return void letGo(job);   // (behind the trip's start: nothing shows it)
       sheets.set(index, job);
       noteMemory(view, sheets);
       relink();
