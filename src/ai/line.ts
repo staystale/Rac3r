@@ -549,12 +549,28 @@ export function carGrip(spec: AiCar["spec"]) {
 const groundEpoch = () => WEATHER.epoch * 1e6 + coverEpoch();
 
 /**
+ * Whether the ground along a path is what its plans were made on: the same surface at every point
+ * and the same wetness (a patch of mud drying off the line moves the epoch too).
+ * @param path the path, read before
+ * @returns true when its plans still hold
+ */
+function isGroundSame(path: Path): boolean {
+  const { surfaces, pts } = path;
+  return !!surfaces && path.wetnessRead === WEATHER.wetness
+    && pts.every((point, place) => surfaces[place] === groundSurfaceOnly(point.x, point.y));
+}
+
+/**
  * The track got wetter or drier by a step (weather.ts): the path's grip is read again from the
  * ground (damp surfaces, the dry line) and every car's speed plan is made again from it, so the AI
  * brakes for the grip that is there.
  * @param path the path (changed in place)
  */
 function regripPath(path: Path) {
+  if (path.muPlan && isGroundSame(path)) {
+    path.wetEpoch = groundEpoch();
+    return;
+  }
   // (the ground read ONCE per point: the grip, the patches' bare road and the braking grip
   // share it; the bare road's own surface never changes, so it is kept)
   const surfaces = path.surfaces ??= new Array<Surface | undefined>(path.n);
@@ -564,6 +580,7 @@ function regripPath(path: Path) {
   });
   path.prof = {};
   path.wetEpoch = groundEpoch();
+  path.wetnessRead = WEATHER.wetness;
   path.muPlan ??= new Float64Array(path.n);
   path.bareSurfaces ??= path.pts.map((point) => surfaceById(layersAt(point.x, point.y).base));
   planPatches(path.pts, path.closed, path.sp, path.muPlan, path.bareSurfaces);

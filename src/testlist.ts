@@ -15,8 +15,8 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
-    where: 'Any link: a big circuit (Sillystone full, Nordschlep) in changing weather '
-      + '(snow, ice, rain)',
+    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
+      + 'changing weather (snow, ice, rain)',
     try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
     wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
       + 'steering any differently.' },

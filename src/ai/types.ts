@@ -220,6 +220,7 @@ export interface Path<P extends PathPoint = PathPoint> {
   // the ground's surface at each point as last read, and the bare road's (ai/line.ts regripPath)
   surfaces?: (GroundSurface | undefined)[];
   bareSurfaces?: GroundSurface[];
+  wetnessRead?: number;   // the weather's wetness at that reading
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
