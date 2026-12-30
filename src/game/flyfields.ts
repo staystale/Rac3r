@@ -121,8 +121,8 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
-    pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0, ahead: 0,
-    sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
+    pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
+    ahead: 0, sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
