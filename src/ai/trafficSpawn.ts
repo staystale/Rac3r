@@ -159,23 +159,19 @@ export function rebuildCars(ctx: TrafficCtx) {
       if (median == null || dirOf(slot) > 0) ctx.ourSide.push(trailer);
     }
   }
-  ctx.cars.push(...ownCars(ctx));
-  // (?homegarage: the yard cars in view that are not bodies: drawn, outside the contact pass)
-  ctx.standing = (ctx.parked || []).filter((entry) => entry.shown && !entry.live)
-    .map((entry) => entry.car);
-}
-
-/**
- * The cars the traffic has beside its slots: the bridges' cars (drawn and collided, ai/
- * trafficBridge.ts), the driverless cars put on the road, and the parked cars that are near someone
- * (ai/trafficParked.ts).
- * @param ctx the traffic
- * @returns the cars
- */
-function ownCars(ctx: TrafficCtx): TrafficVehicle[] {
-  const parked = (ctx.parked || []).filter((entry) => entry.live).map((entry) => entry.car);
-  const roaming = (ctx.roam?.cars ?? []).map((entry) => entry.car);
-  return [...bridgeCarBodies(ctx), ...(ctx.wrecks || []), ...parked, ...roaming];
+  const bridged = bridgeCarBodies(ctx), wrecks = ctx.wrecks || [];
+  for (let index = 0; index < bridged.length; index++) ctx.cars.push(bridged[index]);
+  for (let index = 0; index < wrecks.length; index++) ctx.cars.push(wrecks[index]);
+  // (the parked cars near someone are bodies; the yard cars in view that are not, drawn only)
+  const standing = ctx.standing ?? (ctx.standing = []), parked = ctx.parked || [];
+  standing.length = 0;
+  for (let index = 0; index < parked.length; index++) {
+    const entry = parked[index];
+    if (entry.live) ctx.cars.push(entry.car);
+    else if (entry.shown) standing.push(entry.car);
+  }
+  const roaming = ctx.roam?.cars;
+  if (roaming) for (let index = 0; index < roaming.length; index++) ctx.cars.push(roaming[index].car);
 }
 
 /**

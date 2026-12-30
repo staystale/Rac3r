@@ -75,9 +75,13 @@ export function parkOne(ctx: TrafficCtx, bay: Bay, car: TrafficVehicle): void {
 }
 
 /** Whether a parked car has been moved: it travels, turns, or is not where it slept. */
-const isMoved = (entry: ParkedCar): boolean => Math.hypot(entry.car.vx, entry.car.vy) > REST_SPEED
+const isMoved = (entry: ParkedCar): boolean => isFartherThan(entry.car.vx, entry.car.vy, REST_SPEED)
   || Math.abs(entry.car.yawRate) > REST_YAW
-  || Math.hypot(entry.car.x - entry.homeX, entry.car.y - entry.homeY) > MOVED_M;
+  || isFartherThan(entry.car.x - entry.homeX, entry.car.y - entry.homeY, MOVED_M);
+
+/** Whether a vector is longer than a length (squares: nothing is boxed per call). */
+const isFartherThan = (alongX: number, alongY: number, lengthM: number): boolean =>
+  alongX * alongX + alongY * alongY > lengthM * lengthM;
 
 /**
  * One step: the parked cars that were touched are stepped (and put back to sleep once still), and
@@ -94,23 +98,22 @@ export function stepParked(ctx: TrafficCtx, dt: number, movers: Mover[], visible
   const looking = (ctx.parkedClock = (ctx.parkedClock ?? 0) + dt) >= CHECK_S;
   if (looking) ctx.parkedClock = 0;
   let changed = false;
-  // (a parked car that is itself moving - shoved by a car - can reach its neighbours too)
-  const moving = looking ? [...movers, ...list.filter((entry) => !entry.asleep && entry.live)
-    .map((entry) => entry.car as Mover)] : movers;
-  for (const entry of list) {
+  if (looking) gatherMovers(list, movers);
+  for (let index = 0; index < list.length; index++) {
+    const entry = list[index];
     if (entry.live) stepLive(entry, dt);
     // (the renderer keeps a still car's picture while this is set: render/cars.ts)
     (entry.car as { parkedStill?: boolean }).parkedStill = entry.asleep;
     if (!looking || entry.isHome) continue;
-    if (lookAt(entry, moving, visible)) changed = true;
+    if (lookAt(entry, visible)) changed = true;
   }
   if (changed) rebuildCars(ctx);
 }
 
 /** One look at a parked car: a body or not, drawn or not; true when either changed. */
-function lookAt(entry: ParkedCar, moving: Mover[], visible?: VisFn): boolean {
+function lookAt(entry: ParkedCar, visible?: VisFn): boolean {
   let changed = false;
-  const near = wakes(entry, moving);
+  const near = wakes(entry);
   if (near !== entry.live && (near || entry.asleep)) {
     entry.live = near;
     changed = true;
@@ -125,14 +128,39 @@ function lookAt(entry: ParkedCar, moving: Mover[], visible?: VisFn): boolean {
   return changed;
 }
 
+// the movers of the look in hand and how far each reaches (kept, so a look makes no array)
+const lookMovers: Mover[] = [], lookReach: number[] = [];
+
+/**
+ * The movers of a look: the player and the AI, and any parked car that is itself moving (shoved by
+ * a car, it can reach its neighbours), with how far each reaches before the next look.
+ * @param list the parked cars
+ * @param movers the cars that move about
+ */
+function gatherMovers(list: ParkedCar[], movers: Mover[]): void {
+  lookMovers.length = 0;
+  for (let index = 0; index < movers.length; index++) lookMovers.push(movers[index]);
+  for (let index = 0; index < list.length; index++) {
+    const entry = list[index];
+    if (!entry.asleep && entry.live) lookMovers.push(entry.car as Mover);
+  }
+  for (let index = 0; index < lookMovers.length; index++) {
+    const mover = lookMovers[index], vx = mover.vx ?? 0, vy = mover.vy ?? 0;
+    lookReach[index] = YARD_BODY_M + Math.sqrt(vx * vx + vy * vy) * 2 * CHECK_S;
+  }
+}
+
 /**
  * Whether a parked car should be a body now: a mover within WAKE_M of it; a yard car, only when a
  * mover could reach it before the next look (a margin and two look-out intervals of its speed).
  */
-function wakes(entry: ParkedCar, movers: Mover[]): boolean {
+function wakes(entry: ParkedCar): boolean {
   const car = entry.car;
-  return movers.some((mover) => Math.hypot(mover.x - car.x, mover.y - car.y) < (entry.isYard
-    ? YARD_BODY_M + Math.hypot(mover.vx ?? 0, mover.vy ?? 0) * 2 * CHECK_S : WAKE_M));
+  for (let index = 0; index < lookMovers.length; index++) {
+    const alongX = lookMovers[index].x - car.x, alongY = lookMovers[index].y - car.y;
+    if (!isFartherThan(alongX, alongY, entry.isYard ? lookReach[index] : WAKE_M)) return true;
+  }
+  return false;
 }
 
 /** A live parked car's step: asleep until moved, then driven until it has been still a while. */
@@ -146,7 +174,7 @@ function stepLive(entry: ParkedCar, dt: number): void {
   if (isMoved(entry)) {
     entry.calmT = 0;
     // (a car that has settled somewhere new sleeps there)
-    if (Math.hypot(entry.car.vx, entry.car.vy) <= REST_SPEED
+    if (!isFartherThan(entry.car.vx, entry.car.vy, REST_SPEED)
       && Math.abs(entry.car.yawRate) <= REST_YAW) entry.calmT = dt;
   } else entry.calmT += dt;
   if (entry.calmT > SLEEP_AFTER_S) {
