@@ -211,7 +211,7 @@ for (const id of IDS.filter((each) => each !== 'caravan')) {
   const inside = (x, y) => onRoad(x, y) || joined.some((box) => x > box.x0 - 0.05
     && x < box.x1 + 0.05 && y > box.y0 - 0.05 && y < box.y1 + 0.05);
   const bayBottom = yard.rearY + (yard.rows - 1) * yard.rowDeepM;
-  const rowAreas = yard.spread ? Object.fromEntries(yard.spread.rows.map((row, index) =>
+  const rowAreas = scene.isFieldParking ? {} : yard.spread ? Object.fromEntries(yard.spread.rows.map((row, index) =>
     ['car row ' + index, [row.x0 + 0.5, row.x1 - 0.5, row.tailY - 5, row.tailY]]))
     : { 'the car rows': [yard.westX + 0.5, yard.eastX - 0.5, yard.rearY - 5, bayBottom] };
   const areas = { ...rowAreas, 'the lorry bay': (({ x0, x1, y0, y1 }) => [x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3])(

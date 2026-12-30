@@ -108,23 +108,34 @@ function spareCars(scene, home) {
 /** What a visitor must keep clear of, by kind: boxes (and segments for walls and fences). */
 function obstaclesOf(scene, home, level) {
   const yard = fillYard(scene, home.cars, LARGEST);
+  const propBoxes = [...scene.props(), ...scene.lamps()].map((prop) => {
+    const box = footprint(prop);
+    return box && Object.assign(box, { label: prop.kind + '@' + prop.x.toFixed(1) + ',' + prop.y.toFixed(1) });
+  }).filter((box) => box);
   const rigLen = longestVehicleM();
   const kinds = { 'your cars': yard.placed.map((one) => one.box),
     'neighbour cars': scene.bays().filter((bay) => bay.carId).map((bay) => boxOf(bay.x, bay.y, 2.4, 5, bay.heading
       + Math.PI / 2)),
     stacks: scene.rack(home.rack).map(([x, y]) => boxOf(x, y, 0.96, 0.96)),
-    'props and lamps': [...scene.props(), ...scene.lamps()].map(footprint).filter((box) => box),
+    'props and lamps': propBoxes,
     'the lorry': [boxOf(scene.stand.noseX - rigLen / 2, scene.stand.y, rigLen, 2.6)] };
   const walls = (level.barriers ?? []).filter((one) => one.pts && one.pts.length > 1);
   return { kinds, walls, yard };
 }
+
+/** The props and lamps a visitor's outline has touched (kind and place). */
+const touched = new Set();
 
 /** The least gap from a visitor's outline to each kind, updated in place. */
 function noteGaps(least, car, obstacles) {
   const outline = outlineOf(car);
   for (const [kind, boxes] of Object.entries(obstacles.kinds)) {
     for (const [x, y] of outline) {
-      for (const box of boxes) least[kind] = Math.min(least[kind], gapToBox(x, y, box));
+      for (const box of boxes) {
+        const gap = gapToBox(x, y, box);
+        if (box.label && gap < 0.3) touched.add(box.label);
+        least[kind] = Math.min(least[kind], gap);
+      }
     }
   }
   for (const wall of obstacles.walls) {
@@ -181,6 +192,9 @@ function runTraffic(scene, home, level, obstacles) {
   const visits = [], live = new Map();
   const roads = [{ pts: [...scene.road.pts(), scene.road.pts()[0]], half: scene.road.widthM / 2 },
     ...level.lanes.map((lane) => ({ pts: lane.pts, half: lane.width / 2 }))];
+  // (a car of your own home must never roam, and two of your cars never stand under 2 m apart)
+  const ownBodies = traffic.parked.filter((entry) => entry.isHome).map((entry) => entry.car);
+  const failures = new Set();
   let ownRoadM = Infinity, steps = 0, contacts = 0, offRoadM = -Infinity, islandSteps = 0;
   for (let time = 0; time < SECONDS * (VISITS ? 4 : 1) && visits.length < (VISITS || 1e9);
     time += DT, steps++) {
@@ -188,6 +202,7 @@ function runTraffic(scene, home, level, obstacles) {
     step(player, { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 }, DT);
     if (steps % 12) continue;
     for (const roam of world.cars) {
+      if (ownBodies.includes(roam.car)) failures.add('a car of your own home roams');
       if (roam.isCop) continue;
       noteGaps(least, roam.car, obstacles);
       const phase = parkStateOf(roam.host).phase;
@@ -200,6 +215,9 @@ function runTraffic(scene, home, level, obstacles) {
       ownRoadM = Math.min(ownRoadM, Math.hypot(roam.car.x - player.x, roam.car.y - player.y));
       trackVisit(live, visits, roam, visible, scene, least, obstacles);
     }
+    ownBodies.forEach((one, i) => ownBodies.slice(i + 1).forEach((two) => {
+      if (Math.hypot(one.x - two.x, one.y - two.y) < 2) failures.add('two of your cars under 2 m apart');
+    }));
     for (const [roam, record] of [...live]) {
       if (!world.cars.includes(roam)) {
         visits.push(record);
@@ -207,7 +225,7 @@ function runTraffic(scene, home, level, obstacles) {
       }
     }
   }
-  return { least, visits, offRoadM, islandSteps, ownRoadM, fresh: world.stats.fresh,
+  return { failures: [...failures], least, visits, offRoadM, islandSteps, ownRoadM, fresh: world.stats.fresh,
     parks: world.stats.parkLegs,
     putBacks: world.stats.stuckPutBacks, contacts };
 }
@@ -272,6 +290,12 @@ for (const id of IDS) {
     const level = L.LEVEL;
     const obstacles = obstaclesOf(scene, home, level);
     const ran = runTraffic(scene, home, level, obstacles);
+    if (ran.failures.length) {
+      row.FAILED = ran.failures;
+      process.exitCode = 1;
+    }
+    row.propsTouched = [...touched];
+    touched.clear();
     Object.assign(row, { gaps: Object.fromEntries(Object.entries(ran.least).map(([key, value]) =>
       [key, value === Infinity ? 'never near' : +value.toFixed(2)])), roamed: ran.fresh,
     parksDone: ran.parks, putBacks: ran.putBacks,
@@ -284,4 +308,4 @@ for (const id of IDS) {
   rows.push(row);
   console.log(JSON.stringify(row, null, 1));
 }
-process.exit(0);
+process.exit(process.exitCode || 0);

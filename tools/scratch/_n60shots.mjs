@@ -41,7 +41,7 @@ for (const id of IDS) {
     page.setDefaultTimeout(120000);
     page.on('pageerror', (err) => console.log('PAGE ERROR', id, err));
     await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1&story=1`
-      + `&storyhub=1&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&night=0`
+      + `&storyhub=1&storybank=1&storymoney=1&homecars=1&flylive=1&flyfields=1&night=${process.env.NIGHT ? 1 : 0}${process.env.RAIN ? '&rain=' + process.env.RAIN : ''}`
       + `&realtyres=1&tyrebrand=1&homeshow=${id}&homepass=1${process.env.STREETS ? '&homestreets=1' : ''}${process.env.EXTRA || ''}`);
     await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
     await page.waitForTimeout(2000);
@@ -96,7 +96,8 @@ for (const id of IDS) {
       return world ? { clock: +world.clock.toFixed(1), cars: world.cars.map((roam) => [roam.car.spec.id,
         +roam.car.x.toFixed(1), +roam.car.y.toFixed(1), +Math.hypot(roam.car.vx, roam.car.vy).toFixed(1),
         +(roam.restUntil - world.clock).toFixed(1), roam.holding ? 'hold' : '']) } : 'no world'; }))); 
-    const name = `${OUT}${id}-${size}-${count}${seen ? '' : '-nopasser'}.png`;
+    const tag = process.env.NIGHT ? '-night' : process.env.RAIN ? '-rain' : '';
+    const name = `${OUT}${id}-${size}-${count}${tag}${seen ? '' : '-nopasser'}.png`;
     await page.screenshot({ path: name });
     console.log(name, 'passer in view', seen);
     await context.close();

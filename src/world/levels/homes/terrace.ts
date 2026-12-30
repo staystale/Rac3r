@@ -38,8 +38,6 @@ const ROW_B_TAIL = FIX.homestreets ? -14.2 : -8;
 // of the pub west of the tyre stacks (x from, x to, m)
 const EAST_ROW: [number, number] = [MINE_X + 3.3, 33];
 const WEST_ROW: [number, number] = [-40, -21.5];
-// m: the forecourt's paving runs on east to the end of the east row
-const PAVED_MORE_M = FIX.homestreets ? EAST_ROW[1] - 28.2 : 0;
 // the front wall's line, and the tyre stacks behind it: first against the wall either side of YOUR
 // path, four rows deep, then (only when there are many) the gardens to the west, nearest first
 const WALL_Y = -7.6, STACK_ROW_M = 1.5, STACK_FIRST_Y = -8.7, STACK_ROWS = 4;
@@ -112,16 +110,32 @@ function neighbours(): Prop[] {
 function zones(): Zone[] {
   return [
     { x: 0, y: -6.4, w: 80, h: 2.3, surface: SURFACES.concrete },
-    { x: MINE_X, y: -10.8 - SET_BACK_M / 2, w: 1.4, h: 6.4 + SET_BACK_M,
-      surface: SURFACES.concrete },
-    { x: 14.4 + PAVED_MORE_M / 2, y: -10.8 - SET_BACK_M / 2, w: 27.6 + PAVED_MORE_M,
-      h: 6.4 + SET_BACK_M, surface: SURFACES.concrete },
-    ...(FIX.homestreets ? [{ x: (WEST_ROW[0] + WEST_ROW[1]) / 2, y: -10.8 - SET_BACK_M / 2,
-      w: WEST_ROW[1] - WEST_ROW[0], h: 6.4 + SET_BACK_M, surface: SURFACES.concrete }] : []),
+    ...(FIX.homestreets ? gardenPaths() : forecourt()),
     { x: 0, y: -36.5 - SET_BACK_M, w: 90, h: 3.4, surface: SURFACES.tarmac, wear: 0.25 },
     { x: -18.5, y: 8, w: 26.5, h: 6.2, surface: SURFACES.tarmac },
     { x: -18, y: 4.2, w: 8, h: 4.6, surface: SURFACES.tarmac },
   ];
+}
+
+/** @returns your path and the paved forecourt east of it */
+function forecourt(): Zone[] {
+  return [{ x: MINE_X, y: -10.8, w: 1.4, h: 6.4, surface: SURFACES.concrete },
+    { x: 14.4, y: -10.8, w: 27.6, h: 6.4, surface: SURFACES.concrete }];
+}
+
+/**
+ * ?homestreets: the front gardens stay grass, the cars stand on it as on the castle's field; only
+ * a narrow path to each door and a short dropped-kerb way on from the pavement to each row.
+ * @returns the zones
+ */
+function gardenPaths(): Zone[] {
+  const frontM = 6.4 + SET_BACK_M, middleY = -7.6 - frontM / 2;
+  const paths = Array.from({ length: ROW.count }, (unused, house): Zone => ({
+    x: ROW.firstX + house * ROW.wideM, y: middleY, w: house === ROW.mine ? 1.4 : 1,
+    h: frontM, surface: SURFACES.concrete }));
+  const kerbs = [12, -30].map((x): Zone => ({ x, y: -9.8, w: 3.6, h: 4.4,
+    surface: SURFACES.concrete }));
+  return [...paths, ...kerbs];
 }
 
 /** @returns the paint: the lay-by's marks */
@@ -207,7 +221,7 @@ export const terraceScene: HomeScene = {
   house: { x: MINE_X, y: ROW.y, w: ROW.wideM, h: ROW.deepM },
   stand: STAND,
   view: { x: MINE_X, y: -2 - SET_BACK_M, wantW: 64, wantH: 46, minZoom: 0.1 },
-  yard: frontYard, isRigInRow: false,
+  yard: frontYard, isRigInRow: false, isFieldParking: FIX.homestreets,
   rack: stackSpots,
   // (the passing lane keeps to the street's south half: the cars stand along its north half)
   traffic: FIX.homestreets ? PASSERS.terrace : { ...PASSERS.terrace, keepLeftM: -1.6 },
