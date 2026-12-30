@@ -216,14 +216,15 @@ function paintOverview(
   const [width, height] = overviewPixels([left, top, right, bottom], size, OVERVIEW_MAX_PX);
   const canvas = trackCanvas(document.createElement('canvas'));
   canvas.width = width; canvas.height = height;
-  const c2d = canvas.getContext('2d')!;   // a fresh canvas always gives a 2d context
+  // (a fresh canvas always gives a 2d context; ?flyworld: a fly sheet's is the CPU's, as a tile's)
+  const isTile = FIX.flyworld && flightLook.isOn;
+  const c2d = canvas.getContext('2d', { willReadFrequently: isTile })!;
   const keep = { ctx: view.ctx, W: view.W, H: view.H, zoom: view.zoom, cx: cam.x, cy: cam.y };
   view.ctx = c2d; view.W = width; view.H = height;
   view.zoom = width / (view.PPM * (right - left)); cam.x = (left + right) / 2;
   cam.y = (top + bottom) / 2;
   // (?flyworld: a fly sheet is one big tile, painted by the tiles' own painter, over the level's
   // own fields: the GPU paints those every frame)
-  const isTile = FIX.flyworld && flightLook.isOn;
   view.noPatterns = !isTile;
   view.fillsOnGpu = isTile;
   try {

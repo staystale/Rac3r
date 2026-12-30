@@ -36,6 +36,8 @@ export interface Overview {
   y1: number;
   // (?flylive) a coarser picture of the floor and the countryside round it, painted under this one
   under?: Overview;
+  // (?flyworld) its colours are means of finer ones, as a tile's made smaller: not snapped again
+  isMean?: boolean;
 }
 
 // The level fly-in: time so far, the level centre, the start zoom and the overview picture.

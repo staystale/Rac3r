@@ -411,7 +411,7 @@ function drawFlyOverview(tcx: TilesCtx, sink: GroundSink, overview: Overview,
   const drawPicture = (picture: Overview) => {
     if (picture.under) drawPicture(picture.under);
     sink.image(picture.c, toScreenX(picture.x0), toScreenY(picture.y0),
-      (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz());
+      (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz(), picture.isMean);
   };
   drawPicture(overview);
   let uploads = 1;

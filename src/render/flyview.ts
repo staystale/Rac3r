@@ -107,9 +107,14 @@ function startSheet(centre: { x: number; y: number }, wideM: number, highM: numb
   artPerM: number): OverviewJob {
   const wide = Math.ceil(wideM * artPerM), high = Math.ceil(highM * artPerM);
   const halfW = wide / artPerM / 2, halfH = high / artPerM / 2;
-  return startOverviewJob({ level: null, layout: 0, s0: 0 }, [{ size: wide,
+  const job = startOverviewJob({ level: null, layout: 0, s0: 0 }, [{ size: wide,
     rect: [centre.x - halfW, centre.y - halfH, centre.x + halfW, centre.y + halfH] }],
   SHEET_MAX_PX);
+  const [{ overview }] = job.pictures;
+  overview.isMean = FIX.flyworld;
+  // (kept by the CPU, as the tiles are: its patterns are, and each fill of one would move it)
+  if (FIX.flyworld) overview.c.getContext('2d', { willReadFrequently: true });
+  return job;
 }
 
 /** Paints the next band of a sheet (?flylook: its fields are laid with their patterns). */

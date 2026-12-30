@@ -21,7 +21,8 @@ import { trackCanvas } from '../core/memorybudget.ts';
 /** Where the ground pass draws: the 2D art buffer or the GPU canvas. CSS px of the view. */
 export interface GroundSink {
   fill(colour: string): void;
-  image(source: HTMLCanvasElement, x: number, y: number, width: number, height: number): void;
+  image(source: HTMLCanvasElement, x: number, y: number, width: number, height: number,
+    isMean?: boolean): void;
   /**
    * Keeps a picture's texture from expiring; with `upload`, also uploads it (with mipmaps) if
    * that is not done yet. Returns true when it uploaded or built mipmaps.
@@ -281,7 +282,7 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       state.opacity = opacity;
       state.keepSolid = keepSolid;
     },
-    image(source, x, y, width, height) {
+    image(source, x, y, width, height, isMean = false) {
       const frame = state.frame;
       if (!frame || !source.width || !source.height) return;
       const art = frame.artDpr * frame.blockPx;
@@ -295,7 +296,7 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       webgl.uniform2f(uniforms.texSize, source.width, source.height);
       webgl.uniform1f(uniforms.scale, scale);
       // over the GPU painter's ground the tiles are not palette-snapped on the CPU (tiles.ts)
-      webgl.uniform1i(uniforms.snapTexels, state.painted ? 1 : 0);
+      webgl.uniform1i(uniforms.snapTexels, state.painted && !isMean ? 1 : 0);
       webgl.uniform1i(uniforms.palette, 1);
       webgl.uniform1f(uniforms.wet, WEATHER.wetness);
       webgl.uniform1f(uniforms.opacity, state.opacity);
