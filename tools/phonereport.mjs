@@ -376,3 +376,21 @@ function printResults() {
   }
 }
 printResults();
+
+/**
+ * Prints each Story flight's post (kind "flight", game/flyreport.ts): phase by phase its frames,
+ * the longest one with our own work in and before it, and the furthest a step was from even.
+ */
+function printFlights() {
+  for (const line of readFileSync(file, 'utf8').trim().split('\n')) {
+    const { kind, at, flight } = JSON.parse(line);
+    if (kind !== 'flight' || at < since) continue;
+    console.log(`FLIGHT ${at.slice(0, 16)}Z ${flight.from} -> ${flight.to}`);
+    for (const [phase, one] of Object.entries(flight.phases)) {
+      console.log(`  ${phase}: ${one.frames} frames in ${(one.ms / 1000).toFixed(1)} s, longest ${
+        one.longest} ms (our work ${one.frameWork} + pieces ${one.pieceWork}), over 25/34/50 ms ${
+        one.over25}/${one.over34}/${one.over50}, most uneven step ${one.uneven} px`);
+    }
+  }
+}
+printFlights();
