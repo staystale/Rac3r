@@ -10,7 +10,8 @@ const PHASES = ['climb', 'cruise', 'leaving', 'look', 'joining', 'over', 'landin
 
 /** The land's way on the screen a frame, css px, and what an even motion would give. */
 function motion(rows) {
-  const cruise = 671, taken = rows.findIndex((row) => row.phase === 'joining' && row.lead > 0);
+  const cruise = 671, taken = rows.findIndex((row) => row.up
+    || (row.phase === 'joining' && row.lead > 0));
   const onGlass = (row, index) => row.metres + (row.covered && (taken < 0 || index < taken)
     ? cruise / row.ppm * REFRESH_S : 0);
   const peak = Math.min(...rows.filter((row) => row.zoom > 0).map((row) => row.zoom));

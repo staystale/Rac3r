@@ -110,7 +110,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null, skyLeft: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
-    isPumping: false, isBroken: false, isRocked: false, isPainted: false, isReachMade: false,
+    isPumping: false, isBroken: false, isRocked: false, isPainted: false, isLandReady: false,
     isUncovering: false, isLeft: false, lead: null, hand: newHand() };
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -426,7 +426,7 @@ function stepCovered(one: Trip, dt: number): void {
     setPhase(one, 'joining');
   }
   if (one.phase !== 'joining' || layer.isFading() || place < one.takeOver
-    || !isGroundAhead(one, place)) return;
+    || !isGroundAhead(one, place) || (FIX.flyworld && !one.isLandReady)) return;
   one.metres = place;
   shared.flyCovers = false;
   // (from here on the land is the level's own: the same fields)
@@ -442,6 +442,8 @@ function stepCovered(one: Trip, dt: number): void {
 
 /** Draws the rain and snow on the layer's fields for the frame. */
 function rainOn(one: Trip, dt: number): void {
+  // (?flyworld: while the level is being changed its weather and light are not set yet)
+  if (FIX.flyworld && one.isLeft && one.phase === 'leaving') return;
   one.layer.drawRain(dt / 1000, { rain: WEATHER.rain, snow: WEATHER.snow,
     darkness: DAYLIGHT.darkness });
 }
@@ -607,6 +609,10 @@ function workJoined(one: Trip, here: number): boolean {
     + size.highM * (0.5 + TAKE_OVER_ROOM) + (FIX.flyhand ? handRoom(one) : 0);
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
+  if (FIX.flyworld && !one.isLandReady) {
+    readyLand(one);
+    return true;
+  }
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
   return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || warmSheets(one)
     || paintDense(one, 'landing') || warmHome(one);
@@ -636,27 +642,40 @@ function paintStrip(one: Trip): boolean {
   return true;
 }
 
-/** The new level's landing is readied; then the join is laid. */
+/**
+ * ?flyworld, past the join: the landing's tiles, a slice at a time, then the walls' reach field
+ * (the race's first step would build it in the first frame of the landing: 0.3 s).
+ */
+function readyLand(one: Trip): void {
+  const { flyPrep } = shared.renderer;
+  if (flyPrep.step(COVER_SLICE_MS)) return;
+  flyPrep.finish(one.phaseMs, false);
+  warmReachField();
+  one.isLandReady = true;
+}
+
+/** Lays the join, and sets what hangs on its place. */
+function join(one: Trip): void {
+  layJoin(one);
+  one.isJoined = true;
+  if (FIX.flyworld) rockAhead(one);
+}
+
+/** The new level's landing is readied; then the join is laid (?flyworld: the join at once). */
 function workReadying(one: Trip): boolean {
   const { plan } = one, { flyPrep } = shared.renderer;
-  if (FIX.flyworld && !one.isReachMade) {
-    // (the race's first step would build it in the first frame of the landing: 0.3 s)
-    warmReachField();
-    one.isReachMade = true;
-    return true;
-  }
   if (!one.landing.length) {
     const base = plan.zoomNow();
     one.landing = travelMetres({ cruise: plan.cruise, cruiseMs: 0, landMs: plan.landMs },
       (share) => plan.basePpm() * zoomBetween(base, plan.peakZoom, 1 - easeFly(share)));
     flyPrep.begin(plan.landViews((share) => landingPlace(one, share)), false);
+    // (the sooner it is laid, the nearer it is, and the shorter the flight)
+    if (FIX.flyworld) join(one);
     return true;
   }
   if (flyPrep.step(COVER_SLICE_MS)) return true;
   flyPrep.finish(one.phaseMs, false);
-  layJoin(one);
-  one.isJoined = true;
-  if (FIX.flyworld) rockAhead(one);
+  join(one);
   return true;
 }
 

@@ -505,6 +505,14 @@ function noteBand(slot: number, level: number): boolean {
   return true;
 }
 
+/**
+ * ?flyworld: counts the levels' tenths a new race starts with now, as its first step would: plans
+ * made after it are not made again in that step.
+ */
+export function noteStartBands(): void {
+  if (weatherRuns()) noteBands();
+}
+
 /** How many times the field's levels have moved by a tenth (ai/line.ts plans again). */
 export function coverEpoch(): number { return epoch; }
 

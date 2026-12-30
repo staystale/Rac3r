@@ -118,6 +118,7 @@ export function settleLayer(one: Trip, dtMs: number): boolean {
     one.metres = place;
     one.lead = { fromM, nowM: fromM, fromPlace: place };
     layer.handOver(place + fromM);
+    shared.renderer.flyView.stats.handOffsetPx = fromM * one.size.cssPerM;
     return true;
   }
   const room = Math.max(0, layer.reach() - one.metres - one.lead.nowM);
