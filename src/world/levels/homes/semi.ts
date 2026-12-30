@@ -90,8 +90,8 @@ function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
     wid: 2.4, kind: 'forward', lot: 'semi', carId });
   // (?homestreets: west of where the longest rig stands, 18.6 m from the lorry bay's nose)
-  const visitor: Bay = { x: FIX.homestreets ? 12.4 : 16, y: -23.4, heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward',
-    lot: 'semi' };
+  const visitor: Bay = { x: FIX.homestreets ? 12.4 : 16, y: -23.4, heading: -Math.PI / 2,
+    len: 5, wid: 2.4, kind: 'forward', lot: 'semi' };
   // (?homepass: a free bay on the next pair's hardstanding, where a visitor stops now and then)
   return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza'), ...(FIX.homepass ? [visitor] : [])];
 }
