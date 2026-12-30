@@ -30,6 +30,8 @@ const SIMPLE_CSS = `
   margin-top: 4px; }
 #menu .tpn.sx .bar .l, #menu .tpn.sx .bar .v { font-size: 16px; white-space: nowrap; }
 #menu .tpn.sx .bar .v i { font-style: normal; font-size: 14px; }
+#menu .tpn.sx .bar .v.up { color: #4fd8ff; }
+#menu .tpn.sx .bar .v.dn { color: #ff6a5a; }
 #menu .tpn.sx .key { display: flex; align-items: center; gap: 6px; margin-top: 4px;
   font-size: 14px; line-height: 1; }
 #menu .tpn.sx .key b { width: 3px; height: 11px; background: #f6eee6; }
@@ -47,7 +49,7 @@ const SIMPLE_CSS = `
 #menu .tpn .box.oncar { border-left: 5px solid #ff5a1a; }
 #menu .tpn .bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
   font: 400 16px/1.1 R3Small, monospace; color: #b3a39b; white-space: nowrap; }
-#menu .tpn .bh .up { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#menu .tpn .bh .up { display: flex; min-width: 0; }
 #menu .tpn .bh > .s { flex: none; }
 #menu .tpn .bh .up .s { margin-left: 6px; color: #b3a39b; }
 #menu .tpn .sn { display: flex; align-items: center; gap: 8px; margin: 3px 0 2px; font-weight: 700;
