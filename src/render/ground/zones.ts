@@ -164,6 +164,7 @@ export function drawZones(groundCtx: GroundCtx) {
       for (const zone of cell.zones) {
         // (?flylook: a field of the countryside in a fly sheet gets its kind's pattern)
         flightLook.zone = zone;
+        flightLook.land = cell.land;
         flightLook.artId = zoneArtId(zone);
         paintZone(groundCtx, zone);
         flightLook.zone = null;

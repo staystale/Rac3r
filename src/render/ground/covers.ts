@@ -12,6 +12,7 @@ import { artBase, clipLayers, fillSurface } from "./art.ts";
 import { drawGroundField } from "./fieldpaint.ts";
 import { viewBox } from "./zones.ts";
 import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
+import type { CountryCell } from '../../world/countryfields.ts';
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
 import { flightHedge, flightLook, hedgeSkips, HEDGE_JUDGED_M, HEDGE_PAIR_M }
   from "./flylook.ts";
@@ -167,13 +168,20 @@ export function drawPatches(groundCtx: GroundCtx) {
  * @param groundCtx the shared ground painter context
  */
 function paintFlightHedges(groundCtx: GroundCtx) {
-  const box = viewBox(groundCtx), all: Patch[] = [], reach = HEDGE_PAIR_M + HEDGE_JUDGED_M;
+  const box = viewBox(groundCtx), all: Patch[] = [], lands = new Map<Patch, CountryCell['land']>();
+  const reach = HEDGE_PAIR_M + HEDGE_JUDGED_M;
   eachCountryCell({ x0: box.x0 - reach, y0: box.y0 - reach, x1: box.x1 + reach,
-    y1: box.y1 + reach }, (cell) => all.push(...cell.bushes));
+    y1: box.y1 + reach }, (cell) => {
+    all.push(...cell.bushes);
+    for (const patch of cell.bushes) lands.set(patch, cell.land);
+  });
   const skips = hedgeSkips(all, { x0: box.x0 - HEDGE_JUDGED_M, y0: box.y0 - HEDGE_JUDGED_M,
     x1: box.x1 + HEDGE_JUDGED_M, y1: box.y1 + HEDGE_JUDGED_M });
   flightLook.isHedge = true;
-  for (const patch of new Set(all)) if (!skips.has(patch)) paintPatch(groundCtx, patch);
+  for (const [patch, land] of lands) {
+    flightLook.land = land;
+    if (!skips.has(patch)) paintPatch(groundCtx, patch);
+  }
   flightLook.isHedge = false;
 }
 

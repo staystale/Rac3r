@@ -435,7 +435,7 @@ export function loop(now: number) {
   if (loadingNow()) return;
   // (?flyfields: the Story fly's camera for this frame; its pictures cover the game: nothing to
   // draw under them)
-  shared.flyStep?.(now);
+  shared.flyStep?.(now, gameMs);
   if (shared.flyCovers) return;
 
   const drawT0 = renderFrame({ now, wallDt, frameMs, meterSim });

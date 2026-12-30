@@ -20,6 +20,7 @@ import { drivenFrom, noteDriven, restartDriven } from "./drivenspot.ts";
 import { clearWear } from "../world/wear.ts";
 import { startWeather } from "../world/weather.ts";
 import { climateOf, setLevelClimate } from "../world/clock.ts";
+import { menuSun } from './menuworld.ts';
 import { resetTrackside } from "../world/barriers.ts";
 import { resetPuddles } from "../world/puddles.ts";
 import { resetCoverField } from "../world/coverfield.ts";
@@ -609,7 +610,7 @@ function restartNow(isInPlace: boolean) {
   // AI plans its speeds for the wetness)
   // a snowy level's theme biases its weather (weather only: world/weather.ts)
   // the level's climate first (the local season, the sun's day length, the trees)
-  setLevelClimate(climateOf(LEVEL));
+  setLevelClimate(climateOf(LEVEL), menuSun());
   startWeather(shared.weatherPlan && LEVEL.snowy ? { ...shared.weatherPlan, snowy: true }
     : shared.weatherPlan || null);
   resetTrackside();   // every lamp stands again, lit; every armco rail straight

@@ -18,7 +18,13 @@ export interface Box { x0: number; y0: number; x1: number; y1: number }
  * One cell of the countryside: its zones (painted in this order), hedge squares and trees, and
  * the floor's own ground carried on past its edge (world/countryband.ts, painted first).
  */
-export interface CountryCell { zones: Zone[]; bushes: Patch[]; trees: Prop[]; band: Zone[] }
+export interface CountryCell { zones: Zone[]; bushes: Patch[]; trees: Prop[]; band: Zone[];
+  land?: CellLand }
+/**
+ * ?flyworld: where a cell lies on the land (its world place + this, m), the same wherever the
+ * land is laid in the world, and how much of the fly's own crops its fields may show, 0..1.
+ */
+export interface CellLand { offX: number; offY: number; crops: number }
 
 // the kinds of field and their weights: the greens most, wheat some, rapeseed and plough rare
 const KINDS: [string, number][] = [['pasture', 0.3], ['meadow', 0.27], ['grass', 0.25],

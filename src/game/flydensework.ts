@@ -4,7 +4,7 @@
 import { FIX } from '../core/fixes.ts';
 import { shared } from './state.ts';
 import { climbLeg, denseZone, shareAtZoom } from './flydense.ts';
-import { smooth, zoomBetween } from './flypath.ts';
+import { easeFly, smooth, speedShare, zoomBetween } from './flypath.ts';
 import { halfGround, landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import type { DenseLeg, DenseLook } from './flydense.ts';
 import type { Spot, Trip } from './flytrip.ts';
@@ -58,8 +58,8 @@ function climbDenseLeg(one: Trip): DenseLeg {
     let metres = 0;
     for (let index = 0; index < CLIMB_METRE_STEPS; index++) {
       const along = (index + 0.5) / CLIMB_METRE_STEPS * share;
-      const zoom = zoomBetween(start, plan.peakZoom, smooth(along));
-      metres += plan.cruise * along * along * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
+      const zoom = zoomBetween(start, plan.peakZoom, easeFly(along));
+      metres += plan.cruise * speedShare(along) * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
         / (plan.basePpm() * zoom);
     }
     return metres;

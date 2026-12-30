@@ -23,6 +23,9 @@ import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
 import { layPiece, MIN_FIELD_M, outsideAll, outsideParts, zoneOf } from './countryfields.ts';
 import { biomeOf, GROUNDS } from './countrybiome.ts';
+import { cropsShare, landBetween, mixTrees } from './countryblend.ts';
+import { climateOf } from './clock.ts';
+import type { Climate } from './clock.ts';
 import { groundSurface } from './countrybiomefields.ts';
 import type { Biome } from './countrybiome.ts';
 import { hasEdgeBand, hasOpenEdge } from './openedge.ts';
@@ -53,12 +56,15 @@ const CACHE_CELLS = 240;
 // ?openedge: the biome is whole out to this far past the floor's edge, m, and gone (the neutral
 // green fields) by the second: between, each piece is the biome with a chance that falls
 const BIOME_WHOLE_M = 300;
-export const BIOME_GONE_M = 1100;
+const BIOME_GONE_M = 1100;
 // m the countryside of a biome level reaches (the green fields have the last of it)
 const BIOME_MARGIN_M = 1200;
 // m the countryside reaches with ?flyfields: the Story fly crosses it for as long as the next level
 // needs, and its pictures are painted far from the level (game/flyfields.ts STUDIO_M)
 const ENDLESS_MARGIN_M = 60000;
+// ?flyworld: on a green level the trees alone may differ from the farmland's (their season, the
+// share of firs): theirs is whole to the first, gone by the second, m past the floor's edge
+const TREES_FROM_M = 30, TREES_GONE_M = 230;
 // the share of trees that are firs (by seed) on a level without its own (Level.firShare)
 export const FIR_SHARE = 0.4;
 
@@ -78,6 +84,8 @@ interface CountrySide extends LandFrame {
   other: CountrySide | null;
   /** the share of firs among its trees (?flyfields: it goes with the land), or undefined */
   firShare: number | undefined;
+  /** the climate its trees show the season of (?flyworld) */
+  climate: Climate;
   /** its floor is the level's now up: the floor's own ground carries on past its edge */
   isAtFloor: boolean;
   /** its fields come right up to it (Level.isParkInFields): no ground left bare, no lane cut */
@@ -155,7 +163,7 @@ function current(): CountrySide | null {
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring, near,
     rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true,
     isPark: !!LEVEL.isParkInFields, ...frameNow(),
-    firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined,
+    firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined, climate: climateOf(LEVEL),
     keep: keepOut(grow),
     cells: new Map(), biome,
     base: baseZone(ring, biome) };
@@ -205,10 +213,30 @@ const isLane = (code: number, index: number): boolean =>
  * @param y world y, m
  * @returns the chance
  */
-const greenChance = (floor: Box, x: number, y: number): number => {
-  const out = Math.max(Math.max(x - floor.x1, floor.x0 - x), Math.max(y - floor.y1, floor.y0 - y));
-  return Math.max(0, Math.min(1, (out - BIOME_WHOLE_M) / (BIOME_GONE_M - BIOME_WHOLE_M)));
-};
+const greenChance = (floor: Box, x: number, y: number): number =>
+  Math.max(0, Math.min(1, (metresOut(floor, x, y) - BIOME_WHOLE_M)
+    / (BIOME_GONE_M - BIOME_WHOLE_M)));
+
+/** @returns how far past a floor's edge a point is, m (negative on it) */
+function metresOut(floor: Box, x: number, y: number): number {
+  return Math.max(Math.max(x - floor.x1, floor.x0 - x), Math.max(y - floor.y1, floor.y0 - y));
+}
+
+/**
+ * The land at a point: the level's biome, or (more likely further out) none, the green fields;
+ * ?flyworld: a land between the two on the way (countryblend.ts).
+ * @param biome the level's biome
+ * @param floor the level's floor, m
+ * @param x world x, m
+ * @param y world y, m
+ * @param dealt a dealt number, 0..1
+ * @returns the biome, or null
+ */
+function biomeAt(biome: Biome, floor: Box, x: number, y: number, dealt: number): Biome | null {
+  const gone = greenChance(floor, x, y);
+  if (FIX.flyworld) return landBetween(biome, gone, dealt);
+  return dealt < gone ? null : biome;
+}
 
 /**
  * The biome of a piece: the level's, or (with a chance that grows with its distance) none.
@@ -217,8 +245,7 @@ const greenChance = (floor: Box, x: number, y: number): number => {
  * @returns the choice
  */
 const biomePick = (biome: Biome, floor: Box): BiomePick => (piece, rnd) =>
-  (rnd() < greenChance(floor, (piece.x0 + piece.x1) / 2, (piece.y0 + piece.y1) / 2) ? null
-    : biome);
+  biomeAt(biome, floor, (piece.x0 + piece.x1) / 2, (piece.y0 + piece.y1) / 2, rnd());
 
 /**
  * The ground under a whole cell of a biome level (the pieces and the gaps between them lie on it):
@@ -227,18 +254,18 @@ const biomePick = (biome: Biome, floor: Box): BiomePick => (piece, rnd) =>
  * @param ground the countryside
  * @param cell the cell's box, m
  * @param result the cell (added to)
- * @param isBiome true for the biome's ground, false for grass
+ * @param land the biome whose ground it is, or null for grass
  */
-function layFill(ground: CountrySide, cell: Box, result: CountryCell, isBiome: boolean): void {
-  const { ring, keep, biome } = ground;
+function layFill(ground: CountrySide, cell: Box, result: CountryCell, land: Biome | null): void {
+  const { ring, keep } = ground;
   const box = outsideAll({ x0: Math.max(cell.x0, ring.x0), y0: Math.max(cell.y0, ring.y0),
     x1: Math.min(cell.x1, ring.x1), y1: Math.min(cell.y1, ring.y1) }, keep, MIN_LANE_M);
   if (!box) return;
-  if (!isBiome) {
+  if (!land) {
     result.zones.push(zoneOf(box, SURFACES.grass, null));
     return;
   }
-  const [surface, art] = GROUNDS[biome!.base];
+  const [surface, art] = GROUNDS[land.base];
   result.zones.push(zoneOf(box, groundSurface(surface), art));
 }
 
@@ -262,6 +289,27 @@ function layFields(ground: CountrySide, field: Box, rnd: () => number, result: C
 }
 
 /**
+ * What the trees of a cell are (their share of firs, and ?flyworld their climate), and ?flyworld
+ * where the cell lies on the land and how much of the fly's own crops its fields may show.
+ * @param ground the countryside
+ * @param result the cell (changed)
+ * @param outM m from the floor's edge to its middle
+ */
+function dressCell(ground: CountrySide, result: CountryCell, outM: number): void {
+  const { firShare, floor } = ground;
+  if (firShare === undefined) return;
+  if (!FIX.flyworld) {
+    for (const tree of result.trees) tree.firShare = firShare;
+    return;
+  }
+  mixTrees(result.trees, { climate: ground.climate, firShare },
+    { climate: 'north', firShare: FIR_SHARE }, (tree) => (ground.biome
+      ? greenChance(floor, tree.x, tree.y)
+      : (metresOut(floor, tree.x, tree.y) - TREES_FROM_M) / (TREES_GONE_M - TREES_FROM_M)));
+  result.land = { offX: ground.offX, offY: ground.offY, crops: cropsShare(outM) };
+}
+
+/**
  * Lays one cell of the lattice: its field (inset from the lines, more where a lane runs along
  * its side) and the lanes along its south and east lines, all cut back from the floor.
  * @param ground the countryside
@@ -278,23 +326,22 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
   const result: CountryCell = { zones: [], bushes: [], trees: [], band: [] };
-  const { biome } = ground, isBiomeCell = !!biome
-    && rnd() >= greenChance(ground.floor, (cell.x0 + cell.x1) / 2, (cell.y0 + cell.y1) / 2);
-  if (isBiomeCell || (biome && FIX.flyfields)) layFill(ground, cell, result, isBiomeCell);
+  const { biome, floor } = ground, middleX = (cell.x0 + cell.x1) / 2;
+  const middleY = (cell.y0 + cell.y1) / 2;
+  const own = biome && biomeAt(biome, floor, middleX, middleY, rnd());
+  if (own || (biome && FIX.flyfields)) layFill(ground, cell, result, own);
   const field: Box = { x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
     y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) };
   layFields(ground, field, rnd, result);
-  if (ground.firShare !== undefined) {
-    for (const tree of result.trees) tree.firShare = ground.firShare;
-  }
+  dressCell(ground, result, metresOut(floor, middleX, middleY));
   const lanes: Box[] = [];
   if (laneRows[1]) lanes.push({ x0: cell.x0, x1: cell.x1, y0: cell.y1 - LANE_M / 2,
     y1: cell.y1 + LANE_M / 2 });
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
-  layLanes(ground, lanes, isBiomeCell, result);
+  layLanes(ground, lanes, own, result);
   if (hasEdgeBand() && ground.isAtFloor) result.band = bandZonesIn(cell);
   return result.zones.length || result.band.length ? result : null;
 }
@@ -303,15 +350,15 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
  * Lays the lanes along a cell's south and east lines, cut back from the floor (a park's run up to
  * its lawn and over its own road).
  */
-function layLanes(ground: CountrySide, lanes: Box[], isBiomeCell: boolean,
+function layLanes(ground: CountrySide, lanes: Box[], land: Biome | null,
   result: CountryCell): void {
-  const { ring, biome, isPark } = ground, keep = isPark ? [ground.keep[0]] : ground.keep;
+  const { ring, isPark } = ground, keep = isPark ? [ground.keep[0]] : ground.keep;
   const least = isPark ? LANE_M / 2 : MIN_LANE_M;
   for (const lane of lanes) {
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, least);
     if (piece) {
-      const surface = isBiomeCell ? groundSurface(biome!.lane) : SURFACES.tarmac;
+      const surface = land ? groundSurface(land.lane) : SURFACES.tarmac;
       result.zones.push(zoneOf(piece, surface, null));
     }
   }
@@ -424,6 +471,17 @@ export const landNow = (): Land | null => current();
 export function giveFrame(levelId: string, frame: LandFrame): void {
   given = { levelId, frame, isUp: false };
   side = null;
+}
+
+/**
+ * How far past its floor's edge a land is the neutral green farmland (the Story fly joins there).
+ * @param land the land
+ * @returns m (0: its own land is the farmland)
+ */
+export function farmlandFrom(land: Land): number {
+  if (land.biome) return BIOME_GONE_M;
+  const isPlain = land.climate === 'north' && (land.firShare ?? FIR_SHARE) === FIR_SHARE;
+  return FIX.flyworld && !isPlain ? TREES_GONE_M : 0;
 }
 
 /** @returns a box moved by dx, dy, m */

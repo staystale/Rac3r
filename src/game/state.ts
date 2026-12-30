@@ -290,7 +290,7 @@ export interface Shared {
   hub?: boolean;   // ?storyhub: the Story hub scene is up, your vehicle parked (story/hubscene.ts)
   // ?flyfields (game/flyfields.ts): called each frame before the draw while the Story fly moves the
   // camera; its pictures cover the game (nothing is drawn); the race behind stands still
-  flyStep?: ((now: number) => void) | null;
+  flyStep?: ((now: number, pacedMs: number) => void) | null;
   flyCovers?: boolean;
   flyHold?: boolean;
   demoHurt?: HurtEntry;   // the menu demo car, hurt (game/ai.ts stepAIInjury)

@@ -119,20 +119,17 @@ export const FIX = {
   // strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) (story/hubscene.ts,
   // menu/storyhub.ts); off, the placeholder
   storyhub: atLoad('storyhub') && atLoad('story'),
-  // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way: the camera
-  // lifts off the live menu race and lands live on your home (built at start-up, so it changes in
-  // an instant); where the level changes, the real last frame glides on over it and fades into the
-  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left;
-  // off, the fly as it was
+  // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way, from the live
+  // menu race to your home (built at start-up); where the level changes, the real last frame glides
+  // on over it and fades into the new level (game/handover.ts, hubscene.ts); the trip back goes to
+  // the menu track you left; off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
-  // ?flyfields=1 (owner 12-25; needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses
-  // fields that never end: both levels lie on one land (world/countryside.ts frames), and pictures
-  // of that land, painted by the game itself, travel over the screen on the compositor while the
-  // level changes under them (game/flyfields.ts); off, the live fly as it was
+  // ?flyfields=1 (needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses fields that
+  // never end: both levels lie on one land (world/countryside.ts frames), and pictures of it travel
+  // over the screen while the level changes under them (game/flyfields.ts); off, the live fly
   flyfields: atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
-  // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
-  // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
+  // they take over (game/flydense.ts), and a slow frame moves the camera as far as it took
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
   // ?flyjoin=1 (needs ?flysharp=1): on the way to the home the weather has moved all the way
@@ -140,21 +137,24 @@ export const FIX = {
   // change shade at the join where the strips take over from the live view
   flyjoin: atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
     && atLoad('storyhub') && atLoad('story'),
-  // ?flywarm=1 (needs ?flyjoin=1; the hitches on the phone at the join and landing): the denser
-  // sheet is put on the GPU early, one picture a frame in the live frames over the home's land, and
-  // the strips are taken off the page one by one and freed one a frame, not all in the frame the
-  // live game takes over (game/flyfields.ts, fieldlayer.ts, render/tiles.ts); off, as it was
+  // ?flywarm=1 (needs ?flyjoin=1): the denser sheet is put on the GPU early, one picture a frame,
+  // and the strips are taken off the page and freed one a frame, not all in the frame the live
+  // game takes over (game/flyfields.ts, fieldlayer.ts, render/tiles.ts); off, as it was
   flywarm: atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields')
     && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
-  // ?flyhand=1 (needs ?flywarm=1; the jerk at the join): the live game draws under the fields for
-  // a few smooth frames before they go, the fields then moved by the game's own frame step (not
-  // the compositor), eased onto the live place; live to fields starts a frame back (fly*.ts)
+  // ?flyhand=1 (needs ?flywarm=1): the live game draws under the fields for some frames before they
+  // go, the fields then moved by the game's own frame step, eased onto the live place (flyhand.ts)
   flyhand: atLoad('flyhand') && atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp')
     && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?flylook=1 (needs ?flyfields=1): the fly's sheets get a pattern a field kind (flylook.ts)
   flylook: atLoad('flylook') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
-  // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
+  // ?flyworld=1 (needs ?flyhand, ?flylook, ?openedge): the menu race in home time and weather,
+  // no fade in the fly: a land changes field by field (menuworld.ts, countryblend.ts, fly*.ts)
+  flyworld: atLoad('flyworld') && atLoad('openedge') && atLoad('flylook') && atLoad('flyhand')
+    && atLoad('flywarm') && atLoad('flyjoin') && atLoad('flysharp') && atLoad('flyfields')
+    && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?stickers=1 (owner 12-22): the STICKER EDITOR, a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
   // and on the lift), only those from sponsor deals in Story (none yet); off, nothing shows

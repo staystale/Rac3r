@@ -6,6 +6,7 @@
 // the speed over that lag. Here the live game draws under the fields for some smooth frames first,
 // the fields then lie where the game's own frame step puts them (the pipeline of the canvas), and
 // the fields' small lead over the live place is eased away by a slightly slower speed.
+import { FIX } from '../core/fixes.ts';
 import { shared } from './state.ts';
 import { TRAVEL_STEPS } from './flypath.ts';
 import type { Trip } from './flytrip.ts';
@@ -67,6 +68,8 @@ export function noteFrame(hand: HandState, dtMs: number): void {
 
 /** @returns the m the fields move in the lag between a frame's start and its reaching the glass */
 export function lagMetres(one: Trip): number {
+  // (?flyworld: the page moves the fields all along, in step with the live game: no lag)
+  if (FIX.flyworld) return 0;
   const lag = Math.min(LAG_MOST_MS, Math.max(LAG_LEAST_MS, one.hand.frameMs));
   one.hand.lagMs = lag;
   return one.speed * lag / 1000;

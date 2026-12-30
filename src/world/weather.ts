@@ -214,6 +214,8 @@ export interface WeatherPlan {
   snowy?: boolean;
   /** ?worldweather: the weather is the world's (worldweather.ts) at the game clock */
   followWorld?: boolean;
+  /** ?flyworld: the water and snow lying start at the middle of their ranges, none dealt */
+  isEven?: boolean;
 }
 
 // MELTING (owner: snow and ice should melt in anything but the cold, faster when hot; every level
@@ -228,6 +230,9 @@ export function snowTempC(): number { return RUN.plan ? WEATHER.trackC : 0; }
 
 /** Whether this event is at a snowy level whose theme biases the weather. */
 export function weatherSnowy(): boolean { return !!RUN.plan?.snowy; }
+
+/** Whether this event's lying water and snow start undealt (WeatherPlan.isEven). */
+export function weatherStartsEven(): boolean { return !!RUN.plan?.isEven; }
 
 /** Whether an event's weather is running (no plan: the old dry 18 C game, nothing melts). */
 export function weatherRuns(): boolean { return !!RUN.plan; }

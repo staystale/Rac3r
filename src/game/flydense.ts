@@ -3,7 +3,7 @@
 // from the live tiles' hand-over zoom down to a lower one, the ground is the sheet stretched. A
 // denser sheet round the camera's way there is painted as finely as the tiles are at the hand-over,
 // so the swap to them shows nothing. This works out the rectangle it must cover.
-import { smooth } from './flypath.ts';
+import { easeFly } from './flypath.ts';
 import type { FlyView } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
 import type { Overview } from '../render/types.ts';
@@ -91,9 +91,9 @@ export function climbLeg(climb: { startZoom: number; peakZoom: number;
   metresAt: (share: number) => number; line: Spot; view: Spot; way: number }): DenseLeg {
   const { line, view, way } = climb;
   return {
-    zoomAt: (share) => climb.zoomBetween(climb.startZoom, climb.peakZoom, smooth(share)),
+    zoomAt: (share) => climb.zoomBetween(climb.startZoom, climb.peakZoom, easeFly(share)),
     centreAt: (share) => {
-      const left = 1 - smooth(share);
+      const left = 1 - easeFly(share);
       return { x: line.x + (view.x - line.x) * left,
         y: line.y + (view.y - line.y) * left - way * climb.metresAt(share) };
     },

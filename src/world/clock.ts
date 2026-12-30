@@ -57,6 +57,9 @@ const DAYLIGHT_SWING: Record<Climate, number> = {
   north: DAYLIGHT_SWING_H, south: 2.6, tropical: 0.35, desert: 1.8, warm: 2.6, alpine: 3,
 };
 let levelClimateNow: Climate = 'north';
+// ?flyworld: the climate whose sun is up instead of the level's (the menu race runs in the light of
+// the home it is flown to from), or null
+let sunClimateNow: Climate | null = null;
 
 /**
  * The climate of a level.
@@ -73,9 +76,11 @@ export function climateOf(level: { id: string; venue?: string; scenery?: string;
 /**
  * Sets the running level's climate (a restart); the sun and the trees read it.
  * @param climate the climate
+ * @param sunClimate the climate whose day length counts instead, or null for its own
  */
-export function setLevelClimate(climate: Climate): void {
+export function setLevelClimate(climate: Climate, sunClimate: Climate | null = null): void {
   levelClimateNow = climate;
+  sunClimateNow = sunClimate;
 }
 
 /** The running level's climate. */
@@ -94,10 +99,11 @@ export function localSeason(ukSeason: number, climate: Climate = levelClimateNow
 /**
  * The season the trees show: never bare where it is warm; the tropics' wet seasons fresh green.
  * @param ukSeason the UK clock's season 0 winter .. 3 autumn
+ * @param climate the trees' climate (the running level's)
  * @returns 0 winter (bare) .. 3 autumn
  */
-export function treeSeason(ukSeason: number): number {
-  switch (levelClimateNow) {
+export function treeSeason(ukSeason: number, climate: Climate = levelClimateNow): number {
+  switch (climate) {
     case 'south': return (ukSeason + 2) % 4;
     case 'tropical': return ukSeason === 1 || ukSeason === 3 ? 1 : 2;
     case 'desert': case 'warm': return 2;
@@ -220,8 +226,8 @@ export function calendarAt(timeS: number) {
  */
 export function sunTimes(yearFraction: number) {
   // the south's year is turned over (midwinter at 0.625); the tropics barely swing
-  const turn = levelClimateNow === 'south' ? 0.5 : 0;
-  const daylight = 12 - DAYLIGHT_SWING[levelClimateNow]
+  const climate = sunClimateNow ?? levelClimateNow, turn = climate === 'south' ? 0.5 : 0;
+  const daylight = 12 - DAYLIGHT_SWING[climate]
     * Math.cos(2 * Math.PI * (yearFraction - 0.125 - turn));
   return { sunrise: 12 - daylight / 2, sunset: 12 + daylight / 2 };
 }

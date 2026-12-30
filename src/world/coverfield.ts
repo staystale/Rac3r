@@ -22,6 +22,7 @@
 // the field again when the weather moves (syncFieldCells).
 import {
   ICE_MELT_SHARE, WEATHER, setMeltSoak, weatherRandom, weatherRuns, weatherSnowy,
+  weatherStartsEven,
 } from "./weather.ts";
 import { wearMap, wearDirty, WEAR_CELL } from "./wear.ts";
 import { isCracked } from "./icecrack.ts";
@@ -600,9 +601,22 @@ export function resetCoverField(): void {
     FROST.mud = Math.min(LEVEL_MAX, (MUD_FREEZE_C - WEATHER.trackC) * START_FROST_PER_C);
     FROST.thickMud = FROST.mud * THICK_FROST_RATE;
   }
+  if (weatherStartsEven()) {
+    Object.assign(FIELD, evenLevels(WEATHER));
+    return;
+  }
   Object.assign(FIELD, startLevels(WEATHER, weatherSnowy(), (range) => range[0]
     + (range[1] - range[0]) * weatherRandom(), () => weatherRandom() < SNOW_LYING));
 }
+
+/**
+ * The levels at a start with the dice at the middle of each range: what the Story fly carries
+ * across a level change, and (?flyworld) what the menu race and the home start with.
+ * @param sky the weather at the start
+ * @returns the levels
+ */
+export const evenLevels = (sky: StartSky): Levels =>
+  startLevels(sky, false, (range) => (range[0] + range[1]) / 2, () => false);
 
 /** What an event's start reads of the weather. */
 export interface StartSky { rain: number; snow: number; wetness: number; trackC: number }

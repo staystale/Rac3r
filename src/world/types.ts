@@ -1,6 +1,7 @@
 // Shared world data shapes; this file grows as files are converted.
 import type { Branches, RacingLine } from "../ai/types.ts";
 import type { HwState } from '../highway/hwtypes.ts';
+import type { Climate } from './clock.ts';
 // What a wheel leaves behind on a surface.
 export interface Mark {
   rgb: string;
@@ -181,11 +182,10 @@ export interface Prop {
   house?: boolean;
   overRoad?: boolean;   // a slat over the endless road: drawn over the cars, never solid
   moored?: boolean;   // a yacht moored off a city quay (highway/citywater.ts): solid
-  church?: boolean;
-  blue?: boolean;
-  bars?: number;
-  n?: number;
+  church?: boolean; blue?: boolean;
+  bars?: number; n?: number;
   snow?: boolean; pal?: string; fir?: boolean; firShare?: number;   // (countryside.ts, -biome.ts)
+  climate?: Climate;   // ?flyworld: a countryside tree's own climate (countryblend.ts)
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat
   roadHw?: number;   // highway.ts river bridges
