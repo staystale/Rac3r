@@ -11,8 +11,7 @@ type Driver = NonNullable<typeof shared.demo>;
 
 /** Makes a driver's speed plan for a car on the line it starts on. */
 function warmPlan(driver: Driver, spec: Parameters<typeof profileOf>[1]): void {
-  const { traits } = driver, main = 'main' in driver ? driver.main : undefined;
-  if (!main) return;
+  const { traits, state } = driver, main = state.path;
   profileOf(main, spec, main, planBrakeOf(main, traits), traits.paceK, traits.tipShare);
 }
 

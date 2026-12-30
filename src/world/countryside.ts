@@ -57,6 +57,8 @@ const CACHE_CELLS = 240;
 // green fields) by the second: between, each piece is the biome with a chance that falls
 const BIOME_WHOLE_M = 300;
 const BIOME_GONE_M = 1100;
+// m of the way's end where only a few dry fields are left among the green: farmland to join to
+const LAST_MIX_M = 200;
 // m the countryside of a biome level reaches (the green fields have the last of it)
 const BIOME_MARGIN_M = 1200;
 // m the countryside reaches with ?flyfields: the Story fly crosses it for as long as the next level
@@ -479,7 +481,7 @@ export function giveFrame(levelId: string, frame: LandFrame): void {
  * @returns m (0: its own land is the farmland)
  */
 export function farmlandFrom(land: Land): number {
-  if (land.biome) return BIOME_GONE_M;
+  if (land.biome) return BIOME_GONE_M - (FIX.flyworld ? LAST_MIX_M : 0);
   const isPlain = land.climate === 'north' && (land.firShare ?? FIR_SHARE) === FIR_SHARE;
   return FIX.flyworld && !isPlain ? TREES_GONE_M : 0;
 }

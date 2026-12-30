@@ -57,7 +57,7 @@ const LOOK_WAIT_S = 0.3;
 // left for the landing to be readied before more strips are painted
 const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
 // ?flyworld: s of flight before it comes on the screen a strip may still be painted again
-const REPAINT_S = 1.8;
+const REPAINT_S = 1.5;
 // m: past a floor's edge the land is whole (hedges, crowns, the floor's edge band)
 const CLEAR_M = 20, JOIN_CLEAR_M = 150;
 // m from a level the fields are painted at while neither level is near, and how far along the
