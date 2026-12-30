@@ -217,6 +217,9 @@ export interface Path<P extends PathPoint = PathPoint> {
   muPlan?: Float64Array;
   // (?wideline) the ground's braking grip over its cornering grip per point (surface longK)
   brakeK?: Float64Array;
+  // the ground's surface at each point as last read, and the bare road's (ai/line.ts regripPath)
+  surfaces?: (Surface | undefined)[];
+  bareSurfaces?: Surface[];
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
