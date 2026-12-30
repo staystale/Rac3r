@@ -17,7 +17,7 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 const envOf = (text) => Object.fromEntries((text || '').split(',').filter(Boolean).map((pair) => pair.split('=')));
 const picks = !opt.pick || opt.pick === 'all' ? data.records.map((unused, index) => index) : opt.pick.split(',').map(Number);
 const TIME_WINDOW_S = 0.5, PLACE_WINDOW_M = 2;
-let same = 0, wall = 0;
+let same = 0, exact = 0, wall = 0;
 for (const pick of picks) {
   const began = performance.now();
   const out = spawnSync(process.execPath, ['--import', './tools/lib/linkflags.mjs', 'tools/aifieldcheck.mjs', opt.level || data.level, opt.car || data.carId, String(opt.d ?? data.d), '20', String(opt.seed || data.seed), '3'],
@@ -32,6 +32,7 @@ for (const pick of picks) {
   const posErr = match ? Math.hypot(match.x - record.pos.x, match.y - record.pos.y) : result.posErr;
   const placeOk = posErr !== null && posErr <= PLACE_WINDOW_M;
   if (match && placeOk) same++;
+  if (match && Math.abs(match.t - expected) < 0.003 && posErr !== null && posErr < 0.01) exact++;
   console.log(`#${pick} ${record.kind.padEnd(4)} car ${String(record.car).padStart(2)} at ${record.t.toFixed(1)} s (${record.cars.length} cars): ${match ? 'HAPPENS again at +' + match.t.toFixed(2) + ' s (was +' + expected + ')' : 'does not happen'}; the incident is ${posErr === null ? '-' : (+posErr.toFixed(3))} m from where it was; incidents in the replay: ${result.found.map((each) => `${each.kind} car ${each.car} +${each.t}`).join(', ') || 'none'}`);
 }
-console.log(`${same} of ${picks.length} replays reproduce the crash (time within ${TIME_WINDOW_S} s, place within ${PLACE_WINDOW_M} m); ${(wall / picks.length).toFixed(1)} s wall each`);
+console.log(`${exact} of ${picks.length} replays EXACT (the incident within 3 ms and 1 cm); ${same} reproduce the crash (time within ${TIME_WINDOW_S} s, place within ${PLACE_WINDOW_M} m); ${(wall / picks.length).toFixed(1)} s wall each`);

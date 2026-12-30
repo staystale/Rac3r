@@ -70,6 +70,9 @@ export function makeSection(ctx) {
     });
     for (const key of ['atk', 'cover']) if (st[key]) out.refs[key] = { ...snapValue(st[key], new Set(['car'])), car: st[key].car ? place(st[key].car) : null };
     if (st.leadCar) out.refs.leadCar = place(st.leadCar);
+    for (const key of ['stopCar', 'oncomingCar']) if (st[key]) out.refs[key] = place(st[key]);
+    // (the cars it has gone clear of: a WeakSet cannot be listed, each car is asked)
+    if (st.stopClear) out.refs.stopClear = field.map((other, k) => (st.stopClear.has(other.car) ? k : -1)).filter((k) => k >= 0);
     if (st.mist) out.refs.mist = snapValue(st.mist);
     return out;
   };
@@ -86,6 +89,8 @@ export function makeSection(ctx) {
       st[key] = target === null ? rest : { ...rest, car: byPlace(target) };
     }
     if (links.refs.leadCar !== undefined && byPlace(links.refs.leadCar)) st.leadCar = byPlace(links.refs.leadCar);
+    for (const key of ['stopCar', 'oncomingCar']) if (links.refs[key] !== undefined) st[key] = byPlace(links.refs[key]) ?? null;
+    if (links.refs.stopClear) st.stopClear = new WeakSet(links.refs.stopClear.map((k) => byPlace(k)).filter(Boolean));
     if (links.refs.mist) st.mist = fromSnap(links.refs.mist);
   };
   const stateOf = (entry, index) => ({ idx: prep ? prep.indices[index] : index, prog: entry.prog, dist: entry.lastQ, lastOn: entry.lastOn ?? null,

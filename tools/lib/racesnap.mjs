@@ -7,7 +7,7 @@
 const CAR_SKIP = new Set(['_p', 'wheelSurf', 'surface', 'trailer', 'streamers']);
 // driver state fields that point at other objects (a path, a car) or hold per-pair memory
 const DRV_SKIP = new Set(['path', 'atk', 'cover', 'leadCar', 'sights', 'seenV', 'steerHold', 'mist',
-  'quick', 'view']);
+  'quick', 'view', 'stopCar', 'oncomingCar', 'stopClear']);
 const MAX_DEPTH = 6;
 
 /**
