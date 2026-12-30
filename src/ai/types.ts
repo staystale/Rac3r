@@ -408,7 +408,7 @@ export interface CircuitState extends DriveOutState {
   gridLat?: number;   // drive: set with goT, its offset from the line when it set off
   // ?firstcorner (ai/firstcorner.ts): the opening's care and what it reads
   // ?linkedbends (ai/clearLine.ts): the clear value, the blend toward the quick line, the opening
-  qClear?: number; qw?: number;
+  qClear?: number; qw?: number; qDone?: boolean; qOpen?: { start: number; exit: number };
   fcGap?: boolean; fcEnd?: boolean; atkWait?: number;
   fcDone?: boolean; fcFirst?: number; fcWin?: { oneEnd: number; twoEnd: number };
   fcSawAccident?: boolean; fcPack?: number; fcBack?: number; fcAware?: number;

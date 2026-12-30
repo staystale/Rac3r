@@ -7,7 +7,7 @@
 // grid to the exit of corner 2. The speed
 // is always the plan of the line being driven (the lower of the two while blending).
 import { debugValue } from '../core/debug.ts';
-import { openingWindow } from './firstcorner.ts';
+import { openingFromPole } from './firstcorner.ts';
 import { planBrakeOf, profileOf } from './line.ts';
 import type { Drv } from './driverCtx.ts';
 import type { AiCar, RacingLine } from './types.ts';
@@ -70,6 +70,22 @@ function cornerDistance(line: RacingLine): Float32Array {
 }
 
 /**
+ * Whether the opening still holds every driver on the pack line: from the grid to corner 2's exit,
+ * counted from the pole slot for all (a car at the back of the grid does not get the quick line
+ * before the pole car's exit, once, for good).
+ * @param drv the driver
+ * @returns true until it has passed
+ */
+function inOpening(drv: Drv): boolean {
+  const { state, line } = drv;
+  if (state.qDone) return false;
+  const open = openingFromPole(drv), size = line.n;
+  const ahead = (((state.i! - open.start + size + size / 2) % size) - size / 2) * line.sp;
+  if (ahead >= open.exit) state.qDone = true;
+  return !state.qDone;
+}
+
+/**
  * The quick line's part in this think: the clear value, the blend and what they ask of the
  * lateral target and the plan.
  * @param drv the driver (drv.quick: its quick line, or none)
@@ -90,7 +106,7 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
     state.qw = 0;
     return none;
   }
-  if (openingWindow(drv)) {
+  if (inOpening(drv)) {
     state.qClear = 0;
     state.qw = 0;
     return none;
