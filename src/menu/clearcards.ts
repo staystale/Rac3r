@@ -29,6 +29,7 @@ import { roundForecasts } from './forecastrows.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
 import { eventAdviceOf } from './raceadvice.ts';
+import { addFlickRow } from './carflick.ts';
 import type { Advice } from './raceadvice.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
@@ -336,6 +337,29 @@ function addMoneyRows(box: HTMLElement, info: FactsInfo): void {
 }
 
 /**
+ * The car's rows of the facts box: the stepping row (?carflick) or the CHANGE CAR button, and the
+ * car with its mark.
+ * @param menu the menu context
+ * @param box the facts box
+ * @param info what the box tells
+ */
+function addCarRows(menu: Menu, box: HTMLElement, info: FactsInfo): void {
+  const { save, car } = info;
+  if (info.change?.flick) addFlickRow(menu, box, info.change.flick);
+  const carLineAt = box.children.length;
+  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
+    info.change?.isLit ? undefined : info.tip, isOverSaid(info.advice));
+  // (a car that does not go is dimmed, with its cross and its reason)
+  const carPicture = box.children[carLineAt]?.querySelector('canvas');
+  if (info.change?.flick && info.words !== 'FITS' && carPicture) carPicture.style.opacity = '0.55';
+  if (info.change && !info.change.flick) {
+    const change = addButton(menu, box, info.change.words, info.change.run,
+      info.change.isLit ? 'go' : '');
+    change.style.cssText += ';padding:8px 10px;font-size:14px;min-height:44px';
+  }
+}
+
+/**
  * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
  * ENTRY, WIN and YOUR BEST with its cup.
  * @param menu the menu context
@@ -343,17 +367,11 @@ function addMoneyRows(box: HTMLElement, info: FactsInfo): void {
  * @param info what the box tells
  */
 export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
-  const { save, car, standing } = info;
+  const { standing } = info;
   const box = addElement(panel, 'div', '', 'picker');
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
-  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
-    info.change?.isLit ? undefined : info.tip, isOverSaid(info.advice));
-  if (info.change) {
-    const change = addButton(menu, box, info.change.words, info.change.run,
-      info.change.isLit ? 'go' : '');
-    change.style.cssText += ';padding:8px 10px;font-size:14px;min-height:44px';
-  }
+  addCarRows(menu, box, info);
   if (standing) addFact(box, 'STANDING', standing);
   addMoneyRows(box, info);
   // (?raceadvice: the advice is rows at the foot of the car's own box)

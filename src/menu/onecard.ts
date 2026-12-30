@@ -147,7 +147,17 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
     isMore, standing: '', old: undefined, rows: card.money, change: card.change });
   addForecastStopper(right, card.forecast, car, advice);
   const isTyres = !!car && card.canTyre && FIX.tyrescreens && !!menu.api.hub;
-  addClearButtons(menu, right, card.start, { back: card.back,
+  // (?carflick: the car shown becomes the car at home when you start with it or leave on it)
+  const flick = card.change?.flick;
+  const go: GoWords = flick ? { ...card.start, run: () => {
+    flick.settle();
+    card.start.run();
+  } } : card.start;
+  const leave = flick ? () => {
+    flick.settle();
+    card.back();
+  } : card.back;
+  addClearButtons(menu, right, go, { back: leave,
     moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼', more: () => card.again(!isMore),
     between: isTyres ? (row) => addTyresAndUpgrades(menu, row, { save, car: car!,
       again: () => card.again(isMore), upgrade: () => showSeriesUpgrade(menu, car!,

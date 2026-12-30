@@ -6,6 +6,7 @@ import { hideMenu } from '../menu.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
 import { changeCarOf } from './pickcar.ts';
+import { carShown } from './carflick.ts';
 import { addRivalBars } from './limitbars.ts';
 import { oneForecast } from './forecastrows.ts';
 import { MENU_COL } from './palette.ts';
@@ -99,7 +100,8 @@ function addTrackDayMore(box: HTMLElement, level: Level, car: OwnedCar): void {
  * @param isMore MORE INFO is open
  */
 function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = false): void {
-  const save = storyStore().save, car = carToDrive(), other = wholeCar(car);
+  const save = storyStore().save, key = 't' + level.id;
+  const car = carShown(save, key, carToDrive()), other = wholeCar(car);
   if (!save || !car) return;
   const reason = other ? '' : carBlock(car), length = LAP_METRES[level.id];
   const forecast = oneForecast('trackday/' + level.id, climateOf(level));
@@ -116,7 +118,7 @@ function showTrackDayCard(menu: Menu, level: Level, back: () => void, isMore = f
       run: () => askSwapCar(menu, car, other, () => again(isMore)) }
       : { text: 'START ▶', run: () => startTrackDay(menu, level, car), blocked: reason,
         isQuiet: !!reason },
-    change: changeCarOf(menu, save, car, { again: () => again(isMore), reasonOf: carBlock }),
+    change: changeCarOf(menu, save, car, { again: () => again(isMore), reasonOf: carBlock, key }),
     back, again, more: (box) => addTrackDayMore(box, level, car) }, isMore);
 }
 

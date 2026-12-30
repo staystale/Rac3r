@@ -673,10 +673,8 @@ export const FIX = {
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
   // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run: between
-  // rounds the series card shows places and the standing, with START ROUND, CHANGE TYRES, UPGRADE,
-  // REPAIR and BAIL OUT; an upgrade out of the bracket asks first; bailing out loses the entry
-  // and the bonus, keeps the prizes; the last round ends on the final card
-  // (story/eventbail.ts, menu/betweenrounds.ts)
+  // rounds the series card has START ROUND, TYRES, UPGRADE, REPAIR and BAIL OUT (loses the entry
+  // and bonus, keeps the prizes); the last round ends on the final card (story/eventbail.ts)
   onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
@@ -797,4 +795,6 @@ export const FIX = {
   // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
   // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
+  // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
+  carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
 };
