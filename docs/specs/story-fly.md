@@ -140,6 +140,22 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - GROUND SHEETS: once all that is needed is painted, the sheets on to the landing are painted too,
   still under the fields (up to 11 kept); over the level come to a sheet grows 40 rows at a time,
   not 96 (before the change the strips wait for the sheets: thin bands there made the flight longer).
+- ONE PAINTER: a fly sheet is one big ground tile, painted by the tiles' own painter
+  (`drawTileLayers`, `view.fillsOnGpu`), and the fields, the lying water and snow and the hill
+  shading over it are the GPU's, as in a level (`isShaded` lift, `warmLand`). So a field from up
+  high is the same picture as in the level (tools/scratch/n61-crops.mjs puts them side by side).
+  Land with nothing of the level in it (render/farland.ts `isFarLand`) is shaded and watered in
+  32 m blocks (render/farshade.ts, render/farfield.ts): the same bytes as chunk by chunk, checked by
+  tools/scratch/n61-chunkbench.mjs. The strips' shading has grids of its own (`inFarLand`), which
+  become the live view's when it comes to that land (`enterFarLand`).
+- PAINTED AHEAD (game/flyahead.ts): sheets lie on a grid that starts at the floor's edge, so they are
+  the same from one fly to the next. While the menu race or the home idles, those a climb from here
+  shows, the first three past the floor and the climb's shading are made in what is left of a frame;
+  a fly takes what is there and paints the rest itself.
+- THE RACE BEHIND THE CLIMB: from the zoom of the sheets on its drivers think every 4th step
+  (`thinkSteps`), and it is held once none of its cars is in view (`isRacePast`).
+- A SLOW DEVICE (mean frame over 50 ms) paints in 40 ms pieces, so that the fields cover the screen
+  before the cruise's 8 s are up; a sheet's bands are cut by how long the last one took.
 - THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
   not told of each step of the wetness (every one would plan the whole track again in one frame).
   The race come to has its own true weather before its first step.
