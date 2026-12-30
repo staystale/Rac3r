@@ -60,12 +60,18 @@ async function open(level, kind, isOn) {
   const page = await context.newPage();
   page.on('pageerror', (err) => console.log('page error', String(err.stack || err)));
   await page.goto(`${server.url}/?touch=1&loadscreen=0&tapgate=0&level=${level}${FLAGS}${
-    isOn ? '&flyworld=1' : ''}${kind === 'snow' ? '&weather=snow' : ''}`);
+    isOn ? '&flyworld=1' : ''}${kind === 'snow' || kind === 'rain' ? `&weather=${kind}` : ''}`);
   await page.waitForFunction('window.__game && window.__game.level', null, { timeout: 180000 });
   if (kind === 'snow') {
     await page.evaluate(() => Object.assign(window.__game.level, { snowy: true, venue: 'turini-1' }));
   }
   await page.waitForTimeout(5000);
+  // (lying as it would after an hour of it)
+  await page.evaluate((what) => {
+    const { coverField } = window.__game;
+    if (what === 'snow') coverField.snow = Math.max(coverField.snow, 0.6);
+    if (what === 'rain') coverField.water = Math.max(coverField.water, 0.6);
+  }, kind);
   return { page, context };
 }
 
@@ -90,7 +96,7 @@ for (const entry of (env.LEVELS || 'thruston,yasmarina,dongington:snow').split('
         if ([0, 1, 2].some((way) => Math.abs(mine[at + way] - real[at + way]) > 8)) far++;
       }
       console.log(`mine against the level: ${(far / WIDE / WIDE * 100).toFixed(1)} % differ`);
-      const name = `${OUT}/${level}-${spot}-${light}.png`;
+      const name = `${OUT}/${level}${kind ? '-' + kind : ''}-${spot}-${light}.png`;
       writeFileSync(name, encodePng(WIDE * 3 + GAP * 2, WIDE, Buffer.from(all)));
       console.log(`${name}: ${got[0].artPx.toFixed(2)} screen px an art px, ${
         got[0].ppm.toFixed(2)} art px a metre`);
