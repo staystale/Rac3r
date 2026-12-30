@@ -18,6 +18,13 @@ const level = L.LEVEL;
 const visitor = level.bays.find((bay) => !bay.carId);
 if (visitor && process.env.VARIANT === 'lot') visitor.lot = 'visit';
 if (visitor && process.env.VISITX) visitor.x = Number(process.env.VISITX);
+// BAYSPEC=x,y,heading[,kind]: the visitor's bay put there, the other visitor bays taken away
+if (visitor && process.env.BAYSPEC) {
+  const [bayX, bayY, bayHeading, bayKind] = process.env.BAYSPEC.split(',');
+  Object.assign(visitor, { x: Number(bayX), y: Number(bayY), heading: Number(bayHeading), lot: 'visit',
+    kind: bayKind || 'forward' });
+  level.bays.splice(0, level.bays.length, ...level.bays.filter((bay) => bay.carId || bay === visitor));
+}
 if (process.env.GAP) level.learners.visitGapS = process.env.GAP.split(',').map(Number);
 const traffic = createTraffic({ rnd: parkMiller(7919) });
 traffic.reset(null, 0);
@@ -47,13 +54,20 @@ function beyondRoadM(x, y) {
   }
   return best;
 }
-let next = 0, steps = 0, worst = -9, worstAt = '';
+let next = 0, steps = 0, worst = -9, worstAt = '', islandSamples = 0, worstLeaving = -9;
 for (let time = 0; time < SECONDS; time += DT, steps++) {
   traffic.step(DT, { player, others: [], visible, held: false });
   step(player, { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 }, DT);
   if (steps % 12 === 0) {
     for (const roam of world.cars) {
-      if (parkStateOf(roam.host).phase !== 'ring') continue;
+      const phase = parkStateOf(roam.host).phase;
+      if (Math.abs(roam.car.x) < 21 && Math.abs(roam.car.y) < 13) islandSamples++;
+      if (phase !== 'ring') {
+        if (phase !== 'stand') {
+          worstLeaving = Math.max(worstLeaving, beyondRoadM(roam.car.x, roam.car.y));
+        }
+        continue;
+      }
       const beyond = beyondRoadM(roam.car.x, roam.car.y);
       if (beyond > worst) {
         worst = beyond;
@@ -72,6 +86,8 @@ for (let time = 0; time < SECONDS; time += DT, steps++) {
   }
 }
 console.log('most beyond the road edge while driving', worst.toFixed(2), 'm at', worstAt);
+console.log('samples on the island', islandSamples, 'most beyond the road edge parking or leaving',
+  worstLeaving.toFixed(2), 'm');
 console.log('fresh', world.stats.fresh, 'legs', world.stats.legs, 'parkLegs', world.stats.parkLegs,
   'noBay', world.stats.noBay, 'putBacks', world.stats.stuckPutBacks);
 process.exit(0);
