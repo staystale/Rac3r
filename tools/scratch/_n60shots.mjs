@@ -12,6 +12,8 @@ import { HOMES } from '../../src/story/homes.ts';
 const OUT = (process.argv[2] || 'n60') + '/';
 const IDS = (process.argv[3] || 'terrace,semi').split(',');
 const SIZES = (process.argv[4] || '440x746,844x390').split(',');
+// COUNTS=0,0.5,1 the shares of the home's cars to show
+const FRACTIONS = (process.env.COUNTS || '0,0.5,1').split(',').map(Number);
 const WAIT_MS = (Number(process.env.WAIT) || 70) * 1000;
 mkdirSync(OUT, { recursive: true });
 const POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
@@ -25,7 +27,7 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 for (const id of IDS) {
   const limit = Number(process.env.FULL) || HOMES.find((home) => home.id === id).cars;
-  for (const size of SIZES) for (const count of [0, Math.round(limit / 2), limit]) {
+  for (const size of SIZES) for (const count of FRACTIONS.map((share) => Math.round(limit * share))) {
     const [width, height] = size.split('x').map(Number);
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
       isMobile: true, hasTouch: true });
@@ -63,6 +65,11 @@ for (const id of IDS) {
       return [game.car.x, game.car.y].map((one, i) => +((i ? view.toScreenY(one) / view.H
         : view.toScreenX(one) / view.W)).toFixed(2)); });
     console.log('your car on screen (fraction of width, height):', landed.join(', '));
+    if (!seen) console.log('cars', JSON.stringify(await page.evaluate(() => { const game = window.__game;
+      const world = game.traffic.roamWorld && game.traffic.roamWorld();
+      return world ? { clock: +world.clock.toFixed(1), cars: world.cars.map((roam) => [roam.car.spec.id,
+        +roam.car.x.toFixed(1), +roam.car.y.toFixed(1), +Math.hypot(roam.car.vx, roam.car.vy).toFixed(1),
+        +(roam.restUntil - world.clock).toFixed(1), roam.holding ? 'hold' : '']) } : 'no world'; }))); 
     const name = `${OUT}${id}-${size}-${count}${seen ? '' : '-nopasser'}.png`;
     await page.screenshot({ path: name });
     console.log(name, 'passer in view', seen);
