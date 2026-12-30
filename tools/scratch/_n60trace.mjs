@@ -20,9 +20,9 @@ if (visitor && process.env.VARIANT === 'lot') visitor.lot = 'visit';
 if (visitor && process.env.VISITX) visitor.x = Number(process.env.VISITX);
 // BAYSPEC=x,y,heading[,kind]: the visitor's bay put there, the other visitor bays taken away
 if (visitor && process.env.BAYSPEC) {
-  const [bayX, bayY, bayHeading, bayKind] = process.env.BAYSPEC.split(',');
+  const [bayX, bayY, bayHeading, bayKind, bayFlow] = process.env.BAYSPEC.split(',');
   Object.assign(visitor, { x: Number(bayX), y: Number(bayY), heading: Number(bayHeading), lot: 'visit',
-    kind: bayKind || 'forward' });
+    kind: bayKind || 'forward', ...(bayFlow ? { flowRad: Number(bayFlow) } : {}) });
   level.bays.splice(0, level.bays.length, ...level.bays.filter((bay) => bay.carId || bay === visitor));
 }
 if (process.env.GAP) level.learners.visitGapS = process.env.GAP.split(',').map(Number);
