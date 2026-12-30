@@ -2,7 +2,8 @@
 // CPU samples, the functions the time went to (with what they called, and alone), in the frame
 // callbacks and timers that took more than some ms of the page's own CPU time (not the wall clock:
 // on a busy machine a frame also waits for other programs).
-// node tools/scratch/n61-flytrace.mjs file.trace.json [ms, 40] [rows, 14]
+// node tools/scratch/n61-flytrace.mjs file.trace.json [ms, 40] [rows, 14]   env: WINDOW=from,to (s:
+//   all that ran in it, a frame, and nothing else)
 import { readFileSync } from 'node:fs';
 
 const [file, leastMs = '40', rowsWanted = '14'] = process.argv.slice(2);
@@ -53,7 +54,13 @@ const tasks = traceEvents.filter((event) => ['FireAnimationFrame', 'TimerFire'].
   && (event.tdur ?? event.dur) > Number(leastMs) * 1000);
 const first = Math.min(...traceEvents.filter((event) => event.name === 'FireAnimationFrame')
   .map((event) => event.ts));
-for (const task of tasks) {
+const { WINDOW } = process.env;
+if (WINDOW) {
+  const [from, to] = WINDOW.split(',').map((each) => first + Number(each) * 1e6);
+  report(`from ${WINDOW}, ${traceEvents.filter((event) => event.name === 'FireAnimationFrame'
+    && event.ts > from && event.ts < to).length} frames`, from, to);
+}
+for (const task of WINDOW ? [] : tasks) {
   report(`${task.name} at ${((task.ts - first) / 1e6).toFixed(2)} s, ${(task.dur / 1000)
     .toFixed(0)} ms, CPU ${((task.tdur ?? 0) / 1000).toFixed(0)}`, task.ts, task.ts + task.dur);
 }
