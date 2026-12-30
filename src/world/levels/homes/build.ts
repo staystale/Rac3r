@@ -93,6 +93,17 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
 }
 
 /**
+ * The ground a scene keeps free of hoardings as blocks nothing drives on (HomeScene.keepClear).
+ * @param scene the home
+ * @returns the solids
+ */
+function keepClearSolids(scene: HomeScene): Solid[] {
+  return (scene.keepClear ?? []).map((box): Solid => ({ x: (box.x0 + box.x1) / 2,
+    y: (box.y0 + box.y1) / 2, w: box.x1 - box.x0, h: box.y1 - box.y0, rot: 0, kind: 'block',
+    r: Math.hypot(box.x1 - box.x0, box.y1 - box.y0) / 2 }));
+}
+
+/**
  * The scene's number plate when ?houseplate is on: without digits until the menu gives them
  * (game/hubscene.ts setHousePlate).
  * @param scene the home
@@ -171,7 +182,7 @@ export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
     bumps: prepBumps(scene.bumps()),
     paint: scene.paint(), boards: parts.boards, seams: false, cones: parts.cones, props,
     covers: scene.covers,
-    solids: solidsOf(props),
+    solids: [...solidsOf(props), ...keepClearSolids(scene)],
     barriers: [...scene.barriers(), ...parts.barriers], lamps: scene.lamps(), bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },

@@ -66,6 +66,8 @@ export interface HomeScene {
   view: HomeView;
   /** the yard the cars outside stand in */
   yard: () => Yard;
+  /** ground the sponsor hoardings (world/trackdressing.ts) keep off: your cars' gardens */
+  keepClear?: Rect[];
   /** true: your cars stand on grass (a field, as the castle's), not on hard ground */
   isFieldParking?: boolean;
   /** true: a rig standing at home lies in the yard's first row (the cars park beyond its tail) */

@@ -222,6 +222,7 @@ export const terraceScene: HomeScene = {
   stand: STAND,
   view: { x: MINE_X, y: -2 - SET_BACK_M, wantW: 64, wantH: 46, minZoom: 0.1 },
   yard: frontYard, isRigInRow: false, isFieldParking: FIX.homestreets,
+  keepClear: FIX.homestreets ? [{ x0: -50, x1: 50, y0: -22, y1: -7.7 }] : undefined,
   rack: stackSpots,
   // (the passing lane keeps to the street's south half: the cars stand along its north half)
   traffic: FIX.homestreets ? PASSERS.terrace : { ...PASSERS.terrace, keepLeftM: -1.6 },
