@@ -14,7 +14,7 @@ import { FIX } from '../../../core/fixes.ts';
 import { planLamps } from '../../lampplan.ts';
 import { homeLearners } from './traffic.ts';
 import { houseNumberNow } from '../../../story/homes.ts';
-import type { Level, Lane, Prop, Solid } from '../../types.ts';
+import type { Level, Lane, Point, Prop, Solid } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 /** The level's name. */
@@ -28,6 +28,32 @@ const STONE_KINDS = new Set(['keep', 'roundtower', 'stonewall']);
 // m: a lap's lamp keeps this far from the yard's own
 const LAMP_APART_M = 6;
 
+// the points of a turning circle
+const TURN_POINTS = 24;
+
+/**
+ * The exit road with a turning circle on it (?homestreets): the road to the circle, the circle (a
+ * closed lane, driven clockwise from its west point) and the road on from it.
+ * @param scene the home (its exit has a turn)
+ * @param endX where the road on ends, m
+ * @returns the lanes
+ */
+function turnLanes(scene: HomeScene, endX: number): Lane[] {
+  const { fromX, y, widthM, turn } = scene.exit;
+  const { x: middleX, radiusM } = turn!;
+  const straight = (startX: number, stopX: number): Lane => ({ width: widthM,
+    surface: SURFACES.tarmac, pts: FIX.flyfields ? [[startX, y], [stopX, y]]
+      : lineSteps([startX, y], [stopX, y], 2) });
+  const circle: Point[] = Array.from({ length: TURN_POINTS }, (unused, i): Point => [
+    middleX + radiusM * Math.cos(Math.PI + (i * 2 * Math.PI) / TURN_POINTS),
+    y + radiusM * Math.sin(Math.PI + (i * 2 * Math.PI) / TURN_POINTS)]);
+  circle[0] = [middleX - radiusM, y];
+  circle.push([middleX - radiusM, y]);
+  return [straight(fromX, middleX - radiusM),
+    { pts: circle, width: widthM, surface: SURFACES.tarmac },
+    straight(middleX + radiusM, endX)];
+}
+
 /**
  * The roads other than the home's own: the exit and (not with ?flyfields) the public road.
  * @param scene the home
@@ -35,6 +61,11 @@ const LAMP_APART_M = 6;
  */
 function lanes(scene: HomeScene): Lane[] {
   const { fromX, y, widthM } = scene.exit;
+  if (FIX.homestreets && scene.exit.turn) {
+    return FIX.flyfields ? turnLanes(scene, FAR_EXIT_X_M) : [...turnLanes(scene, PUBLIC.x),
+      { pts: lineSteps([PUBLIC.x, -PUBLIC.halfM], [PUBLIC.x, PUBLIC.halfM], 4),
+        width: PUBLIC.widthM, surface: SURFACES.tarmac }];
+  }
   // (one straight piece: the fields are cut back from each of its pieces in turn)
   if (FIX.flyfields) return [{ pts: [[fromX, y], [FAR_EXIT_X_M, y]], width: widthM,
     surface: SURFACES.tarmac }];
@@ -59,6 +90,16 @@ function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFie
   return {
     bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },
     floor: Math.max(FLOOR_HALF_X_M, FLOOR_HALF_Y_M) };
+}
+
+/**
+ * The ground a scene keeps free of sponsor hoardings (HomeScene.keepClear), as centred boxes.
+ * @param scene the home
+ * @returns the boxes
+ */
+function keepClearBoxes(scene: HomeScene): Level['dressKeepOut'] {
+  return (scene.keepClear ?? []).map((box) => ({ x: (box.x0 + box.x1) / 2,
+    y: (box.y0 + box.y1) / 2, w: box.x1 - box.x0, h: box.y1 - box.y0 }));
 }
 
 /**
@@ -140,7 +181,7 @@ export function buildHomeLevel(scene: HomeScene, isDriven = false): Level {
     bumps: prepBumps(scene.bumps()),
     paint: scene.paint(), boards: parts.boards, seams: false, cones: parts.cones, props,
     covers: scene.covers,
-    solids: solidsOf(props),
+    solids: solidsOf(props), dressKeepOut: keepClearBoxes(scene),
     barriers: [...scene.barriers(), ...parts.barriers], lamps: scene.lamps(), bays: scene.bays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },

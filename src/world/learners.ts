@@ -45,4 +45,11 @@ export interface Learners {
   startMoving?: number;
   // (optional, read when the traffic starts) true: no learner cars this time
   off?: boolean;
+  // (optional) true: a car that has left the view comes back as another model in another paint,
+  // never one of the last three (ai/roamFresh.ts)
+  freshCar?: boolean;
+  // (optional) a cul-de-sac's visit: the road in from out of view, then ONE lap of the ring, then
+  // out. A car goes between two places: the turning circle out of view (awayAt) and a place on
+  // the far side of the ring (roundAt); a leg that parks is the only other
+  visit?: { awayAt: [number, number]; roundAt: [number, number] };
 }

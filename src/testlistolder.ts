@@ -688,4 +688,8 @@ export const OLDER_TESTS: TestEntry[] = [
       + 'Experts still take a gap that fits. From corner 2 it is racing.',
     wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
       + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
+  { id: 'homestreets', added: '2026-12-30', name: 'Home streets (?homestreets=1)',
+    where: 'Story link + &homebuy=1&homepass=1&homestreets=1: VIEW the terrace and the semi',
+    try: 'Terrace: cars on grass, street clear. Semi: visitors in, one lap, out. All: new car.',
+    wrong: 'A car on the road, a lap twice, the same model back soon, a change in view.' },
 ];
