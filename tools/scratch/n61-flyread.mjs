@@ -5,18 +5,24 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
 const [dir, part = '', isRows] = process.argv.slice(2);
+const REFRESH_S = 1 / 60;
 const PHASES = ['climb', 'cruise', 'leaving', 'look', 'joining', 'over', 'landing'];
 
 /** The land's way on the screen a frame, css px, and what an even motion would give. */
 function motion(rows) {
+  const cruise = 671, taken = rows.findIndex((row) => row.phase === 'joining' && row.lead > 0);
+  const onGlass = (row, index) => row.metres + (row.covered && (taken < 0 || index < taken)
+    ? cruise / row.ppm * REFRESH_S : 0);
   const peak = Math.min(...rows.filter((row) => row.zoom > 0).map((row) => row.zoom));
   return rows.map((row, index) => {
     const last = rows[index - 1];
     if (!last || row.t <= last.t) return { ...row, dt: 0, px: 0, speed: 0 };
     const dt = row.t - last.t, isLive = !row.covered && !last.covered;
     const ppm = (one) => one.ppm * (one.covered ? 1 : one.zoom / peak);
+    // (the compositor shows the layer where it is a frame on from the place read at a frame's start,
+    // the page's own drawing where it was put: the place on the glass is told from both)
     const metres = isLive && row.level === last.level ? row.way * (last.camY - row.camY)
-      : row.metres - last.metres;
+      : onGlass(row, index) - onGlass(last, index - 1);
     const px = metres * (ppm(row) + ppm(last)) / 2;
     return { ...row, dt, px, speed: px / dt * 1000 };
   });

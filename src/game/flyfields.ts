@@ -55,6 +55,8 @@ const LOOK_WAIT_S = 0.3;
 // s of flight before the first strip in the new level's light; s of the old strips that must be
 // left for the landing to be readied before more strips are painted
 const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
+// ?flyworld: s of flight before it comes on the screen a strip may still be painted again
+const REPAINT_S = 1.8;
 // m: past a floor's edge the land is whole (hedges, crowns, the floor's edge band)
 const CLEAR_M = 20, JOIN_CLEAR_M = 150;
 // m from a level the fields are painted at while neither level is near, and how far along the
@@ -643,6 +645,13 @@ function workReadying(one: Trip): boolean {
   return true;
 }
 
+/** @returns the first strip in hand that is far enough ahead of the screen to be painted again */
+function firstUnseen(one: Trip): number {
+  const { size, plan } = one;
+  const ahead = one.layer.placeNow() + one.speed * plan.slow * REPAINT_S + size.highM / 2;
+  return Math.min(one.nextStrip, Math.ceil(ahead / size.stepM + 0.5));
+}
+
 /** The shortest pair of like lines: of the land flown over and of the land round the level. */
 function nearestPair(mine: LandLine[], theirs: LandLine[]): [LandLine, LandLine] {
   let best: [LandLine, LandLine] = [mine[0], theirs[0]], least = Infinity;
@@ -668,9 +677,10 @@ function layJoin(one: Trip): void {
       + farmlandFrom(one.landFrom) : 0;
   const lookAt = Math.max(one.layer.placeNow(), coveredFrom(one, one.firstStrip))
     + one.speed * plan.slow * (LOOK_WAIT_S + LOOK_FADE_MS / 1000);
-  // (?flyworld: nothing painted is painted again, so only the strips in hand count)
-  const painted = Math.max((one.nextStrip - 0.5) * size.stepM,
-    FIX.flyworld ? 0 : Math.min(one.oldReach, lookAt) + size.highM / 2);
+  // (?flyworld: the strips in hand well ahead of the screen are painted again, the join in them)
+  const painted = FIX.flyworld ? (firstUnseen(one) - 0.5) * size.stepM
+    : Math.max((one.nextStrip - 0.5) * size.stepM,
+      Math.min(one.oldReach, lookAt) + size.highM / 2);
   const mine = linesFrom(leg.land!, lineFrom(Math.max(greenFrom, painted + CLEAR_M)), way,
     JOIN_LINES);
   // (far enough before the view for the take-over and the landing)
@@ -683,5 +693,10 @@ function layJoin(one: Trip): void {
     land: joinedLand(leg.land!, first, land, second, way), viewY: home.y });
   one.joinAt = path.metresAt(second.y);
   one.homeMetres = path.metresAt(home.y);
+  const joinStrip = Math.floor((one.joinAt - CLEAR_M) / size.stepM + 0.5);
+  if (FIX.flyworld && joinStrip < one.nextStrip) {
+    one.layer.dropFrom(joinStrip);
+    one.nextStrip = joinStrip;
+  }
   one.takeOver = path.metresAt(second.y) + size.highM / 2 + CLEAR_M;
 }
