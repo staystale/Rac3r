@@ -44,7 +44,8 @@ WrongTyre | null {
     return { weather: 'SNOW', tyres: 'NO SNOW TYRES', due: 'SNOW DUE', likely: 'SNOW LIKELY' };
   }
   if (kind || !isOnly(uses, ['wet', 'snow'])) return null;
-  return { weather: 'DRY', tyres: wetTyreWord(tyreId, uses) + ' TYRES', due: 'DRY RACE', likely: 'LOOKS DRY' };
+  return { weather: 'DRY', tyres: wetTyreWord(tyreId, uses) + ' TYRES', due: 'DRY RACE',
+    likely: 'LOOKS DRY' };
 }
 
 /**

@@ -318,6 +318,24 @@ export interface FactsInfo {
 const isOverSaid = (advice?: Advice): boolean => !!advice?.over.parts.length;
 
 /**
+ * The money rows of the facts box: the card's own (street, run), or ENTRY, WIN and YOUR BEST.
+ * @param box the facts box
+ * @param info what the box tells
+ */
+function addMoneyRows(box: HTMLElement, info: FactsInfo): void {
+  const { save, event } = info;
+  if (info.rows || !event) {
+    (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
+    return;
+  }
+  const money = cardMoneyOf(save, event);
+  addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+  addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+  const top = info.old ? finishesOf(info.old, event).top : 0;
+  if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
+}
+
+/**
  * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
  * ENTRY, WIN and YOUR BEST with its cup.
  * @param menu the menu context
@@ -325,7 +343,7 @@ const isOverSaid = (advice?: Advice): boolean => !!advice?.over.parts.length;
  * @param info what the box tells
  */
 export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
-  const { save, event, car, standing } = info;
+  const { save, car, standing } = info;
   const box = addElement(panel, 'div', '', 'picker');
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
@@ -337,15 +355,7 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
     change.style.cssText += ';padding:8px 10px;font-size:14px;min-height:44px';
   }
   if (standing) addFact(box, 'STANDING', standing);
-  if (info.rows || !event) {
-    (info.rows ?? []).forEach(([name, value]) => addCashFact(box, name, value));
-  } else {
-    const money = cardMoneyOf(save, event);
-    addCashFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
-    addCashFact(box, 'WIN', pounds(money.first) + ' A ROUND');
-    const top = info.old ? finishesOf(info.old, event).top : 0;
-    if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
-  }
+  addMoneyRows(box, info);
   // (?raceadvice=2: the advice is rows at the foot of the car's own box)
   if (info.advice && FIX.raceadvice === 2) addAdviceFacts(box, info.advice);
 }
