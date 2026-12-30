@@ -666,11 +666,9 @@ export const FIX = {
   ownlimits: atLoad('ownlimits') && atLoad('statlimits') && atLoad('onecard'),
   // ?classfit=1 (owner 12-29): 12 road cars move to the class their pace fits (carclass.ts)
   classfit: atLoad('classfit'),
-  // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
-  // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
+  // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts)
   repgrid: atLoad('repgrid'),
-  // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
-  // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
+  // ?milestones=1 (owner 12-25): a pop-up tells a step up in the career, once (story/milestones.ts)
   milestones: atLoad('milestones'),
   // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run: between
   // rounds the series card has START ROUND, TYRES, UPGRADE, REPAIR and BAIL OUT (loses the entry
@@ -797,4 +795,6 @@ export const FIX = {
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
   carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
+  // ?sellpics=1 (owner 12-30): each SELL row shows the car's own picture (menu/sellpics.ts)
+  sellpics: atLoad('sellpics'),
 };
