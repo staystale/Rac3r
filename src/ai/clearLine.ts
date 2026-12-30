@@ -61,9 +61,9 @@ function cornerDistance(line: RacingLine): Float32Array {
   const size = line.n, out = new Float32Array(size);
   let ahead = 0;
   for (let step = 2 * size - 1; step >= 0; step--) {
-    const at = step % size;
-    ahead = line.cid[at] >= 0 ? 0 : ahead + line.sp;
-    if (step < size) out[at] = ahead;
+    const place = step % size;
+    ahead = line.cid[place] >= 0 ? 0 : ahead + line.sp;
+    if (step < size) out[place] = ahead;
   }
   CORNER_DISTANCE.set(line, out);
   return out;
