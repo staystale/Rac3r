@@ -58,6 +58,25 @@ export function isRacePast(one: Trip): boolean {
   return isPast(game.car) && (game.ai ?? []).every(({ car }) => isPast(car));
 }
 
+// m of ground past the take-over's view shaded with it (the shading's grids wrap at 512 m)
+const TAKE_OVER_AHEAD_M = 130;
+
+/**
+ * A piece of the light and shade, and the water lying, that the first live view over the level come
+ * to will show (on the strips' grids, which are the live view's from then on).
+ * @returns true while there was some to do
+ */
+export function warmTakeOver({ path, size, takeOver }: Trip): boolean {
+  const { flyView } = shared.renderer, { x, y } = path.placeAt(takeOver);
+  const far = path.placeAt(takeOver + TAKE_OVER_AHEAD_M).y, half = size.highM / 2;
+  let isMade = false;
+  path.inLand(() => flyView.inFarLand(() => {
+    isMade = flyView.warmLand({ x0: x - size.wideM / 2, x1: x + size.wideM / 2,
+      y0: Math.min(y, far) - half, y1: Math.max(y, far) + half });
+  }));
+  return !isMade;
+}
+
 /**
  * The land flown over is joined to the new level's own: past the strips painted so far, and off
  * the screen till the new look is in (the old strips show the land flown over to their end).

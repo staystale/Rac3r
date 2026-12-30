@@ -26,7 +26,8 @@ import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLaye
   from './flyhand.ts';
 import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
-import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS } from './flyjoin.ts';
+import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
+  from './flyjoin.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { easeFly, smooth, speedShare, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
@@ -698,7 +699,7 @@ function workJoined(one: Trip, here: number): boolean {
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   if (FIX.flyworld && !one.isLandReady) {
-    readyLand(one);
+    if (!warmTakeOver(one)) readyLand(one);
     return true;
   }
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5) - (FIX.flyworld ? 1 : 0);
