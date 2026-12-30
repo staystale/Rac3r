@@ -9,14 +9,46 @@ const { isCountryOn } = await import('../../src/world/countryside.ts');
 const { createHash } = await import('node:crypto');
 
 const hash = createHash('sha1');
-const webgl = new Proxy({}, { get: (_, key) => {
-  if (key === 'getProgramParameter' || key === 'getShaderParameter') return () => true;
-  if (key === 'texSubImage2D') return (...values) => hash.update(values.at(-1));
-  return /^[A-Z]/.test(String(key)) ? 1 : () => ({});
-} });
+// (the textures as plain bytes: what is in them over the strips is summed at the end)
+const SIDE = 1024, textures = [];
+let bound = null;
+const calls = {
+  createTexture: () => {
+    textures.push({ bytes: null, each: 0 });
+    return textures.at(-1);
+  },
+  bindTexture: (_, texture) => { bound = texture; },
+  texSubImage2D: (...values) => {
+    const [, , left, top, width, height, , , pixels] = values;
+    const each = values[6] === 'RED' ? 1 : values[6] === 'RGB' ? 3 : 4;
+    bound.bytes ??= new Uint8Array(SIDE * SIDE * each);
+    bound.each = each;
+    for (let row = 0; row < height; row++) {
+      bound.bytes.set(pixels.subarray(row * width * each, (row + 1) * width * each),
+        ((top + row) * SIDE + left) * each);
+    }
+  },
+  getProgramParameter: () => true, getShaderParameter: () => true,
+};
+const webgl = new Proxy({}, { get: (_, key) => calls[key]
+  ?? (/^[A-Z]/.test(String(key)) ? key : () => ({})) });
+/** Adds what the textures hold over a box to the sum. */
+function sumOf({ x0, x1, y0, y1 }) {
+  const slot = (cell) => ((cell % SIDE) + SIDE) % SIDE;
+  for (const { bytes, each } of textures) if (bytes) for (let row = y0 * 2; row < y1 * 2; row++) {
+    const line = Buffer.alloc((x1 - x0) * 2 * each);
+    for (let col = x0 * 2; col < x1 * 2; col++) for (let way = 0; way < each; way++) {
+      line[(col - x0 * 2) * each + way] = bytes[(slot(row) * SIDE + slot(col)) * each + way];
+    }
+    hash.update(line);
+  }
+}
 for (const id of process.argv.slice(2).length ? process.argv.slice(2)
   : ['thruston', 'yasmarina', 'dongington']) {
-  L.setLevel(L.LEVELS.find((level) => level.id === id));
+  L.setLevel(id);
+  // (SLOW=1: every point asked the long way, to compare the sums)
+  if (process.env.SLOW) L.LEVEL.roadside = () => 0;
+  textures.length = 0;
   const shade = createGlShade(webgl), field = createGlField(webgl);
   for (const top of [-1000, -1200, -1400]) {
     const box = { x0: -75, x1: 75, y0: top, y1: top + 199 };
@@ -27,6 +59,7 @@ for (const id of process.argv.slice(2).length ? process.argv.slice(2)
     while (field.warm(box));
     console.log(`${id}: country ${isCountryOn()}; a strip's 150 x 200 m: shade ${
       shadeMs.toFixed(0)} ms, field ${(performance.now() - began).toFixed(0)} ms`);
+    sumOf(box);
   }
 }
 console.log('cells', hash.digest('hex').slice(0, 16));

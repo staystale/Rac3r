@@ -33,7 +33,7 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
-import { farGroundAt, isFarLand } from './farland.ts';
+import { blockOf, FAR_BLOCK, farGroundAt, isWornIn } from './farland.ts';
 import { edgeOf, ROAD_IDS } from './roadedge.ts';
 import { buildProgram, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
@@ -285,6 +285,7 @@ interface FieldGrid {
   blank: Float64Array;       // per slot: the key of the chunk it was masked for, not computed yet
   catchPixels: Uint8Array;   // one chunk of catch (RG), reused
   maskPixels: Uint8Array;    // one chunk of mask (R), reused
+  farCatch: Uint8Array; farMask: Uint8Array;   // the same of a block of far land
   level: unknown;            // the level, track layout and wear epoch the chunks were made for
   layout: number;
   epoch: number;
@@ -471,13 +472,43 @@ function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): voi
     SNOW_EDGE_SWITCH);
 }
 
-/** A square of land with nothing of the level in it: its ground is asked once. */
-function farSquare(grid: FieldGrid, index: number, x: number, y: number): void {
-  const { id } = farGroundAt(x, y), isRoad = ROAD_IDS.has(id);
-  grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
-  grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
-  grid.catchPixels[index * 3 + 2] = isRoad ? edgeOf(x, y) : 0;
-  grid.maskPixels[index] = grid.frosty ? mudCode(id) : 0;
+/**
+ * Computes a block of chunks of land with nothing of the level in it (render/farland.ts): each
+ * square's ground is asked once, and the block goes up in one piece.
+ * @param webgl the WebGL2 context
+ * @param tex the catch and mask textures
+ * @param grid the grid
+ * @param firstX the block's first chunk column
+ * @param firstY its first chunk row
+ */
+function computeFarBlock(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, firstX: number, firstY: number): void {
+  const side = CHUNK_SQ * FAR_BLOCK, { farCatch, farMask } = grid;
+  for (let row = 0; row < side; row++) for (let col = 0; col < side; col++) {
+    const x = firstX * CHUNK_M + (col + 0.5) * FIELD_SQ, index = row * side + col;
+    const y = firstY * CHUNK_M + (row + 0.5) * FIELD_SQ, { id } = farGroundAt(x, y);
+    farCatch[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
+    farCatch[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+    farCatch[index * 3 + 2] = ROAD_IDS.has(id) ? edgeOf(x, y) : 0;
+    farMask[index] = grid.frosty ? mudCode(id) : 0;
+  }
+  const slotX = wrapIndex(firstX, GRID_CHUNKS), slotY = wrapIndex(firstY, GRID_CHUNKS);
+  const left = slotX * CHUNK_SQ, top = slotY * CHUNK_SQ;
+  uploadBytes(webgl, tex.catchTex, webgl.RGB, left, top, side, side, farCatch);
+  uploadBytes(webgl, tex.maskTex, webgl.RED, left, top, side, side, farMask);
+  for (let row = 0; row < FAR_BLOCK; row++) for (let col = 0; col < FAR_BLOCK; col++) {
+    grid.owner[(slotY + row) * GRID_CHUNKS + slotX + col] = chunkKey(firstX + col, firstY + row);
+  }
+}
+
+/** Computes a missing chunk, or on far land the block it is in. */
+function computeAt(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, chunkX: number, chunkY: number): void {
+  const { firstX, firstY, count } = blockOf(chunkX, chunkY, CHUNK_M, 1);
+  if (count > 1 && !grid.everywhere
+    && !isWornIn(firstX * CHUNK_M, firstY * CHUNK_M, FAR_BLOCK * CHUNK_M)) {
+    computeFarBlock(webgl, tex, grid, firstX, firstY);
+  } else computeChunk(webgl, tex, grid, chunkX, chunkY);
 }
 
 /**
@@ -494,16 +525,10 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
   const levelCovers = levelCoversNear({
     x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
   }, grid.everywhere);
-  const isFar = !levelCovers && isFarLand({ x0: minX - 1, y0: minY - 1, x1: minX + CHUNK_M + 1,
-    y1: minY + CHUNK_M + 1 });
   for (let row = 0; row < CHUNK_SQ; row++) {
     for (let col = 0; col < CHUNK_SQ; col++) {
       const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
       const index = row * CHUNK_SQ + col;
-      if (isFar) {
-        farSquare(grid, index, x, y);
-        continue;
-      }
       grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
       grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
       grid.catchPixels[index * 3 + 2] = edgeOf(x, y);
@@ -582,7 +607,7 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
       const slot = slotY * GRID_CHUNKS + slotX, key = chunkKey(chunkX, chunkY);
       if (grid.owner[slot] === key) continue;
       if (performance.now() < deadline) {
-        computeChunk(webgl, tex, grid, chunkX, chunkY);
+        computeAt(webgl, tex, grid, chunkX, chunkY);
         continue;
       }
       if (isWarming) continue;
@@ -625,7 +650,9 @@ function newFieldGrid(): FieldGrid {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     blank: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 3),
-    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null, layout: 0, epoch: -1,
+    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null,
+    farCatch: new Uint8Array((CHUNK_SQ * FAR_BLOCK) ** 2 * 3),
+    farMask: new Uint8Array((CHUNK_SQ * FAR_BLOCK) ** 2), layout: 0, epoch: -1,
     everywhere: false, anyArea: false, frosty: false, owned: false,
   };
 }

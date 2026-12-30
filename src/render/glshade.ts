@@ -13,7 +13,7 @@ import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShad
 import { wrapTexels } from "./glpaint.ts";
 import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
-import { farGroundAt, farHeightAt, isFarLand } from './farland.ts';
+import { blockOf, FAR_BLOCK, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -156,11 +156,12 @@ function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32
  * @param grid the grid
  * @param chunkX the chunk column (world x / CHUNK_M)
  * @param chunkY the chunk row
+ * @param count the chunks a side made from there on (a block: render/farland.ts)
  */
 function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: number,
-    chunkY: number) {
+    chunkY: number, count = 1) {
   const startMs = performance.now();
-  const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
+  const cells = CHUNK_CELLS * count, cell = SHADE_CELL_M, pixels = grid.pixels;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (the height read from the nearest road on a level with one, render/roadheight.ts)
   const drawn = shadeCells(cells, minX, minY,
@@ -174,11 +175,13 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
   // the cells are already premultiplied: the GPU ground's context premultiplies uploads otherwise
   webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, slotX * cells, slotY * cells, cells, cells, webgl.RGBA,
-    webgl.UNSIGNED_BYTE, pixels);
+  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, slotX * CHUNK_CELLS, slotY * CHUNK_CELLS, cells, cells,
+    webgl.RGBA, webgl.UNSIGNED_BYTE, pixels);
   webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  grid.owner[slotY * GRID_CHUNKS + slotX] = chunkKey(chunkX, chunkY);
-  grid.chunks++;
+  for (let row = 0; row < count; row++) for (let col = 0; col < count; col++) {
+    grid.owner[(slotY + row) * GRID_CHUNKS + slotX + col] = chunkKey(chunkX + col, chunkY + row);
+  }
+  grid.chunks += count * count;
   grid.ms += performance.now() - startMs;
 }
 
@@ -200,7 +203,8 @@ function fillRect(webgl: WebGL2RenderingContext, grid: ShadeGrid, rect: ShadeRec
       const slot = wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS + wrapIndex(chunkX, GRID_CHUNKS);
       if (grid.owner[slot] === chunkKey(chunkX, chunkY)) continue;
       if (performance.now() > deadline) return false;
-      computeChunk(webgl, grid, chunkX, chunkY);
+      const { firstX, firstY, count } = blockOf(chunkX, chunkY, CHUNK_M, FAR_EDGE_M);
+      computeChunk(webgl, grid, firstX, firstY, count);
     }
   }
   return true;
@@ -247,7 +251,7 @@ function shadeOn(kit: ShadeKit) {
   const grid: ShadeGrid = {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     stale: new Uint8Array(GRID_CHUNKS * GRID_CHUNKS),
-    pixels: new Uint8Array(CHUNK_CELLS * CHUNK_CELLS * 4), level: null, layout: 0, epoch: -1,
+    pixels: new Uint8Array((CHUNK_CELLS * FAR_BLOCK) ** 2 * 4), level: null, layout: 0, epoch: -1,
     chunks: 0, ms: 0,
   };
   return {

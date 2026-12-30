@@ -260,8 +260,21 @@ function roadGroundHeight(track: Subtrack, hit: SubtrackHit, x: number, y: numbe
 }
 // the ground point handed to level.roadside (no allocation per lookup)
 const ROADSIDE_AT = { x: 0, y: 0 };
+/**
+ * A height with the level's own bumps added (a hill can reach a kilometre past the floor).
+ * @param height the height so far, m
+ * @param x world x, m
+ * @param y world y, m
+ * @param smooth true to skip kerb ridges and washboard ripples
+ * @returns m
+ */
+export function withBumps(height: number, x: number, y: number, smooth: boolean): number {
+  ensureBumpGrid(LEVEL.bumps);
+  // _bumpGrid was just set above if it was stale
+  const cell = cellAt(LEVEL._bumpGrid!, x, y, BUMP_CELL) || NO_BUMPS;
+  return addBumpHeights(height, cell, x, y, smooth);
+}
 export function bumpAt(x: number, y: number, smooth = false): number {
-  const list = LEVEL.bumps;
   // ONE subtrack query per lookup, shared by the banking, the camber and the curved kerbs. MEASURED
   // (requirement: still seeing lag at high speeds): three separate scans made a Test Track ground
   // tile cost ~12 ms to shade on a PC.
@@ -271,10 +284,7 @@ export function bumpAt(x: number, y: number, smooth = false): number {
   let height = bankHeightAt(x, y, hit) + camberHeightAt(x, y, hit) - rutAt(x, y)
     + naturalHeightAt(x, y);
   if (hit) height += roadGroundHeight(track!, hit, x, y);
-  ensureBumpGrid(list);
-  // _bumpGrid was just set above if it was stale
-  const cell = cellAt(LEVEL._bumpGrid!, x, y, BUMP_CELL) || NO_BUMPS;
-  height = addBumpHeights(height, cell, x, y, smooth);
+  height = withBumps(height, x, y, smooth);
 
   // Curved rumble kerbs along corner apexes and exits
   if (!smooth && LEVEL.subtrack && LEVEL.subtrack.curvedKerbs && hit)
