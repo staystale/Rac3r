@@ -120,7 +120,9 @@ export function quickStep(drv: Drv, car: AiCar, others: AiCar[], nearIdx: number
   if (main.cid[nearIdx] < 0) {
     const falling = state.qClear < blend;
     const room = cornerDistance(main)[nearIdx] > speed * speed / (2 * DROP_DECEL) + DROP_ROOM_M;
-    const rate = falling ? (room ? BLEND_DROP : 0) : BLEND_UP;
+    // (tool dial LB_OLDDROP: the earlier fall, 1 a second at any place, for the comparison)
+    const old = !!debugValue('LB_OLDDROP');
+    const rate = falling ? (old ? 1 : room ? BLEND_DROP : 0) : BLEND_UP;
     state.qw = blend + Math.max(-rate * dt, Math.min(rate * dt, state.qClear - blend));
   }
   const weight = state.qw ?? 0;
