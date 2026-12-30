@@ -56,6 +56,17 @@ export function createAttackSteps(
     }
   }
 
+  /**
+   * (?gaptest) The side an attack takes: the wanted one, the other if the wanted one is taken, none
+   * (stay behind and look again soon; the corner is not given up) when neither is free.
+   */
+  function freeSide(wanted: number, laneOk?: (side: number) => boolean): number | null {
+    if (!laneOk || laneOk(wanted)) return wanted;
+    if (laneOk(-wanted)) return -wanted;
+    state.atkWait = state.t + GAP_RETRY_S;
+    return null;
+  }
+
   /** ATTACK: sat behind the same car with a corner coming -> commit to a side for that corner. */
   function startAttack(lead: Lead | null, nxt: Corners, speed: number, lineOff: number,
       latLim: number, laneOk?: (side: number) => boolean) {
@@ -65,17 +76,9 @@ export function createAttackSteps(
       && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)
       && state.t >= (state.atkWait ?? 0)) {
       const turn = line.corners[nextCorner].turn, leadAbs = lineOff + lead.oc;
-      let attackSide = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ?
-          -turn : turn;
-      // (?firstcorner: only into a free lane - the other side if the wanted one is taken, else
-      // stay behind and look again soon; the corner is not given up)
-      if (laneOk && !laneOk(attackSide)) {
-        if (laneOk(-attackSide)) attackSide = -attackSide;
-        else {
-          state.atkWait = state.t + GAP_RETRY_S;
-          return;
-        }
-      }
+      const wanted = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ? -turn : turn;
+      const attackSide = freeSide(wanted, laneOk);
+      if (attackSide === null) return;
       state.atkCorner = nextCorner;
       if (attackAllowed(traits) && rnd() < 0.6 + 0.4 * traits.aggression) {
         state.atk = {

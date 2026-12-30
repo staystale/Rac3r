@@ -57,7 +57,7 @@ export function careTraits(along: number | undefined): Partial<Traits> {
     careBack: round(lerpTable(BACK_BY_ALONG, along)) };
 }
 
-// TRIAL (tools: globalThis.__FCDIAL has the letter): Q the care's own settings off, the gap test only
+// TRIAL (tools: globalThis.__FCDIAL has the letter): Q the care's own settings off
 const trial = (letter: string): boolean => String(debugValue('FCDIAL') ?? '').includes(letter);
 
 /** What a driver does with its care this think. */
@@ -207,8 +207,6 @@ export function careStep(drv: Drv, car: AiCar, others: AiCar[], dt: number): Car
   const { state, traits } = drv;
   if (state.fcEnd || (!traits.careAware && !traits.careBack)) return NONE;
   if (state.i === null || state.path !== drv.main) return NONE;
-  state.fcFirst ??= state.i;
-  state.fcWin ??= windowOf(drv, state.fcFirst);
   // (the gap test of an attack runs through corner 2's exit, the care only as far as its window)
   openingWindow(drv);
   const share = state.fcDone ? 0 : shareOf(drv, car, others);
