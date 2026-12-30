@@ -46,6 +46,8 @@ export interface RoamCar {
   // a police car passing (ai/roamCop.ts), and whether a visit was in view
   isCop: boolean;
   visitSeen: boolean;
+  // whether it was in view the last step (ai/roamFresh.ts: it is made new when it leaves)
+  wasShown: boolean;
 }
 
 /** The passing police's state: visits counted, whether the last passer was police, one due. */
@@ -82,6 +84,8 @@ export interface RoamStats {
   movingMax: number;
   movingSum: number;
   movingSteps: number;
+  // the cars made new when they left the view (ai/roamFresh.ts)
+  fresh: number;
 }
 
 /** The roaming traffic's state. */
@@ -112,18 +116,34 @@ export interface RoamWorld {
   legBudget: number;
   // the passing police (ai/roamCop.ts)
   cop?: CopState;
+  // the models and paints of the last cars to leave the view, newest last (ai/roamFresh.ts)
+  recent: { carId: string; paint: string }[];
 }
+
+// the draws made to find a model or a paint that is not one to avoid
+const AVOID_TRIES = 40;
 
 /**
  * A new learner car's body: a roster car in a random paint, mostly wearing L plates.
  * @param ctx the traffic
  * @param data the level's learner traffic
+ * @param avoid models and paints not to draw (a car that has just gone, ai/roamFresh.ts)
+ * @param avoid.carIds the roster ids
+ * @param avoid.paints the paint colours
  * @returns the body (not placed)
  */
-export function learnerBody(ctx: TrafficCtx, data: Learners): TrafficVehicle {
-  const carId = data.carIds[Math.floor(ctx.rnd() * data.carIds.length) % data.carIds.length];
+export function learnerBody(ctx: TrafficCtx, data: Learners,
+  avoid?: { carIds: string[]; paints: string[] }): TrafficVehicle {
+  const pick = <T>(list: T[], banned: (item: T) => boolean): T => {
+    let item = list[Math.floor(ctx.rnd() * list.length) % list.length];
+    for (let tries = 0; avoid && banned(item) && tries < AVOID_TRIES; tries++) {
+      item = list[Math.floor(ctx.rnd() * list.length) % list.length];
+    }
+    return item;
+  };
+  const carId = pick(data.carIds, (id) => avoid!.carIds.includes(id));
   const car = roadCar(carId);
-  const paint = PAINTS[Math.floor(ctx.rnd() * PAINTS.length) % PAINTS.length];
+  const paint = pick(PAINTS, (one) => avoid!.paints.includes(one[0]));
   const own = data.paintOf?.[carId];
   const looks = (car.spec.looks ?? '') + (ctx.rnd() < data.plateShare ? ',learner,' : '');
   car.spec = { ...car.spec, paint: own ?? paint[0], looks };
@@ -147,7 +167,8 @@ export function makeRoamCar(ctx: TrafficCtx, world: RoamWorld, body: TrafficVehi
   return { car, host, route: null, at: 0, nodeAt: 0, isParkLeg: false,
     vWant: pace[0] + ctx.rnd() * (pace[1] - pace[0]), stillS: 0, holdS: 0, holding: false,
     blocked: false, fromBay: !!body, parkedAt: 0, isLeaving: false, yieldUntil: 0,
-    restUntil: 0, wasInView: false, isCop: false, visitSeen: false };
+    restUntil: 0, wasInView: false, isCop: false, visitSeen: false,
+    wasShown: false };
 }
 
 /**

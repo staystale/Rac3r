@@ -25,6 +25,13 @@ const RACK_FIRST: Point = [-36.5, -35.5];
 // to three at the island's rounded ends (the ring road's corners), first row at the north
 const RACK_BY = { x: 16.4, y: -9, rowsOfStacks: [3, ...Array(11).fill(4), 3] };
 const STAND = { noseX: 33, y: -24.2 };
+// ?homestreets: the way in is the exit road east from the ring (y 0), with a pavement each side;
+// its turning circle lies out of view (x, radius, m), where a visitor turns about
+const WAY_IN = { turnX: 74, turnR: 8, paveFrom: 28.8, paveTo: 64, paveM: 1.6 };
+// the visitor's whole visit, the places it goes between (Learners.visit), and the s it is away
+const VISIT = { awayAt: [WAY_IN.turnX, -WAY_IN.turnR] as [number, number],
+  roundAt: [LOOP.x0, 0] as [number, number] };
+const VISIT_GAP_S: [number, number] = [45, 75];
 
 /** @returns the semis: yours and its other half, then the next pair, each with a chimney */
 function houses(): Prop[] {
@@ -60,7 +67,16 @@ function zones(): Zone[] {
     { x: 23.5, y: -23.5, w: 26, h: 7.6, surface: SURFACES.tarmac, wear: 0.3 },
     ...(FIX.racksbycars ? [] : [{ x: -30.9, y: -31.6, w: 16, h: 12.4,
       surface: SURFACES.concrete, wear: 0.3 }]),
+    ...(FIX.homestreets ? wayInPavements() : []),
   ];
+}
+
+/** @returns the pavements along the way in, one each side of its road (?homestreets) */
+function wayInPavements(): Zone[] {
+  const { paveFrom, paveTo, paveM } = WAY_IN;
+  const offsetM = ROAD_WIDE_M / 2 + paveM / 2 + 0.2;
+  return [-offsetM, offsetM].map((y): Zone => ({ x: (paveFrom + paveTo) / 2, y,
+    w: paveTo - paveFrom, h: paveM, surface: SURFACES.concrete, wear: 0.3 }));
 }
 
 /** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
@@ -105,7 +121,13 @@ function lamps(): Prop[] {
     : [lampAt(17, -11, [14.5, -11]), lampAt(17, 9, [14.5, 9])];
   return [...head, lampAt(-17, -11, [-14.5, -11]),
     lampAt(-17, 9, [-14.5, 9]), lampAt(3, -22, [3, -19.75]), lampAt(36, -21, [34, -21]),
-    lampAt(-20, -21.5, [-20, -19.75])];
+    lampAt(-20, -21.5, [-20, -19.75]), ...(FIX.homestreets ? wayInLamps() : [])];
+}
+
+/** @returns the lamps along the way in (?homestreets), behind the pavements */
+function wayInLamps(): Prop[] {
+  const behindM = ROAD_WIDE_M / 2 + WAY_IN.paveM + 1.2;
+  return [lampAt(40, -behindM, [40, -ROAD_WIDE_M / 2]), lampAt(54, behindM, [54, ROAD_WIDE_M / 2])];
 }
 
 /** @returns the trees: the island's, the front lawns' and the edge */
@@ -123,7 +145,8 @@ const COVERS: Cover[] = [{ x: 0, y: 3.2, w: 5, h: 2.4, cover: 'wet', shape: 'ell
 export const semiScene: HomeScene = {
   id: 'semi', levelId: 'storyhub-semi',
   road: { pts: () => roundedLoop(LOOP, LOOP_CORNER_M, 1.5), widthM: ROAD_WIDE_M },
-  exit: { fromX: LOOP.x1, y: 0, widthM: ROAD_WIDE_M },
+  exit: { fromX: LOOP.x1, y: 0, widthM: ROAD_WIDE_M, ...(FIX.homestreets
+    ? { turn: { x: WAY_IN.turnX, radiusM: WAY_IN.turnR } } : {}) },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...houses(), ...gardens(), ...trees()], barriers, lamps,
@@ -137,5 +160,6 @@ export const semiScene: HomeScene = {
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => FIX.racksbycars ? islandRack(count)
     : gridRack(count, RACK_FIRST, 9),
-  traffic: PASSERS.semi,
+  traffic: FIX.homestreets ? { ...PASSERS.semi, visitGapS: VISIT_GAP_S, visit: VISIT }
+    : PASSERS.semi,
 };
