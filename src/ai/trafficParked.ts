@@ -130,6 +130,8 @@ function lookAt(entry: ParkedCar, visible?: VisFn): boolean {
 
 // the movers of the look in hand and how far each reaches (kept, so a look makes no array)
 const lookMovers: Mover[] = [], lookReach: number[] = [];
+// how many of them are the player and the AI (a bay car is woken by those alone, as it always was)
+let lookDrivers = 0;
 
 /**
  * The movers of a look: the player and the AI, and any parked car that is itself moving (shoved by
@@ -140,6 +142,7 @@ const lookMovers: Mover[] = [], lookReach: number[] = [];
 function gatherMovers(list: ParkedCar[], movers: Mover[]): void {
   lookMovers.length = 0;
   for (let index = 0; index < movers.length; index++) lookMovers.push(movers[index]);
+  lookDrivers = lookMovers.length;
   for (let index = 0; index < list.length; index++) {
     const entry = list[index];
     if (!entry.asleep && entry.live) lookMovers.push(entry.car as Mover);
@@ -155,10 +158,11 @@ function gatherMovers(list: ParkedCar[], movers: Mover[]): void {
  * mover could reach it before the next look (a margin and two look-out intervals of its speed).
  */
 function wakes(entry: ParkedCar): boolean {
-  const car = entry.car;
-  for (let index = 0; index < lookMovers.length; index++) {
+  const car = entry.car, count = entry.isYard ? lookMovers.length : lookDrivers;
+  for (let index = 0; index < count; index++) {
     const alongX = lookMovers[index].x - car.x, alongY = lookMovers[index].y - car.y;
-    if (!isFartherThan(alongX, alongY, entry.isYard ? lookReach[index] : WAKE_M)) return true;
+    const reach = entry.isYard ? lookReach[index] : WAKE_M;
+    if (alongX * alongX + alongY * alongY < reach * reach) return true;
   }
   return false;
 }
