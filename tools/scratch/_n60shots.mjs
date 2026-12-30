@@ -99,6 +99,18 @@ for (const id of IDS) {
       return [game.car.x, game.car.y].map((one, i) => +((i ? view.toScreenY(one) / view.H
         : view.toScreenX(one) / view.W)).toFixed(2)); });
     console.log('your car on screen (fraction of width, height):', landed.join(', '));
+    if (process.env.DUMP) {
+      console.log('kerb cars', JSON.stringify(await page.evaluate(() => {
+        const game = window.__game, world = game.traffic.roamWorld();
+        const near = (car) => car.y > -9 && car.y < -3;
+        return { roam: world.cars.map((roam) => [roam.car.spec.id, +roam.car.x.toFixed(1),
+          +roam.car.y.toFixed(1), roam.isCop ? 'cop' : '', roam.fromBay ? 'bay' : '']),
+        parkedNear: game.traffic.parked.filter((entry) => near(entry.car)).map((entry) => [
+          entry.car.spec.id, +entry.car.x.toFixed(1), +entry.car.y.toFixed(1), entry.isHome ? 'home'
+            : 'level']), carsNear: game.traffic.cars.filter(near).map((car) => [car.spec.id,
+          +car.x.toFixed(1), +car.y.toFixed(1)]) };
+      })));
+    }
     if (!seen) console.log('cars', JSON.stringify(await page.evaluate(() => { const game = window.__game;
       const world = game.traffic.roamWorld && game.traffic.roamWorld();
       return world ? { clock: +world.clock.toFixed(1), cars: world.cars.map((roam) => [roam.car.spec.id,
