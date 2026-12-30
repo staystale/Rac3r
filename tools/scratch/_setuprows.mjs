@@ -33,17 +33,14 @@ for (const words of ['OFF', 'COOL30', 'WARM60', 'HOT90']) {
   }, words);
   await page.waitForTimeout(500);
   await page.screenshot({ path: (process.argv[2] || 'setuprows.png').replace('.png', `-${words}.png`) });
-  const heats = await page.evaluate(async () => {
-    const { setTestWarmer, testWarmerHeat, armTestWarmers } = await import('/src/game/warmgrid.ts');
-    armTestWarmers();
-    const chosen = testWarmerHeat();
-    window.__game.menu.api.launch('castle-cum', 'civvic-fk8', { ai: 5, laps: 1 });
-    await new Promise((done) => setTimeout(done, 1500));
-    const state = window.__game.state ?? window.__game;
-    const read = (car) => Math.round(car?.tyreT?.[0] ?? -99);
-    setTestWarmer(chosen);
-    return { chosen: chosen ?? null, you: read(state.car), rivals: (state.ai ?? []).map((each) => read(each.car)) };
-  }).catch((err) => String(err).slice(0, 200));
+  // (the page's own LAUNCH: the choice must reach the race it starts)
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((button) =>
+    button.offsetParent && button.textContent.startsWith('LAUNCH'))?.click());
+  await page.waitForFunction('window.__game.ai.length > 0', null, { timeout: 120000 }).catch(() => {});
+  const heats = await page.evaluate(() => {
+    const read = (car) => Math.round(car?.tyreT?.[0] ?? -99), { car, ai } = window.__game;
+    return { you: read(car), rivals: ai.map((each) => read(each.car)) };
+  });
   console.log('HEATS', words, JSON.stringify(heats));
   if (words !== 'HOT90') {
     await page.goto(page.url());
