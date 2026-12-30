@@ -50,6 +50,28 @@ for (const id of IDS) {
       + " && document.querySelector('.hmenu')", null, { timeout: 120000 });
     await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
     await page.waitForTimeout(3000);
+    // (the game runs slow in this browser: the passer is put on the road in view, in front of the
+    // middle of the screen, rolling)
+    await page.evaluate(async () => {
+      const game = window.__game, view = game.renderer, world = game.traffic.roamWorld();
+      const { reset } = await import('/src/vehicle.ts');
+      const roam = world && world.cars.find((one) => !one.isCop);
+      if (!roam) return;
+      let best = null, bestGap = Infinity;
+      world.graph.nodes.forEach((node, i) => {
+        const x = view.toScreenX(node.x) / view.W, y = view.toScreenY(node.y) / view.H;
+        const gap = Math.abs(x - 0.25) + (y > 0.2 && y < 0.5 ? 0 : 5);
+        if (gap < bestGap) { bestGap = gap; best = i; }
+      });
+      const node = world.graph.nodes[best], next = world.graph.nodes[node.out.find((out) => !out.link).to];
+      const heading = Math.atan2(next.y - node.y, next.x - node.x);
+      reset(roam.car, node.x + Math.sin(heading) * node.off, node.y - Math.cos(heading) * node.off,
+        heading);
+      roam.car.vx = 8 * Math.cos(heading);
+      roam.car.vy = 8 * Math.sin(heading);
+      roam.route = null;
+      roam.restUntil = 0;
+    });
     const began = Date.now();
     let seen = false;
     while (Date.now() - began < WAIT_MS && !seen) {
