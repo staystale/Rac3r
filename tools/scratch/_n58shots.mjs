@@ -3,7 +3,7 @@
 // every tap zone listed and how many cars are on the screen (not under the menu or the strip).
 // node tools/scratch/_n58shots.mjs <out dir> <home id> <cars> [night|card|tap] [garage=0]
 // env: SIZES=440x746,844x390 SETS=20 DSF=2 EXTRA=&x=1 GARAGE=0 (the switch off, the same save)
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { ROSTER } from '../../src/cars.ts';
 import { CAR_VALUES } from '../../src/carvalues.ts';
@@ -69,23 +69,30 @@ async function limoShots(page, tag) {
   }
 }
 
-/** MODE film: ten pictures one after another from the garage tap on (the hub's opening to the rack). */
+/** MODE film: the pictures the page itself shows, one after another, from the garage tap on (a screencast). */
 async function filmOpening(page, tag, report) {
   const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
   if (!tap) return console.log('NO GARAGE TAP');
-  const stacks = () => page.evaluate(() => window.__game.cones.list.filter((obj) => obj.rack !== undefined)
-    .length);
-  const frames = [];
-  frames.push(['before the tap', await stacks()]);
-  await page.screenshot({ path: `${tag}-film-00.png` });
-  await page.evaluate(() => { window.__slow = Number(0.3); });
+  const frames = [], session = await page.context().newCDPSession(page);
+  session.on('Page.screencastFrame', async (event) => {
+    frames.push({ at: event.metadata.timestamp, data: event.data });
+    await session.send('Page.screencastFrameAck', { sessionId: event.sessionId }).catch(() => {});
+  });
+  await session.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+  await page.waitForTimeout(500);
+  const before = frames.length;
   await page.mouse.click(tap[1] + tap[3] / 2, tap[2] + tap[4] / 2);
-  for (let frame = 1; frame <= 9; frame++) {
-    await page.screenshot({ path: `${tag}-film-${String(frame).padStart(2, '0')}.png` });
-    frames.push([frame, await stacks(), Math.round(await page.evaluate(() => window.__game.renderer.cam.x
-      * 10) / 10)]);
-  }
-  console.log('film: [frame, stacks standing, camera x]', JSON.stringify(frames));
+  await page.waitForTimeout(4000);
+  await session.send('Page.stopScreencast');
+  const after = frames.slice(Math.max(0, before - 1));
+  const first = after[0] ? after[0].at : 0;
+  // (the first picture before the tap, then every picture shown, ten of them spread over the opening)
+  const pick = Array.from({ length: 10 }, (unused, i) => after[Math.min(after.length - 1,
+    Math.round(i * (after.length - 1) / 9))]);
+  pick.forEach((frame, i) => writeFileSync(`${tag}-film-${String(i).padStart(2, '0')}.png`,
+    Buffer.from(frame.data, 'base64')));
+  console.log('film: pictures the page showed from the tap on:', after.length, 'times (s):',
+    JSON.stringify(pick.map((frame) => +(frame.at - first).toFixed(2))));
 }
 
 const server = await startServer();
