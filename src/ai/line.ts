@@ -28,7 +28,7 @@ import { querySubtrack } from "../world/tyrewall.ts";
 import { hairpinLimits, coneLimits, wallLimits, looseLimits, isLoose } from "./lineLimits.ts";
 import type { LineCtx } from "./lineLimits.ts";
 import { GRAVITY } from "../cars.ts";
-import type { Surface } from "../cars.ts";
+import type { Surface } from "../world/types.ts";
 import { CAR_STATS } from "../carstats.ts";
 import { brakeReach } from "./planBrake.ts";
 import { tipCapOf } from "./tipplan.ts";

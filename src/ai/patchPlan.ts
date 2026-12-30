@@ -8,7 +8,7 @@ import { WEATHER } from "../world/weather.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { layersAt } from "../world/wear.ts";
 import type { PathPoint } from "./types.ts";
-import type { Surface } from "../cars.ts";
+import type { Surface } from "../world/types.ts";
 
 // m of patch along the line under which none of its grip loss is planned, over which the share
 // rises to PATCH_SHARE_MAX at PATCH_FULL_M
