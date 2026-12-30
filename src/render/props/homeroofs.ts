@@ -199,7 +199,7 @@ export function drawHouse(propCtx: PropCtx, prop: Prop, ppm: number): void {
 }
 
 // a garage's doors: the panel and its slat lines, the frame, the dark floor behind (m deep)
-const DOOR_PANEL = '#d3d7da', DOOR_SLAT = '#9aa1a8', DOOR_FRAME = '#33373d', DOOR_DEEP_M = 0.95;
+const DOOR_PANEL = '#d3d7da', DOOR_SLAT = '#9aa1a8', DOOR_FRAME = '#33373d', DOOR_DEEP_M = 1.2;
 
 /**
  * The doors of a garage along the front of its roof (the +y side, towards the cars): a frame, a

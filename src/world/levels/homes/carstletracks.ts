@@ -6,7 +6,7 @@
 // road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
 import { castle, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
-  lorryBayPaint, carstleScene } from './carstle.ts';
+  lorryBayPaint, carstleScene, garageProps } from './carstle.ts';
 import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
   DITCH } from './carstlemoat.ts';
 import { bankPaint, bedZones } from './carstlebank.ts';
@@ -331,7 +331,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
     covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
     bumps: () => [ditchBump(crossings)],
     props: () => [...deckProps(crossings), ...castle(layout.gaps, true),
-      ...groundsFor(line, aside().traps)],
+      ...garageProps(), ...groundsFor(line, aside().traps)],
     barriers: () => [...cageOf(), ...aside().rails], lamps: dryLamps,
     track: { key: layout.key, lengthM: line.length * STEP_M, lapLine: line[startAt],
       grid: { x: grid[0], y: grid[1], heading: turn }, gateBarriers: gate.barriers,
@@ -357,7 +357,7 @@ export function carstleViewScene(): HomeScene {
     covers: [...COVERS, ...moatCovers(crossings), ...pondCovers()],
     bumps: () => [ditchBump(crossings)], lamps: dryLamps,
     props: () => [...deckProps(crossings), ...castle({}, true),
-      ...parkland().filter((prop) => prop.kind !== 'water'),
+      ...parkland().filter((prop) => prop.kind !== 'water'), ...garageProps(),
       ...clearOfGrounds(trees(), TREE_GROUND_M)],
     paint: () => [...lorryBayPaint(), ...bankPaint(crossings)] };
 }

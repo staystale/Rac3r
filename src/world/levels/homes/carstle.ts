@@ -25,8 +25,7 @@ const GARAGE = { x: 46, y: 30.5, w: 8, h: 15 };
 const PAD_BOX = { x0: 50, x1: 68, y0: 19, y1: 43 };
 const RACK_BEHIND: Point = [52.5, 20.5];
 // ?homegarage: the field the cars spill onto when the gravel is full, in the order they fill it:
-// the west field (its first rows keep clear of the moat's bank), then the east lawn by the moat
-const MOAT_KEEP = { x0: -51, x1: 51, y0: -70, y1: 9.7 };
+// west of the apron, west of the moat's bank, north of that, then the lawn east of the moat
 const FIELD_ROW_M = 7.6, FIELD_CALM = 1.7;
 export const STAND = { noseX: 60, y: 14.5 };
 // the curtain wall: its corners' centres (x west, east; y north, south), its thickness, the gate
@@ -35,9 +34,11 @@ export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6
 /** @returns the field's yards for the cars the gravel has no room for (?homegarage) */
 export function fieldYards(): Yard[] {
   const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
-  return [{ ...field, eastX: -39, westX: -86, rearY: 1, rows: 7, keepOut: [MOAT_KEEP] },
-    { ...field, eastX: -51.5, westX: -86, rearY: -27.4, rows: 3, keepOut: [] },
-    { ...field, eastX: 68.5, westX: 52, rearY: -18, rows: 4, keepOut: [] }];
+  return [{ ...field, eastX: -39, westX: -84, rearY: 17.5, rows: 5, keepOut: [] },
+    { ...field, eastX: -51.5, westX: -84, rearY: 3, rows: 2, keepOut: [] },
+    { ...field, eastX: -51.5, westX: -80, rearY: -35, rows: 3, keepOut: [] },
+    { ...field, eastX: 68.5, westX: 52, rearY: -22, rows: 5, keepOut: [] },
+    { ...field, eastX: 68.5, westX: 52, rearY: 49.5, rows: 1, keepOut: [] }];
 }
 
 /** Where a track goes through the curtain wall: the middle (m) along the north and west sides. */
@@ -104,10 +105,13 @@ export function parkland(): Prop[] {
     { kind: 'house', x: -24, y: -40, w: 12, h: 6, pal: 'stone', n: 1, s: 1.2, seed: 51 },
     { kind: 'house', x: 24, y: -40, w: 12, h: 6, pal: 'stone', n: 1, s: 1.2, seed: 52 },
     { kind: 'fountain', x: 22, y: -22, s: 3.6, w: 3.6, h: 3.6 },
-    ...(FIX.homegarage ? [{ kind: 'house', x: GARAGE.x, y: GARAGE.y, w: GARAGE.h, h: GARAGE.w,
-      rot: Math.PI / 2, look: 'hip', pal: 'stone', doors: 3, s: 1.6, seed: 61 }] : []),
   ];
 }
+
+/** @returns the stable-block garage east of the apron, doors west (?homegarage; none off) */
+export const garageProps = (): Prop[] => (FIX.homegarage ? [{ kind: 'house', x: GARAGE.x,
+  y: GARAGE.y, w: GARAGE.h, h: GARAGE.w, rot: Math.PI / 2, look: 'hip', pal: 'stone', doors: 3,
+  s: 1.6, seed: 61 }] : []);
 
 // the lorry bay's gravel (its east end is where a service road leaves it)
 export const LORRY_BAY = { x: 53, y: 14.5, w: 33, h: 6.2 };
@@ -178,7 +182,7 @@ export function trees(): Prop[] {
 const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 },
   { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
   { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
-  FIX.homegarage ? { x0: -88, x1: -36, y0: -34, y1: 46 } : { x0: -69.9, x1: -41.9, y0: 16.2,
+  FIX.homegarage ? { x0: -88, x1: -36, y0: -41, y1: 46 } : { x0: -69.9, x1: -41.9, y0: 16.2,
     y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 },
   ...(FIX.homegarage ? [{ x0: 36.5, x1: 70, y0: 19, y1: 46 }, { x0: 50, x1: 70, y0: -24, y1: 9 }]
     : [])];
@@ -205,7 +209,8 @@ export const carstleScene: HomeScene = {
   exit: { fromX: TRACK.x1, y: 22, widthM: 5.5 },
   floor: { x0: -110, x1: 124, y0: -100, y1: 100 },
   zones, paint, covers: COVERS, bumps: () => [],
-  props: () => [...moat(), ...castle(), ...parkland(), ...trees()], barriers, lamps,
+  props: () => [...moat(), ...castle(), ...parkland(), ...garageProps(), ...trees()], barriers,
+  lamps,
   bays: () => [], hedge: () => [],
   house: { x: 0, y: -30, w: 30, h: 30 },
   stand: STAND,

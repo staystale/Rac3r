@@ -23,7 +23,7 @@ const CAGE = { x0: -31.5, x1: -6, y0: -13.5, y1: -4.2 };
 const RACK_FIRST: Point = [-30, -12];
 const STAND = { noseX: 24, y: -24 };
 // ?homegarage: the double garage stands on the apron's north edge, its doors facing the cars
-const GARAGE = { x: 34.5, y: -16, w: 9, h: 6.5 };
+const GARAGE = { x: 35, y: -16.4, w: 11, h: 7.5 };
 
 /** @returns the house, its double garage, the summerhouse and the glass house */
 function buildings(): Prop[] {
@@ -43,7 +43,12 @@ function buildings(): Prop[] {
 
 /** @returns the garden: the pond, beds, a bench, bins by the garage, a table under the lamp */
 function garden(): Prop[] {
+  // (?homegarage: the old tyre yard is the patio again: two benches and a bed along its edge)
+  const patio: Prop[] = FIX.homegarage ? [{ kind: 'bench', x: -30, y: -3.4, rot: 0 },
+    { kind: 'bench', x: -10, y: -3.4, rot: 0 },
+    { kind: 'flowerbed', x: -20, y: -2.2, w: 10, h: 1.4, seed: 8 }] : [];
   return [
+    ...patio,
     { kind: 'water', x: -20, y: 12, w: 10, h: 6, seed: 3 },
     { kind: 'flowerbed', x: -36, y: -14, w: 6, h: 1.6, seed: 1 },
     { kind: 'flowerbed', x: -11, y: -14.5, w: 5, h: 1.4, seed: 2 },

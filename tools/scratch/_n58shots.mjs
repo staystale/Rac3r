@@ -80,6 +80,12 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
     if (one[0] < two[0] + two[2] && two[0] < one[0] + one[2] && one[1] < two[1] + two[3]
       && two[1] < one[1] + one[3]) overlap++;
   }));
+  // (the garage's own zone against every other: the one pair that must be none)
+  const garageZone = report.taps.find((zone) => /Garage/.test(zone[0]));
+  const garageHits = garageZone ? report.taps.filter((zone) => zone !== garageZone
+    && garageZone[1] < zone[1] + zone[3] && zone[1] < garageZone[1] + garageZone[3]
+    && garageZone[2] < zone[2] + zone[4] && zone[2] < garageZone[2] + garageZone[4]).length : -1;
+  console.log(size, 'garage zone overlaps', garageHits, 'zones');
   console.log(size, 'tap zones', zones.length, 'overlapping pairs', overlap,
     JSON.stringify(report.taps.filter((zone) => zone[0] !== 'car')));
   await page.screenshot({ path: `${tag}-menu.png` });

@@ -24,7 +24,7 @@ const RACK_FIRST: Point = [-59.5, -30];
 const STAND = { noseX: 56, y: -22 };
 const STONE_PARAPET = '#e4ddc8';
 // ?homegarage: the garage stands above the forecourt's east end, its doors facing the cars
-const GARAGE = { x: 49.5, y: -0.4, w: 11, h: 7 };
+const GARAGE = { x: 50, y: -0.2, w: 11, h: 7.5 };
 
 /** @returns the house: the main block, its two wings, the portico and the garages' roofs */
 function house(): Prop[] {
@@ -55,7 +55,13 @@ function grounds(): Prop[] {
     { kind: 'hedge', x: side * 36.45, y: 3.4, w: 9.9, h: 1.2, seed: 5 },
     { kind: 'hedge', x: side * 18, y: -3.05, w: 1.2, h: 13.1, seed: 6 },
     { kind: 'hedge', x: side * 42, y: -3.05, w: 1.2, h: 13.1, seed: 7 }];
-  return [{ kind: 'fountain', x: 0, y: -14, s: 14, w: 14, h: 14 }, ...beds,
+  // (?homegarage: the old tyre yard is a paved terrace: a hedge, two benches, a bed each end)
+  const terrace: Prop[] = FIX.homegarage ? [
+    { kind: 'hedge', x: -64.4, y: -23.2, w: 1.2, h: 19, seed: 8 },
+    { kind: 'bench', x: -61.6, y: -27, rot: 0 }, { kind: 'bench', x: -61.6, y: -19.4, rot: 0 },
+    { kind: 'flowerbed', x: -52.5, y: -33.9, w: 14, h: 1.6, seed: 36 },
+    { kind: 'flowerbed', x: -52.5, y: -12.2, w: 14, h: 1.6, seed: 37 }] : [];
+  return [{ kind: 'fountain', x: 0, y: -14, s: 14, w: 14, h: 14 }, ...beds, ...terrace,
     ...parterre(-1), ...parterre(1),
     { kind: 'pillar', x: 58, y: -17.8, s: 1.7, w: 1.7, h: 1.7 },
     { kind: 'pillar', x: 58, y: -10.2, s: 1.7, w: 1.7, h: 1.7 },
