@@ -106,7 +106,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const speed = plan.cruise / size.cssPerM / plan.slow;
   const path = createFieldPath(flyView, size, plan.way);
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
-    isAimed: false, exitM: Infinity,
+    isAimed: false, exitM: Infinity, startM: 0,
     layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp,
       isSpread: FIX.flywarm }, flyView),
     phase: 'ready', cruiseAt: 0, rock: null,
@@ -142,8 +142,14 @@ function aim(one: Trip): void {
   // the first strip that has nothing of the level's floor in it
   const exit = path.metresAt(plan.way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M);
   one.firstStrip = one.nextStrip = Math.ceil(exit / size.stepM + 0.5);
+  if (FIX.flyworld) {
+    // (that strip starts right at the floor's edge, whatever the camera's place: it is the same
+    // one from one flight to the next, and none of the way to it is flown for nothing)
+    one.metres = one.startM = (one.firstStrip - 0.5) * size.stepM - exit;
+    path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM });
+  }
   one.isAimed = true;
-  one.exitM = exit;
+  one.exitM = exit + one.startM;
 }
 
 /**
@@ -329,8 +335,8 @@ function stepSky(one: Trip): void {
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
   const whole = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
   const end = FIX.flyjoin ? whole * SKY_DONE_SHARE : whole;
-  const metres = one.phase === 'ready' ? 0 : one.metres;
-  moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
+  const gone = one.phase === 'ready' ? 0 : (one.metres - one.startM) / (end - one.startM);
+  moveSky(one.sky, smooth(Math.min(1, gone)), performance.now());
 }
 
 /** Writes where the camera is, for the tools. */
@@ -351,10 +357,13 @@ function note(one: Trip): void {
 function stepReady(one: Trip): void {
   if (one.isPrepLeft && one.phaseMs < CLIMB_CAP_MS * one.plan.slow) return;
   if (!one.isAimed) aim(one);
-  if (!one.path.isWhole(0) || !one.path.isWhole(1)) return;
+  for (let index = 0; index < climbSheets(one); index++) if (!one.path.isWhole(index)) return;
   setPhase(one, 'climb');
   stepClimb(one, 0);
 }
+
+/** @returns how many sheets the climb's top and its first metres show, from the first on */
+const climbSheets = (one: Trip): number => Math.floor(one.startM / one.size.stepM + 0.5) + 2;
 
 /** @returns the metres the live camera moves in a frame: less when the ground ahead is short */
 function liveMetres(one: Trip, wanted: number, dt: number): number {
@@ -374,10 +383,10 @@ function stepClimb(one: Trip, dt: number): void {
   one.metres += plan.cruise * speedShare(share) / plan.slow * (dt / 1000) / (plan.basePpm() * zoom);
   const left = 1 - easeFly(share);
   const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
-    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
+    y: from.y + (plan.view().y - from.y) * left - plan.way * (one.metres - one.startM) });
   if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
   shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
-    { shareX: left, shareY: left, south: -plan.way * one.metres });
+    { shareX: left, shareY: left, south: -plan.way * (one.metres - one.startM) });
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
@@ -662,7 +671,7 @@ function workLive(one: Trip): boolean {
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
 function workReady(one: Trip): boolean {
-  if (one.isAimed) return paintAhead(one, 0, 2) || paintDense(one, 'climb');
+  if (one.isAimed) return paintAhead(one, 0, climbSheets(one)) || paintDense(one, 'climb');
   one.isPrepLeft = shared.renderer.flyPrep.step(LIVE_SLICE_MS);
   return one.isPrepLeft;
 }

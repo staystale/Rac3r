@@ -66,6 +66,8 @@ export interface Trip {
   firstStrip: number;
   /** m along the trip where the floor of the level left ends */
   exitM: number;
+  /** m along the trip where the climb starts */
+  startM: number;
   nextStrip: number;
   landFrom: Land;
   /** the level flown to: its view, the metres there; the metres the live camera takes over at */

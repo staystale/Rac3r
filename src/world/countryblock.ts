@@ -12,18 +12,26 @@ import type { PointGrid } from './naturalblock.ts';
 // m a rounded pad's apron may reach past it (world/zones.ts)
 const PAD_ROUND_M = 5;
 
+// m: a cell found on its own edge line (places on a far land are rounded) is stepped out of
+const LEAST_STEP_M = 0.01;
+
 /** A rectangle of the world, m. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
 
 /** @returns the cells a box is in, or null when some of it is past the countryside */
 function cellsOver(box: Box): CellAt[] | null {
   const cells: CellAt[] = [];
-  for (let y = box.y0; y < box.y1; y = cells[cells.length - 1].y1) {
-    for (let x = box.x0; x < box.x1; x = cells[cells.length - 1].x1) {
+  let y = box.y0;
+  while (y < box.y1) {
+    let x = box.x0, below = y;
+    while (x < box.x1) {
       const hit = countryCellAt(x, y, { cell: null, x0: 0, y0: 0, x1: 0, y1: 0 });
       if (!hit) return null;
       cells.push(hit);
+      x = Math.max(hit.x1, x + LEAST_STEP_M);
+      below = hit.y1;
     }
+    y = Math.max(below, y + LEAST_STEP_M);
   }
   return cells;
 }
