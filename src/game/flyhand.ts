@@ -6,7 +6,6 @@
 // the speed over that lag. Here the live game draws under the fields for some smooth frames first,
 // the fields then lie where the game's own frame step puts them (the pipeline of the canvas), and
 // the fields' small lead over the live place is eased away by a slightly slower speed.
-import { FIX } from '../core/fixes.ts';
 import { shared } from './state.ts';
 import { TRAVEL_STEPS } from './flypath.ts';
 import type { Trip } from './flytrip.ts';
@@ -26,6 +25,9 @@ const MIN_MS = 250, CALM_FRAMES = 4, WAIT_SHARE = 0.6;
 const CALM_SHARE = 1.4;
 // s: the live game never runs longer under the fields (the strips in hand are cut to it)
 const CAP_S = 0.9;
+// ?flyworld: s of flight before the take-over the frame step takes the fields, and the share of it
+// their lead is eased away in
+const SETTLE_S = 1.2, SETTLE_SHARE = 0.85;
 // s of flight the strips in hand must still have past the layer's place, or the fields go now; and
 // frames before the landing starts by which they must be gone
 const REACH_SPARE_S = 0.15, LANDING_FRAMES = 2;
@@ -68,8 +70,6 @@ export function noteFrame(hand: HandState, dtMs: number): void {
 
 /** @returns the m the fields move in the lag between a frame's start and its reaching the glass */
 export function lagMetres(one: Trip): number {
-  // (?flyworld: the page moves the fields all along, in step with the live game: no lag)
-  if (FIX.flyworld) return 0;
   const lag = Math.min(LAG_MOST_MS, Math.max(LAG_LEAST_MS, one.hand.frameMs));
   one.hand.lagMs = lag;
   return one.speed * lag / 1000;
@@ -89,7 +89,8 @@ export const handRoom = (one: Trip): number => one.speed * CAP_S;
  * @param place the place the live game draws at, m along the trip
  */
 export function beginHand(one: Trip, place: number): void {
-  const { hand } = one, lead = lagMetres(one);
+  // (?flyworld: the frame step has moved the fields for a while, and eased the lead away)
+  const { hand } = one, lead = one.lead ? one.lead.nowM : lagMetres(one);
   const availMs = Math.max(0, metresToLanding(one) / one.speed * 1000);
   Object.assign(hand, { isOn: true, frames: 0, ms: 0, easedMs: 0, calm: 0, offsetM: lead,
     offsetFromM: lead, availMs,
@@ -98,6 +99,35 @@ export function beginHand(one: Trip, place: number): void {
   const { stats } = shared.renderer.flyView;
   Object.assign(stats, { handFrame: 0, handLagMs: hand.lagMs,
     handOffsetPx: lead * one.size.cssPerM, handFrames: 0, handUp: true });
+}
+
+/**
+ * ?flyworld: the fields leave the compositor well ahead of the take-over, still covering the
+ * screen, and their lead over the live place is eased away there, far slower than under the live
+ * game: at the take-over both are at one place.
+ * @param one the trip
+ * @param dtMs ms since the last frame
+ * @returns true once the frame step moves the fields
+ */
+export function settleLayer(one: Trip, dtMs: number): boolean {
+  const { layer, speed } = one, { slow } = one.plan;
+  if (!one.lead) {
+    const place = layer.placeNow();
+    if (!one.isJoined || one.takeOver - place > speed * SETTLE_S * slow) return false;
+    const fromM = lagMetres(one);
+    one.metres = place;
+    one.lead = { fromM, nowM: fromM, fromPlace: place };
+    layer.handOver(place + fromM);
+    return true;
+  }
+  const room = Math.max(0, layer.reach() - one.metres - one.lead.nowM);
+  one.metres += Math.min(speed * dtMs / 1000, room);
+  const gone = Math.min(1, (one.metres - one.lead.fromPlace)
+    / Math.max(1, (one.takeOver - one.lead.fromPlace) * SETTLE_SHARE));
+  one.lead.nowM = one.lead.fromM * (1 - gone * gone * (3 - 2 * gone));
+  layer.setPlace(one.metres + one.lead.nowM);
+  shared.renderer.flyView.stats.handOffsetPx = one.lead.nowM * one.size.cssPerM;
+  return true;
 }
 
 /**

@@ -91,6 +91,8 @@ export interface Trip {
   isJoined: boolean;
   isPumping: boolean;
   isBroken: boolean;
+  /** ?flyworld: m the fields lead the live place by since the frame step moves them (or null) */
+  lead: { fromM: number; nowM: number; fromPlace: number } | null;
   /** the menu's pieces are set to rock in */
   isRocked: boolean;
   isUncovering: boolean;

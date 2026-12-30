@@ -19,7 +19,7 @@ import { farmlandFrom, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
 import { createFieldLayer } from './fieldlayer.ts';
 import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
-import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, stepHand }
+import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLayer, stepHand }
   from './flyhand.ts';
 import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
@@ -40,10 +40,8 @@ const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
 const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
-// ms of work: between two live frames, under the layer (?flyworld: the page moves the layer, so its
-// frames are kept free there too); the longest the climb waits for its tiles
-const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 30;
-const CLIMB_CAP_MS = 1000;
+// ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
+const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
@@ -103,14 +101,14 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
     layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp,
-      isSpread: FIX.flywarm, isScripted: FIX.flyworld }, flyView),
+      isSpread: FIX.flywarm }, flyView),
     phase: 'ready', cruiseAt: 0, rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null, skyLeft: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isRocked: false, isUncovering: false, isLeft: false,
-    hand: newHand() };
+    lead: null, hand: newHand() };
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
@@ -398,19 +396,9 @@ function stepCruise(one: Trip, dt: number): void {
   requestAnimationFrame(() => leave(one));
 }
 
-/** ?flyworld: moves the layer a frame on, as the live camera moves: one motion the whole way. */
-function flyLayer(one: Trip, dt: number): void {
-  const { layer, plan } = one, room = Math.max(0, layer.reach() - one.metres);
-  const wanted = one.speed * dt / 1000, most = room / HOLD_S * dt / 1000 / plan.slow;
-  if (most < wanted) shared.renderer.flyView.stats.slowed++;
-  one.metres += Math.min(wanted, most);
-  layer.setPlace(one.metres);
-}
-
 /** The layer covers the screen: the rain on it, the new look, the change back to live. */
 function stepCovered(one: Trip, dt: number): void {
-  const { layer } = one;
-  if (FIX.flyworld) flyLayer(one, dt);
+  const { layer } = one, isSettled = FIX.flyworld && settleLayer(one, dt);
   if (FIX.flywarm) {
     layer.trim();
     shared.renderer.flyView.setWarm(one.path.warmPictures(false));
@@ -425,7 +413,7 @@ function stepCovered(one: Trip, dt: number): void {
     stepOver(one, 0);
     return;
   }
-  const place = layer.placeNow();
+  const place = isSettled ? one.metres : layer.placeNow();
   if (one.phase === 'look' && place >= coveredFrom(one, one.firstStrip)
     && one.nextStrip - place / one.size.stepM > STRIPS_KEPT) {
     layer.showLook(lookFadeMs(one, place));
@@ -494,7 +482,8 @@ function stepOver(one: Trip, dt: number): void {
  * moment of the landing they are due at (setting them up in its first frame made it a long one).
  */
 function rockAhead(one: Trip): void {
-  const { plan } = one, left = one.homeMetres - one.landing[TRAVEL_STEPS] - one.metres;
+  const { plan } = one, left = one.homeMetres - one.landing[TRAVEL_STEPS]
+    - one.layer.placeNow();
   one.isRocked = true;
   one.rock!(left / one.speed * 1000 + plan.rockAt * plan.landMs * plan.slow);
 }
@@ -542,7 +531,8 @@ function pump(one: Trip): void {
     breakOff(one);
     return;
   }
-  const until = performance.now() + (isLive(one) ? LIVE_SLICE_MS : COVER_SLICE_MS);
+  const until = performance.now() + (isLive(one) || one.lead ? LIVE_SLICE_MS
+    : COVER_SLICE_MS);
   let isMore = work(one);
   while (isMore && performance.now() < until) isMore = work(one);
   if (isMore && shared.flyCovers) pumpSoon(one);

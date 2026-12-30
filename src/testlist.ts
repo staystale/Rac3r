@@ -31,8 +31,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'menu race, and MAIN MENU from home',
     try: 'Compare the time of day and the weather of the menu race with your home, then watch the '
       + 'land below the whole way: fields, crops and trees change bit by bit.',
-    wrong: 'A jump in the light or the rain, a fade or a change of the whole screen, a line between '
-      + 'two lands, a hitch or a sudden change of speed, anything different without the switch.' },
+    wrong: 'A jump in the light or the rain, a fade or a change of the whole screen, a line '
+      + 'between two lands, a hitch or a jump in speed, anything different without the switch.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
     where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
       + 'race, and MAIN MENU from home',

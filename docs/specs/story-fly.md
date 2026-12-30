@@ -124,8 +124,10 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
   is dealt the level's land, a land between (desert - dry - green, snow - mountain - green) or the
   green one by its distance; each tree its climate and kind the same way (a green level's trees
   from 30 to 230 m).
-- ONE MOTION: the page moves the fields the whole way by the paced frame time, so there is no lead
-  to ease away; the speed on the screen and the zoom start and stop smoothly (`speedShare`,
-  `easeFly`). The menu's pieces are set to rock in while the fields still cover the screen.
+- ONE MOTION: the compositor moves the fields while the level changes; 1.2 s before the take-over
+  the frame step takes them (`settleLayer`) and eases their lead away, so at the take-over there is
+  none left; the live camera goes by the paced frame time; the speed on the screen and the zoom
+  start and stop smoothly (`speedShare`, `easeFly`). The menu's pieces are set to rock in while the
+  fields still cover the screen.
 - Checked by tools/scratch/n61-landcheck.mjs (a land moved 25 km is the same land),
   n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).

@@ -27,8 +27,6 @@ export interface LayerPlan {
   isSharp?: boolean;
   /** ?flywarm: strips behind are taken off as they pass, the rest freed one a frame at the end */
   isSpread?: boolean;
-  /** ?flyworld: the game's own frame step moves it from its first frame, never the compositor */
-  isScripted?: boolean;
 }
 /** One look of the land (the level left, the level flown to): its strips by index. */
 interface LookGroup { box: HTMLElement; strips: Map<number, HTMLCanvasElement> }
@@ -297,8 +295,7 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
     /** Puts the layer up at a place, moving. */
     start(place: number): void {
       document.body.append(root);
-      if (plan.isScripted) motion.setPlace(place);
-      else motion.run(place, strips.reach());
+      motion.run(place, strips.reach());
     },
     /** @returns a canvas to paint the next strip on */
     canvas: () => strips.canvas(motion.isOn() ? motion.placeNow() : -Infinity),
