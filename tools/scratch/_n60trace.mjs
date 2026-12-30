@@ -28,10 +28,35 @@ const halfW = 422 / zoom + 3, halfH = 195 / zoom + 3;
 const visible = (x, y) => Math.abs(x - view.x) < halfW && Math.abs(y - view.y) < halfH;
 const player = makeCar('hatch-fwd');
 reset(player, scene.stand.noseX - 3, scene.stand.y, 0);
-let next = 0, steps = 0;
+/** m a point lies beyond the edge of the nearest road (negative: on it). */
+function beyondRoadM(x, y) {
+  const roads = [{ pts: [...scene.road.pts(), scene.road.pts()[0]], half: scene.road.widthM / 2 },
+    ...level.lanes.map((lane) => ({ pts: lane.pts, half: lane.width / 2 }))];
+  let best = Infinity;
+  for (const road of roads) {
+    for (let i = 1; i < road.pts.length; i++) {
+      const [ax, ay] = road.pts[i - 1], [bx, by] = road.pts[i];
+      const dx = bx - ax, dy = by - ay, long = dx * dx + dy * dy || 1;
+      const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / long));
+      best = Math.min(best, Math.hypot(x - ax - along * dx, y - ay - along * dy) - road.half);
+    }
+  }
+  return best;
+}
+let next = 0, steps = 0, worst = -9, worstAt = '';
 for (let time = 0; time < SECONDS; time += DT, steps++) {
   traffic.step(DT, { player, others: [], visible, held: false });
   step(player, { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0 }, DT);
+  if (steps % 12 === 0) {
+    for (const roam of world.cars) {
+      if (parkStateOf(roam.host).phase !== 'ring') continue;
+      const beyond = beyondRoadM(roam.car.x, roam.car.y);
+      if (beyond > worst) {
+        worst = beyond;
+        worstAt = `${time.toFixed(0)}s ${roam.car.x.toFixed(1)},${roam.car.y.toFixed(1)}`;
+      }
+    }
+  }
   if (time >= next) {
     next += EVERY;
     console.log(time.toFixed(0).padStart(4), world.cars.map((roam) => [roam.car.spec.id,
@@ -42,6 +67,7 @@ for (let time = 0; time < SECONDS; time += DT, steps++) {
         : '-'].join(' ')).join(' | '));
   }
 }
+console.log('most beyond the road edge while driving', worst.toFixed(2), 'm at', worstAt);
 console.log('fresh', world.stats.fresh, 'legs', world.stats.legs, 'parkLegs', world.stats.parkLegs,
   'noBay', world.stats.noBay, 'putBacks', world.stats.stuckPutBacks);
 process.exit(0);
