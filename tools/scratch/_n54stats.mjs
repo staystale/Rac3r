@@ -31,9 +31,9 @@ for (const track of tracks) {
   const by = (setting, seed) => mine.find((race) => race.setting === setting && race.seed === seed);
   const full = seeds.filter((seed) => SET.every((setting) => by(setting, seed)));
   console.log(`\n${track}: ${full.length} seeds with all four settings`);
-  console.log('metric'.padEnd(30), 'off mean'.padStart(9), ...SET.slice(1).map((s) => (s + ' diff +-se (better/worse)').padStart(28)));
+  console.log('metric'.padEnd(30), SET[0] + ' mean'.padStart(9), ...SET.slice(1).map((s) => (s + ' diff +-se (better/worse)').padStart(28)));
   for (const [key, label] of KEYS) {
-    const base = full.map((seed) => metric(by('off', seed), key));
+    const base = full.map((seed) => metric(by(SET[0], seed), key));
     const cells = SET.slice(1).map((setting) => {
       const diffs = full.map((seed, i) => metric(by(setting, seed), key) - base[i]).filter(Number.isFinite);
       if (diffs.length < 2) return '-'.padStart(28);

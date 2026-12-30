@@ -136,7 +136,8 @@ function evt(kind, f, other) {
   let near = 1e9; for (const o of field) if (o !== f) near = Math.min(near, Math.hypot(o.car.x - c.x, o.car.y - c.y));
   const q = L.querySubtrack(sub, c.x, c.y);
   console.log('TRACE EVT ' + JSON.stringify({ kind, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, t: +t.toFixed(1), lap: Math.floor((f.prog ?? 0) / total), dist: +q.trackDist.toFixed(0), v: +Math.hypot(c.vx, c.vy).toFixed(1),
-    qw: +(st.qw ?? 0).toFixed(2), qwMax: +Math.max(0, ...ring).toFixed(2), near: +near.toFixed(1), with: other ? field.indexOf(other) : null }));
+    qw: +(st.qw ?? 0).toFixed(2), qwMax: +Math.max(0, ...ring).toFixed(2), near: +near.toFixed(1), with: other ? field.indexOf(other) : null,
+    over: +(Math.hypot(c.vx, c.vy) - (st.vPlan ?? NaN)).toFixed(1), tyre: +(c.tyreT.reduce((x, y) => x + y, 0) / 4).toFixed(0), dmg: +(c.dmgBill || 0).toFixed(0), skill: +f.drv.traits.skill.toFixed(2) }));
 }
 /** TRACE: a car leaving the road in the opening: its last second and what it was doing. */
 function traceOff(f, q, now) {
