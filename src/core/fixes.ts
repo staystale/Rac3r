@@ -648,9 +648,8 @@ export const FIX = {
   // (TOO FAST FOR THIS ONE); off, only the class decides
   eventlimit: atLoad('eventlimit') && atLoad('storyevents'),
   // ?clearlimits=1 (needs ?clearcards and ?eventlimit): MORE INFO draws the car's ENGINE and BODY
-  // blocks (allowed, blocked, how many more), the card's red line says which stat is too high and
-  // names the car of yours that fits, the strongest fitting car is the one offered, and the garage
-  // warns for the last event card opened (story/carlimits.ts)
+  // blocks (allowed, blocked, how many more), the red line says which stat is too high and names
+  // the car that fits (the strongest is offered); the garage warns (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
   // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
@@ -660,8 +659,7 @@ export const FIX = {
   // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "progressive limits"):
   // an event has one limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and
   // every rival, more levels over the class's best stock car the later it opens (story/events.ts
-  // LEVELS_OVER_STOCK); rivals get all four parts too (story/fieldblend.ts BUILD_BY_REP); QUALITY
-  // has no limit
+  // LEVELS_OVER_STOCK; fieldblend.ts BUILD_BY_REP gives rivals all four); QUALITY has none
   statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
@@ -677,12 +675,11 @@ export const FIX = {
   // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
-  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run. Between
-  // rounds the series card shows each round's place and the standing, with START ROUND, CHANGE
-  // TYRES, UPGRADE, REPAIR and BAIL OUT; Story opens on it until the series is finished or bailed
-  // out (nothing else to enter); an upgrade that takes the car out of the event's bracket asks
-  // first; bailing out loses the entry and the bonus and keeps the prizes won; the last round
-  // ends on the final card (story/eventbail.ts, menu/betweenrounds.ts); off, as before
+  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run: between
+  // rounds the series card shows places and the standing, with START ROUND, CHANGE TYRES, UPGRADE,
+  // REPAIR and BAIL OUT; an upgrade out of the bracket asks first; bailing out loses the entry
+  // and the bonus, keeps the prizes; the last round ends on the final card
+  // (story/eventbail.ts, menu/betweenrounds.ts)
   onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
@@ -794,6 +791,9 @@ export const FIX = {
   // ?owncards=1 (needs ?newevents, ?homebuy, ?deals; owner 12-29): a new home and new sponsor
   // offers get their own cards after the events card (story/owncards.ts, menu/owncards.ts)
   owncards: atLoad('owncards') && atLoad('storyevents') && atLoad('newevents'),
+  // ?raceadvice=1 (needs ?clearcards; owner 12-30): rows at the foot of the car's box on every
+  // pre-race card: wrong tyres, over the limit, room to upgrade (menu/raceadvice.ts)
+  raceadvice: atLoad('raceadvice') && numberAtLoad('clearcards') > 0,
   // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
   // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
