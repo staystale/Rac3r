@@ -221,6 +221,28 @@ async function timePresses() {
     })));
     await page.waitForTimeout(150);
   }
+  if (process.env.PROFILE) {
+    // (where the time goes: the top functions by self time over five presses)
+    await client.send('Profiler.enable');
+    await client.send('Profiler.start');
+    for (let press = 0; press < 5; press++) {
+      await page.evaluate(() => [...document.querySelectorAll('#menu button')].find((each) =>
+        each.innerText.trim() === '\u25b6').click());
+      await page.waitForTimeout(700);
+    }
+    const { profile } = await client.send('Profiler.stop');
+    const self = new Map();
+    const step = profile.timeDeltas;
+    profile.samples.forEach((id, at) => self.set(id, (self.get(id) || 0) + (step[at] || 0)));
+    const byName = new Map();
+    for (const node of profile.nodes) {
+      const call = node.callFrame, name = (call.functionName || '(anon)') + ' ' + call.url
+        .split('/').pop() + ':' + call.lineNumber;
+      byName.set(name, (byName.get(name) || 0) + (self.get(node.id) || 0));
+    }
+    console.log('PROFILE ms/5 presses', [...byName].sort((one, two) => two[1] - one[1]).slice(0, 14)
+      .map(([name, us]) => Math.round(us / 1000) + ' ' + name).join(' | '));
+  }
   console.log('PRESS ms at CPU x4', times.map((each) => Math.round(each)).join(' '));
   await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 }

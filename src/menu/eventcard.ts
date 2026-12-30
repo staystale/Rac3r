@@ -629,7 +629,8 @@ function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () =
   const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
   // (?carflick: the car shown becomes the car at home when you start with it or leave on it)
   const ways = settling(info.change?.flick, start, back);
-  addClearButtons(menu, panel, ways.start, { back: ways.back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+  addClearButtons(menu, panel, ways.start, { back: ways.back,
+    moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyres(menu, row, { save, car: car!, again }) : undefined });
 }
