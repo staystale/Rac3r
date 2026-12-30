@@ -132,6 +132,10 @@ async function openCard() {
   await page.waitForTimeout(1500);
   await tap(/^EVENTS/);
   if (CARD === 'challenge') {
+    // (the challenges stand in a type's own list, among its events: open the type, then the row)
+    await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
+      { hasText: 'STOCK CARS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+    await page.waitForTimeout(1200);
     console.log('CHALLENGE ROWS', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll(
       '#menu button')].filter((each) => /CHALLENGE/i.test(each.innerText)).map((each) => each.innerText
       .replace(/\s+/g, ' ').slice(0, 70)))));
@@ -176,7 +180,10 @@ const measure = () => page.evaluate(() => {
     && /^(OVER LIMIT|CAN UPGRADE|[A-Z]+ · .* ON$)/.test(el.textContent.trim()) && !el.children.length)
     .map((el) => ({ text: el.textContent.trim(), width: Math.round(el.scrollWidth), px: getComputedStyle(el).fontSize, box:
       Math.round(el.clientWidth), height: Math.round(el.getBoundingClientRect().height) }));
-  return { pane: Math.round(pane.scrollHeight), paneBox: Math.round(pane.clientHeight),
+  // (a hash of the pane's whole markup: equal with and without the switch when nothing is advised)
+  let sum = 0;
+  for (const ch of pane.innerHTML) sum = (sum * 31 + ch.charCodeAt(0)) % 1000000007;
+  return { html: sum, pane: Math.round(pane.scrollHeight), paneBox: Math.round(pane.clientHeight),
     start: view(/START/), tyres: view(/TYRES/), upgrades: view(/UPGRADES/), back: view(/BACK/),
     more: view(/MORE INFO/), rows };
 });
