@@ -119,10 +119,15 @@ async function openCard() {
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await tap(/^STORY$/, 1000);
+  if (CARD === 'between') {
+    // (a season under way: the Story opens on its card, there is no home menu)
+    await page.waitForFunction(() => [...document.querySelectorAll('#menu button')].some(
+      (each) => /START ROUND/.test(each.innerText)), null, { timeout: 120000 });
+    await page.waitForTimeout(1000);
+    return;
+  }
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(1500);
-  const isSeries = await page.locator('#menu button:visible', { hasText: /START ROUND/ }).count();
-  if (CARD === 'between' && isSeries) return;
   await tap(/^EVENTS/);
   if (CARD === 'challenge') {
     await tap(/CHALLENGE/);
