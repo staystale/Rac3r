@@ -668,6 +668,21 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.restore();
 }
 
+// pictures of still cars repainted in one frame when the zoom steps (the rest wait a frame, drawn
+// from their picture at the old size)
+const REPAINTS_PER_FRAME = 8;
+let frameStartedAt = 0, repaintsLeft = 0;
+
+/** @returns false when this frame's share of repaints is spent (and counts one when it is not) */
+function spendRepaint(): boolean {
+  const now = performance.now();
+  if (now - frameStartedAt > 6) {
+    frameStartedAt = now;
+    repaintsLeft = REPAINTS_PER_FRAME;
+  }
+  return repaintsLeft-- > 0;
+}
+
 /** A car's own picture: the canvas and the car's centre in it, px. */
 export interface CarPicture {
   canvas: HTMLCanvasElement;
@@ -676,6 +691,8 @@ export interface CarPicture {
   originY: number;
   /** what it was painted with while its car stood still (none: painted afresh each frame) */
   stillKey?: string;
+  /** the enlargement it was painted at (a whole number of picture px to a sprite px) */
+  at?: number;
 }
 
 // room round the body for the wheels, the shadow and the lamps, sprite px
@@ -735,9 +752,11 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
      * Paints a car's own picture.
      * @param car the car
      * @param enlarge picture px per sprite px (a whole number)
+     * @param mayBeStale a still car's picture made at another enlargement may be drawn scaled
+     *   when this frame's share of repaints is spent (the zoom stepping does not repaint all)
      * @returns the picture
      */
-    paintCarPicture(car: RenderCar, enlarge: number): CarPicture {
+    paintCarPicture(car: RenderCar, enlarge: number, mayBeStale = false): CarPicture {
       let picture = pictures.get(car);
       if (!picture) {
         const canvas = trackCanvas(document.createElement('canvas'));
@@ -748,11 +767,15 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       // (?homegarage: a parked car nothing has touched keeps its picture: the traffic marks it
       // still while it sleeps, ai/trafficParked.ts)
       const isStill = FIX.homegarage && !!(car as { parkedStill?: boolean }).parkedStill;
-      const key = isStill ? [enlarge, car.dmg, car.crushL, car.crushS, car.partLost, car.roofDmg,
+      const key = isStill ? [car.dmg, car.crushL, car.crushS, car.partLost, car.roofDmg,
         car.wheelOff].join('|') : '';
-      if (isStill && picture.stillKey === key) return picture;
+      if (isStill && picture.stillKey === key) {
+        if (picture.at === enlarge) return picture;
+        if (mayBeStale && picture.at && spendRepaint() === false) return picture;
+      }
       paintCarPicture(carsCtx, car, picture, enlarge);
       picture.stillKey = key;
+      picture.at = enlarge;
       return picture;
     },
     /**

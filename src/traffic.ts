@@ -71,6 +71,7 @@ export function createTraffic({ rnd = Math.random } = {}) {
     // the same cars in a level that is driven (the Carstle's track)
     parkYard: (stands: Parameters<typeof parkYard>[1]) => parkYard(ctx, stands),
     get parked() { return ctx.parked || []; },
+    get standing() { return ctx.standing || []; },
     // the roaming learner cars of a level: started once its bays are parked
     startRoam: (level: Parameters<typeof startRoam>[1], share?: number) =>
       startRoam(ctx, level, share),

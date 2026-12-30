@@ -40,12 +40,15 @@ export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6
  */
 export function fieldYards(track?: string): Yard[] {
   const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
-  const north = track === 'c' ? { rearY: -27.4, rows: 4, westX: -74 }
-    : { rearY: -50.2, rows: 5, westX: -79 };
-  return [{ ...field, eastX: -39, westX: -80, rearY: 17.5, rows: 4, keepOut: [] },
-    { ...field, eastX: -51.5, westX: -80, rearY: 3, rows: 2, keepOut: [] },
-    { ...field, eastX: -51.5, ...north, keepOut: [] },
-    { ...field, eastX: track === 'c' ? 71 : 72, westX: 51, rearY: -22, rows: 5, keepOut: [] },
+  // (track C bends at the north end of its west side: its first rows stop short, the rest go on)
+  const north = track === 'c' ? [{ rearY: -27.4, rows: 1, westX: -74 },
+    { rearY: -19.8, rows: 3, westX: -81 }] : [{ rearY: -50.2, rows: 5, westX: -79 }];
+  // (track C's west leg is straight there: the cars may stand to the screen's edge)
+  const west = track === 'c' ? -81 : -80;
+  return [{ ...field, eastX: -39, westX: west, rearY: 17.5, rows: 4, keepOut: [] },
+    { ...field, eastX: -51.5, westX: west, rearY: 3, rows: 2, keepOut: [] },
+    ...north.map((rows) => ({ ...field, eastX: -51.5, ...rows, keepOut: [] })),
+    { ...field, eastX: 72, westX: 51, rearY: -22, rows: 5, keepOut: [] },
     { ...field, eastX: 68.5, westX: 52, rearY: 49.5, rows: 1, keepOut: [] }];
 }
 

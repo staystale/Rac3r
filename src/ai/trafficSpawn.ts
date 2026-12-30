@@ -160,6 +160,9 @@ export function rebuildCars(ctx: TrafficCtx) {
     }
   }
   ctx.cars.push(...ownCars(ctx));
+  // (?homegarage: the yard cars in view that are not bodies: drawn, outside the contact pass)
+  ctx.standing = (ctx.parked || []).filter((entry) => entry.shown && !entry.live)
+    .map((entry) => entry.car);
 }
 
 /**

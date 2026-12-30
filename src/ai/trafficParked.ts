@@ -28,13 +28,18 @@ export interface ParkedCar {
   homeY: number;
   isHome?: boolean;   // a car of YOUR home (?homecars): always among the traffic, drawn
   isYard?: boolean;   // a car of your home's yard in a driven level: woken by what comes near
+  shown?: boolean;    // a yard car in view (drawn): a body (live) only when a mover could reach it
 }
+
+/** A car that moves about: where it is and how fast. */
+interface Mover { x: number; y: number; vx?: number; vy?: number }
 
 // m: a mover this near wakes a parked car into the contact pass (a car at 60 m/s covers 12 m in
 // CHECK_S, so 40 m is never crossed unseen); s: how often the movers are looked for
 const WAKE_M = 40, CHECK_S = 0.2;
-// m: a yard car this near the screen's edge is awake (drawn) as well
-const YARD_VIEW_M = 8;
+// m: a yard car this near the screen's edge is drawn as well; m: the room round a yard car in which
+// a mover makes it a body (its speed adds to it)
+const YARD_VIEW_M = 8, YARD_BODY_M = 10;
 // m/s, rad/s, m: a car this slow and still, for SLEEP_AFTER_S, goes back to sleep; one that moves
 // more than MOVED_M from where it slept, or any faster, is awake
 const REST_SPEED = 0.05, REST_YAW = 0.03, SLEEP_AFTER_S = 1, MOVED_M = 0.02;
@@ -83,32 +88,44 @@ const isMoved = (entry: ParkedCar): boolean => Math.hypot(entry.car.vx, entry.ca
  * @param movers the cars that move about (the player, the AI)
  * @param visible the renderer's screen test: a yard car is awake while in view (it is drawn)
  */
-export function stepParked(ctx: TrafficCtx, dt: number, movers: { x: number; y: number }[],
-  visible?: VisFn): void {
+export function stepParked(ctx: TrafficCtx, dt: number, movers: Mover[], visible?: VisFn): void {
   const list = ctx.parked;
   if (!list || !list.length) return;
   const looking = (ctx.parkedClock = (ctx.parkedClock ?? 0) + dt) >= CHECK_S;
   if (looking) ctx.parkedClock = 0;
   let changed = false;
+  // (a parked car that is itself moving - shoved by a car - can reach its neighbours too)
+  const moving = looking ? [...movers, ...list.filter((entry) => !entry.asleep && entry.live)
+    .map((entry) => entry.car as Mover)] : movers;
   for (const entry of list) {
     if (entry.live) stepLive(entry, dt);
     // (the renderer keeps a still car's picture while this is set: render/cars.ts)
     (entry.car as { parkedStill?: boolean }).parkedStill = entry.asleep;
     if (!looking || entry.isHome) continue;
-    const near = isNear(entry, movers, visible);
+    const near = wakes(entry, moving);
     if (near !== entry.live && (near || entry.asleep)) {
       entry.live = near;
+      changed = true;
+    }
+    // (a yard car in view is drawn at once; it is a body only when something could reach it)
+    const isShown = entry.live || (!!entry.isYard && !!visible
+      && visible(entry.car.x, entry.car.y, YARD_VIEW_M));
+    if (isShown !== !!entry.shown) {
+      entry.shown = isShown;
       changed = true;
     }
   }
   if (changed) rebuildCars(ctx);
 }
 
-/** Whether a mover is near a parked car, or a yard car is in view. */
-function isNear(entry: ParkedCar, movers: { x: number; y: number }[], visible?: VisFn): boolean {
+/**
+ * Whether a parked car should be a body now: a mover within WAKE_M of it; a yard car, only when a
+ * mover could reach it before the next look (a margin and two look-out intervals of its speed).
+ */
+function wakes(entry: ParkedCar, movers: Mover[]): boolean {
   const car = entry.car;
-  return movers.some((mover) => Math.hypot(mover.x - car.x, mover.y - car.y) < WAKE_M)
-    || (!!entry.isYard && !!visible && visible(car.x, car.y, YARD_VIEW_M));
+  return movers.some((mover) => Math.hypot(mover.x - car.x, mover.y - car.y) < (entry.isYard
+    ? YARD_BODY_M + Math.hypot(mover.vx ?? 0, mover.vy ?? 0) * 2 * CHECK_S : WAKE_M));
 }
 
 /** A live parked car's step: asleep until moved, then driven until it has been still a while. */

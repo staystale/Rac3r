@@ -379,7 +379,7 @@ export type GameCar = RenderCar & ParticleCar & TapeCar;
 export interface RenderGame extends RoadGame, TapeGame {
   car: GameCar;
   ai?: { car: GameCar }[];
-  traffic?: { cars: GameCar[] };   // highway traffic (traffic.js)
+  traffic?: { cars: GameCar[]; standing?: GameCar[] };   // highway traffic (traffic.js)
   cones: TapeGame["cones"] & { list: RenderCone[]; drainHits: () => PuffHit[] };
   marks: RenderMarks;
   // the race start (game/order.ts armStart): the start gantry's lights glow by it

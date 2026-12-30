@@ -33,7 +33,7 @@ export interface ScreenCtx {
   toScreenX: (worldX: number) => number;
   toScreenY: (worldY: number) => number;
   drawPixelCar: (car: RenderCar) => void;
-  paintCarPicture: (car: RenderCar, enlarge: number) => CarPicture;
+  paintCarPicture: (car: RenderCar, enlarge: number, mayBeStale?: boolean) => CarPicture;
   releaseCarPicture: (car: RenderCar) => void;
   drawProps: (overhead?: boolean) => void;
   drawCrossingGround: (kind: 'bridge' | 'tunnel') => void;
@@ -67,6 +67,8 @@ export function forEachDrawnCar(ctx: ScreenCtx, game: RenderGame,
   // under the AI and the player
   if (game.traffic && !skip('traffic')) {
     for (const car of game.traffic.cars) if (isNearView(ctx, car)) draw(car);
+    // (?homegarage: the standing cars in view that nothing can reach yet)
+    for (const car of game.traffic.standing ?? []) if (isNearView(ctx, car)) draw(car);
   }
   // AI cars under the player's, only the ones near the view as the traffic (each drawn car's
   // picture is painted afresh each frame)
@@ -192,7 +194,8 @@ function bakedParkedCars(ctx: ScreenCtx, game: RenderGame, sharp: SharpScale): S
     ctx.toScreenX(0), ctx.toScreenY(0), sharp.subX, sharp.subY, sharp.enlarge,
     DAYLIGHT.darkness > 0].join('|');
   let bake = bakes.get(ctx);
-  if (!bake) bakes.set(ctx, bake = new ParkedBake<ScreenCtx>(drawSharpCar));
+  if (!bake) bakes.set(ctx, bake = new ParkedBake<ScreenCtx>((screen, car, scale) =>
+      drawSharpCar(screen, car, scale, false)));
   (game as unknown as { bakeStats?: object }).bakeStats = bake.stats;
   return bake.frame(ctx, sharp, rows, key);
 }
@@ -251,13 +254,15 @@ function sharpScale(ctx: ScreenCtx, lock: ScreenLock): SharpScale {
  * @param car the car
  * @param sharp the frame's sharp-car scale
  */
-export function drawSharpCar(ctx: ScreenCtx, car: RenderCar, sharp: SharpScale) {
-  const { mainCtx } = ctx, picture = ctx.paintCarPicture(car, sharp.enlarge);
+export function drawSharpCar(ctx: ScreenCtx, car: RenderCar, sharp: SharpScale, mayBeStale = true) {
+  const { mainCtx } = ctx, picture = ctx.paintCarPicture(car, sharp.enlarge, mayBeStale);
+  // (a picture kept from another zoom step is scaled to this one)
+  const scale = sharp.scale * sharp.enlarge / (picture.at || sharp.enlarge);
   mainCtx.setTransform(1, 0, 0, 1, 0, 0);
   mainCtx.translate(ctx.toScreenX(car.x) * sharp.devPerCss + sharp.subX,
     ctx.toScreenY(car.y) * sharp.devPerCss + sharp.subY);
   mainCtx.rotate(car.heading);
-  mainCtx.scale(sharp.scale, sharp.scale);
+  mainCtx.scale(scale, scale);
   mainCtx.drawImage(picture.canvas, -picture.originX, -picture.originY);
   mainCtx.setTransform(1, 0, 0, 1, 0, 0);
 }
