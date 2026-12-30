@@ -31,6 +31,7 @@ for (const key of KEYS) for (const count of COUNTS) {
     localStorage.setItem('carsim.story.v1', JSON.stringify(store));
     const raf = window.requestAnimationFrame.bind(window);
     window.__work = [];
+    window.__draw = [];
     window.requestAnimationFrame = (frame) => raf((now) => {
       const began = performance.now();
       try { frame(now); } finally { window.__work.push(performance.now() - began); }
@@ -54,6 +55,16 @@ for (const key of KEYS) for (const count of COUNTS) {
   await page.waitForFunction("window.__game.level && /-track$/.test(window.__game.level.id)", null,
     { timeout: 180000 });
   await page.waitForTimeout(8000);
+  // (the renderer's own frame call, apart from the whole callback: sim = callback - frame)
+  await page.evaluate(() => {
+    const renderer = window.__game.renderer, real = renderer.frame;
+    renderer.frame = (...args) => {
+      const began = performance.now();
+      const out = real.apply(renderer, args);
+      window.__draw.push(performance.now() - began);
+      return out;
+    };
+  });
   const frames = [];
   const taken = await page.evaluate(() => { window.__work.length = 0; return performance.now(); });
   for (let second = 0; second < SECONDS; second += 6) {
@@ -64,8 +75,10 @@ for (const key of KEYS) for (const count of COUNTS) {
       Math.round(Math.hypot(window.__game.car.vx, window.__game.car.vy) * 3.6)]));
   }
   const work = await page.evaluate(() => [...window.__work].sort((one, two) => one - two));
+  const draw = await page.evaluate(() => window.__draw.reduce((sum, ms) => sum + ms, 0)
+    / Math.max(1, window.__draw.length));
   const mean = work.reduce((sum, ms) => sum + ms, 0) / work.length;
-  console.log(`${key} cars=${count}: frames ${work.length} mean ${mean.toFixed(2)} ms, p95 `
+  console.log(`${key} cars=${count}: draw (renderer.frame) mean ${draw.toFixed(2)} ms; frames ${work.length} mean ${mean.toFixed(2)} ms, p95 `
     + `${work[Math.floor(work.length * 0.95)].toFixed(2)}, longest ${work[work.length - 1].toFixed(1)}; `
     + `[awake, standing, x, y, km/h] ${JSON.stringify(frames)}`);
   await context.close();
