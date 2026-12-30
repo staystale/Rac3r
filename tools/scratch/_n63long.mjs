@@ -122,6 +122,7 @@ for (let run = 1; run <= RUNS; run++) for (const count of [250, 0]) {
     beforePpm = ppm;
   });
   all.push(...slow);
+  slow.forEach((row) => console.log('  slow ' + JSON.stringify(row)));
   console.log(`run ${run} cars=${count}: ${data.frames.length} frames, ${slow.length} over 25 ms, `
     + `long tasks ${data.tasks.length}`);
   await context.close();
