@@ -35,6 +35,8 @@ export type DrawCar<Screen> = (screen: Screen, car: RenderCar, sharp: BakeScale)
 const TILE_PX = 128;
 // ms of baking a frame, and the frames the view must have stood still before baking starts
 const BAKE_BUDGET_MS = 2, SETTLE_FRAMES = 8;
+// device px past the screen's edge beyond which a car is not baked
+const FAR_PX = 400;
 // cars whose make-up is looked at again each frame (a round: the baked cars in turn)
 const LOOK_PER_FRAME = 16;
 
@@ -225,11 +227,19 @@ export function createParkedBake<Screen extends BakeScreen>(drawCar: DrawCar<Scr
     reset,
   };
 
+  /** Whether a car is far past the screen's edge (it is not drawn, so it is not baked). */
+  function isFarOff(screen: Screen, car: RenderCar, sharp: BakeScale): boolean {
+    const middleX = screen.toScreenX(car.x) * sharp.devPerCss + sharp.subX;
+    const middleY = screen.toScreenY(car.y) * sharp.devPerCss + sharp.subY;
+    return middleX < -FAR_PX || middleY < -FAR_PX || middleX > screen.canvas.width + FAR_PX
+      || middleY > screen.canvas.height + FAR_PX;
+  }
+
   /** Bakes the cars not yet in the layer, in the traffic's order, for BAKE_BUDGET_MS. */
   function bakeMore(screen: Screen, sharp: BakeScale, home: HomeParked[]): void {
     const began = performance.now();
     for (const row of home) {
-      if (members.has(row.car) || !row.asleep) continue;
+      if (members.has(row.car) || !row.asleep || isFarOff(screen, row.car, sharp)) continue;
       if (performance.now() - began > BAKE_BUDGET_MS) break;
       ensureLayer(screen);
       bakeOne(screen, row.car, sharp);
