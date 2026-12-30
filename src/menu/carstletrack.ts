@@ -22,7 +22,7 @@ export function addCarstleTrackRow(menu: Menu, panel: HTMLElement): void {
   const save = storyStore().save;
   if (!FIX.carstle || save?.home !== 'carstle' || !save.carstleTrack) return;
   const car = carToDrive();
-  // (?homegarage: your other cars stand on the track where they stand at home, the one you drive gone)
+  // (?homegarage: your other cars stand on the track as at home, the one you drive gone)
   const lineup = FIX.homegarage ? homeLineup(menu) : null;
   const stands = lineup ? yardStands(lineup.cars, lineup.current) : undefined;
   rowButton(menu, panel, 'THE CARSTLE TRACK', 'FREE LAPS · YOUR LAP TIME ONLY', () => {

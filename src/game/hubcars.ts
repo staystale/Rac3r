@@ -101,8 +101,9 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
   if (FIX.homegarage) warmPictures();
 }
 
-/** The cars shown and the place of each (the rig at a home with its own lorry bay is not in the rows). */
-function layOut(cars: HomeCar[], atHome: number): { shown: HomeCar[]; places: (Standing | null)[] } {
+/** The cars shown and the place of each (a rig with its own lorry bay is not in the rows). */
+function layOut(cars: HomeCar[], atHome: number):
+  { shown: HomeCar[]; places: (Standing | null)[] } {
   const rigM = rigLengthM(), scene = homeScene(), yard = scene.yard();
   if (rigM && scene.isRigInRow) yard.eastX -= rigM + RIG_TAIL_ROOM_M;
   const shown = cars.slice(0, startHome().cars);
@@ -136,7 +137,7 @@ const PICTURES_PER_FRAME = 6;
 
 /**
  * ?homegarage: paints the pictures of the cars at home a few a frame, so the first frame that draws
- * a yard of them (the hub opening, the Carstle's track) does not paint one for each model in one go.
+ * a yard of them (the hub opening, the Carstle's track) does not paint all the models in one go.
  */
 export function warmPictures(): void {
   const specs = game.traffic.parked.filter((entry) => entry.isHome || entry.isYard)
