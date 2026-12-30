@@ -22,7 +22,7 @@ import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLayer, stepHand }
   from './flyhand.ts';
-import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
+import { climbVeil, denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
   from './flydensework.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
@@ -357,10 +357,13 @@ function stepClimb(one: Trip, dt: number): void {
   one.metres += plan.cruise * speedShare(share) / plan.slow * (dt / 1000) / (plan.basePpm() * zoom);
   const left = 1 - easeFly(share);
   const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
-    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
+    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres },
+  FIX.flyworld ? Math.max(SHEETS_FROM_ZOOM, plan.zoomNow() * VEIL_TOP_SHARE) : SHEETS_FROM_ZOOM);
   if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
-  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
-    { shareX: left, shareY: left, south: -plan.way * one.metres });
+  const sheet = one.path.ground(look), veil = climbVeil(one, share, zoom);
+  shared.renderer.flyView.stats.veil = veil;
+  shared.renderer.flyView.hold({ ...from, zoom }, sheet,
+    { shareX: left, shareY: left, south: -plan.way * one.metres }, veil);
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();

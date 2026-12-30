@@ -51,6 +51,23 @@ export function veilAt(one: Trip, zoom: number): number {
   return Math.min(veil, one.tapVeil * (1 - (one.phaseMs - one.tapMs) / VEIL_TAP_MS));
 }
 
+/**
+ * ?flyworld: how much of the denser sheet lies over the live ground on the climb: none at its
+ * start, all of it when the sheets take over from the tiles (their look is not the same: the
+ * whole ground stepped to another in one frame).
+ * @param one the trip
+ * @param share how far the climb is, 0..1
+ * @param zoom the zoom now
+ * @returns 0..1
+ */
+export function climbVeil(one: Trip, share: number, zoom: number): number {
+  if (!FIX.flyworld || zoom < SHEETS_FROM_ZOOM || !one.path.dense.wasUsed()) return 0;
+  const { plan } = one, start = plan.zoomNow();
+  const takenAt = shareAtZoom((along) => zoomBetween(start, plan.peakZoom, easeFly(along)),
+    SHEETS_FROM_ZOOM);
+  return smooth(share / Math.max(0.01, takenAt));
+}
+
 /** @returns the camera over the climb, as stepClimb moves it */
 function climbDenseLeg(one: Trip): DenseLeg {
   const { plan, from } = one, start = plan.zoomNow();
@@ -104,7 +121,7 @@ export function paintDense(one: Trip, kind: 'climb' | 'landing'): boolean {
   if (one.denseKind !== kind) {
     one.denseKind = kind;
     const leg = kind === 'climb' ? climbDenseLeg(one) : landDenseLeg(one);
-    const high = kind === 'landing' ? Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow())
+    const high = kind === 'landing' || FIX.flyworld ? Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow())
       : SHEETS_FROM_ZOOM;
     const zone = denseZone(leg, { high, low: DENSE_FROM_ZOOM },
       (zoom) => halfGround(one, zoom), DENSE_MARGIN_M);
