@@ -69,6 +69,8 @@ export function isFarLand(rect: ShadeRect): boolean {
 
 // chunks a side of a block of far land made in one go (one upload, the edges asked once)
 export const FAR_BLOCK = 4;
+// m: a chunk's side in the hill shading's grid, and what is read round a block (render/glshade.ts)
+export const SHADE_CHUNK_M = 8, FAR_EDGE_M = 5;
 
 /**
  * The chunks to make together for a missing one: a whole block on far land, else the chunk alone.

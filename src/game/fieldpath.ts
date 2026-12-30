@@ -13,7 +13,7 @@ import type { DenseLook } from './flydense.ts';
 
 // a sheet is this much wider than the screen; those at a level's own view wider, as the camera
 // eases there between the moving car and its line
-const SHEET_WIDE = 1.2;
+export const SHEET_WIDE = 1.2;
 export const VIEW_WIDE = 2;
 // m more than a screen a sheet is high (neighbours lie over each other: no line between them)
 const SHEET_MORE_M = 8;
@@ -56,6 +56,22 @@ const megabytesOf = (job: OverviewJob): number => {
   return width * height * 4 / 1e6;
 };
 
+/** Lets go of the sheets up to a place, in steps along the trip; true when there were some. */
+function takeBehind(sheets: Map<number, OverviewJob>, place: number): boolean {
+  const behind = [...sheets].filter(([index]) => index <= place);
+  for (const [index, job] of behind) {
+    letGo(job);
+    sheets.delete(index);
+  }
+  return behind.length > 0;
+}
+
+/** Notes the memory the sheets take now, if it is the most so far (the tools). */
+function noteMemory({ stats }: FlyView, sheets: Map<number, OverviewJob>): void {
+  const now = [...sheets.values()].reduce((sum, job) => sum + megabytesOf(job), 0);
+  stats.mostSheetMb = Math.max(now, stats.mostSheetMb);
+}
+
 /** @returns how many screens wide the sheet round a world y is */
 const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
   leg.viewY !== null && Math.abs(worldY - leg.viewY) <= nearM ? VIEW_WIDE : SHEET_WIDE;
@@ -80,7 +96,7 @@ function warmList(sheets: Map<number, OverviewJob>, denser: HTMLCanvasElement | 
  * @param size the strips' sizes
  * @returns m
  */
-function sheetHigh(size: StripSize): number {
+export function sheetHigh(size: StripSize): number {
   return FIX.flyworld ? size.stepM - 0.01 / size.artPerM : size.highM + SHEET_MORE_M;
 }
 
@@ -136,14 +152,20 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
         job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
           sheetHigh(size), size.artPerM);
         sheets.set(index, job);
-        view.stats.mostSheetMb = Math.max(sheets.size * megabytesOf(job), view.stats.mostSheetMb);
+        noteMemory(view, sheets);
       }
       const painting = job;
-      inLand(() => view.paintSheet(painting, isLive));
+      inLand(() => view.paintSheet(painting, isLive ? 'live' : 'covered'));
       noteWork('sheet', began);
       if (!job.isDone) return null;
       relink();
       return job.pictures[0].overview;
+    },
+    /** Takes a whole sheet of the same height painted elsewhere (game/flyahead.ts) for a place. */
+    adopt(index: number, job: OverviewJob): void {
+      sheets.set(index, job);
+      noteMemory(view, sheets);
+      relink();
     },
     warmPictures: (isDenseIn: boolean) => warmList(sheets, dense.canvas(), isDenseIn),
     /** @returns the finished sheets, linked */
@@ -160,14 +182,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
      * @param metres the place, m along the trip
      */
     dropBehind(metres: number): void {
-      let isChanged = false;
-      for (const [index, job] of sheets) {
-        if ((index + 0.5) * size.stepM > metres - size.highM) continue;
-        letGo(job);
-        sheets.delete(index);
-        isChanged = true;
-      }
-      if (isChanged) relink();
+      if (takeBehind(sheets, (metres - size.highM) / size.stepM - 0.5)) relink();
     },
   };
 }

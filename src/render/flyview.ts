@@ -7,6 +7,7 @@
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
+import { dropFarShade } from './farshade.ts';
 import { clearNaturalCache } from '../world/terrain.ts';
 import { flightLook, lookMs } from './ground/flylook.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
@@ -23,6 +24,8 @@ export const SHEET_BAND_PX = 96;
 // px: the rows painted at a time over the level come to (?flyworld: a band there holds up the
 // frame, and no strip waits for it)
 const LIVE_BAND_PX = 40;
+// (a sheet painted ahead can be three times as wide)
+const AHEAD_BAND_PX = 12;
 
 /** What the fly's view reads of the renderer. */
 interface FlyViewCtx {
@@ -117,11 +120,16 @@ function startSheet(centre: { x: number; y: number }, wideM: number, highM: numb
   return job;
 }
 
+/** When a sheet is painted: under the fields, between live frames, or while the menu idles. */
+export type PaintTime = 'covered' | 'live' | 'ahead';
+const BAND_ROWS: Record<PaintTime, number> = { covered: SHEET_BAND_PX, live: LIVE_BAND_PX,
+  ahead: AHEAD_BAND_PX };
+
 /** Paints the next band of a sheet (?flylook: its fields are laid with their patterns). */
-function paintBand(job: OverviewJob, paint: PaintBand, isLive: boolean): void {
+function paintBand(job: OverviewJob, paint: PaintBand, when: PaintTime): void {
   flightLook.isOn = FIX.flylook;
   try {
-    paintNextBand(job, paint, isLive ? LIVE_BAND_PX : SHEET_BAND_PX);
+    paintNextBand(job, paint, BAND_ROWS[when]);
   } finally {
     flightLook.isOn = false;
     FLY_VIEW_STATS.lookMs = { ...lookMs };
@@ -147,6 +155,7 @@ function landCalls(gpu: FlyViewCtx['gpu']) {
     /** ?flyworld: other land lies at the same places now: its heights and chunks are made anew. */
     newLand: (): void => {
       clearNaturalCache();
+      dropFarShade();
       gpu.forgetLand();
     },
     /** ?flyworld: runs a painter of land far from the live view. */
@@ -179,8 +188,8 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       ctx.listGroundPatches(ctx.groundPatches), ctx.paletteLUT()),
     startSheet,
     /** Paints a sheet's next band (a thinner one between live frames); true when it is whole. */
-    paintSheet(job: OverviewJob, isLive = false): boolean {
-      if (!job.isDone) paintBand(job, ctx.paintFlat, isLive);
+    paintSheet(job: OverviewJob, when: PaintTime = 'covered'): boolean {
+      if (!job.isDone) paintBand(job, ctx.paintFlat, when);
       return job.isDone;
     },
     /**
@@ -259,6 +268,8 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
   // (the tools: slices of work, the longest, and the longest single piece of each kind)
   pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
   fieldMissingAtVeil: -1,
+  // ?flyworld: sheets the menu had painted ahead, and ms spent on that since the page began
+  ahead: 0, aheadMs: 0, aheadMost: 0,
   // ?flyhand: frames the live game has run under the layer (0: none), the frame lag used (ms),
   // the layer's lead over the live place (css px), frames at the end of the last hand-over,
   // capped ones, and whether the layer is up over the live game
@@ -268,7 +279,8 @@ export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0
 
 /** The kinds of the fly's pieces of work: their sums and longest are in the stats. */
 const KINDS = { piece: ['pieceMs', 'pieceMost'], sheet: ['sheetMs', 'sheetMost'],
-  strip: ['stripMs', 'stripMost'], land: ['landMs', 'landMost'] } as const;
+  strip: ['stripMs', 'stripMost'], land: ['landMs', 'landMost'],
+  ahead: ['aheadMs', 'aheadMost'] } as const;
 
 /**
  * Notes a piece of the fly's work that ends now.

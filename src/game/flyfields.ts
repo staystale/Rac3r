@@ -10,6 +10,7 @@
 // the new level's tiles) is done in timers between the frames: a little a frame while the game is
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
+import { takeAhead } from './flyahead.ts';
 import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
@@ -120,7 +121,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
-    pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
+    pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0, ahead: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
     phase: 'ready' });
@@ -138,6 +139,9 @@ function aim(one: Trip): void {
   const { path, size, plan, from } = one, { cam } = shared.renderer, { car } = game;
   Object.assign(from, shared.hub ? plan.view()
     : { x: cam.x + car.vx * LINE_AHEAD_S, y: cam.y + car.vy * LINE_AHEAD_S });
+  // (?flyworld: the sheets the menu painted, when they serve this line)
+  const ready = FIX.flyworld ? takeAhead({ way: plan.way, size, lineX: from.x }) : null;
+  if (ready) from.x = ready.lineX;
   path.enter({ x: from.x, y0: from.y, land: null, viewY: from.y });
   // the first strip that has nothing of the level's floor in it
   const exit = path.metresAt(plan.way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M);
@@ -147,6 +151,11 @@ function aim(one: Trip): void {
     // one from one flight to the next, and none of the way to it is flown for nothing)
     one.metres = one.startM = (one.firstStrip - 0.5) * size.stepM - exit;
     path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM });
+    ready?.jobs.forEach((job, index) => {
+      if (!job) return;
+      path.adopt(one.firstStrip + index, job);
+      shared.renderer.flyView.stats.ahead++;
+    });
   }
   one.isAimed = true;
   one.exitM = exit + one.startM;

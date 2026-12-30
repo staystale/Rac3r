@@ -136,6 +136,13 @@ async function record(page, tag, pattern) {
     window.__rows.length = window.__long.length = 0;
     window.__on = true;
   });
+  // (how busy the machine is: ms of a fixed piece of work, the best of three)
+  const load = await page.evaluate(() => Math.min(...[0, 0, 0].map(() => {
+    const began = performance.now();
+    let sum = 0;
+    for (let step = 0; step < 2e7; step++) sum = (sum * 31 + step) | 0;
+    return performance.now() - began + (sum & 0);
+  })));
   await page.locator('#menu button', { hasText: pattern }).first().click();
   await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
     { timeout: 60000, polling: 20 });
@@ -170,6 +177,7 @@ async function record(page, tag, pattern) {
     return { rows: window.__rows.slice(), long: window.__long.slice(),
       stats: { ...window.__game.renderer.flyView.stats } };
   });
+  got.stats.load = load;
   writeFileSync(`${OUT}/${tag}.json`, JSON.stringify(got));
   console.log(`${tag}: ${got.rows.length} frames, ${shots.length} pictures, `
     + JSON.stringify(got.stats));
@@ -228,7 +236,7 @@ async function flights(level, run) {
 try {
   for (const level of LEVELS) {
     for (let run = 0; run < Number(env.RUNS || 1); run++) {
-      await flights(level, run).catch((err) => {
+      await flights(level, run + Number(env.FIRST_RUN || 0)).catch((err) => {
         failed++;
         console.log(`${level} FAILED ${err}`);
       });

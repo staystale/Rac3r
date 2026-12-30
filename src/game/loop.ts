@@ -42,6 +42,7 @@ import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts'
 import { talkNow } from '../story/chaltalk.ts';
 import { missionWaitsForCards, syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
+import { stepFlyAhead } from './hubscene.ts';
 import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -459,6 +460,7 @@ export function loop(now: number) {
   }
   // one rolled car's body may be made in the next frame (render/rollbody.ts)
   newBodyFrame();
+  if (FIX.flyworld) stepFlyAhead(frameMs, performance.now() - now);
 }
 
 // (game/rollpreroll.ts steps the world with it under the loading cover)

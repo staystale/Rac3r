@@ -14,7 +14,7 @@ import { wrapTexels } from "./glpaint.ts";
 import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
 import { farShadeBlock, isPlainShade } from './farshade.ts';
-import { blockOf, FAR_BLOCK, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
+import { blockOf, FAR_BLOCK, FAR_EDGE_M, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
@@ -24,8 +24,6 @@ const GRID_CELLS = CHUNK_CELLS * GRID_CHUNKS;
 const CHUNK_M = CHUNK_CELLS * SHADE_CELL_M;
 // ms a frame for chunks outside the current view (the ones inside are always done at once)
 const SHADE_BUDGET_MS = 2;
-// m round a chunk its cells' heights are read from
-const FAR_EDGE_M = 5;
 
 /** A world rectangle, m. */
 export interface ShadeRect { x0: number; y0: number; x1: number; y1: number }
