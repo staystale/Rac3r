@@ -11,7 +11,8 @@
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
-import { warmReachField } from '../world/reachfield.ts';
+import { levelSteps } from './racewarm.ts';
+import { reachFieldSteps } from '../world/reachfield.ts';
 import { holdWeather, WEATHER } from '../world/weather.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
 import { LEVEL } from '../world/state.ts';
@@ -45,7 +46,8 @@ const SHEETS_AHEAD = 2;
 // the strips alone took before)
 const SHEETS_MOST = 11;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
-const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
+const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 30;
+const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
@@ -115,6 +117,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null, skyLeft: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isRocked: false, isPainted: false, isLandReady: false,
+    warmLevel: null, warmWalls: null,
     isUncovering: false, isLeft: false, lead: null, hand: newHand() };
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -172,7 +175,9 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   if (FIX.flyworld) {
     // (one land, one light: the strips in hand stay, the next ones go on from the last of them)
     setPhase(one, 'joining');
-    pump(one);
+    one.warmLevel = levelSteps();
+    one.warmWalls = reachFieldSteps();
+    pumpSoon(one);
     return true;
   }
   // the first strip of the new look: a little ahead, but before the end of the strips in hand
@@ -530,14 +535,23 @@ function stepLanding(one: Trip): void {
   noteSlack(one.home, taken, zoom, one);
 }
 
+const { port1: bell, port2: waiting } = new MessageChannel();
+/** Runs a piece of work after the frame due (a timer in a chain waits 4 ms more each time). */
+function soon(call: () => void): void {
+  waiting.onmessage = call;
+  bell.postMessage(0);
+}
+
 /** Lets the trip's work run between this frame and the next. */
 function pumpSoon(one: Trip): void {
   if (one.isPumping || one.isBroken) return;
   one.isPumping = true;
-  setTimeout(() => {
+  const next = () => {
     one.isPumping = false;
     if (trip === one && !one.isBroken) pump(one);
-  }, 0);
+  };
+  if (FIX.flyworld) soon(next);
+  else setTimeout(next, 0);
 }
 
 /** Works for a slice; under the layer again at once while there is more to do. */
@@ -562,6 +576,11 @@ function work(one: Trip): boolean {
   if (one.phase === 'ready') return workReady(one);
   if (one.phase === 'leaving' || one.phase === 'landing') return false;
   if (isLive(one)) return workLive(one);
+  // (?flyworld: the new level's ground, in slices, before the first strip in its light)
+  if (one.warmLevel) {
+    if (one.warmLevel(performance.now() + COVER_SLICE_MS)) one.warmLevel = null;
+    return true;
+  }
   const here = Math.floor(one.layer.placeNow() / one.size.stepM + 0.5);
   if (one.isJoined) {
     const isMore = workJoined(one, here);
@@ -629,13 +648,6 @@ function workJoined(one: Trip, here: number): boolean {
     || paintDense(one, 'landing') || warmHome(one);
 }
 
-
-
-
-
-
-
-
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
   const { path, size, plan, layer } = one, index = one.nextStrip, { flyView } = shared.renderer;
@@ -660,8 +672,8 @@ function paintStrip(one: Trip): boolean {
 function readyLand(one: Trip): void {
   const { flyPrep } = shared.renderer;
   if (flyPrep.step(COVER_SLICE_MS)) return;
+  if (one.warmWalls && !one.warmWalls(performance.now() + COVER_SLICE_MS)) return;
   flyPrep.finish(one.phaseMs, false);
-  warmReachField();
   one.isLandReady = true;
 }
 

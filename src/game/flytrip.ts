@@ -93,6 +93,9 @@ export interface Trip {
   isBroken: boolean;
   /** ?flyworld: the landing's tiles and what the race's first step needs are ready */
   isLandReady: boolean;
+  /** ?flyworld: the new level's ground, then its walls, made ready till a time (true: done) */
+  warmLevel: ((until: number) => boolean) | null;
+  warmWalls: ((until: number) => boolean) | null;
   /** all the strips and sheets of the landing are painted */
   isPainted: boolean;
   /** ?flyworld: m the fields lead the live place by since the frame step moves them (or null) */

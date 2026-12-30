@@ -20,6 +20,7 @@ import { isPartlyWiped } from "../world/liquids.ts";
 import { pieceCode, waterPieceCode } from "./liquidmask.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
+import { groundDirtyAreas } from "../world/puddles.ts";
 import type { SubtrackHit } from "../world/types.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
@@ -652,6 +653,8 @@ function resetOnChange(grid: FieldGrid) {
   if (grid.level === LEVEL && grid.layout === layout && grid.epoch === wearEpoch) return false;
   grid.owner.fill(NaN);
   grid.blank.fill(NaN);
+  // (every chunk is made anew from the ground as it is now: what changed so far is in them)
+  for (const area of groundDirtyAreas) maskedAreas.add(area);
   const everywhere = groundIsArea();
   const anyArea = everywhere || (LEVEL.zones || []).some((zone) => areaKindOf(zone.surface.id))
     || (LEVEL._staticCovers || LEVEL.covers || []).some((cover) => !cover.water);
@@ -660,6 +663,9 @@ function resetOnChange(grid: FieldGrid) {
   });
   return true;
 }
+
+// changed areas the chunks made since hold already (MEASURED: a harbour's was 160 ms again)
+const maskedAreas = new WeakSet<object>();
 
 /** @returns an empty grid: no chunk computed, no cover in the mask */
 function newFieldGrid(): FieldGrid {
@@ -730,6 +736,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
      * @param rect the rectangle, m
      */
     cellsChanged(rect: ShadeRect) {
+      if (maskedAreas.has(rect)) return;
       for (let cellY = Math.floor(rect.y0 / WEAR_CELL); cellY * WEAR_CELL < rect.y1; cellY++) {
         for (let cellX = Math.floor(rect.x0 / WEAR_CELL); cellX * WEAR_CELL < rect.x1; cellX++) {
           maskCell(webgl, tex.maskTex, grid, cellX, cellY, cellMask);

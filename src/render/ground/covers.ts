@@ -252,15 +252,19 @@ const KEY_ROW = 131071;
 // the grounds a puddle's cells were looked up on (MergedCover.base: an index + 1, 0 not yet)
 const GROUNDS: string[] = [], GROUND_OF = new Map<string, number>();
 
+// the cells merged between two places the building can stop at
+const STEP_CELLS = 2000;
+
 /**
  * Builds the merged covers of each kind: the union of its covers' cells (in the covers' order,
  * each cell once), the rim cells, the bounding box.
  *
  * @param list the level covers
  * @param cellSize the cell size in metres
+ * @yields nothing: a place to stop at
  * @returns the merged covers
  */
-function buildMergedCovers(list: Cover[], cellSize: number): MergedCover[] {
+function* mergeSteps(list: Cover[], cellSize: number): Generator<void, MergedCover[]> {
   const kinds = new Map<CoverId, { keys: Set<number>; gx: number[]; gy: number[] }>();
   for (const cover of list) {
     let kind = kinds.get(cover.cover);
@@ -272,6 +276,7 @@ function buildMergedCovers(list: Cover[], cellSize: number): MergedCover[] {
       kind.keys.add(key);
       kind.gx.push(own[i]);
       kind.gy.push(own[i + 1]);
+      if (kind.gx.length % STEP_CELLS === 0) yield;
     }
   }
   const out: MergedCover[] = [];
@@ -280,6 +285,7 @@ function buildMergedCovers(list: Cover[], cellSize: number): MergedCover[] {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (let i = 0; i < gx.length; i++) {
       const cellX = gx[i], cellY = gy[i];
+      if (i % STEP_CELLS === STEP_CELLS - 1) yield;
       if (!keys.has((cellX + 1) * KEY_ROW + cellY) || !keys.has((cellX - 1) * KEY_ROW + cellY)
         || !keys.has(cellX * KEY_ROW + cellY + 1) || !keys.has(cellX * KEY_ROW + cellY - 1))
         rim.push(i);
@@ -303,10 +309,33 @@ function buildMergedCovers(list: Cover[], cellSize: number): MergedCover[] {
  */
 function mergedCovers(list: Cover[]): MergedCover[] {
   if (LEVEL._mergedOf === list) return LEVEL._merged!;   // set together with _mergedOf
-  const out = buildMergedCovers(list, 0.5);
+  const steps = mergeSteps(list, 0.5);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
   LEVEL._mergedOf = list;
-  LEVEL._merged = out;
-  return out;
+  LEVEL._merged = step.value;
+  return step.value;
+}
+
+/**
+ * Merges the level's covers a slice at a time (the Story fly, as it comes to the level), as
+ * mergedCovers would at the first ground painted.
+ * @returns works till a time (performance.now ms); true when they are merged
+ */
+export function mergedCoverSteps(): (until: number) => boolean {
+  const level = LEVEL, all = level.covers || [], list = sceneryWater(all);
+  const steps = mergeSteps(list, 0.5);
+  return (until) => {
+    if (LEVEL !== level || (level.covers || []) !== all || level._mergedOf === list) return true;
+    while (performance.now() < until) {
+      const step = steps.next();
+      if (!step.done) continue;
+      level._mergedOf = list;
+      level._merged = step.value;
+      return true;
+    }
+    return false;
+  };
 }
 
 // CELLS FILED BY PLACE (owner 11-10: "Yes"): a merged cover's cells, and its rim's, filed by

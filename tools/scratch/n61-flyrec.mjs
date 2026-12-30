@@ -108,6 +108,28 @@ const server = await startServer();
 const browser = await launchBrowser({ args: env.GPU === '0' ? ['--disable-gpu'] : [] });
 let failed = 0;
 
+/** CAST=1: every picture the browser shows, with its own time (what is on the glass). */
+async function startCast(page, tag) {
+  const cdp = await page.context().newCDPSession(page), frames = [];
+  mkdirSync(`${OUT}/${tag}-cast`, { recursive: true });
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    frames.push({ t: metadata.timestamp * 1000, data });
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: 220,
+    maxHeight: 373 });
+  return async () => {
+    await cdp.send('Page.stopScreencast');
+    const list = frames.map(({ t, data }, index) => {
+      const name = String(index).padStart(4, '0');
+      writeFileSync(`${OUT}/${tag}-cast/${name}.png`, Buffer.from(data, 'base64'));
+      return { name, t: t - origin };
+    });
+    writeFileSync(`${OUT}/${tag}-cast/cast.json`, JSON.stringify(list));
+  };
+}
+
 /** One way of the trip recorded (with pictures in SHOTS mode). */
 async function record(page, tag, pattern) {
   await page.evaluate(() => {
@@ -118,6 +140,7 @@ async function record(page, tag, pattern) {
   await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
     { timeout: 60000, polling: 20 });
   const shots = [];
+  const cast = env.CAST === '1' ? await startCast(page, tag) : null;
   if (SHOTS) {
     const began = Date.now();
     mkdirSync(`${OUT}/${tag}`, { recursive: true });
@@ -140,6 +163,7 @@ async function record(page, tag, pattern) {
     await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase, null,
       { timeout: 200000, polling: 100 });
   }
+  if (cast) await cast();
   await page.waitForTimeout(1000);
   const got = await page.evaluate(() => {
     window.__on = false;
@@ -168,7 +192,13 @@ async function flights(level, run) {
     return !bar || bar.className === 'gone';
   }, null, { timeout: 90000 });
   await page.waitForTimeout(6000);
-  await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
+  await page.evaluate((rain) => {
+    window.__game.menu.profile.name = 'RIDER';
+    // (RAIN=0..1: the same rain all along, whatever the clock's sky says)
+    if (rain) for (const [key, value] of [['rain', +rain], ['wetness', +rain ? 1 : 0], ['snow', 0]]) {
+      Object.defineProperty(window.__game.weather, key, { get: () => value, set() {} });
+    }
+  }, env.RAIN || '');
   const cdp = await context.newCDPSession(page);
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const tag = `${ON ? 'on' : 'off'}-${level}-${HOME}${CPU > 1 ? '-x' + CPU : ''}${SHOTS ? '-shots'

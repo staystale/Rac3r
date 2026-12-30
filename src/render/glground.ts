@@ -358,6 +358,9 @@ function fieldCalls(parts: () => GlParts, state: SinkState) {
      * @returns how many chunks of it are still missing
      */
     warmField(rect: ShadeRect): number { return parts().field.warm(rect); },
+    /** Bakes the next surface of a list not on the GPU yet (glpaint.ts bakeNext). */
+    bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array): boolean =>
+      parts().painter.bakeNext(patches, count, lookup),
     /**
      * The wear cells over a rectangle changed: the field's mask follows.
      * @param rect the rectangle, m

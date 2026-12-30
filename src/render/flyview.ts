@@ -10,6 +10,7 @@ import { FIX } from '../core/fixes.ts';
 import { flightLook, lookMs } from './ground/flylook.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { GroundSink } from './glground.ts';
+import type { GroundPatch } from './glpaint.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
 
 // art px: the rows of a frame left out of a strip at its top and bottom (the frame's last
@@ -30,9 +31,13 @@ interface FlyViewCtx {
   canvas: HTMLCanvasElement;
   gpu: { canvas: HTMLCanvasElement; active: boolean;
     warmField: (rect: { x0: number; y0: number; x1: number; y1: number }) => number;
+    bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array) => boolean;
     sink: GroundSink };
   state: { blockPx: number; isStrip?: boolean };
   paintFlat: PaintBand;
+  listGroundPatches: (list: GroundPatch[]) => number;
+  groundPatches: GroundPatch[];
+  paletteLUT: () => Uint32Array;
   drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
     => void;
 }
@@ -131,6 +136,9 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
     warmField: (rect: { x0: number; y0: number; x1: number; y1: number }): number =>
       ctx.gpu.warmField(rect),
+    /** Puts the next surface of the level's ground on the GPU; false: all of them are there. */
+    bakeNext: (): boolean => ctx.gpu.bakeNext(ctx.groundPatches,
+      ctx.listGroundPatches(ctx.groundPatches), ctx.paletteLUT()),
     startSheet,
     /** Paints a sheet's next band (a thinner one between live frames); true when it is whole. */
     paintSheet(job: OverviewJob, isLive = false): boolean {

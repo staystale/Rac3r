@@ -24,6 +24,8 @@ const CELL_M = 2, CAP_M = 25, STORE_STEP_M = 0.1;
 const CELL_SLACK_M = CELL_M * Math.SQRT1_2;
 // m: margin on a car's reach (a lamp post's lean, rounding)
 const MARGIN_M = 0.5;
+// the walls stamped between two places the building can stop at
+const STEP_WALLS = 16;
 
 interface Field { level: Level; x0: number; y0: number; cols: number; rows: number;
   store: Uint8Array | null; barriers: number; solids: number }
@@ -74,16 +76,19 @@ function stamp(grid: Field, box: [number, number, number, number],
   }
 }
 
-/** A barrier's segments into the field (their centre lines less the half thickness). */
+/** A segment of a barrier into the field (its centre line less the half thickness). */
+function stampSegment(grid: Field, seg: NonNullable<Barrier['_segs']>[number],
+  half: number): void {
+  stamp(grid, [seg.minX, seg.minY, seg.maxX, seg.maxY], (x, y) => {
+    const share = seg.l2 > 0 ? Math.max(0, Math.min(1,
+      ((x - seg.ax) * seg.dx + (y - seg.ay) * seg.dy) / seg.l2)) : 0;
+    return Math.hypot(x - seg.ax - share * seg.dx, y - seg.ay - share * seg.dy) - half;
+  });
+}
+
+/** A barrier's segments into the field. */
 function stampBarrier(grid: Field, barrier: Barrier): void {
-  const half = BARRIER_HALF[barrier.kind] ?? 0;
-  for (const seg of barrier._segs || []) {
-    stamp(grid, [seg.minX, seg.minY, seg.maxX, seg.maxY], (x, y) => {
-      const share = seg.l2 > 0 ? Math.max(0, Math.min(1,
-        ((x - seg.ax) * seg.dx + (y - seg.ay) * seg.dy) / seg.l2)) : 0;
-      return Math.hypot(x - seg.ax - share * seg.dx, y - seg.ay - share * seg.dy) - half;
-    });
-  }
+  for (const seg of barrier._segs || []) stampSegment(grid, seg, BARRIER_HALF[barrier.kind] ?? 0);
 }
 
 /** A box as the circle round it, into the field. */
@@ -99,20 +104,33 @@ function stampSolid(grid: Field, solid: Solid): void {
 }
 
 /**
- * Stamps every wall of the level into a new field.
+ * Stamps every wall of the level into a new field, a wall a step.
  * @param level the level
  * @param span the box the walls span, m
+ * @yields nothing: a place to stop at
  * @returns the field
  */
-function buildField(level: Level, span: [number, number, number, number]): Field {
+function* fieldSteps(level: Level,
+  span: [number, number, number, number]): Generator<void, Field> {
   const barriers = level.barriers || [], solids = level.solids || [];
   const cols = Math.ceil((span[2] - span[0]) / CELL_M);
   const rows = Math.ceil((span[3] - span[1]) / CELL_M);
   const grid: Field = { level, x0: span[0], y0: span[1], cols, rows,
     store: new Uint8Array(cols * rows).fill(Math.round(CAP_M / STORE_STEP_M)),
     barriers: barriers.length, solids: solids.length };
-  for (const barrier of barriers) stampBarrier(grid, barrier);
-  for (const solid of solids) stampSolid(grid, solid);
+  for (const barrier of barriers) {
+    let count = 0;
+    for (const seg of barrier._segs || []) {
+      stampSegment(grid, seg, BARRIER_HALF[barrier.kind] ?? 0);
+      if (++count % STEP_WALLS === 0) yield;
+    }
+    yield;
+  }
+  let stamped = 0;
+  for (const solid of solids) {
+    stampSolid(grid, solid);
+    if (++stamped % STEP_WALLS === 0) yield;
+  }
   for (const box of level.obstacles || []) {
     stampCircle(grid, box.x, box.y, Math.hypot(box.w, box.h) / 2);
   }
@@ -140,8 +158,8 @@ function fieldNow(mayBuild: boolean): Field | null {
   // (a barrier's segments are built on its first clamp: until then, no field - asked again)
   if (barriers.some((barrier) => BARRIER_HALF[barrier.kind] && !barrier._segs)) return null;
   const span = spanOf(level);
-  field = span ? buildField(level, span) : { level, x0: 0, y0: 0, cols: 0, rows: 0, store: null,
-    barriers: barriers.length, solids: solids.length };
+  field = span ? drain(fieldSteps(level, span)) : { level, x0: 0, y0: 0, cols: 0, rows: 0,
+    store: null, barriers: barriers.length, solids: solids.length };
   return field;
 }
 
@@ -153,6 +171,43 @@ export function warmReachField(): void {
   if (!LEVEL || LEVEL.endless) return;
   prepBarriersOf(LEVEL);
   fieldNow(true);
+}
+
+/**
+ * Builds the field a slice at a time (the Story fly, while it comes to the level): the same field
+ * as warmReachField's. A wall that changes meanwhile, or a car that asks first, has it built whole.
+ * @returns works till a time (performance.now ms); true when the field is there
+ */
+export function reachFieldSteps(): (until: number) => boolean {
+  const level = LEVEL;
+  if (!level || level.endless) return () => true;
+  let steps: Generator<void, Field> | null = null;
+  return (until) => {
+    if (LEVEL !== level || field?.level === level) return true;
+    if (!steps) {
+      prepBarriersOf(level);
+      const span = spanOf(level);
+      if (span) steps = fieldSteps(level, span);
+      else fieldNow(true);
+      return !span;
+    }
+    while (performance.now() < until) {
+      const { done, value } = steps.next();
+      if (!done) continue;
+      // (a field with a wall missing is not kept: the first car builds it)
+      if (value.barriers === (level.barriers || []).length
+        && value.solids === (level.solids || []).length) field = value;
+      return true;
+    }
+    return false;
+  };
+}
+
+/** Runs the steps to their end. */
+function drain(steps: Generator<void, Field>): Field {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
 /**
