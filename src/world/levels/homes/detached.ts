@@ -90,7 +90,8 @@ function lamps(): Prop[] {
 /** @returns the trees: ornamental in the garden, tall on the lane, the edge */
 function trees(): Prop[] {
   const near: Point[] = [[-40, -28], [-40, 28], [-12, 28], [36, -30], [53, 30], [-26, 32],
-    [-52, -38], [52, -38], [-52, 38], [52, 38], [82, 20], [-80, -16], [66, -30], [-66, 30]];
+    [-52, -38], [52, -38], FIX.homestreets ? [-60, 45] : [-52, 38], [52, 38], [82, 20],
+    [-80, -16], [66, -30], [-66, 30]];
   const edge = edgeSpots();
   return treesAt([...near, ...edge], 170, 8);
 }
