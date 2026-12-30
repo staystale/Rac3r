@@ -670,17 +670,19 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 
 // pictures of still cars repainted in one frame when the zoom steps (the rest wait a frame, drawn
 // from their picture at the old size)
-const REPAINTS_PER_FRAME = 8;
-let frameStartedAt = 0, repaintsLeft = 0;
+// (a share of the frame's time, not a count: the tools read the totals)
+const REPAINT_MS_PER_FRAME = 2, SAME_FRAME_GAP_MS = 8;
+export const REPAINT_STATS = { count: 0, ms: 0, stale: 0 };
+let lastCallAt = 0, spentMs = 0;
 
-/** @returns false when this frame's share of repaints is spent (and counts one when it is not) */
-function spendRepaint(): boolean {
+/** @returns whether this frame's share of repaint time is still unspent */
+function mayRepaint(): boolean {
   const now = performance.now();
-  if (now - frameStartedAt > 6) {
-    frameStartedAt = now;
-    repaintsLeft = REPAINTS_PER_FRAME;
-  }
-  return repaintsLeft-- > 0;
+  if (now - lastCallAt > SAME_FRAME_GAP_MS) spentMs = 0;
+  lastCallAt = now;
+  if (spentMs < REPAINT_MS_PER_FRAME) return true;
+  REPAINT_STATS.stale++;
+  return false;
 }
 
 /** A car's own picture: the canvas and the car's centre in it, px. */
@@ -771,9 +773,15 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
         car.wheelOff].join('|') : '';
       if (isStill && picture.stillKey === key) {
         if (picture.at === enlarge) return picture;
-        if (mayBeStale && picture.at && spendRepaint() === false) return picture;
+        if (mayBeStale && picture.at && !mayRepaint()) return picture;
       }
+      const paintBegan = performance.now();
       paintCarPicture(carsCtx, car, picture, enlarge);
+      const took = performance.now() - paintBegan;
+      spentMs += took;
+      lastCallAt = performance.now();
+      REPAINT_STATS.count++;
+      REPAINT_STATS.ms += took;
       picture.stillKey = key;
       picture.at = enlarge;
       return picture;
