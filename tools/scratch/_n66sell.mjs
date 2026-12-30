@@ -44,7 +44,12 @@ for (const count of [3, 60]) {
     await tap(/^STORY$/);
     await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
     await page.waitForTimeout(1500);
-    await tap(/^BUY & SELL/);
+    console.log('HOME TEXT', (await page.evaluate(() => document.querySelector('#menu').innerText))
+      .replace(/\s+/g, ' ').slice(0, 200));
+    await tap(/^BUY/);
+    console.log('AFTER BUY', (await page.evaluate(() => document.querySelector('#menu').innerText))
+      .replace(/\s+/g, ' ').slice(0, 200));
+    // (a place list: SELL is its own row; the old home: SELL is a button of FLOGGER's page)
     const client = await context.newCDPSession(page);
     await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const timing = await page.evaluate(() => new Promise((resolve) => {
