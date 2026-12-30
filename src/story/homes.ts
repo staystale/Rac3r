@@ -47,7 +47,7 @@ export const HOMES: Home[] = [
 // THE CARSTLE (the top of the ladder, not in HOMES: shown, and bought with ?carstle): the figures
 // of docs/specs/home-scenes.md
 export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
-  rep: 1500, cars: 100, rack: 150, price: 400000, deposit: 200000 };
+  rep: 1500, cars: FIX.homegarage ? 250 : 100, rack: 150, price: 400000, deposit: 200000 };
 
 /** The Carstle's tracks, as the save keeps them (world/levels/homes/carstletracks.ts). */
 export const CARSTLE_TRACKS: readonly string[] = ['a', 'b', 'c'];

@@ -7,7 +7,8 @@
 // punctures are QUALITY's alone (owner 11-30). At the car's stock levels every one is 1, except
 // TOUGHNESS: each car takes a hit by its own build (stockToughness), heavier taking less.
 import { FIX } from './core/fixes.ts';
-import { ROSTER, type Mods } from './cars.ts';
+import { type Mods } from './cars.ts';
+import { rosterRowOf } from './rosterrow.ts';
 import type { CarLevels } from './carlevels.ts';
 
 /** The mods SUSPENSION and BODY set. */
@@ -49,7 +50,7 @@ const REF_MASS_KG = 1300, TOUGHNESS_EXP = 0.5;
  * @returns x the damage
  */
 export function stockToughness(carId: string): number {
-  const row = ROSTER.find((entry) => entry.id === String(carId).split('#')[0]);
+  const row = rosterRowOf(String(carId).split('#')[0]);
   return row ? (REF_MASS_KG / row.mass) ** TOUGHNESS_EXP : 1;
 }
 

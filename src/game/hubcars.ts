@@ -5,6 +5,7 @@
 // player's own car, stood in its place; a rig at home stands along the first row as before and
 // the other cars park beyond its tail. Tapping another car makes that one the car at home.
 import { applyLivery, ROSTER } from '../cars.ts';
+import { FIX } from '../core/fixes.ts';
 import { parkCar, wakeCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
@@ -105,6 +106,25 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
       : [{ bay: { ...place, len: 0, wid: 0, kind: 'forward' as const, lot: 'home',
         carId: car.carId }, livery: car.livery, hurt: car.hurt }];
   }));
+  if (FIX.homegarage) warmPictures();
+}
+
+// the cars' pictures painted ahead of the first frame that draws them, this many a frame
+const PICTURES_PER_FRAME = 6;
+
+/**
+ * ?homegarage: paints the pictures of the cars at home a few a frame, so the first frame that draws
+ * a yard of them (the hub opening) does not paint a picture for each model in one go.
+ */
+function warmPictures(): void {
+  const specs = game.traffic.parked.filter((entry) => entry.isHome).map((entry) => entry.car.spec);
+  let next = 0;
+  const step = (): void => {
+    const end = Math.min(specs.length, next + PICTURES_PER_FRAME);
+    for (; next < end; next++) shared.renderer.pixelCar(specs[next] as never);
+    if (next < specs.length) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /**

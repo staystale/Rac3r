@@ -4,7 +4,8 @@
 // (the natives' roster rows, the road versions' race rows), and a drive the series' cars have
 // (the 4WD turbos are four-wheel drive, a road car is converted at its race DRIVETRAIN level). The
 // series' type and engine band are its member list's (carclass.ts); upgrades never change them.
-import { ROSTER, type Curve } from './cars.ts';
+import { type Curve } from './cars.ts';
+import { rosterRowOf } from './rosterrow.ts';
 import {
   LEVEL_MAX, STAT_NAMES, levelMods, peakPowerKw, rallyBuildSpec, rallyLevels, rallyRowOf,
   stockLevels, type CarLevels,
@@ -48,7 +49,7 @@ const kwPerTonneOf = (curve: Curve, massKg: number): number =>
  * @returns the band
  */
 export function bandOf(natives: string[], builds: string[]): SeriesBand {
-  const rows = [...natives.map((nativeId) => ROSTER.find((row) => row.id === nativeId)),
+  const rows = [...natives.map((nativeId) => rosterRowOf(nativeId)),
     ...builds.map((buildId) => rallyRowOf(buildId))].filter((row) => !!row);
   const powers = rows.map((row) => kwPerTonneOf(row!.curve, row!.mass));
   return { low: powers.length ? Math.min(...powers) : 0,
@@ -64,7 +65,7 @@ export function bandOf(natives: string[], builds: string[]): SeriesBand {
  * @returns the spec, or null for a car not in the roster
  */
 export function specAt(carId: string, levels: CarLevels): SeriesSpec | null {
-  const row = ROSTER.find((each) => each.id === roadIdOf(carId));
+  const row = rosterRowOf(roadIdOf(carId));
   if (!row) return null;
   const mods = levelMods(carId, levels);
   const build = rallyBuildSpec(carId, levels);

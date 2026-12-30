@@ -4,7 +4,7 @@
 // live loose objects as the rack changes (a purchase, a fit, a sale, SPUM's auto-sale), so the
 // level is never rebuilt; a worn set's stack is drawn greyer (render/tyresprite.ts).
 import { FIX } from '../core/fixes.ts';
-import { homeRackSpots } from '../world/levels/homes/scene.ts';
+import { homeRackSpots, homeScene } from '../world/levels/homes/scene.ts';
 import { LEVEL } from '../world/state.ts';
 import { isHomeLevel } from '../story/homes.ts';
 import { meanWear } from '../story/tyrebuy.ts';
@@ -27,6 +27,9 @@ let pickedSet: number | null = null;
 // ?tyrescreens: the sets the stacks show instead of the save's rack (null: the rack itself); the
 // save is never touched by it
 let shownSets: TyreSet[] | null = null;
+// the stacks stand outside even at a home whose sets are in the garage: from the garage tap
+// until the camera is back (stacksOut)
+let isScreenUp = false;
 
 /**
  * Marks one stack as the one looked at (none: no mark) and redraws the rack's stacks.
@@ -68,6 +71,20 @@ export function showSets(sets: TyreSet[] | null): void {
 }
 
 /**
+ * ?homegarage: the sets come out of the garage and stand in their places (at the tap, before the
+ * camera moves), or go back in (once the camera is back at the home's view).
+ * @param isOut true to stand them out
+ */
+export function stacksOut(isOut: boolean): void {
+  if (isScreenUp === isOut) return;
+  isScreenUp = isOut;
+  syncHomeRack();
+}
+
+/** @returns whether the sets stand out at a home whose sets are in the garage (stacksOut) */
+export const areStacksOut = (): boolean => isScreenUp;
+
+/**
  * The brand strip and the tread a set's stack is drawn with (?realtyres: the real tyres' own).
  * @param tyre the tyre
  * @returns the stack's brand colour and tread
@@ -79,6 +96,8 @@ export function stackLook(tyre: Tyre): { brand?: string; tread?: TreadKind } {
 
 /** @returns the stacks the rack asks for now: one a set, at its place, with its wear */
 function wantedStacks(): LevelObj[] {
+  // (?homegarage: the sets are inside the garage, outside only while a tyre screen is up)
+  if (FIX.homegarage && homeScene().garage && !isScreenUp) return [];
   const sets = shownSets ?? storyStore().save?.rack ?? [];
   const spots = homeRackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
