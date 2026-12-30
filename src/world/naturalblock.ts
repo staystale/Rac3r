@@ -62,27 +62,56 @@ function noiseOver({ left, top, stepM, side }: PointGrid, waveM: number, seed: n
 
 type Family = 'small' | 'medium' | 'rolling' | 'whoops';
 
-/** What the noise gives of a family's height at 1 m of it (terrain.ts naturalHeightAt). */
-const SHAPES: Record<Family, (grid: PointGrid, seed: number) => (point: number) => number> = {
-  small(grid, seed) {
-    const noise = noiseOver(grid, NAT_FAMILY.small, seed + 1);
-    return (point) => noise[point];
-  },
+/** What the noise gives of a family's height at 1 m of it (terrain.ts naturalHeightAt), a point. */
+const SHAPES: Record<Family, (grid: PointGrid, seed: number) => Float64Array> = {
+  small: (grid, seed) => noiseOver(grid, NAT_FAMILY.small, seed + 1),
   medium(grid, seed) {
     const noise = noiseOver(grid, NAT_FAMILY.medium, seed + 2);
-    return (point) => noise[point] * (0.6 + 0.8 * noise[point] * noise[point]);
+    for (let point = 0; point < noise.length; point++) {
+      noise[point] = noise[point] * (0.6 + 0.8 * noise[point] * noise[point]);
+    }
+    return noise;
   },
   rolling(grid, seed) {
     const hills = noiseOver(grid, NAT_FAMILY.rolling, seed + 3);
     const folds = noiseOver(grid, NAT_FAMILY.rolling / 2, seed + 4);
-    return (point) => 0.75 * hills[point] + 0.25 * folds[point];
+    for (let point = 0; point < hills.length; point++) {
+      hills[point] = 0.75 * hills[point] + 0.25 * folds[point];
+    }
+    return hills;
   },
   whoops(grid, seed) {
     const noise = noiseOver(grid, NAT_FAMILY.whoops, seed + 5);
-    return (point) => noise[point] * noise[point] * 2 - 0.5;
+    for (let point = 0; point < noise.length; point++) {
+      noise[point] = noise[point] * noise[point] * 2 - 0.5;
+    }
+    return noise;
   },
 };
 const FAMILIES = Object.keys(SHAPES) as Family[];
+
+/**
+ * Adds a family's heights to a grid's.
+ * @param heights the heights so far, m a point
+ * @param shape the family's shape a point
+ * @param most how much of it each cell of the ground has, m
+ * @param cols where the grid's columns lie among the cells
+ * @param rows where its rows do
+ */
+function addFamily(heights: Float64Array, shape: Float64Array, most: Float64Array, cols: Lines,
+  rows: Lines): void {
+  const side = cols.cell.length;
+  for (let row = 0; row < side; row++) {
+    const above = (rows.cell[row] - rows.first) * cols.count - cols.first;
+    const blendY = rows.share[row];
+    for (let col = 0; col < side; col++) {
+      const first = above + cols.cell[col], below = first + cols.count, blendX = cols.share[col];
+      const amp = (most[first] * (1 - blendX) + most[first + 1] * blendX) * (1 - blendY)
+        + (most[below] * (1 - blendX) + most[below + 1] * blendX) * blendY;
+      if (amp) heights[row * side + col] += amp * shape[row * side + col];
+    }
+  }
+}
 
 /**
  * The natural ground's height at every point of a grid.
@@ -101,16 +130,8 @@ export function naturalHeights(grid: PointGrid, baseAt: GroundIdAt): Float64Arra
   const heights = new Float64Array(side * side);
   for (const family of FAMILIES) {
     if (!cells.some((cell) => cell[family])) continue;
-    const shape = SHAPES[family](grid, seed);
-    for (let point = 0; point < heights.length; point++) {
-      const row = Math.floor(point / side), col = point % side;
-      const first = (rows.cell[row] - rows.first) * cols.count + cols.cell[col] - cols.first;
-      const below = first + cols.count, blendX = cols.share[col], blendY = rows.share[row];
-      const amp = (cells[first][family] * (1 - blendX) + cells[first + 1][family] * blendX)
-        * (1 - blendY)
-        + (cells[below][family] * (1 - blendX) + cells[below + 1][family] * blendX) * blendY;
-      if (amp) heights[point] += amp * shape(point);
-    }
+    addFamily(heights, SHAPES[family](grid, seed), Float64Array.from(cells,
+      (cell) => cell[family]), cols, rows);
   }
   return heights;
 }

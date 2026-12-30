@@ -146,6 +146,11 @@ export function shadeLevels(heights: Float32Array, cells: number, cell: number,
   return { levels, any };
 }
 
+// a table of tanh over -TANH_MOST..TANH_MOST, so many steps to 1, and how near a step's edge (in
+// steps of light) its error could matter
+const TANH_MOST = 4, TANH_STEPS = 256, STEP_DOUBT = 1e-4;
+const TANH = Float64Array.from({ length: 2 * TANH_MOST * TANH_STEPS + 2 },
+  (none, index) => Math.tanh(index / TANH_STEPS - TANH_MOST));
 // the steps of light, and of shadow
 export const SHADE_BANDS = SHADE.bands;
 
@@ -156,10 +161,24 @@ export const SHADE_BANDS = SHADE.bands;
  * @param side their side
  * @returns -SHADE_BANDS (shadow) .. SHADE_BANDS (light)
  */
-export const cellBand = (heights: Float32Array, centre: number, side: number): number =>
-  Math.round(cellShade((heights[centre + 1] - heights[centre - 1]) / (2 * SHADE_CELL_M),
-    (heights[centre + side] - heights[centre - side]) / (2 * SHADE_CELL_M), heights[centre])
-    * SHADE.bands);
+export function cellBand(heights: Float32Array, centre: number, side: number): number {
+  const slopeX = (heights[centre + 1] - heights[centre - 1]) / (2 * SHADE_CELL_M);
+  const slopeY = (heights[centre + side] - heights[centre - side]) / (2 * SHADE_CELL_M);
+  const raw = (-slopeX * LIGHT[0] - slopeY * LIGHT[1]) * SHADE.gain;
+  const height = heights[centre] / SHADE.hRef;
+  // (the height's share from a table, unless that is too near a step to tell which side it is)
+  if (height > -TANH_MOST && height < TANH_MOST) {
+    const place = (height + TANH_MOST) * TANH_STEPS, index = Math.floor(place);
+    const rest = TANH[index] + (TANH[index + 1] - TANH[index]) * (place - index);
+    const lit = Math.sqrt(Math.abs(raw)) * SHADE.slopeK;
+    const steps = ((raw < 0 ? -lit : lit) + rest * SHADE.hGain) * SHADE.bands;
+    const band = Math.round(steps);
+    if (Math.abs(Math.abs(steps - band) - 0.5) > STEP_DOUBT) {
+      return Math.max(-SHADE.bands, Math.min(SHADE.bands, band));
+    }
+  }
+  return Math.round(cellShade(slopeX, slopeY, heights[centre]) * SHADE.bands);
+}
 
 /**
  * A step's colour as the GPU's shade grid keeps it (off the lab's near-white floor).

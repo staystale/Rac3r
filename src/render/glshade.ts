@@ -100,8 +100,8 @@ function buildGridTexture(webgl: WebGL2RenderingContext) {
   return tex;
 }
 
-/** a number modulo a count, never negative */
-const wrapIndex = (index: number, count: number) => ((index % count) + count) % count;
+/** a number modulo a count (a power of 2), never negative */
+const wrapIndex = (index: number, count: number) => index & (count - 1);
 
 /** the key of a chunk (chunk indices stay far inside +-500000) */
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;

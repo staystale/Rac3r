@@ -299,8 +299,8 @@ interface FieldGrid {
 /** Whether a set of levels covers anything at all. */
 const levelsShow = (levels: Levels) => levels.water + levels.snow + levels.ice + levels.packed > 0;
 
-/** a number modulo a count, never negative */
-const wrapIndex = (index: number, count: number) => ((index % count) + count) % count;
+/** a number modulo a count (a power of 2), never negative */
+const wrapIndex = (index: number, count: number) => index & (count - 1);
 
 /** the key of a chunk (chunk indices stay far inside +-500000) */
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
