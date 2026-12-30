@@ -22,6 +22,8 @@ import { firstFree, lapStepBack } from '../src/game/resetspot.ts';
 import { clearOfUnder } from '../src/world/trackunder.ts';
 import { tyreGrip } from '../src/vehicle.ts';
 import { RESET_BACK, RESET_ANG } from '../src/game/session.ts';   // DMG=1: damage on, as main.ts
+// TRACKC=2: the track (and the air) at that many degrees C when the cars are made, so their tyres start there
+if (process.env.TRACKC) { const { WEATHER } = await import('../src/world/weather.ts'); WEATHER.trackC = +process.env.TRACKC; WEATHER.tempC = +process.env.TRACKC; }
 const DMG = !!process.env.DMG;
 // RANKMIX=0,0.85,1.85: driver i rides the career ramp's dials at that place on the climb (story/careerramp.ts), cycled
 const RANKMIX = process.env.RANKMIX ? process.env.RANKMIX.split(',').map(Number) : null;
@@ -42,7 +44,7 @@ const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
   return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: N }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
 const { createAIDriver } = await import(process.env.AINEXT ? '../src/ai/circuit.next.js' : '../src/ai/circuit.ts'), { aiTraits } = await import('../src/ai/traits.ts');   // AINEXT=1: test a patch before it goes live
-for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0', 'LB_OLDDROP']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
+for (const k of ['SB', 'SG', 'CP_SCALE', 'QPACE', 'LB_CAP', 'LB_KEEP', 'LB_MODE', 'LB_BLEND0', 'LB_OLDDROP', 'OC_PARTS']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
 const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
@@ -144,7 +146,17 @@ function traceOff(f, q, now) {
   const near = row.some((r) => r.ahead < 12);
   const lineMax = row.length ? Math.max(...row.map((r) => r.line ?? 0)) : 0;
   const cause = touchAgo < 1.5 || hitAgo < 1.5 ? 'touched' : near || Math.abs(st.dodge) > 0.3 || st.atk || st.cover ? 'avoiding' : lineMax > 3 ? 'offline' : tooFast > 1 ? 'toofast' : 'other';
-  console.log('TRACE OFF ' + JSON.stringify({ car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), full: TRACE_FULL ? ring : undefined, v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
+  // squeezed: a car within 4 m beside me on BOTH sides (alongside, 6 m along); accident: a car ahead within 40 m that is nearly stopped or sliding across its way
+  const cosH = Math.cos(c.heading), sinH = Math.sin(c.heading);
+  let left = false, right = false, accident = false;
+  for (const o of field) {
+    if (o === f) continue; const dx = o.car.x - c.x, dy = o.car.y - c.y, fwd = dx * cosH + dy * sinH, across = -dx * sinH + dy * cosH;
+    if (Math.abs(fwd) < 6 && Math.abs(across) < 4) { if (across > 0) left = true; else right = true; }
+    const ov = Math.hypot(o.car.vx, o.car.vy);
+    if (fwd > 0 && fwd < 40 && Math.abs(across) < 8) { let slide = Math.atan2(o.car.vy, o.car.vx) - o.car.heading; slide = Math.abs(Math.atan2(Math.sin(slide), Math.cos(slide))); if ((ov < 3 && now > 3) || (ov > 4 && slide > 1)) accident = true; }
+  }
+  const squeezed = left && right;
+  console.log('TRACE OFF ' + JSON.stringify({ squeezed, accident, car: c.spec.id, point: POINTS ? +POINTS[field.indexOf(f)].toFixed(2) : null, skill: +f.drv.traits.skill.toFixed(2), t: +now.toFixed(2), prog: +(f.prog ?? 0).toFixed(0), cause, touchAgo, hitAgo, hitWith: f.lastHitWith, hitV: f.lastHitV, tooFast: +tooFast.toFixed(1), lineMax: +lineMax.toFixed(1), full: TRACE_FULL ? ring : undefined, v: last.v, vPlan: last.vPlan, vT: last.vT, grip: last.grip, planGrip: c.spec.planGrip ?? 1, gripLat: c.mods.gripLat, susp: c.levelsUsed?.suspension, back: +(st.fcBack || 0).toFixed(2), aware: +(st.fcAware || 0).toFixed(2), dodge: +st.dodge.toFixed(1), atk: !!st.atk, follow: !!st.follow, row }));
 }
 /** ROLLS=1: the car's step as the game's (game/ai.ts stepAIPhysics): a roll, the two-wheel state, the trip check. */
 function stepWithRolls(f, now) {
@@ -208,7 +220,7 @@ while (t < 200 + LAPS * 120) {
       if (!isFinite(q.dist)) { /* hold */ } else if (f.prog == null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
       else { let dq = q.trackDist - f.lastQ; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(f.prog / total); f.prog += dq; if (Math.floor(f.prog / total) > b && f.prog > 0) { if (b >= 0) f.laps.push(t - f.tl); f.tl = t; } }
       if (isFinite(q.dist)) f.lastQ = q.trackDist;
-      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < 40) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
+      if (q.dist > sub.width / 2 + 0.5) { if (process.env.OFFLOG && !f.wasOff) { const s = f.drv.state; console.log(`OFF #${f.car.spec.id.split("#")[1]} t ${t.toFixed(1)} d ${q.trackDist.toFixed(0)} v ${Math.hypot(c.vx, c.vy).toFixed(1)} vT ${s.vT.toFixed(1)} atk ${!!s.atk} cov ${!!s.cover} mist ${s.mist ? s.mist.kind : "-"} follow ${s.follow} dodge ${s.dodge.toFixed(1)}`); } if (TRACE && !f.wasOff && t < (+process.env.TRACE_T || 40)) traceOff(f, q, t); if (!f.wasOff) f.troubleT = t; f.wasOff = true; f.off += PHYSICS_STEP_SECONDS; } else f.wasOff = false;
       if (q.dist > sub.width / 2 + INC_OFF) { if (!f.wellOff) { f.wellOff = true; inc.off++; evt('off', f); OPEN?.note(field.indexOf(f), 'off'); f.inc = (f.inc || 0) + 1; } } else if (q.dist < sub.width / 2) f.wellOff = false;
     }
   }

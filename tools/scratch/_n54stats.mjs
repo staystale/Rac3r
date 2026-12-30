@@ -17,11 +17,12 @@ const metric = (race, key) => {
   if (key.startsWith('rank:')) { const t = race.cars.filter((car) => car.rank === key.slice(5) && car.time !== null).map((car) => car.time); return t.length ? mean(t) / 2 : NaN; }
   if (key.startsWith('pk:')) return race.passKinds ? race.passKinds[key.slice(3)] : NaN;
   if (key.startsWith('evt:')) return race.evt ? race.evt[key.slice(4)] : NaN;
+  if (key === 'leave1' || key === 'leave3' || key === 't3' || key === 'sd3' || key === 'range3') return race[key] ?? NaN;
   if (key === 'side') return race.sideMin ?? NaN;
   if (key === 'crashes') return race.hit + race.spin + race.reset;
   return race[key];
 };
-const KEYS = [['openLeave', 'off road to corner 2 exit'], ['wholeOff', 'off road, whole race'], ['crashes', 'crashes (hit+spin+put-back)'], ['hit', '  big hits'], ['spin', '  spins'], ['reset', '  put-backs'],
+const KEYS = [['leave1', 'off road to corner 1 exit'], ['leave3', 'off road to corner 3 exit'], ['t3', 'time to corner 3 exit, s (mean car)'], ['sd3', 'spread at corner 3 exit, sd s'], ['range3', 'first to last at corner 3 exit, s'], ['openLeave', 'off road to corner 2 exit'], ['wholeOff', 'off road, whole race'], ['crashes', 'crashes (hit+spin+put-back)'], ['hit', '  big hits'], ['spin', '  spins'], ['reset', '  put-backs'],
   ['evt:justBack', 'incidents just back from the quick line'], ['evt:onQuick', 'incidents on the quick line'], ['evt:total', 'incidents (all kinds)'], ['side', 'room kept beside cars, m (mean of the field min)'], ['passes', 'overtakes held'], ['pk:clean', '  clean passes'], ['pk:free', '  places a car lost after its own trouble'], ['pk:regain', '  places won back after own trouble'], ['touches', 'touches'], ['field', 'lap s, field mean'], ['first5', 'lap s, first five'],
   ...['EXPERT', 'VETERAN', 'PRO'].map((rank) => ['rank:' + rank, 'lap s, ' + rank])];
 const tracks = process.env.POOL ? ['ALL'] : [...new Set(races.map((race) => race.track))].filter((name) => !only || name === only);
