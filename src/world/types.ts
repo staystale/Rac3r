@@ -556,8 +556,7 @@ export interface Level {
   crossings?: Crossing[];   // its drivable bridges and tunnels (world/crossings.ts)
   paint: Paint[];
   boards: Board[];
-  /** ground the sponsor hoardings keep off (world/dressgrid.ts); nothing physical stands there */
-  dressKeepOut?: { x: number; y: number; w: number; h: number }[];
+  dressKeepOut?: { x: number; y: number; w: number; h: number }[]; // no hoardings (dressgrid)
   cones: Cone[];
   spawn: Spawn;
   zones: Zone[];
