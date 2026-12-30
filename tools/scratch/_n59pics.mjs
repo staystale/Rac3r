@@ -132,6 +132,9 @@ async function openCard() {
   await page.waitForTimeout(1500);
   await tap(/^EVENTS/);
   if (CARD === 'challenge') {
+    console.log('CHALLENGE ROWS', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll(
+      '#menu button')].filter((each) => /CHALLENGE/i.test(each.innerText)).map((each) => each.innerText
+      .replace(/\s+/g, ' ').slice(0, 70)))));
     await tap(/CHALLENGE/);
   } else if (CARD === 'street') {
     await tap(/STREET RACES/);
