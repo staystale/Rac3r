@@ -88,7 +88,12 @@ for (const id of IDS) {
           + ',' + (thing.prop.y ?? '-'));
       }
       if (hits(box, rig)) crowd++;
-      for (let j = i + 1; j < boxes.length; j++) if (boxes[j] && hits(box, boxes[j])) crowd++;
+      for (let j = i + 1; j < boxes.length; j++) {
+        if (!boxes[j] || !hits(box, boxes[j])) continue;
+        crowd++;
+        if (crowdNames.length < 6) crowdNames.push('car@' + spots[i].x.toFixed(1) + ','
+          + spots[i].y.toFixed(1) + '/car@' + spots[j].x.toFixed(1) + ',' + spots[j].y.toFixed(1));
+      }
     });
   }
   let lorryDraws = 0;

@@ -67,7 +67,7 @@ import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, frameRack, focusCar,
 import { parkHomeCars, homeCarsOnScreen, homeCarCorners } from './game/hubcars.ts';
 import { homeLevelId, isHomeLevel } from './story/homes.ts';
 import { warmTransit } from './game/transit.ts';
-import { pickStack } from './game/hubrack.ts';
+import { pickStack, stacksOut } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { bootStage, endBootBar } from './game/bootbar.ts';
@@ -349,7 +349,7 @@ shared.menu = shared.MENU
       zoomOut: zoomBack, focusCar,
       frameRack: (sets, area) => frameRack(sets, area,
         homeCarCorners().flatMap((corners) => corners ?? [])),
-      pickStack, leave: () => enterMenu(true), flyOut,
+      pickStack, stacksOut, leave: () => enterMenu(true), flyOut,
       flyIn, flySlow: FLY_SLOW,
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle, park: parkHomeCars,
       carsOnScreen: homeCarsOnScreen,

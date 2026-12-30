@@ -745,6 +745,16 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       paintCarPicture(carsCtx, car, picture, enlarge);
       return picture;
     },
+    /**
+     * Frees a car's own picture (its pixels are kept elsewhere, as in the parked cars' layer).
+     * @param car the car
+     */
+    releaseCarPicture(car: RenderCar): void {
+      const picture = pictures.get(car);
+      if (!picture) return;
+      picture.canvas.width = picture.canvas.height = 0;
+      pictures.delete(car);
+    },
     pixelCarWithWheels: (spec: RenderCarSpec, hurt?: RenderCar) =>
       pixelCarWithWheels(carsCtx, spec, hurt),
     // the car from a flank, for the garage's preview (render/carsideview.ts)

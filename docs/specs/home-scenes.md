@@ -77,6 +77,33 @@ for that. The lake in the grounds is a scenery-water cover. Checks: tools/carstl
 runs tools/scratch/_carstlefield.mjs (19 AI, 3 laps); picture tools _carstlemoatshots,
 _carstlebeside, _carstleowner.
 
+GARAGES AND THE CARSTLE'S 250 (?homegarage, 12-30, off by default; stages 1 and 2): at the detached,
+mansion and Carstle a garage stands beside the parked cars: a pitched roof in that home's own palette
+(house prop, tile / stone) with doors facing the cars (Prop.doors, render/props/homeroofs.ts
+drawGarageDoors: a door row on the front edge and a tyre on the roof), a short apron of the home's
+own ground. HomeScene.garage is its footprint (the tap and the flicker). The outside tyre yards,
+cages and stacks of these three homes are gone: the stacks stand only while a tyre screen is up
+(game/hubrack.ts), at the same rack places (nothing about the rack, its limit or its sets changes).
+A tap on the garage (menu/homecartaps.ts addGarageTap, cut back from the car and house taps) flickers
+white and opens the same TYRE RACK; only at your own home (isOwnHome). The first time you own such a
+home, a card YOUR GARAGE / TAP IT FOR YOUR TYRES (story/guides.ts, kept in save.cards.guides, shown by
+menu/owncards.ts; a save without the field is told once). The Carstle holds 250 (Home.cars): the
+gravel first, then Yard.overflow (story/yardpark.ts): fields of looser, wonkier rows (carstle.ts
+fieldYards: west of the apron clear of the moat's bank, the strip north of it, the lawn east of the
+moat), all clear of the three tracks and their run-off. The mansion's ring drive is wider and a
+little larger (13.5 m, 7.2 m wide) for long vehicles. Checks: tools/homecheck.mjs,
+tools/scratch/_n58fill.mjs (cars placed), _n58exit.mjs (every car can leave), _n58ring.mjs (the
+ring against long vehicles), _n58shots.mjs, _n58perf.mjs.
+THE PARKED CARS IN ONE PICTURE (same switch, every home; render/parkedbake.ts): the cars standing at
+your home (ai/trafficParked.ts isHome, asleep) are painted once onto a screen-sized layer with the live
+car's own call (render/screen.ts drawSharpCar) and blitted once a frame; 2 ms of baking a frame, after
+the view has stood still 8 frames; a car that moves, wakes or changes (read in full, 16 a frame) leaves
+the layer in its frame (its 128 px tiles are painted again from the cars left) and is drawn live; any
+change of view or light drops the layer to live drawing. Their own pictures are freed as baked and
+game/hubcars.ts paints the models' pictures a few a frame ahead (warmPictures). The sets stand out
+when the garage is tapped, before the camera moves, and go back in once it is back (game/hubrack.ts
+stacksOut, game/hubscene.ts zoomBack). Tools: _n58bake.mjs (layer against live), _n58perf.mjs BOTH=1.
+
 # HOME SCENES - the PLAN as first written (the numbers below are proposals; the code wins)
 
 Worker GHS, branch worker/homescenes, step 1 of N: read and propose. src/ is untouched. Sources:

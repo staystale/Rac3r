@@ -49,6 +49,8 @@
 
 **NIGHT 12-29/30 (owner asleep; wants BOTH links in the morning):** normal = short address (newfull20: ?report=1&flyhand=1&ownlimits=1&classfit=1) + &homesounds=1 (approved "put them in"), full checks first; ?homepass merged, OFF till his yes to the flat's moved view (picture sent) and the semi's parked neighbour is proven. AI = after the 30-seed races (off / line / gap / both). Fields look: last polish, pictures for the morning. QUESTIONS WAITING: castle gravel; simple tyre menu; flat view; Corolla GR to 1.5-1.6 L Sport; highway fix if it has side effects.
 
+**GARAGES + CASTLE 250 (n58, ?homegarage, off; branch worker/n58-garages): stages 1 and 2 built, pictures to the foreman first, not on a link. Garage at the detached, mansion, castle with a tap to the tyre rack, outside yards gone, one-time YOUR GARAGE card (story/guides.ts, data-driven), castle 250 cars (gravel then field), mansion ring wider. Stage 3 (race from the hub) is not in it. MEASURED (PC, software render, 3 rounds): castle hub frame 15.8 ms with 1 car, 27.3 / 30.7 / 45.3 ms with 100 / 120 / 250 different cars (about 0.12 ms a car; the hub redraws every parked car every frame): 250 is 1.7 x the mansion-sized 100; PROPOSAL before anything big: draw the standing cars into the ground picture and redraw only the car at home. Switch off: worldhash SAME (5028b368), simhash SAME (0c74fb68), a pixel compare of detached, mansion and castle within the run-to-run noise.**
+
 **Done, waiting for the next normal link**
 - Flat: garage view moved right, the tyre rack in view (picture still to look at)
 - Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)

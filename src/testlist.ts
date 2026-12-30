@@ -14,6 +14,9 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'homegarage', added: '2026-12-30', name: 'Garages, castle 250 (?homegarage=1)',
+    where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
+    try: 'Tap the garage: tyre rack.', wrong: 'Pop-in, a car drawn twice, a hitch.' },
   { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
     where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in '
       + 'changing weather (snow, ice, rain)',

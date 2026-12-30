@@ -81,6 +81,8 @@ export interface HubApi {
   frameRack: (sets: number, area: { x: number; y: number; w: number; h: number }) => void;
   focusCar: () => void;
   pickStack: (index: number | null) => void;
+  // ?homegarage: the sets stand out (true, at the garage tap) or go back in
+  stacksOut: (isOut: boolean) => void;
   snapClose: () => boolean;   // the view jumps close in on it (zoomOut eases it back)
   screenAt: (worldX: number, worldY: number) => { x: number; y: number };
   // ?homecars: stands your cars outside the home (the one at home, by its index, in its place)
