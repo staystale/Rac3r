@@ -3,7 +3,8 @@
 // lawn, a garage at its side, a trampoline, a greenhouse and a washing line in the back garden,
 // the neighbours' semis along the road. The cul-de-sac's turning head is a ring road round a paved
 // island where the cars park in rows; the tyre rack stands in a fenced side garden; the lorry
-// pulls in on a hardstanding by the next house. Metres, y down.
+// pulls in on a hardstanding by the next house. ?homestreets: the road in from the east with its
+// turning circle out of view, visitors in and out. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
 import { FIX } from '../../../core/fixes.ts';
 import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
@@ -28,7 +29,7 @@ const STAND = { noseX: 33, y: -24.2 };
 // ?homestreets: the way in is the exit road east from the ring (y 0), with a pavement each side;
 // its turning circle lies out of view (x, radius, m), where a visitor turns about
 const WAY_IN = { turnX: 74, turnR: 8, paveFrom: 28.8, paveTo: 64, paveM: 1.6 };
-// the visitor's whole visit, the places it goes between (Learners.visit), and the s it is away
+// the places a visitor goes between (Learners.visit); s it stays out of view between visits
 const VISIT = { awayAt: [WAY_IN.turnX, -WAY_IN.turnR] as [number, number],
   roundAt: [LOOP.x0, 0] as [number, number] };
 const VISIT_GAP_S: [number, number] = [45, 75];

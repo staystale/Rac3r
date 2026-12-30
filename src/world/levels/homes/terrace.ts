@@ -5,7 +5,9 @@
 // pavement and the street's north edge, two deep, nearest the door first and spreading to both
 // sides; the tyre stacks behind the front wall either side of your path. The street keeps one
 // lane for the passing traffic. Long thin back yards, a back lane and the next terrace behind;
-// a lorry lay-by on the green across the street. Metres, y down.
+// a lorry lay-by on the green across the street. ?homestreets: the row stands back, the front
+// gardens hold both rows of cars and the stacks, and the street and pavement are clear. Metres,
+// y down.
 import { SURFACES } from '../../surfaces.ts';
 import { edgeSpots, treesAt, lampAt, lorryBayAt, lorryPaint, roundedLoop }
   from './parts.ts';
