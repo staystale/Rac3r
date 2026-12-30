@@ -102,22 +102,31 @@ export function createAIDriver(level: Level, plainTraits = aiTraits(4, 0, 1)) {
   const steer = (car: AiCar) => steerNow(drv, car);
   // (its planned stop lap, drawn at the grid - ai/driverPits.ts plannedStopLap)
   const stopLap = (laps: number) => plannedStopLap(drv, laps);
-  // (the steering the hands hold between thinks, for a tool that puts a recorded driver back)
-  const hold = {
+  return reacting({ drive, state: state, total: line.total, traits, relocate, stopLap }, traits,
+    steer, rnd, holdAccess(state, quick));
+}
+export type AIDriver = ReturnType<typeof createAIDriver>;
+
+/**
+ * Reads and sets the steering a driver's hands hold between its thinks (for a tool that puts a
+ * recorded driver back).
+ * @param state the driver's state
+ * @param quick its quick line, if it has one
+ * @returns the access
+ */
+function holdAccess(state: CircuitState, quick: RacingLine | null): HoldAccess {
+  return {
     snap: () => {
       const kept = state.steerHold;
       return kept ? { nearIdx: kept.nearIdx, latT: kept.latT, lineOff: kept.lineOff,
         crossMax: kept.crossMax, onQuick: kept.path !== state.path } : null;
     },
-    put: (kept: HeldSteer | null) => {
+    put: (kept) => {
       state.steerHold = kept && { path: kept.onQuick ? quick! : state.path, nearIdx: kept.nearIdx,
         latT: kept.latT, lineOff: kept.lineOff, crossMax: kept.crossMax };
     },
   };
-  return reacting({ drive, state: state, total: line.total, traits, relocate, stopLap }, traits,
-    steer, rnd, hold);
 }
-export type AIDriver = ReturnType<typeof createAIDriver>;
 
 /** The steering a driver's hands hold between its thinks, as a tool records it. */
 interface HeldSteer {
