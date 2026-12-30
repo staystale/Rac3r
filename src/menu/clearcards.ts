@@ -475,7 +475,12 @@ function addAdviceFacts(box: HTMLElement, advice: Advice): void {
     ['OVER LIMIT', advice.over.parts.join(' · '), MENU_COL.bad],
     ['CAN UPGRADE', advice.room.parts.join(' · '), MENU_COL.gold]];
   for (const [name, words, colour] of rows) {
-    if (words) addFact(box, name, words).style.color = colour;
+    if (!words) continue;
+    const value = addFact(box, name, words);
+    value.style.color = colour;
+    // (the label stays on one line; a part's name and figure never part)
+    (value.previousElementSibling as HTMLElement).style.whiteSpace = 'nowrap';
+    value.textContent = words.replace(/ (?=[+-]\d)/g, '\u00a0');
   }
 }
 
