@@ -69,6 +69,19 @@ async function limoShots(page, tag) {
   }
 }
 
+/** After the rack screen: BACK, then every 120 ms the sets standing and where the camera is, until it rests. */
+async function backShots(page) {
+  await page.locator('#menu button', { hasText: /BACK/ }).first().click();
+  const log = [];
+  for (let step = 0; step < 40; step++) {
+    log.push(await page.evaluate(() => [window.__game.cones.list.filter((obj) => obj.rack !== undefined)
+      .length, Math.round(window.__game.renderer.cam.x * 10) / 10, Math.round(window.__game.renderer.cam.y
+      * 10) / 10]));
+    await page.waitForTimeout(120);
+  }
+  console.log('BACK: [sets standing, camera x, camera y] every 120 ms', JSON.stringify(log));
+}
+
 /** MODE film: the pictures the page itself shows, one after another, from the garage tap on (a screencast). */
 async function filmOpening(page, tag, report) {
   const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
@@ -188,6 +201,7 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
         null, { timeout: 60000 }).catch(() => console.log('the rack did not open in 60 s'));
       await page.waitForTimeout(2500);
       await page.screenshot({ path: `${tag}-rackscreen.png` });
+      if (process.env.BACK) await backShots(page);
       console.log('tapped the garage; screen text:',
         (await page.evaluate(() => document.querySelector('#menu').innerText)).slice(0, 80)
           .replace(/\n/g, ' | '));
