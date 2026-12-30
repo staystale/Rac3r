@@ -31,7 +31,7 @@ export interface BottomCalls {
   act: () => void;
   extra: () => void;
   back: () => void;
-  // (the simple screen's: FILTER and MORE INFO open their sheets, the warmer's own page, repaint)
+  // (the simple screen's: FILTER opens its sheet, the warmer's own page, repaint)
   filter: () => void;
   warmer: () => void;
   repaint: () => void;

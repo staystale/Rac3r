@@ -30,6 +30,8 @@ const SIMPLE_CSS = `
   margin-top: 4px; }
 #menu .tpn.sx .bar .l, #menu .tpn.sx .bar .v { font-size: 16px; white-space: nowrap; }
 #menu .tpn.sx .bar .v i { font-style: normal; font-size: 14px; }
+#menu .tpn.sx .bar .v.up { color: #4fd8ff; }
+#menu .tpn.sx .bar .v.dn { color: #ff6a5a; }
 #menu .tpn.sx .key { display: flex; align-items: center; gap: 6px; margin-top: 4px;
   font-size: 14px; line-height: 1; }
 #menu .tpn.sx .key b { width: 3px; height: 11px; background: #f6eee6; }
