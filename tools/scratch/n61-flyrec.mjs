@@ -91,7 +91,8 @@ function prepare([store, levelId, clockS, seed, asSnow]) {
         window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
           covered: stats.isCovered, up: stats.handUp, ppm: stats.ppm, lead: stats.handOffsetPx,
           ...drawn, waits: stats.waits,
-          slowed: stats.slowed, way: stats.way, veil: stats.veil, work,
+          slowed: stats.slowed, way: stats.way, veil: stats.veil, work, sheetMs: stats.sheetMs,
+          landMs: stats.landMs, stripMs: stats.stripMs,
           dark: game.daylight.darkness, rain: game.weather.rain, snow: game.weather.snow,
           wet: game.weather.wetness, lying: game.coverField.snow, water: game.coverField.water,
           level: game.level.id });
