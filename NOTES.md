@@ -1516,7 +1516,7 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
 
 - THE LAPTOP (6 GB): builds, verify, photos, propcheck, barriercheck, venueaudit, crestcheck,
   thumbnails; it runs short of memory (check free memory before a browser run; under 900 MB stop).
-- THE SECOND PC (8 GB, `billj@192.168.1.13`, key login, cmd; the game in
+- THE SECOND PC (8 GB, `the gaming PC`, key login, cmd; the game in
   `C:Usersilljworkac3r-proofepo`, commits sent as a git bundle): the heavy checks -
   worldhash, AI fields, lapdriver, framecheck. Its Edge runs in the services session with no GPU:
   its frames are slow to show (Knobhill no AI, x4: frame median 66.6 ms with work 25.9).

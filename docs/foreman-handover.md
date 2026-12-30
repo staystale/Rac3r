@@ -901,9 +901,9 @@ and name; batch 7 standard?; the lag and the sound return to retest after G2's f
 - A session cut off mid-task: read the tail of the newest large transcript in
   `~/.claude/projects/C--Users-Admin/`, then `gh run list`, the lock, and `git status` here.
 - gh: `C:/Users/Admin/tools/gh/bin/gh.exe -R staystale/Rac3r`.
-- **Second test PC** (owner 11-14 OK; on only when the owner turns it on): `ssh billj@192.168.1.13`
+- **Second test PC** (owner 11-14 OK; on only when the owner turns it on): `ssh the gaming PC`
   (key, cmd shell). It has 8 GB, Node 24, Git and Edge. The game is cloned from a git bundle at
-  `C:\Users\billj\work\rac3r-proof\repo`, with `npm ci` done. Touch nothing else there. Use it for
+  `C:\Users\<user>\work\rac3r-proof\repo`, with `npm ci` done. Touch nothing else there. Use it for
   jobs SPLIT from the worker's list, never copies of them (owner: "don't double do work").
 
 ## itch.io push (owner says when)
