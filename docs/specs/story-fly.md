@@ -135,7 +135,7 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - WORK UNDER THE FIELDS (`readyLand`, game/racewarm.ts): the landing's tiles, the walls' reach field
   and the race drivers' speed plans are made while the fields cover the screen; the fields stay till
   they are. These calls only fill caches: no step, no dice, no time, so the race is the same one.
-- THE CLIMB'S OWN HAND-OVER (`climbVeil`): the denser sheet comes up over the live tiles from the
+- THE CLIMB'S OWN HAND-OVER (`climbVeil`): the first sheet comes up over the live tiles from the
   climb's start to the zoom the sheets take over at (0.2 s), as the landing's veil goes the other way.
 - GROUND SHEETS: once all that is needed is painted, the sheets on to the landing are painted too,
   still under the fields (up to 11 kept); over the level come to a sheet grows 40 rows at a time,

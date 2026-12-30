@@ -357,10 +357,10 @@ function stepClimb(one: Trip, dt: number): void {
   one.metres += plan.cruise * speedShare(share) / plan.slow * (dt / 1000) / (plan.basePpm() * zoom);
   const left = 1 - easeFly(share);
   const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
-    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres },
-  FIX.flyworld ? Math.max(SHEETS_FROM_ZOOM, plan.zoomNow() * VEIL_TOP_SHARE) : SHEETS_FROM_ZOOM);
+    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
   if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
-  const sheet = one.path.ground(look), veil = climbVeil(one, share, zoom);
+  const veil = climbVeil(one, share, zoom);
+  const sheet = veil > 0 && one.path.isWhole(0) ? one.path.paint(0) : one.path.ground(look);
   shared.renderer.flyView.stats.veil = veil;
   shared.renderer.flyView.hold({ ...from, zoom }, sheet,
     { shareX: left, shareY: left, south: -plan.way * one.metres }, veil);
