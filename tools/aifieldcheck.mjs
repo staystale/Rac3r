@@ -181,6 +181,13 @@ function stepWithRolls(f, now) {
   }
 }
 // EPOCHEVERY=s: the ground's grip step (weather epoch) moved every s seconds, as a changing weather does (the AI plans again)
+// SPEEDLOG=1: build time (process start to the loop), loop time, steps; CPUPROF=file.cpuprofile / HEAPPROF=file.heapprofile: the loop only (not the level's building)
+const SPEED = process.env.SPEEDLOG || process.env.CPUPROF || process.env.HEAPPROF ? { build: performance.now() } : null;
+const inspSession = process.env.CPUPROF || process.env.HEAPPROF ? new (await import('node:inspector')).Session() : null;
+if (inspSession) { inspSession.connect(); const post = (m, p) => new Promise((ok) => inspSession.post(m, p, ok));
+  if (process.env.CPUPROF) { await post('Profiler.enable'); await post('Profiler.setSamplingInterval', { interval: 250 }); await post('Profiler.start'); }
+  if (process.env.HEAPPROF) { await post('HeapProfiler.enable'); await post('HeapProfiler.startSampling', { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); } }
+if (SPEED) SPEED.loop0 = performance.now();
 const wxm = process.env.EPOCHEVERY ? await import("../src/world/weather.ts") : null; let lastEp = 0; while (t < 200 + LAPS * 120) { if (wxm && t > 5 && t - lastEp >= +process.env.EPOCHEVERY) { lastEp = t; wxm.WEATHER.epoch++; }
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
@@ -288,4 +295,15 @@ if (THINKLOG) {
   const steps = new Map(); for (const [at, , took] of THINKLOG) steps.set(at, (steps.get(at) || 0) + took);
   const sums = [...steps.values()].sort((x, y) => x - y);
   console.log(`THINKSTEP median ${sums[sums.length >> 1].toFixed(2)} ms, p99 ${sums[Math.floor(sums.length * 0.99)].toFixed(2)} ms, max ${sums[sums.length - 1].toFixed(2)} ms (all cars in one step)`);
+}
+
+if (SPEED) {
+  const loopMs = performance.now() - SPEED.loop0, steps = Math.round(t / PHYSICS_STEP_SECONDS);
+  console.log(`SPEED build ${SPEED.build.toFixed(0)} ms | loop ${loopMs.toFixed(0)} ms | ${steps} steps | ${(loopMs / steps).toFixed(3)} ms a step | ${(loopMs / steps / N * 1000).toFixed(1)} us a car-step | in the loop: drive() ${driveMs.toFixed(0)} ms`);
+}
+if (inspSession) {
+  const post = (m, p) => new Promise((ok) => inspSession.post(m, p, (err, res) => ok(res)));
+  const { writeFileSync } = await import('node:fs');
+  if (process.env.CPUPROF) writeFileSync(process.env.CPUPROF, JSON.stringify((await post('Profiler.stop')).profile));
+  if (process.env.HEAPPROF) writeFileSync(process.env.HEAPPROF, JSON.stringify((await post('HeapProfiler.stopSampling')).profile));
 }
