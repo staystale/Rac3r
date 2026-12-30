@@ -1,7 +1,6 @@
 // menu/carflick.ts - CHOOSE YOUR CAR IN PLACE (?carflick; owner 12-30: "buttons to side scroll it,
 // so it doesn't obstruct the screen"): on a pre-race card the car box steps through your cars
-// with a left and a right button in the garage's CAR row style (or a swipe sideways over the
-// box), the cars that fit first, the others after, wrapping round. The card is drawn again for the
+// with a left and a right button in the garage's CAR row style, the cars that fit first, the others after, wrapping round. The card is drawn again for the
 // car shown, but that car is only SHOWN: it becomes the car at home when you START with it, or
 // leave the card on it while it fits (settle). No scene change, no save write while stepping.
 import { FIX } from '../core/fixes.ts';
@@ -86,12 +85,8 @@ export function flickOf(menu: Menu, save: StorySave, car: OwnedCar,
     } };
 }
 
-// a swipe sideways is at least this many px, and clearly more across than up or down
-const SWIPE_PX = 40, SWIPE_RATIO = 1.5;
-
 /**
- * The car box's row: CAR ◀ 3 / 12 ▶ in the garage's own step row, and a swipe over the box does
- * the same (the pane's own up and down scroll is left alone).
+ * The car box's row: CAR ◀ 3 / 12 ▶ in the garage's own step row (buttons only, no swipe).
  * @param menu the menu context
  * @param box the car's box
  * @param flick the stepping
@@ -100,18 +95,4 @@ export function addFlickRow(menu: Menu, box: HTMLElement, flick: Flick): void {
   const value = addStepRow(menu, box, 'CAR', MENU_COL.fg, () => flick.step(-1),
     () => flick.step(1));
   value.textContent = flick.index + ' / ' + flick.total;
-  box.style.touchAction = 'pan-y';
-  let start: { x: number; y: number } | null = null;
-  box.addEventListener('pointerdown', (event) => {
-    start = { x: event.clientX, y: event.clientY };
-  });
-  box.addEventListener('pointerup', (event) => {
-    if (!start) return;
-    const dx = event.clientX - start.x, dy = event.clientY - start.y;
-    start = null;
-    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO) {
-      flick.step(dx < 0 ? 1 : -1);
-    }
-  });
-  box.addEventListener('pointercancel', () => { start = null; });
 }
