@@ -23,11 +23,11 @@ export function mayRepaint(): boolean {
 
 /**
  * Notes a picture just painted.
- * @param ms what it took
+ * @param tookMs what it took
  */
-export function noteRepaint(ms: number): void {
-  spentMs += ms;
+export function noteRepaint(tookMs: number): void {
+  spentMs += tookMs;
   lastCallAt = performance.now();
   REPAINT_STATS.count++;
-  REPAINT_STATS.ms += ms;
+  REPAINT_STATS.ms += tookMs;
 }
