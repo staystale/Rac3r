@@ -64,6 +64,9 @@ const started = await page.evaluate(async ([waitS, isPark]) => {
   return { model: roam.car.spec.id, start: [node.x, node.y] };
 }, [WAIT_S, process.env.PARK !== '0']);
 console.log('visitor', JSON.stringify(started));
+// (the car put out of view is made over at once: only the changes after that end the watch)
+await page.waitForTimeout(1500);
+const startFresh = await page.evaluate(() => window.__game.traffic.roamWorld().stats.fresh);
 let lastShot = -99, frame = 0;
 const began = Date.now();
 while (Date.now() - began < SECONDS * 4000) {
@@ -84,7 +87,7 @@ while (Date.now() - began < SECONDS * 4000) {
       clip: { x: 0, y: 0, width: WIDTH, height: Math.round(HEIGHT * 0.62) } });
     console.log(tag, JSON.stringify(state));
   }
-  if (state.fresh > 0) break;
+  if (state.fresh > startFresh) break;
   await page.waitForTimeout(150);
 }
 await browser.close();
