@@ -119,3 +119,7 @@ Which owl (A one call, "hoo ... hu-hu-hooo"; B single hoots, several takes) and 
   and sounds through the siren voices (game/sirens.ts), scaled by Learners.copSirenScale.
 - Checks: tools/homesoundcheck.mjs (picker, gaps, owl, birds, bed fades; node), and
   tools/scratch/_homesoundcheck.mjs (browser: sources, leaving, background, level).
+- Levels (owner 12-30, too quiet beside the engine): the game's table sets each row against your own
+  car idling at the home, as a phone's speaker gives it (tools/lib/homesoundhomes.mjs
+  AGAINST_ENGINE; measured with tools/scratch/_homebalance.mjs): beds 9 to 14 dB under the engine,
+  dogs, voices, doors and owls about level with it, birds and water between.

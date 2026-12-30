@@ -185,7 +185,7 @@ async function tableLevels() {
   return lines;
 }
 
-for (const [index, carId] of CARS.entries()) {
+for (const [index, carId] of (process.env.ONLY_PLAYED ? [] : CARS).entries()) {
   const page = await openHome('caravan', carId);
   await page.evaluate(() => { window.__quiet = true; });
   await page.evaluate(() => window.__game.audio.setGroupVolume('world', 0));
