@@ -67,7 +67,7 @@ function sampleHeightsCoarse(heights: Float32Array, side: number, minX: number, 
  * @returns the grid
  */
 export function heightsBetween(coarse: Float32Array, side: number,
-    heights = new Float32Array(side * side)): Float32Array {
+    heights: Float32Array = new Float32Array(side * side)): Float32Array {
   const coarseSide = Math.ceil(side / 2) + 1;
   for (let rowNum = 0; rowNum < side; rowNum++) for (let colNum = 0; colNum < side; colNum++) {
     const coarseCol = colNum >> 1, coarseRow = rowNum >> 1, fracCol = (colNum & 1) * 0.5,

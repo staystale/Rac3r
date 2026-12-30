@@ -58,10 +58,14 @@ export interface Trip {
   lastMs: number;
   cruiseAt: number;
   phaseMs: number;
+  /** ms: the last frame's length */
+  frameMs: number;
   /** the climb's middle of the follow camera */
   from: Spot;
   /** the first strip, and the next one to be painted */
   firstStrip: number;
+  /** m along the trip where the floor of the level left ends */
+  exitM: number;
   nextStrip: number;
   landFrom: Land;
   /** the level flown to: its view, the metres there; the metres the live camera takes over at */

@@ -3,7 +3,8 @@
 // naturalHeightAt, with the ground and the noise's corners asked once for the many points that
 // share them.
 import { hash2, NAT_CELL, NAT_FAMILY, natCell, natSeedNow } from './terrain.ts';
-import type { GroundIdAt, NatCell } from './terrain.ts';
+import type { GroundIdAt } from './terrain.ts';
+import type { NatCell } from './types.ts';
 
 /** A square grid of points: its first point, m apart and points a side. */
 export interface PointGrid { left: number; top: number; stepM: number; side: number }

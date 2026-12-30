@@ -1,0 +1,85 @@
+// game/flyjoin.ts - WHERE THE LAND FLOWN OVER MEETS THE NEW LEVEL'S OWN (game/flyfields.ts): the
+// join is laid along a line both lands have, past the strips the screen shows.
+import { FIX } from '../core/fixes.ts';
+import { FY0, FY1 } from '../world/bounds.ts';
+import { farmlandFrom, joinedLand, landNow, linesFrom } from '../world/countryside.ts';
+import type { LandLine } from '../world/countryside.ts';
+import { TRAVEL_STEPS } from './flypath.ts';
+import type { Trip } from './flytrip.ts';
+import { shared } from './state.ts';
+
+// s from the join being laid to the new light's coming in, as reckoned for the join's place, and
+// the ms that takes
+const LOOK_WAIT_S = 0.3;
+export const LOOK_FADE_MS = 700;
+// ?flyworld: how far before the screen a strip may still be painted again: so many times what a
+// strip has taken on this device so far, within these s of flight
+const REPAINT_TIMES = 6, REPAINT_LEAST_S = 0.7, REPAINT_MOST_S = 1.8;
+// m: past a floor's edge the land is whole (hedges, crowns, the floor's edge band)
+export const CLEAR_M = 20;
+const JOIN_CLEAR_M = 150;
+// lattice lines looked at on each side for the join
+const JOIN_LINES = 12;
+
+/** @returns the metres at which strips from an index on cover the whole screen */
+export const coveredFrom = (one: Trip, index: number): number =>
+  (index - 0.5) * one.size.stepM + one.size.highM / 2;
+
+/** @returns the first strip in hand that is far enough ahead of the screen to be painted again */
+function firstUnseen(one: Trip): number {
+  const { size, plan } = one, { stats } = shared.renderer.flyView;
+  const stripS = (stats.stripMs + stats.sheetMs) / Math.max(1, stats.stripsPainted) / 1000;
+  const spareS = Math.max(REPAINT_LEAST_S, Math.min(REPAINT_MOST_S, REPAINT_TIMES * stripS));
+  const ahead = one.layer.placeNow() + one.speed * plan.slow * spareS + size.highM / 2;
+  return Math.min(one.nextStrip, Math.ceil(ahead / size.stepM + 0.5));
+}
+
+/** The shortest pair of like lines: of the land flown over and of the land round the level. */
+function nearestPair(mine: LandLine[], theirs: LandLine[]): [LandLine, LandLine] {
+  let best: [LandLine, LandLine] = [mine[0], theirs[0]], least = Infinity;
+  for (const first of mine) for (const second of theirs) {
+    const length = Math.abs(first.y - mine[0].y) + Math.abs(second.y - theirs[0].y);
+    if (first.isLane !== second.isLane || length >= least) continue;
+    least = length;
+    best = [first, second];
+  }
+  return best;
+}
+
+/**
+ * The land flown over is joined to the new level's own: past the strips painted so far, and off
+ * the screen till the new look is in (the old strips show the land flown over to their end).
+ */
+export function layJoin(one: Trip): void {
+  const { path, size, plan, home } = one, { way } = plan, land = landNow()!, leg = path.leg();
+  const lineFrom = (metres: number) => path.placeAt(metres).y;
+  // (where both are plain green fields: a dry or snowy level's own ground reaches further)
+  const greenFrom = farmlandFrom(one.landFrom)
+    ? Math.abs(leg.y0 - (way > 0 ? leg.land!.floor.y0 : leg.land!.floor.y1))
+      + farmlandFrom(one.landFrom) : 0;
+  const lookAt = Math.max(one.layer.placeNow(), coveredFrom(one, one.firstStrip))
+    + one.speed * plan.slow * (LOOK_WAIT_S + LOOK_FADE_MS / 1000);
+  // (?flyworld: the strips in hand well ahead of the screen are painted again, the join in them)
+  const painted = FIX.flyworld ? (firstUnseen(one) - 0.5) * size.stepM
+    : Math.max((one.nextStrip - 0.5) * size.stepM,
+      Math.min(one.oldReach, lookAt) + size.highM / 2);
+  const mine = linesFrom(leg.land!, lineFrom(Math.max(greenFrom, painted + CLEAR_M)), way,
+    JOIN_LINES);
+  // (far enough before the view for the take-over and the landing)
+  const clear = Math.max(farmlandFrom(land), JOIN_CLEAR_M);
+  const least = home.y + way * (one.landing[TRAVEL_STEPS] + size.highM + CLEAR_M);
+  const start = way > 0 ? Math.max(FY1 + clear, least) : Math.min(FY0 - clear, least);
+  const theirs = linesFrom(land, start, -way, JOIN_LINES);
+  const [first, second] = nearestPair(mine, theirs);
+  path.enter({ x: leg.x, y0: leg.y0 + second.y - first.y,
+    land: joinedLand(leg.land!, first, land, second, way), viewY: home.y });
+  if (FIX.flyworld) shared.renderer.flyView.newLand();
+  one.joinAt = path.metresAt(second.y);
+  one.homeMetres = path.metresAt(home.y);
+  const joinStrip = Math.floor((one.joinAt - CLEAR_M) / size.stepM + 0.5);
+  if (FIX.flyworld && joinStrip < one.nextStrip) {
+    one.layer.dropFrom(joinStrip);
+    one.nextStrip = joinStrip;
+  }
+  one.takeOver = path.metresAt(second.y) + size.highM / 2 + CLEAR_M;
+}
