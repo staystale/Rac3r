@@ -58,7 +58,17 @@ for (const id of IDS) {
     await page.waitForFunction(`window.__game.level && window.__game.level.id === 'storyhub-${id}'`
       + " && document.querySelector('.hmenu')", null, { timeout: 120000 });
     await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
-    await page.waitForTimeout(3000);
+    if (process.env.CARLOG) {
+      // the car at home: its place and where it is, every half second, from the hub's opening
+      const log = [];
+      for (let look = 0; look < 24; look++) {
+        log.push(await page.evaluate(() => { const car = window.__game.car;
+          return [+car.x.toFixed(2), +car.y.toFixed(2), +car.vx.toFixed(2), +car.vy.toFixed(2),
+            +car.heading.toFixed(2), car.engineOff ? 'off' : 'on'].join(' '); }));
+        await page.waitForTimeout(500);
+      }
+      console.log('car at home', id, count, STREETS_ON ? 'on' : 'off', JSON.stringify(log));
+    }
     // (the game runs slow in this browser: the passer is put on the road in view, in front of the
     // middle of the screen, rolling)
     await page.evaluate(async (maxY) => {
