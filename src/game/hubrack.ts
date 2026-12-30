@@ -27,7 +27,8 @@ let pickedSet: number | null = null;
 // ?tyrescreens: the sets the stacks show instead of the save's rack (null: the rack itself); the
 // save is never touched by it
 let shownSets: TyreSet[] | null = null;
-// a tyre screen is up (its stacks stand outside even at a home whose sets are in the garage)
+// the stacks stand outside even at a home whose sets are in the garage: from the garage tap
+// until the camera is back (stacksOut)
 let isScreenUp = false;
 
 /**
@@ -63,11 +64,20 @@ export function liftStack(index: number | null, startMs: number): void {
  * ?tyrescreens: the stacks at home show these sets (the shop's choice) in place of the rack, until
  * called with null (every way out of the screen does).
  * @param sets the sets to show, or null for the real rack
- * @param isScreen false when the screen is going (the stacks go back in the garage)
  */
-export function showSets(sets: TyreSet[] | null, isScreen = true): void {
+export function showSets(sets: TyreSet[] | null): void {
   shownSets = sets;
-  isScreenUp = isScreen;
+  syncHomeRack();
+}
+
+/**
+ * ?homegarage: the sets come out of the garage and stand in their places (at the tap, before the
+ * camera moves), or go back in (once the camera is back at the home's view).
+ * @param isOut true to stand them out
+ */
+export function stacksOut(isOut: boolean): void {
+  if (isScreenUp === isOut) return;
+  isScreenUp = isOut;
   syncHomeRack();
 }
 

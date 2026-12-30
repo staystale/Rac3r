@@ -419,7 +419,11 @@ function addRackTap(menu: Menu, flickerThen: (shape: () => FlickerShape, act: ()
  */
 function addGarageZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: () => void) =>
   void): HTMLElement {
-  const zone = addGarageTap(menu, () => flickerThen(garageOutline(menu), () => openRack(menu)));
+  // (the sets are out under the flicker, before the camera moves: nothing pops in as it does)
+  const zone = addGarageTap(menu, () => {
+    menu.api.hub!.stacksOut(true);
+    flickerThen(garageOutline(menu), () => openRack(menu));
+  });
   zone.classList.add('tytap');
   return zone;
 }

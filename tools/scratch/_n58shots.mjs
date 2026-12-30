@@ -69,6 +69,24 @@ async function limoShots(page, tag) {
   }
 }
 
+/** MODE film: ten pictures one after another from the garage tap on (the hub's opening to the rack). */
+async function filmOpening(page, tag, report) {
+  const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
+  if (!tap) return console.log('NO GARAGE TAP');
+  const stacks = () => page.evaluate(() => window.__game.cones.list.filter((obj) => obj.rack !== undefined)
+    .length);
+  const frames = [];
+  frames.push(['before the tap', await stacks()]);
+  await page.screenshot({ path: `${tag}-film-00.png` });
+  await page.mouse.click(tap[1] + tap[3] / 2, tap[2] + tap[4] / 2);
+  for (let frame = 1; frame <= 9; frame++) {
+    await page.screenshot({ path: `${tag}-film-${String(frame).padStart(2, '0')}.png` });
+    frames.push([frame, await stacks(), Math.round(await page.evaluate(() => window.__game.renderer.cam.x
+      * 10) / 10)]);
+  }
+  console.log('film: [frame, stacks standing, camera x]', JSON.stringify(frames));
+}
+
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
@@ -139,6 +157,7 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
     JSON.stringify(report.taps.filter((zone) => zone[0] !== 'car')));
   await page.screenshot({ path: `${tag}-menu.png` });
   if (MODE === 'limo') await limoShots(page, tag);
+  if (MODE === 'film') await filmOpening(page, tag, report);
   if (MODE === 'tap') {
     const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
     if (tap) {

@@ -34,9 +34,9 @@ export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6
 /** @returns the field's yards for the cars the gravel has no room for (?homegarage) */
 export function fieldYards(): Yard[] {
   const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
-  return [{ ...field, eastX: -39, westX: -84, rearY: 17.5, rows: 5, keepOut: [] },
+  return [{ ...field, eastX: -39, westX: -84, rearY: 17.5, rows: 4, keepOut: [] },
     { ...field, eastX: -51.5, westX: -84, rearY: 3, rows: 2, keepOut: [] },
-    { ...field, eastX: -51.5, westX: -80, rearY: -35, rows: 3, keepOut: [] },
+    { ...field, eastX: -51.5, westX: -79, rearY: -50.2, rows: 5, keepOut: [] },
     { ...field, eastX: 68.5, westX: 52, rearY: -22, rows: 5, keepOut: [] },
     { ...field, eastX: 68.5, westX: 52, rearY: 49.5, rows: 1, keepOut: [] }];
 }
@@ -184,7 +184,7 @@ export function trees(): Prop[] {
 const GROUND_BOXES = [{ x0: -50, x1: 50, y0: -68.5, y1: 11 },
   { x0: -34.8, x1: 34.8, y0: 14, y1: 49 },
   { x0: -4, x1: 4, y0: 43, y1: 49 }, { x0: 36.5, x1: 69.5, y0: 11.4, y1: 17.6 },
-  FIX.homegarage ? { x0: -88, x1: -36, y0: -41, y1: 46 } : { x0: -69.9, x1: -41.9, y0: 16.2,
+  FIX.homegarage ? { x0: -88, x1: -36, y0: -58, y1: 46 } : { x0: -69.9, x1: -41.9, y0: 16.2,
     y1: 36.2 }, { x0: 51.5, x1: 68.5, y0: -43.5, y1: -32.5 },
   ...(FIX.homegarage ? [{ x0: 36.5, x1: 70, y0: 19, y1: 46 }, { x0: 50, x1: 70, y0: -24, y1: 9 }]
     : [])];

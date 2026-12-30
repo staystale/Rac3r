@@ -134,7 +134,7 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
     if (isOver) return;
     isOver = true;
     liftStack(null, 0);
-    showSets(null, false);
+    showSets(null);
     carZones.forEach((zone) => zone.remove());
     stackZones.forEach((zone) => zone.remove());
   };
