@@ -159,20 +159,28 @@ export function rebuildCars(ctx: TrafficCtx) {
       if (median == null || dirOf(slot) > 0) ctx.ourSide.push(trailer);
     }
   }
-  ctx.cars.push(...ownCars(ctx));
+  pushOwnCars(ctx);
 }
 
 /**
- * The cars the traffic has beside its slots: the bridges' cars (drawn and collided, ai/
- * trafficBridge.ts), the driverless cars put on the road, and the parked cars that are near someone
- * (ai/trafficParked.ts).
+ * Puts the cars beside the slots into the live list: the bridges' cars, the wrecks, the parked
+ * cars near someone and the roaming ones; the yard cars in view that are not bodies go to the
+ * drawn-only list. Loops over the arrays that are kept: it makes no garbage of its own.
  * @param ctx the traffic
- * @returns the cars
  */
-function ownCars(ctx: TrafficCtx): TrafficVehicle[] {
-  const parked = (ctx.parked || []).filter((entry) => entry.live).map((entry) => entry.car);
-  const roaming = (ctx.roam?.cars ?? []).map((entry) => entry.car);
-  return [...bridgeCarBodies(ctx), ...(ctx.wrecks || []), ...parked, ...roaming];
+function pushOwnCars(ctx: TrafficCtx): void {
+  const bridged = bridgeCarBodies(ctx), wrecks = ctx.wrecks || [], parked = ctx.parked || [];
+  for (let index = 0; index < bridged.length; index++) ctx.cars.push(bridged[index]);
+  for (let index = 0; index < wrecks.length; index++) ctx.cars.push(wrecks[index]);
+  const standing = ctx.standing ?? (ctx.standing = []);
+  standing.length = 0;
+  for (let index = 0; index < parked.length; index++) {
+    const entry = parked[index];
+    if (entry.live) ctx.cars.push(entry.car);
+    else if (entry.shown) standing.push(entry.car);
+  }
+  const roaming = ctx.roam?.cars ?? [];
+  for (let index = 0; index < roaming.length; index++) ctx.cars.push(roaming[index].car);
 }
 
 /**

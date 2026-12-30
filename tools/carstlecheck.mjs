@@ -8,6 +8,11 @@ import * as L from '../src/lab.ts';
 import { TRACK_FACTS } from '../src/world/levels/homes/carstletracks.ts';
 import { DITCH, RING, loopSpan, ringAt, rampsFor } from '../src/world/levels/homes/carstlemoat.ts';
 import { LAYOUTS, measure } from './scratch/_carstlelayouts.mjs';
+import { ROSTER } from '../src/cars.ts';
+import { CAR_VALUES } from '../src/carvalues.ts';
+import { parkInYard } from '../src/story/yardpark.ts';
+import { sceneOf } from '../src/world/levels/homes/scene.ts';
+import { LORRY_BAY } from '../src/world/levels/homes/carstle.ts';
 
 const KEYS = process.argv.length > 2 ? process.argv.slice(2) : ['a', 'b', 'c'];
 const ROAD_HALF_M = 4.5, EDGE_ROOM_M = 0.4, MIN_RADIUS_M = 7;
@@ -246,6 +251,70 @@ for (const key of KEYS) for (const driven of [false, true]) {
     }
     report(clearSlots === 20, tag + 'a 20-car grid is clear of the decks, the lane and the moat (' + clearSlots + ' slots clear)');
   }
+}
+// ?homegarage: THE FIELD CARS AGAINST EACH LAYOUT (the 250-car yard, many mixed fleets): none on the
+// outside of a bend within 6 m of the road's edge (the car that runs wide ends up there), none on the
+// straight run-off beyond a bend (45 m on, a car's width and a metre either side), none on the lane
+// out, the lorry bay or the way your own car drives out; a straight may be near. The carstle has no
+// pit lane or joker way: its only other ways are the lane out and the gate drive.
+const BEND_RAD = 0.25, EDGE_ROOM_OUT_M = 6, RUNOFF_M = 45, RUNOFF_HALF_M = 3.5, DRAWS = 20;
+const CAR_POOL = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6);
+for (const key of KEYS) {
+  const scene = sceneOf('carstle-' + key), line = scene.road.pts(), half = scene.road.widthM / 2;
+  const yard = scene.yard();
+  if (!yard.overflow) {
+    console.log('info field: no overflow yard (the switch is off): the field checks are skipped');
+    break;
+  }
+  // (the bends: where the line turns more than BEND_RAD over 12 m either side, and which way is out)
+  const bends = [];
+  line.forEach(([x, y], i) => {
+    const before = line[(i + line.length - 6) % line.length], after = line[(i + 6) % line.length];
+    const headA = Math.atan2(y - before[1], x - before[0]), headB = Math.atan2(after[1] - y, after[0] - x);
+    const turn = Math.atan2(Math.sin(headB - headA), Math.cos(headB - headA));
+    if (Math.abs(turn) < BEND_RAD) return;
+    const dx = Math.cos(headA), dy = Math.sin(headA), way = Math.sign(turn);
+    bends.push({ x, y, dx, dy, outX: way * dy, outY: -way * dx });
+  });
+  const laneY = scene.exit.y, laneHalf = scene.exit.widthM / 2 + 1.5;
+  const bay = { x0: LORRY_BAY.x - LORRY_BAY.w / 2 - 1.5, x1: LORRY_BAY.x + LORRY_BAY.w / 2 + 1.5,
+    y0: LORRY_BAY.y - LORRY_BAY.h / 2 - 1.5, y1: LORRY_BAY.y + LORRY_BAY.h / 2 + 1.5 };
+  const bad = { outside: new Set(), runoff: new Set(), ways: new Set() };
+  for (let draw = 0; draw < DRAWS; draw++) {
+    const fleet = Array.from({ length: 250 }, (unused, i) => {
+      const row = CAR_POOL[(draw * 31 + i * 17) % CAR_POOL.length];
+      return { lengthM: row.len, widthM: row.wid, key: 'c' + i, uses: draw };
+    });
+    const gravel = parkInYard(fleet, { ...yard, overflow: undefined });
+    parkInYard(fleet, yard).forEach((spot, i) => {
+      if (!spot || gravel[i]) return;
+      const cos = Math.cos(spot.heading), sin = Math.sin(spot.heading);
+      const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([along, across]) => [
+        spot.x + (along * fleet[i].lengthM * cos - across * fleet[i].widthM * sin) / 2,
+        spot.y + (along * fleet[i].lengthM * sin + across * fleet[i].widthM * cos) / 2]);
+      const tag = spot.x.toFixed(0) + ',' + spot.y.toFixed(0);
+      for (const [cx, cy] of corners) {
+        for (const bend of bends) {
+          const gapX = cx - bend.x, gapY = cy - bend.y, across = gapX * bend.outX + gapY * bend.outY;
+          const along = gapX * bend.dx + gapY * bend.dy;
+          if (across > half && across - half < EDGE_ROOM_OUT_M && Math.abs(along) < 12) bad.outside.add(tag);
+          if (along > 0 && along < RUNOFF_M && across > half - 1 && Math.abs(across - gapX * 0 - 0) >= 0) {
+            // (the straight on: its lateral gap from the bend's tangent line)
+            const lateral = Math.abs(gapX * bend.dy - gapY * bend.dx);
+            if (lateral < RUNOFF_HALF_M) bad.runoff.add(tag);
+          }
+        }
+        if (cx > scene.exit.fromX - 30 && Math.abs(cy - laneY) < laneHalf) bad.ways.add(tag + ' lane');
+        if (cx > bay.x0 && cx < bay.x1 && cy > bay.y0 && cy < bay.y1) bad.ways.add(tag + ' lorry bay');
+        // (your own car's way out of its place: from the east end of the rows to the lane, 3.5 m wide)
+        if (cx > 30 && cx < scene.exit.fromX + 30 && Math.abs(cy - (12 + (cx - 30) * 0.06)) < 1.75) bad.ways.add(tag + ' drive-out');
+      }
+    });
+  }
+  const listed = (set) => ' ' + [...set].slice(0, 6).join(' ');
+  report(bad.outside.size === 0, 'field ' + key + ': no car within ' + EDGE_ROOM_OUT_M + ' m of the road\'s edge on the outside of a bend (' + bends.length + ' bend points)' + (bad.outside.size ? listed(bad.outside) : ''));
+  report(bad.runoff.size === 0, 'field ' + key + ': none on the run-off straight on from a bend (' + RUNOFF_M + ' m, ' + RUNOFF_HALF_M + ' m a side)' + (bad.runoff.size ? listed(bad.runoff) : ''));
+  report(bad.ways.size === 0, 'field ' + key + ': none on the lane out, the lorry bay or the drive-out' + (bad.ways.size ? listed(bad.ways) : ''));
 }
 console.log(failed ? 'carstlecheck: ' + failed + ' FAILED' : 'carstlecheck: all ok');
 process.exit(failed ? 1 : 0);

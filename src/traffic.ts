@@ -22,7 +22,7 @@ import type { TrafficCtx } from "./ai/trafficCtx.ts";
 import { clearAround, clearSpan, resetTraffic } from "./ai/trafficReset.ts";
 import { stepTraffic } from "./ai/trafficStep.ts";
 import { clearLoadCars, dropWreck, stepWrecks } from "./ai/trafficDrop.ts";
-import { parkBays, parkHome, stepParked } from "./ai/trafficParked.ts";
+import { parkBays, parkHome, parkYard, stepParked } from "./ai/trafficParked.ts";
 import { startRoam, stepRoam } from "./ai/trafficRoam.ts";
 import type { StepArgs } from "./ai/trafficStep.ts";
 import type { HighwayLevel } from "./ai/types.ts";
@@ -51,7 +51,7 @@ export function createTraffic({ rnd = Math.random } = {}) {
     },
     step: (dt: number, args: StepArgs) => {
       stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
-      stepParked(ctx, dt, [args.player, ...(args.others || [])]);
+      stepParked(ctx, dt, [args.player, ...(args.others || [])], args.visible);
       // (the roaming learner cars: the traffic's second path type)
       if (ctx.roam) stepRoam(ctx, dt, args.player as never,
         args.visible as ((x: number, y: number) => boolean) | undefined);
@@ -68,7 +68,10 @@ export function createTraffic({ rnd = Math.random } = {}) {
     parkBays: (bays: Parameters<typeof parkBays>[1]) => parkBays(ctx, bays),
     // the cars of your home, outside it (?homecars)
     parkHome: (stands: Parameters<typeof parkHome>[1]) => parkHome(ctx, stands),
+    // the same cars in a level that is driven (the Carstle's track)
+    parkYard: (stands: Parameters<typeof parkYard>[1]) => parkYard(ctx, stands),
     get parked() { return ctx.parked || []; },
+    get standing() { return ctx.standing || []; },
     // the roaming learner cars of a level: started once its bays are parked
     startRoam: (level: Parameters<typeof startRoam>[1], share?: number) =>
       startRoam(ctx, level, share),

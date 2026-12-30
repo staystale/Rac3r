@@ -31,13 +31,24 @@ export const STAND = { noseX: 60, y: 14.5 };
 // the curtain wall: its corners' centres (x west, east; y north, south), its thickness, the gate
 export const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6 };
 
-/** @returns the field's yards for the cars the gravel has no room for (?homegarage) */
-export function fieldYards(): Yard[] {
+/**
+ * The field's yards for the cars the gravel has no room for (?homegarage). The north-west block
+ * keeps off the bends of track C's west side, and takes the ground track B's gap in the wall needs
+ * only when the home has track C (the track is locked in at the buying).
+ * @param track the home's track key (none: the grounds before the pick)
+ * @returns the yards, in the order they fill
+ */
+export function fieldYards(track?: string): Yard[] {
   const field = { rowDeepM: FIELD_ROW_M, calm: FIELD_CALM, capped: true };
-  return [{ ...field, eastX: -39, westX: -80, rearY: 17.5, rows: 4, keepOut: [] },
-    { ...field, eastX: -51.5, westX: -80, rearY: 3, rows: 2, keepOut: [] },
-    { ...field, eastX: -51.5, westX: -79, rearY: -50.2, rows: 5, keepOut: [] },
-    { ...field, eastX: 69.5, westX: 51, rearY: -22, rows: 5, keepOut: [] },
+  // (track C bends at the north end of its west side: its first rows stop short, the rest go on)
+  const north = track === 'c' ? [{ rearY: -27.4, rows: 1, westX: -74 },
+    { rearY: -19.8, rows: 3, westX: -81 }] : [{ rearY: -50.2, rows: 5, westX: -79 }];
+  // (track C's west leg is straight there: the cars may stand to the screen's edge)
+  const west = track === 'c' ? -81 : -80;
+  return [{ ...field, eastX: -39, westX: west, rearY: 17.5, rows: 4, keepOut: [] },
+    { ...field, eastX: -51.5, westX: west, rearY: 3, rows: 2, keepOut: [] },
+    ...north.map((rows) => ({ ...field, eastX: -51.5, ...rows, keepOut: [] })),
+    { ...field, eastX: 72, westX: 51, rearY: -22, rows: 5, keepOut: [] },
     { ...field, eastX: 68.5, westX: 52, rearY: 49.5, rows: 1, keepOut: [] }];
 }
 
@@ -161,8 +172,7 @@ export function lamps(): Prop[] {
     lampAt(37.3, 40, [35, 40])];
   // (?homegarage: none where the field's cars stand; two by the garage and its pad)
   return FIX.homegarage ? [...gate, lampAt(51, 45, [51, 42]), lampAt(51.5, 19.5, [51.5, 22]),
-    lampAt(-85.6, 24, [-83, 24]), lampAt(-85.6, 44, [-83, 44]), lampAt(-85.6, -22, [-83, -22]),
-    lampAt(70, -8, [67, -8])]
+    lampAt(-85.6, 24, [-83, 24]), lampAt(-85.6, 44, [-83, 44]), lampAt(-85.6, -22, [-83, -22])]
     : [...gate, lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
 }
 
@@ -204,6 +214,14 @@ export function clearOfGrounds(props: Prop[], roomM: number): Prop[] {
 /** The puddles: the apron's low spot. */
 export const COVERS: Cover[] = [{ x: 4, y: 30, w: 7, h: 3, cover: 'wet', shape: 'ellipse' }];
 
+/**
+ * The yard the cars stand in: the gravel, and with ?homegarage the field beyond it.
+ * @param track the home's track key (none: before the pick)
+ * @returns the yard
+ */
+export const carstleYard = (track?: string): Yard => yardOfBays(BAYS, [],
+  FIX.homegarage ? fieldYards(track) : undefined);
+
 /** The Carstle. */
 export const carstleScene: HomeScene = {
   id: 'carstle', levelId: 'storyhub-carstle',
@@ -218,7 +236,7 @@ export const carstleScene: HomeScene = {
   stand: STAND,
   view: { x: 0, y: -12, wantW: 160, wantH: 114, minZoom: 0.08 },
   garage: FIX.homegarage ? GARAGE : undefined,
-  yard: () => yardOfBays(BAYS, [], FIX.homegarage ? fieldYards() : undefined),
+  yard: () => carstleYard(),
   isRigInRow: false,
   rack: (count) => (FIX.homegarage ? gridRack(count, RACK_BEHIND, 10)
     : gridRack(count, RACK_FIRST, 15)),

@@ -7,6 +7,7 @@
 import { applyLivery, ROSTER } from '../cars.ts';
 import { FIX } from '../core/fixes.ts';
 import { parkCar, wakeCar } from '../ai/standing.ts';
+import type { HomeStand } from '../ai/trafficParked.ts';
 import { reset } from '../vehicle.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { TRACTOR_IDS } from '../physics/trailer.ts';
@@ -83,11 +84,7 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
   if (!mine) return;
   if (game.car.spec.id !== mine.carId) selectCar(mine.carId);
   applyLivery(game.car.spec, mine.livery);
-  const rigM = rigLengthM(), scene = homeScene(), yard = scene.yard();
-  if (rigM && scene.isRigInRow) yard.eastX -= rigM + RIG_TAIL_ROOM_M;
-  const shown = cars.slice(0, startHome().cars);
-  // (a home with a lorry bay of its own: the rig stands there, not in the rows)
-  const places = placesOf(shown, yard, rigM && !scene.isRigInRow ? atHome : -1);
+  const rigM = rigLengthM(), { shown, places } = layOut(cars, atHome);
   const mineAt = places[atHome];
   if (!rigM && mineAt) {
     reset(game.car, mineAt.x, mineAt.y, mineAt.heading);
@@ -100,13 +97,39 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
   wakeCar(game.car, { request: true });
   standing = places.map((place, index) => (place ? { ...place, ...sizeOf(shown[index].carId) }
     : null));
-  game.traffic.parkHome(shown.flatMap((car, index) => {
+  game.traffic.parkHome(standsOf(shown, places, atHome));
+  if (FIX.homegarage) warmPictures();
+}
+
+/** The cars shown and the place of each (a rig with its own lorry bay is not in the rows). */
+function layOut(cars: HomeCar[], atHome: number):
+  { shown: HomeCar[]; places: (Standing | null)[] } {
+  const rigM = rigLengthM(), scene = homeScene(), yard = scene.yard();
+  if (rigM && scene.isRigInRow) yard.eastX -= rigM + RIG_TAIL_ROOM_M;
+  const shown = cars.slice(0, startHome().cars);
+  return { shown, places: placesOf(shown, yard, rigM && !scene.isRigInRow ? atHome : -1) };
+}
+
+/** Every car but the one at home as a stand: its bay, paint and damage. */
+function standsOf(shown: HomeCar[], places: (Standing | null)[], atHome: number): HomeStand[] {
+  return shown.flatMap((car, index) => {
     const place = places[index];
     return index === atHome || !place ? []
       : [{ bay: { ...place, len: 0, wid: 0, kind: 'forward' as const, lot: 'home',
         carId: car.carId }, livery: car.livery, hurt: car.hurt }];
-  }));
-  if (FIX.homegarage) warmPictures();
+  });
+}
+
+/**
+ * ?homegarage: the stands of your cars outside the home as they stand in its hub, all but the car
+ * at home (the car being driven leaves its place empty): the Carstle's track parks them again.
+ * @param cars the cars you own, in the order they stand
+ * @param atHome which of them is at home
+ * @returns the stands
+ */
+export function yardStands(cars: HomeCar[], atHome: number): HomeStand[] {
+  const { shown, places } = layOut(cars, atHome);
+  return standsOf(shown, places, atHome);
 }
 
 // the cars' pictures painted ahead of the first frame that draws them, this many a frame
@@ -114,10 +137,11 @@ const PICTURES_PER_FRAME = 6;
 
 /**
  * ?homegarage: paints the pictures of the cars at home a few a frame, so the first frame that draws
- * a yard of them (the hub opening) does not paint a picture for each model in one go.
+ * a yard of them (the hub opening, the Carstle's track) does not paint all the models in one go.
  */
-function warmPictures(): void {
-  const specs = game.traffic.parked.filter((entry) => entry.isHome).map((entry) => entry.car.spec);
+export function warmPictures(): void {
+  const specs = game.traffic.parked.filter((entry) => entry.isHome || entry.isYard)
+    .map((entry) => entry.car.spec);
   let next = 0;
   const step = (): void => {
     const end = Math.min(specs.length, next + PICTURES_PER_FRAME);

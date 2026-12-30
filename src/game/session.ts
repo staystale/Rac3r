@@ -1,5 +1,6 @@
 // session.ts — Session: lap timing, reset, restart, records and the race flow.
 import { FIX } from '../core/fixes.ts';
+import { warmPictures } from './hubcars.ts';
 import { splashIfDry } from './fuel.ts';
 import { vergeBack } from '../highway/vergeback.ts';
 import { hazardsAfterReset } from './resethazard.ts';
@@ -564,6 +565,11 @@ function startField() {
     trafficStyleNow());
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
+  // (?homegarage: your home's cars on the Carstle's track, standing where the hub had them)
+  if (FIX.homegarage && shared.homeStands) {
+    game.traffic.parkYard(shared.homeStands);
+    warmPictures();
+  }
   // (its roaming learner cars, after the bay cars are parked)
   game.traffic.startRoam(LEVEL, shared.learnerShare);
   if (LEVEL.endless && game.start.rolling) {

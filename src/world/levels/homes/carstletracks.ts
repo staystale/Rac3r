@@ -6,7 +6,7 @@
 // road, its kerb lines, start line, bridges and gaps in the curtain wall, trees and props cleared
 // off it, and the gate that shuts the lane out while the track is driven. Metres, y down.
 import { castle, parkland, zones, lamps, trees, clearOfGrounds, COVERS, CAGE, LORRY_BAY,
-  lorryBayPaint, carstleScene, garageProps } from './carstle.ts';
+  lorryBayPaint, carstleScene, garageProps, carstleYard } from './carstle.ts';
 import { crossingsOf, deckProps, deckSectors, deckZones, ditchBump, moatCovers, RING,
   DITCH } from './carstlemoat.ts';
 import { bankPaint, bedZones } from './carstlebank.ts';
@@ -323,6 +323,7 @@ export function carstleTrackScene(layout: TrackLayout): HomeScene {
   })());
   let dress: TrackDress | null = null;
   return { ...carstleScene, id: 'carstle', levelId: 'storyhub-carstle-' + layout.key,
+    yard: () => carstleYard(layout.key),
     road: { pts: () => line, widthM: TRACK_WIDE_M }, exit,
     floor: { x0: Math.min(-110, ...allX) - 30, x1: Math.max(124, ...allX) + 40,
       y0: Math.min(-100, ...allY) - 30, y1: Math.max(100, ...allY) + 30 },
