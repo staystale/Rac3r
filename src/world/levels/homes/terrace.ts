@@ -113,6 +113,8 @@ function zones(): Zone[] {
       surface: SURFACES.concrete },
     { x: 14.4 + PAVED_MORE_M / 2, y: -10.8 - SET_BACK_M / 2, w: 27.6 + PAVED_MORE_M,
       h: 6.4 + SET_BACK_M, surface: SURFACES.concrete },
+    ...(FIX.homestreets ? [{ x: (WEST_ROW[0] + WEST_ROW[1]) / 2, y: -10.8 - SET_BACK_M / 2,
+      w: WEST_ROW[1] - WEST_ROW[0], h: 6.4 + SET_BACK_M, surface: SURFACES.concrete }] : []),
     { x: 0, y: -36.5 - SET_BACK_M, w: 90, h: 3.4, surface: SURFACES.tarmac, wear: 0.25 },
     { x: -18.5, y: 8, w: 26.5, h: 6.2, surface: SURFACES.tarmac },
     { x: -18, y: 4.2, w: 8, h: 4.6, surface: SURFACES.tarmac },
