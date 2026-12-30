@@ -11,6 +11,7 @@
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
+import { warmReachField } from '../world/reachfield.ts';
 import { holdWeather, WEATHER } from '../world/weather.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
 import { LEVEL } from '../world/state.ts';
@@ -109,7 +110,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null, skyLeft: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
-    isPumping: false, isBroken: false, isRocked: false, isPainted: false,
+    isPumping: false, isBroken: false, isRocked: false, isPainted: false, isReachMade: false,
     isUncovering: false, isLeft: false, lead: null, hand: newHand() };
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -638,6 +639,12 @@ function paintStrip(one: Trip): boolean {
 /** The new level's landing is readied; then the join is laid. */
 function workReadying(one: Trip): boolean {
   const { plan } = one, { flyPrep } = shared.renderer;
+  if (FIX.flyworld && !one.isReachMade) {
+    // (the race's first step would build it in the first frame of the landing: 0.3 s)
+    warmReachField();
+    one.isReachMade = true;
+    return true;
+  }
   if (!one.landing.length) {
     const base = plan.zoomNow();
     one.landing = travelMetres({ cruise: plan.cruise, cruiseMs: 0, landMs: plan.landMs },

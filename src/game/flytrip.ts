@@ -91,6 +91,8 @@ export interface Trip {
   isJoined: boolean;
   isPumping: boolean;
   isBroken: boolean;
+  /** the walls' reach field of the level come to is built */
+  isReachMade: boolean;
   /** all the strips and sheets of the landing are painted */
   isPainted: boolean;
   /** ?flyworld: m the fields lead the live place by since the frame step moves them (or null) */

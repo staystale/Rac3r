@@ -7,7 +7,7 @@
 // the same weather already at a track in the home's climate, another only abroad.
 import { FIX } from '../core/fixes.ts';
 import { CLOCK, refreshSky } from '../world/clock.ts';
-import { stepUnseen } from './rollpreroll.ts';
+import { warmPlans } from './racewarm.ts';
 import { evenLevels, FIELD } from '../world/coverfield.ts';
 import { WEATHER, holdWeather, setRain, setWetness } from '../world/weather.ts';
 import { weatherAt } from '../world/worldweather.ts';
@@ -100,7 +100,7 @@ export interface SkyTrip { from: Sky; to: Sky; setAt: number; isHome: boolean }
 export function carrySky(left: Sky): SkyTrip {
   const sky: SkyTrip = { from: left, to: readSky(), setAt: 0, isHome: false };
   // (the race's drivers plan in its own weather, the one they race in)
-  stepUnseen();
+  warmPlans();
   applySky(left, false, true);
   refreshSky(left.rain);
   return sky;

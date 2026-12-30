@@ -33,19 +33,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A change of tone or a line where the fly meets the level or the home, a hitch, a '
       + 'longer trip, anything different without the switch.' },
   { id: 'flyworld', added: '2026-12-30', name: 'One world: the fly never fades (?flyworld=1)',
-    where: 'Story link (a save) + the flyhand and flylook switches + &flyworld=1: STORY from the '
-      + 'menu race, and MAIN MENU from home',
-    try: 'Compare the time of day and the weather of the menu race with your home, then watch the '
-      + 'land below the whole way: fields, crops and trees change bit by bit.',
-    wrong: 'A jump in the light or the rain, a fade or a change of the whole screen, a line '
-      + 'between two lands, a hitch or a jump in speed, anything different without the switch.' },
+    where: 'Story link + the flyhand and flylook switches + &flyworld=1: STORY, then MAIN MENU',
+    try: 'Compare the light and weather of the menu race and your home, and watch the land below.',
+    wrong: 'A jump in the light, rain or speed, a fade, a line between two lands, a hitch.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
-    where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
-      + 'race, and MAIN MENU from home',
+    where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY, and MAIN MENU',
     try: 'The same fly as before. Watch the moment the fields give way to the live game, and the '
       + 'moment they come on: the land should keep one even pace, no step back or forward.',
-    wrong: 'A step or hitch in the land at either moment, a longer trip, a gap or a line in the '
-      + 'fields, a page error, anything different without the switch.' },
+    wrong: 'A step or hitch at either moment, a longer trip, a gap or a line in the fields.' },
   { id: 'owncards', added: '2026-12-29',
     name: 'A new home and new offers have own cards (?owncards=1)',
     where: 'Story link + the newevents, homebuy and deals switches + &owncards=1: earn the rep for '
