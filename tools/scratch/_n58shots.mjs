@@ -48,6 +48,27 @@ async function buyDetached(page, tag) {
     .save.cards.guides));
 }
 
+/** MODE limo: a long vehicle (env LIMO) on the mansion's ring at a quarter and a third turn, the hub's frame. */
+async function limoShots(page, tag) {
+  const row = ROSTER.find((entry) => entry.id === (process.env.LIMO || 'routemonster'));
+  const base = row.lf + row.lr, ring = HAS_GARAGE ? 13.5 : 13, centre = [0, -14];
+  await page.addStyleTag({ content: '#menu, .hmenu, .hstrip { opacity: 0 !important; }' });
+  for (const degrees of [20, 125, 200]) {
+    // (the front axle on the middle line, the body's middle half a wheelbase behind it)
+    const turn = Math.sqrt(ring * ring - (base / 2) ** 2), angle = degrees * Math.PI / 180;
+    const lead = Math.atan2(base / 2, turn);
+    await page.evaluate(([id, px, py, head]) => {
+      const game = window.__game;
+      game.selectCar(id);
+      Object.assign(game.car, { x: px, y: py, heading: head, vx: 0, vy: 0, yawRate: 0 });
+      game.renderer.snap(game.car);
+    }, [row.id, centre[0] + turn * Math.cos(angle - lead), centre[1] + turn * Math.sin(angle - lead),
+      angle + Math.PI / 2 - lead]);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${tag}-limo-${row.id}-${degrees}.png` });
+  }
+}
+
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
@@ -117,6 +138,7 @@ for (const size of (process.env.SIZES || '440x746,844x390').split(',')) {
   console.log(size, 'tap zones', zones.length, 'overlapping pairs', overlap,
     JSON.stringify(report.taps.filter((zone) => zone[0] !== 'car')));
   await page.screenshot({ path: `${tag}-menu.png` });
+  if (MODE === 'limo') await limoShots(page, tag);
   if (MODE === 'tap') {
     const tap = report.taps.find((zone) => /Garage/.test(zone[0]));
     if (tap) {
