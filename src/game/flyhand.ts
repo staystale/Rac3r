@@ -113,7 +113,7 @@ export function settleLayer(one: Trip, dtMs: number): boolean {
   const { layer, speed } = one, { slow } = one.plan;
   if (!one.lead) {
     const place = layer.placeNow();
-    if (!one.isJoined || one.takeOver - place > speed * SETTLE_S * slow) return false;
+    if (!one.isPainted || one.takeOver - place > speed * SETTLE_S * slow) return false;
     const fromM = lagMetres(one);
     one.metres = place;
     one.lead = { fromM, nowM: fromM, fromPlace: place };

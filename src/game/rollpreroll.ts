@@ -10,6 +10,7 @@
 // of the reds; the sim then keeps running through the fly-in (game/loop.ts), so the camera flies
 // onto a car already rolling at the pace, in formation, and the 3-2-1 starts as it lands.
 import { FLY_IN_S } from '../render/camera.ts';
+import { warmReachField } from '../world/reachfield.ts';
 import { loadingNow } from './loading.ts';
 import { START_STEP } from './order.ts';
 import { game } from './state.ts';
@@ -34,6 +35,18 @@ let hitchStep: (() => void) | null = null;
 export function registerWorldStep(step: (inp: CarInput) => boolean, hitch?: () => void): void {
   worldStep = step;
   if (hitch) hitchStep = hitch;
+}
+
+/**
+ * ?flyworld: one step of the sim with the race out of sight (the Story fly's fields cover it), so
+ * what a race's first step builds once - the walls' reach field, the drivers' speed plans - is not
+ * built in the first frame it is seen in.
+ */
+export function stepUnseen(): void {
+  if (!worldStep) return;
+  warmReachField();
+  hitchStep?.();
+  worldStep(NO_INPUT);
 }
 
 /**

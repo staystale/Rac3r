@@ -231,6 +231,17 @@ export function snowTempC(): number { return RUN.plan ? WEATHER.trackC : 0; }
 /** Whether this event is at a snowy level whose theme biases the weather. */
 export function weatherSnowy(): boolean { return !!RUN.plan?.snowy; }
 
+// ?flyworld: the Story fly has the weather (it moves from one place's to another's as it is shown)
+let isHeld = false;
+
+/**
+ * Holds the event's own weather still, or lets it go on.
+ * @param isOn true to hold it
+ */
+export function holdWeather(isOn: boolean): void {
+  isHeld = isOn;
+}
+
 /** Whether this event's lying water and snow start undealt (WeatherPlan.isEven). */
 export function weatherStartsEven(): boolean { return !!RUN.plan?.isEven; }
 
@@ -448,7 +459,7 @@ function easeSky(dt: number): void {
  */
 export function stepWeather(dt: number): { text: string; good: boolean } | null {
   const plan = RUN.plan;
-  if (!plan) return null;
+  if (!plan || isHeld) return null;
   let news = null;
   if (plan.mode === 'season' && !plan.followWorld) {
     RUN.nextChangeS -= dt;

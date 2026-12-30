@@ -7,8 +7,9 @@
 // the same weather already at a track in the home's climate, another only abroad.
 import { FIX } from '../core/fixes.ts';
 import { CLOCK, refreshSky } from '../world/clock.ts';
+import { stepUnseen } from './rollpreroll.ts';
 import { evenLevels, FIELD } from '../world/coverfield.ts';
-import { WEATHER, setRain, setWetness } from '../world/weather.ts';
+import { WEATHER, holdWeather, setRain, setWetness } from '../world/weather.ts';
 import { weatherAt } from '../world/worldweather.ts';
 import type { Levels } from '../world/coverfield.ts';
 
@@ -46,10 +47,15 @@ export function homeSky(): Sky | null {
  * @param sky the sky
  * @param isHomeToo true to set the field's levels and the sky's darkness too (else the clock
  *   moves the light 4 a second, and the field's levels wait for the home's)
+ * @param isShowOnly ?flyworld, over a race: the ground is shown wet or dry, but the race's drivers
+ *   are not told (each step of the wetness made every one of them plan the whole track again, all
+ *   in one frame: 50 to 110 ms of work four times a second)
  */
-export function applySky(sky: Sky, isHomeToo: boolean): void {
+export function applySky(sky: Sky, isHomeToo: boolean, isShowOnly = false): void {
   setRain(sky.rain);
-  setWetness(sky.wetness);
+  holdWeather(isShowOnly);
+  if (isShowOnly) WEATHER.wetness = sky.wetness;
+  else setWetness(sky.wetness);
   WEATHER.snow = sky.snow;
   WEATHER.tempC = sky.tempC;
   WEATHER.trackC = sky.trackC;
@@ -93,7 +99,9 @@ export interface SkyTrip { from: Sky; to: Sky; setAt: number; isHome: boolean }
  */
 export function carrySky(left: Sky): SkyTrip {
   const sky: SkyTrip = { from: left, to: readSky(), setAt: 0, isHome: false };
-  applySky(left, false);
+  // (the race's drivers plan in its own weather, the one they race in)
+  stepUnseen();
+  applySky(left, false, true);
   refreshSky(left.rain);
   return sky;
 }
@@ -107,12 +115,22 @@ const SKY_STEP_MS = 250;
  * @param trip the sky of the trip
  * @param share how far, 0..1
  * @param now the time, ms
- * @param isLit true to set the sky's darkness at each step too (no clock is running)
+ * @param isLast ?flyworld: the level come to is up, its own weather goes on once the sky is there
  */
-export function moveSky(trip: SkyTrip, share: number, now: number, isLit = false): void {
+export function moveSky(trip: SkyTrip, share: number, now: number, isLast = false): void {
+  if (FIX.flyworld) {
+    if (trip.isHome) return;
+    trip.isHome = share >= 1;
+    // (all the way there over the menu race: its own weather goes on from here)
+    applySky(blendSky(trip.from, trip.to, share), false, !isLast || share < 1);
+    // (the light 4 a second, as the clock moves it: it is baked in the ground's colours)
+    if (share < 1 && now - trip.setAt < SKY_STEP_MS) return;
+    trip.setAt = now;
+    refreshSky(WEATHER.rain);
+    return;
+  }
   if (trip.isHome || (share < 1 && now - trip.setAt < SKY_STEP_MS)) return;
   trip.setAt = now;
   trip.isHome = share >= 1;
   applySky(blendSky(trip.from, trip.to, share), trip.isHome);
-  if (isLit) refreshSky(WEATHER.rain);
 }

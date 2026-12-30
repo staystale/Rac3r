@@ -11,7 +11,7 @@
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
-import { WEATHER } from '../world/weather.ts';
+import { holdWeather, WEATHER } from '../world/weather.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
 import { LEVEL } from '../world/state.ts';
 import { farmlandFrom, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, movedLand }
@@ -109,8 +109,8 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null, skyLeft: null,
     overFrames: 0, oldReach: 0, joinAt: Infinity, isJoined: false,
-    isPumping: false, isBroken: false, isRocked: false, isUncovering: false, isLeft: false,
-    lead: null, hand: newHand() };
+    isPumping: false, isBroken: false, isRocked: false, isPainted: false,
+    isUncovering: false, isLeft: false, lead: null, hand: newHand() };
   resetLookMs();
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
@@ -227,6 +227,8 @@ export function settleFlyTail(): void {
 function breakOff(one: Trip): void {
   const { plain } = one;
   one.isBroken = true;
+  if (one.sky && one.plan.way < 0) moveSky(one.sky, 1, performance.now(), true);
+  holdWeather(false);
   one.path.enter(one.path.leg());
   shared.renderer.flyView.stats.dropped++;
   shared.flyCovers = shared.flyHold = false;
@@ -300,10 +302,11 @@ function step(now: number, pacedMs: number): void {
  */
 function stepSky(one: Trip): void {
   if (one.sky && one.plan.way < 0) {
-    // (the way back: over the live flight and the landing on the menu race)
-    const live = one.phase === 'over' || one.phase === 'landing';
-    const gone = (one.metres - one.takeOver) / (one.homeMetres - one.takeOver);
-    if (live) moveSky(one.sky, smooth(gone), performance.now(), true);
+    // (the way back: over the live flight, all of it by the landing, when the race runs again)
+    if (one.phase !== 'over' && one.phase !== 'landing') return;
+    const landing = one.homeMetres - one.landing[TRAVEL_STEPS];
+    const gone = Math.min(1, (one.metres - one.takeOver) / (landing - one.takeOver));
+    moveSky(one.sky, one.phase === 'landing' ? 1 : smooth(gone), performance.now(), true);
     return;
   }
   // (after the level is changed the home's own weather goes on from the sky it was given)
@@ -550,7 +553,12 @@ function work(one: Trip): boolean {
   if (one.phase === 'leaving' || one.phase === 'landing') return false;
   if (isLive(one)) return workLive(one);
   const here = Math.floor(one.layer.placeNow() / one.size.stepM + 0.5);
-  if (one.isJoined) return workJoined(one, here);
+  if (one.isJoined) {
+    const isMore = workJoined(one, here);
+    // (all that is heavy is painted: the page's own frames can move the fields evenly)
+    if (!isMore) one.isPainted = true;
+    return isMore;
+  }
   const isShort = one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_KEPT + 1;
   // (the first strip of the new look, then the landing while the old strips last, then the rest)
   const isSpare = one.phase === 'look' && one.nextStrip > one.firstStrip
