@@ -314,6 +314,7 @@ function showHomesBuy(menu: Menu, ways: HomeWays, back: () => void): void {
       ? 'REP ' + home.rep : pounds(home.price);
     const row = rowButton(menu, panel, home.name, roomLines(home).join('\n'),
       () => ways.view?.(home.id), 'cat' + (home === mine ? ' passed' : ''));
+    (row.querySelector('.k') as HTMLElement).style.whiteSpace = 'pre-line';
     row.insertAdjacentHTML('beforeend', '<span class="tag ' + kind + '">' + tag + '</span>');
   });
   addButton(menu, panel, '◀ BACK', back);
