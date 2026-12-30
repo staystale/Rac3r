@@ -24,7 +24,8 @@ const storeOf = (count, key) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'g
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
-for (const key of KEYS) for (const count of COUNTS) {
+const ROUNDS = Number(process.env.ROUNDS || 1), RESULTS = {};
+for (let round = 0; round < ROUNDS; round++) for (const key of KEYS) for (const count of COUNTS) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await context.addInitScript((store) => {
@@ -81,8 +82,16 @@ for (const key of KEYS) for (const count of COUNTS) {
   console.log(`${key} cars=${count}: draw (renderer.frame) mean ${draw.toFixed(2)} ms; frames ${work.length} mean ${mean.toFixed(2)} ms, p95 `
     + `${work[Math.floor(work.length * 0.95)].toFixed(2)}, longest ${work[work.length - 1].toFixed(1)}; `
     + `[awake, standing, x, y, km/h] ${JSON.stringify(frames)}`);
+  (RESULTS[key + ' ' + count] ||= []).push({ mean, draw, longest: work[work.length - 1],
+    p95: work[Math.floor(work.length * 0.95)] });
   await context.close();
   void taken;
+}
+for (const [label, runs] of Object.entries(RESULTS)) {
+  const avg = (key) => runs.reduce((sum, run) => sum + run[key], 0) / runs.length;
+  console.log(`SUMMARY ${label} cars over ${runs.length} runs: callback ${avg('mean').toFixed(2)} ms, `
+    + `draw ${avg('draw').toFixed(2)}, p95 ${avg('p95').toFixed(1)}, longest frame in each run `
+    + runs.map((run) => run.longest.toFixed(0)).join('/'));
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
 await browser.close();
