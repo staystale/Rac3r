@@ -71,15 +71,19 @@ async function limoShots(page, tag) {
 
 /** After the rack screen: BACK, then every 120 ms the sets standing and where the camera is, until it rests. */
 async function backShots(page) {
-  await page.locator('#menu button', { hasText: /BACK/ }).first().click();
   const log = [];
+  const sample = () => page.evaluate(async () => [(await import('/src/game/hubrack.ts')).areStacksOut(),
+    window.__game.cones.list.filter((obj) => obj.rack !== undefined).length,
+    Math.round(window.__game.renderer.cam.x * 10) / 10]);
+  log.push(['before BACK', ...(await sample())]);
+  await page.locator('#menu button', { hasText: /BACK/ }).first().click();
   for (let step = 0; step < 40; step++) {
-    log.push(await page.evaluate(() => [window.__game.cones.list.filter((obj) => obj.rack !== undefined)
-      .length, Math.round(window.__game.renderer.cam.x * 10) / 10, Math.round(window.__game.renderer.cam.y
+    log.push(await page.evaluate(async () => [(await import('/src/game/hubrack.ts')).areStacksOut(),
+      window.__game.cones.list.filter((obj) => obj.rack !== undefined).length, Math.round(window.__game.renderer.cam.x * 10) / 10, Math.round(window.__game.renderer.cam.y
       * 10) / 10]));
     await page.waitForTimeout(120);
   }
-  console.log('BACK: [sets standing, camera x, camera y] every 120 ms', JSON.stringify(log));
+  console.log('BACK: [stacks out, sets standing, camera x, camera y] every 120 ms', JSON.stringify(log));
 }
 
 /** MODE film: the pictures the page itself shows, one after another, from the garage tap on (a screencast). */

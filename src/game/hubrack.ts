@@ -81,6 +81,9 @@ export function stacksOut(isOut: boolean): void {
   syncHomeRack();
 }
 
+/** @returns whether the sets stand out at a home whose sets are in the garage (stacksOut) */
+export const areStacksOut = (): boolean => isScreenUp;
+
 /**
  * The brand strip and the tread a set's stack is drawn with (?realtyres: the real tyres' own).
  * @param tyre the tyre
