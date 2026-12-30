@@ -67,14 +67,20 @@ export function createAttackSteps(
     return null;
   }
 
+  /** Whether an attack is due: sat behind a slower car with a corner coming and no gap wait on. */
+  function attackDue(lead: Lead, nxt: Corners, speed: number): boolean {
+    const { nextCorner, nextDist } = nxt;
+    return !state.atk && nextCorner >= 0 && nextCorner !== state.atkCorner
+      && nextDist > 15 && nextDist < 140 && lead.vAlong < speed + 2
+      && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)
+      && state.t >= (state.atkWait ?? 0);
+  }
+
   /** ATTACK: sat behind the same car with a corner coming -> commit to a side for that corner. */
   function startAttack(lead: Lead | null, nxt: Corners, speed: number, lineOff: number,
       latLim: number, laneOk?: (side: number) => boolean) {
-    const { nextCorner, nextDist } = nxt;
-    if (!state.atk && lead && nextCorner >= 0 && nextCorner !== state.atkCorner &&
-        nextDist > 15 && nextDist < 140 && lead.vAlong < speed + 2
-      && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)
-      && state.t >= (state.atkWait ?? 0)) {
+    const { nextCorner } = nxt;
+    if (lead && attackDue(lead, nxt, speed)) {
       const turn = line.corners[nextCorner].turn, leadAbs = lineOff + lead.oc;
       const wanted = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ? -turn : turn;
       const attackSide = freeSide(wanted, laneOk);
