@@ -181,12 +181,10 @@ export interface Prop {
   house?: boolean;
   overRoad?: boolean;   // a slat over the endless road: drawn over the cars, never solid
   moored?: boolean;   // a yacht moored off a city quay (highway/citywater.ts): solid
-  church?: boolean;
-  blue?: boolean;
+  church?: boolean; blue?: boolean;
   bars?: number;
   n?: number;
-  /** a pitched house that is a garage: how many doors face its +y side (?homegarage) */
-  doors?: number;
+  doors?: number;   // ?homegarage: a house that is a garage: doors on its +y side
   snow?: boolean; pal?: string; fir?: boolean; firShare?: number;   // (countryside.ts, -biome.ts)
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat

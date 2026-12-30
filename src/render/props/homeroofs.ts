@@ -193,15 +193,7 @@ export function drawHouse(propCtx: PropCtx, prop: Prop, ppm: number): void {
     paint(halfL - 0.18, -halfD, 0.18, deep, '#ece6d6');
   }
   if (prop.roof) drawLeadMiddle(paint, halfL, halfD, prop.roof);
-  const draw = hash2d(seed);
-  if (draw(1, 1) > 0.45 && !prop.roof) {
-    paint(-halfL * 0.3, 0.7, 0.8, 0.6, '#cfd8e0');
-    paint(-halfL * 0.3 + 0.1, 0.78, 0.6, 0.44, '#8fa4b6');
-  }
-  if (draw(2, 2) > 0.5) {
-    paint(halfL * 0.35, 0.8, 0.7, 0.7, '#e8e8e4');
-    paint(halfL * 0.35 + 0.25, 1.05, 0.2, 0.2, '#6a6e74');
-  }
+  drawRoofBits(paint, { halfL, seed, hasRoof: !!prop.roof });
   drawChimneys(paint, prop.n ?? 0, halfL, prop.roof ? -halfD * 0.5 : 0);
   if (prop.doors) drawGarageDoors(propCtx, { halfL, halfD, count: prop.doors }, ppm);
 }
@@ -235,6 +227,24 @@ function drawGarageDoors(propCtx: PropCtx, shape: { halfL: number; halfD: number
     ctx.beginPath();
     ctx.arc(middleX * ppm, middleY * ppm, radius * (size as number), 0, Math.PI * 2);
     ctx.fill();
+  }
+}
+
+/**
+ * A skylight and a dish on a pitched roof, by luck.
+ * @param paint the painter
+ * @param shape half the ridge's length (m), the house's luck, whether it has a lead middle
+ */
+function drawRoofBits(paint: Paint, shape: { halfL: number; seed: number; hasRoof: boolean }):
+  void {
+  const draw = hash2d(shape.seed), halfL = shape.halfL;
+  if (draw(1, 1) > 0.45 && !shape.hasRoof) {
+    paint(-halfL * 0.3, 0.7, 0.8, 0.6, '#cfd8e0');
+    paint(-halfL * 0.3 + 0.1, 0.78, 0.6, 0.44, '#8fa4b6');
+  }
+  if (draw(2, 2) > 0.5) {
+    paint(halfL * 0.35, 0.8, 0.7, 0.7, '#e8e8e4');
+    paint(halfL * 0.35 + 0.25, 1.05, 0.2, 0.2, '#6a6e74');
   }
 }
 
