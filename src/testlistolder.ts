@@ -681,4 +681,8 @@ export const OLDER_TESTS: TestEntry[] = [
     wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
       + 'faster at rep 0 than at 1000, any change with the switch off.',
   },
+  { id: 'homestreets', added: '2026-12-30', name: 'Home streets (?homestreets=1)',
+    where: 'Story link + &homebuy=1&homepass=1&homestreets=1: VIEW the terrace and the semi',
+    try: 'Terrace: cars on grass, street clear. Semi: visitors in, one lap, out. All: new car.',
+    wrong: 'A car on the road, a lap twice, the same model back soon, a change in view.' },
 ];

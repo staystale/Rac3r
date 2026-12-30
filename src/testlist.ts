@@ -117,10 +117,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Sound under the loading screen or the fly, in a race or the main menu, a dead or '
       + 'doubled sound after the app was in the background, a bark or call that repeats, '
       + 'voices you can understand, birdsong early on, a played car clip, not the real car.' },
-  { id: 'homestreets', added: '2026-12-30', name: 'Home streets (?homestreets=1)',
-    where: 'Story link + &homebuy=1&homepass=1&homestreets=1: VIEW the terrace and the semi',
-    try: 'Terrace: cars on grass, street clear. Semi: visitors in, one lap, out. All: new car.',
-    wrong: 'A car on the road, a lap twice, the same model back soon, a change in view.' },
   { id: 'racksbycars', added: '2026-12-29', name: 'Tyre rack by cars (?racksbycars=1)',
     where: 'Story link + &homebuy=1&racksbycars=1 at the flat or semi: STORY > GARAGE > TYRE RACK',
     try: 'Stacks stand beside the first bays (flat: east of the car park, semi: east of the '
