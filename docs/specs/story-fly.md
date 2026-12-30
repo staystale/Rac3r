@@ -108,3 +108,24 @@ first), the lead eased to 0 over 0.4 s by a slightly slower speed. The fields go
 at least with the lead gone and 4 calm frames in a row, never later than 0.9 s or past the strips
 in hand (`stats.handCapped`). The strips are painted 0.9 s of flight further for it. The other way
 the fields start one frame back. Work in those frames is the live slice (6 ms).
+
+## One world, one flight (?flyworld; needs ?flyhand, ?flylook, ?openedge)
+- ONE WORLD (game/menuworld.ts): with a Story save and its clock on, the menu race has the home's
+  sun (`setLevelClimate(climate, sunClimate)`) and, at a track in the home's climate, the world's
+  weather plan, as a Story race does. Its water and snow lying start at the middle of their ranges
+  (`WeatherPlan.isEven`), as `homeSky` deals them. A track abroad keeps its climate's weather: the
+  sky then moves over the trip both ways (`carrySky` on the way back).
+- ONE PAINTING: there is no second look. The strips go on from the last one in hand
+  (phase `joining` straight from the change) and nothing on the screen is painted again. A field's
+  crop, bands, hedge gaps, bushes and tone are dealt from its place on the LAND (`CellLand`), so
+  they are the same wherever the land is laid; within 150 m of a floor the fields show their real
+  kind, as the live tiles do, the fly's own crops coming in up to 500 m (`cropsShare`).
+- A LAND GIVES WAY BIT BY BIT (world/countryblend.ts): from 300 to 1100 m past the floor each piece
+  is dealt the level's land, a land between (desert - dry - green, snow - mountain - green) or the
+  green one by its distance; each tree its climate and kind the same way (a green level's trees
+  from 30 to 230 m).
+- ONE MOTION: the page moves the fields the whole way by the paced frame time, so there is no lead
+  to ease away; the speed on the screen and the zoom start and stop smoothly (`speedShare`,
+  `easeFly`). The menu's pieces are set to rock in while the fields still cover the screen.
+- Checked by tools/scratch/n61-landcheck.mjs (a land moved 25 km is the same land),
+  n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).
