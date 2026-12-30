@@ -1,4 +1,4 @@
-// render/repaintshare.ts - HOW MUCH PICTURE-PAINTING A FRAME MAY DO (?homegarage): when the zoom steps,
+// render/repaintshare.ts - HOW MUCH PICTURE-PAINTING A FRAME MAY DO (?homegarage): the zoom steps,
 // every standing car's picture is the wrong size at once. A frame repaints them for about
 // REPAINT_MS_PER_FRAME ms and the rest are drawn from their old picture, scaled, until the next
 // frame. The totals are kept for the tools (tools/scratch/_n63long.mjs).
