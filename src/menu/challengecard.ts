@@ -9,6 +9,7 @@ import { rowButton } from './storyscreens.ts';
 import { addRepMark, lowerReason, markNoCar } from './rowmark.ts';
 import { carCanvas, roundLaps, venueTitle } from './clearcards.ts';
 import { showOneCard } from './onecard.ts';
+import { eventAdviceOf } from './raceadvice.ts';
 import type { OneRow } from './onecard.ts';
 import { changeCarOf } from './pickcar.ts';
 import { roundForecasts } from './forecastrows.ts';
@@ -226,8 +227,11 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
     if (now) showChallenge(menu, type, def, now, back, more);
     else back();
   };
+  const row = rowOf(event, version), forecast = FIX.raceadvice ? row.forecast : undefined;
+  const advice = FIX.raceadvice ? eventAdviceOf(event, car, { forecast: row.forecast,
+    tyreId: setOnCar(car).tyre }, !isLocked(car)) : undefined;
   showOneCard(menu, { name: 'CHALLENGE · ' + def.rank, line: isFirst ? FIRST_LINE
-    : LINES[def.slug], rows: [rowOf(event, version)],
+    : LINES[def.slug], rows: [row], forecast, advice,
   grid: { entry: bracketWords(event).toUpperCase(), cars: def.rivals + 1,
     rivals: fieldWords(def),
     ...(styles.length ? { style: styleWords(styles) } : {}) },

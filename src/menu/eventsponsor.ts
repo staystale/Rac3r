@@ -18,6 +18,7 @@ export function addEventSponsor(panel: HTMLElement, eventId: string): void {
   const sponsor = sponsorOfEvent(eventId);
   if (!sponsor) return;
   const row = addElement(panel, 'div', '', 'sub');
+  row.dataset.sponsor = '1';
   row.style.cssText = 'display:flex;align-items:center;gap:10px;margin:2px 0 4px';
   const image = sponsorImage(sponsor.brand, 'sticker');
   if (image) {

@@ -26,8 +26,8 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import {
-  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, clearPane, isClear, roundLaps,
-  twoColumns,
+  addFactsBox, addRoundRows, addTyreButton, addTyreStopper, adviceForEvent, clearPane, isClear,
+  roundLaps, twoColumns,
 } from './clearcards.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
@@ -318,11 +318,13 @@ function showClearBetween(menu: Menu, series: ActiveSeries, ways: Ways, isMore: 
   addRoundRows(left, event, record);
   addGridUp(left, event, record);
   const standing = standingOf(record, event), reason = blockedBy(event, car);
+  const advice = adviceForEvent(event, roundForecasts(event, record)[0], car);
   addFactsBox(menu, factsColumn(left, right), { save: storyStore().save!, event, car,
     old: undefined,
     standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
-    words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
-  addTyreStopper(right, event, record, car);
+    words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR',
+    advice });
+  addTyreStopper(right, event, record, car, advice);
   addButtons(menu, right, series, ways);
   if (isMore) addBetweenMore(panel, series, car);
 }

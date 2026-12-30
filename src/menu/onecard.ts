@@ -20,6 +20,9 @@ import { addMoreBox, addRackRows } from './clearmore.ts';
 import type { LimitNotes } from './limitwords.ts';
 import { FIX } from '../core/fixes.ts';
 import { MENU_COL } from './palette.ts';
+import { adviceOf } from './raceadvice.ts';
+import type { Advice } from './raceadvice.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -66,6 +69,8 @@ export interface OneCard {
   money: [string, string][];
   /** the forecast the tyre warning reads (none: no warning) */
   forecast?: RoundForecast;
+  /** ?raceadvice: the three lines (none: the tyre line alone is worked out here) */
+  advice?: Advice;
   start: GoWords;
   /** CHANGE CAR (none: only one car) */
   change?: ChangeCar;
@@ -136,9 +141,11 @@ export function showOneCard(menu: Menu, card: OneCard, isMore: boolean): HTMLEle
   addStrip(left, isSingle ? card.rows.map((row) => ({ ...row, label: '' })) : card.rows);
   addFieldBox(left, card.grid);
   card.rival?.(left);
-  addFactsBox(menu, right, { save, car, words: card.words, tip: card.tip,
+  const advice = FIX.raceadvice && car ? card.advice ?? adviceOf({ forecast: card.forecast,
+    tyreId: setOnCar(car).tyre, levels: car.levels, isPlain: false }) : undefined;
+  addFactsBox(menu, right, { save, car, words: card.words, tip: card.tip, advice,
     isMore, standing: '', old: undefined, rows: card.money, change: card.change });
-  addForecastStopper(right, card.forecast, car);
+  addForecastStopper(right, card.forecast, car, advice);
   const isTyres = !!car && card.canTyre && FIX.tyrescreens && !!menu.api.hub;
   addClearButtons(menu, right, card.start, { back: card.back,
     moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼', more: () => card.again(!isMore),

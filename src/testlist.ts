@@ -785,16 +785,11 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
       + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
     try: 'In these two the field runs from rookies at the back through amateurs, locals '
-      + 'and veterans to a few pros at the front. Is there always a car to chase and one '
-      + 'behind you? '
-      + 'MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
+      + 'and veterans to a few pros at the front. Is there always a car to chase and one behind '
+      + 'you? MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
     wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
       + 'bunch, the card not matching the race, any other event changed.' },
-  { id: 'firstcorner', added: '2026-12-29', name: 'The first corner, with care (?firstcorner=1)',
-    where: 'AI link + &careerramp=1&rankslider=1&firstcorner=1: Test, VS AI, a circuit, 20 rivals',
-    try: 'Start from the back and the middle of the grid, at a few RIVALS stops. Rivals above '
-      + 'ROOKIE take corner 1 with room: a gap kept, no dives, wider round a spun car. '
-      + 'Experts still take a gap that fits. From corner 2 it is racing.',
-    wrong: 'A queue braking on a straight, a pile-up every start, a field that never changes '
-      + 'place, ROOKIES any different, anything after corner 2 slower than without it.' },
+  { id: 'raceadvice', added: '2026-12-30', name: 'Advice rows (?raceadvice=1)',
+    where: 'Story link + &clearcards=1&raceadvice=1', try: 'Red tyres, red over, gold room: clear?',
+    wrong: 'A wrapped line, START, TYRES or UPGRADES hidden, a part named twice.' },
 ];
