@@ -270,6 +270,7 @@ const KINDS = { piece: ['pieceMs', 'pieceMost'], sheet: ['sheetMs', 'sheetMost']
 export function noteWork(kind: keyof typeof KINDS, began: number): void {
   const took = performance.now() - began, [sum, most] = KINDS[kind];
   FLY_VIEW_STATS[sum] += took;
+  if (kind === 'piece') FLY_VIEW_STATS.pieces++;
   FLY_VIEW_STATS[most] = Math.max(FLY_VIEW_STATS[most], took);
 }
 

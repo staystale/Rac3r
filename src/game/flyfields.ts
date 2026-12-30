@@ -132,8 +132,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const home = plan.way > 0 ? homeSky() : null;
   if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
-  // (the strips' own shading and water are set up now, before anything moves)
-  flyView.inFarLand(() => {});
+  flyView.inFarLand(() => {});   // (set up before anything moves)
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
   shared.flyStep = step;
@@ -521,7 +520,6 @@ function rockAhead(one: Trip): void {
   one.rock!(left / one.speed * 1000 + plan.rockAt * plan.landMs * plan.slow);
 }
 
-
 /** The landing: the camera slows and comes down onto the level's own (moving) view. */
 function stepLanding(one: Trip): void {
   const share = Math.min(1, one.phaseMs / (one.plan.landMs * one.plan.slow));
@@ -578,7 +576,6 @@ function pump(one: Trip): void {
   let isMore = work(one);
   while (isMore && performance.now() < until) isMore = work(one);
   noteWork('piece', began);
-  shared.renderer.flyView.stats.pieces++;
   if (isMore && shared.flyCovers) pumpSoon(one);
 }
 
