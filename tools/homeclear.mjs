@@ -242,7 +242,8 @@ for (const id of IDS) {
   const filled = fillYard(scene, home.cars, LARGEST);
   const rack = scene.rack(home.rack);
   const rackMore = scene.rack(home.rack + 30).length - rack.length;
-  const row = { id, lorryBayGapM: lorryGap(scene, home), cars: home.cars, placed: filled.placed.length, spareOrdinaryCars: spareCars(
+  const row = { id, lorryBayGapM: lorryGap(scene, home), cars: home.cars,
+    placed: filled.placed.length, spareOrdinaryCars: spareCars(
     scene, home), rack: home.rack, stacksPlaced: rack.length, spareStacks: rackMore,
   ordinarySizes: ORDINARY.length };
   if (scene.traffic) {

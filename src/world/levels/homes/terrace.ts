@@ -96,7 +96,8 @@ function gardens(): Prop[] {
 /** @returns the neighbours: the pub at the west end, the corner shop at the east, two terraces */
 function neighbours(): Prop[] {
   const back = Array.from({ length: 8 }, (unused, i): Prop => ({ kind: 'house',
-    x: -18.2 + i * 5.2, y: -52 - SET_BACK_M, w: 9, h: 5.2, rot: Math.PI / 2, pal: i % 3 === 0 ? 'slate' : 'tile',
+    x: -18.2 + i * 5.2, y: -52 - SET_BACK_M, w: 9, h: 5.2, rot: Math.PI / 2,
+    pal: i % 3 === 0 ? 'slate' : 'tile',
     n: 1, seed: 60 + i }));
   const south = Array.from({ length: 8 }, (unused, i): Prop => ({ kind: 'house',
     x: -18.2 + i * 5.2, y: 44, w: 9, h: 5.2, rot: Math.PI / 2, pal: 'tile', n: 1, seed: 80 + i }));
