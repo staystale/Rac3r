@@ -62,6 +62,9 @@ const CAPTION_PX = 58;
 // px: the tap laid over the scene on your vehicle
 const TAP_CAR = { w: 130, h: 80 };
 
+// the camera is flying in to the home: the home's idle work waits for it to land
+let isFlyingIn = false;
+
 let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 
 /** Where each screen's BACK goes. */
@@ -181,10 +184,14 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
       then();
       if (!fromOutside) return;
       holdAway(menu.root);
-      hub.flyIn(1, (delayMs) => rockIn(menu.root, delayMs, hub.flySlow));
+      hub.flyIn(1, (delayMs) => {
+        rockIn(menu.root, delayMs, hub.flySlow);
+        isFlyingIn = false;
+      });
     });
   };
   if (fromOutside) {
+    isFlyingIn = true;
     fallAway(menu.root, hub.flySlow);
     hub.flyOut(1, enter);
   } else enter();
@@ -479,7 +486,7 @@ function renderHome(menu: Menu): void {
     () => showEvents(menu, way), 'cat go big pick');
   const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
   if (fresh) addNewRibbon(eventsRow, fresh, true);
-  warmEventCars(EVENTS, save, () => menuBox.isConnected);
+  warmEventCars(EVENTS, save, () => menuBox.isConnected, () => !isFlyingIn);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)

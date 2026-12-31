@@ -34,6 +34,8 @@ export function suitableCars(event: StoryEvent, owned: readonly OwnedCar[]): Own
 
 // the pause between two events' warming, ms (a frame or two to draw in between)
 const WARM_GAP_MS = 40;
+// the wait before it looks again while the screen is not free, ms
+const WARM_WAIT_MS = 100;
 // the wait before the first one, ms
 const WARM_FIRST_MS = 200;
 
@@ -44,13 +46,18 @@ const WARM_FIRST_MS = 200;
  * @param events the events
  * @param save the save (none: nothing is warmed)
  * @param isShown whether the home is still on screen (it stops when not)
+ * @param isReady whether the screen is free for it (it waits while not: the camera flying in)
  */
 export function warmEventCars(events: readonly StoryEvent[], save: StorySave | null | undefined,
-  isShown: () => boolean): void {
+  isShown: () => boolean, isReady: () => boolean = () => true): void {
   const owned = save?.owned ?? [];
   let next = 0;
   const step = () => {
     if (!isShown() || next >= events.length) return;
+    if (!isReady()) {
+      setTimeout(step, WARM_WAIT_MS);
+      return;
+    }
     suitableCars(events[next++], owned);
     setTimeout(step, WARM_GAP_MS);
   };
