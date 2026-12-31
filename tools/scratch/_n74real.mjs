@@ -114,6 +114,29 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
   console.log(label, 'money', left.money, 'pending', !!left.pending);
   await context.close();
 }
+// (3) MAIN MENU by the pause menu: RACE LEFT, then ACCEPT goes on to the main menu
+{
+  const context = await newContext(440, 746);
+  await context.addInitScript((arg) => {
+    if (localStorage.getItem('carsim.story.v1')) return;
+    localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
+    localStorage.setItem('carsim.profile.v1', JSON.stringify({ name: 'G' }));
+  }, save);
+  const page = await open(context);
+  await startRun(page);
+  await fine(page);
+  await page.keyboard.press('p');
+  await page.waitForTimeout(1500);
+  await press(page, /^MAIN MENU/);
+  await page.waitForTimeout(1200);
+  await press(page, /^LEAVE/);
+  await page.waitForTimeout(2000);
+  console.log('MAIN MENU exit:', await screen(page));
+  await press(page, /^ACCEPT/);
+  await page.waitForTimeout(8000);
+  console.log('MAIN MENU after ACCEPT:', await screen(page));
+  await context.close();
+}
 console.log('page errors', errors.length);
 await browser.close();
 server.stop();

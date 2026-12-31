@@ -119,7 +119,9 @@ export function addCostLines(panel: HTMLElement, settled: Settlement, isLeft = f
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
     + 'column-gap:24px;row-gap:4px';
   if (!isLeft) addPayLines(box, settled);
-  addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
+  if (!isLeft || settled.repairs) {
+    addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
+  }
   for (const fine of settled.fines) addMoneyOut(box, 'FINE · ' + fine.what, fine.amount);
   if (!isLeft || settled.rep) {
     addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
