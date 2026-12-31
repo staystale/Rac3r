@@ -109,7 +109,7 @@ async function opening(isOn) {
   await page.waitForTimeout(EARLY ? 4000 : 6500);
   const out = await page.evaluate(() => {
     const home = window.__home, gaps = window.__gaps.filter(([at]) => at >= home && at <= home
-      + 6000).map(([, gap]) => gap), steps = window.__warm.filter((each) => each.at >= home - 500);
+      + 6000).map(([, gap]) => gap), steps = window.__warm;
     const sum = (list) => list.reduce((one, two) => one + two, 0);
     return { frames: gaps.length, maxGap: Math.max(...gaps), over50: gaps.filter((gap) => gap > 50)
       .length, over100: gaps.filter((gap) => gap > 100).length, steps: steps.length,
