@@ -21,6 +21,8 @@ const isDump = process.argv.includes('--dump');
 // the share of a frame's pixels that may differ by more than CHANNEL_DIFF (a kept picture's
 // see-through edge pixels are rounded once), %
 const MOST_DIFFERENT = 0.1, CHANNEL_DIFF = 12;
+// frames to wait for a canvas read blank at the return to show again (about 1.5 s)
+const RECOVER_FRAMES = 90;
 // ms: the game looks again up to 1.5 s after a return
 const LOOKED_AGAIN_MS = 1900;
 const GPU_ARGS = process.env.GPU
@@ -440,7 +442,21 @@ async function menusPart() {
       const count = await page.evaluate(() => window.__away.wipe());
       const backMs = await page.evaluate(() => window.__away.show(false));
       const after = await page.evaluate(readCanvases);
-      const blank = before.filter((one, at) => one.shown && !after[at]?.shown).length;
+      let blank = before.filter((one, at) => one.shown && !after[at]?.shown).length;
+      // (read at the very moment of the return, a canvas the game paints on the next frame reads
+      // blank: what the player sees is the time until each shows again, frame by frame)
+      const atOnce = blank, began = Date.now();
+      let frames = 0;
+      for (; blank && frames < RECOVER_FRAMES; frames += 2) {
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() =>
+          requestAnimationFrame(done))));
+        const now = await page.evaluate(readCanvases);
+        blank = before.filter((one, at) => one.shown && !now[at]?.shown).length;
+      }
+      if (atOnce) {
+        console.log(`     ${name} ${what}: ${atOnce} blank at the return, drawn again after ${frames
+        } frames (${Date.now() - began} ms)${blank ? ', STILL BLANK' : ''}`);
+      }
       const changed = before.filter((one, at) => one.shown !== after[at]?.shown
         || Math.abs(one.sum - after[at].sum) > 0).length;
       ok(!blank, `${name} ${what}: ${blank} of ${before.length} canvases blank, ${changed} not the `
