@@ -450,6 +450,7 @@ for (const kind of Object.keys(kinds)) {
     && Run.acceptStoryRun() === null);
   // C: the game closed mid-race instead: the same bill
   running(kind, true);
+  Run.keepRunningRace(hurt);
   Run.flushRunningRace();
   reopenFresh(onDevice());
   Run.restoreKeptRun();
