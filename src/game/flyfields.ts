@@ -342,7 +342,8 @@ function stepSky(one: Trip): void {
   // (after the level is changed the home's own weather goes on from the sky it was given)
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
   const whole = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
-  const end = FIX.flyjoin ? whole * SKY_DONE_SHARE : whole;
+  // (counted from where the climb starts: a start past that share of the way would never be done)
+  const end = FIX.flyjoin ? one.startM + (whole - one.startM) * SKY_DONE_SHARE : whole;
   const gone = one.phase === 'ready' ? 0 : (one.metres - one.startM) / (end - one.startM);
   moveSky(one.sky, smooth(Math.min(1, gone)), performance.now());
 }
