@@ -29,7 +29,7 @@ try {
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: +(process.env.CPU || 1) });
   await page.goto(`${server.url}/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1&homebuy=1&carstle=1&owncards=1`
-    + '&homegarage=1&storyevents=1&newevents=1&menu=1&loadscreen=0&flylive=1&flyfields=1&noaudio=1&guide=0&night=0');
+    + '&homegarage=1&storyevents=1&newevents=1&menu=1&loadscreen=0&noaudio=1&guide=0&night=0');
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2500);
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
