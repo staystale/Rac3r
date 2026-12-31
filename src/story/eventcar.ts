@@ -49,18 +49,20 @@ interface WarmAt { event: number; car: number; isTargeted: boolean }
 /**
  * One slice of the warm-up: the event's target a pool car at a time, then each of your cars in it,
  * until the time is up.
- * @param at where it is (moved on)
+ * @param state where it is (moved on)
  * @param events the events
  * @param owned the cars in the garage
  */
-function warmSlice(at: WarmAt, events: readonly StoryEvent[], owned: readonly OwnedCar[]): void {
-  const until = performance.now() + WARM_SLICE_MS, event = events[at.event];
-  if (!at.isTargeted) at.isTargeted = !event.bands.length || warmTarget(event, until);
-  while (at.isTargeted && at.car < owned.length && performance.now() < until) {
-    suits(event, owned[at.car++]);
+function warmSlice(state: WarmAt, events: readonly StoryEvent[], owned: readonly OwnedCar[]):
+  void {
+  const until = performance.now() + WARM_SLICE_MS, event = events[state.event];
+  if (!state.isTargeted) state.isTargeted = !event.bands.length || warmTarget(event, until);
+  while (state.isTargeted && state.car < owned.length && performance.now() < until) {
+    suits(event, owned[state.car++]);
   }
-  if (at.isTargeted && at.car >= owned.length) Object.assign(at, { event: at.event + 1, car: 0,
-    isTargeted: false });
+  if (state.isTargeted && state.car >= owned.length) {
+    Object.assign(state, { event: state.event + 1, car: 0, isTargeted: false });
+  }
 }
 
 /**
@@ -75,14 +77,14 @@ function warmSlice(at: WarmAt, events: readonly StoryEvent[], owned: readonly Ow
  */
 export function warmEventCars(events: readonly StoryEvent[], save: StorySave | null | undefined,
   isShown: () => boolean, isReady: () => boolean = () => true): void {
-  const owned = save?.owned ?? [], at: WarmAt = { event: 0, car: 0, isTargeted: false };
+  const owned = save?.owned ?? [], state: WarmAt = { event: 0, car: 0, isTargeted: false };
   const step = () => {
-    if (!isShown() || at.event >= events.length) return;
+    if (!isShown() || state.event >= events.length) return;
     if (!isReady()) {
       setTimeout(step, WARM_WAIT_MS);
       return;
     }
-    warmSlice(at, events, owned);
+    warmSlice(state, events, owned);
     setTimeout(step, WARM_GAP_MS);
   };
   setTimeout(step, WARM_FIRST_MS);
