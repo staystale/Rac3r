@@ -186,7 +186,7 @@ function windowOf(source: WindowSource, span: Span) {
  * @param low the lower limits per point, m
  * @param high the upper limits per point, m
  * @param base the base line's offsets, m
- * @yields after each corner
+ * @yields after each pass of a corner's solving
  * @returns the offsets
  */
 export function* openCorners(ctx: LineCtx, map: GripMap, low: Float64Array, high: Float64Array,
@@ -196,9 +196,8 @@ export function* openCorners(ctx: LineCtx, map: GripMap, low: Float64Array, high
     if (span.end - span.start + 1 >= ctx.count - 8) continue;
     const { win, offsets, lapIndex, free } = windowOf(source, span);
     if (free < MIN_FREE_POINTS) continue;
-    solveWindow(win, offsets);
+    yield* solveWindow(win, offsets);
     for (let i = 0; i < win.size; i++) out[lapIndex(i)] = offsets[i];
-    yield;
   }
   return out;
 }

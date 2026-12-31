@@ -634,8 +634,8 @@ function workCovered(one: Trip): boolean {
     return isCruiseShort(one) && paintStrip(one);
   }
   // (?flyworld: the new level's ground, in slices, before the first strip in its light)
-  // (the landing is planned from the grid, so the race's field first)
-  if (isFieldComing()) return true;
+  // (the landing is planned from the grid: the race's field first; the next frame asks again)
+  if (isFieldComing()) return false;
   if (one.warmLevel) {
     if (one.warmLevel(performance.now() + COVER_SLICE_MS)) one.warmLevel = null;
     return true;

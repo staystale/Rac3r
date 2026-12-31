@@ -272,16 +272,18 @@ function peakCurvature(win: Window, offsets: Float64Array): number {
  * start), then the plan time itself.
  * @param win the window
  * @param offsets the offsets, m (changed)
+ * @yields after each pass
  */
-export function solveWindow(win: Window, offsets: Float64Array) {
+export function* solveWindow(win: Window, offsets: Float64Array): Generator<undefined, void> {
   const start = offsets.slice(), startTime = planWindow(win, offsets);
   win.scale = 1 / Math.max(1e-6, peakCurvature(win, offsets));
   for (const power of NORMS)
-    for (let iter = 0; iter < NORM_ITERATIONS && descendNorm(win, offsets, power); iter++);
+    for (let iter = 0; iter < NORM_ITERATIONS && descendNorm(win, offsets, power); iter++) yield;
   if (planWindow(win, offsets) >= startTime) offsets.set(start);
   let step = FIRST_STEP_M;
   for (let iter = 0; iter < ITERATIONS && step > MOVE_EPS; iter++) {
     const moved = descendTime(win, offsets, step);
     step = moved > 0 ? Math.min(FIRST_STEP_M, moved * 2) : step / 4;
+    yield;
   }
 }
