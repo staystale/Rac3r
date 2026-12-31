@@ -145,7 +145,7 @@ export function keepRunningRace(damage: DamageRead & LookRead): void {
 
 /** ?midrace: the page is hidden or left: the running race is written now. */
 export function flushRunningRace(): void {
-  if (!FIX.midrace || !current || current.ended || current.accepted || !liveDamage) return;
+  if (!FIX.midrace || !current || current.ended || current.accepted) return;
   leftAt = performance.now();
   writeLeft();
 }
