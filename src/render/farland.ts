@@ -122,3 +122,24 @@ export function humpGroundAt(x: number, y: number): string {
 /** @returns the height of far land at a point, m */
 export const farHeightAt = (x: number, y: number): number =>
   withBumps(naturalHeightAt(x, y, humpGroundAt) - rutAt(x, y), x, y, false);
+
+/**
+ * Whether the level lays a cover of its own anywhere over a world rectangle: its ground, an area
+ * zone, or a level cover whose box reaches it (then the chunk's squares are tested one by one).
+ * @param rect the rectangle, m
+ * @param everywhere groundIsArea() for this level
+ * @returns true when one may
+ */
+export function levelCoversNear(rect: ShadeRect, everywhere: boolean): boolean {
+  if (everywhere) return true;
+  const reaches = (area: { x: number; y: number; w: number; h: number }) => {
+    const reach = Math.hypot(area.w, area.h) / 2;
+    return area.x + reach >= rect.x0 && area.x - reach <= rect.x1
+      && area.y + reach >= rect.y0 && area.y - reach <= rect.y1;
+  };
+  for (const zone of LEVEL.zones || []) {
+    if (areaKindOf(zone.surface.id) && reaches(zone)) return true;
+  }
+  for (const cover of LEVEL._staticCovers || LEVEL.covers || []) if (reaches(cover)) return true;
+  return false;
+}

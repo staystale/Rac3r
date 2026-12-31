@@ -409,11 +409,13 @@ function shadeCalls(parts: () => GlParts, state: SinkState) {
      * @param rect the rectangle, m
      */
     warmShade: (rect: ShadeRect): boolean => parts().shade.warm(rect),
-    /** Makes the shading, and the lying cover if any shows, over a rectangle (m) ahead of the
-     * frames that show it, till a time; true when none is missing (render/chunkstore.ts). */
-    makeAhead(rect: ShadeRect, until: number): boolean {
+    /** Makes the shading, and the lying cover if any shows or is to come, over a rectangle (m)
+     * ahead of the frames that show it, till a time; true when none is missing
+     * (render/chunkstore.ts). */
+    makeAhead(rect: ShadeRect, until: number, isCoverDue: boolean): boolean {
       const { shade, field } = parts();
-      return shade.makeAhead(rect, until) && (!field.isShown() || field.makeAhead(rect, until));
+      return shade.makeAhead(rect, until)
+        && (!(isCoverDue || field.isShown()) || field.makeAhead(rect, until));
     },
     /** What was made ahead is given back. */
     dropAhead(): void {

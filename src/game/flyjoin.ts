@@ -93,12 +93,14 @@ export function makeLandAhead(one: Trip): boolean {
   const until = performance.now() + AHEAD_PIECE_MS;
   if (aheadOf !== one) aheadM = one.takeOver + half;
   aheadOf = one;
+  // (the weather still moves on the way to a race: its water may lie by the time it is reached)
+  const isCoverDue = !!one.sky;
   let isWhole = true;
   path.inLand(() => {
     while (isWhole && aheadM < homeMetres + half && performance.now() < until) {
       const { x, y } = path.placeAt(aheadM);
       isWhole = flyView.makeAhead({ x0: x - size.wideM / 2, x1: x + size.wideM / 2, y0: y, y1: y },
-        until);
+        until, isCoverDue);
       if (isWhole) aheadM += CHUNK_ROW_M;
     }
   });

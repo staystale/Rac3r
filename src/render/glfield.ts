@@ -34,9 +34,10 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
+import { writeCatch } from '../world/catchblock.ts';
 import { createChunkStore } from './chunkstore.ts';
 import { farFieldBlock } from './farfield.ts';
-import { blockOf, FAR_BLOCK, isWornIn } from './farland.ts';
+import { blockOf, FAR_BLOCK, isWornIn, levelCoversNear } from './farland.ts';
 import { edgeOf, roadNear } from './roadedge.ts';
 import { buildProgram, gridTexture, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
@@ -321,27 +322,6 @@ function groundIsArea(): boolean {
 }
 
 /**
- * Whether the level lays a cover of its own anywhere over a world rectangle: its ground, an area
- * zone, or a level cover whose box reaches it (then the chunk's squares are tested one by one).
- * @param rect the rectangle, m
- * @param everywhere groundIsArea() for this level
- * @returns true when one may
- */
-function levelCoversNear(rect: ShadeRect, everywhere: boolean): boolean {
-  if (everywhere) return true;
-  const reaches = (area: { x: number; y: number; w: number; h: number }) => {
-    const reach = Math.hypot(area.w, area.h) / 2;
-    return area.x + reach >= rect.x0 && area.x - reach <= rect.x1
-      && area.y + reach >= rect.y0 && area.y - reach <= rect.y1;
-  };
-  for (const zone of LEVEL.zones || []) {
-    if (areaKindOf(zone.surface.id) && reaches(zone)) return true;
-  }
-  for (const cover of LEVEL._staticCovers || LEVEL.covers || []) if (reaches(cover)) return true;
-  return false;
-}
-
-/**
  * A square's mask byte: 255 the tiles show it (scenery water), else its level area's code
  * (1..4) or 0.
  * @param x the square's centre x, m
@@ -494,12 +474,21 @@ function makeSquares(grid: FieldGrid, chunkX: number, chunkY: number) {
   }, grid.everywhere);
   const isRoad = FIX.flyworld ? roadNear(minX + CHUNK_M / 2, minY + CHUNK_M / 2, CHUNK_M)
     : undefined;
+  if (FIX.flyworld) {
+    // (the same bytes, the noise's corners asked once a chunk)
+    const squares = { left: minX + FIELD_SQ / 2, top: minY + FIELD_SQ / 2, stepM: FIELD_SQ,
+      side: CHUNK_SQ };
+    writeCatch(squares, WATER_SEED, grid.catchPixels, 3, 0);
+    writeCatch(squares, SNOW_SEED, grid.catchPixels, 3, 1);
+  }
   for (let row = 0; row < CHUNK_SQ; row++) {
     for (let col = 0; col < CHUNK_SQ; col++) {
       const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
       const index = row * CHUNK_SQ + col;
-      grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
-      grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+      if (!FIX.flyworld) {
+        grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
+        grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+      }
       grid.catchPixels[index * 3 + 2] = edgeOf(x, y, isRoad);
       const code = levelCovers ? squareCode(x, y) : 0;
       grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
@@ -715,7 +704,10 @@ function makeFieldAhead(grid: FieldGrid, rect: ShadeRect, until: number): boolea
       + wrapIndex(chunkX, GRID_CHUNKS)] === chunkKey(chunkX, chunkY),
     make: (chunkX, chunkY) => {
       makeSquares(grid, chunkX, chunkY);
-      return Uint8Array.from([...grid.catchPixels, ...grid.maskPixels]);
+      const bytes = new Uint8Array(grid.catchPixels.length + grid.maskPixels.length);
+      bytes.set(grid.catchPixels);
+      bytes.set(grid.maskPixels, grid.catchPixels.length);
+      return bytes;
     } });
 }
 
