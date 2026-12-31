@@ -13,6 +13,7 @@ import { dropCachedPictures } from '../core/memorybudget.ts';
 import { missionKey, missionRunning } from '../missions/engine.ts';
 import { loadingNow } from './loading.ts';
 import { openPause } from './menuflow.ts';
+import { flushRunningRace } from '../story/storyrun.ts';
 import { game, shared } from './state.ts';
 
 // ms after the return that the canvases and the size are looked at again; the kept pixels are let
@@ -106,6 +107,7 @@ function leave(): void {
   timers.forEach(clearTimeout);
   timers = [];
   if (FIX.awaypause && isDriving()) openPause(false);
+  flushRunningRace();   // (?midrace: a game closed from here is billed for the race so far)
   keepPictures();
   isKeeping = true;
 }
@@ -116,6 +118,8 @@ export function armComeback(): void {
     if (document.hidden) leave();
     else comeBack();
   });
+  // (a page closed outright: iOS may send this and no hidden)
+  window.addEventListener('pagehide', flushRunningRace);
   const { canvas } = shared.renderer.ctx;
   // (browsers that tell: the 2D canvas's context, and the GPU ground's - its own resources are
   // built again first, render/glground.ts)

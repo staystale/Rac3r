@@ -21,6 +21,8 @@ const isDump = process.argv.includes('--dump');
 // the share of a frame's pixels that may differ by more than CHANNEL_DIFF (a kept picture's
 // see-through edge pixels are rounded once), %
 const MOST_DIFFERENT = 0.1, CHANNEL_DIFF = 12;
+// frames to wait for a canvas read blank at the return to show again (about 1.5 s)
+const RECOVER_FRAMES = 90;
 // ms: the game looks again up to 1.5 s after a return
 const LOOKED_AGAIN_MS = 1900;
 const GPU_ARGS = process.env.GPU
@@ -417,7 +419,12 @@ function readCanvases() {
       if (isOpaque ? data[at] + data[at + 1] + data[at + 2] > 0 : data[at + 3] > 0) shown++;
       sum = (sum * 31 + (data[at] >> 3) + (data[at + 1] >> 3) * 7 + (data[at + 2] >> 3) * 49) | 0;
     }
-    return { shown, sum };
+    const owner = canvas.parentElement;
+    // (the same canvas is told by its mark, not by its place in the list: a screen that is left
+    // between two reads is not a wiped picture)
+    canvas.dataset.seen ??= String((window.__seen = (window.__seen ?? 0) + 1));
+    return { shown, sum, id: canvas.dataset.seen, what: `${canvas.width}x${canvas.height} in ${owner?.className || owner?.id
+      || owner?.tagName} ${canvas.className}`.trim() };
   });
 }
 
@@ -440,9 +447,31 @@ async function menusPart() {
       const count = await page.evaluate(() => window.__away.wipe());
       const backMs = await page.evaluate(() => window.__away.show(false));
       const after = await page.evaluate(readCanvases);
-      const blank = before.filter((one, at) => one.shown && !after[at]?.shown).length;
-      const changed = before.filter((one, at) => one.shown !== after[at]?.shown
-        || Math.abs(one.sum - after[at].sum) > 0).length;
+      const twin = (list, one) => list.find((each) => each.id === one.id);
+      const blankOf = (list) => before.filter((one) => one.shown && twin(list, one)
+        && !twin(list, one).shown);
+      const gone = before.filter((one) => !twin(after, one)).length;
+      let blank = blankOf(after).length;
+      // (read at the very moment of the return, a canvas the game paints on the next frame reads
+      // blank: what the player sees is the time until each shows again, frame by frame)
+      const atOnce = blank, began = Date.now();
+      let frames = 0;
+      for (; blank && frames < RECOVER_FRAMES; frames += 2) {
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() =>
+          requestAnimationFrame(done))));
+        const now = await page.evaluate(readCanvases);
+        blank = blankOf(now).length;
+      }
+      if (blank) {
+        console.log('     blank: ' + blankOf(after).map((one) => one.what).join(' ; '));
+      }
+      if (atOnce) {
+        console.log(`     ${name} ${what}: ${atOnce} blank at the return, drawn again after ${frames
+        } frames (${Date.now() - began} ms)${blank ? ', STILL BLANK' : ''}`);
+      }
+      const changed = before.filter((one) => twin(after, one) && (one.shown
+        !== twin(after, one).shown || one.sum !== twin(after, one).sum)).length;
+      if (gone) console.log(`     ${gone} of ${before.length} canvases left the page meanwhile`);
       ok(!blank, `${name} ${what}: ${blank} of ${before.length} canvases blank, ${changed} not the `
         + `same (${count} contexts dropped; kept in ${keepMs.toFixed(0)} ms, back in ${
           backMs.toFixed(0)} ms)`);

@@ -39,6 +39,12 @@ export interface StoryLaunch { carUid: string; version: HighwayVersion }
 let current: StoryRun | null = null;
 // how the run under way was launched (kept with its results for RETRY, ?resultskept)
 let lastLaunch: PendingLaunch | null = null;
+// ?midrace: the car of the run under way (its damage is read at each write), the id its kept
+// record has, what the last write held and when it was made
+let liveDamage: (DamageRead & LookRead) | null = null;
+let leftId = '', leftKey = '', leftAt = -Infinity;
+// ms between two writes of a running race (and only when its bill changed)
+const KEEP_EVERY_MS = 4000;
 
 /**
  * A launch starts a Story event, or (null) a plain one.
@@ -48,6 +54,7 @@ export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: stri
   opts: object }): void {
   // (?resultskept: how it was launched, to start it again from its results)
   lastLaunch = launch && args ? launchOf(args) : null;
+  forgetLeft();
   if (launch) dropPending();
   const save = storyStore().save;
   const car = launch && save ? save.owned.find((each) => each.id === launch.carUid) : undefined;
@@ -71,6 +78,78 @@ function dropPending(): void {
   autoSave();
 }
 
+/** ?midrace: the running race's kept record is not the one of a new run. */
+function forgetLeft(): void {
+  leftId = '';
+  leftKey = '';
+  leftAt = -Infinity;
+  liveDamage = null;
+}
+
+/**
+ * ?midrace: the player leaves a race by its EXIT: what was kept of it goes (as before). A game
+ * just opened has no race under way: what it finds kept stays.
+ */
+function dropLeft(): void {
+  const save = storyStore().save, isRacing = !!current;
+  forgetLeft();
+  if (!FIX.midrace || !isRacing || !save?.pending?.left) return;
+  delete save.pending;
+  autoSave();
+}
+
+/**
+ * ?midrace: the race under way as it stands, as a record to settle if the game is closed on it:
+ * the repairs so far and what is hurt now, and the fines. None when nothing is owed.
+ * @returns the record, or null
+ */
+function leftRecordOf(): PendingRun | null {
+  const car = carOut();
+  if (!current || !car) return null;
+  const ledger = plainOf(current.ledger);
+  if (liveDamage) noteDamage(ledger, car, liveDamage);
+  const owed = ledger.repairs + ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
+  if (owed <= 0) return null;
+  leftId ||= newPendingId();
+  return { id: leftId, carUid: current.carUid, version: plainOf(current.version), ledger,
+    ended: 'crashout', paid: null, name: current.version.name, results: null, launch: null,
+    left: true };
+}
+
+/** ?midrace: writes the running race's record, when its bill is not what the last write held. */
+function writeLeft(): void {
+  const save = storyStore().save, record = leftRecordOf();
+  // (a kept result of another run is never written over)
+  if (!save || !record || (save.pending && !save.pending.left)) return;
+  const key = record.ledger.repairs + '/' + record.ledger.fines.length + '/'
+    + record.ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
+  if (key === leftKey && save.pending) return;
+  leftKey = key;
+  save.pending = record;
+  autoSave();
+}
+
+/**
+ * ?midrace: called every frame of a Story race: every few seconds its record is written, if its
+ * bill changed (a fine writes at once: noteStoryFine).
+ * @param damage the car's damage fields (read live, at each write)
+ */
+export function keepRunningRace(damage: DamageRead & LookRead): void {
+  if (!FIX.midrace || !current || current.ended || current.accepted) return;
+  liveDamage = damage;
+  const now = performance.now();
+  if (now - leftAt < KEEP_EVERY_MS) return;
+  leftAt = now;
+  writeLeft();
+}
+
+/** ?midrace: the page is hidden or left: the running race is written now. */
+export function flushRunningRace(): void {
+  if (!FIX.midrace || !current || current.ended || current.accepted) return;
+  leftAt = performance.now();
+  writeLeft();
+}
+
 /** How a launch is kept: level, car and options, the Story part (kept with the run) left out. */
 function launchOf(args: { levelId: string; carId: string; opts: object }): PendingLaunch {
   const opts = { ...args.opts } as Record<string, unknown>;
@@ -80,6 +159,7 @@ function launchOf(args: { levelId: string; carId: string; opts: object }): Pendi
 
 /** The event is over (the player left it): nothing is out any more. */
 export function endStoryRun(): void {
+  dropLeft();
   current = null;
   setEventSponsor(null);
 }
@@ -90,6 +170,7 @@ export const storyRunNow = (): StoryRun | null => current;
 /** The event starts over (RESTART): it is a fresh run, to be paid again on its finish. */
 export function noteStoryRestart(): void {
   if (!current) return;
+  forgetLeft();
   dropPending();
   current.paid = null;
   current.ledger = newLedger();
@@ -192,6 +273,7 @@ export function noteStoryFine(fine: Fine): boolean {
       fine: fine.amount, day: gameDay(), why: fine.why ?? [], run: current.version.name }));
     if (current.ledger.tickets.length > TICKETS_KEPT) current.ledger.tickets.shift();
   }
+  flushRunningRace();
   return true;
 }
 

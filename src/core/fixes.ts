@@ -118,9 +118,8 @@ export const FIX = {
   // menu/storyhub.ts); off, the placeholder
   storyhub: atLoad('storyhub') && atLoad('story'),
   // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way, from the live
-  // menu race to your home (built at start-up); where the level changes, the real last frame glides
-  // on over it and fades into the new level (game/handover.ts, hubscene.ts); the trip back goes to
-  // the menu track you left; off, the fly as it was
+  // menu race to your home; where the level changes, the real last frame glides on over it and
+  // fades into the new level (game/handover.ts, hubscene.ts); the trip back goes to the track left
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?flyfields=1 (needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses fields that
   // never end: both levels lie on one land (world/countryside.ts frames), and pictures of it travel
@@ -324,8 +323,7 @@ export const FIX = {
   hwtraffic: atLoad('hwtraffic'),
   // ?stylemix=1 (owner 12-24 "a lot of buses should be a lot of buses"): a traffic style that says
   // LOTS OF / MORE of a class (vans, lorries, buses, quick cars) deals that class a target share of
-  // the new vehicles (ai/trafficStyle.ts STYLE_SHARE) instead of a blind weight multiplier; off,
-  // the multipliers as they were
+  // the new vehicles (ai/trafficStyle.ts STYLE_SHARE) instead of a blind weight multiplier
   stylemix: atLoad('stylemix'),
   // ?trafficlife=1 (owner 12-22 "traffic mods"): the highway traffic shifts a little with the game
   // clock's hour and the season - drifting and hesitant drivers late at night and in the early
@@ -371,8 +369,7 @@ export const FIX = {
   // for EVERY surface and every object, prop and barrier kind a car can hit, each labelled; THE
   // ROUGH PATCH is over twice the area with steeper hills, deep hollows and a pit, crests to jump,
   // washboards, side slopes, every grass, mud, sand, gravel, dirt, salt and snow, and a sign at
-  // each hill and dip with its height read from the ground (world/levels/testgrounds*.ts); off,
-  // both levels as they were
+  // each hill and dip with its height read from the ground (world/levels/testgrounds*.ts)
   testgrounds2: atLoad('testgrounds2'),
   // ?fluidcool=1 (owner 12-22: "oil, fuel and milk should all cool tyres like water does at their
   // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
@@ -793,8 +790,11 @@ export const FIX = {
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
   // ?resultskept=1 (needs ?storycosts; owner 12-30): a Story run's results are kept till ACCEPT
   resultskept: atLoad('resultskept') && atLoad('storycosts'),
+  // ?midrace=1 (needs ?resultskept; owner 12-31): closing the game mid-race bills the repairs and
+  // fines so far when Story is opened again, no result (story/storyrun.ts, menu/keptresults.ts)
+  midrace: atLoad('midrace') && atLoad('resultskept') && atLoad('storycosts'),
   // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
   carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
-  // ?sellpics=1 (owner 12-30): each SELL row shows the car's own picture (menu/sellpics.ts)
-  sellpics: atLoad('sellpics'),
+  sellpics: atLoad('sellpics'), // each SELL row shows the car's own picture (menu/sellpics.ts)
+  spinease: atLoad('spinease'), // wheelspin heats the tyres a quarter less (physics/tyreheat.ts)
 };

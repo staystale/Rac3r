@@ -54,6 +54,7 @@ import type { Tractor } from '../physics/trailer.ts';
 import type { HudGame } from '../hud/hudtypes.ts';
 import type { ReportFrame } from '../ui/report.ts';
 import { sendRacePartial } from '../ui/reportrace.ts';
+import { keepRunningRace } from '../story/storyrun.ts';
 
 // 5 -> 12 (high-speed judder). MEASURED: frames over ~42 ms hit the 5-step cap and
 // THREW AWAY sim time, so the car fell behind real time and hitched (drawn car vs a smooth path:
@@ -284,6 +285,7 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
     game.car.brakeLight = inp.brake;
     // the handbrake, for its rear brakes' heat (render/brakeglow.ts)
     game.car.handbrakeOn = inp.handbrake ? 1 : 0;
+    keepRunningRace(game.car);
   }
   return meterSim;
 }

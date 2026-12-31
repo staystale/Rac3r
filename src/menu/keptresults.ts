@@ -7,6 +7,9 @@ import { acceptStoryRun, restoreKeptRun, storySettlement } from '../story/storyr
 import { eventCardOf } from '../story/eventrun.ts';
 import { showResultsTable } from './race.ts';
 import { showTrackDayCosts } from './trackday.ts';
+import { addCostButtons, addCostLines } from './storyresults.ts';
+import { addElement } from './widgets.ts';
+import { pane } from './storyscreens.ts';
 import type { Menu } from '../menu.ts';
 import type { ResultRow, ResultsActions, ResultsFlow, StoryCosts } from './menutypes.ts';
 import type { PendingResults, PendingRun } from '../story/pendingrun.ts';
@@ -38,6 +41,22 @@ function retryOf(menu: Menu, kept: PendingRun): (() => void) | null {
 }
 
 /**
+ * ?midrace: the costs of a race the game was closed in: a headline that it was left, then only
+ * what it cost, and ACCEPT. No place, no prize, no RETRY.
+ * @param menu the menu context
+ * @param costs the run's costs
+ */
+function showLeftCosts(menu: Menu, costs: StoryCosts): void {
+  menu.root.className = '';
+  const panel = pane(menu, true);
+  addElement(panel, 'h2', 'RACE LEFT');
+  addElement(panel, 'div', costs.name, 'sub');
+  addCostLines(panel, costs.settlement(), true);
+  addCostButtons(menu, panel, costs, { retry: null, leave: () => menu.homeBack!('home'),
+    again: () => showLeftCosts(menu, costs) });
+}
+
+/**
  * Shows the kept results when Story is opened with a run pending.
  * @param menu the menu context (the home's own ways are set)
  * @returns the results are showing (nothing else of Story is drawn)
@@ -50,6 +69,10 @@ export function showKeptResults(menu: Menu): boolean {
     settlement: () => storySettlement()!, accept: () => {
       acceptStoryRun();
     } };
+  if (kept.left) {
+    showLeftCosts(menu, costs);
+    return true;
+  }
   if (!kept.results) {
     showTrackDayCosts(menu, costs);
     return true;

@@ -146,12 +146,24 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'citrone-bx4tc:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
 };
 
+// the road ids found, by ref (asked many thousands of times by the limits and the fields), and how
+// many are kept before they start again
+const ROAD_IDS = new Map<string, string>();
+const ROAD_IDS_MOST = 5000;
+
 /**
  * The road car behind a car id, an AI's "id#n" or a build key.
  * @param ref a roster id, "id#n" or a build key
  * @returns the road id
  */
-export const roadIdOf = (ref: string): string => String(ref).split('#')[0].split(SEPARATOR)[0];
+export function roadIdOf(ref: string): string {
+  const known = ROAD_IDS.get(ref);
+  if (known !== undefined) return known;
+  const road = String(ref).split('#')[0].split(SEPARATOR)[0];
+  if (ROAD_IDS.size >= ROAD_IDS_MOST) ROAD_IDS.clear();
+  ROAD_IDS.set(ref, road);
+  return road;
+}
 
 /**
  * A build key's series.

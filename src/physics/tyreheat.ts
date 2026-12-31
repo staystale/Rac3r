@@ -9,6 +9,7 @@ import type { Car } from '../vehicle.ts';
 import type { AxleForce } from './tyres.ts';
 import { wearTyres } from './tyrewear.ts';
 import type { AxleTick } from './tyres.ts';
+import { FIX } from '../core/fixes.ts';
 
 // MEASURED (tools/tyrecheck.mjs): 0.020 + 0.0022/(m/s) cooled with a ~17 s time
 // constant, so a clean 0.8 g corner held 30 s only reached 30 C. Real tyres hold heat for minutes:
@@ -39,7 +40,10 @@ const lockFactor = (locked: boolean) => (locked ? LOCK_HEAT : 1);
 // a spinning axle is scrubbed like a locked one (LOCK_HEAT) and its slip counts up to SPIN_SAT
 // m/s, not slipSat: the same rubber goes round and round through the patch. MEASURED before: 4 s
 // of full wheelspin from 20 C warmed the muscle car's rears to 34 C.
-const SPIN_SAT = 10;
+// ?spinease (owner 12-31: "reduce wheel spin wear slightly", the F1 about 20 s and the hatch about
+// 30 s). To the pop point, 10 -> 7.5: the hatch's pinned burnout 22 -> 30 s; one long drift: the F1
+// 16 -> 21 s, the Naffcar 21 -> 29 s, the muscle car 39 -> 58 s, the hatch 30 -> 38 s.
+const SPIN_SAT = FIX.spinease ? 7.5 : 10;
 /** Whether an axle's tyres take the lock / spin heat: locked or spinning. */
 const hotScrub = (axleState: AxleForce, locked: boolean) => locked || axleState.spinning;
 // HEAT EASE (passed 11-02; owner: "tyres maybe heat up a tiny bit too easily"): slip and flex
