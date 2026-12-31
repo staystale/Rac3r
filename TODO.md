@@ -25,25 +25,31 @@
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
-- PUBLIC CODE (GitHub, main): 803739df2. [old 45]
-- NEXT for the normal link: the race code made quicker is already merged; real cars standing at the
-  castle track; the new flight home, once it beats today's. (n62, n63, n61) [old 45]
+- PUBLIC CODE (GitHub, main): 027045019 (31 December, 01:05): it also has his real cars standing on
+  the castle track, and the AI test tools.
+- NEXT for the normal link: his cars on the castle track (ready), the results that wait for you
+  (being finished), and the new flight home once it beats today's. (n63, n67, n61)
 
 ### What is running, and the night plan
 
 - The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
   morning. I only work on things that are clear". [old 33]
-- PART A, finish what is running: the flight home (on the link only if it is smoother in every
-  flight), with it the real castle cars; the AI test tools; the car buttons on the race card and car
-  pictures in SELL, up to PICTURES only; keeping the results when the game is closed, built and
-  checked. (n61, n63, n64, n66 ?carflick ?sellpics, n67 ?resultskept) [old 33]
-- PART B, then the tidy-up: finished working copies and old tests, this file condensed, the code
-  map, Notion. Anything doubtful goes on a list for him. [old 33, 44]
+- PART A, finish what is running. DONE: castle cars, AI test tools, car buttons and SELL pictures up
+  to pictures (merged, switched off, waiting for his yes). STILL RUNNING: the flight home (on the
+  link only if it is smoother in every flight); the results kept when the game is closed; the proof
+  that START, TYRES and UPGRADES use the car shown on the card. (n61, n67, n68) [old 33]
+- PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
+  test files out of the project (all in its history), old logs and pictures in one archive folder on
+  each machine, this file condensed. STILL TO DO: the notes and rules, the code map, Notion.
+  [old 33, 44]
 - PART C, only if A and B are done: old CLEAR fixes with no choice of look or feel. They are the gap
   frames at Knobhill and Sillystone, slow menu buttons, the blank garage picture on return, the
   castle opening's first seconds, out-of-date comparison figures for the driving check, and the five
   failing tyre checks. After that the chicane test, crash replays and settings search for the AI, as
   MEASUREMENTS ONLY. [old 33]
+- NIGHT RULES (owner): clean up after every session, at least once a day, laptop AND gaming PC: one
+  true copy and a working copy on each. In this file, the rules and the notes no information may be
+  lost: shorter wording only, still there and readable.
 - NOT WITHOUT HIM: new cars, tracks, championships, balance, AI changes on a link, anything that
   needs a picture, itch. [old 33]
 - PAUSE AND TIDY-UP (owner, 30 December 21:00): once the running work is done, no new work until the
@@ -54,8 +60,8 @@
 ### Morning list for the owner (31 December)
 
 - 1. PICTURES to show: the car buttons on the race card, and the car pictures in SELL. If he says
-  yes: merge, then the link. (?carflick, ?sellpics; worker/n66-carflick 6aa005a2a; pictures folder
-  n66b) [old 39-40, 51]
+  yes: merge, then the link. (?carflick, ?sellpics; merged dfa3c18b9; pictures folders n66b
+  and n66c) [old 39-40, 51]
 - 2. QUESTION: closing the game in the MIDDLE of a race today costs only the entry fee: damage,
   fines, repairs and lost rep are all escaped. Close that gap too, and how? One way: charge the
   repairs and fines so far when he comes back, with no result. [old 41]
@@ -79,8 +85,6 @@
   cars into the ground picture and redraw only the car at home. Yes? [old 75]
 - PRE-RACE ADVICE: should a tap on a line open TYRES or UPGRADES? Only suggested. (?raceadvice)
   [old 60]
-- TERRACE AND SEMI STREETS: pictures were sent on 30 December and his yes was awaited, yet the
-  newest note has them on the normal link. Is the look right? (?homestreets) [old 45, 48]
 - PASSING CARS: numbers for how often a car passes were proposed for each home; the owner decides.
   (?homepass; tools/scratch/_homepass.mjs) [old 207, 211]
 - FIELDS: hedges, trees and props also belong to the race tracks' surroundings, so they were not
