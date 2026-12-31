@@ -44,6 +44,7 @@ async function opening(isOn) {
       return later(call, ms, ...rest);
     };
   }, isOn);
+  page.on('console', (msg) => { if (msg.type() === 'error') console.log('CONSOLE', msg.text().slice(0, 200)); });
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message.slice(0, 200)));
   const cdp = await page.context().newCDPSession(page);
   const tap = (words) => page.evaluate((text) => {
@@ -59,7 +60,7 @@ async function opening(isOn) {
   for (const step of ['STORY', 'PASTE A SAVE CODE', 'CODE', 'LOAD']) {
     if (step === 'CODE') {
       await page.locator('textarea:visible').first().fill(code, { timeout: 8000 }).catch(async (error) => {
-        console.log('NO TEXTAREA; screen:', await page.evaluate(() => (document.querySelector('#menu')?.innerText ?? 'none').replace(/\s+/g, ' ').slice(0, 200)), '| tried', step);
+        console.log('NO TEXTAREA; screen:', await page.evaluate(() => (document.body.innerText ?? 'none').replace(/\s+/g, ' ').slice(0, 200)), '| tried', step);
         throw error;
       });
     }
