@@ -415,16 +415,26 @@ export const engineKindOf = (carId: string): string | null => ENGINE_SPECS[carId
  */
 export const engineLitresOf = (carId: string): number => ENGINE_SPECS[carId]?.[0] ?? 0;
 
+// the levels found, by ref (the limits ask for the same cars again and again)
+const STOCK_KEPT = new Map<string, CarLevels | null>();
+const RALLY_KEPT = new Map<string, CarLevels | null>();
+
 /**
  * A car's stock levels, or null for a fixed-spec car.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the levels
  */
 export function stockLevels(carId: string): CarLevels | null {
-  // (a road version's own row; its rally build's is rallyLevels)
-  const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
-  if (!row) return null;
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+  let kept = STOCK_KEPT.get(carId);
+  if (kept === undefined) {
+    // (a road version's own row; its rally build's is rallyLevels)
+    const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
+    kept = row ? Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels
+      : null;
+    STOCK_KEPT.set(carId, kept);
+  }
+  // (a copy: the caller may change what it is given)
+  return kept && { ...kept };
 }
 
 /**
@@ -434,9 +444,14 @@ export function stockLevels(carId: string): CarLevels | null {
  * @returns the levels, or null
  */
 export function rallyLevels(ref: string): CarLevels | null {
-  const version = raceVersionOf(ref);
-  if (!version) return null;
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]])) as CarLevels;
+  let kept = RALLY_KEPT.get(ref);
+  if (kept === undefined) {
+    const version = raceVersionOf(ref);
+    kept = version ? Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]]))
+      as CarLevels : null;
+    RALLY_KEPT.set(ref, kept);
+  }
+  return kept && { ...kept };
 }
 
 // the race rows found so far, by build key
