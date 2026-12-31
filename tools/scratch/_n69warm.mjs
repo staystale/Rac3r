@@ -1,7 +1,7 @@
 // _n69warm.mjs - what the home's event warm-up (story/eventcar.ts warmEventCars) costs: its steps
 // (every timer of 40 ms or 200 ms the page sets is timed) and the home's frame gaps in its first
 // 6 s, with it and without it (the timers dropped), paired openings, each on a fresh page (cold
-// caches). EARLY=1: EVENTS is tapped 400 ms after the home shows, and its handler time read.
+// caches). EARLY=1: EVENTS is tapped EARLY_MS (2500) ms after the home shows, and its handler time read.
 //   SAVE=file LINK=normal PAIRS=5 CPU=4 CARS=0|60 EARLY=0|1 CHECK_PORT=8191 node tools/scratch/_n69warm.mjs
 import { readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -100,7 +100,7 @@ async function opening(isOn) {
   await page.waitForFunction(() => window.__home, null, { timeout: 120000, polling: 100 });
   let early = null;
   if (EARLY) {
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(Number(process.env.EARLY_MS || 2500));
     await page.evaluate(() => { window.__handlerMs = -1; });
     await tap('EVENTS');
     await page.waitForTimeout(2500);
