@@ -17,7 +17,9 @@
 
 ### The two links
 
-- NORMAL LINK: serves 82abb5fe4 since 31 December 09:47: everything of the night (garages, castle,
+- NORMAL LINK: serves 79079543f since 31 December 10:38: the new flight home (?flyworld). To go back
+  one step: the same link without &flyworld=1 (the old flight), or 82abb5fe4. Before that, 82abb5fe4
+  since 09:47: everything of the night (garages, castle,
   mansion ring, home streets, advice before a race, results kept) and new: the car arrows on the race
   card, car pictures in SELL, the results TOTAL with money out in red, wheelspin heating the tyres a
   quarter less, EVENTS quicker the first time. (?carflick ?sellpics ?spinease) To go back one step:
@@ -32,16 +34,12 @@
 
 ### HANDOVER (resume here): 31 December, 10:45
 
-- ON THE NORMAL LINK NOW: 82abb5fe4 (see above); the address is in the foreman's scratchpad,
-  newfull28.txt.
-- WAITING TO GO ON, in this order, when he has not played for a few minutes:
-  1. 79079543f: the new flight home (newfull29.txt, adds ?flyworld). Checks fmn138 running; the
-     same job then changes the link and tries it.
-  2. The newest foreman version: repairs and fines charged when a race is left or the game closed
-     in it, LEAVE THE RUN? says so, and no highway behind the main menu (newfull30.txt, adds
-     ?midrace). Checks fmn140, then the link.
-  After each: send him the full new link in plain text with what to test; then GitHub (all 20 checks
-  green on foreman/round300, then main).
+- ON THE NORMAL LINK NOW: 79079543f with the new flight (newfull29.txt in the foreman's scratchpad);
+  sent to him 10:40 to test.
+- WAITING TO GO ON, when he has not played for a few minutes: ebdae757a: repairs and fines charged
+  when a race is left or the game closed in it, LEAVE THE RUN? says so, and no highway behind the
+  main menu (newfull30.txt, adds ?midrace). Checks fmn140 running. Then send him the full new link
+  in plain text with what to test; then GitHub (all 20 checks green on foreman/round300, then main).
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
   ready before the first tap, with a rough trial first; he sees the plan before anything is built.
   (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
