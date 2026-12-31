@@ -141,7 +141,15 @@ async function opening(isOn) {
 
 const rows = [];
 for (let at = 0; at < PAIRS; at++) {
-  const row = await opening(!WARMOFF);
+  // (a page whose save code box does not come is tried again)
+  let row = null;
+  for (let tries = 0; tries < 3 && !row; tries++) {
+    row = await opening(!WARMOFF).catch((error) => {
+      console.log('opening failed:', String(error.message).split('\n')[0]);
+      return null;
+    });
+  }
+  if (!row) continue;
   rows.push(row);
   console.log(JSON.stringify(row));
 }
