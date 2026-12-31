@@ -18,26 +18,27 @@
 ### The two links
 
 - NORMAL LINK: serves the build with the garages, the castle parking, the mansion ring, the quicker
-  EVENTS list, the doubled-car fix, the advice before a race and the new home streets. To go back
-  one step: 4dd2882ce; before that 803739df2, then d10fdb8ef. (now 2399b673d; ?homegarage
-  ?raceadvice ?homestreets) [old 45]
+  EVENTS list, the doubled-car fix, the advice before a race, the new home streets and, since 31
+  December 02:15, his real cars on the castle track and the results that wait if the game is closed
+  on them. (1ed5ca508; ?homegarage ?raceadvice ?homestreets ?resultskept) To go back one step:
+  2399b673d without ?resultskept; before that 4dd2882ce, then 803739df2. [old 45]
 - AI LINK: its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
-- PUBLIC CODE (GitHub, main): 027045019 (31 December, 01:05): it also has his real cars standing on
+- PUBLIC CODE (GitHub, main): 1ed5ca508 (31 December), the same as the normal link; it also has his real cars standing on
   the castle track, and the AI test tools.
-- NEXT for the normal link: his cars on the castle track (ready), the results that wait for you
-  (being finished), and the new flight home once it beats today's. (n63, n67, n61)
+- NEXT for the normal link: the new flight home, if he says yes to question 6 below. (n61)
 
 ### What is running, and the night plan
 
 - The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
   morning. I only work on things that are clear". [old 33]
 - PART A, finish what is running. DONE: castle cars, AI test tools, car buttons and SELL pictures up
-  to pictures (merged, switched off, waiting for his yes). STILL RUNNING: the flight home (on the
-  link only if it is smoother in every flight); the results kept when the game is closed; the proof
-  that START, TYRES and UPGRADES use the car shown on the card. (n61, n67, n68) [old 33]
+  to pictures (merged, switched off, waiting for his yes). DONE too: the results kept when the game
+  is closed (on the link), and the proof that START, TYRES and UPGRADES use the car shown on the
+  card. THE FLIGHT HOME is built but NOT on the link: better everywhere but the desert flight home;
+  a last measurement on a quiet PC is running. (n61, n67, n68) [old 33]
 - PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
   test files out of the project (all in its history), old logs and pictures in one archive folder on
   each machine, this file condensed. The notes and rules, the old
@@ -75,6 +76,19 @@
   Espree are Supercar in Notion and Sports over 2.0 L in the game; the Cinq Turbo 2 is Hatch 2.0 L
   and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
   Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
+
+- 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
+  shorter (by 1 to 3 s), and the worst freeze is 0.07 s against 0.10 to 0.30 s today. Two things are
+  still worse: flying home from the desert waits 1.3 to 1.6 s after the tap against 0.6 to 0.95 s
+  (cause found, a small fix is being built), and leaving home for the desert or snow has about twice
+  as many small missed frames, about 100 a flight (being looked into). The highway menu race (about
+  1 in 5) keeps the old flight. (?flyworld, worker/n61-flyworld 20383359d, not merged)
+- 7. TYRES IN LONG BURNOUTS AND DRIFTS: since 2 November, when wheelspin began to heat the tyres (his
+  wish, passed), they pop sooner than the October limits of our check. Held flat out: the rear-wheel
+  hatch's burnout pops the tyre after 22 s (check: 40 to 75 s). In one long drift the hatch pops
+  after 30 s, the muscle car 39 s, the Naffcar 21 s, the F1 16 s (check: not within 80 to 90 s).
+  Is that right in the game (then the check gets the new figures), or too soon (then the heating is
+  eased)?
 
 ## C. Waiting for the owner
 
@@ -1361,7 +1375,10 @@ Highway, damage and small fixes:
 ### Tyres and weather
 
 - FIVE FAILING TYRE CHECKS: burnout and drift times of the rear-wheel hatch, the muscle car, the F1
-  and the Naffcar; the tyres heat faster than the check allows. On the night plan, part C. [old 87,
+  and the Naffcar; the tyres heat faster than the check allows. Looked into on 31 December: they
+  fail since 2 November (b6db35670), when a spinning wheel began to heat its tyre as a locked one
+  does, which he asked for and passed; the check's limits are from October. Waiting for him:
+  question 7 in section B. (n70; tools/scratch/_n70heat.mjs) [old 87,
   33, 971-973]
 - WHEELSPIN BANDS of the tyre check: never widen them again; report a car that fails with its
   numbers. Under +1.5 C no spin; under +8 C a little; over it a real spin. The line lies between the
@@ -1385,6 +1402,14 @@ Highway, damage and small fixes:
   B after its approaches were made straight, a lap with a touched post that must not count. The
   gravel's night, rain and snow looks were not looked at either. [old 10, 269]
 - GAP FRAMES at Knobhill and Sillystone, and the castle opening's first seconds: small known faults.
+  Looked into on 31 December from the phone reports: 0.07 % and 0.04 % of the driving frames, one or
+  two missed screen refreshes each. Picture uploads and sound are ruled out; no cause of ours was
+  found. The castle's slow first seconds are the flight painting its fields, not the cars (250 cars
+  add under 0.1 s on the PC). The HOME screens: 480 to 715 such frames an hour against 20 to 180
+  in racing, but that is from the builds of 27 and 28 December; the newer builds have only about 2
+  minutes of home time in the reports, too little to judge. On the old builds the worst moment was
+  the half second after a tap (n69), and a wet home was about 1.5 times a dry one. Measure again
+  from the phone reports once he has spent 10 minutes at home on the present link. (n70)
   [old 33]
 - HAIRUNA PASS before a link: the van (8.3 m) and the AE86 (4.7 m) ran wide where the rail stands at
   2.1 m. Its width of 6.5 m is a guess. (check: it went on the link on 26 December as a solo run)
