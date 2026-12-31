@@ -172,6 +172,19 @@ if ((await labels()).some((text) => text.startsWith('START ROUND'))) {
   console.log('START BUTTON', await page.evaluate(() => [...document.querySelectorAll('button')]
     .filter((each) => each.innerText.startsWith('START')).map((each) => each.className
       + ' | ' + each.getAttribute('aria-disabled')).join(' ; ')));
+  // (the saved car does not suit the event in this save: the button is opened to time the code)
+  await page.evaluate(() => document.querySelectorAll('button.is-locked').forEach((each) => {
+    if (each.innerText.startsWith('START')) each.classList.remove('is-locked');
+  }));
+  console.log('AUTOSAVE ms at x4', await page.evaluate(async () => {
+    const { autoSave } = await import('/src/story/store.ts'), took = [];
+    for (let at = 0; at < 3; at++) {
+      const began = performance.now();
+      autoSave();
+      took.push(Math.round(performance.now() - began));
+    }
+    return took.join(' ');
+  }));
   const go = labelsNow.find((text) => /^(START|GO|RACE|DRIVE)/.test(text));
   if (go) {
     const began = await page.evaluate(() => Math.round(performance.now()));
