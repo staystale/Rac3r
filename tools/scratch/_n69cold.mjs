@@ -10,7 +10,7 @@ const sets = JSON.parse(readFileSync(new URL('../lib/linkflags.json', import.met
 const params = sets[process.env.LINK || 'normal'].map((name) => name + '=1').join('&');
 const code = readFileSync(process.env.SAVE, 'utf8').trim();
 const PAIRS = Number(process.env.N || 8), CPU = Number(process.env.CPU || 4);
-const CARS = Number(process.env.CARS || 0), WARMOFF = process.env.WARMOFF === '1';
+const PROFILE = process.env.PROFILE === '1', CARS = Number(process.env.CARS || 0), WARMOFF = process.env.WARMOFF === '1';
 const URL_TAIL = '&menu=1&noaudio=1&bundle=0';
 const server = await startServer(), browser = await launchBrowser();
 
@@ -113,8 +113,25 @@ async function opening(isOn) {
     };
     requestAnimationFrame(frame);
   });
+  if (PROFILE) {
+    await cdp.send('Profiler.enable');
+    await cdp.send('Profiler.start');
+  }
   await page.touchscreen.tap(box.x, box.y);
   await page.waitForTimeout(3000);
+  if (PROFILE) {
+    const { profile } = await cdp.send('Profiler.stop');
+    const nodes = new Map(profile.nodes.map((node) => [node.id, node])), own = new Map();
+    profile.samples.forEach((id, at) => own.set(id, (own.get(id) || 0) + (profile.timeDeltas[at]
+      || 0)));
+    const label = (node) => (node.callFrame.functionName || '(anon)') + ' '
+      + node.callFrame.url.split('/').pop() + ':' + node.callFrame.lineNumber;
+    const byName = new Map();
+    for (const [id, us] of own) byName.set(label(nodes.get(id)), (byName.get(label(nodes.get(id)))
+      || 0) + us);
+    console.log('OWN', [...byName].sort((one, two) => two[1] - one[1]).slice(0, 14)
+      .map(([name, us]) => name + ' ' + Math.round(us / 1000)).join(' | '));
+  }
   const out = await page.evaluate(() => ({ handler: window.__handlerMs, gap: window.__gap,
     steps: window.__warm.length, screen: (document.querySelector('#menu')?.innerText ?? '')
       .replace(/\s+/g, ' ').slice(0, 24) }));
