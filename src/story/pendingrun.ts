@@ -63,15 +63,23 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value
  */
 export function toPending(raw: unknown): PendingRun | undefined {
   if (!isObject(raw) || JSON.stringify(raw).length > MAX_JSON) return undefined;
-  const { version, ledger, results, launch } = raw;
-  const isRun = isObject(version) && typeof version.name === 'string' && isObject(ledger)
+  return isRunShaped(raw) && isPartShaped(raw) ? plainOf(raw) as unknown as PendingRun : undefined;
+}
+
+/** The record's own head and its run: the id, the car, how it ended, the version and the ledger. */
+function isRunShaped(raw: Record<string, unknown>): boolean {
+  const { version, ledger } = raw;
+  return typeof raw.id === 'string' && !!raw.id && typeof raw.carUid === 'string'
+    && typeof raw.name === 'string' && RUN_ENDS.includes(raw.ended as RunEnd)
+    && isObject(version) && typeof version.name === 'string' && isObject(ledger)
     && Array.isArray(ledger.fines) && Array.isArray(ledger.mends);
-  const isHead = typeof raw.id === 'string' && !!raw.id && typeof raw.carUid === 'string'
-    && typeof raw.name === 'string' && RUN_ENDS.includes(raw.ended as RunEnd);
-  const isTable = results === null || (isObject(results) && Array.isArray(results.rows));
-  const isLaunch = launch === null || (isObject(launch) && typeof launch.levelId === 'string');
-  return isRun && isHead && isTable && isLaunch ? plainOf(raw) as unknown as PendingRun
-    : undefined;
+}
+
+/** The results table and the launch: each whole, or none. */
+function isPartShaped(raw: Record<string, unknown>): boolean {
+  const { results, launch } = raw;
+  return (results === null || (isObject(results) && Array.isArray(results.rows)))
+    && (launch === null || (isObject(launch) && typeof launch.levelId === 'string'));
 }
 
 /**

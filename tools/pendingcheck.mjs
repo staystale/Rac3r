@@ -114,9 +114,9 @@ for (const [kind, build] of Object.entries(kinds)) {
     // B: closed at the results, opened, ACCEPT
     memory.clear();
     runTo(kind, ending, build);
-    const isKept = Run.keepResults('LEVEL', kind === 'track day' ? null : Pending.resultsOf(flow),
+    Run.keepFlowResults('LEVEL', kind === 'track day' ? null : flow,
       ending === 'busted' || kind === 'track day');
-    check(tag + ': results kept', isKept && !!Store.storyStore().save.pending);
+    check(tag + ': results kept', !!Store.storyStore().save.pending);
     const closed = onDevice();
     reopen(closed);
     const back = Run.restoreKeptRun();
@@ -141,7 +141,7 @@ for (const [kind, build] of Object.entries(kinds)) {
       // (the size of a pending record and of a code with it)
       memory.clear();
       runTo(kind, ending, build);
-      Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+      Run.keepFlowResults('LEVEL', flow, false);
       const withPending = Store.storyStore().save;
       const sizePending = JSON.stringify(withPending.pending).length;
       const plain = { ...withPending };
@@ -157,7 +157,7 @@ console.log(sizeNote);
 // TWO TABS: both read the same store; the first ACCEPT settles; the second pays nothing
 memory.clear();
 runTo('highway run', 'finish', kinds['highway run']);
-Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+Run.keepFlowResults('LEVEL', flow, false);
 const both = onDevice();
 reopen(both);
 Run.restoreKeptRun();
@@ -180,7 +180,7 @@ check('two tabs: the second ACCEPT pays nothing and reads the device again', tab
 // SAVE CODE: out while pending carries the record; in settles once; an old code still loads
 memory.clear();
 runTo('street race', 'finish', kinds['street race']);
-Run.keepResults('LEVEL', Pending.resultsOf(flow), false);
+Run.keepFlowResults('LEVEL', flow, false);
 const code = Code.encodeSave(Store.storyStore().save, { name: 'TEST', raceNum: 7 });
 const decoded = Code.decodeSave(code);
 check('save code: a pending record goes out and comes back', 'save' in decoded

@@ -53,7 +53,8 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
     Run.endStoryRunAs('finish', { engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 }, 2);
     const flow = { results: [
       { car: { spec: { num: 7 }, driverName: 'AN OTHER' }, player: true, num: 7, paint: '#ff0000',
-        pos: 2, time: 80.1, penalty: 0, total: 80.1, est: false, dnf: false, best: 40.2, bill: 120 },
+        pos: 2, time: 80.1, penalty: 0, total: 80.1, est: false, dnf: false, best: 40.2, bill: 120,
+        gap: 0.2 },
       { car: { spec: { num: 0 }, driverName: 'SOME ONE' }, player: false, num: 12, pos: 1,
         time: 79.9, penalty: 0, total: 79.9, est: false, dnf: false, best: null, bill: 0 }],
     t: 90, endT: 88, laps: 3, highway: false, endWhy: 'finish' };
