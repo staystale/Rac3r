@@ -160,6 +160,23 @@ await page.waitForTimeout(18000);
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 if ((await labels()).some((text) => text.startsWith('START ROUND'))) {
   await measure(['START ROUND'], 'START ROUND', 12000);
+  console.log('AFTER START ROUND buttons:', (await labels()).join(' / '));
+  // (the card's own start: the level builds behind it; the tasks that stand longer than 50 ms)
+  await page.evaluate(() => {
+    window.__tasks = [];
+    new PerformanceObserver((list) => window.__tasks.push(...list.getEntries().map((each) =>
+      [Math.round(each.startTime), Math.round(each.duration)]))).observe({ type: 'longtask',
+      buffered: false });
+  });
+  const labelsNow = await labels();
+  const go = labelsNow.find((text) => /^(START|GO|RACE|DRIVE)/.test(text));
+  if (go) {
+    const began = await page.evaluate(() => Math.round(performance.now()));
+    await measure(['START ROUND', go], go, 25000);
+    console.log('LONG TASKS after the tap at', began, JSON.stringify(
+      await page.evaluate(() => window.__tasks)));
+    console.log('THEN', await screenOf());
+  }
 } else console.log('NO START ROUND:', await screenOf());
 rows.sort((one, two) => two.handler - one.handler);
 console.log('TABLE (the handler ms, the longest frame gap ms: CPU x4)');
