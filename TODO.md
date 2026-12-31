@@ -42,9 +42,9 @@
   20 are green, main. Asked of him: five flights, and a screen recording of one flight each way.
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
   ready before the first tap, with a rough trial first; he sees the plan before anything is built.
-  (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
-  laps are 2 to 3 s quicker; Castle Kum and Dongington are being raced, and a rule to cut only where
-  it saves time. Then ask him about the AI link.
+  (b) n73, the AI: rivals cut a chicane only with space and only where it saves time. Good at Oulton
+  and Dongington, no change at Thruston, too many crashes at Castle Kum: cause being looked into
+  (section E, AI). Then ask him about the AI link.
 - THE NEW FLIGHT ON HIS PHONE (10:39): "it's there. There's still jerks though". His phone's own
   figures: no freeze over 50 ms, 2 and 3 missed frames over 34 ms a flight (joining the new level,
   38 and 46 ms), 27 ms of our own work on arrival. But the report also shows steps of over 100 px
@@ -1121,6 +1121,11 @@ Highway, damage and small fixes:
   crashes are gone (75.6 a race, -0.1 +-5.9; the old way +33.5 +-9.2), field's best lap 2.3 s and the first
   five's 2.8 s quicker, overtakes level. Thruston: no gain, big hits +4.2 +-2.1. Next: Castle Kum,
   Dongington, and straightening only where it saves time; then ask him about the AI link. (n73)
+  PART 3 (31 December, 13:00; 10 paired races a track, 3 laps, straight only where it saves 0.5 s):
+  Oulton crashes -2.2 +-6.9, field's lap -2.7 s; Dongington +0.8 +-5.0, -2.0 s; Thruston: as off;
+  CASTLE KUM +24.9 +-7.8 crashes a race, lap -1.2 s: a fast swap from side to side at 600 to 700 m
+  that the cars cannot make at 41 m/s though the plan says so. Not for a link until that is
+  understood: how quickly a car can change sides, put into the plan speed. (worker/n73-cutonce)
   BEING TRIED on a branch, off every link: decide once before the chicane, only with no car within
   about 1.5 s, and keep to it. (worker/n71-aicauses: do NOT merge whole, only its tools)
 - THE OPENING LAP on his Croughed pack: 3.3 cars a race pushed off in the first 25 s (12 races). 17
