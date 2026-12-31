@@ -135,10 +135,10 @@ export function createReporter(query: string, level: () => string,
      */
     results: (table: object) => special({ kind: 'results', results: table }),
     /**
-     * Posts a Story flight's sums (game/flyreport.ts): one post of its own, no frames.
-     * @param flight where from and to, and each phase's frames
+     * Posts a Story flight (game/flyreport.ts): its sums, or some frames' rows.
+     * @param flight its ends, and each phase's sums or the rows (kind flightrows)
      */
-    flight: (flight: object) => special({ kind: 'flight', flight }),
+    flight: (flight: object, kind = 'flight') => special({ kind, flight }),
     /**
      * Posts a drift run's TRACE (?driftrec, game/driftrec.ts; read by tools/drifttrace.mjs).
      * @param trace the recorded run: header and sample rows
