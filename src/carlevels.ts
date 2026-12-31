@@ -699,7 +699,7 @@ function buildSwapOf(carId: string, own: number): number | null {
  * @param stock its stock ENGINE level
  * @returns the climb
  */
-export function engineClimb(carId: string, stock: number): EngineClimb {
+function climbOf(carId: string, stock: number): EngineClimb {
   const road = roadIdOf(carId), own = ownPeak(road, stock), rally = rallyAnchor(carId);
   // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
@@ -717,6 +717,25 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
   const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
   return { anchor: onTheWay ? build : null, peak: own, swap: null };
+}
+
+// the climbs found, by car and stock level (every build of a car is asked its climb)
+const CLIMBS = new Map<string, EngineClimb>();
+
+/**
+ * A car's ENGINE climb (see climbOf above): found once.
+ * @param carId the roster id, or a build key
+ * @param stock its stock ENGINE level
+ * @returns the climb
+ */
+export function engineClimb(carId: string, stock: number): EngineClimb {
+  const key = carId + '/' + stock;
+  let climb = CLIMBS.get(key);
+  if (!climb) {
+    climb = climbOf(carId, stock);
+    CLIMBS.set(key, climb);
+  }
+  return climb;
 }
 
 /**
