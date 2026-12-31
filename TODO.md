@@ -30,15 +30,16 @@
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
-- PUBLIC CODE (GitHub, main): 82abb5fe4 (31 December, 09:45), what the normal link gets next; it also has his real cars standing on
+- PUBLIC CODE (GitHub, main): 79079543f (31 December, 11:25), the new flight; it also has his real cars standing on
   the castle track, and the AI test tools.
 - NEXT for the normal link: see the handover below.
 
 ### HANDOVER (resume here): 31 December, 10:45
 
 - ON THE NORMAL LINK NOW: ebdae757a (newfull30.txt in the foreman's scratchpad); sent to him to test.
-- NEXT: GitHub: ebdae757a to foreman/round300, all 20 checks green, then main. Next on the link: the
-  flight's frame-by-frame report (n76).
+- GOING ON THE LINK (same address): a79f83f94, the phone's report writes every frame of a flight; the
+  flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
+  20 are green, main. Asked of him: five flights, and a screen recording of one flight each way.
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
   ready before the first tap, with a rough trial first; he sees the plan before anything is built.
   (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
@@ -47,8 +48,9 @@
 - THE NEW FLIGHT ON HIS PHONE (10:39): "it's there. There's still jerks though". His phone's own
   figures: no freeze over 50 ms, 2 and 3 missed frames over 34 ms a flight (joining the new level,
   38 and 46 ms), 27 ms of our own work on arrival. But the report also shows steps of over 100 px
-  out of line with the frames beside them, at the climb and the join: a real jump of the camera or
-  a fault in the report, not known yet. Being settled first (n76), before the preload plan (n75).
+  out of line with the frames beside them, at the climb and the join: mostly a fault in the
+  report (n76). Real so far: 9 to 15 px jump on the PC when the fields come on after late frames;
+  a missed refresh is followed by a double step; the level change and setting up the race's cars.
 - WAITING FOR HIM: no new question from today; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
