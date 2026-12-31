@@ -129,6 +129,34 @@ function capsOver(carId: string, over: number): EventLimit {
 
 // the targets, kept
 const TARGETS = new Map<string, number>();
+// each pool car's figure at an event's own caps, kept: the target is the middle of them, and they
+// may be worked out one at a time before it is asked for (warmTarget)
+const FIGURES = new Map<string, number>();
+
+/**
+ * The cars of an event's pool that count towards its target.
+ * @param event the event
+ * @returns their road ids
+ */
+const targetCarsOf = (event: StoryEvent): string[] =>
+  [...new Set(poolOf(event).map(roadIdOf))].filter((carId) => stockLevels(carId));
+
+/**
+ * One pool car built up to the event's class limits (the reach of its rep), as a figure.
+ * @param event the event (with class limits)
+ * @param carId the car's road id
+ * @returns the figure (NaN: the car has none)
+ */
+function targetFigureOf(event: StoryEvent, carId: string): number {
+  const key = event.id + '/' + carId, known = FIGURES.get(key);
+  if (known !== undefined) return known;
+  const caps = limitOf(event)!, ground = groundOf(event), reach = reachOf(event);
+  const own = reach ? capsOver(carId, reach.over) : caps;
+  const levels = raisedUnder(carId, ground, own, Infinity, inClass(event, carId));
+  const figure = levels ? figureOf(carId, levels, ground) : NaN;
+  FIGURES.set(key, figure);
+  return figure;
+}
 
 /**
  * The figure every car of an event may be built up to: the middle car's, built to the event's class
@@ -139,16 +167,29 @@ const TARGETS = new Map<string, number>();
 export function targetOf(event: StoryEvent): number {
   const known = TARGETS.get(event.id);
   if (known !== undefined) return known;
-  const caps = limitOf(event), ground = groundOf(event), reach = reachOf(event);
-  const figures = caps ? [...new Set(poolOf(event).map(roadIdOf))].filter((carId) =>
-    stockLevels(carId)).map((carId) => {
-    const own = reach ? capsOver(carId, reach.over) : caps;
-    const levels = raisedUnder(carId, ground, own, Infinity, inClass(event, carId));
-    return levels ? figureOf(carId, levels, ground) : NaN;
-  }).filter((each) => each > 0).sort((one, two) => one - two) : [];
+  const figures = limitOf(event) ? targetCarsOf(event).map((carId) => targetFigureOf(event, carId))
+    .filter((each) => each > 0).sort((one, two) => one - two) : [];
   const target = (figures[figures.length >> 1] ?? 0) * TARGET_SLACK;
   TARGETS.set(event.id, target);
   return target;
+}
+
+/**
+ * Works towards an event's target a car at a time, until a time (the same figures targetOf
+ * would work out, kept as they are made).
+ * @param event the event
+ * @param until performance.now() at which to stop
+ * @returns true when the target is made
+ */
+export function warmTarget(event: StoryEvent, until: number): boolean {
+  if (limitOf(event)) {
+    for (const carId of targetCarsOf(event)) {
+      targetFigureOf(event, carId);
+      if (performance.now() >= until) return false;
+    }
+  }
+  targetOf(event);
+  return true;
 }
 
 // the limits, kept
