@@ -145,6 +145,17 @@ export function keepRunningRace(damage: DamageRead & LookRead): void {
 }
 
 /**
+ * ?midrace: whether leaving the race under way now would be billed (what leaveRunningRace asks).
+ * @returns true when repairs or fines are owed so far
+ */
+export function isLeavingBilled(): boolean {
+  const save = storyStore().save;
+  if (!FIX.midrace || !current || current.ended || current.accepted || !save) return false;
+  // (another run's kept results are never written over)
+  return !(save.pending && !save.pending.left) && !!leftRecordOf();
+}
+
+/**
  * ?midrace: the player leaves the race under way from the pause menu (HOME, MAIN MENU): with
  * something owed it ends as left, its record kept (the one closing the game writes), and the RACE
  * LEFT screen can show; nothing owed leaves as before.
@@ -153,11 +164,8 @@ export function keepRunningRace(damage: DamageRead & LookRead): void {
  */
 export function leaveRunningRace(damage: DamageRead & LookRead): boolean {
   const save = storyStore().save;
-  if (!FIX.midrace || !current || current.ended || current.accepted || !save) return false;
-  // (another run's kept results are never written over)
-  if (save.pending && !save.pending.left) return false;
   liveDamage = damage;
-  if (!leftRecordOf()) return false;
+  if (!save || !isLeavingBilled()) return false;
   endStoryRunAs('crashout', damage);
   const record = leftRecordOf();
   if (!record) return false;

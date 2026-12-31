@@ -11,7 +11,7 @@ import { chooseTow, chooseTrailer, type Tractor } from '../physics/trailer.ts';
 import { createCones } from '../cones.ts';
 import { rulesSeen } from '../guide.ts';
 import { dueSheet, missionById, missionKey, setMission, sheetShown } from '../missions/engine.ts';
-import { setHighwayPreset, HW_ROADS, HW_SCENERY } from '../highway.ts';
+import { setHighwayPreset } from '../highway.ts';
 import { catOf } from '../world/levels/category.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
@@ -149,26 +149,18 @@ export function start() {
 }
 
 // THE MENU RACE (passed 11-07): the kinds of track it picks from (lapped racing - not the rally
-// stages or the test grounds), and the chance it is the highway
-const MENU_CATS = new Set(['circuits', 'ovals', 'rx']), HW_CHANCE = 0.2;
+// stages or the test grounds; nor the highway, dropped 12-31: owner)
+const MENU_CATS = new Set(['circuits', 'ovals', 'rx']);
 // the field behind the menu, cars with the camera car, fewest .. most (owner 11-07:
 // "vary the ai amount 5-20 randomly")
 const FIELD_MIN = 5, FIELD_MAX = 20;
 
 /**
  * The menu race's track: a random circuit, oval or rallycross track, never the one
- * just raced nor a Story home's; the highway (any road) one time in HW_CHANCE. Else Thruston.
+ * just raced nor a Story home's. Else Thruston.
  * @returns the level id
  */
 function menuLevel(): string {
-  const highway = LEVELS.find((level) => level.endless);
-  if (highway && Math.random() < HW_CHANCE) {
-    const roads = Object.keys(HW_ROADS), sceneries = Object.keys(HW_SCENERY);
-    setHighwayPreset(highway as unknown as HwLevel,
-      roads[Math.floor(Math.random() * roads.length)],
-      sceneries[Math.floor(Math.random() * sceneries.length)]);
-    return highway.id;
-  }
   const pool = LEVELS.filter((level) => MENU_CATS.has(catOf(level)) && !isHomeLevel(level.id)
     && level.id !== LEVEL.id);
   return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : shared.DEMO_LEVEL;

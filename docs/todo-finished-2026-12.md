@@ -507,3 +507,24 @@ docs/archive/roundup-2026-12-24.md. What was left open is in TODO.md, section E,
   and save, ARDS and the first championship, stock car events, track days and home taps, sponsor
   deals and selling places, cheap cars, convoys and home scenes. Most of it has been built since;
   what is open is in TODO.md, section E.
+
+## The plan for the night of 30 to 31 December (done; moved here 31 December)
+
+- The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
+  morning. I only work on things that are clear". [old 33]
+- PART A, finish what is running. DONE: castle cars, AI test tools, car buttons and SELL pictures up
+  to pictures (merged, switched off, waiting for his yes). DONE too: the results kept when the game
+  is closed (on the link), and the proof that START, TYRES and UPGRADES use the car shown on the
+  card. THE FLIGHT HOME is built but NOT on the link: better everywhere but the desert flight home;
+  a last measurement on a quiet PC is running. (n61, n67, n68) [old 33]
+- PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
+  test files out of the project (all in its history), old logs and pictures in one archive folder on
+  each machine, this file condensed. The notes and rules, the old
+  documents (now in docs/archive/) and the code map too; in Notion the car and track tables were
+  compared with the game. STILL TO DO: the rest of Notion (section E, Links, tools and records).
+  [old 33, 44]
+- PART C, only if A and B are done: old CLEAR fixes with no choice of look or feel. They are the gap
+  frames at Knobhill and Sillystone, slow menu buttons, the blank garage picture on return, the
+  castle opening's first seconds, out-of-date comparison figures for the driving check, and the five
+  failing tyre checks. After that the chicane test, crash replays and settings search for the AI, as
+  MEASUREMENTS ONLY. [old 33]

@@ -13,7 +13,7 @@
   docs/archive/todo-map-2026-12-31.md shows where each old entry went.
   "(check: may be done)" means nobody could tell from the old notes whether it is finished. [old 1]
 
-## B. Right now (night of 30 to 31 December)
+## B. Right now (31 December)
 
 ### The two links
 
@@ -28,28 +28,32 @@
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
 - PUBLIC CODE (GitHub, main): 82abb5fe4 (31 December, 09:45), what the normal link gets next; it also has his real cars standing on
   the castle track, and the AI test tools.
-- NEXT for the normal link: the new flight home, if he says yes to question 6 below. (n61)
+- NEXT for the normal link: see the handover below.
 
-### What is running, and the night plan
+### HANDOVER (resume here): 31 December, 10:45
 
-- The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
-  morning. I only work on things that are clear". [old 33]
-- PART A, finish what is running. DONE: castle cars, AI test tools, car buttons and SELL pictures up
-  to pictures (merged, switched off, waiting for his yes). DONE too: the results kept when the game
-  is closed (on the link), and the proof that START, TYRES and UPGRADES use the car shown on the
-  card. THE FLIGHT HOME is built but NOT on the link: better everywhere but the desert flight home;
-  a last measurement on a quiet PC is running. (n61, n67, n68) [old 33]
-- PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
-  test files out of the project (all in its history), old logs and pictures in one archive folder on
-  each machine, this file condensed. The notes and rules, the old
-  documents (now in docs/archive/) and the code map too; in Notion the car and track tables were
-  compared with the game. STILL TO DO: the rest of Notion (section E, Links, tools and records).
-  [old 33, 44]
-- PART C, only if A and B are done: old CLEAR fixes with no choice of look or feel. They are the gap
-  frames at Knobhill and Sillystone, slow menu buttons, the blank garage picture on return, the
-  castle opening's first seconds, out-of-date comparison figures for the driving check, and the five
-  failing tyre checks. After that the chicane test, crash replays and settings search for the AI, as
-  MEASUREMENTS ONLY. [old 33]
+- ON THE NORMAL LINK NOW: 82abb5fe4 (see above); the address is in the foreman's scratchpad,
+  newfull28.txt.
+- WAITING TO GO ON, in this order, when he has not played for a few minutes:
+  1. 79079543f: the new flight home (newfull29.txt, adds ?flyworld). Checks fmn138 running; the
+     same job then changes the link and tries it.
+  2. The newest foreman version: repairs and fines charged when a race is left or the game closed
+     in it, LEAVE THE RUN? says so, and no highway behind the main menu (newfull30.txt, adds
+     ?midrace). Checks fmn140, then the link.
+  After each: send him the full new link in plain text with what to test; then GitHub (all 20 checks
+  green on foreman/round300, then main).
+- WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
+  ready before the first tap, with a rough trial first; he sees the plan before anything is built.
+  (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
+  laps are 2 to 3 s quicker; Castle Kum and Dongington are being raced, and a rule to cut only where
+  it saves time. Then ask him about the AI link.
+- WAITING FOR HIM: no new question from today; the older ones are in section C.
+- FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
+  first opening of EVENTS.
+- LATER: the last Notion counts (section E, Links, tools and records).
+
+### Standing for now
+
 - NIGHT RULES (owner): clean up after every session, at least once a day, laptop AND gaming PC: one
   true copy and a working copy on each. In this file, the rules and the notes no information may be
   lost: shorter wording only, still there and readable.
@@ -64,7 +68,7 @@
 
 - CAR ARROWS and SELL PICTURES: yes, on the link. (?carflick ?sellpics)
 - CLOSING THE GAME MID-RACE: yes, charge the repairs and fines so far when he comes back, with no
-  result. Being built; he sees the picture first. (?midrace, n72)
+  result. Built, picture approved, see RACE LEFT below. (?midrace, n72)
 - TYRES: "maybe we could reduce wheel spin wear slightly so f1 cars get like 20seconds ish and the
   hatch gets like 30seconds". His reasoning: some of it is the F1's power; in real life there are
   more laps, ours last a race or half of one with a pit stop. Built: F1 16 to 21 s, hatch 22 to 30 s,
@@ -86,8 +90,8 @@
 - RACE LEFT SCREEN: yes, it goes on the link. EXIT in the pause menu charges the repairs and fines so
   far too: yes. RESTART stays free, as RETRY is. Both merged (?midrace, n72 and n74), next on the
   link. The pause menu's two ways out are HOME and MAIN MENU, behind LEAVE THE RUN?
-- WAITING FOR HIS ANSWER (31 December, 10:30): LEAVE THE RUN? says "This run will not count, and it
-  pays nothing" and not that repairs and fines are charged; add that when something is owed?
+- LEAVE THE RUN? says it: "Repairs and fines so far will be charged", only when something is owed.
+  His rule: "It should all be clear to the player."
 
 ### Still open from the night
 
@@ -98,8 +102,9 @@
   against 0.75 s. Still a little worse: leaving home for the desert has 76 small missed frames
   against 59, for the snow 73 against 65. On a PC slowed to a quarter, leaving home is worse than
   today (more small missed frames, up to 5 s longer) though its worst freeze is shorter. So his
-  phone decides; ?report=1 posts each flight phase by phase (tools/phonereport.mjs). The highway
-  menu race (1 in 5) keeps the old flight with its fade. (?flyworld, n61, c6a46752c)
+  phone decides; ?report=1 posts each flight phase by phase (tools/phonereport.mjs). The highway is
+  no longer one of the races behind the main menu (owner, 31 December: "drop highways from the
+  background race then"), so every flight is the new one. (?flyworld, n61, c6a46752c)
   NEXT, his wish: "find a way around it so it loads on the initial loading screen before the game
   actually starts ... Just so it's loaded and hidden ... when you tap story or main menu from story
   mode, it should just be smooth because it's already loaded, [also] coming back into the story hub

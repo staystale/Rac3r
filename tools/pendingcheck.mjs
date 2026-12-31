@@ -430,6 +430,8 @@ for (const kind of Object.keys(kinds)) {
   // A: EXIT, ACCEPT on the screen
   const saveA = running(kind, true);
   const moneyThen = saveA.money, roundsThen = roundsOf(saveA);
+  Run.keepRunningRace(hurt);   // (a frame of the race: LEAVE THE RUN? reads the damage it gave)
+  check(tag + ': the question says it is billed', Run.isLeavingBilled() === true);
   check(tag + ': owing, it leaves as left', Run.leaveRunningRace(hurt) === true
     && Run.storyRunNow().ended === 'crashout' && !!Store.storyStore().save.pending?.left);
   const shownA = Run.storySettlement();
@@ -473,6 +475,8 @@ for (const kind of Object.keys(kinds)) {
 {
   // nothing owed: straight out; the results screen stays the results; a Test race never
   running('highway run', false);
+  Run.keepRunningRace(clean);
+  check('midrace EXIT: nothing owed, the question says no bill', Run.isLeavingBilled() === false);
   check('midrace EXIT: nothing owed leaves as before (no screen, no record)',
     Run.leaveRunningRace(clean) === false && !Run.storyRunNow().ended
     && !Store.storyStore().save.pending);

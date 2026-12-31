@@ -2,7 +2,7 @@
 // MENU): the race under way is lost, and what is kept. The menu's own question pop-up
 // (milestonecard.ts); a track day and a licence run leave as they always did.
 import { popQuestion } from './milestonecard.ts';
-import { storyRunNow } from '../story/storyrun.ts';
+import { isLeavingBilled, storyRunNow } from '../story/storyrun.ts';
 import { isEvent } from '../story/eventrun.ts';
 import { isStreet } from '../story/streetrace.ts';
 import { isTrackDay } from '../story/trackday.ts';
@@ -35,5 +35,7 @@ export function askLeaveRace(menu: Menu, leave: () => void): void {
     return;
   }
   const { title, lines } = wordsFor(run.version);
+  // (?midrace: only when something is owed)
+  if (isLeavingBilled()) lines.push('REPAIRS AND FINES SO FAR WILL BE CHARGED.');
   popQuestion(menu, title, lines, { safe: 'KEEP RACING', risky: 'LEAVE', onRisky: leave });
 }
