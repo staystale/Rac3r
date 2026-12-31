@@ -1,7 +1,9 @@
 // _n67kept.mjs - ?resultskept in the real game: a street race's results are written as pending
 // (the game's own keepFlowResults), the page is closed and opened again, Story is opened: the same
 // results come back first (pictures at 440x746 and 844x390), ACCEPT settles once, and another
-// opening finds the home. CHECK_PORT=8191 OUT=C:/path node tools/scratch/_n67kept.mjs
+// opening finds the home. LAYOUT=1: no keeping: the same results are shown by the game's own
+// results call (how a race shows them), for comparing the screen on another commit.
+// CHECK_PORT=8191 OUT=C:/path node tools/scratch/_n67kept.mjs
 import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -42,7 +44,7 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
     .replace(/\s+/g, ' ').slice(0, 260));
   await open();
   // a street race over: its results are kept as the game keeps them, then the game is "closed"
-  const money = await page.evaluate(async () => {
+  const money = await page.evaluate(async (layout) => {
     const { storyStore } = await import('/src/story/store.ts');
     const Run = await import('/src/story/storyrun.ts');
     const Street = await import('/src/story/elusive.ts');
@@ -60,9 +62,20 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
       { car: { spec: { num: 0 }, driverName: 'SOME ONE' }, player: false, num: 12, pos: 1,
         time: 79.9, penalty: 0, total: 79.9, est: false, dnf: false, best: null, bill: 0 }],
     t: 90, endT: 88, laps: 3, highway: false, endWhy: 'finish' };
-    Run.keepFlowResults('LEVEL', flow, false);
+    if (layout) {
+      window.__game.menu.results(flow, { name: 'LEVEL', restart() {}, tracks() {}, menu() {},
+        costs: { name: version.name, settlement: () => Run.storySettlement(), accept() {},
+          eventId: undefined } });
+    } else Run.keepFlowResults('LEVEL', flow, false);
     return current.money;
-  });
+  }, !!process.env.LAYOUT);
+  if (process.env.LAYOUT) {
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: OUT + '/n67-layout-' + label + '.png' });
+    console.log('LAYOUT', label, '|', await text());
+    await context.close();
+    continue;
+  }
   await open();
   console.log('REOPENED', label, 'money before', money, '|', await text());
   await page.screenshot({ path: OUT + '/n67-kept-' + label + '.png' });

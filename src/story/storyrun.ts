@@ -48,6 +48,7 @@ export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: stri
   opts: object }): void {
   // (?resultskept: how it was launched, to start it again from its results)
   lastLaunch = launch && args ? launchOf(args) : null;
+  if (launch) dropPending();
   const save = storyStore().save;
   const car = launch && save ? save.owned.find((each) => each.id === launch.carUid) : undefined;
   if (car && FIX.homecars) car.uses = (car.uses ?? 0) + 1;
@@ -57,6 +58,17 @@ export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: stri
   const sponsored = FIX.deals && launch && isEvent(launch.version)
     ? sponsorOfEvent(launch.version.eventId) : undefined;
   setEventSponsor(sponsored?.brand ?? null);
+}
+
+/**
+ * ?resultskept: a retry or a new Story run starts: the results kept before it are given up, written
+ * at once (closing mid-run is then as it is without the switch).
+ */
+function dropPending(): void {
+  const save = storyStore().save;
+  if (!FIX.resultskept || !save?.pending) return;
+  delete save.pending;
+  autoSave();
 }
 
 /** How a launch is kept: level, car and options, the Story part (kept with the run) left out. */
@@ -78,6 +90,7 @@ export const storyRunNow = (): StoryRun | null => current;
 /** The event starts over (RESTART): it is a fresh run, to be paid again on its finish. */
 export function noteStoryRestart(): void {
   if (!current) return;
+  dropPending();
   current.paid = null;
   current.ledger = newLedger();
   current.ended = null;

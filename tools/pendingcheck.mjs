@@ -204,5 +204,43 @@ const after = Store.storyStore().save;
 check('save code: the pending run pasted in is settled once', !after.pending
   && Run.acceptStoryRun() === null && after.money !== money);
 
+// WAYS OFF THE RESULTS: RETRY and any new Story run give the record up at once; a Test run does
+// not; leaving by the pause menu (the run ends, the record stays) brings the results back
+const kept = () => {
+  memory.clear();
+  runTo('highway run', 'finish', kinds['highway run']);
+  Run.keepFlowResults('LEVEL', flow, false);
+  return !!Store.storyStore().save.pending;
+};
+const onDeviceGone = () => !JSON.parse(onDevice()).save.pending;
+check('way off: results kept first', kept());
+Run.noteStoryRestart();
+check('RETRY: the record is gone in memory and on the device at once',
+  !Store.storyStore().save.pending && onDeviceGone());
+reopen(onDevice());
+check('RETRY, closed mid-retry: no results come back', Run.restoreKeptRun() === null);
+kept();
+Run.beginStoryRun({ carUid: 'c1', version: highway }, { levelId: 'highway', carId: 'hatch-fwd',
+  opts: { story: { carUid: 'c1', version: highway } } });
+check('a new Story run: the record is gone at once', !Store.storyStore().save.pending
+  && onDeviceGone());
+kept();
+Run.beginStoryRun(null);
+check('a run that is not a Story one: the record stays', !!Store.storyStore().save.pending);
+kept();
+Run.endStoryRun();
+reopen(onDevice());
+check('pause menu EXIT (the run ends, nothing accepted): the results come back and settle once',
+  !!Run.restoreKeptRun() && !!Run.acceptStoryRun() && Run.acceptStoryRun() === null);
+kept();
+const before = Store.storyStore().save.money;
+Store.storyStore().save.money += 500;
+Store.autoSave();
+reopen(onDevice());
+Run.restoreKeptRun();
+const withLoan = Run.acceptStoryRun();
+check('BARCLUNKS and back (the money changed on the results): ACCEPT still settles once',
+  !!withLoan && Run.acceptStoryRun() === null && Store.storyStore().save.money >= before + 500);
+
 console.log(failed ? failed + ' FAILED' : 'all ok');
 process.exit(failed ? 1 : 0);
