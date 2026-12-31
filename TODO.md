@@ -1072,6 +1072,18 @@ Highway, damage and small fixes:
   1.6 more cars off to corner 2. He had said it "seems pretty good", and that "a bit slower" is
   accepted but "significantly slower" is not. Kept. (?gaptest; keep/gaptest 4fbe4142b) [old 7, 20,
   67, 200]
+- WHY STRAIGHT CHICANES MADE MORE CRASHES (found 31 December; n71, measured, nothing on a link):
+  a rival chose the straight line, then dropped it in the MIDDLE of the chicane because another car
+  came near; its limits jumped back to the road's, it braked and slid off. Seen in the replays of
+  lonely crashes, the largest group (8 of 20). Six paired races at Oulton International: 115
+  incidents with it, 78 without; the first five 3.4 s a lap quicker; 231 passes against 175. With
+  set gaps it pays alone (0.5 to 2 s a pass) and at 1.5 s, and not from 0.7 s down.
+  BEING TRIED on a branch, off every link: decide once before the chicane, only with no car within
+  about 1.5 s, and keep to it. (worker/n71-aicauses: do NOT merge whole, only its tools)
+- THE OPENING LAP on his Croughed pack: 3.3 cars a race pushed off in the first 25 s (12 races). 17
+  replayed: slow rubs in a tight pack, always with a third car within 4 m, and half of them the
+  knock-on of an earlier touch. Everyone had seen the other car. No change proposed: it is racing.
+  (n71)
 - STRAIGHT CHICANES AND FASTER RANKS: built, off. Alone at Oulton International EXPERT gained 3.0 s,
   PRO 1.6, SEMI-PRO 0.7 a lap; in 10 full races crashes rose from 57 to 70, touches rose and laps
   were no quicker. Higher corner pace by rank at Croughed was 1.7 s a lap SLOWER in a pack. One more
