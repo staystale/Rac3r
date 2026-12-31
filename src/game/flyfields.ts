@@ -28,7 +28,8 @@ import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHom
   from './flydensework.ts';
 import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
   from './flyjoin.ts';
-import { isCruiseShort, isStripNext, mayCover, mayLeave, stripsAhead, STRIPS_KEPT }
+import { isCruiseShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
+  STRIPS_KEPT }
   from './flystrips.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
@@ -732,6 +733,7 @@ function readyStrip(one: Trip, index: number): boolean {
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
 function paintStrip(one: Trip): boolean {
+  skipPassed(one);
   const { path, size, plan, layer } = one, index = one.nextStrip, { flyView } = shared.renderer;
   if (FIX.flyworld && readyStrip(one, index)) return true;
   const wasWhole = path.isWhole(index);

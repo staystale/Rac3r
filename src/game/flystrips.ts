@@ -2,6 +2,7 @@
 // how few it goes on when the device paints them slower than it flies over them.
 import { FIX } from '../core/fixes.ts';
 import { coveredFrom } from './flyjoin.ts';
+import { shared } from './state.ts';
 import type { Trip } from './flytrip.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
@@ -37,6 +38,17 @@ export function mayCover(one: Trip, metres: number): boolean {
 /** @returns true when there are strips enough at a place to change the level under them */
 export const mayLeave = (one: Trip, metres: number): boolean =>
   inHand(one, metres) > (isLateCruise(one) ? 1 : stripsAhead(one));
+
+/**
+ * ?flyworld: a slow device's live camera has flown past the strip painted next: that one would
+ * never be seen, and its ground would be painted a second time. The fields start with one ahead.
+ * @param one the trip, before the fields cover the screen
+ */
+export function skipPassed(one: Trip): void {
+  const here = Math.floor(one.metres / one.size.stepM + 0.5);
+  if (!FIX.flyworld || shared.flyCovers || one.nextStrip >= here) return;
+  one.firstStrip = one.nextStrip = here + 1;
+}
 
 /** @returns true when the cruise under the fields wants another strip painted */
 export const isCruiseShort = (one: Trip): boolean =>
