@@ -17,7 +17,9 @@
 
 ### The two links
 
-- NORMAL LINK: serves 79079543f since 31 December 10:38: the new flight home (?flyworld). To go back
+- NORMAL LINK: serves ebdae757a since 31 December, about 10:55: repairs and fines charged when a race is
+  left or the game closed in it (?midrace), LEAVE THE RUN? says so, no highway behind the main menu.
+  One step back: 79079543f without &midrace=1, on since 10:38: the new flight home (?flyworld). To go back
   one step: the same link without &flyworld=1 (the old flight), or 82abb5fe4. Before that, 82abb5fe4
   since 09:47: everything of the night (garages, castle,
   mansion ring, home streets, advice before a race, results kept) and new: the car arrows on the race
@@ -34,12 +36,9 @@
 
 ### HANDOVER (resume here): 31 December, 10:45
 
-- ON THE NORMAL LINK NOW: 79079543f with the new flight (newfull29.txt in the foreman's scratchpad);
-  sent to him 10:40 to test.
-- WAITING TO GO ON, when he has not played for a few minutes: ebdae757a: repairs and fines charged
-  when a race is left or the game closed in it, LEAVE THE RUN? says so, and no highway behind the
-  main menu (newfull30.txt, adds ?midrace). Checks fmn140 running. Then send him the full new link
-  in plain text with what to test; then GitHub (all 20 checks green on foreman/round300, then main).
+- ON THE NORMAL LINK NOW: ebdae757a (newfull30.txt in the foreman's scratchpad); sent to him to test.
+- NEXT: GitHub: ebdae757a to foreman/round300, all 20 checks green, then main. Next on the link: the
+  flight's frame-by-frame report (n76).
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
   ready before the first tap, with a rough trial first; he sees the plan before anything is built.
   (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
