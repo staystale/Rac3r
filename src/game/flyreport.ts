@@ -70,7 +70,10 @@ export function noteFlyReport(gapMs: number): void {
       Object.assign(own, { longest: gapMs, frameWork: lastFrameWork,
         pieceWork: stats.pieceMs - lastPieces });
     }
-    noteStep(phases, { px: (stats.metres - lastMetres) * stats.shownPpm, ms: gapMs, phase });
+    // (a new phase may count its metres from another place: its first step says nothing)
+    if (phase === lastPhase) {
+      noteStep(phases, { px: (stats.metres - lastMetres) * stats.shownPpm, ms: gapMs, phase });
+    }
   }
   lastPhase = phase;
   lastMetres = stats.metres;
