@@ -30,7 +30,7 @@
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
-- PUBLIC CODE (GitHub, main): 79079543f (31 December, 11:25), the new flight; it also has his real cars standing on
+- PUBLIC CODE (GitHub, main): a79f83f94 (31 December), the new flight and its report (904e88208 is being checked); it also has his real cars standing on
   the castle track, and the AI test tools.
 - NEXT for the normal link: see the handover below.
 
