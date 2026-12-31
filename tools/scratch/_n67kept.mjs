@@ -34,7 +34,9 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
     await page.waitForTimeout(2500);
     await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first()
       .evaluate((el) => el.click());
-    await page.waitForTimeout(4000);
+    await page.waitForFunction(() => /ACCEPT|EVENTS/.test(document.querySelector('#menu')?.innerText
+      ?? ''), null, { timeout: 90000 });
+    await page.waitForTimeout(1500);
   };
   const text = () => page.evaluate(() => document.querySelector('#menu')?.innerText
     .replace(/\s+/g, ' ').slice(0, 260));
