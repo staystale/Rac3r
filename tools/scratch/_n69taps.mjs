@@ -108,7 +108,7 @@ function topOf(profile) {
     .filter(([name]) => !skip.test(name)).sort((one, two) => two[1] - one[1]).slice(0, count)
     .map(([name, us]) => Math.round(us / 1000) + ' ' + name);
   // (the menu's and the story's own code under the tap, the frame loop left out)
-  const menuCode = new Map([...inclusive].filter(([name]) => /(menu|story|events?|eventcard|ownlimits|\bgame)\w*\.ts:|storyscreens|widgets/.test(name)));
+  const menuCode = new Map([...inclusive].filter(([name]) => process.env.ALLFRAMES || /(menu|story|events?|eventcard|ownlimits|\bgame)\w*\.ts:|storyscreens|widgets/.test(name)));
   return { own: pick(byName, 8), inclusive: pick(menuCode, 16) };
 }
 /** Presses the first back button of the screen. */
@@ -169,6 +169,9 @@ if ((await labels()).some((text) => text.startsWith('START ROUND'))) {
       buffered: false });
   });
   const labelsNow = await labels();
+  console.log('START BUTTON', await page.evaluate(() => [...document.querySelectorAll('button')]
+    .filter((each) => each.innerText.startsWith('START')).map((each) => each.className
+      + ' | ' + each.getAttribute('aria-disabled')).join(' ; ')));
   const go = labelsNow.find((text) => /^(START|GO|RACE|DRIVE)/.test(text));
   if (go) {
     const began = await page.evaluate(() => Math.round(performance.now()));
