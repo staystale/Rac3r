@@ -79,6 +79,10 @@
   Done: PAID is now the whole prize, loan, mortgage, repairs and fines are red with a minus, and
   the lines add up to the TOTAL. (tools/scratch/_restotal.mjs)
 
+- EVENTS, first opening: 0.50 s to 0.18 s of work on a PC slowed to a quarter (his save, 8 openings
+  each); each car's figures are now found once. Same figures for all 271 cars. Merged, for the next
+  link. (n69) A test of the first opening on his phone is still to come.
+
 ### Still open from the night
 
 - 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
