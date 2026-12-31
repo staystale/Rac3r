@@ -60,22 +60,21 @@
   condensed; Notion is brought up to date; it is done together with the roundup pass (section E,
   Tools and records). If unsure, ask him. The laptop disk is 99 % full: list by size first. [old 44]
 
-### Morning list for the owner (31 December)
+### Answers of 31 December, morning
 
-- 1. PICTURES to show: the car buttons on the race card, and the car pictures in SELL. If he says
-  yes: merge, then the link. (?carflick, ?sellpics; merged dfa3c18b9; pictures folders n66b
-  and n66c) [old 39-40, 51]
-- 2. QUESTION: closing the game in the MIDDLE of a race today costs only the entry fee: damage,
-  fines, repairs and lost rep are all escaped. Close that gap too, and how? One way: charge the
-  repairs and fines so far when he comes back, with no result. [old 41]
-- 3. GAMING PC DISK: 8 GB free of 931. His games take 545 GB and his videos 167 GB; drive F: has 182
-  GB free. Move the videos there? [old 42]
-- 4. Working copies and files that nobody is sure about, from the tidy-up. [old 43]
+- CAR ARROWS and SELL PICTURES: yes, on the link. (?carflick ?sellpics)
+- CLOSING THE GAME MID-RACE: yes, charge the repairs and fines so far when he comes back, with no
+  result. Being built; he sees the picture first. (?midrace, n72)
+- TYRES: "maybe we could reduce wheel spin wear slightly so f1 cars get like 20seconds ish and the
+  hatch gets like 30seconds". His reasoning: some of it is the F1's power; in real life there are
+  more laps, ours last a race or half of one with a pit stop. Built: F1 16 to 21 s, hatch 22 to 30 s,
+  Naffcar 21 to 29 s, muscle car 39 to 58 s. The tyre check has the new limits. (?spinease)
+- THE GAMING PC AND THE LAPTOP: "no leave everything that isn't Rac3r". His videos, games and other
+  files are never moved or deleted; do not ask again.
+- CAR CLASSES: the game is right. Six cars were moved to the class their pace fits (n46) and Notion
+  was not told; Notion corrected on 31 December, with the power of three cars.
 
-- 5. DATABASE AND GAME DIFFER on nine cars; which is right? Class: the Diabolo, the Countash and the
-  Espree are Supercar in Notion and Sports over 2.0 L in the game; the Cinq Turbo 2 is Hatch 2.0 L
-  and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
-  Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
+### Still open from the night
 
 - 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
   shorter (by 1 to 3 s), and the worst freeze is 0.07 s against 0.10 to 0.30 s today. Two things are
@@ -83,13 +82,6 @@
   (cause found, a small fix is being built), and leaving home for the desert or snow has about twice
   as many small missed frames, about 100 a flight (being looked into). The highway menu race (about
   1 in 5) keeps the old flight. (?flyworld, worker/n61-flyworld 20383359d, not merged)
-- 7. TYRES IN LONG BURNOUTS AND DRIFTS: since 2 November, when wheelspin began to heat the tyres (his
-  wish, passed), they pop sooner than the October limits of our check. Held flat out: the rear-wheel
-  hatch's burnout pops the tyre after 22 s (check: 40 to 75 s). In one long drift the hatch pops
-  after 30 s, the muscle car 39 s, the Naffcar 21 s, the F1 16 s (check: not within 80 to 90 s).
-  Is that right in the game (then the check gets the new figures), or too soon (then the heating is
-  eased)?
-
 ## C. Waiting for the owner
 
 ### Questions, newest first
