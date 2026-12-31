@@ -109,15 +109,15 @@ export function testGate(): Gate {
 /**
  * ?resultskept: whether the pending record the DEVICE holds now is another one or none (another tab
  * settled these results). With no storage nothing else could have.
- * @param id the pending record this copy holds
+ * @param pendingId the pending record this copy holds
  * @returns true when the device no longer holds that record
  */
-export function isPendingGone(id: string): boolean {
+export function isPendingGone(pendingId: string): boolean {
   const storage = device();
   if (!storage) return false;
   try {
     const raw = JSON.parse(storage.getItem(STORE_KEY) || 'null');
-    return raw?.save?.pending?.id !== id;
+    return raw?.save?.pending?.id !== pendingId;
   } catch {
     return false;
   }

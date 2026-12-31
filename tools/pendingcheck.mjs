@@ -72,8 +72,9 @@ const endings = [['finish', 'finish'], ['crashout', 'crashout'], ['busted', 'bus
 function runTo(kind, ending, build) {
   const save = freshSave();
   const { version, place } = build();
-  Run.beginStoryRun({ carUid: 'c1', version });
-  Run.noteLaunchArgs('highway', 'hatch-fwd', { story: { carUid: 'c1', version }, laps: 3 });
+  Run.beginStoryRun({ carUid: 'c1', version }, { levelId: 'highway', carId: 'hatch-fwd',
+    opts: { story: { carUid: 'c1', version }, laps: 3 } });
+  // (the launch arguments go with the run's start)
   Run.noteStoryTime(77.5);
   Run.noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA 95 MPH', amount: 150, mph: 95 });
   Run.noteStoryDamage({ engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 });

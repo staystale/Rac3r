@@ -4,7 +4,7 @@
 // events, fuel does not), and the results settle the pay. Nothing here for an event that is not a
 // Story one. No DOM: node tests it (tools/storysavecheck.mjs).
 import { autoSave, gameDay, isPendingGone, reloadStore, storyStore } from './store.ts';
-import { newPendingId, plainOf } from './pendingrun.ts';
+import { newPendingId, plainOf, resultsOf } from './pendingrun.ts';
 import type { PendingLaunch, PendingResults, PendingRun } from './pendingrun.ts';
 import { TICKETS_KEPT, packTicket } from './tickets.ts';
 import { payRun } from './highwayrun.ts';
@@ -44,7 +44,10 @@ let lastLaunch: PendingLaunch | null = null;
  * A launch starts a Story event, or (null) a plain one.
  * @param launch the event, or null
  */
-export function beginStoryRun(launch: StoryLaunch | null): void {
+export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: string; carId: string;
+  opts: object }): void {
+  // (?resultskept: how it was launched, to start it again from its results)
+  lastLaunch = launch && args ? launchOf(args) : null;
   const save = storyStore().save;
   const car = launch && save ? save.owned.find((each) => each.id === launch.carUid) : undefined;
   if (car && FIX.homecars) car.uses = (car.uses ?? 0) + 1;
@@ -56,16 +59,11 @@ export function beginStoryRun(launch: StoryLaunch | null): void {
   setEventSponsor(sponsored?.brand ?? null);
 }
 
-/**
- * ?resultskept: a Story launch's arguments are noted, to start the run again from its results.
- * @param levelId the level
- * @param carId the car's model
- * @param opts the launch options (the Story part is kept with the run, not here)
- */
-export function noteLaunchArgs(levelId: string, carId: string, opts: Record<string, unknown>):
-void {
-  const { story, ...rest } = opts;
-  lastLaunch = story ? { levelId, carId, opts: plainOf(rest) } : null;
+/** How a launch is kept: its level, car and options, the Story part (kept with the run) left out. */
+function launchOf(args: { levelId: string; carId: string; opts: object }): PendingLaunch {
+  const opts = { ...args.opts } as Record<string, unknown>;
+  delete opts.story;
+  return { levelId: args.levelId, carId: args.carId, opts: plainOf(opts) };
 }
 
 /** The event is over (the player left it): nothing is out any more. */
@@ -237,7 +235,7 @@ export function storySettlement(): Settlement | null {
  * @param noRestart no RETRY is offered
  * @returns it was kept
  */
-export function keepResults(name: string, results: PendingResults | null, noRestart: boolean):
+function keepResults(name: string, results: PendingResults | null, noRestart: boolean):
 boolean {
   const save = storyStore().save;
   if (!FIX.resultskept || !FIX.storycosts || !current?.ended || current.accepted || !save) {
@@ -248,6 +246,16 @@ boolean {
     launch: noRestart ? null : lastLaunch };
   autoSave();
   return true;
+}
+
+/**
+ * ?resultskept: a finished race's results (or a track day's costs, no flow) are kept.
+ * @param name the level's name
+ * @param flow the finished flow (none: a track day)
+ * @param noRestart no RETRY is offered
+ */
+export function keepFlowResults(name: string, flow: object | null, noRestart: boolean): void {
+  keepResults(name, flow ? resultsOf(flow as Parameters<typeof resultsOf>[0]) : null, noRestart);
 }
 
 /**
