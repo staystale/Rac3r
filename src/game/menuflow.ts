@@ -23,8 +23,8 @@ import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { eventCardOf } from '../story/eventrun.ts';
 import { homeLevelId, isHomeLevel } from '../story/homes.ts';
-import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
-  storySettlement } from '../story/storyrun.ts';
+import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, keepFlowResults, settleStoryRun,
+  storyRunNow, storySettlement } from '../story/storyrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
@@ -401,7 +401,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
  */
 export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   endHub();   // (?storyhub: leaving home)
-  beginStoryRun(opts.story ?? null);
+  beginStoryRun(opts.story ?? null, { levelId, carId, opts });
   shared.mode = 'session';
   game.calm = false;   // (a trophy card's calm never carries into a race)
   shared.renderer.setMenuView(false);
@@ -413,8 +413,7 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   shared.audio.setMenuRace(false);
   shared.audio.init();
   const isNewLevel = LEVEL.id !== levelId;
-  // the level switch's own restart is left to launchSession's (the one that counts: the car, its
-  // tyres and the field are set up for it), so it runs once
+  // the level switch's own restart is left to launchSession's (the one that counts)
   const settle = () => settleLevel(false);
   if (loadScreenOn()) {
     // behind the loading screen: the level's build a stage of its own (game/loading.ts)
@@ -545,6 +544,7 @@ function leaveTrackDay(): boolean {
   if (!FIX.storycosts || !run || run.ended || !isTrackDay(run.version)) return false;
   saveTyreWear();
   endStoryRunAs('finish', game.car);
+  keepFlowResults(LEVEL.name, null, true);
   shared.menu!.costs(storyCostsOf()!);
   return true;
 }
@@ -765,9 +765,9 @@ export function stepResults() {
   // the race is over: its tyre wear is kept, and a restart from here starts on that set
   saveTyreWear();
   if (game.car.tyreWear) game.car.tyreWearStart = [...game.car.tyreWear];
-  // (the jingle of the player's place, once, with the results)
-  // (it plays when the results table opens, with the cheer stopped)
+  // (the jingle of the player's place plays once, as the results table opens, the cheer stopped)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
+  keepFlowResults(LEVEL.name, flow, !!bustedAction(flow).noRestart);
   // (a Story highway run over the line: paid now, once, and the results say so)
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),

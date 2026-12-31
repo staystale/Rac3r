@@ -12,12 +12,12 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 - ON TEST (owner link + switches): tcmissions2 + tcexaminer (the examiner speaks in mission 5), buildlist, racegrip, tracks.
 - STOPPED by the weekly limit: ES worker/linevary (AI line variety on open ground, ?linevary) - resume it with SendMessage or a fresh worker from its branch.
 - TODO TOP: Dakar mud patches popping on zoom (use the terrain zoom fix); track length on every card.
-- LINKS: during the day ONE direct play link with the switches under test (never a _listen page; _listen is for mornings and sounds only). Tunnel URLs are never written in the repo; a quick tunnel can die - start a fresh one to localhost:8080 with GamesStudio/tools/cloudflared.exe.
+- LINKS: during the day ONE direct play link with the switches under test (never a _listen page; _listen is for mornings and sounds only). Tunnel URLs are never written in the repo; a quick tunnel can die - start a fresh one to localhost:8080 with (left out: private).
 - MEMORY: laptop is short; run 1-2 workers, heavy checks on the PC (pc-run.sh, explicit sha, cmd.exe: no tail/grep).
 
 ## Where we are (12-15 afternoon, owner awake)
 
-- READ HEY-CLAUDE.md FIRST (new 12-15): the agreed rules and where things are. Owner phone reports land in GamesStudio/tools/logs/rac3r-phone-report.jsonl and now carry the car, difficulty, AI count and results.
+- READ HEY-CLAUDE.md FIRST (new 12-15): the agreed rules and where things are. Owner phone reports land in (left out: private) and now carry the car, difficulty, AI count and results.
 - PASSED 12-15: every car's 3 colours on real parts (default; colouraudit in verify). Owner picks: start sounds DL1 petrol / DL3 diesel (?startsound), rotary A1 (?rotary), no time limit on driving tests, street drift allowed, real drift event format, upgrades to each car's own limit (all 10 levels), race weight stays real.
 - ON TEST (owner link): aiwide (THE AI FIX: real line spacing on stages; corners were read 1.4-2x too wide; top AI now within ~1 % of the owner on Croatia), projtime (unfinished AI times from their own run), upvariety, driftevent (qualifying + Formula Drift judging), startsound, rotary, tcmissions (no time limit), hockenheim, mugello, batch 16/17 cars, racegrip, stones/softedge/saltwear/fluidsoak, estonia jumps, tctraffic/tcpark, buildlist, wrclabel and the rest in fixes.ts.
 - DROPPED by measurement: aicorner (not better once aiwide fixed the spacing), airecover, the crest model.
@@ -365,7 +365,7 @@ Workers now: J (H, I free). Waiting on the owner: lorry pull A/B/C, WRC shading 
 sent: it leaves ports 8080-8097, tunnels, node/Edge runs (PIDs only, never by image name) and the
 rac3r/GamesStudio folders alone; it messages first before heavy apps (Configurator: pause my browser
 jobs) and before any reboot/driver restart; I never touch USB/COM, drivers or its files. It AGREED; it uses
-the drone COM port (COM3), the STM32 bootloader, Documents\Drone-Backups; Configurator later in the
+the drone COM port (COM3), the STM32 bootloader, (left out: private); Configurator later in the
 owner's normal browser - it will message before (I pause browser runs + tell workers) and after.
 OWNER 12-12: "the transporter and lorry trailers seem to be working now" (asked: a PASS of the cargo
 switches? and was "yes" for cars landing roof/side more often? - unanswered). Lorry trailer test:
@@ -451,7 +451,7 @@ DONE 12-09 ~22:40: smokepop merged + SERVED (586c92ff): render guard (negative f
 the whole pool removed), puff counters in ?report=1, ?clockfix=1 under test. Load check clean.
 H on job 2 bow wave (?bowwave, plan first, picture to the owner before merge).
 OWNER PASSED 12-09 ~23:00: smoke puffs (played 4 levels on ?clockfix=1&report=1: 45748 frames, notNumber 0,
-negative frames 0). Phone reports since the restart are in %TEMP%ac3r-phone-report.jsonl (server
+negative frames 0). Phone reports since the restart are in (left out: private) (server
 started without RAC3R_REPORT_LOG). clockfix pass and bow wave picture: asked. Car-draw counter said
 33781 of 79304 not drawn = about the menu frames (79304 - 45748 puff frames); to confirm.
 DONE 12-09 ~23:30: clockfix PASSED (owner "Yes"; switch deleted, default). Culls merged (Beetle, F2
@@ -475,7 +475,7 @@ the night queue (aitrailers proofs, trafficcheck run, wide sweep, gridcheck fix,
 bugs fixed: far-side roll keeps its load, rear exit popped back half a length; worldhash SAME; simhash,
 frame time, strips NOT done); batch12 worktree: K's cars UNCOMMITTED (src/newcars.ts etc. modified).
 TEST SERVER for the owner: test/bow-cargo (251c5866 + bowwave + cargodeck, load clean) in worktree
-testbuild on port 8097 + its own quick tunnel (PIDs GamesStudio/tools/logs/rac3r-test-pids.txt).
+testbuild on port 8097 + its own quick tunnel (PIDs (left out: private)).
 Stop both by PID when the test is done.
 DONE 12-10 ~00:45: BOW WAVE PASSED (owner), merged, switch deleted; round300 SERVED. Transporter
 faults from the owner's test logged in TODO.md (cars won't roll off; wrong side after jackknife+roll;
@@ -557,7 +557,7 @@ surface variation with the owner's picks + mud foley behind ?surfacevar, gritty 
 rock/bush/tree/fence impacts), checkpoint beep only at Dakar gates, cargo phase A (?cargo,
 ?cargomore, ?cargospill), Safari (?safari) + barelimbs (PASSED, default), watersplash +
 safariford, local seasons (?localseason, ?seasongrass), Next Gen NASCAR, batches 8-11 standard.
-Story plan page (owner answers there, db "answers"): https://claude.ai/artifact/3kcpcQke6JeUk4JBDR5P54
+Story plan page (owner answers there, db "answers"): (left out: private)
 Deep check: runall --full on the PC: 20 pass, 4 known-fail, worldhash DIFFERENT only vs a stale
 reference (stages changed on purpose); a "sillystone finish drop meets no road" warning to look at.
 All test flags together load with no page errors.
@@ -631,7 +631,7 @@ and name; batch 7 standard?; the lag and the sound return to retest after G2's f
 - Running: G2 sound polish pass (part 2 click fixes merged, soundclicks in verify; part 1 level
   table and part 3 ducking ?duck=1 to come, proposals only); J car batch 7 (Dakar/off-road road
   cars, newcars9.ts, switches); H the Dakar level (docs/specs/dakar.md then ?dakar=1). I idle.
-- Infra: PC jobs via C:/Users/Admin/Desktop/G/pc-run.sh NAME BRANCH "cmd" (two slots, own ports
+- Infra: PC jobs via pc-run.sh (left out: private) NAME BRANCH "cmd" (two slots, own ports
   8191/8192); laptop browser slots via browser-slot.sh NAME [timing] (slot 2 non-timing only).
   startServer refuses a port already serving. Workers must use their own worktrees only.
 - Owner's work order for idle time: levels (Dakar, WRC stages, SST) on one worker and cars
@@ -831,7 +831,7 @@ and name; batch 7 standard?; the lag and the sound return to retest after G2's f
 ## Where we were (11-28)
 
 - 11-23 15:34 the usage limit cut off the foreman and both workers; resumed 11-28 ~10:00 in a new session.
-- Owner's server + tunnel restarted 11-28 (PIDs in GamesStudio/tools/logs/rac3r-pids.txt); served clone = round223 dea28874.
+- Owner's server + tunnel restarted 11-28 (PIDs in (left out: private)); served clone = round223 dea28874.
 - Bridge hotfix (foreman/hotfix-bridges 2cbeec5d): proven, CI green, NOT on itch - wide regression check, then ask.
 - New Worker A (worktree bugfix, PC repo/8094): ?aisight diagnosis (sight on: put-backs 57 -> 214, incidents 472 -> 651),
   then the owner's 11-23 pit-lane list (weaving, traffic in the lane, repair/fuel/tyres; wA131 logs still on the PC),
@@ -890,32 +890,32 @@ and name; batch 7 standard?; the lag and the sound return to retest after G2's f
 
 - Worktrees: `Desktop/G/rac3r-wt` (the foreman's) and the worker's under
   `rac3r/.claude/worktrees/`. The served clone is `Desktop/G/rac3r`.
-- Server and tunnel PIDs are in `GamesStudio/tools/logs/rac3r-pids.txt`. Server on
+- Server and tunnel PIDs are in `(left out: private)`. Server on
   port 8080, tunnel 15060. The owner's link is the cloudflared quick tunnel's URL, which is in that
   log folder and in the session, never in the repo. If it stops resolving, restart cloudflared
-  (`GamesStudio/tools/cloudflared.exe tunnel --url http://localhost:8080`, stderr to
+  (`(left out: private)`, stderr to
   `rac3r-tunnel.err`), update the PIDs file and give the owner the new link.
 - Ports: 8080 is the owner's (never touch it), 8097 the foreman's, 8090 the worker's.
 - Browser tools: one at a time, holding `Desktop/G/.browser-busy`. A lock left by a killed session
   is stale once no browser runs.
 - A session cut off mid-task: read the tail of the newest large transcript in
-  `~/.claude/projects/C--Users-Admin/`, then `gh run list`, the lock, and `git status` here.
-- gh: `C:/Users/Admin/tools/gh/bin/gh.exe -R staystale/Rac3r`.
-- **Second test PC** (owner 11-14 OK; on only when the owner turns it on): `ssh the gaming PC`
+  (left out: private), then `gh run list`, the lock, and `git status` here.
+- gh: `(left out: private) -R staystale/Rac3r`.
+- **Second test PC** (owner 11-14 OK; on only when the owner turns it on): (left out: private)
   (key, cmd shell). It has 8 GB, Node 24, Git and Edge. The game is cloned from a git bundle at
-  `C:\Users\<user>\work\rac3r-proof\repo`, with `npm ci` done. Touch nothing else there. Use it for
+  (left out: private), with `npm ci` done. Touch nothing else there. Use it for
   jobs SPLIT from the worker's list, never copies of them (owner: "don't double do work").
 
 ## itch.io push (owner says when)
 
-`npm run build` in the worktree. Stage in a new `GamesStudio/ready-to-play/rac3r-<date>/`:
+`npm run build` in the worktree. Stage in a new a dated folder (left out: private):
 - `dist/index.html`, `dist/game.js`
 - the repo's `manifest.webmanifest` (the build does not copy it)
 - `dist/assets/`, minus `fonts/README.md` and `game.js.map`
 
 Then:
 1. `node tools/scratch/_staticcheck.mjs <folder>`: both phone sizes, nothing missing, no errors.
-2. `BUTLER_API_KEY=<the wharf line of Desktop/ITCH-API-KEYS.txt, read inline, never printed>
-   GamesStudio/tools/butler/butler.exe push <folder> fuzzlepun/rac3r:html5 --userversion
+2. `BUTLER_API_KEY=(left out: private)
+   butler (left out: private) push <folder> fuzzlepun/rac3r:html5 --userversion
    <date>-<commit>`.
 3. `butler status fuzzlepun/rac3r:html5` until the build is up.

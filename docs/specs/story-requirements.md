@@ -1,7 +1,7 @@
 # Story requirements checklist (every owner decision about Story)
 
 Built 12-21 for "Make sure we catch everything I've asked for in the past and we work through Story properly."
-Read before any Story job. Sources: NOTES.md, TODO.md, TODO-DONE.md, docs/foreman-handover.md, docs/specs/*.md, and the owner's own messages in the earlier sessions (quotes are the owner's words, trimmed).
+Read before any Story job. Sources: NOTES.md, TODO.md, TODO-DONE.md, docs/archive/foreman-handover.md, docs/specs/*.md, and the owner's own messages in the earlier sessions (quotes are the owner's words, trimmed).
 
 How to read it:
 - Dates are MM-DD. Where two decisions clash the later one stands; the earlier is marked "(replaced MM-DD)".

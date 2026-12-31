@@ -3,7 +3,9 @@
 // tyre set (its wear comes from the owned car and goes back onto it: wear carries over between
 // events, fuel does not), and the results settle the pay. Nothing here for an event that is not a
 // Story one. No DOM: node tests it (tools/storysavecheck.mjs).
-import { autoSave, gameDay, storyStore } from './store.ts';
+import { autoSave, gameDay, isPendingGone, reloadStore, storyStore } from './store.ts';
+import { newPendingId, plainOf, resultsOf } from './pendingrun.ts';
+import type { PendingLaunch, PendingResults, PendingRun } from './pendingrun.ts';
 import { TICKETS_KEPT, packTicket } from './tickets.ts';
 import { payRun } from './highwayrun.ts';
 import { FIX } from '../core/fixes.ts';
@@ -35,12 +37,18 @@ export interface StoryRun {
 export interface StoryLaunch { carUid: string; version: HighwayVersion }
 
 let current: StoryRun | null = null;
+// how the run under way was launched (kept with its results for RETRY, ?resultskept)
+let lastLaunch: PendingLaunch | null = null;
 
 /**
  * A launch starts a Story event, or (null) a plain one.
  * @param launch the event, or null
  */
-export function beginStoryRun(launch: StoryLaunch | null): void {
+export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: string; carId: string;
+  opts: object }): void {
+  // (?resultskept: how it was launched, to start it again from its results)
+  lastLaunch = launch && args ? launchOf(args) : null;
+  if (launch) dropPending();
   const save = storyStore().save;
   const car = launch && save ? save.owned.find((each) => each.id === launch.carUid) : undefined;
   if (car && FIX.homecars) car.uses = (car.uses ?? 0) + 1;
@@ -50,6 +58,24 @@ export function beginStoryRun(launch: StoryLaunch | null): void {
   const sponsored = FIX.deals && launch && isEvent(launch.version)
     ? sponsorOfEvent(launch.version.eventId) : undefined;
   setEventSponsor(sponsored?.brand ?? null);
+}
+
+/**
+ * ?resultskept: a retry or a new Story run starts: the results kept before it are given up, written
+ * at once (closing mid-run is then as it is without the switch).
+ */
+function dropPending(): void {
+  const save = storyStore().save;
+  if (!FIX.resultskept || !save?.pending) return;
+  delete save.pending;
+  autoSave();
+}
+
+/** How a launch is kept: level, car and options, the Story part (kept with the run) left out. */
+function launchOf(args: { levelId: string; carId: string; opts: object }): PendingLaunch {
+  const opts = { ...args.opts } as Record<string, unknown>;
+  delete opts.story;
+  return { levelId: args.levelId, carId: args.carId, opts: plainOf(opts) };
 }
 
 /** The event is over (the player left it): nothing is out any more. */
@@ -64,6 +90,7 @@ export const storyRunNow = (): StoryRun | null => current;
 /** The event starts over (RESTART): it is a fresh run, to be paid again on its finish. */
 export function noteStoryRestart(): void {
   if (!current) return;
+  dropPending();
   current.paid = null;
   current.ledger = newLedger();
   current.ended = null;
@@ -214,6 +241,50 @@ export function storySettlement(): Settlement | null {
 }
 
 /**
+ * ?resultskept: the results are showing: the run is written into the save as pending, to come back
+ * if the game is closed before ACCEPT.
+ * @param name the level's name
+ * @param results the results table (none: a track day, whose costs show)
+ * @param noRestart no RETRY is offered
+ * @returns it was kept
+ */
+function keepResults(name: string, results: PendingResults | null, noRestart: boolean):
+boolean {
+  const save = storyStore().save;
+  if (!FIX.resultskept || !FIX.storycosts || !current?.ended || current.accepted || !save) {
+    return false;
+  }
+  save.pending = { id: newPendingId(), carUid: current.carUid, version: plainOf(current.version),
+    ledger: plainOf(current.ledger), ended: current.ended, paid: current.paid, name, results,
+    launch: noRestart ? null : lastLaunch };
+  autoSave();
+  return true;
+}
+
+/**
+ * ?resultskept: a finished race's results (or a track day's costs, no flow) are kept.
+ * @param name the level's name
+ * @param flow the finished flow (none: a track day)
+ * @param noRestart no RETRY is offered
+ */
+export function keepFlowResults(name: string, flow: object | null, noRestart: boolean): void {
+  keepResults(name, flow ? resultsOf(flow as Parameters<typeof resultsOf>[0]) : null, noRestart);
+}
+
+/**
+ * ?resultskept: Story is opened with a run pending: it is the run under way again, as it ended.
+ * @returns the pending record, or null (none, or the switch is off)
+ */
+export function restoreKeptRun(): PendingRun | null {
+  const save = storyStore().save, kept = FIX.resultskept && FIX.storycosts ? save?.pending : null;
+  if (!kept) return null;
+  current = { carUid: kept.carUid, version: plainOf(kept.version), paid: kept.paid,
+    ledger: plainOf(kept.ledger), ended: kept.ended, accepted: false };
+  lastLaunch = kept.launch;
+  return kept;
+}
+
+/**
  * ACCEPT: the run's pay, bill and fines move once; the car is whole or, when it cannot be paid
  * for, locked with what it owes.
  * @returns the settlement as paid, or null (nothing to accept, or already accepted)
@@ -221,8 +292,16 @@ export function storySettlement(): Settlement | null {
 export function acceptStoryRun(): Settlement | null {
   const save = storyStore().save;
   if (!FIX.storycosts || !current?.ended || current.accepted || !save) return null;
+  // (?resultskept: another tab may have settled these results already: nothing moves twice)
+  if (FIX.resultskept && save.pending && isPendingGone(save.pending.id)) {
+    reloadStore();
+    current = null;
+    return null;
+  }
   current.accepted = true;
   const settled = acceptRun(save, current.version, current.ledger, carOut(), current.ended);
+  // (the pending record leaves in the very write that moves the money)
+  delete save.pending;
   autoSave();
   return settled;
 }

@@ -452,7 +452,7 @@ function pointsColumns(series: Series | undefined): PenColumn[] {
  * @param flow the race flow (raceflow.ts)
  * @param act the results actions
  */
-function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
+export function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   if (flow.highway) return showHighwayTable(menu, flow, act);
   const racers = flow.results, cols = penaltyColumns(racers, window.innerWidth <= 480,
     !act.costs);

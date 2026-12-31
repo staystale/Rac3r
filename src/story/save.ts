@@ -5,6 +5,8 @@
 import { FIX } from '../core/fixes.ts';
 import { cleanStickers } from '../stickers.ts';
 import { paidField, toDeals } from './dealsave.ts';
+import { toPending } from './pendingrun.ts';
+import type { PendingRun } from './pendingrun.ts';
 import type { DealsState } from './dealoffers.ts';
 import type { CarStickers } from '../stickers.ts';
 import { STAT_NAMES, stockLevels } from '../carlevels.ts';
@@ -118,6 +120,8 @@ export interface StorySave {
   tried: boolean;   // started the Test Centre missions in Story
   started: boolean;   // the start (difficulty, name, number) was finished
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
+  /** ?resultskept: a run whose results are showing (story/pendingrun.ts), until ACCEPT */
+  pending?: PendingRun;
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   home?: string;   // ?homebuy: the id of the home you bought (story/homes.ts; none: the caravan)
   carstleTrack?: string;   // ?carstle: the Carstle's track, locked in with the buying (a, b or c)
@@ -580,12 +584,22 @@ export function sanitise(raw: unknown): StorySave | null {
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: readRep(data.rep, toCount),
     licences, owned, done,
     tried: data.tried === true, started: data.started === true,
-    ...(card ? { card } : {}), ...(loan ? { loan } : {}),
+    ...(card ? { card } : {}), ...(loan ? { loan } : {}), ...pendingField(data),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...homeFields(data),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
     ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
     ...laterFields(data, owned) };
+}
+
+/**
+ * The pending run of a save, when it holds a whole one.
+ * @param data the parsed save
+ * @returns the field, or nothing
+ */
+function pendingField(data: Record<string, unknown>): Pick<StorySave, 'pending'> {
+  const pending = toPending(data.pending);
+  return pending ? { pending } : {};
 }
 
 /**
