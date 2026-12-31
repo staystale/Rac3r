@@ -62,7 +62,8 @@ function* linesOf(drivers: Traits[]): Generator<undefined, void> {
  * @param lineUp lines it up
  */
 export function lineUpInPieces(lineUp: () => void): void {
-  if (!isFieldCovered()) {
+  // (a home has no field: it is lined up now, its vehicle is put in its place right after)
+  if (!isFieldCovered() || (!racerCount() && !wanted.length)) {
     lineUp();
     return;
   }
