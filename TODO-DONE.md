@@ -5251,7 +5251,7 @@ old paths gone; the tunnel light fix, police livery and the stadium rework passe
 
 New session? Read `CLAUDE.md`, then `NOTES.md`, then this file. Open items only: finished work is in
 the git history (this file was swept on 2026-10-19: every finished entry deleted; the owner's
-decisions and the measured lessons live in `NOTES.md`). `docs/handover-2026-11-08.md` is the
+decisions and the measured lessons live in `NOTES.md`). `docs/archive/handover-2026-11-08.md` is the
 last handover, written on request.
 
 ## CHAMPIONSHIPS - PLAN AGREED 11-09 (owner: "F1 / Gt / Maybe btcc not dtm", "Sst it is then",
@@ -5262,7 +5262,7 @@ MOANACO passed 11-11 (the default); WOBBLY and STADE DE PRANCE are under test (T
 UNDER TEST).]
 
 The venue helper builds the tracks one at a time, each behind its own switch (the brief:
-docs/handover-2026-11-08.md); the main session reviews each and merges it. Names agreed with the
+docs/archive/handover-2026-11-08.md); the main session reviews each and merges it. Names agreed with the
 owner before they ship (proposed below).
 1. F1: Sillystone (have), Monaco (Moanaco), Spa (Spa-Frankenchumps), Monza (Monzarella), Suzuka
    (Snoozuka), Yas Marina (Yass Marina). GT: Nurburgring (Nerdburgring, the Nordschleife as the

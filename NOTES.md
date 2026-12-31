@@ -7,8 +7,9 @@ game work, the measured lessons and the routine. Read after `CLAUDE.md` and befo
   no longer holds. This is not a log: the history is in git, open work is in `TODO.md`. Write a
   handover document only when the owner asks for one.
 - NOTHING IS LOST: on 31 December 2026 these notes were put into plain English, by subject. The
-  old text stands word for word in docs/notes-full-2026-12-31.md; docs/notes-map-2026-12-31.md
-  says where each old entry went. `[old N]` at the end of an entry is its line in that full copy.
+  old text stands word for word in docs/archive/notes-full-2026-12-31.md;
+  docs/archive/notes-map-2026-12-31.md says where each old entry went. `[old N]` at the end of an
+  entry is its line in that full copy.
   Long measurements of finished work are shortened here: the full copy has them all.
 - HOW TO READ IT: dates are month-day (12-24 is 24 December 2026). Words in "quotes" are the
   owner's own. A name like `?stickers` is the switch that turns a feature on in a link. "(check
@@ -51,6 +52,10 @@ game work, the measured lessons and the routine. Read after `CLAUDE.md` and befo
   [old 325, 158]
 - HIS BROWSER: the owner tests in DuckDuckGo too, on phone and laptop. Ask before closing it on the
   laptop. [old 157]
+- CLEAN UP AFTER EVERY SESSION, at least once a day, on the laptop AND the gaming PC: "one solid
+  true copy on each, and then a working version or something". Old test copies, logs and pictures
+  go; when unsure, ask. The to-do list, the rules and the notes may be made shorter but no
+  information may be lost: "it needs to be discernible and human readable". (owner, 30 December)
 
 ### Links, switches and publishing
 
@@ -2888,6 +2893,9 @@ What went wrong, the cause, and the rule that came out of it.
   checks side by side in one run; related changes bundled into one job; a worker's first results
   reviewed early. Never by cutting the agreed testing ("stay as we are" on smaller batches). A
   change to HOW we test, or more PC capacity: ask first. [old 534]
+- BRIEFS RESTATE THE FULL RULES every time, never "rules as before" (owner 11-12). Helpers do not
+  push; the foreman stacks their commits on one branch and runs the checks once. (from the foreman
+  handover)
 
 ### Worktrees and commits
 
@@ -2917,6 +2925,23 @@ What went wrong, the cause, and the rule that came out of it.
   time): on a base worktree of main `worldhash --highway 20 save` and `simhash save`; on the branch
   `runall --skip renderhash,simhash,worldhash,verify`, `simhash`, `worldhash --highway 20`; or run
   the failed jobs again later. [old 1445-1450]
+- WHERE THE COPIES ARE: the foreman works in rac3r-wt; each helper in a folder of its own under
+  rac3r/.claude/worktrees; the served copy, which the owner plays, is rac3r. Nobody runs git in
+  another's copy. (from the foreman handover)
+- PICKING UP A SESSION THAT WAS CUT OFF: TODO.md section B first; then read the tail of the newest
+  large session record on the laptop, then `gh run list`, the browser lock and `git status` in the
+  foreman's copy. (from the foreman handover)
+- THE OWNER'S LINK: the server's and the tunnel's process numbers are in a log file on the machine
+  that serves the game, never in the repo; nor is the link itself. If the link stops answering:
+  start the tunnel tool again for that server, write the new numbers in the file and give him the
+  new link. (From the foreman handover, when the laptop served it on port 8080; since then the
+  gaming PC serves it on its own port. Where they differ, TODO.md section B holds.)
+- PORTS ON THE LAPTOP: 8080 is the owner's and 8097 the foreman's test build: nobody else uses,
+  stops or restarts them. Helpers have ports of their own, first 8090, later 8190 to 8199. (from the
+  foreman handover and HEY-CLAUDE.md)
+- THE BROWSER LOCK: browser tools run one at a time and hold the lock file .browser-busy. A lock
+  left by a session that was stopped is out of date once no browser is running. (from the foreman
+  handover)
 
 ### Proofs and checks
 
@@ -2954,9 +2979,17 @@ What went wrong, the cause, and the rule that came out of it.
   .js file that a feature rewrites becomes .ts first, in its own commit proved the same; one it only
   touches gets a one-line call into new .ts code. [old 676-678]
 - NEW MODULES ARE TYPESCRIPT (.ts) (owner 10-18); the remaining .js files are older. [old 789]
-- ITCH.IO: pushed on 10-24 on the owner's word (recipe in docs/foreman-handover.md; page photos are
+- ITCH.IO: pushed on 10-24 on the owner's word (recipe in the next entry; page photos are
   made by tools and uploaded by hand on the edit page). Push again only when he says so.
   [old 793-795]
+- HOW TO PUSH TO ITCH (only after the owner's yes, asked again every time). (1) `npm run build` in
+  the worktree. (2) Make a new dated folder with `dist/index.html`, `dist/game.js`, the repo's
+  `manifest.webmanifest` (the build does not copy it) and `dist/assets/` without `fonts/README.md`
+  and `game.js.map`. (3) `node tools/scratch/_staticcheck.mjs <folder>`: both phone sizes, nothing
+  missing, no errors. (4) Push the folder with itch's own tool: `butler push <folder>
+  fuzzlepun/rac3r:html5 --userversion <date>-<commit>`. The key is read straight into the command
+  and never printed; where it is kept is in the README outside the repo. (5) `butler status
+  fuzzlepun/rac3r:html5` until the build is up. (from the foreman handover)
 
 ## Machines
 
@@ -2976,6 +3009,10 @@ What went wrong, the cause, and the rule that came out of it.
 - PC RESULTS ARE VALID ONLY UNDER THEIR "PC repoN at <sha>" LINE (12-22): a failed fetch once let a
   job run on an older build. pc-run.sh now stops then. A result without that line, or with a
   "fatal", is from another build: run it again. [old 1529-1535]
+- THE SECOND PC, THE OWNER'S TERMS (11-14, his OK): it is on only when he turns it on. It has 8 GB,
+  Node 24, Git and Edge; the game is cloned there from a git bundle with `npm ci` done; touch
+  nothing else on it. Give it jobs SPLIT from a helper's list, never copies of them: "don't double
+  do work". (from the foreman handover)
 
 ## Tools worth knowing
 

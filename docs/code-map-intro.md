@@ -16,7 +16,9 @@ Edit this page (`code-map-intro.md`) for the overview, then run the tool again.
    track, with traced roads in `levels/venues/`. `src/highway/` builds the endless road.
 6. `src/story/` is Story's rules and money, with no screens in it. `src/menu/story*.ts` are its
    screens. `story/save.ts` is the save; `story/bank.ts` `moveMoney` is how money moves.
-7. `src/hud/` is what shows while driving. `src/audio*.ts` is sound.
+7. `src/core/` holds the switches: `fixes.ts` lists them all, `standard.ts` those that are now the
+   game, on in every page. `src/testlist.ts` is what waits for a phone test.
+8. `src/hud/` is what shows while driving. `src/audio*.ts` is sound.
 
 ## Where the numbers live
 
@@ -31,14 +33,18 @@ Edit this page (`code-map-intro.md`) for the overview, then run the tool again.
 | AI difficulty and personalities | `ai/traits.ts`, `ai/tune.ts` |
 | Traffic mix and driving styles | `ai/trafficStyle.ts`, `ai/trafficLife.ts`, `ai/trafficQuirk.ts` |
 | Police | `ai/policeHeat.ts`, `ai/trafficPolice.ts` |
-| Story events and rep steps | `story/events.ts`, `story/eventladder.ts` |
+| Story events and rep steps | `story/events.ts`, `story/moreevents.ts`, `story/earlyevents.ts`, `story/eventladder.ts` |
 | Story pay | `story/payout.ts`, `story/highwayrun.ts`, `story/streetrace.ts`, `story/hwbonus.ts` |
 | Career difficulty | `story/careerramp.ts` |
 | Loans | `story/bank.ts` |
 | Buying and selling | `story/market.ts`, `story/sell.ts`, `story/upgradebuy.ts`, `story/tyrebuy.ts`, `story/spum.ts` |
 | Repairs and fines | `story/repairbill.ts`, `story/runcosts.ts` |
 | Homes | `story/homes.ts` |
-| Sponsors | `sponsors.ts` |
+| Sponsors (the brands) | `sponsors.ts` |
+| Sponsor deals | `story/dealdata.ts`, `story/dealoffers.ts`, `story/dealpay.ts` |
+| Tyre warmer | `story/warmer.ts` |
+| Race licence (ARDS) | `story/ards.ts` |
+| Which cars a series takes | `seriesspec.ts`, `seriestypes.ts` |
 | Weather and clock | `world/weather.ts`, `world/worldweather.ts`, `world/clock.ts` |
 
 Generated files (change the tool, not the file): `carstats.ts`, `enginelevel-data.ts`, most of
