@@ -74,7 +74,9 @@ async function openCard(kind) {
     await tap(kind === 'event' ? /BUMPER TO BUMPER/ : /CHALLENGE/);
   } else if (kind === 'street') {
     await tap(/STREET RACES/);
-    await page.locator('#menu button.cat:visible').first().evaluate((each) => each.click());
+    // (a race row, not the challenge that stands among them)
+    await page.locator('#menu button.cat:visible').filter({ hasNotText: /CHALLENGE/ }).first()
+      .evaluate((each) => each.click());
     await page.waitForTimeout(1200);
   } else if (kind === 'hw') {
     await tap(/HIGHWAY RUN/);
@@ -94,6 +96,15 @@ const GO = { event: /START ROUND/, street: /START RACE/, hw: /START RUN/, trackd
   challenge: /SHOW THEM/ };
 
 for (const kind of (process.env.ONLY || 'event,street,hw,trackday,challenge').split(',')) {
+  try {
+    await walk(kind);
+  } catch (error) {
+    check(kind.padEnd(9) + 'the walk went through', false, String(error).slice(0, 200));
+  }
+}
+
+/** One kind of card, pressed through. */
+async function walk(kind) {
   const label = kind.padEnd(9);
   // 1: step away from home, then MORE INFO, TYRES, UPGRADES each and back
   await fresh();
@@ -104,7 +115,7 @@ for (const kind of (process.env.ONLY || 'event,street,hw,trackday,challenge').sp
   const other = cars.find((id) => id !== home && shown.includes(nameOf(id)));
   check(label + 'stepping shows another car than home', !!other && other !== home,
     'home ' + home + ' shown ' + other);
-  if (!other) continue;
+  if (!other) return;
   for (const [press, wait] of [[/MORE INFO/, 1200], [/^TYRES/, 2500], [/^UPGRADES/, 2500]]) {
     await tap(press, wait);
     const text = await screen();
