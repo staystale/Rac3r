@@ -2,8 +2,8 @@
 
 These entries were still in TODO.md when it was condensed, but the work is done, was dropped, or was
 replaced by something newer. Each is one or two lines. [old 28] is the line number in
-docs/todo-full-2026-12-31.md, where every figure and detail still stands. Older finished work is in
-TODO-DONE.md.
+docs/archive/todo-full-2026-12-31.md, where every figure and detail still stands. Older finished
+work is in TODO-DONE.md.
 
 ## Links, builds and hashes over time
 
@@ -421,3 +421,89 @@ TODO-DONE.md.
   (replaced on 12-14). [old 982-983, 998, 1014-1018, 1114, 1195-1199]
 - SOUND SETTINGS built: a SOUND menu (car, environment, radio, menu, each with volume and mute),
   shared with the pause menu, and the SETTINGS screen. [old 844, 1020-1021]
+
+## The roundup of 24 and 25 December: faults found and fixed
+
+The foreman read every code file once. The full text, with files and measuring tools, is
+docs/archive/roundup-2026-12-24.md. What was left open is in TODO.md, section E, marked (roundup).
+
+- FOUR THINGS THE GAME DID WRONG, all fixed with his OK: (1) FREE MONEY from buying, stripping and
+  selling a car (91 % of 2,400 adverts made a profit, now none; the same Kiya Seed loses £780); (2)
+  SELLING A CAR WIPED ITS REPAIR BILL, now what is owed comes off the offer; (3) THE SECOND CAR OF A
+  MODEL could not be reached in the garage; (4) THE WEATHER LABEL changed before the sky did.
+- PLAY TEST, 24 December, no page errors: a 4 km highway run paid £285 + 71 time bonus - 160 camera
+  fine and 4 rep; a Test race at Brands Snatch Indy added up; street races only opened, not driven.
+  Fixed with it: 12 overlaps of HUD text (now none), the start lights over the track temperature,
+  1:59.26 against 1:59.25, "-£0".
+- THE CAR: a side hit taken while rolling started a new roll later (54 % after a hard one, now 0);
+  unused parts of the physics removed, all 240 cars drive the same; a loose bale or barrel hit
+  square on no longer spins the car; nails let down a tyre on their own side; the stability aid no
+  longer turns against the driver on 14 tail-happy cars (from 99 km/h in the MACLAREN 720S); no free
+  repair from the highway guard's reset.
+- WITH HIS OK: a hill pulls on a trailer (a 25 t rig does 62 km/h after 40 s on 9 %, was 79; on 17 %
+  it cannot pull away); the tow is measured bumper to bumper (2 m behind a trailer 34 % less drag,
+  was 13); a hit turns both cars from where they touch (?hitpoint).
+- LEFT BY HIS WORD: a tyre already leaking slowly cannot burst: "that's how they're meant to work".
+  Super truck ramps have no JUMP board: agreed on 22 December.
+- CAR CONTACT costs less: 40 cars 0.53 to 0.29 ms a step on the laptop, 3,000 random fields came out
+  the same.
+- DRUNK DRIVERS (?drunk2): on a road with a hard shoulder they may cross its line by about a metre
+  (steps touching a car 26 to 5, a barrier 255 to 0). HIS HOURS, share of new cars: 2 to 4 pm 0.5 %,
+  4 to 7 pm 1 %, 7 to 10 pm 3 %, 10 pm to midnight 5 %, to 3 am 6 %, 3 to 5 am 3 %, 5 to 6 am 1.5 %,
+  then none. The three street races with drunk drivers are offered only in those hours.
+- POLICE: running into a rival beside a police car no longer gives the RIVAL a star; a star rolls
+  the chance of a police car once, not every second (held 10 s: countryside 52 to 13 %, Deaf Valley
+  95 to 28 %, Stockholm 100 to 97 %). The camera fine was right: £100 + 10 a mph over 70, doubled
+  only past 170 mph. A bust after 40 fines has its own line.
+- TRAFFIC: a car leaving a roadside garage judges where the car behind will be; a slip road out of
+  the dual carriageway's garages (?garageslip: 7 cars joined at 62 to 95 km/h); no litter on slip
+  roads (was 81 pieces); fast cars look as far ahead as they need to stop (5 touches to 0); a car
+  put back on the road starts fresh; the other side's traffic drives like ours (?bothways); the
+  right side signals on right-hand roads. The traffic and drunk checks had been wrong about bridges,
+  slips and pumps.
+- THE HIGHWAY RACE agreed with the notes; the off-road words say ROAD on all but the motorway.
+- STORY: new or part-worn tyres go on the car shown, not the first of its model; a street race that
+  takes a finished one's place can no longer be entered free; a car's factory tyres cannot be sold
+  for a profit (15 of 240 cars; his rule: used tyres never worth much, the share 0.5 to 0.03);
+  Flogger's adverts no longer take longer every day (17 to 0.035 ms).
+- RACES AND STAGES: a Dakar stage's missed gates show in the results; a stage's BEST holds its
+  penalties; a car placed by estimate keeps its pit and fuel penalties; the compulsory pit stop is
+  always compulsory (his word); a run with penalties cannot take a faster ghost; leaving a tandem
+  battle leaves no rules behind; the start board shows your lap; a restart deals the same weather;
+  dry lines in a wet race no longer age once per car.
+- LAPS COUNT ON THE PAINTED LINE (owner: "move the count to where the lines are"): the Test Centre
+  counted 158 m early, the test track 22 m.
+- STOCKHOLM: lamp arms, bend arrows and exit lines were on the wrong hand.
+- TRACK DRESSING: Killder's tyre walls moved outside its bends ("nudge them over"); about 2,300
+  places where dressing stood in other dressing, now 110 ("make space for things like that, you find
+  them"), worked out once ("a one-time fix") by tools/spaceoutbake.mjs: run it after changing any
+  level's dressing; Prescot's crowds stand outside their bends; the test track's Turn 1 kerbs
+  swapped; Sillystone's two dead road spots gone; Zandvroom's banking is on its last corner (it lay
+  150 m out; the field rubs more: the question is in TODO.md, section C); two Test Centre STOP
+  boards and one parking bay on Elm Road. A ring lamp on Oak Close's turning circle and a STOP board
+  on Pen-y-cowpatt's road were to go with switches about to become standard (the new Test Centre
+  layout now is).
+- PICTURE FAULTS: dark not put back over bridges while a spark flew; the camera slid at the first
+  frame; oil and water on a bridge drawn as stripes; lorry beams lighting trees too far; knocked-off
+  wings still drawn on 23 cars; the GT3s and Naffcars smoked from a hatchback's pipe; the ghost car
+  hides in tunnels; a rolled bus opens at its own door; leaves fly from the alley's bush lane; a
+  stage made in the menu took the last level's floor.
+- SOUND: a sound file that would not load silenced its whole set, now each tries again four times; a
+  trailer in a ford no longer stops the car's water sounds; the water loop fades on a bridge; engine
+  voices and tyre squeal end by seconds, not frames; no sound under a mission's card; splash counts
+  no longer shared with a trailer or a lost wheel.
+- SPEED AND MEMORY: finding the nearest lap point far from the lap (46 ms at 6 km); cones that never
+  went back to sleep; dust that kept old cars in memory; the night layer filed once a level (Spa
+  0.49 to 0.006 ms); ground tiles no longer listed and sorted to drop one or two; car pictures
+  emptied when memory runs short; the season asked once a tree; about 340 lines of ground painters
+  nothing reached, removed. A stick setting from before SIZE existed gives the preset 0.6.
+- RECORDS put right: eight comments that no longer said what the code does; old switches
+  (?flyclouds, ?zoneart, ?stickersample) removed with their code; the test-list entry that described
+  the purchase celebration is gone; the surface alley check starts again (tools/conecheck.mjs).
+- WHERE STORY STOOD on 24 December: licence, home, bank, loans, Flogger, garage, tyres, highway
+  runs, street races, repair bills and fines built; 18 events shown but not startable; ARDS,
+  championships, points, sponsor deals, insurance, the rival, the drive-out and other homes not
+  built. Order of work then: the four fixes, a pass round of the switches, events that start, pay
+  and save, ARDS and the first championship, stock car events, track days and home taps, sponsor
+  deals and selling places, cheap cars, convoys and home scenes. Most of it has been built since;
+  what is open is in TODO.md, section E.

@@ -9,9 +9,9 @@
   link and accepted, or when he drops it. Section B takes the place of the old BOARD and HANDOVER
   blocks. Finished work moves to docs/todo-finished-2026-12.md; older finished work is in
   TODO-DONE.md, and his rules and lessons are also in NOTES.md. [old 3, 178-180, 198]
-- The full copy from before this tidy-up is docs/todo-full-2026-12-31.md: never edit it.
-  docs/todo-map-2026-12-31.md shows where each old entry went. "(check: may be done)" means nobody
-  could tell from the old notes whether it is finished. [old 1]
+- The full copy from before this tidy-up is docs/archive/todo-full-2026-12-31.md: never edit it.
+  docs/archive/todo-map-2026-12-31.md shows where each old entry went.
+  "(check: may be done)" means nobody could tell from the old notes whether it is finished. [old 1]
 
 ## B. Right now (night of 30 to 31 December)
 
@@ -40,7 +40,9 @@
   that START, TYRES and UPGRADES use the car shown on the card. (n61, n67, n68) [old 33]
 - PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
   test files out of the project (all in its history), old logs and pictures in one archive folder on
-  each machine, this file condensed. STILL TO DO: the notes and rules, the code map, Notion.
+  each machine, this file condensed. The notes and rules, the old
+  documents (now in docs/archive/) and the code map too; in Notion the car and track tables were
+  compared with the game. STILL TO DO: the rest of Notion (section E, Links, tools and records).
   [old 33, 44]
 - PART C, only if A and B are done: old CLEAR fixes with no choice of look or feel. They are the gap
   frames at Knobhill and Sillystone, slow menu buttons, the blank garage picture on return, the
@@ -143,7 +145,9 @@
 - DRUNK DRIVERS: are they strong enough now, or stronger still? He was to be reminded. (?drunk2)
   [old 172, 194, 1296, 1299, 1302, 1305, 1308, 1324]
 - LORRY, VAN AND BUS shares in the LOTS OF events. [old 194, 607]
-- ZANDVROOM's banking: the field rubs more with it (numbers in the roundup document). Keep?
+- ZANDVROOM's banking: the field rubs more with it. Keep?
+  Six rivals, 3 laps, three seeds: side touches 103 before, 280 now; repair bills about £980
+  before, £3,090 now; laps and incidents the same.
   [old 607]
 - ARDS: the car to use (a BMV EM5?) and what the hire fee means; the cap for BANGER BASH; FOLK
   FRIDAY; how long a round is; rep for parking and drift; the order of the homes. [old 1296]
@@ -217,6 +221,21 @@
   [old 711]
 - WOODEN FENCE in the middle of the highway: anything left to do? The varied barrier passed on 9
   November. [old 1242-1244]
+- THE TEN QUESTIONS that came up while the notes were tidied (31 December). A recommended answer is
+  given only where the notes point to one:
+- (1) MONTREAL: he chose MONTRE-EEL on 22 December, but the game says Notre-Dam. Which?
+- (2) McLAREN is both MacLaren and Macaren in the game. Which one?
+- (3) NAMES AND CARS STILL "PROPOSED": are Hockenheem, Mugellow and Albert Spark approved? And the
+  cars of batches 6 and 17 and the later new cars (cars26, cars27)? The notes on batch 15 contradict
+  themselves.
+- (4) THE THIRD SHEET OF MAKER EMBLEMS: was it approved?
+- (5) THE CO-DRIVER after a RESET: are the eight lines approved, words and voice?
+- (6) PASSING ARDS gives 25 rep: right? (Our reading of "slightly higher" than 15.)
+- (7) THE EMPTY-PITCH HINT at home: does it stay?
+- (8) FORMULA and NAFFCAR as car makers: right?
+- (9) DRIFTING: what matters more, finishing the lap or the angle?
+- (10) THE THIN BOW WAVE: finished? The notes said "under test", the foreman's handover says he
+  passed it on 10 December. Recommended: yes, close it.
 
 ### To test: tick off when checked
 
@@ -1152,6 +1171,8 @@ Highway, damage and small fixes:
 - STILL OPEN from 23 December: traffic at 300 %. (his queue, plan each first) [old 1314]
 - THE MENU RACE on the highway stood still once, and a car broke down to an impossible state (NaN)
   once in the menu check: watch for both. [old 1360, 1362]
+- STOCKHOLM HAS ALMOST NO EXITS: an exit needs a clear 660 m and the city plan rarely leaves one.
+  Left for the owner. (roundup of 24 December; check: may be done)
 
 ### Story, events and money
 
@@ -1264,6 +1285,10 @@ Highway, damage and small fixes:
 - BUYING, his words: "new prices too, depending on how a player buys the car; both options will be
   possible in story"; "a few places you can buy vehicles, like motorsport community selling forums
   in real life, and dealerships etc." [old 1140-1141, 1162-1166]
+- A LOAN PAST ITS TERM: first a warning, then the car is taken. Not built on 24 December. (roundup;
+  check: may be done)
+- THE PURCHASE CELEBRATION on Flogger (the car lifts, confetti, the money rolls, it parks on your
+  pitch) is built and held back until it is polished; it is on no link. (?buyparty) (roundup)
 
 ### Sponsors
 
@@ -1323,6 +1348,10 @@ Highway, damage and small fixes:
   checked first. [old 956-964]
 - CAR NUMBERS: the garage's saved figures were a little out of date for the Formula Won (347 km/h
   and 2.8 s saved, 349 and 2.9 measured). [old 969-971, 1361-1362]
+- CHEAP CARS for DYEHATSU, LUNCHIA, LARDER, CHEVVY, TESLUR, JAGWAR and LOTUSS: a list to him before
+  any are made. (roundup; his later word, in section D: no cheap cars forced on Teslur or Lotuss)
+- THE MANUAL GEARBOX is written but nothing turns it on: the E and Q keys do nothing. Every car is
+  an automatic. (roundup)
 
 ### Tyres and weather
 
@@ -1336,6 +1365,10 @@ Highway, damage and small fixes:
 - RIVALS PICK TYRES in every class: see the AI part. A plan existed with a price budget dealt per
   car. [old 674]
 - NOT DONE for the warmer in Story: see the questions in C. [old 515]
+- HEAVY RAIN ON A TABLET is a third as thick as on a phone: the count stops at 140 drops and 36
+  splashes on every screen. The same look on an 1180 x 820 tablet needs about 410 drops and 105
+  splashes, with the phone's own count kept as it is. Measured on 25 December, not changed.
+  (src/render/rain.ts) (roundup)
 
 ### Tracks
 
@@ -1387,6 +1420,11 @@ Highway, damage and small fixes:
   [old 1257-1263]
 - MORE HILL CLIMBS AND TIME ATTACKS, after the rallycross tracks; talk to him about trucks and a
   Dakar car once the tracks are done. [old 953-954, 1010]
+- LOOSE ROCK (SCREE) ON STEEP BANKS of stages meant to have none: the drop look is on wherever a
+  level has the road-height function, even when that gives nothing. Share of the ground within 60 m
+  of the road: turini-2 7.6 % (mostly road metres 0 to 750), turini-1 and acropolis 0.3 %, fafe and
+  condor 0.2 %, mexico 3 squares, sardinia 1; nine others none; Spikes Peak, meant to have it, 14.3
+  %. Measured on 25 December, not changed. (src/render/droplooks.ts) (roundup)
 
 ### Homes and garages
 
@@ -1479,6 +1517,12 @@ Highway, damage and small fixes:
 - MAJOR PERFORMANCE PASS after the bug sweep: phone frame rate with full fields; the WRC stages feel
   slow. [old 844]
 - MANY PARKED CARS at the castle: see the question about parked cars in C. [old 75]
+- LEFT AS THEY ARE ON PURPOSE (measured 25 December): the road ribbon walks the whole lap each frame
+  (0.3 ms on Spikes Peak, 0.24 on the Nordschleife, 0.04 on the middle level), because cutting it to
+  the view could change the picture where a lap crosses itself; every bush is walked each frame (no
+  level has more than 260); reusing the scrapes' small lists saved nothing measurable; the rival
+  engine voices make a few small objects a frame. (roundup)
+- GROUND WEAR has no upper limit on its squares on a very long stage. (roundup; check: may be done)
 
 ### Licences and the Test Centre
 
@@ -1521,17 +1565,24 @@ Highway, damage and small fixes:
 - ROUNDUP PASS: once nothing is changing, the FOREMAN himself reads the whole code and our
   conversations and writes: (1) a reusable code map, (2) a plan and progress check with his
   decisions, (3) the ideas kept tight, (4) gaps and bugs found on the way. First done on 24 December
-  (docs/roundup-2026-12-24.md, docs/code-map.md); to be done again with this tidy-up. [old 44, 196,
-  655, 656]
+  (docs/archive/roundup-2026-12-24.md, docs/code-map.md); to be done again with this tidy-up. The
+  code map was made again on 31 December. [old 44, 196, 655, 656]
 - NOTION TO BRING UP TO DATE: the new events, winter weather, homes, prizes (one climb),
   BUILD_BY_REP and grid order, car prices, sponsor deals, trust numbers. Not compared yet: about 60
   money rows and the AI rows that are lists, other columns of the 110 older tracks, 65 of 70 event
-  rows. [old 88, 325, 336, 372, 553]
+  rows. Done on 31 December: every car (271) and every track has its row. Left for a decision: six
+  cars stand in another class in the game (Lamburghini Diabolo and Countash, Renolt Cinq Turbo 2,
+  Jagwar E-Typo, Lotuss Espree, Aston Martyr DB5) and three have more power in the
+  game than in Notion (Macaren F1, Skylane R34, Porch 911 Turbo 930). [old 88, 325, 336, 372, 553]
 - GAME.md: add his words on the career climb. [old 398]
 - DOCUMENTS: ENGINE.md needs a paragraph on the open track; track day touches at Spa (2) and the
   stock car oval (1). [old 600]
 - FULL CHECKS not finished on the build of 28 to 29 December: a rival looks and storyevents check
   said F1 is not asked at rep 800 with the link's switches. [old 387]
+- SWITCHES WITHOUT A TEST-LIST ENTRY: 25 on 24 December. Two are developer tools (?driftrec,
+  ?soundtest), some were taken off on purpose after passing. Count again. (roundup)
+- TWO TRACED ROADS, levels/venues/spikes.ts and turini.ts, are used only by the tracing tools, not
+  by the game. (roundup; check: may have changed)
 
 ## F. Ideas and much later
 
