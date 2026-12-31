@@ -84,8 +84,10 @@
   link. (n69) A test of the first opening on his phone is still to come.
 
 - RACE LEFT SCREEN: yes, it goes on the link. EXIT in the pause menu charges the repairs and fines so
-  far too: yes. RESTART stays free, as RETRY is. (?midrace; EXIT being built, n74; both go on the
-  link together)
+  far too: yes. RESTART stays free, as RETRY is. Both merged (?midrace, n72 and n74), next on the
+  link. The pause menu's two ways out are HOME and MAIN MENU, behind LEAVE THE RUN?
+- WAITING FOR HIS ANSWER (31 December, 10:30): LEAVE THE RUN? says "This run will not count, and it
+  pays nothing" and not that repairs and fines are charged; add that when something is owed?
 
 ### Still open from the night
 
