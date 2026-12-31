@@ -26,7 +26,7 @@ interface Shown { x: number; y: number; ppm: number; by: number; metres: number 
 // late it began, our own work in it, ms from its end to the page's next task, ms of the fly's
 // pieces of work and of the level's change before the next frame, the phase (FLY_PHASE_NAMES),
 // what showed the land, the world place in the middle of the screen (the fields: 0 and metres
-// along the trip less their lead, north up), css px a metre, the trip's metres, the fields' lead over
+// along the trip less their lead, north up), css px a metre, the trip's metres, that lead over
 // the live game (css px), GPU uploads
 const ROW_FIELDS = ['gap', 'step', 'late', 'work', 'after', 'pieces', 'change', 'phase', 'by', 'x',
   'y', 'ppm', 'metres', 'lead', 'uploads'];
