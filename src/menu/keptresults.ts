@@ -52,7 +52,7 @@ export function showLeftCosts(menu: Menu, costs: StoryCosts): void {
   addElement(panel, 'h2', 'RACE LEFT');
   addElement(panel, 'div', costs.name, 'sub');
   addCostLines(panel, costs.settlement(), true);
-  addCostButtons(menu, panel, costs, { retry: null, leave: () => (costs.to === 'menu'
+  addCostButtons(menu, panel, costs, { retry: null, leave: () => (costs.dest === 'menu'
     ? menu.storyOut!() : menu.homeBack!('home')), again: () => showLeftCosts(menu, costs) });
 }
 

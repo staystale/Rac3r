@@ -14,7 +14,7 @@ export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
   close: () => void;   // the pause ends, the session is not left (the Story ways out leave it)
   // a Story track day: leaving shows its costs first (true: it did, nothing more to do)
-  leaveRun?: (to: 'home' | 'menu') => boolean;
+  leaveRun?: (dest: 'home' | 'menu') => boolean;
   rules: (() => void) | null;   // this event's walkthrough, when it has one
   tests?: boolean;   // the TESTING list (test mode only)
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };
@@ -25,7 +25,7 @@ export interface StoryCosts {
   name: string; settlement: () => Settlement; accept: () => void;
   eventId?: string;   // a championship round: ACCEPT goes back to that series' card
   // ?midrace: a race left by the pause menu (RACE LEFT), and where ACCEPT goes on to
-  isLeft?: boolean; to?: 'home' | 'menu';
+  isLeft?: boolean; dest?: 'home' | 'menu';
 }
 
 /** The session's actions for the results screens (game/menuflow.ts stepResults). */

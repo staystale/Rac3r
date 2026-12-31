@@ -1,6 +1,6 @@
-// game/leaverun.ts - LEAVING A STORY RUN FROM THE PAUSE MENU (HOME, MAIN MENU): a track day shows its
-// costs, and (?midrace) a race with something owed shows RACE LEFT, ACCEPT settling them. The run's
-// costs for every results screen are made here too.
+// game/leaverun.ts - LEAVING A STORY RUN FROM THE PAUSE MENU (HOME, MAIN MENU): a track day shows
+// its costs, and (?midrace) a race with something owed shows RACE LEFT, ACCEPT settling them. The
+// run's costs for every results screen are made here too.
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
@@ -45,13 +45,13 @@ function leaveTrackDay(): boolean {
 /**
  * HOME and MAIN MENU of the pause menu: a track day shows its costs; ?midrace: a Story race with
  * something owed shows RACE LEFT first (its ACCEPT goes on to where it was leaving for).
- * @param to where the way out leads
+ * @param dest where the way out leads
  * @returns it showed the costs (the screen after is theirs)
  */
-export function leaveBilled(to: 'home' | 'menu'): boolean {
+export function leaveBilled(dest: 'home' | 'menu'): boolean {
   if (leaveTrackDay()) return true;
   if (!leaveRunningRace(game.car)) return false;
   saveTyreWear();
-  shared.menu!.costs({ ...storyCostsOf()!, isLeft: true, to });
+  shared.menu!.costs({ ...storyCostsOf()!, isLeft: true, dest });
   return true;
 }
