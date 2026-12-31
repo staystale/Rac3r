@@ -32,6 +32,28 @@ export function suitableCars(event: StoryEvent, owned: readonly OwnedCar[]): Own
   return FIX.clearlimits ? fitting.sort((one, two) => powerOf(two) - powerOf(one)) : fitting;
 }
 
+// the pause between two events' warming, ms (a frame or two to draw in between)
+const WARM_GAP_MS = 40;
+
+/**
+ * Works out which cars suit each event one event at a time while the home stands, so the limits
+ * are kept (story/ownlimits.ts) before EVENTS is opened: the first open of EVENTS did all of it.
+ * It only fills those caches; what a screen shows is the same.
+ * @param events the events
+ * @param owned the cars in the garage
+ * @param isShown whether the home is still on screen (it stops when not)
+ */
+export function warmEventCars(events: readonly StoryEvent[], owned: readonly OwnedCar[],
+  isShown: () => boolean): void {
+  let next = 0;
+  const step = () => {
+    if (!isShown() || next >= events.length) return;
+    suitableCars(events[next++], owned);
+    setTimeout(step, WARM_GAP_MS);
+  };
+  setTimeout(step, WARM_GAP_MS * 4);
+}
+
 /** @returns a car's kW per tonne at its levels (0 when it has no figure) */
 const powerOf = (car: OwnedCar): number => specAt(car.carId, car.levels)?.kwPerTonne ?? 0;
 

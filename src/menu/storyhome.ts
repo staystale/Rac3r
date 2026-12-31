@@ -35,6 +35,7 @@ import { showKeptResults } from './keptresults.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
+import { warmEventCars } from '../story/eventcar.ts';
 import { newCountOf } from '../story/newevents.ts';
 import { addNewRibbon } from './newribbon.ts';
 import { LADDER, bindHouseNumber, captionOf, isOwnHome, ownedHome, setViewedHome, startHome }
@@ -478,6 +479,7 @@ function renderHome(menu: Menu): void {
     () => showEvents(menu, way), 'cat go big pick');
   const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
   if (fresh) addNewRibbon(eventsRow, fresh, true);
+  if (save) warmEventCars(EVENTS, save.owned, () => menuBox.isConnected);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
