@@ -28,7 +28,7 @@ import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHom
   from './flydensework.ts';
 import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
   from './flyjoin.ts';
-import { isCruiseShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
+import { isCruiseShort, isLateShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
   STRIPS_KEPT }
   from './flystrips.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
@@ -704,7 +704,7 @@ function workJoined(one: Trip, here: number): boolean {
   }
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5) - (FIX.flyworld ? 1 : 0);
   return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || warmSheets(one)
-    || paintDense(one, 'landing') || warmHome(one);
+    || paintDense(one, 'landing') || warmHome(one) || (isLateShort(one) && paintStrip(one));
 }
 
 /**

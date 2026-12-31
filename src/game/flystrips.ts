@@ -56,7 +56,7 @@ export const isCruiseShort = (one: Trip): boolean =>
 
 /**
  * Past the join: is a strip painted next, or what the take-over and the landing need? Once the
- * place of the take-over is passed only the strip the screen comes to next goes first (a device
+ * place of the take-over is passed the rest goes first and the fields slow to a stand (a device
  * that paints strips as slowly as it flies over them would never come to the rest).
  * @param one the trip
  * @param needed the metres the strips must reach
@@ -65,7 +65,12 @@ export const isCruiseShort = (one: Trip): boolean =>
  */
 export function isStripNext(one: Trip, needed: number, here: number): boolean {
   if (one.nextStrip * one.size.stepM >= needed) return false;
-  const place = one.layer.placeNow(), isLate = FIX.flyworld && place > one.takeOver;
-  return isLate ? inHand(one, place) <= 1
-    : one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one);
+  return !isLateJoin(one) && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one);
 }
+
+/** @returns true when the place of the take-over is passed under the fields */
+const isLateJoin = (one: Trip): boolean => FIX.flyworld && one.layer.placeNow() > one.takeOver;
+
+/** @returns true when a late take-over, all else being ready, wants a strip more to go on with */
+export const isLateShort = (one: Trip): boolean =>
+  isLateJoin(one) && inHand(one, one.layer.placeNow()) <= 1;
