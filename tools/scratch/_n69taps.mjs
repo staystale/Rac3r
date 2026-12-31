@@ -3,6 +3,9 @@
 // The menus are walked from the Story home down three levels; buttons that spend money, start a
 // race or change the save are not pressed. A button over 80 ms also gets its own profile: the
 // functions with the most time of their own, and the time under the main entry points.
+// The button handler's own time is read too (the press blink's timer, 160 ms, is wrapped): it is
+// what the phone report lists as a slow tap. The page is served as modules (bundle=0) so the
+// profile has names.
 //   SAVE=C:/path/to/code.txt LINK=normal CHECK_PORT=8191 node tools/scratch/_n69taps.mjs
 import { readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -16,7 +19,17 @@ const SKIP = /START|BUY|SELL|BAIL|ACCEPT|REPAIR|SAVE|RESTART|PAY|TAKE|SHOW THEM|
 const server = await startServer(), browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 440, height: 746 }, isMobile: true,
   hasTouch: true, deviceScaleFactor: 2 });
-await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+await page.addInitScript(() => {
+  Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  const later = window.setTimeout.bind(window);
+  window.__handlerMs = -1;
+  window.setTimeout = (call, ms, ...rest) => (ms === 160 && typeof call === 'function'
+    ? later(() => {
+      const began = performance.now();
+      call(...rest);
+      window.__handlerMs = Math.round(performance.now() - began);
+    }, ms) : later(call, ms, ...rest));
+});
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 const cdp = await page.context().newCDPSession(page);
@@ -43,7 +56,7 @@ const tap = (words, length = AFTER_MS) => page.evaluate(async ([text, span]) => 
   return Math.round(most);
 }, [words, length]);
 
-await page.goto(server.url + '/?' + params + '&menu=1&noaudio=1', { timeout: 120000 });
+await page.goto(server.url + '/?' + params + '&menu=1&noaudio=1&bundle=0', { timeout: 120000 });
 await page.locator('button.tapbtn').first().click({ timeout: 90000, force: true })
   .catch(() => undefined);
 await page.waitForTimeout(6000);
@@ -60,10 +73,12 @@ const rows = [], seen = new Set();
 /** One tap with a profile; the profile kept when the tap was slow. */
 async function measure(path, words, length = AFTER_MS) {
   await cdp.send('Profiler.start');
+  await page.evaluate(() => { window.__handlerMs = -1; });
   const gap = await tap(words, length);
   const { profile } = await cdp.send('Profiler.stop');
-  const row = { path: path.join(' > '), gap, screen: await screenOf() };
-  if (gap > SLOW_MS) row.top = topOf(profile);
+  const handler = await page.evaluate(() => window.__handlerMs);
+  const row = { path: path.join(' > '), gap, handler, screen: await screenOf() };
+  if (handler > SLOW_MS) row.top = topOf(profile);
   rows.push(row);
   return gap;
 }
@@ -89,7 +104,7 @@ function topOf(profile) {
       inclusive.set(name, (inclusive.get(name) || 0) + us);
     }
   }
-  const pick = (map, count, skip = /^\((root|program|idle|garbage)/) => [...map]
+  const pick = (map, count, skip = /^\((root|program|idle|garbage)|drawImage|frame |loop /) => [...map]
     .filter(([name]) => !skip.test(name)).sort((one, two) => two[1] - one[1]).slice(0, count)
     .map(([name, us]) => Math.round(us / 1000) + ' ' + name);
   return { own: pick(byName, 8), inclusive: pick(inclusive, 12) };
@@ -110,7 +125,7 @@ async function walk(path, depth) {
     const after = await screenOf();
     if (after === before) continue;
     if (depth < DEPTH) await walk([...path, label], depth + 1);
-    await back();
+    await measure([...path, label, '◀ BACK'], '◀');
     await page.waitForTimeout(800);
     if ((await screenOf()) !== here) {
       console.log('NOT BACK', path.join(' > '), label, '|', here, '|', await screenOf());
@@ -119,15 +134,33 @@ async function walk(path, depth) {
   }
 }
 await walk(['HOME'], 1);
-// the start of a round (the level builds behind it): the home, or the card the season stands on
+// START ROUND 2: a championship under way is written into the save, the page opened again on it
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+await page.evaluate(async () => {
+  const { storyStore, autoSave } = await import('/src/story/store.ts');
+  const save = storyStore().save, car = save.owned[0];
+  save.events = { ...(save.events ?? {}), 'bumper-to-bumper': { season: 1, paid: true, dealt: 30,
+    places: [2], pts: [12], best: [], bonus: false, rv: [8, 9, 10], top: 0, last: 0,
+    carUid: car.id } };
+  save.pick = car.carId;
+  autoSave();
+});
+await page.goto(server.url + '/?' + params + '&menu=1&noaudio=1&bundle=0', { timeout: 120000 });
+await page.locator('button.tapbtn').first().click({ timeout: 90000, force: true })
+  .catch(() => undefined);
+await page.waitForTimeout(6000);
+await tap('STORY');
+await page.waitForTimeout(18000);
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 if ((await labels()).some((text) => text.startsWith('START ROUND'))) {
   await measure(['START ROUND'], 'START ROUND', 12000);
-}
-rows.sort((one, two) => two.gap - one.gap);
-console.log('TABLE (longest frame gap after the tap, ms, CPU x4)');
-for (const row of rows) console.log(String(row.gap).padStart(5), row.path, '=>', row.screen);
+} else console.log('NO START ROUND:', await screenOf());
+rows.sort((one, two) => two.handler - one.handler);
+console.log('TABLE (the handler ms, the longest frame gap ms: CPU x4)');
+for (const row of rows) console.log(String(row.handler).padStart(5), String(row.gap).padStart(5),
+  row.path, '=>', row.screen);
 for (const row of rows.filter((each) => each.top)) {
-  console.log('\nPROFILE', row.gap, row.path);
+  console.log('\nPROFILE handler', row.handler, 'gap', row.gap, row.path);
   console.log('  own:', row.top.own.join(' | '));
   console.log('  inclusive:', row.top.inclusive.join(' | '));
 }
