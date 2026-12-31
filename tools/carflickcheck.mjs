@@ -1,8 +1,8 @@
 // carflickcheck.mjs - ?carflick, in the real game: on every card that steps through your cars
 // (event, street race, highway run, track day, challenge) step to a car that is NOT the car at
 // home, then press MORE INFO, TYRES, UPGRADES, START and BACK and read which car each used: all
-// must be the car SHOWN (START is read at the launch call, which is stubbed; the car at home is read
-// after START and after BACK). Fails with a line per card and press. Needs a browser (the PC):
+// must be the car SHOWN (START is read from the Story run it begins; the car at home is read after
+// START and after BACK). Fails with a line per card and press. Needs a browser (the PC):
 // CHECK_PORT=8191 node tools/carflickcheck.mjs   (ONLY=event,street,hw,trackday,challenge)
 import { readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
@@ -46,13 +46,6 @@ async function fresh() {
   await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
-  // (START is read at the launch call, which does nothing)
-  await page.evaluate(() => {
-    window.__launched = null;
-    window.__game.menu.api.launch = (levelId, carId, opts) => {
-      window.__launched = { carId, uid: opts?.story?.carUid };
-    };
-  });
 }
 const tap = async (words, wait = 1200) => {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
@@ -128,8 +121,13 @@ for (const kind of (process.env.ONLY || 'event,street,hw,trackday,challenge').sp
         .some((id) => back.includes(nameOf(id))), back.slice(0, 120));
   }
   // 2: START races the car shown, and it is the car at home then
-  await tap(GO[kind], 1500);
-  const launched = await page.evaluate(() => window.__launched);
+  await tap(GO[kind], 4000);
+  const launched = await page.evaluate(async () => {
+    const run = (await import('/src/story/storyrun.ts')).storyRunNow();
+    const { storyStore } = await import('/src/story/store.ts');
+    const car = storyStore().save.owned.find((each) => each.id === run?.carUid);
+    return run ? { carId: car?.carId, uid: run.carUid } : null;
+  });
   check(label + 'START races the car shown', launched?.carId === other, JSON.stringify(launched));
   check(label + 'after START the car at home is the car shown', (await homeCarId()) === other);
   // 3: BACK leaves with the car shown at home
