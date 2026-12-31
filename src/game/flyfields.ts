@@ -28,6 +28,8 @@ import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHom
   from './flydensework.ts';
 import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
   from './flyjoin.ts';
+import { isCruiseShort, isStripNext, mayCover, mayLeave, stripsAhead, STRIPS_KEPT }
+  from './flystrips.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { easeFly, smooth, speedShare, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
@@ -37,12 +39,6 @@ import type { FieldsPlan, Phase, Spot, Trip } from './flytrip.ts';
 export type { FieldsPlan } from './flytrip.ts';
 import type { RenderGame } from '../render/types.ts';
 
-// strips past the one on the screen before the level is changed: at least so many, and so many s of
-// flight (a turned phone's strips are short); and those kept while the level is readied
-const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
-// ?flyworld: strips past the one on the screen when the fields cover it (the others are painted
-// under them, where no live frame waits)
-const STRIPS_FIRST = 2;
 // ?flyjoin: the share of the trip's way to the join by which the weather has moved to the home's
 const SKY_DONE_SHARE = 0.45;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
@@ -421,14 +417,6 @@ function holdCruise(one: Trip): void {
     one.path.ground(), { shareX: 0, shareY: 0, south: 0 });
 }
 
-/** @returns how many strips are kept in hand past the one on the screen */
-const stripsAhead = ({ speed, plan, size }: Trip): number =>
-  Math.max(STRIPS_AHEAD, Math.ceil(STRIPS_AHEAD_S * speed * plan.slow / size.stepM));
-
-/** @returns how many strips are painted past the one at a place */
-const inHand = (one: Trip, metres: number): number =>
-  one.nextStrip - Math.floor(metres / one.size.stepM + 0.5);
-
 /** Live over the level's land at the peak, until its floor is past and the strips are in hand. */
 function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
@@ -436,13 +424,12 @@ function stepCruise(one: Trip, dt: number): void {
   if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   // (?flyworld: no car of the level's race is on the screen any more: it need not run)
   if (FIX.flyworld && isRacePast(one)) shared.flyHold = true;
-  const least = FIX.flyworld ? STRIPS_FIRST : stripsAhead(one);
-  if (one.metres < coveredFrom(one, one.firstStrip) || inHand(one, one.metres) <= least) return;
+  if (!mayCover(one, one.metres)) return;
   // (?flyhand: the layer's first frame shows its place a frame on: it starts a frame back, so the
   // land goes on from the last live frame by one frame)
   one.layer.start(one.metres - (FIX.flyhand ? lagMetres(one) : 0));
   shared.flyCovers = shared.flyHold = true;
-  if (inHand(one, one.metres) > stripsAhead(one)) leaveSoon(one);
+  if (mayLeave(one, one.metres)) leaveSoon(one);
 }
 
 /** The level is changed after the next frame. */
@@ -472,7 +459,7 @@ function stepCovered(one: Trip, dt: number): void {
   const place = isSettled ? one.metres : layer.placeNow();
   if (one.phase === 'cruise') {
     // (?flyworld: the strips to last while the level is changed are still being painted)
-    if (inHand(one, place) > stripsAhead(one)) leaveSoon(one);
+    if (mayLeave(one, place)) leaveSoon(one);
     return;
   }
   if (one.phase === 'look' && place >= coveredFrom(one, one.firstStrip)
@@ -640,7 +627,7 @@ function work(one: Trip): boolean {
 /** Under the fields: what the strips, the new level and its landing still need. */
 function workCovered(one: Trip): boolean {
   if (one.phase === 'cruise') {
-    return inHand(one, one.layer.placeNow()) <= stripsAhead(one) + 1 && paintStrip(one);
+    return isCruiseShort(one) && paintStrip(one);
   }
   // (?flyworld: the new level's ground, in slices, before the first strip in its light)
   if (one.warmLevel) {
@@ -708,8 +695,7 @@ function workReady(one: Trip): boolean {
 function workJoined(one: Trip, here: number): boolean {
   const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
     + size.highM * (0.5 + TAKE_OVER_ROOM) + (FIX.flyhand ? handRoom(one) : 0);
-  if (one.nextStrip * size.stepM < needed
-    && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
+  if (isStripNext(one, needed, here)) return paintStrip(one);
   if (FIX.flyworld && !one.isLandReady) {
     if (!warmTakeOver(one)) readyLand(one);
     return true;
