@@ -31,6 +31,7 @@ import { showLicenceSub } from './licencehub.ts';
 import { eventsNext, rowButton, showEvents, showHomes, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { showBetweenRounds } from './betweenrounds.ts';
+import { showKeptResults } from './keptresults.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
 import { EVENTS } from '../story/events.ts';
@@ -122,6 +123,8 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     }, false);
   };
   comeHome(menu, () => {
+    // (?resultskept: a run whose results were showing when the game was closed: they come first)
+    if (showKeptResults(menu)) return;
     renderHome(menu);
     showRepWarning(menu);
   });

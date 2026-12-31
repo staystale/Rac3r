@@ -649,14 +649,12 @@ export const FIX = {
   // the car that fits (the strongest is offered); the garage warns (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
-  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
-  // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
-  // the rivals are at the top, not under MORE INFO; off, the cards are as before
+  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, runs and track days open on the
+  // circuit card (menu/onecard.ts); every card tells its grid size and its rivals at the top
   onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
-  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27 "progressive limits"):
-  // an event has one limit each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and
-  // every rival, more levels over the class's best stock car the later it opens (story/events.ts
-  // LEVELS_OVER_STOCK; fieldblend.ts BUILD_BY_REP gives rivals all four); QUALITY has none
+  // ?statlimits=1 (needs ?eventlimit, ?clearlimits, ?allblend; owner 12-27): an event has one limit
+  // each for ENGINE, BODY, SUSPENSION and DRIVETRAIN, the same for you and every rival, more levels
+  // over the class's best stock car the later it opens (story/events.ts); QUALITY has none
   statlimits: atLoad('statlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && atLoad('clearlimits') && numberAtLoad('clearcards') > 0 && atLoad('allblend')
     && atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
@@ -793,6 +791,8 @@ export const FIX = {
   // ?homegarage=1 (needs ?homebuy; owner 12-30): garages at the detached, mansion and Carstle open
   // the tyre rack, a YOUR GARAGE card (?owncards), the Carstle holds 250 cars (home-scenes.md)
   homegarage: atLoad('homegarage') && atLoad('homebuy') && atLoad('storyhub') && atLoad('story'),
+  // ?resultskept=1 (needs ?storycosts; owner 12-30): a Story run's results are kept till ACCEPT
+  resultskept: atLoad('resultskept') && atLoad('storycosts'),
   // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
   carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
   // ?sellpics=1 (owner 12-30): each SELL row shows the car's own picture (menu/sellpics.ts)

@@ -2,7 +2,8 @@
 // from localStorage on first use and written at once on every change (the auto-save).
 import { FIX } from '../core/fixes.ts';
 import { CLOCK, DAY_S } from '../world/clock.ts';
-import { emptyStore, gateOf, readStore, recordMissionPass, writeStore } from './save.ts';
+import { STORE_KEY, emptyStore, gateOf, readStore, recordMissionPass, writeStore }
+  from './save.ts';
 import { earnArds } from './ards.ts';
 import { earnAdvanced } from './advanced.ts';
 import { bindOwnedHome, bindOwnedTrack } from './homes.ts';
@@ -103,6 +104,28 @@ export function missionProgress(): { done: string[]; hasLicence: boolean } | nul
 /** @returns what the main menu does with TEST MODE ('open' with ?story off) */
 export function testGate(): Gate {
   return FIX.story ? gateOf(true, storyStore()) : 'open';
+}
+
+/**
+ * ?resultskept: whether the pending record the DEVICE holds now is another one or none (another tab
+ * settled these results). With no storage nothing else could have.
+ * @param pendingId the pending record this copy holds
+ * @returns true when the device no longer holds that record
+ */
+export function isPendingGone(pendingId: string): boolean {
+  const storage = device();
+  if (!storage) return false;
+  try {
+    const raw = JSON.parse(storage.getItem(STORE_KEY) || 'null');
+    return raw?.save?.pending?.id !== pendingId;
+  } catch {
+    return false;
+  }
+}
+
+/** Reads the store from the device again (what another tab wrote replaces the held copy). */
+export function reloadStore(): void {
+  held = readStore(device());
 }
 
 /** Forgets the in-memory copy (tests). */
