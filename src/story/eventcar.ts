@@ -40,11 +40,12 @@ const WARM_GAP_MS = 40;
  * are kept (story/ownlimits.ts) before EVENTS is opened: the first open of EVENTS did all of it.
  * It only fills those caches; what a screen shows is the same.
  * @param events the events
- * @param owned the cars in the garage
+ * @param save the save (none: nothing is warmed)
  * @param isShown whether the home is still on screen (it stops when not)
  */
-export function warmEventCars(events: readonly StoryEvent[], owned: readonly OwnedCar[],
+export function warmEventCars(events: readonly StoryEvent[], save: StorySave | null | undefined,
   isShown: () => boolean): void {
+  const owned = save?.owned ?? [];
   let next = 0;
   const step = () => {
     if (!isShown() || next >= events.length) return;

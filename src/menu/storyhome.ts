@@ -479,7 +479,7 @@ function renderHome(menu: Menu): void {
     () => showEvents(menu, way), 'cat go big pick');
   const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
   if (fresh) addNewRibbon(eventsRow, fresh, true);
-  if (save) warmEventCars(EVENTS, save.owned, () => menuBox.isConnected);
+  warmEventCars(EVENTS, save, () => menuBox.isConnected);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
