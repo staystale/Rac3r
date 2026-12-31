@@ -45,6 +45,11 @@
   (b) n73, the AI: rivals cut a chicane only with space. At Oulton the extra crashes are gone and
   laps are 2 to 3 s quicker; Castle Kum and Dongington are being raced, and a rule to cut only where
   it saves time. Then ask him about the AI link.
+- THE NEW FLIGHT ON HIS PHONE (10:39): "it's there. There's still jerks though". His phone's own
+  figures: no freeze over 50 ms, 2 and 3 missed frames over 34 ms a flight (joining the new level,
+  38 and 46 ms), 27 ms of our own work on arrival. But the report also shows steps of over 100 px
+  out of line with the frames beside them, at the climb and the join: a real jump of the camera or
+  a fault in the report, not known yet. Being settled first (n76), before the preload plan (n75).
 - WAITING FOR HIM: no new question from today; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
