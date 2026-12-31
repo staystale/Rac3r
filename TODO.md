@@ -1068,7 +1068,7 @@ Highway, damage and small fixes:
   nothing; overshooting sharp hairpins; "AI seem to really struggle staying on the road on the
   hairpins / don't brake appropriately" (Spikes Peak); beached cars at Ste Devote; SUV incidents;
   Estonia's 50 to 80 m bends, where the pro runs 18 m wide. Steps G and H of that plan were left.
-  (check: partly done) [old 719, 1265-1267, 1369-1271, 1277-1291]
+  (check: partly done) [old 719, 1265-1267, 1269-1271, 1277-1291]
 - STEERING THAT WOBBLES: cause known. The aim looks 2 to 3 times too far ahead at speed, so the car
   swings about every 1.4 s. A fix made one car smoother and faster, but fields worse (off-road 141
   to 442), because the speeds are tuned round the wobble. Approved plan: (1) the steering fix, (2)
