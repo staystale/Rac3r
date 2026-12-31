@@ -37,7 +37,7 @@
 ### HANDOVER (resume here): 31 December, 10:45
 
 - ON THE NORMAL LINK NOW: ebdae757a (newfull30.txt in the foreman's scratchpad); sent to him to test.
-- ON THE LINK since 11:27 (same address): a79f83f94, the phone's report writes every frame of a flight; the
+- ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
   20 are green, main. Asked of him: five flights, and a screen recording of one flight each way.
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
@@ -51,7 +51,15 @@
   out of line with the frames beside them, at the climb and the join: mostly a fault in the
   report (n76). Real so far: 9 to 15 px jump on the PC when the fields come on after late frames;
   a missed refresh is followed by a double step; the level change and setting up the race's cars.
-- WAITING FOR HIM: no new question from today; the older ones are in section C.
+- THE PRELOAD PLAN (n75, measured on the PC, normal speed; late frames a flight, today and with
+  everything made first): farm out 55 and 27, farm home 79 and 51, desert out 78 and 32, desert home
+  111 and 72. Under the fields 6 to 8 became 0 or 1; what is left is the live menu race. PROPOSED to
+  him (scheme 2): pick the menu race while the game loads, make the land between it and home once on
+  the first loading screen (about 2 to 4 s more on his phone, an estimate; about 40 MB), use it both
+  ways, drop it for a race, make it again on the loading screen back. Not tried: the same land used
+  backwards. First two small fixes: light and shade on arrival, and the jump when the fields come on
+  (n77).
+- WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
 - LATER: the last Notion counts (section E, Links, tools and records).
