@@ -107,7 +107,8 @@ function leftRecordOf(): PendingRun | null {
   const car = carOut();
   if (!current || !car) return null;
   const ledger = plainOf(current.ledger);
-  if (liveDamage) noteDamage(ledger, car, liveDamage);
+  // (a run that has ended has its last damage in the ledger already)
+  if (liveDamage && !current.ended) noteDamage(ledger, car, liveDamage);
   const owed = ledger.repairs + ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   if (owed <= 0) return null;
   leftId ||= newPendingId();
@@ -141,6 +142,28 @@ export function keepRunningRace(damage: DamageRead & LookRead): void {
   if (now - leftAt < KEEP_EVERY_MS) return;
   leftAt = now;
   writeLeft();
+}
+
+/**
+ * ?midrace: the player leaves the race under way from the pause menu (HOME, MAIN MENU): with
+ * something owed it ends as left, its record kept (the one closing the game writes), and the RACE
+ * LEFT screen can show; nothing owed leaves as before.
+ * @param damage the car's damage fields
+ * @returns true when the race was left owing something
+ */
+export function leaveRunningRace(damage: DamageRead & LookRead): boolean {
+  const save = storyStore().save;
+  if (!FIX.midrace || !current || current.ended || current.accepted || !save) return false;
+  // (another run's kept results are never written over)
+  if (save.pending && !save.pending.left) return false;
+  liveDamage = damage;
+  if (!leftRecordOf()) return false;
+  endStoryRunAs('crashout', damage);
+  const record = leftRecordOf();
+  if (!record) return false;
+  save.pending = record;
+  autoSave();
+  return true;
 }
 
 /** ?midrace: the page is hidden or left: the running race is written now. */

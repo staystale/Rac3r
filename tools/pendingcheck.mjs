@@ -423,5 +423,82 @@ for (const kind of Object.keys(kinds)) {
     && Store.storyStore().save.money === money);
 }
 
+// ---- ?midrace: EXIT (the pause menu's HOME and MAIN MENU) of a race with something owed
+for (const kind of Object.keys(kinds)) {
+  if (kind === 'track day') continue;   // (a track day leaves by its own costs: game/leaverun.ts)
+  const tag = 'midrace EXIT ' + kind;
+  // A: EXIT, ACCEPT on the screen
+  const saveA = running(kind, true);
+  const moneyThen = saveA.money, roundsThen = roundsOf(saveA);
+  check(tag + ': owing, it leaves as left', Run.leaveRunningRace(hurt) === true
+    && Run.storyRunNow().ended === 'crashout' && !!Store.storyStore().save.pending?.left);
+  const shownA = Run.storySettlement();
+  check(tag + ': the screen is repairs and fines: no pay, no rep', shownA.pay === 0
+    && shownA.repairs > 0 && shownA.fineTotal === 150 && shownA.rep === 0);
+  const closedOnScreen = onDevice();
+  Run.acceptStoryRun();
+  const afterA = canon();
+  const afterMoney = Store.storyStore().save.money;
+  check(tag + ': ACCEPT takes the repairs and fines, no round counted', afterMoney === moneyThen
+    - shownA.repairs - shownA.fineTotal && roundsOf(Store.storyStore().save) === roundsThen);
+  // B: EXIT, the game closed on that screen, opened, ACCEPT: the same save
+  reopenFresh(closedOnScreen);
+  check(tag + ': closed on the screen: it comes back as the left race',
+    Run.restoreKeptRun()?.left === true);
+  Run.acceptStoryRun();
+  check(tag + ': ... and settles to the very same save, once', canon() === afterA
+    && Run.acceptStoryRun() === null);
+  // C: the game closed mid-race instead: the same bill
+  running(kind, true);
+  Run.flushRunningRace();
+  reopenFresh(onDevice());
+  Run.restoreKeptRun();
+  Run.acceptStoryRun();
+  check(tag + ': closing mid-race bills the same as EXIT', Store.storyStore().save.money
+    === afterMoney);
+  // D: hidden just before, then EXIT: one record, the same id, not two bills
+  running(kind, true);
+  Run.keepRunningRace(hurt);
+  Run.flushRunningRace();
+  const idHidden = Store.storyStore().save.pending.id;
+  Run.leaveRunningRace(hurt);
+  check(tag + ': hidden then EXIT: the one record', Store.storyStore().save.pending.id === idHidden
+    && Store.storyStore().save.pending.left === true);
+  Run.acceptStoryRun();
+  check(tag + ': ... billed once', Store.storyStore().save.money === afterMoney
+    && Run.acceptStoryRun() === null);
+}
+
+{
+  // nothing owed: straight out; the results screen stays the results; a Test race never
+  running('highway run', false);
+  check('midrace EXIT: nothing owed leaves as before (no screen, no record)',
+    Run.leaveRunningRace(clean) === false && !Run.storyRunNow().ended
+    && !Store.storyStore().save.pending);
+  Run.endStoryRun();
+  running('highway run');
+  Run.endStoryRunAs('finish', hurt, 0);
+  Run.keepFlowResults('LEVEL', flow, false);
+  const resultsId = Store.storyStore().save.pending.id;
+  check('midrace EXIT on the results screen: stays the results (n67)', Run.leaveRunningRace(hurt)
+    === false && Store.storyStore().save.pending.id === resultsId
+    && !Store.storyStore().save.pending.left);
+  memory.clear();
+  freshSave();
+  Run.beginStoryRun(null);
+  check('midrace EXIT of a Test race or lesson: never', Run.leaveRunningRace(hurt) === false
+    && !Store.storyStore().save.pending);
+  // after a retry: a new run, a new record
+  running('highway run');
+  Run.flushRunningRace();
+  const first = Store.storyStore().save.pending.id;
+  Run.beginStoryRun({ carUid: 'c1', version: highway }, { levelId: 'highway', carId: 'hatch-fwd',
+    opts: { story: { carUid: 'c1', version: highway } } });
+  Run.noteStoryFine({ kind: 'camera', what: 'X', amount: 90, mph: 90 });
+  Run.leaveRunningRace(clean);
+  check('midrace EXIT after a retry: the new run is billed, as its own record', Store.storyStore()
+    .save.pending?.id !== first && Store.storyStore().save.pending.ledger.fines.length === 1);
+}
+
 console.log(failed ? failed + ' FAILED' : 'all ok');
 process.exit(failed ? 1 : 0);
