@@ -26,11 +26,11 @@ interface Shown { x: number; y: number; ppm: number; by: number; metres: number 
 // late it began, our own work in it, ms from its end to the page's next task, ms of the fly's
 // pieces of work and of the level's change before the next frame, the phase (FLY_PHASE_NAMES),
 // what showed the land, the world place in the middle of the screen (the fields: 0 and metres
-// along the trip, north up), css px a metre, the trip's metres, how far the fields lie ahead of
+// along the trip less their lead, north up), css px a metre, the trip's metres, the fields' lead over
 // the live game (css px), GPU uploads
 const ROW_FIELDS = ['gap', 'step', 'late', 'work', 'after', 'pieces', 'change', 'phase', 'by', 'x',
   'y', 'ppm', 'metres', 'lead', 'uploads'];
-// (a post that outlives the page may be 64 kB at the most, all that are under way together)
+// (some 20 kB a post)
 const ROWS_A_POST = 300, ROWS_MOST = 3000;
 
 let from = '', phases: Record<string, PhaseSums> | null = null;
@@ -49,24 +49,25 @@ answer.onmessage = () => {
 };
 
 /**
- * Runs the change of the level under the fields, its time noted.
+ * Runs the change of the level under the fields, its time noted, with the timers it sets for just
+ * after it (the field's cars).
  * @param change the change
  */
 export function timeLevelChange(change: () => void): void {
   const began = performance.now();
-  try {
-    change();
-  } finally {
+  change();
+  if (shared.reporter) setTimeout(() => {
     changeMs += performance.now() - began;
-  }
+  }, 0);
 }
 
 /** Compares the middle one of three frames with the speed of the two beside it. */
 function noteStep(sums: Record<string, PhaseSums>, next: Moved): void {
   if (before && middle && before.ms > 0 && middle.ms > 0 && next.ms > 0) {
-    const own = sums[middle.phase], { ms } = middle, one = before;
-    const off = (axis: 'x' | 'y') =>
-      middle![axis] - (one[axis] / one.ms + next[axis] / next.ms) / 2 * ms;
+    // (both neighbours' way over both their times: a frame a few ms after a late one has a speed
+    // of its own that says nothing)
+    const own = sums[middle.phase], share = middle.ms / (before.ms + next.ms), one = before;
+    const off = (axis: 'x' | 'y') => middle![axis] - (one[axis] + next[axis]) * share;
     if (own) own.uneven = Math.max(own.uneven, Math.hypot(off('x'), off('y')));
   }
   before = middle;
@@ -78,8 +79,10 @@ function shownNow(): Shown {
   const { cam, flyView: { stats } } = shared.renderer, isUp = stats.isCovered || stats.handUp;
   const { metres } = stats;
   if (!isUp) return { x: cam.x, y: cam.y, ppm: stats.shownPpm, by: 0, metres };
-  return { x: 0, y: -stats.way * (metres + (stats.isCovered ? 0
-    : stats.handOffsetPx / stats.ppm)), ppm: stats.ppm, by: stats.isCovered ? 1 : 2, metres };
+  // (without their lead, which makes up for the frame a canvas is later on the glass than the
+  // browser's own animation: MEASURED in pictures of the screen, no step where it comes in)
+  const place = metres - (stats.isCovered ? stats.handOffsetPx / stats.ppm : 0);
+  return { x: 0, y: -stats.way * place, ppm: stats.ppm, by: stats.isCovered ? 1 : 2, metres };
 }
 
 /** The flight is over: the post of its sums, then those of its rows. */
@@ -99,7 +102,7 @@ function send(sums: Record<string, PhaseSums>): void {
 function closeFrame(sums: Record<string, PhaseSums>): void {
   if (!shown) return;
   const { stats } = shared.renderer.flyView, uploads = shared.renderer.gpuCounts?.uploads ?? 0;
-  const [gapMs] = opening;
+  const [, stepMs] = opening;
   if (rows.length < ROWS_MOST) {
     rows.push([...opening, lastFrameWork, afterMs, stats.pieceMs - lastPieces,
       changeMs - lastChange].map(round).concat(FLY_PHASE_NAMES.indexOf(lastPhase), shown.by,
@@ -111,7 +114,7 @@ function closeFrame(sums: Record<string, PhaseSums>): void {
   // other says nothing here, the rows' reader compares them)
   if (last && last.by === shown.by) {
     noteStep(sums, { x: (last.x - shown.x) * shown.ppm, y: (last.y - shown.y) * shown.ppm,
-      ms: gapMs, phase: lastPhase });
+      ms: stepMs, phase: lastPhase });
   } else before = middle = null;
   last = shown;
 }

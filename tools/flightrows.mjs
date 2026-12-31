@@ -42,7 +42,7 @@ for (const [name, rows] of flights) {
   rows.forEach((row, index) => {
     time += row.gap;
     const mean = (speed[index - 1] + speed[index + 1]) / 2, off = speed[index] - mean;
-    const isOdd = index > 1 && index < rows.length - 1 && Math.abs(off) > UNEVEN_PX;
+    const isOdd = index > 1 && index < rows.length - 1 && Math.abs(off) * row.step * 60 / 1000 > UNEVEN_PX;
     const before = rows[index - 1] ?? row;
     if (!isAll && !isOdd && row.gap <= LATE_MS && row.by === before.by) return;
     shown++;
