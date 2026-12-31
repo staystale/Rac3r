@@ -1082,6 +1082,10 @@ Highway, damage and small fixes:
   lonely crashes, the largest group (8 of 20). Six paired races at Oulton International: 115
   incidents with it, 78 without; the first five 3.4 s a lap quicker; 231 passes against 175. With
   set gaps it pays alone (0.5 to 2 s a pass) and at 1.5 s, and not from 0.7 s down.
+  RESULT of the new rule (n71 part 2, 10 paired races a track): Oulton International, the extra
+  crashes are gone (75.6 a race, -0.1 +-5.9; the old way +33.5 +-9.2), field's best lap 2.3 s and the first
+  five's 2.8 s quicker, overtakes level. Thruston: no gain, big hits +4.2 +-2.1. Next: Castle Kum,
+  Dongington, and straightening only where it saves time; then ask him about the AI link. (n73)
   BEING TRIED on a branch, off every link: decide once before the chicane, only with no car within
   about 1.5 s, and keep to it. (worker/n71-aicauses: do NOT merge whole, only its tools)
 - THE OPENING LAP on his Croughed pack: 3.3 cars a race pushed off in the first 25 s (12 races). 17
