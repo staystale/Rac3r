@@ -11,7 +11,7 @@ const code = readFileSync(process.env.SAVE, 'utf8').trim();
 const CPU = Number(process.env.CPU || 4), TAIL = '&menu=1&noaudio=1&bundle=0';
 const NAMES = ['startRound', 'takeEventFee', 'autoSave', 'roundRules', 'fieldOfRound', 'frontOf',
   'blendOfField', 'withGradedCars', 'withBlendCars', 'tuneOfRound', 'typesOfRound', 'lineOfRound',
-  'hideMenu', 'launchOne', 'storyDress', 'eventVersionOf', 'poolOf', 'setOnCar'];
+  'carRangeOf', 'evenSteps', 'buildWithin', 'blendBuild', 'isOfClass', 'partsWorth', 'slowEnough', 'middleStock', 'buildParts', 'withRankCars', 'limitsOfCar', 'paceFigure', 'specAt', 'ownLimitOf', 'carLimitOf', 'fitsEvent', 'racingLine', 'buildLine', 'startField', 'spawnAI'];
 const server = await startServer(), browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 440, height: 746 }, isMobile: true,
   hasTouch: true, deviceScaleFactor: 2 });
