@@ -36,7 +36,7 @@
 
 ### HANDOVER (resume here): 31 December, 10:45
 
-- ON THE NORMAL LINK NOW: ebdae757a (newfull30.txt in the foreman's scratchpad); sent to him to test.
+- ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
 - ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
   20 are green, main. Asked of him: five flights, and a screen recording of one flight each way.
@@ -51,7 +51,7 @@
   out of line with the frames beside them, at the climb and the join: mostly a fault in the
   report (n76). Real so far: 9 to 15 px jump on the PC when the fields come on after late frames;
   a missed refresh is followed by a double step; the level change and setting up the race's cars.
-- GOING ON THE LINK (same address, 13:00): 904e88208, flight fixes (n77, merged): the fields come on
+- ON THE LINK since 12:59 (same address): 904e88208, flight fixes (n77, merged): the fields come on
   without a jump (27 px to 11 on Thruston, 66 to an even 33 on Wobbly); the light on arrival is ready
   (up to 55 ms down to 7 to 16); the rivals' racing lines are made in 8 ms slices under the fields
   (blocks up to 1.9 s gone; same 180 lines on 30 tracks). Flights out are 0.6 s longer on average.
