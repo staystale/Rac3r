@@ -1,1374 +1,1689 @@
-# RAC3R - open work
-
-(Full copy of this file before it was condensed: docs/todo-full-2026-12-31.md. Nothing in it is thrown away.)
-
-## THE BOARD (foreman keeps it current: every new ask goes on it the moment it arrives; a line leaves only when it is on a link or the owner drops it; the detail is in the blocks below)
-
-**Being built now**
-1. Fly-in: the jerk was the land stepping about one frame of movement (11 px) at both joins, 22 px if his phone shows a frame later; FIX ?flyhand merged, under 1 px on the PC, FOR THE NEXT NORMAL LINK (his phone settles it: report columns flyHand, flyLagMs). FIELDS LOOK (n51, ?flylook): shaded ground, calmer hedges, real trees: pictures first
-2. Calmer first corners: GAP TEST measured, NOT in (12 paired seeds at Oulton: cars off the road 16.9 to 13.7 a race, better in 8, worse in 3; touches 64.5 to 63.2, big hits 4.0 and 4.0; overtakes 80 to 74). Kept on branch keep/gaptest (4fbe4142b). NEXT: once ?linkedbends is in, measure Oulton again with it alone, then the gap test over it once more, judged on ONE number fixed beforehand: cars off the road to the exit of corner 2 (nearly all happen between corners 1 and 2, a long linked bend). OWNER 12-29 22:30: the gap test "seems pretty good", the spread between races hides it: test again with 2 LAP races and MANY more of them (30 seeds, Oulton and Croughed; off / line / gap / both); "a bit slower" is accepted, "significantly slower" is not. If it holds: onto the AI link for the morning. He wants BOTH links in the morning (normal = the short one)
-3. Fairer upgrades (?ownlimits): merged; owner 12-29 "It sounds good": GOES ON THE AI LINK; the EVEN PACE button is out ("We don't want it"). Suggestions for the cars that do not suit their class: "suggest away, show me" (foreman, tools/scratch/_misfits.mjs); nothing moved before his yes. HELD until the low rep races are checked (owner 12-29: "for lower rep events ... upgrade limits aren't too high, otherwise early game players won't be able to compete ... not low rep races with no limits"; some upgrades that make a race easier are fine; tools/scratch/_earlylimits.mjs). BEING BUILT (n46): pace target = middle car + 1 level a part up to rep 100, 2 at 200, 3 at 400, 4 at 600, open from 750; no car more than 2 above that over its own stock; folk races limited too. CLASS MOVES APPROVED 12-29 ("your classes are fine to shuffle around"; n46, ?classfit): Countash, Diabolo, Espree to Sports over 2.0; E-type, DB5 to Muscle; Corolla GR, DS3 to Hatch 2.0; Cinq T2 to Hatch 1.3-1.4 Sport; Cleo RS200, Meggarn RS to Hatch over 2.0; Cleo 5, Ordi A1 to Hatch 1.3-1.4 Sport. 12-29 22:45: ownlimits and folk limits ON THE NORMAL LINK; ?classfit merged with SIX moves only (Countash, Diabolo, Espree to Sports over 2.0; E-type, DB5 to Muscle; Cinq T2 to Hatch 1.3-1.4 Sport): 11 events more even, none less; the other six made early events less even and stay; a started season keeps the car's old class. Goes on the next normal link. ASK HIM: Corolla GR (1.6) to Hatch 1.5-1.6 L Sport
-4. Simpler tyre menu (?tyresimple, n48): merged, off; tyre warmer in it, garage floor look from the DETACHED house up; picture SENT 12-29, not on a link before his yes
-5. Castle gravel (n50): merged; before / after picture SENT 12-29, not on a link before his yes; night, rain and snow looks not looked at yet
-6. Home sounds (?homesounds, n52): round 3 APPROVED FOR THE GAME, owner 12-29 "much better ... let's put them in and I'll criticise them when they're in the game". Being built with the passing cars. Changes: birds a bit down, crickets a touch down, the talking a bit up; car and police sound ONLY from the real car passing ("not from the played sound")
-
-7. Own cards back home for a NEW HOUSE and for NEW SPONSOR OFFERS (n53-newscards, ?owncards; owner 12-29: the house unlock was missed, "Maybe it should be on its own separate one, houses, and sponsors should be on their own separate one too"; today a house is only a + line at the foot of the events card): pictures first
-
-8. Higher ranks straighten linked bends and brake later, by rank (n54-linkedbends, ?linkedbends; owner 12-29 yes after his Croughed laps), THEN the handbrake on loose ground and in tight linked bends (?linkedhand; owner: "could improve them especially on loose terrain or insane Oulton Pork top corners triple link"), by style (owner: "clean uses faster and without it, there's a chance they use handbrake"; the quickest drivers use whatever measures quicker): AI link. STATE 20:10: the plain line WAS wrong (it smooths the whole lap, not time, and the per-corner shift threw it 2 m sideways). Alone at Croughed, Evo 9, before to after: EXPERT 70.9 to 66.0, VETERAN 72.4 to 68.0, PRO 74.4 to 71.2, SEMI-PRO 76.7 to 75.4 (his best 64.38); ROOKIE and AMATEUR the same. Being checked: Thruston EXPERT 52.98 against his 57.51 (honest?), the Oulton field of 12 seeds. LATER, his idea: know the whole road and take the quickest way from where the car is, by rank. Races are random: 10 seeds at least. 21:45: Thruston honest (same grip, same car; wider line). IN A FIELD IT IS MESSIER (Oulton, 12 seeds: off the road to corner 2 27.7 to 31.9; Croughed, 10 seeds: 15.5 to 33.0; experts worse, veterans and pros better), so NOT in: next, use the quick line only with clear road, the plain one in a pack. CORRECTION: these tests, the gap test and the whole first-corner study ran WITHOUT switches his links have (?wideline, for one, is on both links); all are being measured again on the link set (tools/lib/linkflags.mjs, LINK=ai or normal). With wideline EXPERT at Croughed is 69.6, not 70.9
-
-**NORMAL LINK updated 10:06 (12-30): serves d851e5276 at newfull21.txt (same address): home sound levels, CUSTOM TRACK. Step back ad8931d57.**
-**NORMAL LINK updated 09:09 (12-30): serves ad8931d57 (foreman/link1226 itself: castle gravel in) at newfull21.txt (newfull20 + owncards, flylook, homepass); tried with his save, no errors; also the Test setup order (AI count under VS AI). Step back 9e6d1fc26 + newfull20.txt. The link/normal branch is no longer needed.**
-**AI LINK updated 07:28 (12-30): serves 7c2e4171a (link/normal with the changeover) at ailink5.txt (report, racereport, story=0, cornerpace, pembank, rollsense, firstcorner, linkedbends): SEMI-PRO and up take the quicker line through linked bends when the road is clear; a race at Oulton started with no errors; step back 9e6d1fc26 + ailink4.txt.**
-**LINKED BENDS AND GAP TEST, final (n54, four tracks, 96 seeds a setting): NEITHER GOES ON. Both: field lap -1.04 s, crashes -2.6 +-2.4, overtakes unchanged, but cars off to corner 2 +1.0 +-0.6 (Snotterton +3.6 +-1.0) and Thruston crashes +5 +-8. Gap test alone: crashes down a little on all four, laps -0.35 s, none of it clear, Snotterton off to corner 2 +1.6. THEN THE CHANGEOVER (gentle, only well before a corner; merged): 76 dry pairs on four tracks: field lap -1.06 +-0.18 s, first five -1.71 +-0.16, crashes -1.3 +-1.7, cars off no more, overtakes level; 20 rain pairs (Thruston, Oulton): field lap -1.33 +-0.34, cars off -2.1 +-0.7, crashes level, overtakes -13 of 152 (+-7). ON THE AI LINK as ?linkedbends=1; ?gaptest stays off. NEXT after his test: rivals judge where the cars round them WILL be at the next corner, then the handbrake (docs/specs/ai-tuning.md).**
-**GITHUB 12-30: main = 3002c3d9d, all 20 checks green (the approved switches are on in the plain game; the hash checks run with standard=0).**
-**OWNER 12-30 08:00: home and sponsor cards YES (?owncards), new fields YES (?flylook, merged), castle gravel YES, flat view as pictured YES ("looks great": right and a bit down, so ?homepass goes on: passing cars and the police). SIMPLE TYRE MENU: pictures sent, answer awaited. COROLLA: it is the GR SPORT 2.0 hybrid, not a 1.6: my question was wrong; stays in Hatch over 2.0 (Hatch 2.0 fits its engine but made the early events less even). NEXT NORMAL LINK: newfull21.txt.**
-**OWNER 12-30 08:15 (after racing the AI link): quick, but some cars too quick for themselves, and the first corner "still a bit of a disaster": corners 1 to 3, by how packed the cars are: pace a bit slower, caution higher, clean drivers who touch others back off or steer away for a moment, dirty drivers the opposite. BEING BUILT (n54, ?opencare); his two Croughed races had 15 and 17 cars off at corner 1 on a 2 C track: cold tyres in the AI plan checked first.**
-**OWNER 12-30 08:20: he laps Croughed Club 33.9 s, the best rival 36.7 (same car 37.5; REAL, RIVALS full, 1 C track). CAUSE FOUND: ai/tyrechoice.ts judges a tyre at the TRACK temperature, so nobody ever picks semi-slicks (window 75-120 C), not even at 25 C; tyres reach 56-103 C in a race. His rule: tyres right for the event, with a bit of chance, worse drivers worse tyres, better drivers better; under a class limit some rivals stand at the limit, never beyond (true today in Test: 7/10/6/5). BEING FIXED (n56, ?aityrewarm).**
-**GARAGES AND THE CASTLE (owner 12-30 09:35), PLAN: "Yeah", with a rule for every new feature: fit check in ART, TECHNICAL and META first (docs/GAME.md). My picks unless he says otherwise: RACE alone against the best lap first; the sets move into the garage. Castle 250 cars. Stage 1 and 2 (garages, cards, field parking) with worker n58, PICTURES to him before a link; stage 3 the race from the hub: every home above the semi (detached, mansion, castle) has a garage near your cars; tapping it opens the tyre rack; explained the first time you buy a home with that feature. Castle: explained how to race on its track; from the home hub pick a car, hit RACE and drive with NO loading screen. Castle holds 200 plus cars: the gravel fills first (120 bays today, home limit 100), then they spill onto the field, on screen where possible (earlier note: 250). Today: detached has a double garage beside a tyre yard, mansion garages with a walled yard behind, castle a tyre cage in the bailey; the track is EVENTS > THE CARSTLE TRACK, its own level with a loading screen, free laps, best lap kept. ASKED: RACE alone or with rivals; tyre stacks outside go away or stay.**
-**AI AGAINST THE OWNER'S LAPS (12-30): best rival +3.2 s at Oulton International (16 C), +0.3 s at Snotterton 100, 8 s quicker at Snotterton (his tyres 30 to 44 % worn). 14 to 19 % of his laps' metres are with the car's middle past the road edge (grass and kerb); two Oulton corners (1094 to 1154 m, 1355 to 1415 m) hold 3.2 s: later braking, and a cut over the grass. OWNER 12-30 11:30, after the pictures: "yes, I want semi-pros and above to straighten chicanes like that, link corners and other fast things, and progressively. So the faster they are, the more towards expert they are, the better they are." = built (?linecut, ?rankgain, worker n54), NOT on a link: alone at Oulton International EXPERT 3.0 s, PRO 1.6, SEMI-PRO 0.7 s a lap quicker, but in 10 full races there crashes 57 to 70, touches up, laps no quicker; the ranks' higher corner pace at Croughed 1.7 s a lap SLOWER in a pack. One more try done 12-30 (clear road only, warm tyres; 4 laps, 15 C 5 seeds, 2 C 3): straight chicanes crashes +48 / +29 a race, worse in every seed, though the first five lapped 1.9 / 1.3 s quicker; rank pace no gain. BOTH OFF. The edge rules were not the cause (6 crashes looked at, none past the edge); the cause of the extra crashes is not known. Told him; his choice whether a rival all alone may do it.**
-**AI WORK ON HOLD (owner 12-30) until its tools are done, in his order: (1) the race code measured and made quicker, which also makes it clearer; (2) chicane-only test (a few cars, set gaps, only those seconds; full races as the last check); (3) crash replays (what each car did just before); (4) a settings search overnight. GitHub machines for races: not chosen. On hold with it: tyre choice (?aityrewarm), chicanes, the rest of the gap to his laps. STARTED 12-30 with (1) (owner: "you can start working on the race code, yes"; worker n62-racespeed, results must stay identical). Owner 12-30: messy code that is heavy and does not help the driving may be improved too = a second step, its own list, each raced before and after.**
-**RIVALS OVER THE LIMIT: FALSE ALARM (12-30). The tyre worker's list came from Story races run without the link's switches (?statlimits, ?ownlimits off), so its Story lap numbers do not count either: rerun with LINK=normal. Every event with rivals dealt with the normal link's switches, 3 seasons at 2 reps: 3474 rivals, 0 over a limit; 16 in the two folk races are UNDER the class's least kW/t (small estates, slower than allowed; harmless).**
-**CRASHES, RULE FOR ALL AI WORK (owner 12-30): every race stays unique with a chance of crashes. The number now is acceptable, some fewer is fine, far fewer is NOT (unrealistic). Every AI report shows crashes, overtakes and how much races differ from seed to seed, before and after. Daft crashes may go, but some ROOKIES still make errors like that; EXPERTS make mistakes too, rarer. The owner's feel driving beside them decides, numbers only screen.**
-**NO NEW CAR PICKER (owner 12-30: "we already have a car selection tool", the garage's CLASS / TYPE / CAR; "I don't think we need to build anything new there"). Tapping cars outside the home stays. At most, with his yes: that same picker in the two long lists, CHANGE CAR (menu/pickcar.ts) and SELL (storyflogger.ts).**
-**CASTLE CARS AND TRACKS (owner 12-30): parked cars must never stand where a track is or may end up (near is fine), and they are real cars, solid, not pictures.**
-**OWNER ANSWERS 12-30 23:05: (1) a stock car hit hard sideways off a barrier rolling about 1 in 4 is FINE, it depends on speed: closed. (2) Closing the game on the results must not dodge fines and rep: YES, build (n67 ?resultskept: the same results wait for you). (3) CHANGE CAR before a race: no list over the screen, left and right buttons that step through your cars in place, unfit ones greyed and crossed, not selectable (n66 ?carflick, pictures to him first). BUTTONS ONLY, never swipe (owner: "to keep in our menu style"). SELL stays a list, each button with the car's picture next to its price (n66 ?sellpics, pictures first).**
-**NIGHT PLAN 12-30 (owner going to sleep: "stop if you're unsure and ask me questions in the morning. I only work on things that are clear"): A finish n61 flight (on the link only if smoother in every flight), n63 castle cars with it, n64 tools, n66 ?carflick + ?sellpics to PICTURES, n67 ?resultskept built and checked. B then the tidy-up: finished worktrees and old tests, this file condensed, code map, Notion; anything doubtful goes on a list for him. C only if A and B are done: old CLEAR fixes with no look or feel choice (gap frames at Knobhill / Sillystone, slow menu buttons, blank garage canvas on return 9b, castle opening's first seconds, stale simhash baselines, the five failing tyre checks), then the AI chicane test, crash replays, settings search as MEASUREMENTS ONLY. NOT without him: new cars, tracks, championships, balance, AI changes on a link, anything needing a picture, itch.**
-**TIDY NOTE: many old tools hold a laptop path (git grep "Users.Admin"): make them relative or drop them. n64 tools done and merged (exact crash replay 7 of 7, section tests 38 to 50 times faster than races).**
-**TIDY, FIRST LOOK 12-30 23:20 (read only, lists in Desktop/G/_wtlist.txt, _wtstate.txt, _wtignored.txt): 113 worktrees; 35 are merged with nothing unsaved = clear to go (about 20 GB, branches stay); 17 of those have node_modules as a LINK to the shared folder: take the link away first (cmd rmdir), never delete through it. Not merged, or with unsaved files = look one by one; "original", rac3r-ref, rac3r-venue, rac3r-wt2, wh2, pitsall and the locked ones = ask him.**
-**CLEAN-UP RULE (owner 12-30 23:25): after every session, at least once a day, laptop AND gaming PC: one true copy and a working copy on each, plus only what a running job uses; a merged and checked branch loses its worktree the same day; workers reuse worktrees. In this tidy: the PC too.**
-**CONDENSING RULE (owner 12-30 23:30): in this file, the rules and the notes NO INFORMATION MAY BE LOST: shorter wording only, still there, discernible and human readable. Keep a dated full copy first, then check old against new entry by entry; doubtful = leave it.**
-**GAMING PC DISK 12-30: 8 GB free of 931; ours is only about 16 GB (game copies 12, old test browser folders 3.3 = clear to go, except any in use). The rest is his own: games about 545 GB, videos 167 GB; F: has 182 GB free. NOT ours to touch: tell him in the morning, ask if he wants the videos moved to F:.**
-**MORNING LIST FOR THE OWNER (12-31):
-  1. PICTURES to show: car buttons on the race card (?carflick, worker/n66-carflick 6aa005a2a) and car pictures in SELL (?sellpics): Desktop/G/_n59pics/n66b. His yes, then merge and link.
-  2. QUESTION: closing the game in the MIDDLE of a race today costs only the entry fee: damage, fines, repairs and lost rep are all escaped. Close that too, and how (repairs and fines so far charged when he comes back, no result)?
-  3. GAMING PC DISK: 8 GB free of 931, his games 545 GB and videos 167 GB; F: has 182 GB free. Move the videos?
-  4. Working copies and files I am unsure about (from the tidy).**
-**PAUSE AND TIDY-UP (owner 12-30 21:00), when the running work (n60 link, n61 flight, n63 castle cars, n64/n65 AI tools and care fix) is done: no new work until it is finished. Old tests, notes and files not needed go, what is needed stays but condensed (this file too), Notion brought up to date, done together with the ROUNDUP PASS below. UNSURE = ASK HIM. Laptop disk is 99 % full: list by size first.**
-**STATE 12-30 late: NORMAL LINK SERVES 2399b673d (+ &homestreets=1), step back 4dd2882ce. Earlier: 4dd2882ce (+ &raceadvice=1, n62 race step), step back 803739df2. Before: 803739df2 with &homegarage=1 (garages, castle parking, mansion ring, EVENTS quick, doubled car fixed); step back d10fdb8ef. AI LINK unchanged d10fdb8ef. main = 803739df2. NEXT for the normal link: n62 race step (merged), ?raceadvice (n59 628218582, his yes awaited), n60 streets (grass terrace pictures first), n63 real cars on the castle track, n61 flight once it beats today's. HE TESTS: EVENTS speed, his cars at the semi, garage tap to tyres, castle parking, mansion ring.**
-**FLY-IN STILL JERKY, FIELDS LOW QUALITY ON HIS LINK (owner 12-30 evening): that link has the old flight. ?flyworld (worker n61) must show, by numbers and side by side pictures at phone size, no holds in any phase (joining too) and fields as good as the levels, before it goes on. Flights go into the phone report.**
-**AI SECOND LIST, ANSWERS (n64): the 0.70 braking number is innocent (0.47 % of thinks, crashes do not follow). FOUND: first corners' care (?opencare, AI link only) never ends where corner 3's exit is past half a lap (openCare.ts careNow wraps): on 38 of 91 lap tracks. Fix built (worker/n65-careend e72327cca), measured on Croughed Club (dry and wet, SEMI-PRO and VETERAN, 10 paired seeds): lap times the same, 9 to 16 s MORE off the road a race in all four, so NOT merged; the care stays all race there. Later idea, ask him: light care in the pack all race on every track. Tools: section test (true to full races on time; 3.5 times faster, more to come), crash replay (4 of 7 exact, being finished).**
-**TERRACE + SEMI ROAD (?homestreets, n60 1a5c14336): pictures sent 12-30 evening, his yes awaited; then verify, simhash, worldhash and the link.**
-**DOUBLED CAR AT HOME (owner 12-30, his Fjord Kar at the semi): fixed in roamBalance.ts: a visiting car that could not leave woke one of HIS parked cars as traffic, and the next line-up stood a new one in its bay. tools/scratch/_fmtwin.mjs replays it.**
-**EVENTS SLOW TO OPEN (owner 12-30): his phone 5.8 s; cause: the race versions table searched afresh thousands of times for every car's own limits; made once now (rosterrow.ts, raceversions.ts).**
-**CAR IN PLACE (n66, ?carflick) and CAR PICTURES IN SELL (?sellpics), owner 12-30: built on worker/n66-carflick, both off by default; pictures to the owner before any link.**
-**PRE-RACE ADVICE (?raceadvice): pictures sent 12-30 13:30, waits for his yes on words and colours; the buttons kept in view and four parts on two rows being done. Owner 12-30: looked okay, layout a bit strange, NO weather pictures there, just text: being laid out as the card's own rows, pictures again. GARAGES, MANSION RING, CASTLE PARKING: "Awesome, let me know" = on the normal link when their checks pass. FLY: let him know when ready.**
-**JERKY PEMBREEZY RX (owner 12-30 11:25, normal link, Story): a slow frame exactly once a second in parts of the race, 25 a minute over 34 ms. CAUSE: any churned mud cell drying (puddles.ts dryMud, once a second in a warm dry spell) made every rival throw its speed plan away and read the whole lap again (21 ms on the phone). FIXED: the read costs a fifth, and a plan is kept when nothing on its own line changed (ai/line.ts isGroundSame; same race result to the digit). OWNER 12:25: still some jerks: 25 to 8.5 slow frames a minute on his phone; the rest was each rival reading the ground again for its own tyre when mud ON the line changed (ai/line.ts tyreGrips): now one reading for all, 20.6 to 4.9 ms a change at Pembreezy RX, 45 to 4.3 at full Sillystone, plans the same. OWNER TO TEST again.**
-**FIRST CORNERS + COLD TYRES (?opencare, ?coldplan) ON THE AI LINK, OWNER 12-30 12:05: "I believe it was better. AI behaved well, they were quick. There was less crashes, especially on first corners." (his races there were tests with crashes of his own: not a sample). Kept as they are. MEASURED on his own Croughed pack (powerful older cars, VETERAN / EXPERT, 5 C, 10 paired seeds): cars off in the first 25 s 11.6 without, 11.8 with (no change), touches 153 to 116; the clear gain was on a calmer mixed-rank field. Offs there: 40 % pushed, 17 % understeer in, 9 % late brake, 1 of 116 power. LATER: that pack's pushes; single-seaters on cold tyres at the Redbull Ring (same two corners every lap, 78 to 141 offs a race). NEXT: Story gets the AI set once the tyre choice is in and he has seen how much quicker Story rivals get.**
-**TYRE MENU WITH THE BARS: YES (owner 12-30 10:35 "it looks good"): ?tyresimple on the next normal link. TYRE WARMER in Test mode must let him pick the temperature as in Story: OFF / COOL 30 / WARM 60 / HOT 90 in the race setup (menu/warmerrow.ts); rivals at the heat that suits their tyres.**
-**THE FLY (owner 12-30 10:25, on the 09:09 link; worker n61, ?flyworld): "still jerky"; the menu race and the home must be ONE world (same time and weather); the fields must not fade or change mid flight: a hotter or colder land builds up gradually ahead, field by field, like the highway. Phone record of 3 flights: 60 fps, 51 and 56 ms frames at the hand-over and the landing.**
-**HOME STREETS (owner 12-30 10:10; worker n60, ?homestreets; mansion ring with n58): terrace: more green in front, cars and tyres off the road, road clear; semi: visitors come in and go out, or park, reverse out and leave, never lost or looping; a NEW car each visit, never the same one back; mansion fountain ring wide enough for a limo; every home checked for room for your cars AND traffic. Pictures first.**
-  - BUILT (n60, ?homestreets, off by default): terrace front gardens 6.5 m deeper with both car rows and the stacks off the street; semi way in (exit road with an out-of-view turning circle, pavements, lamps), visitors in, one lap, out (parking and reversing out NOT in: the shared parking machine leaves a bay across the island or grass, see the report), new car each visit at every home with traffic (ai/roamFresh.ts, roamVisit.ts); tools/homeclear.mjs fills every home and drives its longest vehicles. Pictures and numbers in the report; NOT on a link before his yes.
-**PRE-RACE ADVICE (owner 12-30 10:00, worker n59, ?raceadvice): the tyre line in red and very short, plus OVER LIMIT (every part, how much) and CAN UPGRADE (every part with room); advice only, all races; pictures to him before a link.**
-  Built on worker/n59-advice (menu/raceadvice.ts, tools/raceadvicecheck.mjs, tools/scratch/_n59pics.mjs), off by default; pictures to the owner before any link; a tap on a line opening TYRES / UPGRADES is only suggested.
-**CASTLE LISTS CUSTOM TRACK beside its cars and tyres (owner 12-30 09:50): done in the HOMES list, its page and the home cards; look at it at 440 px, then the next normal link. The plan for garages, parking and the race from the hub: "Yeah, sounds good".**
-**HOME SOUND LEVELS SET 12-30 (beds were 14 to 38 dB under the engine, now 9 to 14; one-shots level with it): next normal link, he judges by ear.**
-**HOME SOUNDS TOO QUIET (owner 12-30 09:25): set every home ambient sound against the engine of your own car idling at the home, so all of them AND the engine can be heard. Measuring with tools/scratch/_homebalance.mjs (fmn107), then levels in tools/lib/homesoundhomes.mjs / homes.json.**
-**JERKS ON BIG TRACKS (owner 12-30 09:15; worker n57, branch worker/n57-jerk): the return-to-game fix is in, two other causes remain in his phone reports: rivals thinking in one step (Sillystone full 39 frames over 50 ms in 15.7 min, Nordschlep 27 in 3 min) and a picture read mid-drive (highway 78, 139, 264 ms). Fix must leave the driving identical. Check again on his next reports from the 09:09 normal link.**
-**OWNER LAPS 12-30 (LAP RECORDER, all PRE-SPUN tyres): Oulton Pork International, Porch 911 992: 76.19, then 72.93 (16 C); Snotterton, Civvic FK8: 97.16 (28 C); Snotterton-100 in a 20-car race, Ordi RS4, semi-slicks: 35.28 (8 C). Compare an EXPERT alone in the same car, levels, tyre and temperature (n54, after the opening work).**
-**OWNER 12-30: TYRE MENU: the simple one with the nine bars back (built, picture to him before a link). TEST SETUP: number of AI straight under SOLO / VS AI (built, next normal link).**
-**NIGHT 12-30: (a) ?linkedbends + ?gaptest (n54, merged, off): fewer crashes and quicker laps on Croughed and Oulton (28 seeds) but NOT on fresh circuits (Thruston +16 crashes, Snotterton +1.2 s a lap, 10 seeds): not on the AI link; each half apart and the cause being measured. (b) ?owncards (n53, merged, off): pictures _n51sheet/cards.png to show him. (c) ?flylook (worker/n51-flyjerk 5d1e2519e, not merged): pictures _n51sheet/looks6.png to show him.**
-
-9. Highway jerk, owner 12-29 22:10 ("seemed jerky earlier, I thought we fixed that"): his three drives tonight hold 59.7 to 59.9 fps, but the 20:02 one (night, DAMP road, wetness 0.57 to 0.49) has 9 frames of 35 to 121 ms, each one single ground tile painted (28 to 111 ms); the 20:11 (day, dry) and 21:04 (night, wetness 0.25) drives have none of those, only a 40 ms hitch about every 15 s . Yesterday's fix IS on his link (evenpace, wheelcache, halflight). A separate cause (slow ground tiles on a damp road at night). Owner 12-29 22:30: "Do we need to fix it another way?": started (n55-hwjerk). MISSED: yesterday's fix was only driven dry; wet at night was never checked. Data: Desktop/G/_n55/hw1229.jsonl. HIS RULE: research; build if straightforward; if it affects anything else, ask him first and WAIT. CAUSE 23:45: not the damp. The phone was away 18:30 to 20:02; on return the wiped ground textures are dropped and each is painted again at first use in the drive (28 to 111 ms); the idle warm-up ran only at boot. Fix: run the warm-up again after a return (menu, loading, pause). Contained: being built. DONE 12-30 03:20 (game/comeback.ts warmAgain, loading stage textures): 114 ms to 13 ms on the PC; no slower than before
-9b. FOUND 12-30, OLDER THAN TONIGHT (comebackcheck --part menus, about 1 run in 3, live version too): after leaving and coming back the Story garage canvas can read blank at the moment of the return, and once a fields strip in the fly did. To find out: is it drawn again on the next frame, or does the player see it. The step "the fields came" fails on the CPU raster (never reached there)
-10. SHORT LINK, owner 12-29 ("the link is huge ... commit some of this over to the main game"): what he has played and accepted becomes the game's standard: BUILT (src/core/standard.ts, 155 or so switches; same 176 settings as the long address, compared), checks running; the link is then ?report=1 plus what is new
-
-**NIGHT 12-29/30 (owner asleep; wants BOTH links in the morning):** normal = short address (newfull20: ?report=1&flyhand=1&ownlimits=1&classfit=1) + &homesounds=1 (approved "put them in"), full checks first; ?homepass merged, OFF till his yes to the flat's moved view (picture sent) and the semi's parked neighbour is proven. AI = after the 30-seed races (off / line / gap / both). Fields look: last polish, pictures for the morning. QUESTIONS WAITING: castle gravel; simple tyre menu; flat view; Corolla GR to 1.5-1.6 L Sport; highway fix if it has side effects.
-
-**GARAGES + CASTLE 250 (n58, ?homegarage, off; branch worker/n58-garages): stages 1 and 2 built, pictures to the foreman first, not on a link. Garage at the detached, mansion, castle with a tap to the tyre rack, outside yards gone, one-time YOUR GARAGE card (story/guides.ts, data-driven), castle 250 cars (gravel then field), mansion ring wider. Stage 3 (race from the hub) is not in it. MEASURED (PC, software render, 3 rounds): castle hub frame 15.8 ms with 1 car, 27.3 / 30.7 / 45.3 ms with 100 / 120 / 250 different cars (about 0.12 ms a car; the hub redraws every parked car every frame): 250 is 1.7 x the mansion-sized 100; PROPOSAL before anything big: draw the standing cars into the ground picture and redraw only the car at home. Switch off: worldhash SAME (5028b368), simhash SAME (0c74fb68), a pixel compare of detached, mansion and castle within the run-to-run noise.**
-
-**Done, waiting for the next normal link**
-- Flat: garage view moved right, the tyre rack in view (picture still to look at)
-- Limit cards: nothing said of the rivals (red mark and RIVALS row gone; picture still to look at)
-- Fly-in jerk fix (add &flyhand=1)
-
-**Queued, in this order**
-1. Passing cars at the homes on the link (?homepass is built; phone cost first); a police car now and then at the first three homes, lights and siren (owner 12-29: "annoying but funny")
-2. The limo: picture first; circles the mansion roundabout, barely heard; later leads weddings on the highway
-3. (done with the tyre menu: garage floor tyre rack from the detached house up)
-4. Plan only: copy a Story event into Test mode
-5. Five failing tyre checks (burnout and drift times)
-6. Notion pages brought up to date
-- Longer list: QUEUED NEW FEATURES and sections 3 and 4 below
-
-**Waiting for the owner**
-- The flat garage view: as pictured, or zoomed on your cars and widening as you buy more
-- Look: tyre rack zoom at the flat; does any pop-up still sound during loading
-- Older open questions: section 5 and the HANDOVER block
-
-- 12-29 CAR LIMITS (?ownlimits=1, needs ?statlimits ?onecard; worker/n46-balance): each car has its own four limits in an event, the levels that bring it to the middle car's figure (story/ownlimits.ts, carLimitOf in story/events.ts); the same for you and a rival in that car (AiFront.own); a season entered before keeps the event's one limit (eventsave own). Checks: tools/statlimitscheck.mjs, tools/carlimitscheck.mjs (OWNLIMITS=1 cases); tools: tools/scratch/n46-gap.mjs, n46-lists.mjs, n46-fields.mjs, n46-solo.mjs. Waits for the owner's yes on the pictures. Test mode: EVEN PACE button under the limit rows (game/testlimits.ts evenCapsOf). Owner 12-29 accepts the gaps (BIG BADGE BRAWL 2.9 %, CHEAP HATCH CUP 4.4 % by the figure), no more tuning. FOR LATER (dropped, not run): real races for the finishing gap, solo laps for the other 3 events, estate-4x4 figure 5 % too quick (solo laps), classes that do not suit (n46-lists.mjs), pocket-rocket-cup gap 5.7 > 6.0 % with own limits.
-- 12-29 RACKS BY CARS (?racksbycars=1, worker/n47-homeracks): the flat's and semi's tyre stacks stand beside the first bays, cage gone; pictures to the owner before it goes in; off = as before.
-- 12-29 SIMPLE TYRE SCREEN (?tyresimple=1, needs ?tyrescreens; worker n48-tyremenu): ON YOUR CAR first, tap a set to compare it (blue better, red worse), FILTER, MORE INFO, FIT THESE, the tyre warmer in the rack (and so before a race), the garage floor in the middle from the detached house up. Pictures in G\_n48pics to the owner BEFORE it goes in. Check: node tools/tysimplecheck.mjs on the PC. Off = the screen as it was.
-- 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
-- 12-28 RANK LOOKS (?ranklooks=1, needs ?rivallooks; worker/n31-ranklooks): the three looks become the six ranks of story/ranks.ts at every track, event, street race and track day. STICKERS tell the rank (0,1,2,3,4,5 spots, bigger brands); paint is varied at every rank. Pictures in G\n31-pics (s4, g10) to the owner BEFORE it goes in. Off = the same liveries (digest equal to the base).
-- 12-27 LAP RECORDER (?laprec=1 with ?report=1; worker/n30-laprec): TEST MODE > LAP RECORDER, five tracks, 60 Hz tapes of clean laps kept on the device, SEND REPORT on the pause menu posts one lap a post (kind "lap"); read with tools/laprecread.mjs; a dev tool, never part of the game. Send after each track: the device keeps about 1.5 M characters of laps.
-- 12-27 CLEAR LESSONS (?clearlessons=1, needs ?lessonpath ?advlessons2 ?cleartests; worker/n30-clearlessons): the four advanced lessons as a training course: an out-of-area rule shared by all four, lesson 1 a second weave set, 2 one coned lane into a box with a turn arrow and one turn a go, 3 a painted ring limit, 4 one lap of the south-east block with calls before each left and bent arrows.
-- 12-27 LESSON PATH (?lessonpath=1, needs ?advlessons2) and ?praise=1: lesson 1 a cone path with 35 mph at the line and a cluster to dodge, one instruction at a time in lessons 2 to 4, COUNTER STEER said in all four; praise while driving in the tests (worker/n27-lessonpath). fixes.ts history moved to docs/fixes-history.md, readers to core/atload.ts.
-- 12-27 TESTS CLEAR (?cleartests=1): while a Test Centre test or lesson runs, the other tests' loose cones and painted marks are away and joker arrows point the way at plain-less turns (missions/cleartests.ts, world/testmarks.ts); checks tools/cleartestscheck.mjs; pictures _n56-pics.
-
-## CLEAR CARDS (?clearcards=1|2, ?clearpace=1; n27-clear): built for the series card, between rounds, final
-card and results costs behind the switch; waits for the owner to pick from the before / after pictures
-(_n38-pics) before the events and group lists and the highway and street cards are built.
-
-## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
-
-- [ ] BIG LINK 12-26 NIGHT, FIRST: SOUND ON A SILENT IPHONE (ring switch off, first tap, back from the lock screen)
-- [ ] BIG LINK: ARDS with the quicker cars on race tyres (0:47.2, 1:06.7, 1:14.4), goal card at start / restart / retry, RESET shows only the instructor and the sheet, traffic in step
-- [ ] BIG LINK: ADVANCED DRIVING again: quicker cars, half-got-it advice, the relaxed funny voice, 2-3 wordings per cue; say which line sounds odd
-- [ ] BIG LINK: a CHAMPIONSHIP to its trophy card: calm, centred, confetti by place, the buttons back in the next race
-- [ ] BIG LINK: TYRES rebalanced, what the fitted tyre and engine class lines say, the DEALERS
-- [ ] BIG LINK: FORECAST against the sky: never DRY while it snows or rains
-- [ ] DAMAGED CAR LOOKS DAMAGED (testlist damagelook, &damagelook=1; built 12-26, pictures to the owner first): home, garage, paint and sticker views, between rounds; REPAIR glows when you are short, flickers and says £x SHORT; EVENTS stay open while another whole car suits them, the card offers it
-- [ ] HOMES FROM OUTSIDE (testlist homeshow, Story link + &homeshow=flat, terrace, semi, detached, mansion or carstle): each home's plot from above, shown in place of the caravan park; buying and moving home are not built (docs/specs/home-scenes.md; scenes in src/world/levels/homes, check: node tools/homecheck.mjs)
-- [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
-- [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
-- [ ] CARAVAN CONVOY (highway run): caravans in the traffic
-- [ ] TYRE RACK, SHOP, HOME TAPS (testlist tyrescreens): the new screen, DIRT beside MUD, tap the tyres or a car at home (short white flicker)
-- [ ] FLY-IN OVER FIELDS (testlist flyfields): STORY and MAIN MENU; is the LENGTH right (about 9 to 11 s)
-- [ ] EVEN PACE (testlist evenpace, &evenpace=1): the highway at night in rain moves evenly; report rows carry paceMode
-- [ ] FLY JOIN SHADE (testlist flyjoin, &flyjoin=1 with the flysharp switches): no change of ground shade where the strips take over on the way to the home; weather moves earlier
-- [ ] SHARPER FLY-IN (testlist flysharp, &flysharp=1 with the flyfields switches): ground fine in the climb's and landing's near moments, even motion, same length
-- [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
-- [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
-- [ ] MORE EVENTS (testlist moreevents, &moreevents=1): STOCK CARS, 24 new events, bigger grids, a model twice in other colours
-- [ ] NEW RIBBONS AND THE UNLOCK CARD (testlist newevents, &newevents=1, =2 for the sash): the blue rosette on events never opened, "N NEW" on types and EVENTS, the card back home with confetti (events, licence, home, step); pictures from the worker n28-newevents
-- [ ] EARLY EVENTS (testlist earlyevents, &earlyevents=1 with moreevents and repladder): twelve more grass track and stock car events (six at the start, six at rep 50, two for UPGRADED small hatches), five street races, a street win gives three quarters of the old rep; pictures and numbers in the worker report (n28-early)
-- DRIFT IN STORY (BACK END OUT, TURNING JAPANESE; not built, more than wiring): the qualifying (game/driftqual.ts) ends on its own sheet with no Story result, no ACCEPT and no place into the run ledger; the rivals are the Drift Pro series builds, not fair against a stock road car; its trophy has no drift cup (plain cup)
-- [ ] ON THE LINK 12-26: HARDER START (frontrunners), MORE CIRCUIT CHAMPIONSHIPS and TOO FAST FOR THIS ONE (morecircuits), ADVANCED LICENCE (advlicence), TYRE WAREHOUSE (tyrewarehouse), INTERMEDIATES AND NEW TYRES (tyrerange2), WEATHER THAT CHANGES MID-RACE (finerweather)
-- [ ] CHAMPIONSHIPS IN ONE RUN (testlist onerun, &onerun=1): between rounds tyres / upgrade / repair / bail out, over-spec question, final card (pictures to the owner first)
-- [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
-- [ ] TRAFFIC MAKES WAY (testlist moveover): a police chase on a motorway, a dual carriageway and the single-lane road; police after a weaving drunk
-- [ ] A TROPHY FOR THE PODIUM ONLY (testlist topthree, &topthree=1 with &trophyset=1; owner 12-27): 1st to 3rd lit and counted, 4th or lower dim and not counted, its best place still shown; only looks and counts read it
-- [ ] TROPHIES AT HOME (testlist trophyhome, &trophyhome=1 with &trophyset=1; built 12-26, pictures to the owner first): a NEW BEST is presented at ACCEPT of a series' last round, before the way home; ACCOLADES and SETTINGS rows in the hub's MORE; the cabinet as a TROPHY ROOM of your home (tap the house, or MORE > ACCOLADES; only the caravan can be reached until moving home exists, `&room=<id>` shows the others); no trophies on the lawn (owner 12-26)
-- [ ] POLICE TICKETS KEPT (testlist ticketlog, &ticketlog=1 with &trophyset=1&trophyhome=1&storycosts=1): the last 10 fines of the career, speed cameras and busts together, kept at ACCEPT; the count on the trophy room's wall, a tap (or the tickets' cell in ACCOLADES) lists them; a busted run shows no place and REP takes only what you had
-- [ ] REP BELOW ZERO (testlist repfloor, &repfloor=1 with storycosts and storyhub): a warning on each drop below 0 and at -9, CAREER OVER at -10, START AGAIN keeps the licences; pictures to the owner before it goes on a link
-- [ ] A TROPHY FOR EVERY EVENT (testlist trophyset): the cup per event (3rd worn, 2nd tidy, 1st shiny with a glint), small cup beside YOUR BEST, big one on the row and card header, the cabinet in ACCOLADES; street race trophies wait for a stored best place
-- [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups
-- [ ] GRID PLACES (testlist repgrid): the front at low rep, near the back by 400; street races nearer the front again at 400
-- [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
-- [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
-- [ ] STORY CHAMPIONSHIPS (testlist storyevents; opens with the ARDS licence): enter a series, race it round by round
-- [ ] MORE ROAD HILL CLIMBS (?moreclimbs, on the link 12-25): Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers
-- [ ] KIT CARS AND GROUP B (testlist rallyclubcars): Ibeefa, Cleo Maxi, 106 Maxi, Escourt kit cars; Delta S4, 205 T16, Metrow 6R4, Bee-Ex 4TC
-- [ ] HILL CLIMB AND DRIFT CARS (testlist climbdriftcars): 8 more Unlimited hill climb cars, 4 more Drift Pro cars
-- [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
-- [ ] WINNING EARLY on the highway needs a 150 m lead (testlist getawaylead)
-- [ ] LAGUNA SEKA (?lagunaseca, built 12-26, testlist lagunaseca): the Laguna Seca circuit at 1/2 scale, the Corkscrew from NED heights; not in any Story event yet
-- [ ] HAIRUNA PASS (?harunapass, built 12-26, testlist harunapass): Mount Haruna's road, 1.6 km downhill at full size with its linked hairpins, as a hill climb; not in any Story event yet
-- [ ] KNOBHILL THE HILL (?hilldrift, built 12-26, testlist hilldrift): a drift track on Knobhill Circuit's road and hills, judged section Duffus Dip, Leslie's, Scotsman; not in any Story event yet (owner picks)
-- [ ] FUDJI DRIFT REVERSE (?fudjidrift, built 12-26, testlist fudjidrift): a new venue, Fuji Speedway's circuit part-reversed (300R, Dunlop, Hairpin, 100R, past Coca-Cola), a hand-laid return road closes the lap; not in any Story event yet (owner picks)
-- [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart
-- [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)
-- [ ] An upgrade left on a car raises the SELL offer by less than it cost
-- [ ] A damaged car's repair bill comes off the SELL offer
-- [ ] Two cars of one model: the garage button, and the next race uses the one picked
-- [ ] The home says RAIN until the rain stops
-- [ ] RUN LENGTHS (built 12-25, testlist runlengths): street races mostly 3-6 km, highway runs grow longer more slowly
-- [ ] REFURB BATCH 3 (built 12-25, testlist refurbfix3): Zandvroom's banking on the last corner, dark petrol station roofs, knocked-off wings gone, 25 new tips
-- [ ] LAP LINES (built 12-25, testlist lapline): Test Track and Test Centre count the lap on the painted line
-- [ ] REFURB BATCH 2 (built 12-25, testlist refurbfix2): Killder's tyre walls, no tape or flags through bend boards on stages, ford sounds with a trailer, Flogger quicker
-- [ ] REFURB FIXES (built 12-24, testlist refurbfix): the gantry's lap, square hits, Stockholm's lamps and arrows, used tyres nearly worthless, F1 pit stop compulsory in rain too, dry lines last longer in a wet race
-- [ ] STABILITY AID (TCS on, built 12-24): MACAREN 720S GT3 or MERSHADY-AMG GT3 over 100 km/h: long bends without the engine cutting so much, quick lane changes still catchable
-- [ ] HITS (?hitpoint, built 12-24, owner's OK): rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from the side (it spins, you hardly turn).
-- [ ] GARAGE SLIP ROAD (?garageslip, built 12-24, owner's OK): dual carriageway garages only. Look passed from the photo; drive it on the phone.
-- [ ] THE OTHER SIDE OF THE ROAD (?bothways, built 12-24, owner's OK): on a motorway the traffic past the barrier overtakes, changes lane and has fast, drunk, hesitant and towing drivers; in Deaf Valley the cars coming at you stay on their side.
-- [ ] DRUNK DRIVERS: retest the stronger weaving (?drunk2, built 12-24 after he saw few weavers; on the link): 5 min on a motorway by day, 5 at night, DRIVING set to DRUNK DRIVERS; in the left lane they now cross the hard shoulder line. Then ask: strong enough?
-- [ ] TRAILERS ON HILLS: slower up, pushed on down, the brake holds it when stopped
-- [ ] SLIPSTREAM: works close behind a lorry, bus or van as it does behind a car
-- [ ] ROLLING: back on its wheels, the car no longer flips again with nothing touching it
-- [ ] HUD boxes, start lights and the one finish time (testlist hudtext)
-
-Only what still needs looking at: what is on the phone now, what is being built, what is open.
-Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
-verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
-
-- PASSED 12-22 (owner, phone): ?trackdressing and ?stagesigns (sponsor boards pass, old boards gone) - testlist entries removed 12-23; ?saltsplit and ?fluidcool - testlist entries removed 12-23; the switches still to be made the default in a pass round (hashes move then).
-
-- 12-23 NIGHT: two background checks were KILLED FOR LOW MEMORY on the laptop (verify at the testlist trim; the full check fm73 at 798f91a9 = edgeless polish). Not restarted (rule). SERVED = 89fad5b4 (fully checked). 146e7005..798f91a9 (edgeless + testlist trim) merged but UNCHECKED - ask the owner before re-running.
-
-- TRAFFIC QUIRKS (merged, GM4): owner 12-23 - keep them on every road; the old dual/walled bumps are rare, leave them.
-
-- REGRESSION (owner 12-23 morning): bushes no longer drawn OVER the car, only under (served 89fad5b4). Worker GU bisecting 1a490cb4..HEAD (suspects: fillSurface bush patches, GF2 props/trees layers, edgeless band). The renderhash proofs had no car-inside-a-bush view.
-
-- TRAFFIC (owner 12-23): picked styles show no visible difference, even in Test (GM4 checking the style reaches the cars, counting on-screen buses/drifters, proposing a visible strength for the owner); traffic cars that lose control get snapped straight back into their lane IN VIEW - only off-screen or once at rest.
-
-- STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
-
-- OWNER APPROVED 12-24 (after the restart): (1) the 12-24 evening link at 6a8336d4 - its switches pass, to be made the default in a pass round; (2) the sponsor deal tables in the review doc (not the older spec). NOTION holds Sponsors, Deal types and Places to buy and sell cars. TABLE CHECK 12-24: all 105 names, ranks, rep windows match the game. Gaps: no number ranges in the doc; 36 of 67 makers have no car Flogger can sell; Story event rounds are set to ~3.5 min so the 8 min bonus only fits long highway runs; no oval event and drift events are only COMING; dealers (DODGY DAVE, HONEST RON, ARTHUR DALLY) have no deal type for "off their cars"; live deal limit reads both 3 and one per slot (6 slots); show deals pay drift only (12-21 agreed drifts, jumps, overtakes); GOOD YEAH, GULP, MARTEENY lost their classic car bonus. Still open: drunk driver strength, lorry/van/quick style shares. Itch NOT covered by this approval: ask.
-
-- DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
-
-## 12-26 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
-- ?OPENCARE and ?COLDPLAN (n54-openingcare, 12-30, both off): opening care to corner 3 (pace, room, gap test, touch reaction) and a plan that counts the tyres' temperature; four-way and the numbers in docs/specs/ai-tuning.md.
-- ?GAPTEST (n54, 12-29, off): a rival attacks only into a lane with no car in it, from the grid to corner 2's exit, with or without ?firstcorner's care (ai/firstcorner.ts laneFree); four-way comparison with ?linkedbends in docs/specs/ai-tuning.md.
-- ?LINKEDBENDS part 1 (n54-linkedbends, 12-29, off): SEMI-PRO and up run the quickest line through linked bends (ai/linkedLine.ts) and give the apex shift way by rank (cornerLine.ts); Croughed EXPERT 70.9 to 66.0 (owner 64.4). Part 2 (handbrake) waits for the foreman.
-- AI THINK SPIKES, CAUSE (worker/n57-jerk): each time the ground's grip step moves (WEATHER.epoch, or the cover field crossing a tenth: about once a second in snow, ice or rain) the next rival to think read the ground at every point of the lap (ai/line.ts regripPath; thousands of points, each a full groundAt with its height maths) and every rival then rebuilt its speed plan. Node, one regrip + plan: Sillystone 21.6 -> 4.5 ms, Nordschlep 103 -> 14.8, Oulton Fosters 8.8 -> 1.1. Fix, no switch, identical results: the ground read once per point (surface only, groundSurfaceOnly in world/wear.ts), shared by the grip, the patch plan and the braking grip, and the bare road's surface kept. Plans hash-identical, a field lap identical. Testlist: aiplanfast.
-- HIGHWAY JERK 12-29 22:10, CAUSE (worker/n55-hwjerk): the 8 single-tile hitches (28-111 ms) were the first drive after the phone came back (away 18:30-20:02): the browser wiped the pictures, the surface textures were painted again at first use inside a ground tile. Fix, no switch: game/comeback.ts warmAgain paints them again in idle time (menu, pause, loading screen: new stage 'textures'), blades first. PC x4 first 60 s after a return: slowest tile 114 ms before, 13 ms after. Testlist: backtex.
-- HOME SOUNDS BUILT (worker/n52-homesounds, ?homesounds=1, with ?homepass cars and police): the ambient sound of each home from the round 3 table (owner 12-29 approved, birds -3 dB, crickets -2, talk +4), cars and the police are the REAL cars through the game's engine and siren voices; to be phone-tested, then tuned in the game.
-
-- OWN CARDS (owner 12-29, worker/n53-newscards, ?owncards, pictures to the owner first): a new home and new sponsor offers each get their own card after the events card (menu/owncards.ts, story/owncards.ts; told once, kept in save.cards; tools/owncardscheck.mjs).
-- PASSING CARS, HOW OFTEN (owner 12-29): caravan high, flat as high, terraced lower, semi lower again (detached lowest of all; mansion and castle none). ?homepass has one car a lap for every home today (every 20 to 30 s): a number per home in homes/traffic.ts; phone cost measured before it goes on.
-- LIMIT CARDS (owner 12-29: "I don't think we should show rivals upgrade limits, because that's just confusing. You're just restricted personally on your car"): the RIVALS row and the red mark are gone with ?statlimits. Some cars may stay a little quicker: "advantages to be found, but subtle" (worker/n46-balance).
-- HOME SOUNDS, PLAN APPROVED (owner 12-29 "I like it for the sounds plan"; worker/n52-homesounds; EVERY SOUND TO HIM BEFORE IT GOES IN): caravan birds, wind, distant dog, muffled voices, passing cars "kind of loud", a RARE owl at night; flat distant traffic, a door, muffled voices; terraced and semi birds, dog, mower by day, voices quieter step by step; detached, mansion, castle NO voices or traffic: birds, breeze (detached), fountain, gravel (mansion), wind, crows (sound only), moat water, an owl EVERY night, now and then quiet spooky ghost sounds (castle). Crickets at night grow from home to home, most at detached, mansion, castle. "nothing ridiculous ever": you feel the place change with the quality of the house. Rain sounds like rain. LIMO: circles the mansion roundabout now and then and leaves; "you can barely hear it"; same car for the wedding convoys later; picture first. Not started.
-  HOME SOUNDS STAGE 1 DONE (worker/n52-homesounds): cut sounds and 14 demo mixes + walk + one-shot list made for his ear (not in the repo; tools/homesounds.mjs, plan docs/specs/home-sounds.md). WAITING: his listening, the choices (ghost candidate A/B/C, mp3 or WAV, duck on garage screens). Stage 2 (?homesounds) is NOT started until he says yes.
-  HOMEPASS FREQUENCY (owner 12-29: caravan and flat often, terraced less, semi less again, detached least, mansion and castle none): HomeTraffic got moving and visitGapS (ai/roamRest.ts: a car rests out of view between visits); numbers per home proposed from tools/scratch/_homepass.mjs, owner decides.
-- OWNER 12-29 15:30 (after 5 fly-ins on 7a5594bca): fly-in "still jerky" (worker/n51-flyjerk: the live game is woken in view, and the layer runs on the compositor ahead of the canvas); the fields "a bit of a different style to our game" (n51 lists what differs, pictures first). HOMES: subtle ambient sound per home in the hub, occasional dog bark etc (PLAN to him first); passing cars = ?homepass is BUILT, not on his link, phone cost not measured; private drives empty, but a LIMO may circle the mansion roundabout and leave (no limo exists; the wedding limo is planned under PROCESSIONS: one car for both). FLAT: garage view moved right so the tyre rack is in view and can be tapped.
-- 12-29 13:50 BOTH LINKS serve 7a5594bca (step back: normal 16f342b21 + newfull16, AI 9119c9f2e). Verify OK, an old save of his loads, 0 errors.
-- NEXT NORMAL LINK (query newfull17: + rankslider, testlimits, racksbycars): rep marks, unlock card timing and look (owner: "much better"), setup menu (DIFFICULTY, RIVALS, CLASS), trainer rows + ghost, castle out of the menu race, tyres beside the cars at the flat and semi (owner 12-29: "Yes" to the pictures). Then the AI link gets the same build.
-- 12-29 12:00 AI LINK serves foreman/ailink1229 (9119c9f2e: five new LAP RECORDER rows, ghost on, laps sent as the list opens; step back 16f342b21).
-- MAIN = 16f342b21 since 12-29 16:10. The picture shift on Safari and Whaanga came in with 7e5639560 (off-road objects judged from the line beside them, the stock car oval fix): proven before / after; the other tracks looked at differ by a few pixels.
-- OWNER 12-29: the castle must not be picked for the main menu race (fixed, isHomeLevel out of menuLevel); its gravel traps "look a bit unconnected and not how we do the rest of the game", give the level "another quick pass over" (worker n50-carstlepass): DONE on its branch, waiting for the owner to see the pictures. Each bend's trap is ONE outlined patch (carstlerunoff.ts trapsFor, the circuits' outlineZone): tucked under the painted edge line (the road draws and drives on top), up to 6.5 m deep mid-bend, eased to nothing at both ends, wear 0 so the blend leaves it solid; tyre stacks moved out to 12 m (carstledress.ts STACK_OUT_M) to stand just behind it; a kerb ends where a rail on its side begins. Gravel 1806/1126/2001 -> 2308/1458/2555 m2 on A/B/C.
-- LEMANS on the AI link, 20 upgraded estates: first corner chaos, 8 of 9 rolls off the armco at 0.02-0.72 g (given to n45).
-
-**12-29, owner, built, NOT on a link yet (pictures to the owner for a yes first):**
-- Rep mark: the rep an event opens at always stands bottom right on its button, gold while short, the
-  button's ink once reached, and stays after it is reached (menu/rowmark.ts).
-- Unlock card: card, confetti and sound wait for the loading screen on the way home (whenShown in
-  game/loading.ts); a career step's line is gold with a rule under it, apart from the events.
-- Test setup (?testlimits): the CLASS picker says MY CAR, MY CLASS or a class; the buttons AI: CLASS
-  CARS and AI: YOUR CAR go.
-- To suggest to the owner: what the difficulty buttons still do beside the RIVALS slider (change
-  nothing until agreed).
-- OWNER 12-29 11:30, ANSWERS: "show me all these things before they go in". (1) CLASS BALANCE GO: own
-  limits per car to one target speed; 1 s a lap best to worst "might be too great, but driver skill
-  should do the rest. If that's just vehicle performance, that's okay" = 1 s is the MOST, less is
-  better (worker n46-balance). (2) RACKS BY THE CARS, yes: "a little bit logical and still look like
-  your cars and tyres are chucked outside your house, with progressive improvements as the houses
-  improve"; from the DETACHED house up the tyre rack is not the zoomed in outside view but the Test
-  mode garage floor (menu/tyrefloor.ts). Order of homes: caravan, flat, terraced, semi, detached,
-  mansion, castle (n47-homeracks: flat and semi). (3) TYRE MENU plan "sounds about right": ON YOUR
-  CAR box first, tap to compare (green / red), FILTER button, one main button FIT, warmer in MY
-  RACK, the style of the garage and event cards (n48-tyremenu, pictures first).
-- OWNER 12-29 11:15 on the AI link: rivals quick, "still seems wild on the first corner". His race:
-  Oulton Fosters, 20 rivals, slider full, limits 10: about 18 road leavings and 7 spins at corner 1,
-  7 rolls in 51 s. Veterans and experts hardly back off (his rule) and it was only measured in stock
-  cars. Worker n45-firstcorner2 on it.
-- CLASS BALANCE worked out (_classgap.mjs): own limits per car to one speed: gap 11.8 % > 4.5 % of a
-  lap; still wide in second / third mortgage (12 %), sixteen-valve (13.5), nerd-run (8), hot hatch
-  (7.6): one car there is too slow even at the top of its class. Waits for his answer (about 1 s a lap?).
-- OWNER 12-29 ~11:00, three asks, PLAN FIRST, waiting for his yes on each: (1) CLASS BALANCE: rivals
-  in quicker models are "inordinately quicker"; "faster cars should be limited more on upgrades and
-  slower cars less ... there can still be advantages in owning slightly better cars, but it should be
-  subtle rather than huge"; Story, and check Test. MEASURED (tools/scratch/_classgap.mjs, 25 circuit
-  events, pace table): best to worst car 9.3 % of a lap as sold, 11.8 % at today's shared limits.
-  (2) TYRE WARMER goes in the pre-race TYRES > MY RACK screen too. (3) TYRE RACK: cars and tyres
-  stand apart at every home but caravan and terrace (flat 33-39 m, semi 38-46, detached 51-62,
-  mansion 89-99, castle 78-90; tools/scratch/_homegap.mjs): move the racks beside the cars, view only
-  a bit wider than the caravan's; and the tyre menus simpler, in the game's style, clear what is on
-  the car. Keep the flashes, the lifting spinning tyres, headlights and exhaust: "perfect".
-- NORMAL LINK SWAPPED 12-29 ~10:55 to 16f342b21 + tyrewarmer, flywarm (newfull16; step back
-  6324fbb90 + newfull15).
-- 12-29 10:45: ?flywarm merged (loads and frees at the join and landing spread over frames; proof = the
-  phone report before / after). ?tyrewarmer was NOT reachable with ?tyrescreens: it now has a TYRE
-  WARMER button and page in the garage. ?testlimits checked in 3 real races (limits 3 / 6 / 10: no
-  rival over, laps 69.7 / 64.6 / 61.3 s). Build 16f342b21: AI link updated; normal link swaps once the
-  owner stops playing (+ tyrewarmer, flywarm); GitHub checks running, then main.
-- OWNER 12-29: TYRE WARMER only sets the temperature, NO wear cost (asked and answered; COOL / WARM / HOT wear the same over 200 s). OWNER TO TEST: Dongington at night in the rain, the dots / dashes on the underpasses (the fix is on both links; he wants it in the main game).
-- 12-29 LIMITS and TYRE WARMER merged; the wood art only loads with ?carstle (its colours had joined every level's palette: the 18 picture checks); thumbnails for the grass ovals and homes. NEXT: links (testlimits on the AI link, tyrewarmer on the normal one), GitHub again.
-- OWNER 12-29 MORNING, ANSWERS: (1) Test mode LIMITS page: YES, in. (2) TYRE WARMER: YES, in, and KEEP the three buttons COOL / WARM / HOT ("people have different driving styles and tyres and being hot means faster wear and not everyone will want that"). (3) Cracked grassy patches on the Carstle road: leave. (4) ROLLING: "it should be possible to roll but maybe not easily like it was happening with ai before". (5) Sponsor income share 6 / 18 / 31 %: fine.
-- 12-29 08:30 NORMAL LINK updated in one go (6324fbb90; adds chaltalk, deals, packstyle, carstle; step back 3ec69d1ca): his save loads, sponsors and homes open, no errors. AI link server on the same sha. All checks on the merged tree passed (verify, simhash and worldhash SAME, carstlecheck, storysave). GitHub: 124d6cd6e pushed to foreman/round300, main only when all 20 are green. NEXT: Story fly-in jerk.
-- 12-29 08:40 CARSTLE merged (?carstle), full checks running. AI link now has rolling + first corners (43dbf96b0), a real race went through with no errors.
-- ASK THE OWNER: the Carstle tracks are plain tarmac, so they get the game's usual cracked patches, some with long grass (blend.ts INCLUDE / grassTuft); one sits on B by the inside kerb of a bend, about (19.5, -135), picture b-2-bend. Leave it (worn private track), or keep the road clean (same grip, no patches)? Race tarmac would add grip (0.94 > 1.06). Nothing changed.
-- Carstle, not checked: night look, phone, wet/snow of the run-off, B field races after its approaches were straightened, a lap with a touched post not counting.
-- 12-29 07:55 FIRST CORNERS merged (?firstcorner, needs careerramp): behaviour only. Mixed field, 6 seeds, off to on, Snotterton / Brands: big hits 1.7>0.7 / 0.5>0, put-backs 2.8>2.2 / 2.2>1.2, spins 2.7>1.5 / 0.8>1.3, touches 58>58 / 47>40; small and mixed, most inside the spread; experts touch a bit more at Snotterton. Not checked: whole races, rallycross with the final code, other classes. AI think cost +3 %. tools/startcheck.mjs and gridcheck.mjs throw in the page (g.launch / g.level missing): not known if they did before.
-- 12-29 HOT TYRES ON GRASS measured, NOT built: tyres go 20 C over their window at most 0.4 % of the time (dry, 25 and 35 C, 10 laps, 4 classes); one cooling start in 16 rows. The code for the rare case is already in driverCool.ts. Tell the owner; not checked: hotter days, longer races, 20-car packs.
-- BANK, owner 12-28 23:40: MORTGAGES led to the HOMES list with no mortgage on it ("doesn't offer me a mortgage if I can afford it") = its own page now (menu/mortgagelist.ts: deposit, owed, TAKE IT, a tap asks, a yes moves in); YOUR LIMIT showed the medium loan while SHORT lends 10 % more = now the most any term lends. Goes on the normal link after the page test.
-- FIRST CORNERS, the owner's Oulton race traced (n45, 12-29; docs/specs/ai-tuning.md FIRST CORNER ROUND 2): NOT FIXED, nothing in src changed. Reproduced headless (REAL, 20 estates at levels 10, RIVALS full): 19 road leavings, 6.5 spins, 4.7 big hits, 0.8 rolls a race, 92 % between corner 1's exit and corner 2's exit (a 413-degree corner), all dodging round cars. Not too fast alone (16 lone starts: 0), not planGrip, not cold tyres; stock cars of the same ranks leave half as often (9) and never roll; rolls are all wall-hit side kicks. Ten levers tried (attack plan, awareness x3, headway by speed, slide brake, earlier braking, pace 3 % and 10 %, no plan grip, no attacks): none beat the spread (+-10 of 100); only removing attacks does (113 to 76, care off). OWNER TO DECIDE: no attacks in the window (against 'experts squeeze'), or leave it, or a field/limits rule; and the wall roll chance. A gap test (an attack needs a free lane) tried on top, 12 seeds paired: leavings 16.9 to 13.7 (8 of 12 better) alone, 16.1 with the care, not clearly better, dropped (ai-tuning.md). Tools: aifieldcheck LIMITS= CARS= ROLLS=1 TRACE=1; openingsuite TRACELIST=1 TRACEROWS=n, PERSEED rows.
-- FIRST CORNERS (owner 12-28 23:30): "first corners tend to be a bit of a disaster. Anybody above like a rookie or an amateur should start to be a bit aware and cautious of first corners ... places can be won or lost there ... good AI to basically almost back off in the first corner a tiny bit from race pace and avoid incidents better there, and be ready to weave wider, break harder ... Just like real life." FOUND: the start phase (ai/driverLane.ts START_BLEND, 9 s) only gives more room alongside; the corner plan takes no notice of the pack or of cold tyres (0.87 grip, docs/specs/ai-tuning.md). Older owner words 11-21 stand: contact OK like real racing, not a pile-up every time; cars behind a crash weave round it. BUILT 12-29 behind ?firstcorner (worker/n41-firstcorner, ai/firstcorner.ts; needs ?careerramp): care in two values by rank (awareness rises to expert; backing off is a hump, most at SEMI-PRO), scaled by the pack, corner 1 full, half through corner 2 only after an accident seen, none after; behaviour only (the pace cut and a cold-tyre allowance were measured and taken out); MEASURED small (docs/specs/ai-tuning.md FIRST CORNER); hot tyres: +20 C over the window almost never happens (worker/n43-hottyres, measure only). Tool: OPENING=1 aifieldcheck, tools/openingsuite.mjs.
-- ROLLING MERGED (?rollsense, 847b0e232), for the AI link: seeded, off to on: Snotterton 3 races 32 rolls to 11, Oulton 3 races 39 to 8, Thruston 11 to 1; spins 39 to 46 and 26 to 35 (no clear trend; from touches at the first corner, not from the fix; Thruston 11 to 25 in one race); mean finish 1 to 2 s quicker, last car mixed. Buses and lorries as before. Goes on the AI link TOGETHER with first corners: one new address string. AI link query then ends &rollsense=1&firstcorner=1.
-- PACK STYLES MERGED on the foreman branch (?packstyle, b73bfc9a5): ramp by rep; DIRTY leans (room alongside 0.25 m to paint on paint, no hard hits or spins in 80 staged starts); player stand-in repair bill at DIRTY +3 about 239 pounds against 105 a race (12 races, very spread: not certain); NERVOUS, CLEAN, QUICK at the new steps not measured again as built. FIRST CORNERS (n41): behaviour only kept (touches 46.7 to 43.5 a race to corner 2, semi-pro spins and offs per car 0.30 to 0.19), pace cut and cold tyre allowance dropped (no gain); being traced, then the AI link; then HOT TYRES (n43-hottyres, ?hotgrass), measured first.
-- PACK STYLES round 4 (n38 aff6d8ba0): field runs now repeat to the digit across PC jobs (tools/lib/seedmath.mjs: node --import, seeds Math.random, fixes the clock): USE IT for every AI measurement. Foreman picks: NERVOUS and CLEAN 3x the mistakes step (about +50 to 80 % and -80 to -95 % mistakes at strength 3), QUICK 3x risk (brakes 7 m later at Brands, about half a rank step alone), DIRTY gets a lean value (room kept alongside), since its dials only gave more attacks and covers and no more rubbing. Staged pair test next. OWNER to hear before and after.
-- CARSTLE D, E, F built (n27-homes): rails by the moat, gravel outside the bends, painted edges, rock sound, lamps, grids clear (C start moved to its long straight), Test mode entry when owned. Left: deck ends square, trees off the apex, A and C pictures, frame time, 19 AI races, owner pictures; then merge with challenges and sponsors for the normal link. PACK STYLES do not hold it up.
-- ROLLING cause found (n39, 4a6038f83, ?rollsense): 29 of 39 rolls in three estate races are the estate-4x4 lifting in a plain corner at its own plan speed, no touch; its stance was too tall for its grip (tips at 1.12 g, grips 1.15 g), and SUSPENSION raised grip but not the tip point, so tuned cars rolled SOONER. With the fix: Oulton 16 to 3, Snotterton 12 to 2, Thruston 11 to 1; vans 3 s quicker. BUT spins up (4 to 13, 11 to 21, 11 to 25): being traced before the AI link. OWNER: a stock estate no longer rolls at 70 mph full lock (he said it might start to): right, or a little more tippy? NEXT after it: hot tyres on grass.
-- PACK STYLES: ramp by rep built (n38, 93aa55324) but NOT MERGED: over 4 seeds no style changes the racing clear of the noise (one NERVOUS step = 1.1x mistakes). Next: seeded runs, measure the act (mistakes, gaps, time alongside, braking point), a curve at 1x, 2x, 3x the step; the foreman picks, the owner sees before and after. LESSON: field measurements before 12-29 were not repeatable run to run (unseeded Math.random in tyre wear, debris, digging: likely cause, being proved), so small differences in earlier AI measurements are doubtful.
-- MORNING PICTURES gathered in Desktop/G/_morning (moat, limits, warmer, sponsor card and board, challenge names). MOAT accepted by the foreman; n27 goes on to D, E, F. WARMER finished (c0be5fb3), provided for all from a field dealt at 900; ask the owner: automatic heat (my pick), three buttons, or make COOL useful.
-- RANK STUDY DONE 12-29 (n40, tools/scratch/_rankstudy.mjs, one hatch, 12 drivers a rank, alone): lap follows the DEALT rank; clean laps Brands Indy REALISH rookie 45.9, amateur 43.7, semi-pro 42.2, pro 40.9, veteran 40.0, expert 39.6; Thruston REALISH 74.4, 70.9, 68.0, 65.1, 62.5, 61.5; REAL 71.0, 67.2, 63.9, 62.2, 60.8, 60.4. An EXPERT slower than a SEMI-PRO 0 to 1 %. The skill offset hardly moves the lap: LEAVE IT. Weak spot: pro / veteran / expert close together at REAL (35 % overlap pro-veteran at Brands). Brands: semi-pros leave the road a lot (REAL 4 of 12 no clean lap). LIMITS PAGE words done (05b2a235a), pictures _n40-testlimits, waits for the owner.
-- SIMHASH OFF-EQUALS-TODAY BROKEN since ecbfbcd1e (proved side by side 12-29): gen-forest-medium-mixed-1001 and stage-sahara-sandpants differ with all switches off (4 mm at 44 s, an AI car); EXPLAINED: bisected to e788cb878 (12-26, the phantom dodge fix: the AI line laid by the level's own ground), a wanted fix without a switch. New reference = 686fb11cb; HEAD against it checked in fmn30 (two stages, thruston, highway-ai); the whole set at the batch end.
-- TEST LIMITS built (worker/n40-testlimits e65733559, ?testlimits), words being shortened, pictures to the owner in the morning; rank label fix taken in. RANK SPREAD: 40 % of drivers come out a rank or more below the dealt one (traits.ts random offset): lap time study running, change nothing without the owner.
-- SPONSORS (?deals) MERGED 12-29 from worker/n33-deals 0402cf83d: offers, pay, loyalty, tyre / car / loan deals, 21 sponsored events (stickers x3 win, x2 podium), boards at the track. Income walk: a middling player who takes every offer gets 6 % of income from sponsors at 400-700 rep, 18 % at 700-1000, 31 % at 1000-1350; one who sticks to a few 0 to 2 %. TO ASK THE OWNER: 31 % late too much?; a NEW sponsor offers only its smallest deal until about rep 600; no real driven race to RESULTS with a deal yet (settlement tested by code). Pictures: LocalAppData Temp n33pics. CHALLENGES + names: all checks and pictures OK at ffdb15fb9.
-- TYRE WARMER BUILT (worker/n42-warmer, ?tyrewarmer), NOT merged: pictures to the owner in the morning. Measured: first corner 0.1 to 0.4 s quicker (Thruston, hatch); HOT 90 is best for road tyres and slicks, WARM 60 for wets, COOL for none = ask (owner had said cool suits road and wets); race slicks want over 90. Proposals to ask: shares semi-pro half, pro 0.8, veteran and expert all; provided for all from event rep 900; only circuit events count for the 30; no blankets drawn (new art).
-- RACER NAMES PARODIED, owner 12-29 "Can we make sure we've parodied the names yeah": 25 changed in drivernames.ts: five street names that were real people, and twenty race names only a letter off (list to the owner in the morning, any can go back; made-up names stay: "Made up names are fine"): Jodie Marsh > Jodie Mallow, Wendy Cope > Wendy Copper, Craig Pollard > Craig Bollard, Pete Cullen > Pete Colander, Fiona Maddox > Fiona Paddocks, Sergio Perezz > Sergio Pears, Mark Webba > Mark Webbed, Jochen Rint > Jochen Rinsed, Pierre Gasley > Pierre Gasleak, Ari Vatanna > Ari Vatanhat, Juha Kankunen > Juha Cancanen, Hannu Mickola > Hannu Pepsicola, Craig Brean > Craig Breezy, Stig Blomquist > Stig Bloomquilt, Mads Ostburg > Mads Toastburg, Gabriele Tarkini > Gabriele Tortini, Dale Earnheart > Dale Earnhardly, Jeff Gordan > Jeff Gorgon, Richard Petti > Rich Petticoat, Jimmy Johnston > Jimmy Johnsock, Tony Stuart > Tony Stewpot, Johan Kristofson > Johan Crispyson, Mattias Extrom > Mattias Extreme, Liam Dorran > Liam Doorman, Andreas Bakerud > Andreas Bakedbun. OWNER ASLEEP from about 01:00.
-- CHALLENGE NAMES, owner 12-29: "only ever be called like race names from our race AI name list, not Debbie from accounts" = drivernames.ts now (DRIVER_NAMES; the street STREET_NAMES), no name twice in a type; the old local names are gone. PC PACING, owner 12-29: "not trying to run too many things on the PC at once when it's heavy tests" = pc-run.sh gives two slots, the third to PRIO=1 checks only.
-- PACK STYLES, owner 12-29: "happy with style cards yes thanks" = look FINAL; "Our rep scales from 0 -1500+ So styles should ramp with them" = style kind and strength now ramp by the rep the field is dealt at (n38 building; table to the owner). Measuring races on the PC: owner "Yes" 12-29.
-- CHALLENGES APPROVED, owner 12-29 "Ok yup" to the pictures with the name on the list (GAZZA'S CHALLENGE): n36 merged (?chaltalk); goes on the normal link with the others in one go.
-- RACE REPORT (?racereport) SERVED on the AI link at 6246aa9e5 with racereport=1 added to its address (step back 24df08b83); a real race there posted (partial, 5 rivals). Read: node tools/racereport.mjs <log> [--all]. Open: rank label is worked back from the skill, so a dealt VETERAN can read AMATEUR (n40 worker). A test browser needs guide=0 and a tap on SKIP (canvas) before a race starts.
-- PACK STYLES (n38, 8676d5cfb): cards sent to the owner 12-29 00:30, 32 of 60 events styled; measuring races BLOCKED by the safety check, asked the owner. CHALLENGES: pictures sent, asked with <NAME>'S CHALLENGE on the list.
-- NIGHT 12-29: told the owner the order: race reports, rolling, first corners, hot tyres on grass (AI link); limits + tyre warmer up to pictures; castle, sponsors, pack styles (normal link); then full checks + GitHub, Notion, tyrecheck fails + fly-in jerk, PLANS only for later jobs. No new cars, tracks or big features. MORNING: pictures (challenges, styles, moat, limits, rack), short done / not done / to test list, AI link again if changed. Asked again: OLD/NEW AI button, detached pond. MOAT pictures 1 sent back (flat look, deck ends, kerb over water, marks on water).
-- HOT TYRES (owner 12-29 00:10: "AI might gently run off the track to cool their tires on grass or water and stuff? Is that possible?"): EXISTS since 11-03, ai/driverCool.ts: 20 C over the window, chance by skill 8 to 70 %, eases to 96 % for 5 s, never in a battle, uses water / grass / mud only INSIDE the usable width, so never leaves the road. Proposed: good ranks put two wheels on flat grass on a straight, alone, no wall near; measure first how often tyres get that hot; after n39-rolling (grass trips). OWNER 12-29: "Yes, please add it to the list" = APPROVED, build after rolling; "work in whatever order you see right".
-- FIRST CORNERS BY RANK, owner 12-29 00:00: better drivers "more aware and ready to break, but don't really back off as much"; semi-pros back off most; "experts know they can still squeeze through a gap here and there"; rookies "blind and dumb" to it. Two values: awareness rises with rank, backing off is most at semi-pro.
-- FIRST CORNERS REFINED, owner 12-28 23:50: "mostly for the first corner ... soften after the first corner ... full race pace by corner 3. Perhaps if there's no major accidents, they can go to full race pace after corner 1 ... only be a subtle difference and more of like a behavioural shift in the AI than a full pace change. Definitely a bit slower maybe though."
-- FIRST CORNERS: owner 12-28 23:45 "the first corner plan sounds about right, yeah" = GO (n41-firstcorner). TYRE WARMER: owner "needs to be soon ... some AI above amateur should have a chance of having a tire warmer ... higher ranked races should also have this ... pros ... ready to race" = being built (n42-warmer), rack picture first.
-- BANK, owner 12-28 23:40: MORTGAGES led to the HOMES list with no mortgage on it ("doesn't offer me a mortgage if I can afford it") = its own page now (menu/mortgagelist.ts: deposit, owed, TAKE IT, a tap asks, a yes moves in); YOUR LIMIT showed the medium loan while SHORT lends 10 % more = now the most any term lends. PASSED (page test both sizes, storysavecheck) and SERVED on the normal link at 3ec69d1ca (step back 24df08b83).
-- FIRST CORNERS (owner 12-28 23:30): "first corners tend to be a bit of a disaster. Anybody above like a rookie or an amateur should start to be a bit aware and cautious of first corners ... places can be won or lost there ... good AI to basically almost back off in the first corner a tiny bit from race pace and avoid incidents better there, and be ready to weave wider, break harder ... Just like real life." FOUND: the start phase (ai/driverLane.ts START_BLEND, 9 s) only gives more room alongside; the corner plan takes no notice of the pack or of cold tyres (0.87 grip, docs/specs/ai-tuning.md). Older owner words 11-21 stand: contact OK like real racing, not a pile-up every time; cars behind a crash weave round it. PLAN PUT TO THE OWNER 23:35, waits for the yes; after n39-rolling step 1.
-- NORMAL LINK now at 24df08b83 (12-28 23:20): same address and switches, plus the loan and mortgage pop-ups and MORTGAGES in the bank. Step back 8063a36a0.
-- OWNER 12-28 23:20 on rolling, more race reporting (slider stop, ranks, laps, rolls, spins) and Test mode limits: "they all sound like pretty good ideas" = GO. COPY AN EVENT into Test mode: "much later, because that seems like a big job". Workers n39-rolling and n40-testlimits. The first AI run was REAL with the slider full.
-- ROLLING (owner 12-28 23:10, after the first AI run: "a lot of the AI were rolling when they shouldn't be ... turning made them roll ... some awareness ... a little bit harder to roll ... still a bit of a control thing ... better suspension puts you lower"). FOUND: racing AI plans by tyre grip only, never physics/tip.ts tipPoint (tipSave acts only after the lift); SUSPENSION adds grip but never lowers cg (the car LOOKS lowered at 4), so upgrades make rolling likelier; estate-4x4 cg 0.66 tips at 1.12 g under mu 1.24. PLAN PUT TO THE OWNER, waits for the yes: AI plan capped under its tip point by skill, eases as the lean starts, cg down per SUSPENSION level (track at 7), about 10 % harder for all, V70 cg corrected; instead of ?lowstay.
-- ROLLSENSE BUILT (worker n39-rolling, branch worker/n39-rolling, switch ?rollsense, test list entry rollsense; NOT PASSED, waits for the phone). MEASURED OFF (Oulton Pork Frosters, Snotterton 100, Thruston, estate field, REAL, slider full, lowstay on, seed 1): 16 / 12 / 11 rolls per race, 14 / 8 / 10 of them cornering lifts on tarmac with nothing touching, ALL of them the estate-4x4 (cg 0.66, tip point 1.12 g, the plan and the pull both ~1.12 g); trips 0, kerbs 0. ON: 3 / 2 / 1 rolls, none by cornering. Parts: physics/rollstance.ts (the one stance the rollover reads: V70 R corrected to cg 0.55 m, track 1.56 m (EST, height 1.448 m published); road cars 10 % harder (cg under 1 m, never a trailer); SUSPENSION above stock lowers cg by grip^-1.25 and widens 2 cm a level from 7, set on the spec by levelspec.ts), ai/tipplan.ts (corner plan capped at 0.78-0.93 of the car's tip point by skill, shared per 0.05 step) and physics/tip.ts tipEase (the AI unwinds steering and lifts as the pull passes 0.70-0.95 of the tip point by skill). The plan cap and the ease do not bind for the estates once the stance is right; they act on tall cars (bus field: lifts 10 -> 5, rolls 1 -> 2, no faster). Tools: tools/scratch/n39-*.mjs.
-- RACE REPORT SAYS MORE (worker/n40-testlimits, ?racereport=1 with ?report=1, nothing on screen): the results post gets results.race: the RIVALS stop, difficulty, each driver (rank, skill, pace, cornerGain, car, levels, lap times, touches, spins, road leavings, rolls), every roll (who, place, lap fraction, x/y, speed, sideways g, cause corner / hit / loose), spins and leavings with place and time; a race left early posts partial: true. Reader: node tools/racereport.mjs <log>; proof: tools/scratch/_racereport.mjs (RAC3R_REPORT_LOG of its own).
-- TEST RACE LIMITS BUILT (worker/n40-testlimits, ?testlimits=1, Test link, NOT yet seen by the owner): under RIVALS with VS AI: CLASS stepper (MY CAR'S CLASS as today, or any class), four draggable bars ENGINE / BODY / SUSPENSION / DRIVETRAIN drawn as the Story card's own bars (menu/limitrow.ts over limitbars.ts), SAME AS MY CAR, NO LIMIT, STOCK (my addition: back to the default); rivals at stock until a bar is touched. Rivals built under the limits by game/testlimits.ts (aiLevelsFor seam, fieldblend buildParts at the career's last row: quickest near the limit, slowest about 0.7 of the way from stock), planGrip from their SUSPENSION. Pictures to the owner first; proof tools/scratch/_testlimitrace.mjs.
-- TEST MODE RACE SETUP WITH LIMITS (owner 12-28 23:15: "no way to set upgrade limits and races in test mode ... looks like the pre-race menu we have in story mode a bit, but you can control the sliders for the limits of the rest of the class ... Discuss and improve"). FOUND: Test rivals all race at stock today; game/aiupgrades.ts raceSpec/aiLevelsFor is the unused seam; Story look = menu/limitbars.ts. PLAN PUT TO THE OWNER, waits for the yes and a picture first.
-- AI LINK LIVE 23:00 (own server folder rac3r-ai, port 8086, at 24df08b83; Story off on it so Test mode is open). First run by the owner: Oulton Pork Frosters, REAL, 20 rivals, 3 laps, Volvoh 850: P15, 3:38.1 against 2:43.5 for the winner (Ordi RS4), 60 fps, track 4 to -1 C. PACK STYLES approved: one per event, not all, early NERVOUS, higher DIRTY/QUICK/CLEAN, "perhaps later events can have multiple"; on worker/n38-styles.
-- PACK STYLES (owner 12-28 22:40; plan put to the owner, BUILD AFTER THE YES): the "+1 DIRTY" on the card meant one driver; the owner wants it on the WHOLE PACK, on its own line or colour, with a strength (+1..+3), and styles NERVOUS (more mistakes), DIRTY (blocks and leans), CLEAN (fewer mistakes), QUICK (more throttle, fights the grip, brakes later and a little less hard unless needed): "subtle behavioural tunes", by event, "challenges should definitely have these applied". Reuse eventmix KIND_DIALS / rivalmix2 HEAT, no second system.
-- SPONSORED EVENTS: card and list of 21 (src/story/eventsponsors.ts on worker/n33-deals) shown 12-28 22:30, owner: "Yes happy". Pay, boards, loyalty, tyre/car/loan deals being built there. His Story is on REALISH (not Rich).
-- SLIDER IS A MIX, owner 12-28 22:15: "The slider should just put more experts and veterans when full and more rookies and amateurs when full [low]"; the hardness settings stay: "They act as big jumps and the slider as fine tuning effectively". Built (menu/rankrow.ts). WOOD SOUNDS: 1 and 3, 3 a touch louder (wood-3b to come). POP-UPS for loan and mortgage: "Pop ups look good yes", go on the normal link when he is not playing. Wood sound 3b: "good maybe even louder get 1 to match": 3c and 1c sent, "spot on now": FINAL.
-- NEW AI MERGED (worker/n37-laps, all off): ?cornerpace, ?pembank, ?rankslider. EXPERT alone, before to after, his best: Brands Indy 41.67 to 39.50 (38.10), Thruston 64.42 to 59.82 (58.97), Snotterton-100 39.04 to 37.86 (37.92), Croughed 84.11 to 80.96 (80.30), Sillystone National 55.87 to 53.44 (55.14). In a full field Brands looks to have more spins (18 to 31 in 12 races): not decided, he judges. Cuts dropped: slower. Goes on the AI LINK: own folder rac3r-ai on the gaming PC, port 8086, own address; the normal link is not touched.
-- MORTGAGE FAULT, owner 12-28 21:15 (his picture): BUY was shut until the FULL price was there, so the mortgage could not be reached. Fixed (8aee7f61a and after). His words: the first page "should say mortgage and be clear how it works - maybe a warning pop up / same with loans please"; a MORTGAGES button in the bank: "Yes". Built: menu/moneyterms.ts. Pictures to him, then on the SAME link when he is not playing.
-- WOOD SOUNDS 1, 2, 3 sent to him 12-28 21:20; ASKED: like all three? Off until he says yes. CARSTLE LEVEL: gap table done, building in order: fixes, ditch and water, wood, barriers and edges, line / lamps / grid, Test mode.
-- SIGNING BONUS, owner 12-28 ("Ace"): the money a sponsor gives you for signing is called SIGNING BONUS, never fee; you never pay to sign; shown on the offer page.
-- SPONSOR PAY merged (a8afa8381), ?deals, OFF the link. Next at worker/n33-deals: sponsored event card and list for his yes, small screen fixes, tyre / car / loan deals wired, loyalty, sponsored events. TO PUT TO HIM: at rep 700-1000 a middling player gets 41 % of income from sponsors, since flat pay is a share of a WIN even for 5th; three versions being measured.
-- CARSTLE AS A FULL LEVEL, owner 12-28: "The whole castle house needs to be a level really the same way our other levels are built". Gap table against our finished circuits first, then build with the shared parts, then the standard track steps; worker/n27-homes. Test mode: YES ("Yes"), once owned, the one locked-in track, raced against the AI; cabinet times stay Story only. The NORMAL link waits for it (he wants one link with castle, challenges and sponsors).
-- CARSTLE MOAT, owner 12-28: "fix the moat so it's one thing not seperate bits of water". "Make sure it's using our water too": the game's own water (fords, splashes), not flat paint. In a real ditch: "in a rut terrain wise too a very steep one". One closed ring, all four sides, under the gate bridge; worker/n27-homes. ASKED: the two ponds (Carstle, detached house) the same way.
-- WOOD SURFACE, owner 12-28: the drawbridges' wood should be "a hard material, non-degradable ... built similar to the rest of our system. So it's cohesive". Was a picture over tarmac; being made a real surface (worker/n27-homes). A low wooden rumble: YES ("Yes please"), 2-3 variants, he hears them before they go in.
-- CARSTLE 9b314b510 (worker/n27-homes, NOT merged): earlier faults fixed, EXPERT laps 1:02 / 0:48 / 0:50 in one hot hatch, best lap in the cabinet, pictures sent to him 12-28 21:20. Back for: chequered line across the road, FINISH board, the round map on THE SNAKE, a lap really driven that is kept.
-- AI SLIDER IN TEST MODE, owner 12-28 21:00: "a slider for AI difficulty in test mode ... on the new AI link ... appears when you turn AI on in the pre-race menu, just beneath the AI icon". Six stops, the ranks ROOKIE to EXPERT, dealt the career's way; ?rankslider, worker/n37-laps, on the AI link. ASKED: an OLD AI / NEW AI button beside it to compare.
-- ONLY TWO MORE LINKS, owner 12-28 evening: "don't give me loads of links, just 2. One when the other stuff is in, and one for the AI." NORMAL: once, when the castle, challenges (spread, talking) and sponsors (pay, trust, sponsored events) are ALL in. AI: its own, when ?cornerpace is ready. The server stays at 8063a36a0 for the normal link till then; pictures for approval still go to him. The AI link must not change what the normal link serves.
-- STICKERS KEPT, owner 12-28: "once you've got a sponsor, you can just put their sticker on your car indefinitely. Even if your deal's expired, you keep the sticker." With the 12-22 rule: a tenth of the pay after a finished deal; after a broken one none.
-- SPONSORS START AT REP 100, owner 12-28: "no sponsor should offer you below 50 rep points ... let them get some races happening first. Maybe not to like 100 even"; he likes the Notion page of the offer rules. SPUM first, but it blocks nobody: others may offer then too, seldom at such low rep (chance rises to normal by about 200), the rest after (owner, 12-28).
-- CHALLENGES, OWNER 12-28 20:48: they "sit at the top of an event type. They should be throughout the event types, and they should be appropriately rep locked for how hard they are": first opens with the series, each next one later; and at the start the challenger talks in the teacher's box, his name on it, text only ("you think you're quick? Just prove it", "you're too slow to beat us, loser", a couple more). worker/n36-streetclimb, ?chaltalk; pictures to him first.
-- SPONSOR TRUST NUMBERS (my plan, told to the owner 12-28, he may change them): +1 an event with their sticker/car/tyres, +1 more for 2nd or 3rd, +2 more for a win, x2 in their own event, +5 a deal done, -10 broken; NEW 0, REGULAR 15, TRUSTED 40, FAVOURITE 80; best grade = smaller of sponsor size + 1 and your level, less 3/2/1/0 by step. A page under Deals by type in Notion holds it: bring it in line when built.
-- SPONSORED EVENTS AND LOYALTY APPROVED, owner 12-28 ("Yeah, I like that. Sounds good"): as proposed below, and: a sponsor needs a rep to offer; it starts with a basic deal or two; keep wearing its stickers, driving its cars, winning its events and it offers better deals; higher rep gives better deals anyway, leaning on one sponsor gets there faster; winning its event without a deal can bring a small offer. worker/n33-deals after the pay step: loyalty, then events; card and list to him first.
-- STATE 12-28 late: LINK SERVES 8063a36a0 (step back 4dbecc23b), one link with &streetclimb=1, moving home sells the old one. Links to him as plain tappable text, never a code block.
-- SPONSORED EVENTS, OWNER IDEA 12-28: "some events can be sponsor-branded events. And if you're sponsored by that sponsor and do well in that event, you get a higher percentage", mixed and spread out over the campaign. PROPOSED, asked: about one event in three, the same sponsor each time, logo on the card and boards at the track, event names stay; sticker pay x3 for a win, x2 for 2nd or 3rd, the 60 % cap stays; a top three without a deal can bring an offer. Card and list to him first; after the pay step.
-- STICKER PAY, owner 12-28: "wearing a sticker should be worth a bit more as well. Maybe from 2 to 5%" of a win an event (was 0.3 to 2 %).
-- SPONSOR DEALS APPROVED, owner 12-28 evening: screens, place (MORE > SPONSORS), amounts ("They look great", "spot on"), the biggest few held for EXPERT; NEW: "Can we use the new banner when there's new sponsor deals available? The little corner ribbon we've been using everywhere else." Pay step running in worker/n33-deals (?deals).
-- HOUSE SALE SCREEN APPROVED 12-28 ("looks right"), merged at 8063a36a0, checks ok; goes on the link once he is off it.
-- AI, interim 12-28: the PEMBREEZY fault is a crowd bank (up to 2.2 m) standing on the road at 396-417 m; set back in worker/n37-laps. Cuts measured slower for the AI, dropped for now; gain to rise by rank.
-- OWNER 12-28 EVENING: PRIZE CLIMB "Yes if it fits the progressive ramp" (?streetclimb goes on the link). MOVING HOME: "yes sell your old house when you buy a new one automatically. This should all be told to the player tho concisely when they buy their new house": sold at the price paid, mortgage out of it. CARSTLE BEST LAP: "nice idea perhaps it goes on the trophy cabinet for the castles lap times". He wants an up-to-date link and a SEPARATE one for the new AI.
-- CARSTLE SENT BACK 12-28 (worker/n27-homes 67b300e52, not merged): plan lines after buying, trees on the moat, bare tracks, model lap times.
-- STATE 12-28 18:31: LINK SERVES 4dbecc23b (step back 8282bfff5). One link now: normal has evenpace, wheelcache, halflight, homebuy with the terraced house, houseplate, runrep. A test link comes back with ?cornerpace. In the branch, off: ?streetclimb (his answer on the drops awaited), ?homepass. Running: n37-laps (?cornerpace, Pembreezy), n27-homes part B (?carstle).
-- ONE PRIZE CLIMB BUILT 12-28 (?streetclimb, merged, off): prizeAt() in src/story/streetclimb.ts pays events, streets, runs, challenges (never below today). At 534: street 1,825 > 4,030, event 2,275 > 5,300, run 430 > 2,990. DOWN: street 34,800 > 20,640 at 900, 87,500 > 40,800 at 1100; events 54,700 > 33,700 and 137,500 > 66,700. ASKED: drops ok; runs at half a street win a minute (RUN_SHARE .5). On the link after his yes. Notion prizes to update then.
-- HIGHWAY SMOOTHER, owner 12-28 evening ("The highway felt smoother yes"): evenpace, wheelcache, halflight go on the NORMAL link with the next update. His drive with them was 1.7 min, night, DRY (big steps 0.7 % > 0.2 %); night in heavy rain, the bad case (8.7 % without), is still unmeasured with them. Then the test link is where ?cornerpace goes. He wants a link sent as the new pieces are in (terrace and signs, prizes, AI, Carstle).
-- OWNER ANSWERS 12-28 EVENING (yes to all five): CARSTLE three tracks, pick screen and names right (THE LONG WAY ROUND, THROUGH THE CASTLE, THE SNAKE), build it. AI: faster corners, later braking, small cuts for SEMI-PRO and above, and the PEMBREEZY fix, test link first. PRIZES: one steady climb for everything (challenges never below today, house prices unchanged). TERRACED: "I think so. But like everything should be on sale": every home in the list can be bought at its rep, Carstle too once its track is built. NUMBER SIGN outside the home: yes.
-- STATE 12-28 17:25: LINK SERVES 8282bfff5 (step back 71f843e36): early rivals in better cars, &runrep=1 on both links; statlimits, runrep, save, events and grid page checks ALL OK, both links tried live with 0 errors.
-- EARLY RIVALS MERGED 12-28 (8282bfff5, inside ?statlimits, next link with &runrep=1): PRO and above dealt from the best fifth of the cars, SEMI-PRO from the best two fifths, built .55 / .6 / .7 / 1 of the way at rep 0 / 250 / 700 / 900 (src/story/rankcars.ts); better drivers start further back with a stray. CHEAP HATCH: PROS 1st-7th 15/24 > 20/24, stand-in player wins 10/12 > 7/12; MUD MONDAY 9/24 > 17/24, 10/12 > 5/12. At rep 700 .7 was run as .68 (BIG BADGE) and .66 (SIXTEEN-VALVE), not as itself. Open: BUMPER TO BUMPER still easy; more touches in CHEAP HATCH, CLUB CROSS, BUMPER.
-- CARSTLE PICK, SHOWN TO THE OWNER 12-28 (plans only, worker/n27-homes tools/scratch/_carstle*.mjs): THE LONG WAY ROUND 1,330 m, THROUGH THE CASTLE 1,060 m, THE SNAKE 930 m; pick screen and the locked-in step. ASKED: tracks and screen right, names. When built: one save field written with the purchase; all three meet the lane out, so a gate that shuts while the track is in use. homepass costs about 0.7-0.8 ms a frame on the PC (phone not measured).
-- PEMBREEZY AI FAULT (measured, worker/n37-laps, ASKED 12-28): at the left bend at s 438-579 the AI arrives 8-17 km/h over its own plan and runs 8-22 m wide on the grass, every rank, two cars measured closely (Coarsa, Vectrah); about 9.4 s there against his 6.6. Leave Pembreezy out of pace conclusions until fixed. CUTS: at Thruston chicane he only clips 0.7 m of grass (no kerb), Brands Indy 5 is kerb and up to 0.5 m of grass, Brands Indy 3 goes 1.5 m past the kerb. 73 flat kerbs with nothing solid behind on 33 levels.
-- CARSTLE TRACK, OWNER 12-28: "Maybe let players pick from 3 tracks when they buy the carstle but that locks it in". A (long way round), B (through the castle, with esses), C (new: short and tight). Pictures of all three and of the pick screen to him first; nothing built. This answers the A or B question.
-- STATE 12-28 14:15: LINK SERVES 71f843e36, normal link now with &homebuy=1 (flat, semi, detached, mansion for sale with mortgage; terraced and Carstle to look at), car on the upgrade screens. In the branch, off: ?streetclimb, ?runrep, ?houseplate, ?homepass. NEXT LINK: runrep (approved), then streetclimb once the prize question is answered.
-- ASKED 12-28: one prize ramp for events, streets, runs and challenges (street alone would pay about twice the events at rep 400-700 and pass the challenges; challenges never below today); house number sign; terraced outside OK; Carstle track A, B or B with esses; the AI's corner speed and cuts plan.
-- NEW LAPS 12-29 19:06 (six at Croughed in the Evo 9, one at Dongington in the E46; Desktop/G/_ailaps1229b): his best 64.4 s against EXPERT 70.7, VETERAN 72.3, PRO 74.0, SEMI-PRO 76.5, AMATEUR 79.4, ROOKIE 95 (same car, tyres, weather, alone). Half of the 6.4 s is at the first corner complex: he straightens its last kink flat (105 to 112 km/h, -6.5 to +5 m across the road) where EXPERT brakes to 64; 0.7 s and 1.15 s at the last two corners (later, rotates on the handbrake). Brakes 22 % of the lap (EXPERT) against 4 %. PROPOSED to him: the line straightens linked bends, later braking, by rank (SEMI-PRO up); his yes 12-29. Tool tools/scratch/_n37where.mjs
-- LAPS AGAINST AI (worker/n37-laps, measured): the owner is 1-14 % quicker than EXPERT on dry circuits, all of it in corners and the braking before them (AI plans at K_CORNER 0.88, K_BRAKE 0.70); PRO to EXPERT nearly equal because paceK stops at 1.02. Proposal: corner speed and braking rise by rank to EXPERT, a line over the kerb from SEMI-PRO up where his laps did it. Circuits have no track-limit rule. Pembreezy: the AI itself leaves the track by up to 16 m: being looked at.
-- HOME PRICES AND MORTGAGE APPROVED, owner 12-28 ("the prices are okay, and yeah, let's go with the mortgage"): flat 9,500, terraced 18,000, semi 45,000, detached 65,000, mansion 165,000, Carstle 400,000; deposit half; mortgage separate from the loan, 25 % of each prize, the rest x 1.2. If the events' prizes change with the ramp, the prices go with them and he is told.
-- HOMES FROM OUTSIDE, OWNER 12-28: flat, semi, detached, mansion "look okay". TERRACED: "I'm not sure where your cars go or where your house is, it should be clearer. So actually you should stack it all up outside your house or something, directly." CARSTLE TRACK: "a bit boring, it should be more interesting ... let's keep it around your castle": two layouts to him as pictures. Still ASKED: prices, the mortgage, the prize ramp on all events.
-- AI CORNER CUTTING, OWNER 12-28: "Subtly cutting some corners should be allowed for semi-pros and above." Some corners only, inside the track limits the player has too; ROOKIE and AMATEUR do not. Measured and proposed in worker/n37-laps, built after his yes to the pictures.
-- AI TRAINING LAPS, OWNER RULE 12-28: "don't take all of my driving motions, just what's quick and what looks better than how the AI drive currently": corner by corner, quicker AND better looking only; pictures of both lines to him; nothing in the AI changes before his yes. 28 clean laps are in (Snotterton 4, Brands Indy 6, Thruston 1, Croughed 1 in the recorder, 16 from races; no F1 at Sillystone): worker/n37-laps measures.
-- UPGRADE SCREENS SHOW THE CAR, owner 12-28 ("doesn't show the car that it's upgrading. It should"): menu/upgradecar.ts, on the card's UPGRADES and on each part's screen; next link.
-- PROS IN A MIXED FIELD, owner 12-28: "I'd have thought pros or semi pros would win these races even from the back - or at least generally place 7th -1st": his aim for ?earlymix; causes being measured.
-- HOUSE NUMBER = RACE NUMBER, owner 12-28: "Can we make your house number always the same as your race number": the caption of every home follows it (worker/n27-homes, with ?homebuy); a number plate on the building as a picture to him first.
-- ?carstle (worker/n27-homes, needs ?homebuy; owner 12-28 yes to the plan): the Carstle on sale (£400,000 / £200,000, rep 1500, 100 cars, 150 sets); buying picks one of three tracks round the castle (THE LONG WAY ROUND, THROUGH THE CASTLE, THE SNAKE), locked in with the purchase (save.carstleTrack, never one without the other); EVENTS > THE CARSTLE TRACK drives it as free laps (lap time only, nothing kept; HOME in the pause menu returns). Test list entry 'carstle'. Not decided: what driving it gives (prize, rep, wear). 12-29 (same switch): the home is built as a level like the others - ONE ring moat of the game's own water in a very steep stone-walled ditch with a dark bed, wood decks (the new SURFACES.wood) over it, ramps out, edge lines painted, rails only where stone or the moat is reached, gravel traps, lap lamps, rock sound on the castle's stone, the lake as game water, a 20-car grid clear on all three tracks, Test mode lists YOUR CIRCUIT while the save owns the Carstle (only Story laps reach the cabinet). Details: docs/specs/home-scenes.md. Frame time (software GL, 844x390, 150 s warm): mansion 3.34 ms, tracks A 3.53, B 3.60, C 3.49 (the painted lines were cut into short pieces: one long line was stroked every frame).
-- BETTER DRIVERS FURTHER BACK, measured 12-28: strict order makes BUMPER TO BUMPER too easy (won by 6 to 17 s from pole) and more first-corner damage; a softer version (place of the rank plus a stray of a quarter of the grid) is being raced, worker/n32-earlymix.
-- ?rainpaint and ?warmcars dropped, measured no better.
-- SERVED 12-28 12:15: de89b29be = the dark over tunnels, decks and canopies without the dashed light seam (worker/n33-bridges; highway bridges and spa not looked at) + a challenge over the limits opens with CHANGE CAR. Both links. Step back = eebfe74a4. ASKED: house screens ok? prices ok? mortgage? prize ramp on all events?
-- SERVED 12-28 11:25: eebfe74a4 = challenge limit fix on both links; TEST link = normal + evenpace, wheelcache, halflight. Checks: tsc, lint, challenge, storysave, storyevents ALL OK; comebackcheck at night in rain with halflight ALL OK. Step back = 3e2cab06c.
-- PRIZE MONEY, owner 12-28: "it should ramp through out maybe with tiny boosts at rep point markers": street curve 720 + 86,780 x (rep/1350)^3.5 with +4 % at each rank mark (?streetclimb, worker/n36-streetclimb). ASKED: the same ramp for all events? Numbers first.
-- HIGHWAY RUNS, owner 12-28: "Yes longer runs can offer more rep" (3 or 4 for the longer ones): ?runrep, same branch.
-- HOMES: prices proposed by the worker (flat 9,500, terrace 18,000, semi 45,000, detached 65,000, mansion 165,000; half as deposit, a separate mortgage 25 % of prizes): to the owner with the pictures.
-- ?CHALTALK BUILT (12-28, worker/n36-streetclimb; story/challenge.ts unlockRepOf + listOrder, story/chaltalk.ts, loop.ts's box, tools/chaltalkcheck.mjs): challenges spread among the events by rep (prizes still by the rank's own rep, nothing changed), the challenger speaks in the teacher's box from the start. Pictures + prize table to the owner before a link.
-- ONE PRIZE CLIMB (12-28, ?streetclimb, story/streetclimb.ts prizeAt: events' payoutOf, challenges (never below today), street (x0.96), highway runs (half a street win's pounds a minute); off = today by hash; tables to the owner before a link). Earlier: ?STREETCLIMB BUILT (12-28, worker/n36-streetclimb, story/streetclimb.ts, tools/streetclimbcheck.mjs): street field centre = the events' middle eased in over 400 rep, then 0.74 / 1.0 / 1.3 / 1.6 at 700 / 900 / 1100 / 1350, a range of ranks round it, best driver never above the events' front; street win a smooth climb 720 to 87,500 (events' pay untouched). Off = foreman/round300 byte for byte (hash). Proof races and numbers to the owner next.
-- STREET RACES CLIMB WITH THE RANK, owner 12-28: "Yes": rivals by the player's rank (at 534 mostly rookies and amateurs, a few semi-pros), prizes an even climb; ?streetclimb, worker/n36-streetclimb; the new numbers go to him BEFORE a link. This also answers the old question whether a street offer's rank is the drivers' real pace.
-- OWNER 12-28 ~10:30, four things: (1) "It let me enter a challenge race above spec": FIXED c708ac784 (the card never asked the limit it showed; street challenges worst), next link. (2) "highway seemed smoother" with ?evenpace: his 1.7 minutes were DRY, where it was smooth already; heavy rain at night still to be driven. (3) "It also didn't seem highway events scaled with rep": MEASURED (hwrep): street rivals are ROOKIES up to rep 700 and beyond, skill 0.24 at 5, 0.31 at 534, 0.38 at 700, 0.53 at 900; middle win 720 / 1,825 / 5,125 / 34,800 / 87,500 at rep 5 / 534 / 700 / 900 / 1,100; rep for a win 8 throughout; run pay 285 to 1,185, its rep 2 throughout. Asked him: rivals climb with your rank? (4) HOMES: "it should let you view it before buying. And tell you how many cars and tyres it can fit": worker/n27-homes restarted, ?homebuy; prices to be proposed.
-- NIGHT LIGHT AT HALF SIZE, owner 12-28: "Looks fine get it on a link": ?halflight, on the TEST link with evenpace and wheelcache (worker/n32-frames). ?warmcars dropped (not better).
-- SPONSOR DEAL PICTURES SENT 12-28 about 10:00 (worker/n33-deals b1e33f42b, ?deals, not merged): waiting for his word on the screens and four amounts (signing fee 1 % of a win a grade after the first race; sticker spot 0.3 to 2 % of a win an event; fuel card 0.5 to 3 %; car discount 15 % at most) and on holding some deals back for EXPERT. THEN: the pay step (km counter, finished-event record, discounts in the shops with notePaid, breaking and warnings). EARLY RIVALS: version A with the better ones at the back it is (a stock Coarsa wins 4, 5 and 6 of 6), last races running (worker/n32-earlymix).
-- LINKS 12-28 09:36: the server is at 3e2cab06c. NORMAL link: same 141 switches, with the 24 road car prices right. TEST link = normal + evenpace=1 + wheelcache=1; owner to compare the highway at night in heavy rain on both; read his report with tools/scratch/_n32read.mjs (coming). BRIDGE BUG: light seams along tunnel walls at night (the dark put back over covers in two steps, render/lightdecks.ts, light.ts), being proven and fixed. SPONSOR PICTURES sent back once: distance deals too small, signed deals and offers not apart, figures unlabelled.
-- BUG, OWNER 12-28: "Bridges show on thru the ground at least on the rain at night on dongington" (dongington-national, full dark, rain): being recreated, worker/n33-bridges; every other level with a bridge to be checked too.
-- CAR PRICES: owner says YES to pricing the 24 road cars as road cars: worker/n33-roadprices.
-- NOTION UP TO DATE 12-28 (events 70, tracks, cars 271, challenges 48, money, AI, guide, What RAC3R is). NOT compared: about 60 money rows that are lists, the AI rows that are lists (personas, centres), the other columns of the 110 older tracks, 65 of 70 event rows after writing. No edit of his found. TO WRITE when merged: BUILD_BY_REP and grid order (n32-earlymix), car prices, sponsor deals.
-- SPEED SWITCHES: ?evenpace and ?wheelcache built and measured (worker/n32-frames), two edge cases being closed (time never backwards, ground changed in play), then a TEST link; ?hudcache dropped (under 2 % of the work); ?warmcars being measured.
-- EARLY RIVALS: real pros from rep 5 cost a stock car its wins (Club Cross 5 to 0 of 6): two versions being raced with the grid order, the owner picks.
-- CAR PRICES, FOUND 12-28, ASKED (not fixed): the market (story/market.ts poolsFor and priceFor, story/careerlean.ts) values 24 road cars as their rally cars (carvalues.ts CAR_VALUES), though the right road figures exist (ROAD_VALUES, already used by upgradeprice.ts valueOf). The showroom Pugoat 208 costs 22,000 new and sells for 61,200 (live on the link: ?buycars); a 206 or Puntos is asked at 90,000 / 40,000 where the road car is 1,800 / 2,000; three folk Volvohs / Sarb are too cheap (1,000 against 2,500 to 4,000). FIX if he says yes: the market reads the road value for a road version, plus a check that no new car sells for more than it costs; measure what each place then sells by rep, before / after. NOT the fix: raising the new prices.
-- SPONSOR DEALS SO FAR: data, offers, fees after the first race, no profit from discounts, all behind ?deals (worker/n33-deals); pictures next. To him with the pictures: the PROPOSED amounts, makers held even with other kinds, windows read as career points, nothing new for sponsors from 1,000 to 1,350 rep.
-- OWNER 12-28 "Yes to all": (1) the speed fixes go ahead (switches, shown first); (2) THE PLAYER'S SPONSOR DEALS START NOW: worker/n33-deals, ?deals: data, offers, then pictures of the screens to him BEFORE pay and discounts are built; (3) the better rivals start further back ALL THROUGH the career (not where qualifying sets the grid, not stages, hill climbs or challenges).
-- OWNER 12-28 ON THE SPEED PLAN: "I think 1. And 4 will be the most noticeable but do any you think work without affecting the main game keep it behind a switch / show me first": BUILD, each behind its own switch, off by default: ?evenpace (smooth movement), ?wheelcache and ?hudcache (repeat work), then ?warmcars, ?rainpaint; night light layer: pictures only. worker/n32-frames. They go on a TEST link to him, not into the game, until he says so.
-- OWNER 12-28, RIVALS ON THE GRID: "Early rivals pros / better drivers start further back": rivals line up by level in the early events (rookies ahead, pros at the back), the player's own place stays by rep (?repgrid). In worker/n32-earlymix. TO ASK: the same later in the career too?
-- LINK 12-28 07:36: serves 0f4ba57ba, same 141 switches (challenge rival looks the same on card and in race, sideways pre-race card, sell question, long names cut). PERFORMANCE, measured from his phone (530 min): only the highway at night in rain is slow (heavy rain 11.7 % of frames over 25 ms, from one session). Likely what he feels: game/pacing.ts moves the picture by whole screen refreshes, so at 19 to 21 ms a frame the road lurches (jump over 8 ms on 15.7 % of frames, 0.5 % by day). PLAN PUT TO HIM, NOT BUILT, waits for his yes: (1) pacing, (2) night light layer (may change the look: picture first), (3) fewer ground repaints in rain, (4) wheel ground lookups, (5) HUD fixed parts drawn once, and car pictures drawn under the loading screen. Candidates for (1) are replayed offline only (worker/n32-frames). NOTION: events and tracks done; cars, money, AI, challenges, guide to go. ASKED: build the player's sponsor deals now?
-- OWNER ANSWERS 12-28 MORNING (do not ask again): (1) challenge prizes: "the top end is about right": all stay as they are. (2) Taking levels off sells at the garage price and putting them back costs full: STAYS, "it costs like that for a reason to stop you earning free money" (he had already said so). (3) Early rivals: "about right but it could be more cars upgraded / a range of rookies and amateurs and pros": worker/n32-earlymix. NEW: PERFORMANCE, "I notice lag / judder on highway levels and some other busy levels": measured from his phone report first, then a plan to him (worker/n32-frames). NOTION is behind since about 12-26 ("Are you keeping the database up to date?"): being brought up to date (worker/n32-docs for the docs).
-- ?CORNERPACE (n37-laps, 12-28, owner yes; default off, off = today): SEMI-PRO and up plan corners and braking nearer the car's limit by rank (ai/cornerpace.ts, dry circuits only); Cuts at Thruston/Brands were built and measured slower or worse: dropped. Numbers in the report; not on the link until the owner has seen the pictures.
-- ?PEMBANK (n37-laps, 12-28, default off): Pembreezy's crowd bank stood on the road at 396-417 m (a 2.2 m ridge across the racing line); set back. Pictures from above in the report.
-- ?RANKSLIDER (n37-laps, 12-28, default off, needs ?careerramp): Test setup, under VS AI: a RIVALS slider ROOKIE..EXPERT, all rivals dealt the career's dials of that rank (menu/rankrow.ts); remembered; AI DRIVERS dials make it CUSTOM.
-- ON THE PHONE LINK SINCE 12-28 05:55: 1d0bce6f0, 141 switches (the old list + awaypause, flyjoin, statlimits, onecard, ranklooks, grassovals, challenges). Checked: tsc, lint, story, events, save, limits, challenge, rival looks, results checks; worldhash SAME, simhash as before; home opens both ways up; his save loads, a grass challenge starts on the live link, 0 page errors. Step back = 1726577ed with the 134-switch list. OWNER TO CONFIRM: challenge prizes (link: 1,260 / 1,480 / 2,150 / 7,900 / 24,900 / 62,500; from about 400 rep some street wins pay more than the challenge of that rank). NEXT LINK: sell question for a car in a championship (n31-onecard 1cac6781a, not seen on a page yet), 844x390 card 10 px, rival paint on the challenge card = in the race.
-- 05:05: n31-onecard (first part) and n30-grasstracks merged too. Shale Night and Turnip Hollow are rounds of 14 existing events (story/ovalrounds.ts) and in SHORT OVALS; a season under way sees the new round too. Waiting: n31-onecard last tidy, n31-challenges. Then: checks with the new switch list (awaypause, flyjoin, statlimits, onecard, ranklooks, grassovals, challenges on top of the old 133), his save on the live link, full link again.
-- MERGED BY 12-28 04:00 for the morning link: n31-comeback, n27-fly (?flyjoin: shade step at the join gone; jerk not explained, flyPhase now in his phone report), n31-fivestats (?statlimits), n31-ranklooks. STILL OUT: n31-onecard (joining the four limits; statlimits must not go on without it), n30-grasstracks (night look), n31-challenges. ASK HIM: taking levels off for a limit sells them at the garage price, putting back costs full: ok?; early rivals 34 % stock, the rest mostly one level up: more stock?; DRIVETRAIN 8 may give a road car 4WD inside its class, only for the player. TO LOOK AT LATER: with the link switches storyeventscheck says F1 is not asked at rep 800 (same on the served version; the check is made for no switches).
-- ONE PRE-RACE CARD, BUILT (?onecard=1 with ?clearcards, worker/n31-onecard; menu/onecard.ts): street race, highway run, track day on the circuit card; grid and rivals on top of every card. Waits for the owner's yes on the pictures. (owner 12-27: "Street races / highway runs need the same style of pre race screen as circuit events - all events should. Follow that pre event look where it shows you the limits in more info and clear weather conditions and grid size at the top and rivals details"): ?onecard on worker/n31-onecard (street, highway runs, track day; grid size and rivals to the top on all); pictures to him first. Also running: worker/n31-ranklooks (rivals dressed by six ranks) and worker/n31-challenges (card picture and plan). The fly-home fix a5e243b92 is checked, waits for the next link.
-- NIGHT 12-28, OWNER ASLEEP: "I want this [ready] when I wake up, please". MORNING LINK, in this order as each is proven: n31-comeback (picture after leaving the app, ?awaypause), results without numbers (done), fly cap (done), n31-onecard (cards, UPGRADES, CHANGE CAR, CARS row, five stats), n31-fivestats (?statlimits), n31-ranklooks (stickers by rank, varied paint), n27-fly (joins), n30-grasstracks (look approved), n31-challenges (prizes not confirmed: say so). Merge one at a time, full verify on the PC, his save loaded on the live link, pictures of every new screen for the morning. A part not proven stays off and is named. No itch. Questions wait for the morning.
-- SPEC REQUIREMENTS ON EVERY CARD (owner 12-28): what may enter shown on the pre-race card of ALL events, rallies too; if nothing is locked it says so clearly (ANY CAR); MORE INFO lists all your specs and their level limits for that event. In ?onecard.
-- SHALE NIGHT: put-backs fixed (14 -> 6 over the same four races), lap 447 m; went back because it looked like day: night mood kept, even light. TURNIP HOLLOW named.
-- STREET RACE RESULTS WITHOUT NUMBERS (owner 12-28: "Rival race numbers shouldn't show in street race results coz no one shows numbers"): done in racername.ts, on the next link; to check on a street and a circuit result.
-- PRE-RACE CARD, OWNER 12-28: UPGRADES button yes; CHOOSE YOUR CAR on the card before the first round ("give you the option to just select which car you're going to enter the event with, in case you have multiple that suit. Once the championship has started, though, you can't change car"). This answers the old open item about swapping car between rounds: NO. In ?onecard, worker/n31-onecard.
-- HIS PHONE'S REPORTS are in the live server's own log on the gaming PC (work/rac3r-live-report.jsonl), not the temp one; no LAP RECORDER laps in it yet (12-28 00:40). Read with tools/laprecread.mjs from rac3r-live.
-- CHALLENGES, WHERE THEY LIVE (owner 12-28): "Can the challenge cards sit within their respective events? The story here is locals have challenged you to a race to sort of prove your worthiness ... pop up on street races ... in the grass track championship on the grass track tracks ... circuits ... progressively on as you progress up the levels by unlocking them with your rep. There should be some rep locked higher up as well. Again, ideally on pretty much all event types". No row of its own in EVENTS. One per rank per type, against ROOKIE 5, AMATEUR 150, SEMI-PRO 400, PRO 700, VETERAN 900, EXPERT 1100. Being built (?challenges). Money figures not yet confirmed.
-- CHALLENGE CARD: display only on worker/n31-challenges 04dde88e0, plan docs/specs/challenges.md there; pictures sent to the owner 12-27, waits for his yes. Proposed to him: win about double a street win (the card's 4,100 is too much; 125,000 at 1100 rep out of the question), +30 rep, free entry, -3 rep for a loss, small list of tracks, rival of equal power (the sample shows BEHIND THE RIVALS: fix), rematch each game day at half pay.
-- ASKED: what VETERAN and EXPERT unlock (my pick: touring cars, GT racing).
-- THE CAREER CLIMB, OWNER 12-27: "events should have progressive limits / cars required ... as you rank up, unlock more events, you face quicker rivals in quicker cars, and so you have to buy quicker cars and then have them upgraded as well late game to keep up. But early on that's not so essential. Stock cars are more suitable, but there's probably still people in your class with more upgraded cars and who drive fast. Just so there's challenges all the way through, but so it scales". CHECKED (tools/scratch/_progress.mjs): cars climb (58 kW/t stock at rep 5, 130 at 350, 155 at 600, 234 at 750); limits do NOT (stock + 3 levels everywhere) -> climbing in ?statlimits; NOTHING NEW UNLOCKS AFTER 900 REP though VETERAN is 1100 and EXPERT 1350 (told him: touring cars, GT, F1 are only COMING). His GAME.md words: add with the build.
-- CLASS LIMITS, OWNER'S RULE 12-27: "Both players and rivals could only upgrade to the same limits of the class. I thought I'd already stated that." ONE number per stat for both sides, ENGINE BODY SUSPENSION DRIVETRAIN; QUALITY no limit, said so. No extra levels for the player. Building: ?statlimits on worker/n31-fivestats. (Replaces the +2 idea in the line below.)
-- PAUSE BY ITSELF WHEN THE APP IS LEFT: owner YES 12-27; ?awaypause on worker/n31-comeback, the normal pause menu.
-- LEAVE AND COME BACK BUG, MORE (owner 12-27): "It caused other parts of the map to slide around": layers sliding against each other; added to the n31-comeback job and its proof (driving after coming back).
-- ALL FIVE STATS IN THE LIMITS, OWNER 12-27: "engine and body shouldn't be the only restricting factors for a class. There should be more things, like all of your stats should be relevant, or if they're not, and they're allowed to be maxed out, and that should be stated too, not just left off the list". FOUND: rivals get no SUSPENSION or DRIVETRAIN upgrades and nothing limits yours (SUSPENSION 3 to 10 is about +25 % grip). PROPOSED, waits for his OK: ENGINE, BODY, SUSPENSION, DRIVETRAIN limited at the rivals' top + 2; QUALITY listed as NO LIMIT (faults only); rivals' SUSPENSION and DRIVETRAIN upgraded by rank; all five on every card. Balance measured again after. Replaces upgrades.md "loosely capped, if at all".
-- RIVALS BY RANK, OWNER 12-27: "the colour scheme for experts and stuff doesn't have to be so consistent ... there needs to be some variety, and the main way to tell ... is the amount of stickers and how fast they drive". So paint is varied at every rank (gold is no rank's own), stickers are the strict ladder. New pictures to him before it goes in.
-- BUG, OWNER 12-27 23:40: leaving the game for another app and coming back broke the race (HUD at 2/3 size, a ground tile gone): iOS wipes the 2D canvases, the base transform is set only in resizeRenderer. Fix on worker/n31-comeback. ASKED: pause the race by itself when the game is left?
-- BUG, OWNER 12-27 23:40: leaving the game for another app and coming back broke the race (HUD at 2/3 size, a ground tile gone): iOS wipes the 2D canvases, the base transform is set only in resizeRenderer. Fix on worker/n31-comeback (no switch), proof tools/comebackcheck.mjs. PAUSE BY ITSELF when the game is left: owner YES, behind ?awaypause (same branch). TO TEST on his iPhone: leave a race for another app and come back (picture whole, nothing sliding), with &awaypause=1 the pause menu is up.
-- STORY FLY-IN, OWNER 12-27: "still seemed a bit jerky and unclean when connecting between the two areas": the joins, measured from his phone report first (worker n27-fly).
-- FIELDS' LOOK, OWNER 12-29 (worker/n51-flyjerk, ?flylook=1, pictures first): fly sheets painted flat; with the switch each countryside field in a fly sheet gets a pre-made 64 m pattern of its kind (render/ground/flylook.ts) + a broad tone. Hedges, trees and props live in the lattice circuits' surroundings share (world/countryfields.ts): NOT changed, asked.
-- FLY-IN JERK AT THE HAND-OVER, OWNER 12-29 (still jerky after flysharp, flyjoin, flywarm): worker/n51-flyjerk, ?flyhand=1 (needs ?flywarm; testlist flyhand). Suspected: (A) the live game is woken one frame before the fields go; (B) the fields move on the compositor (place at display time) while the live canvas shows the place read at frame start, so the land steps by speed x lag. Fix: the live game draws under the fields for 15+ smooth frames (capped 0.9 s), the fields then moved by the frame step, their lead eased away over 0.4 s; live to fields starts a frame back. Phone report gets columns flyHand, flyLagMs, flyLeadPx, flyHandFrames. NOT proven on the phone: Chromium cannot show his latency.
-- FLY-IN HITCH, MEASURED ON HIS PHONE 12-29: one long frame (27-47 ms) in the first frames of 'over' in 10 of 10 fly-ins, one at the start of 'landing' in 6 of 10; JS only 1-7 ms. On the PC (tools/scratch/n44-flywarm-run.mjs) no big picture is first used in the first frames of 'over' (the sheets are uploaded while the strips cover); the denser sheet is first uploaded 4 frames into 'landing'; the strips layer (about 8 x 3 MB) is removed and freed in one frame. ?flywarm=1 (worker/n44-flywarm; needs ?flyjoin): denser sheet uploaded one frame in 'over', strips taken off the page as they pass and freed one a frame. NOT proven on the phone: the PC cannot show his hitch. TO TEST: report long frames at the join with &flywarm=1 (testlist flywarm).
-- RIVALS BY RANK (?ranklooks, worker/n31-ranklooks 07b9eb33b): pictures sent 12-27, waiting for his yes.
-- ONE PRE-RACE CARD (owner 12-27: "Street races / highway runs need the same style of pre race screen as circuit events - all events should. Follow that pre event look where it shows you the limits in more info and clear weather conditions and grid size at the top and rivals details"): ?onecard on worker/n31-onecard (street, highway runs, track day; grid size and rivals to the top on all); pictures to him first. Also running: worker/n31-ranklooks (rivals dressed by six ranks) and worker/n31-challenges (card picture and plan). The fly-home fix a5e243b92 is checked, waits for the next link.
-- PHONE LINK NOW = 1726577ed, 133 switches (adds ?allblend and the tidy top bar). Next link: the fly to the Story home cannot hang on a slow device (flyfields.ts CRUISE_CAP_MS; seen only on the PC without graphics, sideways, also before allblend).
-- GRASS MEETING = TURNIP HOLLOW (owner 12-27). Brands Snatch stays unless he says so.
-- NEXT LINK = 133 switches (adds ?allblend, merged ad0438e1b): one race balance rule. CHEAP HATCH now 17 % first to last (24-25 % on the old link) and easier for his Coarsa (5 wins of 6): the front is a SEMI-PRO at his rep. To bring it back, raise the 150 / 400 rows of FIELD_BY_REP (fieldblend.ts). Owner to test: does it feel right?
-- NEW TRACKS: look approved (owner 12-27 "1. Yes"), SHALE NIGHT the speedway; the grass meeting needs a name without "snatch" (asked; also asked whether BRANDS SNATCH itself changes). Being fixed: speedway light, frame rate, put-backs.
-- RACE BALANCE, OWNER 12-27: one rule for ALL events ("We like concistent"; random chance between races is fine), CLUB CROSS easier is ok (AI training and the ranks balance it later), and fields balanced to rep / rank: "Lower opening events have chiller lower rank ai. But as your rank climbs that can climb too to balance with your skill and cars upgrade level". Being built on ?allblend: the front climbs with rep (AMATEUR at 0 rep to EXPERT), cars judged by real pace, not power to weight alone.
-- ?allblend BUILT AND RACED (worker/n30-allblend a22f4d446, not merged; it has its own src/story/ranks.ts: one table when merging): first to last 28-53 % -> 16-27 %, biggest gap 10-28 % -> 5-9 %, none over class. PASTA AND PADDOCKS gets worse (16 -> 24 %): leave it as today. CLUB CROSS easier for his Coarsa (1 -> 4 wins of 6). DEPUTY HEAD DASH 0 wins in 36, before and after (two rivals 3-5 s a lap quicker). Street: 47 s -> 23 s first to last. Waits for his yes to the numbers.
-- HOME STRIP TIDY (owner 12-27, from his screenshot): REP and the number on one line, the rank below; the name in the middle of its box (storystrip.ts).
-- PHONE LINK NOW SERVES ffbe19828 (same 132 switches): normal camera in every lesson, lesson 2 run up + exit arrows, lesson 4 arrows on the corners. The camera was not measured on the page (the test car would not set off: tools/scratch/_lescam.mjs).
-- UPGRADE LIMIT REPORT PARKED (owner 12-27: "Ignore for now I may have been mistaken"): said one more ENGINE level was allowed, then could not enter. The bars and the entry check use the same rule (fitsEvent); not looked at: ENGINE and BODY both taken to their bar together.
-- GRASS TRACKS built, not looked over by the foreman yet: worker/n30-grasstracks 2e04f9937, pictures Desktop G _n74-ovals/final.
-- LESSON 4'S ARROWS ON THE CORNERS (owner 12-27: "there should always be one on the corner. And probably no need for any before"): LAP_ARROWS in testarrows.ts; the ones 40 to 45 m before are gone.
-- THE INSTRUCTOR'S BOX NO LONGER MOVES THE CAMERA (owner 12-27: "We should only have the normal camera"): it was one of the pieces the camera kept the car clear of, so each line that came or went shoved the view (hud/keepclear.ts). Test Centre, ARDS and advanced lessons alike.
-- LESSON 2 (owner 12-27: "more of a run up into the box", "a couple of those" exit arrows): start y 86, gate y 110, pull y 115, box to y 146 (LANE_LAY): 23 -> 32 mph flat out at the pull (tools/scratch/_laneup.mjs), spins from 27 to 34 mph stay in the box; four way-out arrows up the middle (testarrows.ts OUT_ARROWS_M).
-- LESSON CAMERA (owner 12-27: "You should only use the normal follow cam that we have everywhere else"): render/leadcam.ts (the look-ahead of lessons 1 and 4) removed; no lesson has a camera of its own, ever. Measured by tools/scratch/_lescam.mjs.
-- PHONE LINK NOW SERVES 51fed1018 with 132 switches (12-27 evening): + ranks, laprec, testprogress. OWNER TO TEST: progress box in lessons (first-start card; blue/grey bar in the drift), rank by the REP, LAP RECORDER (five tracks, 5 clean laps each, SEND REPORT after each track). NEXT LINK: ?allblend (numbers to the owner first), Challenges, rivals' looks by rank, the two grass tracks.
-- PROGRESS BOX APPROVED (owner 12-27: "Progress box on this link"): ?testprogress goes on the link as soon as the build is checked, with ?laprec. ?ranks APPROVED too (owner 12-27: "Yes" to the pictures). List: nextq8 (nextq6 + ranks, laprec, testprogress).
-- PROGRESS IN LESSONS AND TESTS (owner 12-27: "Progress bar for the drift circle lesson ? So you can see if your doing it. Same for the other challenges -progress bar or indication you've done sort of the challenge"): ?testprogress on worker/n30-testprogress, in the LAP / BEST box, which means nothing there; pictures to him before it goes on the link.
-- LINK: serves b0aaac9cc (normal zoom in every lesson, first arrow ahead of the car in lesson 3), same 129 switches.
-- TRACK DAYS TOO (owner 12-27: "no track days can have the same system"): the other cars on a track day get upgrades, stickers and paint by rank, as in every race.
-- STREET RACES (owner 12-27: "Street races should allow upgrades cars and stickers and unique paint"): street rivals get upgraded builds inside the class (in ?allblend now), and stickers by rank and their own paint with the rivals' looks job (src/rivallooks.ts gives scene 'street' none today).
-- RIVALS' SPONSORS, RANK FIRST (owner 12-27: "Maybe a bit but like I still want top sponsors on top competitors regardless of track"): the rank alone sets how big the brands are, at every track, short ovals too; the scene only nudges which brand of that size. Replaces the scene rule in docs/specs/rival-looks.md (local names only at short ovals).
-- LESSON ZOOM, OWNER'S RULE 12-27: "Don't change zoom for lesson zoom is automatic already and changes with speed". Every lesson's own zoom is out (1's, 2's fixed view, 3's whole ring, 4's cap); 1 and 4 still look further ahead along the road. Never set a zoom for a test or lesson again.
-- RIVALS' SPONSORS BY RANK (owner 12-27: "Sponsored rivals should get better sponsors the better their rank - so you can learn and visually tell also more sponsor deals"): ?rivallooks' three types (docs/specs/rival-looks.md) become the six ranks: more spots and better brands (LOCAL, NATIONAL, BIG, TOP) step by step. After ?allblend's ranks are in; a grid picture to him first. PLAYER DEALS: designed and approved 12-24 (docs/specs/sponsor-deals.md), not built; ASKED whether "more sponsor deals" means those too, and if they come after the lap recorder and Challenges.
-- LINK: serves 41a4506a0 (lesson 3 starts facing up, whole ring in view), same 129 switches.
-- LAP RECORDER APPROVED (owner 12-27: "Maybe use some different cars on different tracks as much quicker cars will behave differently for the ai if they try to copy my driving in a slow car"; the five tracks: yes). ?laprec on worker/n30-laprec, building: Croughed Coarsa, Snotterton 100 BMV Em135Aye, Brands Snatch Indy WRZ, Thruston BTCC BMV, Sillystone Freeari F1. The search for faster lines runs per kind of car, not one line for all.
-- LINK SWITCHED 12-27 ~18:35: serves 55e0bfb8e with 129 switches (nextq5 + clearlessons); his save loads, 0 errors. OWNER'S FIRST NOTE: lesson 3's start confusing, "should start facing up within the cone limits": moved to the left of the island facing up, and the whole ring held in view; goes on once the picture is checked. ASKED: turn lessons 1 and 2 to run up the screen too?
-- LAP RECORDER ASKED FOR NEXT (owner 12-27 "the ai training tool is coming next then ?"). Waits for his yes on the car (Coarsa) and the five tracks (Croughed, Snotterton short, Sillystone, Brands Snatch Indy, Thruston). Ghost tapes hold place and heading at 20 Hz; to add: steering, pedals, handbrake, speed, build and tyres, and a send button.
-- RIVAL RANK CUTS (worker/n30-allblend): on the climb's scale 0.72 / 0.85 / 1.0 / 1.45 / 1.85; PRO to EXPERT only ~5 % in pace today. STREET keeps its words for now: its slower ramp makes nearly every rival a ROOKIE to rep 850. TO ASK HIM once measured: should a street offer's rank be the drivers' real pace?
-- FAST TOP RANKS, OWNER'S ANSWERS 12-27: EXPERTS quicker than his best lap, "maybe vets too"; trial tracks CROUGHED and SNOTTERTON SHORT (he knows them well); he drives about 5 tracks for the report. OFFERED for the other three: Sillystone, Brands Snatch Indy, Thruston. Still after ranks and race balance; the report button first.
-- ?allblend STEP 1 DONE (12-27, worker/n30-allblend 49cd57909, tools/scratch/n30-facts.mjs; estimates, nothing raced): 55 of 67 events with rivals have a hole over 12 % today; under the rule (front = 1.5 x the pool's middle stock kW per tonne, builds and skill in even steps) one does, TORQUE AND TEARS 17 %; nobody over class. Folk: 80 of 104 dealt rivals race outside the event's own power band today. STEP 2 BUILDING: rank words by real pace, street races the offer's rank and one either side, small fields narrower; 1.5 against 1.8 raced where the front cars get much weaker. Numbers to the owner before a link.
-- FAST TOP RANKS (owner 12-27, "maybe for the future", DISCUSS FIRST, nothing built): PRO, VETERAN and EXPERT "should be really quick and obviously on a gradient with rank / skill"; "Ideally one ai that's jsut split into ranks and behavioural leans"; "they should straight line S bends and take lines for connected corners and be very good at car control and what ever is fastest not necessarily normal"; "skim the edges / take some kerb and be genuinely hard to beat"; "Maybe give me a link with report on and use my ghost to to train with ?". PROPOSED: one AI, one fastest lap per track searched offline in the real physics and stored, rank = how close a driver gets to it, leans on top; his laps as the target and a starting line, by a REPORT on a link (ghosts today: test mode only). Trial on two tracks first. Known: ?wideline (on the link) solves corners in windows, 0.6 m of kerb, 1-2.4 % quicker but more off-road at the top level (docs/specs/ai-tuning.md step 8).
-- LESSONS GO STRAIGHT ON THE LINK (owner 12-27: "Just do your best and give me a link I'll approve the layouts and stuff of the lessons once I can actually try them"): no layout pictures first; I look at them myself, test with a copy of his save, switch the link and send it with the test list. Switches: nextq5 + clearlessons=1.
-- LESSON VOICES APPROVED (owner 12-27: "Voice lines ok yes"): the 29 clips on worker/n30-lessonvoices (16a2e78c1) go in with ?clearlessons for the next link.
-- THE CARSTLE (owner 12-27: "The castle is another house after story too"): the last home, after the mansion, once the story is over. ASKED: opens by winning the last big event as an EXPERT (my pick), or at 1,500 rep (docs/specs/home-scenes.md)? Not built.
-- CHALLENGES (owner 12-27: "Let's call them Challenge yeah haha (prove your self / show them )"): the name of the bonus 1 on 1s and small groups, with PROVE YOURSELF / SHOW THEM as its lines. Each opens street races against that rank; good rep and prize money. Next: a picture of the card and of the REP box with the rank. BUILT (worker/n31-challenges, ?challenges=1): a challenge a rank in each type's own list (street, grass, stock, hill, rally, rallycross, folk, circuit), open by rep, raced on the type's own path, paid once, saved (save.challenges); figures in CHALLENGE_TABLE (story/challenge.ts), plan and table in docs/specs/challenges.md. Not built: street offers opened by a beaten rank, unique rival looks.
-- SPREAD CONFIRMED (owner 12-27: "check all races for this balance it should be done by balancing driver skill / ranks and with in limit upgrades yeah ?"): CHEAP HATCH's spread is the aim for all races, by rank and legal upgrades only.
-- RANKS CLARIFIED, OWNER 12-27: "Rank races what's that ? I don't like that name if that's for the bonus challenges ? 1 on 1s / small groups ? I'm jsut saying rivals should have more ranks that act as skill level". So: six rival ranks as the skill levels (goes into ?allblend); the name RANK RACES is OUT; other names offered. BEIGE BOX: the owner asked what closer means; today's figures explained (best laps, first to last 43 %, one hole of 20 %), aim like CHEAP HATCH (about 25 %, 5 to 6 %).
-- GRASS TRACKS ARE MODERN DAY (owner 12-27: "okay for grass tracks but maybe not time warps just modern day versions"): no period dressing. A present-day speedway night on shale in the modern Wobbly Stadium, and a present-day grass meeting in the Brands Snatch bowl.
-- GRADED FIELDS EVERYWHERE, OWNER'S RULE 12-27: "All races should have gradiented driver skill and car upgrade levels of competitors but within class limits" (answers CLUB CROSS and BEIGE BOX: yes). ?allblend on worker/n30-allblend: facts table and one rule first, then before / after numbers for the owner. Not for the next link unless measured in time.
-- RANK, OWNER 12-27 (4 of the questions): NO choice of front or back on the event cards ("No your placed on the grid based on your rank compared to that event so above the ladder events or rep limited events reset that for those events only so you have to re climb for new events and are considered less skilled"): that is ?repgrid as built (story/gridplace.ts). NEW: "Your rank should show next to your rep points and rank change with rep limits close to house rep unlock levels" (homes: 500, 700, 800, 900, 1000). THE OWNER'S LEVELS (12-27): NOBODY 0, ROOKIE 150, AMATEUR 400, SEMI-PRO 700, PRO 900, VETERAN 1100, EXPERT 1350, by rep alone; the rank races open at each and open the street races. Waits for the OK, picture of the REP box first.
-- TYRE SHOP SIDEWAYS (owner 12-27 "Yes fix"): one short BOUGHT line, the tyre told once; done, for the next link.
-- GRASS TRACKS, OWNER SAID YES TO DRAWINGS 12-27: "yes maybe that's a good idea - the surface should be the main change other than subtle corner and length / size changes to the track it should mostly be props - maybe reuse one of our stadiums / make them pretty and based off real tracks like the rest of our tracks where possible". Two, on worker/n30-grasstracks: Old Wobbly on cinders at night (Wembley's speedway, 1929 on, a 345 m cinder track round the pitch) and Brands Snatch as the grass track it began as (from the 1920s). Pictures to the owner BEFORE either goes into a championship or a menu.
-- RANK RACES, OWNER'S IDEA 12-27 (plan sent, waits for the OK; NOT for the next link): "add some 1 on 1 vs rookie amateur pro veteran rounds on ciruits as bonus events - they should be hard and they should unlock the equivalent in street races. We could also have small groups too. Both should be posed as hey 'your rank' no body, amateur, rookie (maybe that orders wrong) semi pro. Pro veteran, expert. They should be good rep and good prize money as rewards". Plan: NOBODY, ROOKIE, AMATEUR, SEMI-PRO, PRO, VETERAN, EXPERT; each rank a 1 on 1 then a group of four, both won = the rank; rivals in your car's class at your car's pace, the rank is SKILL (never illegal power); a rank opens street races against that rank, none of today's taken away. Mind: story/fieldblend.ts LEVELS and tierOf (streetrace.ts) use other words and put VETERANS below PROS: one list for the game.
-- NEW LESSON VOICES sent to the owner 12-27 (4 files), waits for a yes. "TOO SLOW. 20 MPH OR MORE." is 2.7 s; offered plain TOO SLOW.
-- MEASURED (12-27): CHEAP HATCH with front 90 is as close on the new tracks: Coarsa wins of 12 croughed-club 4, malarkey 3, knobhill-circuit 5, usual place 2nd to 3rd; Kar no wins on any, about a place lower on the new two. Kept. BEIGE BOX (no fieldblend) has the old gap on every track, the old one too: one or two run away, a hole of about 20 %, the player's stand-in 2nd nearly every time. ASKED: same closer racing for BEIGE BOX? (tool on worker/n30-mixmeasure 79563380c, not merged)
-- CLEARER LESSONS BUILT (worker/n30-clearlessons, ?clearlessons=1, first version b7042c5d4; each lesson passed and each "leave the area" failed in the real game). Foreman's fixes under way on the same branch: lesson 2 arrows / run-up / sideways view, lesson 4 look-ahead, any slow touch fails, card words. Voices for the 29 new lines: worker/n30-lessonvoices. THEN: layouts and voices to the owner for a yes, merge, next link (switches: scratch list nextq5 + clearlessons=1).
-- DIFFERENT ROUNDS (?mixrounds, built 12-27, for the next link): owner: "3 different races on the same track with the same number of laps. That shouldn't happen"; then "Some championships can use the same track sometimes ... or the final can be on one of the heat tracks ... just as long as not all four are the same track and the same number of laps, or if it is the case, maybe call it the Croft Cup ... but variation is best." New tracks for CHEAP HATCH, BEIGE BOX, BUMPER TO BUMPER, CRUMPLE ZONE; the ten grass events run short heats and a longer final (same total laps); events named after their track keep it. Being measured: Cheap Hatch's closeness on malarkey and knobhill-circuit (owner won it 62 to 61 on croughed-club). ASKED: draw two small grass tracks to look at (no answer yet).
-- FINAL CARD (owner 12-27: "P1 OF 15" is "too unclear and messy"): says 1ST PLACE; done, for the next link.
-- UNLOCK NEWS WAITS (owner 12-27: SHOW ME took him out of a championship): done, tellNews in menu/storyhome.ts holds it while a series is under way; told at home after the final card or a bail out. For the next link; pressed through on a page (tools/scratch/_newswait.mjs), all ok.
-- LESSONS PLAN APPROVED (owner 12-27: "Okay, sounds good. I say we don't want to not give them information, but we don't want to drown them in info either. So just clear, concise messages when needed, and goals and stuff on the beginning."): all four lessons as planned in the two lines below; 2 and 7 knocked cones stay allowed in lessons 2 and 3. Building as ?clearlessons on worker/n30-clearlessons. Pictures of the layouts to the owner before a link.
-- LESSON 4, OWNER 12-27: "the course is terrible, the arrows are in the wrong place, it's still not clear"; a better course, still at the centre, the perimeter or a section of it, not super long; "should just be a lap"; no cone slalom; told EARLY when to turn, "warned ahead of time, not after"; arrows clear, 90 degrees at the corner, not 45 before it. FOUND: arrows stand 15 m before a corner (1 s at 35 mph), tipped 20 degrees (testarrows.ts), and the route has two roundabouts and two slaloms (NIGHT_ROUTE, NIGHT_CONES in lessonlay.ts). PLAN SENT, waits for the OK: one lap of the south-east block, all left turns: spine south, first exit at the bottom roundabout, east along the ring, the rounded corner, north, left into Park Street, left at the spine, stop box; no cones; "LEFT AHEAD" about 5 s early, then "LEFT NOW"; bent left-turn arrows well before the turn and one at it pointing down the new road.
-- ADVANCED LESSONS, OWNER'S PHONE TEST 12-27 (after ?lessonpath). HIS WORDS: 1 okay but too easy, needs more control: after the cone in the middle, further down, two (or a couple) of cones WIDE so you weave back in; any cone still fails. 2 still not clear what, how or where. EVERY lesson: out of the zone, a sign, a crash = restart ("quite locked down. It's training"). 3 closest to done, but you can still go too far wide. ALL: clear and concise, no unnecessary words or extra sentences ("just hold a drift around the cones, or perform a handbrake turn within the box"); doable if you have never seen it. PLAN SENT, waits for the OK: 1 a second set, two cone groups with a gap in the middle; 2 one lane into one coned box seen whole, a painted arrow for the turn, out the same way, the car put back at the start for the right turn; 1-3 leaving the area fails at once; one headline + one line, one short spoken line a step. Today lesson 2 and 3 have NO out-of-area rule; lesson 2's painted box fills the phone's screen, the cone walls are out of view.
-- TYRE SHOP SIDEWAYS: after a used buy the top band leaves 115 px of floor; asked to put the BOUGHT words on one line (no answer yet).
-- TYRE SHOP MARKS (owner 12-27): the yellow square is gone; no symbol when a tyre fits any car of yours, a red cross when it fits none, and those can now be bought (a question first, on to the rack). For the next link.
-- CLEAR LIMITS: owner said OK to the pictures (12-27); built as ?clearlimits (needs clearcards, eventlimit) merged into foreman/link1226, for the next link, awaiting phone test (bars per car, the reason and the car that fits, strongest car that fits, garage warning for the series under way or the last event looked at).
-- PHONE LINK SWITCHED (12-27 afternoon, owner said yes): serves 0ac71988a, 126 switches (the old 122 + lessonpath, praise, fieldblend, newevents). OWNER TO TEST: lessons 1-4; praise (never driven); Cheap Hatch and Five to Survive (races never driven on the page); NEW ribbons; the unlock card. Do not change what is served without telling them.
-- CLUB CROSS (?fieldblend, NOT in, owner to decide): front 100 cuts the hole behind the front runners 22 -> 6 % and keeps the Coarsa's wins (4 of 12, average + strong driver, as today); the Kar goes from 2 of 12 to 0. 115: Coarsa 3, Kar 0. 75-90: Coarsa 9. 12 races a setting, so one or two wins is noise. Front runners are held by grip and the ENGINE 6 / BODY 7 limit, not power or gearing.
-- VOICE LINES APPROVED (owner 12-27 afternoon): the new lesson clips asked about ("Counter steer gently...", "Cones again. Weave them.", "Counter steer! Aim for the gate..."); keep them, no re-record.
-- UPGRADE LIMITS + OTHER CAR (owner 12-27: "If youve upgraded over spec but have another car suitable for that event it should suggest that"; said yes to a PICTURE first, not built): bars per car, the reason on the card ("ENGINE TOO HIGH: 7, MAX 5"), "YOUR YAWRIS FITS", the strongest car that fits, suggested even when short of the fee, the garage warns before an upgrade. Pictures by tools/scratch/_n64limits.mjs. Today swapFor (story/eventcar.ts) offers the FIRST car that fits.
-- NEXT LINK READY (12-27 afternoon, foreman/link1226): merged ?lessonpath, ?praise, ?fieldblend, ?newevents (diagonal NEW ribbon approved by the owner; a small one saying NEW on the home's EVENTS). Checks passed: tsc, lint, voice, lesson, story, event, ticket, trophy checks; advanced lessons 1-4 each passed in the real game (lesson 3 four of four at the asked 20 mph, none of two at 28). NOT yet run on it: hashes, verify, GitHub checks. The phone link still serves a48da7aed: tell the owner before changing it.
-- UPGRADE LIMITS UNCLEAR (owner 12-27, picture of an event's MORE INFO): "it needs to be clearer before an event what the limits for upgrades are / might not be linear and might be specific to vehicle". MEASURED (tools/scratch/_limits.mjs, _carlimits.mjs): the bars show the event's own limit (story/events.ts limitOf), the same for every car, but a second rule (racingClassOf: an upgrade can make the car a race car) shuts a car out INSIDE that limit in 510 of 977 car-and-event pairs, and in 181 a higher level lets it back in. E.g. BUMPER TO BUMPER shows ENGINE 6; the Coarsa C is out at 6 (real limit 5). PROPOSED, waits for the owner: bars worked out for YOUR car with fitsEvent level by level, "ENGINE 4 OF 5", "1 MORE OK" / "AT THE LIMIT", blocked levels crossed, rivals as words, the same marks in the garage's upgrade shop.
-- NEW RIBBON: the owner chose the DIAGONAL corner ribbon (12-27, "more of a diagonal ribbon across the top corner"); the rosette is removed. (A START: FRONT / BACK row was asked: NO.)
-- NEXT LINK, OWNER 12-27: "Yes, everything on the next link. Everything." = ?lessonpath + ?praise (n27-lessons, n28-voices; clips recorded once the lines are read), ?newevents (n28-early; ribbon C as recommended unless the owner says A), ?fieldblend for CHEAP HATCH front 90 and FIVE TO SURVIVE front 190 ONLY (n28-fieldblend2). CLUB CROSS only if the 100 / 115 run is good. Not covered by this yes: the older open questions, itch.
-- FIELD BLEND, FOUR EVENTS MEASURED 12-27 (6 seeds each, legal cars and skill only; worker/n28-fieldblend 2cb81e310, BLEND_CARS still empty): recommend CHEAP HATCH front 90 (hole 16 -> 6 %; the owner's Coarsa wins 10 of 12 -> 4 of 12, the Kar never wins, as today) and FIVE TO SURVIVE front 190 (hole 8 and 13 -> 6 %, wins about as today). ASKED THE OWNER, no answer yet. BANGER BASH dropped (hole grows 7 -> 9 %). CLUB CROSS: hole 22 -> 4 % but the Coarsa wins 9 of 12 against 4: 100 and 115 being run.
-- NEW RIBBON + UNLOCK CARD 12-27: BEING BUILT (worker/n28-newevents, ?newevents). Owner: BLUE, style A (diagonal corner) or C (rosette), he picks from pictures; flashes out with the button's press on the first tap, then never again; the unlock card and its confetti approved, picture before the link.
-- ASKED 12-27 (owner): "a new ribbon / notification on events you haven't tapped on yet"; when rep or a licence unlocks something, say what when back home / back from the race; unlocks use confetti. EXISTS TO EXTEND: menu/milestonecard.ts popCard + story/milestones.ts (one milestone today), rows in menu/storyevents.ts, lockReasonOf in story/events.ts. Plan given to the owner, waits for the OK; picture before it goes in.
-- ADVANCED LESSONS, OWNER'S PHONE TEST 12-27 afternoon, APPROVED TO BUILD ("you should build that"): worker/n27-lessonpath, ?lessonpath + ?praise (off until the next link). Lesson 1: cone path out of the road, widens over the white line, tight cluster in the middle, just room either side; 35 mph at the line everywhere (he was told 40, judged at 34); brake only with the front wheels over the line; the two slides dropped. Lesson 2: one instruction at a time, marked zone to pull in, "1 OF 2 DONE", restart = 0 of 2. Lesson 3: good, add counter steer at ~45 deg. Lesson 4 (he has not played it): one instruction per call, say the 52 s. COUNTER STEER spoken and shown in all four. One goal card instead of five step cards. Picture of the cone path to the owner before it goes on the link.
-- PRAISE (owner 12-27: "good at criticising but not great at encouragement. It should be funny but clear as well. Keep it brief"): advanced lessons, driving test AND ARDS, only when earned (clean cones, on time, clean corners), voice + the instructor's text box; NONE once passed ("too late", the menus cut it off). Driving test + ARDS part: n28-voices, after the switches' commit.
-- STATE 12-26 23:40: THE BIG LINK IS OUT at 7b9b967c5 (foreman/link1226 = foreman/round300, not pushed), with his save code (G, 14). Passed: ARDS leg 1 by touch on the link's exact switches (START, RESTART, RESET sheet, RETRY; tyres 50 C; clock held), driving test tc5 START / RESTART / RESET, save code pasted on the public link, storysavecheck + forecastcheck, tsc + lint on 668561d43 (being repeated on 7b9b967c5 with the skid lesson: job fm-final2).
-- STATE 12-27 03:50 (link still 7b9b967c5). ASKED THE OWNER, no answer yet: (a) graphics card on for all PC tests that do not compare pixels (10 -> 59 fps); (b) lesson 3 instructor lines: go in slow, about 20 mph (slow entry passes 9 of 10, fast 1 of 5; today he says SPEED FIRST); (c) ?lowstay (low cars never roll by grip alone), ?fairtouch (hit from behind does not fail ARDS), YOU ROLLED IT words + voice; (d) event cards (?clearcards) on the next link; (e) rivals' looks (?rivallooks, worker/n29-rivallooks 296c2e85a): grid pictures sent; also names kept for a season?, no sponsors at track days?
-- LESSONS PROVEN 12-27 in the real game, new cars, 60 fps: 1 = 2 of 5 (no lesson faults), 2 = 5 of 5, 3 = 9 of 10 with a slow entry, 4 = passes in 38 s of 52. ARDS Brands: the lent WRZ rolled by grip (1.69 g against a tip point of 1.42), 6 of 12 tries; ?lowstay so far 0 of 7.
-- MERGED for the next link (59e76878b and later, NOT on the live link): trophy room, tyre shop BACK, ?ticketlog, ?damagelook, sky blend + landing fade + field warming (in ?flysharp, already on his list), teacher's near lines, directions no longer cut each other; WAITING FOR HIS YES: ?clearcards, ?repfloor, ?rivallooks, ?lowstay + ?fairtouch (then build YOU ROLLED IT). Driving with the switches off = the live link's (simhash 0c74fb68, the same two known differences on both). LEFT before it goes out: his yeses, YOU ROLLED IT + lesson 3 clips, one last run on the exact list.
-- LINK SENT 12-27 12:32: the phone link serves a48da7aed with 11 new switches (clearcards cleartests damagelook inclass lessontips lowstay repfloor rivallooks rolledit ticketlog topthree); the owner's save loads on it. NOT DRIVEN with the new build: ARDS, ring lap, PARKING, THE TEST, a whole Story race; SKID CONTROL not passed by the test driver (1 slide of 2 in time). Arrows are faint in the dark and rain. NEXT: the owner's comments; the full checks and GitHub while they test.
-- OWNER'S ANSWERS 12-27 ~10:50 FOR THE NEXT LINK: event cards YES with two changes (weather symbol beside its % at the row's end, a round done greyed: DONE); -10 rep screens YES; rivals' looks YES (?rivallooks), but made ONLY of colours, rims and stickers the player can pick too (n29-rivallooks building); YOU ROLLED IT YES and a roll is a FAIL, lesson 3 words YES, lesson 2's 2 s YES (n28-voices: ?rolledit ?lessontips); top-three trophies YES (n27-trophies: ?topthree); rivals inside the class YES (?inclass, MERGED). "It should be balanced with skill and speed, not illegal power."
-- NEW FROM THE OWNER'S TESTING 12-27: the tests are still unclear: clear away other tests' cones first; the joker lane's arrows only where a turn, junction or route is not clear (Test Centre quick lap, advanced lessons) (n27-lessons: ?cleartests, pictures to the owner).
-- DECIDED 12-27: ?lowstay YES (no roll from cornering alone; crashes and kerbs can still roll a car). ARDS: ANY contact fails, you hitting them or them hitting you: ?fairtouch stays OFF for good (remove its code in a later clean-up).
-- DONE 12-27: the home's house tap shows the cars' and tyres' white flicker ring, no blue block (owner's request).
-- RIVALS OVER THE CLASS, REAL IN THE LIVE GAME (12-27): front runners get the event's top ENGINE and BODY with no class check. Live: BANGER BASH season 2 one Fiester Mk7 at 155 kW/t (112 legal) won both rounds; CHEAP HATCH season 3 a Coarsa F at 148 (115 legal) won both seen; CHEAP HATCH seasons 1-2 none. All events, 3 seasons (node): 437 of 4,779 rivals in 36 of 55 events; worst Sylvya S15 359 against 160. Fix being built on its own switch ?inclass (worker/n28-fieldblend), before/after to the owner, wait for his yes.
-- ?inclass READY, NOT MERGED, WAITS FOR THE OWNER'S YES (worker/n28-fieldblend 004f793e7): 437 of 4,779 rivals over -> 0; off = same deal (19,116 rivals). Live: CHEAP HATCH season 3 average driver 2 4 4 2 -> 3 2 2 4, Coarsa F best lap 42.4 -> 42.8; BANGER BASH season 2 8 5 -> 9 4, the Fiester still wins most. Node: FIVE TO SURVIVE gets easier (strong driver's solo lap 2.1 % slower -> 2.2 % quicker than the best rival). BIG BADGE BRAWL: a GTR R34 at ENGINE 8 wins 12 of 12 with or without it (too easy today). Next: the four-event ?fieldblend settings on top.
-- FIELD BLEND MEASURED (24 races at rep 102, now -> blend): CHEAP HATCH first to last 32-39 % -> 18-22 %, biggest hole 11-16 % -> 4-7 %; CLUB CROSS 44-47 % -> 27-29 %, 19-21 % -> 8-9 %. HELD. (FIVE TO SURVIVE was measured in a car that cannot enter it: rep 570, 2.0 sports; being redone.) FOUND by node check, not yet seen in a race: some front runners are built OVER the class limit today (their build would be refused for the player): being kept inside behind ?fieldblend. In CHEAP HATCH the Coarsa wins nearly every race either way. The whole ARDS licence passed in the real game first try (39.2 / 55.6 / 65.05).
-- MORE ASKED 12-27 (2): only the top three get a trophy (a P8 lights a 3rd place trophy and counts as won: menu/accoladegrid.ts 107, trophycabinet.ts 41, 83, 116); lesson 2 allows 2 s with a wheel off (now 1); AI on ice and snow plan docs/specs/ai-ice-snow.md: step 1 after the link? more snow in winter?
-- MORE ASKED 12-27: AI eases off earlier for a car leaving the pits (Castle Kum: they brake only ~22 m behind; ai/driverTraffic.ts 8 m side cut drops the joining car before the let-in rule; needs its own switch); fix lamps floating a pixel off side-on cars (changes the rolled-car race picture too); fines-only cars say FINES UNPAID / PAY; highway runs, street races and between rounds offer the other car.
-- ALSO ASKED THE OWNER 12-27: closing the game before ACCEPT drops the rep loss (also a bust): make it count? BEING BUILT: ?repfloor (worker/n28-tickets): warning below 0, LAST CHANCE at -9, over at -10; pictures to the owner before it goes in.
-- NEXT LINK: ?damagelook (worker/n29-damagelook ae450b751, needs: undamaged cars drawn as before, look pictures, 844x390), teacher's near lines (worker/n28-voices 51b646413; tsc + lint, a drive), event cards, tickets. engine.ts is at 798 of 800 lines there: split before the next change.
-- ASK HIM (damaged cars): (1) highway runs, street races and between rounds offer the whole car too? (2) fines-only wording: FINES UNPAID, OWES £x, LOCKED UNTIL PAID, button PAY £x. (3) swap question CAR DAMAGED / YOUR X IS DAMAGED. / YOUR Y CAN RUN.
-- PRE-RACE SCREENS, STANDING RULE (owner 12-26 22:40): "better spacing n less clutter", "more concise no repeated information and condensed where possible", "People are gunna skip thru it so it needs to be in ya face - all of our pre race stuff ever should follow these rules too". Goal as a big headline, one short line on how, figures in gold on the right, nothing said twice (also across two screens in a row). Built in src/guidegoal.ts + missions/goalcards.ts. The event cards (?clearcards) already follow it ("Think we have already cleaned that up"): no second redesign. LEFT: the ARDS licence sheet repeats the goal card after it.
-- ?lowstay AND ?fairtouch (12-27, worker/n28-ardscars; OFF, wait for the owner's yes): the lent ARDS WRZ corners at 1.69 g and lifts at 1.42 g, so it rolled over by grip at Brands and the sheet said YOU HIT SOMETHING. ?lowstay: cars with a centre of gravity at 0.6 m or lower never lift by grip alone (physics/tip.ts, as agreed 11-17). ?fairtouch: on an ARDS lap a touch the other car made is not a fail; running into or turning in on one still is; two cars that stay together make one touch until 1 s apart (physics/touchfrom.ts, node tools/fairtouchcheck.mjs). Tools: tools/scratch/n28-ardsroom.mjs, n28-lowstay.mjs, n28-tiptable.mjs.
-- STATE 15:50: THE LINK is all on the foreman branch: licences, buying + 13 sellers' boards, first run, rivals, 24 events, rep ladder, forecast, MPH, paint costs, car swap, winter, bust fines, police let-off, loans lock. Switches = the served list + eventforecast licflow rivalmix2 buycars firstrun moreevents repladder; NOT advlessons2, flysharp, trophyhome, clearcards. BEFORE IT GOES OUT: the career walk from the save code (first try timed out loading the game on the busy PC, cause being checked), tools/scratch/_letoff.mjs, tsc, lint. WHILE HE TESTS: full verify, simhash with the switches off, GitHub's 20 checks, then main. Then: fly-in, trophies, event screens (three branches in work); then walkthrough cards, talking copper + tickets; plans to him for emergency vehicles + roadworks and rivals on ice.
-- RIVALS ON SNOW AND ICE, MEASURED 12-26 (tools/scratch/_aislip.mjs, Thruston, hatch-fwd, one rival of skill 0.79 alone, one lap each): planning with 35 % more grip than now is 4.3 % quicker on snow (115.7 -> 110.7 s) and never leaves the road; on ice 7.2 % quicker (184.8 -> 171.5 s) but off the road 4 s instead of 0.5. It coasts 19 % of the snow lap and 39 % of the ice lap. One car, one track: more cars, 4x4s and winter tyres before any number is chosen.
-- POLICE LET-OFF (owner 12-26): the first time a career is EVER caught: "we will let you off this time", no fine, no rep lost, stars gone, the run goes on; every bust after it counts, the same run included (runcosts.ts takeLetOff, mark cop-letoff in save.done; hud/heat.ts card). ADVANCED LESSONS stay OFF today's link (lesson 3 drift and lesson 4 night not proven passable); old ones serve.
-- ADVANCED LESSONS handed back (worker/n27-lessons 557192a16, NOT merged): 1, 2 and 4 passed in the game; 3 (drift) best 3.3 s of the 4 s slide asked by a scripted driver, thumb-like input 2.3-4.0 s; asked the owner: 3 s instead (DRIFT_CHAIN_S). Before merging: tsc, lint, lesson 1 again, the first start of lesson 4, texts at both sizes; new lines have no voice clips (voice model missing).
-- THE COPPER TALKS (owner 12-26, NEXT link): the first time you are pulled over a little dialogue box pops up with what the cop says (the let-off, and what happens next time), in ANOTHER voice; every later arrest its own box and voice: "You busted, punk" or the like, a few variants. Reuse the teacher / examiner / instructor box and voice system; voice samples and a picture to him first.
-- TICKETS (owner 12-26, NEXT link): when busted or pulled over you get a TICKET that says why you got pulled over (ai/policeHeat.ts heat.offences already keeps the reasons); every ticket you get is kept and goes into ACCOLADES and the trophy cabinet in your house. Picture of the ticket to him first.
-- OWNER ASKED 12-26 whether EMERGENCY SERVICES and ROADWORKS are on the link: NOT built, either of them; moving over for police is. Offered as the next highway job, plan first.
-- AI ON ICE AND SNOW (owner 12-26; MEASURE FIRST, plan to him, then build): still a little slow, too cautious on icy / snowy ground; but aware of ice on the corner they are taking and of going too fast for the predicted grip; how far ahead they predict scaled by skill, so weaker drivers make natural mistakes. CHANGE WHAT IS THERE, nothing new on top: ai/patchPlan.ts (one share for every driver; a patch under 15 m is ignored, up to 250 m at most half planned), cornerLine.ts NOTICE_WEAK, driverFelt.ts feltGrip, driverSlide.ts holds, line.ts COMMIT (ice left out). Tool: tools/scratch/_aislip.mjs.
-- ACCOLADES = TROPHY CABINET (owner 12-26, NEXT link): the same collection, two views. The CABINET (tap your house) is laid out as your house is; ACCOLADES (MORE menu) is a full screen menu showing as much as possible at once, scrolling through everything you have won, tickets included.
-- STATE 12-26 16:20: THE NEW LINK IS OUT at c23b8490e (new switches eventforecast, licflow, rivalmix2, buycars, firstrun, moreevents, repladder; two save codes). Passed: tsc, lint, car swap, fresh career both ways up, loans lock, first let-off. Still to finish while the owner tests: second bust in the let-off test, full verify, simhash, GitHub; then main and Notion.
-- LESSONS EXPLAIN THE GOAL (owner 12-26 20:40): "Make sure ards / advanced driving / learner stuff all clearly explains the mission goal at the start or at a restart / retry and reset only shows teacher / examiner / instructor pop ups / voice lines". Start = full cards, goal first; RESTART and RETRY = the goal card alone; RESET = voice and pop-up only. For the next link (worker/n27-lessons).
-- TROPHY MOMENT (owner 12-26 20:55): centred, driving buttons and HUD hidden: "Yes and confetti, more the better you do". With the trophies worker, for the link if ready.
-- LENT CARS QUICK (owner 12-26 20:47): "The cars for the ards test and advanced driving should be quite upgraded and noticeably quick yeah / easy to drift ect". They were all lent STOCK. ARDS cars + times to beat measured again: worker/n28-circuitcheck; lesson cars: worker/n27-lessons after the goal cards. Night drive: the Subaroo WRZ instead of the Pickanto (asked three times, no answer; chosen from his words, he is told).
-- ARDS TYRES (owner 12-26): "ards cars shouldn't have drift tyres haha they should have race tyres and be ready to go fast": race rubber, warm at the start, traffic in step; drift tyres are for the advanced lessons only (worker/n28-ardscars).
-- OWNER 12-26 21:00: "Say fail conditions clearly" (goal cards: a FAILS IF line for each real rule; fail sheet and voice name the rule broken) and "Yeah speed cars up to match" (ARDS traffic upgraded in step with the lent cars).
-- VOICE LINES (owner 12-26 20:45): "Make sure all voice lines are in and have 2-3 variants for each cue": teacher, examiner, instructor. With worker/n28-voices: audit, wordings, clips in the same voices, a check; samples to him.
-- TYRE WARMER (owner idea 12-26 21:10): "you can buy / unlock a tyre warmer for your tyre rack so your races start with warm tyres, the tyre warmer has 3 temp options cool Warm and hot", for an in-between stage, unlocks "let's say like 200rep less if you have 30 rep or more from circuit racing events". PLAN GIVEN, waits for the owner's yes GIVEN 21:20 (unlock 200, or 100 with 30 from circuits; about 1,200) (not on this link): OWNER SET THE HEATS: "Cool 30° warm 60° hot 90°"; hot suits slicks, cool suits wets and road tyres; 200 rep, or 100 with 30 from circuits (rep by kind of event must be counted, it is not today); price about 1,200; circuit rivals at that level have them too; picture of the rack first. BUILT (n42-warmer, ?tyrewarmer, with a testlist entry): the rack item (story/warmer.ts, menu/warmerrack.ts), rep by event kind (story/repbykind.ts, represults.ts; an old save reads its championship results), the grid start (game/warmgrid.ts), rivals by rank (SEMI-PRO 0.5, PRO 0.8, VETERAN and EXPERT all; circuit, rx and folk events opening at rep 100 or more), events from rep 900 give every car one (card line WARMERS), Test setup WARMERS row. Measures: tools/warmermeasure.mjs, tools/warmerrace.mjs, tools/warmercheck.mjs. Open for the owner: the numbers above, the heat set on buying (the one that suits the tyres on the car), that no event opens at rep 900 or more yet (max 800), and which kinds count as circuit rep (only circuit today). Facts: every car starts at the air's temperature, race tyres work best from about 75 to 90 C, pit stop tyres come at 50 C.
-- RIVALS' STICKERS AND PAINT (owner 12-26 21:20): "rivals should have their own sponsor deals / stickers and custom paint jobs". PLAN AGREED ("Yes", 21:25): rookies plain and scruffy, amateurs two colours and local sponsors, pros full designs and big sponsors; suits the event; regulars keep their look. worker/n29-rivallooks: sample grid pictures to him before it goes in; after this link; goes with SPONSOR DEALS (agreed design) and the liveries item; gridlook.ts must still keep same models apart.
-  - BUILT behind ?rivallooks=1 (needs stickers; testlist rivallooks; docs/specs/rival-looks.md). The owner likes the looks (12-27) and wants only colour schemes the player can pick: rivals now wear only the paint shop's, rims screen's and sticker editor's picks (tools/rivallookscheck.mjs: 0 exceptions). Open: an event's regulars, the hook to ?fieldblend's levels.
-- SAVE CODE WITH THE LINK: name G, race number 14 (owner asked 12-26 21:20): made and checked, same career, only name and number added.
-- CLEARER ADVICE (owner 12-26 20:55): "Better and clear instructor advice for technique and how to achieve it when people are close". Read as: say what to do and when, and a near-miss tip when a try almost passes (owner: "I meant in advanced driving when people are half getting the idea"). Words: worker/n28-voices, table first; cues in lesson1-4: the same worker; teacher lessons and ARDS after; no coaching in the examiner's test. MUST BE ON THE NEXT LINK (owner 21:25: "I want that in my link too"), with the spoken fail lines of teacher and examiner.
-- INSTRUCTOR'S TONE (owner 12-26 21:30): "ards and advanced driving should be more relax and funny": laid back, dry British humour in openings, praise, tips, fails and retries; the rule or fix always said first; split-second calls stay short and plain. Teacher and examiner as they are. On the coming link.
-- REAL PARKED CARS (owner 12-26): "use real cars for parked cars ... not the scrap car shells": every home incl. the caravan park (worker/n27-homes); track car parks and the city highway ASKED.
-- NEW EVENTS CHECKED BRIEFLY 12-26: rivals level with their neighbours, pay in line, 7 fit his cars (was 4). TO FOLLOW: the two UPGRADED events are no tougher and pay no more than ordinary ones; the Coarsa C becomes Super 1600 at ENGINE or BODY 6 and then no longer fits several small-car events (is there a warning before buying?).
-- DAMAGED CARS LOOK DAMAGED (owner 12-26 22:05): "the car should look damaged if it is until repaired - repair button should still glow but flicker and error when pressed if you can't afford it". worker/n29-damagelook (?damagelook): home, garage, cards; the damage really done is kept in the save. OWNER YES 22:09 ("Your fixes sound good"): events stay open when another whole car fits and the card offers it; else YOUR <CAR> IS DAMAGED. REPAIR IT OR PICK ANOTHER. For the link after this one.
-- WARNING BEFORE A CLASS CHANGE (proposed 12-26, asked): the Coarsa C at ENGINE 6 becomes Super 1600 and at rep 102 fits NO event; nothing warns before the buy. Proposed in the HANG ON style of menu/overspec.ts: HANG ON / THAT MOVES YOUR CAR UP TO SUPER 1600. / ALL YOUR HATCH EVENTS SAY NO. / DON'T DO IT / DO IT ANYWAY. Also: harder rivals do not make the UPGRADED events tougher (measured to +5), so a pay lift is the lever; street list needs scrolling at 5 offers.
-- FORECAST SAID DRY IN SNOW (owner 12-26 21:42): FIXED on the link branch: falling rain or snow is always said for the next round (it was missed 7 % of snowy and 10 % of rainy times), and snow lying on cold ground under a dry sky counts (6 cold starts in 10).
-- ENGINE UPGRADES UNEVEN (found 12-26, ASKED, no answer yet): cars with a race build (74 of 156) climb to it: +43 % power to weight stock to ENGINE 6 at about £62 a kW/t; the 82 without get a flat small total: +11 % at about £452. Kar at 6 = 63, Coarsa C at 6 = 150. Proposal: raise the weak types only (EVERY 1.22 to 1.9, OLD 1.18 to 1.6, SALN 1.30 to 1.9), prices and race-build cars alone, all balance tied to it measured together. ALSO ASKED: ?evenfront (built, not merged): the front runners get even power to weight, as a Coarsa F ran 5 s a lap clear of the other leaders.
-- FIELDS BLENDED, owner 12-26 YES: "balance the fields ... people to race all the way through ... a good gap between first and last still ... the head of the pack still quite quick, nearly as quick as we can be ... some amateurs, some rookies, and a couple of pros ... mix it, blend it, skill level, everything". Found: 8 to 11 s a lap between the 2-3 front runners and the rest, as every kind has the same pace. Being built as ?fieldblend (worker/n28-fieldblend); before / after numbers to him, then on the link as an update.
-- FIELDS BLENDED, APPROVED owner 12-27 for two events on the next link: ?fieldblend blends ONLY the events with a row in BLEND_CARS (story/fieldblend.ts): CHEAP HATCH CUP front 90, FIVE TO SURVIVE front 190 kW per tonne. BANGER BASH stays as it is (its hole grew); CLUB CROSS waits for its run at 100 and 115.
-- RIVALS OVER THE CLASS, found 12-27: 437 of 4,779 rivals (36 of 55 events, first 3 seasons) race a build the player is refused in (a rally car in BANGER BASH, CHEAP HATCH CUP). Built behind ?inclass=1 (worker/n28-fieldblend; testlist inclass): the same car at its strongest build of the event's classes. Waits for the owner's yes.
-- LINK GATE 12-26 (owner: events need only a brief check, full tests while he plays): ARDS walk, lessons clock proof (n27crd), one championship run with the trophy card (page error "reading rep" to trace), then tsc, lint, storysavecheck on the merged sha. Trophies merged.
-- TICKETS 12-26 19:40, owner: the new wall ticket "looks much better"; "can highway speed camera speeding fines also be shown on your wall? Perhaps included in the police tickets count": YES, both kinds count. Being built as ?ticketlog (worker/n28-tickets): last 10 kept with the reason, tap for the list (picture to him first), the busted results page faults. DECIDED: sign and list are the last 10 only, no total ever ("I don't mind speeding tickets fill in that a bit ... it's just funny").
-- REP BELOW ZERO, AGREED owner 12-26: rep goes below 0; a WARNING the first time you drop below 0, a second at -9; "Hit -10, game over": the career ends (ending screen with trophies, tickets, best results; START AGAIN). Facts: last place -1, busts -3 / -6 / -10, so ONE 3-star bust from 0 is game over with no -9 warning: AGREED: one loss never ends it, it stops at -9 with the second warning; from -9 any loss is game over. The first warning shows on any drop below 0. Highway, street and starter events stay open below 0. Pictures of both warnings and the ending first; not on the next link. PICTURES PASSED 19:55 ("Yes jokes great. And yes keep licences"): START AGAIN keeps the licences, loses cars, money, trophies. To build as ?repfloor after ?ticketlog.
-- SOUND FOUND 12-26 20:25, owner: "it seemed my phone being on silent was the issue" ... "I thought we stopped that". We did (12-07, f9b656244: audioSession.type playback), but it does NOT work on his phone: a real bug. WANTED: the game plays on a silent iPhone (this replaces "silent phone = no sound" of 12-05). worker/n28-sound is on this only. LATER, owner: "it worked after refreshing the browser even on silent": so the setting works on a fresh page and is lost on one that has been open a while (suspect: leaving and coming back). Until fixed: refresh the page.
-- OWNER 12-26 20:15: "Also check sound, it wasn't working properly on my last link" ... "check how it's working first and what's broken". With worker/n28-sound: diagnose at the served version with the link's switches, then fix only what is proven. CHECKED: all 532 sound and voice files come over the link; the silent switch is handled already (playback) and a dead sound is rebuilt.
-- OWNER 12-26 20:05: he is HOLDING his career for the next link: it must have the new tyres AND any ARDS / advanced licence fixes. Then he takes both tests and races circuit events to judge rep, money, rival speed, difficulty and start places. So the lessons ARE wanted on this link (worker/n27-lessons: RETRY freeze first), and worker/n28-circuitcheck measures the ARDS test and every circuit event from his own save first (report only).
-- OWNER 12-26 20:00: gave his CURRENT SAVE CODE (scratchpad owner-save.txt, ends 4B231C24; it replaces the two older codes): give it back WITH THE NEXT LINK, with any changes needed. It loads and re-encodes to the same code on the new version. Test the link with this save.
-- OWNER BUG 12-26 19:35: STOCK CAR OVAL, bottom left corner: "AI dodging invisible object ... I thought it was ice they were avoiding but no ice shows same issue". A lone rival is clean there; suspicion: an extra floodlight at (-34, 36) only that corner has. With worker/n28-ovaldodge.
-- OWNER 12-26 19:20: "STOCK CAR LAPS TOO HIGH, especially for early events": 8/10/11 laps a round -> 4/5/6 (events.ts SHORT_LAPS). EVENTS PLAN: YES, all four parts (worker/n28-early). TYRE BALANCE: YES on the next link (?tyreladder=1). WINTER: "yes or less", with the snow and rain rebalance: WINTER_DEEP_C [-2, 8] -> [0, 8]. MEASURED: coldest day at or under 0 C 44 -> 29 %, snow 19 -> 10 %, rain 25 -> 30 %; whole winter ice 25 -> 16 %, snow 10 -> 5 %, rain 29 -> 32 %.
-- OWNER 12-26 19:00, played the link: (1) "a little slow to climb rep / not enough street races / grass track / stock car events to pick from, maybe some more events for different engine sizes / upgrade levels"; (2) "more clear when buying a car what engine size / class it is"; (3) "clearer what tyres are currently fitted to your car in tyre rack / tyre shop". (2)+(3): worker/n27-clearwords. (1) MEASURED on the link's switches: with the driving licence at rep 5-99 a hatch up to 1.2 L fits 3 events (8 rounds), 1.3-1.4 L 2, 1.5-1.6 L 1, small sports 1, and EVERY other class none (hatch 1.7 L up, saloon, estate, SUV, van), though such cars are sold from £600-£1,800; no event opens between rep 5 and 100; only 3 street races at a time (OFFER_SLOTS) at half rep (win 5). PLAN sent to him (awaiting yes): 12 more small events, a step at rep 50, 5 street races, street rep from half to three quarters.
-- OWNER 12-26 18:50, on the clear tyre table: "Ok looks better on tyres thanks". BUILT as ?tyreladder (off on the link until he has seen the results). MEASURED, Castle Kum, lone AI, 3 seeds, laps from a full set, before -> after: Focus ST: £30 22 -> 12, £140 14 -> 13, £320 17 -> 16, £420 21 -> 19, £540 21 -> 21, £640 22 -> 24, £980 25 -> 29; lap times £30 the same, £640 0.33 s quicker, others 0.1-0.2 s. WINTER (47 % -> about 30 % at or under 0 C): not answered yet. LINK: the new lessons are OFF it (RETRY sometimes freezes at 2 s, being looked into).
-- OWNER 12-26 18:30: (1) MAIN DEALERS: YES to the new Coarsa 1.2 Turbo and to APPROVED USED cars of their own make at all four, "reflected in price / quality" (better condition than other places, dearer for it). (2) TYRES + WINTER numbers: asked to be shown again, clearly; NOT approved yet. (3) BRAKING with MPH picked: stopping from 60 mph: YES.
-- OWNER 12-26 18:15, HOMES: houses near roads (flat, terraced, semi, detached; not the mansion or the Carstle) get OCCASIONAL PASSING TRAFFIC "in area appropriate quality vehicles". With the houses worker, after the outside pictures; the car list for each home goes to him.
-- OWNER 12-26 18:05: "Trophies and houses inside looking good, but also need to show me outside houses and how they look": the rooms' LOOK is good (still to be seen on the link); the houses worker (branch worker/n27-homes) makes pictures of all six new homes from outside first, in the game's own renderer, then builds the flat fully.
-- OWNER 12-26 18:00: "NO LAWN TROPHIES": the small trophies on the grass at home are removed from ?trophyhome; trophies live in the trophy room and ACCOLADES only.
-- OWNER 12-26 17:55, EVENT CARDS: "it can maybe show what tyres are on your car too / what's in your rack before you start a championship": with the event-card worker: the set and its wear under your car, CHANGE TYRES (with the rack count) before round 1 as between rounds, the sets that fit under MORE INFO. Pictures to him first.
-- OWNER 12-26 17:50, STORED LISTS STAY SMALL: police tickets in ACCOLADES are the LAST 10 only, the oldest deleted first when you gain more; "same as lap times best ones only shown etc... save on saving pointless or infinite info". For every stored list: a fixed most, best or newest kept.
-- OWNER 12-26 17:45, EVENT CARDS (?clearcards): NOT the R1 R2 R3 weather tiles and NOT the car symbol. "It should show your car", "match our style, not make up a new one". One row a round with the track's name, weather symbol and % (as Third Mortgage World Tour had it) for every event; the car is the player's own sprite with its paint and stickers. New pictures to him before it goes in. TROPHY ROOM TICKETS: "what does the eee +2 mean!? Is that explained to player": becomes one readable police ticket with a plaque "5 POLICE TICKETS" / "NO TICKETS. YET."; a tap lists them once tickets are stored (picture first). RULE FOR ALL SCREENS: reuse the menus' own look and the player's own car; no invented symbols where the game has the real thing.
-- OWNER 12-26 17:35, ANSWERS: (1) TROPHY ROOMS: wants them on the link to see (?trophyhome goes on the next link). (2) HOMES REP: leave it (500 / 700 / 800 / 900 / 1000), do NOT lower it. (3) NEXT: the HOUSES first; emergency vehicles + roadworks after. (4) VAXHAUL and CITRONE dealers empty: "why? Don't we have those cars?": main dealers sell only cars still made new (NEW_PRICES) and none of the 8 Vaxhauls / 12 Citrones is listed there; proposal to him: the Coarsa 1.2 Turbo new, and all four main dealers also sell APPROVED USED cars of their own make (tidy or good only). (5) BUY CARS list and Flogger advert OK (PASSED). (6) FLY-IN: endings, better now; HIGHWAY menu race must be left and entered sideways over the fields, no fade; the WEATHER must not pop on when the hub arrives (both with the fly worker). (7) MIDWINTER "nearly" too icy: subtle weather re-balance, and a TYRE RE-BALANCE: "some brands are very close together despite large difference in price, the effect should be more varied and cheaper ones wearing faster than expensive ones generally" (plan with numbers to him first). (8) braking row in MPH: ask again clearly. (9) results loop level OK (PASSED). (10) cones easy to spot (PASSED). Instructor voice PASSED. Event cards (?clearcards) pictures seen, no answer yet.
-- TYRES MEASURED 12-26 (cars.ts): on dry road the grip is x1.00 at £30, 1.02 at £140, 1.05 at £320, 1.08 at £420, 1.10 at £540, 1.13 at £640, 1.20 at £980, 1.24 semi-slick £950; race Hard / Medium / Soft 1.26 / 1.27 / 1.28. WEAR: the £30 Pre-Spun wears at x1.0, SLOWER than Thrifty £140 (1.5), All-Season £320 (1.3) and as slow as Ventoos £420: the opposite of what he wants.
-- REPAIRS CHECKED 12-26 17:20: two real crashes in the test cost £355 + £120, the results said £480 (the last £5 is a scrape at the bust): the sum is right. Found on the way: a lost BUMPER was never billed (now it is, like a wing or door), and the results only gave one total (now "REPAIRS · 355 + 120 + 5", past four "n CRASHES"). DRIFT lesson: hold 3 s, was 4 (best clean test drive 3.3 s). All 185 instructor lines have a voice clip.
-- OWNER 12-26 17:10, FROM THE LINK: "paint a rims working nicely" (PASSED: paint and rims). HIGHWAY RUNS "should always be graded and rewarded on time": BUILT, a grade A to D on every finish (story/hwbonus.ts gradeOf: A in 80 % of the target +100 % pay, B 90 % +50 %, C under it +25 %, D no bonus) and the time the next grade takes. "NO trophies tho, street races and highway runs have no trophies like real street racing, just the honour": rule for the trophies work. TYRE SHOP: "clear you bought something and allow you to buy the same set even if on your car so you can stock your tyre rack": BUILT (BUY SPARE goes on the rack, BOUGHT line, RACK FULL).
-- OWNER 12-26 17:04, FROM THE LINK: "not sure repairs are tallying up correctly still": every mend is billed in the code; a test crashes for real and compares (tools/scratch/_repairtally.mjs); plan: the results list each crash and its cost so the sum can be followed. ADVANCED DRIVING "missing a lot of instructor messages / voice lines, needs more explaining clearer before, advice during": the old lessons were on the link, and none of the advanced lines ever had a voice clip; the rebuilt lessons (?advlessons2) go on the next link WITH voice (98 lines recorded with tools/pacevoice-render.py --lines, p270).
-- STATE 16:50: full verify OK and simhash SAME at ecbfbcd1e on the PC; GitHub: 105 outdated runs of my own pushes cancelled, waiting for the 20 checks on ecbfbcd1e, then main. PUSH ONCE A BATCH. Notion money table has today's fines, repairs, paint and rep steps; STILL TO ADD there: the 24 new events, winter weather numbers, the homes once the owner picks. Workers: event screens and trophies on their PC proofs, fly-in sharpening.
-- FLY-IN, OWNER 12-26: "should use minimal blur or fading", "it should be smooth in function without that". Sent to the worker (?flysharp): sharp sheets at the joins, even motion, no crossfades.
-- POLICE AND LOANS PROVEN IN THE GAME 12-26 16:30 (tools/scratch/_letoff.mjs): first catch let off, run goes on; second £300 at 1 star, run ends; loans locked before the first run, open after it even when busted. SEEN on the busted results page, to fix with the tickets: it says P1 YOU, and REP -3 when the rep was already 0.
-- HOMES, OWNER ASKED 12-26 ("are all the houses built? And in story? pass over them and check them"): checked, ONLY THE CARAVAN is built. The other five are rows in MORE > HOMES with their rep; moving home, buying one and the Carstle do not exist (story/homes.ts startHome is always the caravan). Plan with sizes and sketches: docs/specs/home-scenes.md (239 lines; its rep steps are the old scale, now 500 / 700 / 800 / 900 / 1000). Offered as the next big Story job, flat first.
-- HOMES REP, OWNER 12-26: "we maybe need to scale the rep unlock level for houses as we balance". So the home steps (story/homes.ts HOME_REPS, now 500/700/800/900/1000) are part of every rep balance pass. To measure and bring to the owner with numbers: how many events a normal career takes to reach each home; the first step (0 to 500) looks long against 100 to 200 for the rest.
-- HOMES REP, MEASURED 12-26 (tools/scratch/_homereach.mjs: 48 events, 161 races, each done once, always 3rd): on the link 500/700/800/900/1000 = 22, 30, 35, 40, 45 events. The first figures 200/400/600/800/1000 = 9, 18, 26, 35, 45: even steps. PROPOSED to the owner, awaiting the yes; rung points and prices must be checked with it.
-- TROPHY ROOMS, second sheet (one shelf a room, named, fancier each step) sent to the owner 12-26 16:18, awaiting the answer; the worker is on small art fixes and then the real browser.
-- TROPHY ROOMS, OWNER 12-26 on the second sheet: "look good, they just don't have consistent shelves within their own room, keep it clear n consistent; not clear what room is for what house; they should look progressively fancier". Sent to the worker: one shelf design a room, the home's name as its title, each home plainly a step up in the ladder's order, whole names on the plaques. New sheet to him next.
-- TROPHIES, first hand-back (worker/n27-trophies b63d46c5a, not merged): the flow (ACCEPT, trophy only for a new best, final card, home), MORE rows, ACCOLADES grid, trophies on the lawn built, nothing run in a browser yet. The seven rooms sent back once: each home needs its own furniture, scale and floor (pictures _n36-pics); caravan, semi, mansion first, then to the owner.
-- WALKTHROUGH PLAN: his yes 12-26 ("Yeah, cool"; list and wording okay), plus: introduce some things BEFORE they happen (police, crashes, fines and the bank before the first run), no big gaps, everything explained, still not overwhelming. Found: 14 cards before a new player can drive (9 HOW TO PLAY + 5 lesson), 4-6 before each later lesson, 6 on the first highway run and its first one is WRONG for Story (endless road; the run is 5 km with a finish). Next: first cards as pictures to him.
-- BUSTS EARLY (owner 12-26: still high, not game-ending, covered by a loan at low rep): Story fines are 60 % at rep 0 (£300 / £600 / £1,200), rising to £500 / £1,000 / £2,000 by career point 100 (runcosts.ts bustFineAt). LOANS LOCKED (owner): the bank works from the start, loans show the races own lock NEEDS REP 5 until the first highway run has ended in any way (loanopen.ts); taking one early to upgrade the car is an accepted risk; "going broke is part of the game" (no last-chance car).
-- OWNER 12-26, STORY EXPLAINS ITSELF AS IT GOES (plan sent, his yes on the words and a picture first; use guide.ts cards, once each, one card at a time): "the first time you come across some of these things, it should explain them ... at appropriate stages"; first crash: here is RESET, here is RESTART, crashing costs money, RESET mends the car but the cost stays, do not crash too much or you will need a loan or to race enough to have money to waste; "separated out a bit so it is clearer and slower"; "any suggestions or warning boxes should be concise but clear". FIRST RUN BALANCE he wants: loads of crashes = a loan, a couple must not bankrupt you. MEASURED for a £700 banger: light knock £5, proper crash £25, a total wreck £170, so crashes are right; a police bust is the exception (£1,200 in one proof). Asked him: a smaller fine on the first run.
-- OWNER 12-26, WALKTHROUGH PACING (same job as the line above): today's walkthrough cards and boards are "a bit overwhelming with the quantity of things"; introduce more slowly; follow the natural flow of the game now and give each thing at the right time and place; not repeating too much, "subtle repetition in some places for complicated parts is maybe okay"; simple and clear. Plan to him first.
-- SIX SELLER BOARDS APPROVED (owner 12-26: Flogger, Arnold Clunk, Evens Halfshore, Motor Pointless, Scar Giant, Pisstonheads "all approved for the graphics"): on, in BUY CARS and beside tracks as every approved sponsor.
-- WINTER BALANCED (owner 12-26: rain may fall down to -2 C, colder it is snow; then "too much snow, that needs balancing: snow should be slightly rare as should freezing ice but still in the depths of winter"): world/worldweather.ts, no switch. Winter air runs from 3..10 C at its ends to -2..8 C in the middle; a wet hour is snow when colder than -2 C, a dealt snow in milder air is a dry hour. MEASURED: winter rain 36 -> 28 % of the time, snow 27 -> 12 % (first and last day 2 %, midwinter day 20 %), track at or under 0 C 9-11 % at the ends, 47 % midwinter; no snow in spring or autumn (was 2-3 %); rain colder than -2 19 -> 0.3 %. The forecast reads the real shares by day (worldSharesAt). Local climates abroad and test mode weather unchanged.
-- WRONG CAR, SWAPPED ON THE CARD (owner 12-26: "should warn you but then select that car from your garage if you press it and accept the warning - to save fighting menus"): built on the championship card (menu/swapcar.ts). To follow with the clearer event screens: the same on street races and between rounds.
-- PAINT AND RIMS COST IN STORY (owner 12-26, asked before too): built, no switch: one BUY button with the price of what is changed, no TRY or greyed BUY in Story (story/paintprice.ts, menu/paintbuy.ts). On a £4,000 car: body £250, second £120, third £80, rims £120, spokes £150, chrome or gold double; scaled by the car's value as upgrades are, steeper above £4,000 (power 1.4; bangers' prices passed by the owner; owner: "slightly more expensive, it's a luxury not essential", "paint is expensive irl").
-- OWNER 12-26, CLEARER EVENT SCREENS (pictures to him before it goes in; after today's link): the pre event menus are "still a little unclear and crowded"; MORE INFO holds only the extra info that is needed; symbols in place of lines of text where they can be (weather symbols instead of or as well as the words), more space around text. Trophies, accolades, pre race and results screens may fill more or all of the screen if that is cleaner and clearer, but the race going on behind stays visible where possible: "it's part of the vibe". MORE INFO also shows your car's class and engine size and where it sits against the event's class, upgrade and spec limits: "so you can see how out paced you'll be / what you can upgrade to clearly"; easy to take in at a glance, only when asked for unless it is simple enough for the card.
-- OWNER 12-26, TROPHIES (worker n27-trophies, ?trophyhome, pictures to him before it goes in): "presented before you get home - after the last result page / on that page"; then it goes into your ACCOLADES; ACCOLADES lives in the story hub too, easy to reach; trophies stack up outside home like the tyres and cars. NEXT link, not today's. THE TROPHY ROOM: tapping your house in the hub takes you inside to the trophy cabinet, drawn as a room of that home: grotty in the caravan, better with each home, up to the mansion and the castle (a sheet of all the rooms to him first). ACCOLADES goes inside the hub's MORE menu, not on its main menu. SETTINGS goes under MORE too (his yes).
-- OWNER 12-26, STORY FLY-IN: "nearly spot on but it's a bit low quality like it's not loading fully and it's a bit jerky but super close". Path, look and length stay; sharper and smoother only (worker n27-fly, ?flysharp).
-- OWNER 12-26, SELLERS USE THEIR SPONSOR ART ("use a bit of their sponsored images we already have ... or at least tie it all together"), worker n27-buying, ?buycars: Honest Ron, Dodgy Dave, Arthur Dally, Fjord, Vaxhaul, Pugoat and Citrone show their boards in the BUY CARS list and as the header inside, colours to match; Flogger, Arnold Clunk, Evens Halfshore, Motor Pointless, Scar Giant and Pisstonheads have no art: six new boards drawn as a sheet, HIS YES NEEDED before they go in.
-- OWNER 12-26, NEXT LINK carries everything in work (licences, lessons, buying cars, first run and MPH, forecast between rounds, rival mix, 26 events and bigger grids, rep ladder, Laguna / Hairuna / F1 / Eliss, repair prices, no car rows): tell him exactly what is on it, with a SAVE CODE for a career restart (driving licence only, 0 rep, start money, no car). SHOP STOCK FOLLOWS THE CAREER (worker n27-buying): bangers and small engines first, worse cars, nothing he cannot afford at the start, a few to pick from that fit the open events; better cars as rep grows, so the player goes up through grass track and stock cars with that first car.
-- OWNER 12-26: LAGUNA traps stay the usual grey (consistent, unless needed); the ELISS stays as it is, play tests will show (it is 1.4 to 2.4 s a lap quicker than its new class).
-- OWNER 12-26, REP CLIMBS TOO FAST: a step of the ladder should open only once most of the lower events are done. MEASURED with the 26 new events: 3rd on average in the 25 events of the first two steps gives about 520 rep, which opens everything to rep 500. APPROVED by him (balancing may be tweaked), BUILT 12-26 (?repladder, src/story/repscale.ts the one table, tools/repscalecheck.mjs): rep per race unchanged; opening points 20 to 100, 100 to 350, 150 to 500, 300 to 600, 400 to 700, 500 to 750, 600 to 800, 800 to 900 (first events 5, end game 1,000); street race and highway rep halved (they never run out), first run still 5; prizes and rivals tied to the step, not to the raw rep; a new save code for him.
-- OWNER 12-26: HOMES scale with the new rep scale too, and "I have to keep all of this in balance as we change things": everything that reads rep (homes, loan limit, prizes, fees, rivals, grid place, race lengths, shop stock, milestones, sponsors later) goes through ONE conversion from the ladder. Homes at the same point of the career: flat 200 to 500, terraced 400 to 700, semi 600 to 800, detached 800 to 900, mansion 1,000, Carstle 1,500.
-- OWNER 12-26: L PLATES never in races. The Kiya Pickanto (the school car) had them painted on everywhere; now only the Test Centre rule and your own car before the licence give plates (render/lplates.ts).
-- OWNER 12-26: leaving a race or a championship round from the pause menu (HOME, MAIN MENU) must ask first (built, menu/leaverace.ts: the BAIL OUT question card).
-- OWNER 12-26: GRASS TRACK 10 laps was too long early on: 5 laps at rep 0, up to 8 from rep 100. RACE NUMBER left on NONE: the game deals a random one for organised events (built).
-- OWNER 12-26, REPAIR BILL (approved, built): damage is billed after BACK TO THE ROAD and a pit repair too; a wrecked stock part costs 6 % of the car's value (never under £20, any damage at least £5), dear cars in full ("expensive cars should cost more to repair... later races pay much better so it should balance out"); only what a car is worth above £250,000 counts at 0.5 % (works race cars worth millions).
-- OWNER 12-26, EVENTS WITH NO CAR must look the same on every row: no car owned = greyed with NEEDS A CAR (as HIGHWAY RUN is now), order licence, rep, car; a car that does not fit keeps the open row with NO SUITABLE CAR (worker n27-start, on the next link).
-- PHONE LINK now runs on the gaming PC (owner OK 12-26; its own folder and port, first call on the processor), serving c371c324a. The laptop copy is still up until he has moved over, then stop it. He has a SAVE CODE for a fresh licensed start: realish, three licences, 45 rep (the least they leave), 1,600 pounds, no car, first highway run not done (tools/scratch/_ownersave.mjs).
-- OWNER 12-26, APPROVED: all 26 NEW EVENTS (docs/specs/more-events.md; worker n27-events, ?moreevents) and the BIGGER GRIDS on seven events; the same model may appear twice as long as the cars look different: different colours and race numbers. "Maybe we need more still": propose a second list once these are in. "Social events" meant nothing in particular: dropped.
-- OWNER 12-26, APPROVED: the FORECAST picture (?eventforecast goes on the next link); the BUYING CARS plan (BUY CARS button, then FLOGGER, cheap dealers, main dealers, big dealers, PISSTONHEADS; test drive on every advert; pictures before it goes in); the FIRST HIGHWAY RUN alone after the driving licence, 5 rep, everything now at rep 0 opens at 5, the advanced licence too, ARDS stays 20; MPH picked shows 0-60 MPH. BETWEEN ROUNDS: before race 2 one screen tells the forecast, gives the chance to change tyres or whatever, and asks to go: nothing more to click through. STILL OPEN: the 26 new events and bigger grids (docs/specs/more-events.md) are NOT answered yet. He wants to be told, with the link, when it is all ready.
-- OWNER 12-26, MORE EVENTS with the cars and tracks we have (list to him for approval first): a lot more events for all things: some more social (special?) events, more RALLIES, a couple more GRASS TRACK (not many, we are limited there), STOCK CARS on tarmac ovals. GRIDS: most events 8 to 10 cars ("more cars on the grid is fun"), just a couple with 3 to 5 rivals to keep it hard. Rival skill and aggression rise progressively through the events.
-- FIRST HIGHWAY RUN BUILT behind ?firstrun (testlist firstrun; story/eventladder.ts RUNG_START 5, isStartOpen / gateRepOf keep old saves open; tools/firstruncheck.mjs). To test on the phone.
-- BETWEEN ROUNDS TYRE LINE BUILT (testlist roundtyres; menu/tyrewarn.ts; the forecast rows, START ROUND, CHANGE TYRES, UPGRADE, REPAIR were already on the ?onerun card). To test on the phone.
-- OWNER 12-26, STORY START: after getting your licence(s) you do the FIRST HIGHWAY RUN on its own; everything else is still greyed out, locked by REP ("I think they should lock it with rep"). Figures to be agreed with the owner before building.
-- OWNER 12-26, THE WAREHOUSE TYRES looked nothing like the rack's ("tied together, cohesive, use what's already there. That should always be happening when we make features"): FIXED (menu/whstacks.ts paints the rack's stack on the rack's pixel grid, not at the phone's sharpness); on the phone to test. RULE: a new screen is checked in a picture BESIDE the existing one it borrows from, at a phone's sharpness (3), not only by reading that the code is shared (tools/scratch/_tyrelooks.mjs).
-- UPGRADE PICTURES MISSING ON THE PHONE 12-26: the tunnel had died mid-play; menu pictures are fetched when first shown. To consider: fetch the small menu pictures while the game loads, so a dropped connection cannot leave holes. Seen in the same picture: 0-100 KM/H stayed in km/h when MPH is picked: FIXED (testlist mph060: 0-60 MPH, measured as the garage measures; the braking row stays 100-0 M: in mph it would need 60-0 and feet, owner's choice).
-- OWNER 12-26, ANSWERS: LESSONS: plan agreed (1 brake AFTER the white line at 40, steer round the cone, stop before the barrier, then catch two slides; 2 spin in a coned box and out of its gate, left and right, against the clock; 3 a slightly WIDER ring, more cones ok, a bit faster, the teacher talks you round; 4 a timed wet night lap of the Test Centre roads, turns called early, lights on, a few cones, stop in a box; limit about 15 % over a clean lap). BEFORE each lesson starts it says simply, concisely and clearly what is expected, also how you should END UP (e.g. sideways to the cones). Play them through: fun and working; look over the LEARNER DRIVER missions too so all are cohesive; every new line for the lessons and ARDS gets its voice clip. FORECAST: not seen yet, he wants a link to the picture. MACAREN F1: out of rival fields, a fun car to own; later perhaps highway races or special events (hill climbs). LOTUSS ELISS: down a class. BUYING: all the agreed places, through ONE button in the hub (BUY CARS), then the choice of place, as our menus do (plan and pictures first). LAGUNA: golden grass and sand traps yes. HAIRUNA PASS: name fine (a parody name), yellow centre line yes, a good sign of danger. HARDER START: leave it. DRIZZLE: leave it, do not show it sooner. RIVALS: a mix of types from rookie to pro, their aggression and other small traits vary, with upgrades to set the pace so that you cannot win without an upgraded car; aggression quite a lot higher at high rep, above all circuit racing and rallycross; F1 less aggressive, neat and fast; scale it by feel.
-- OWNER 12-26, LICENCES AND ADVANCED LESSONS, PLAYED (to build): (1) LICENCES is messy: LICENCES opens to 3 buttons only, DRIVING, ADVANCED DRIVING and ARDS, each opening its own submenu. (2) RESET puts the car back to the start of that mission with no reload; RESTART fully restarts; BOTH flash the prompt again (what to do, "go 30 down this road"). (3) LESSON 1: not clear what to do; 30 is a bit slow; say brake before / after the white line, then avoid the cones. (4) LESSON 2: unclear, not much of a goal. (5) LESSON 3: better, clearer still, prompt again at reset / restart. (6) LESSON 4: same faults; make it a time challenge round the Test Centre in the dark and wet that needs some control to pass; it says go somewhere but not where, nor when to turn. (7) Slightly tricky to tick is ok; clear, possible, not too easy; the player should feel they learned a skill. (8) All 4 passed: an ADVANCED stamp on the regular licence in accolades. (9) Passing a lesson or a licence is not clear: more positive and clearer at the end, ACCEPT or RETRY (not retry or home), some flashing and our win / lose sounds. (10) The advanced teacher says how: feather the throttle, how to start a drift, "power power", "turn more", "steer into it more", "get the back out", "counter steer". (11) Loop sounds carry on after a licence run ends: they must stop.
-- OWNER 12-26, THE LICENCES ROW IN EVENTS (with the change above, ?licflow): it says DRIVING LICENCE 1 OF 5 DONE; it must count LICENCES, n OF 3 (driving, advanced, ARDS), so 3 OF 3 when all are held, and show a small symbol of each one held (licence card, ADVANCED stamp, ARDS certificate), as the cups show on the event rows.
-- 12-26 MORNING, SECOND LINK (owner: "as much as you can on it"): served faf726a33 with everything before plus ?cars26 ?cars27 ?hilldrift ?fudjidrift ?lagunaseca ?harunapass; NOT ?eventforecast (his yes on the picture first). Checked with those switches: menus 39 screens, each new track launched, new cars racing, a drift run started, 0 page errors. Hairuna Pass is a solo run, so the wide AI van / AE86 there never meet the player. The phone tunnel was stopped by low memory on the laptop: its address changes when it is started again. The old smaller questions stay below.
-- NOW (12-26, 06:50): THE LINK IS SERVED at 472a348d8 (main is there too, 20 of 20 green): voice volumes, one-run championships, warehouse, trophies, harder start, 15 more circuit championships with the upgrade limit, advanced licence (text only), finer weather, intermediates, tyre balance, eight gap tyres. Proved with its own switches: two whole championships, all four advanced lessons, a first visit and 39 menu screens (tools/scratch/_linkwalk.mjs), 0 page errors. It is the one to restart the story on (copy the SAVE CODE first; licences are kept).
-- WAITING FOR THE OWNER: the forecast picture (?eventforecast OFF the link until a yes); the harder start figures (docs/specs/event-rivals.md); the tyre lap times; grass one difficulty up or not (measured, little gained); the eleven cars (?cars26, ?cars27, off): the Eliss moved to Sports 2.0 L (owner 12-26), the Macaren F1 is never dealt as a rival (owner 12-26, classcheck --grid proves it), dear cars are sold nowhere in Story; the drift tracks (?hilldrift, ?fudjidrift, off): few AI finishes; Laguna Seka (?lagunaseca, off): golden grass, sand traps; a drizzle is hardly seen.
-- UNDER WAY: nothing; no more tracks or cars until the owner has seen these. HAIRUNA PASS (?harunapass, off) is merged: 1.6 km downhill, full size, eight hairpins; AI finishes it with every car, but the van (8.3 m) and the AE86 (4.7 m) run wide where the rail stands at 2.1 m: watch them in the real game before it goes on a link. Width 6.5 m is a guess, heights SRTM; a yellow centre line needs the paint renderer.
-- NEXT, in order: the rest of the cars per maker list; trophies for the 15 new championships (they use their kind of cup); voice clips for the advanced licence once he likes the lessons. NOT to start without him: banger championships (stage 2), more hill climbs, the off-road hill, track day fuel, anything new for story mode.
-- LATER: the pass round (worker/n25-pass b9b8da071); street races step up at 400 rep, figures to the owner; the results screen ACCEPT below the fold sideways; track day hits at Spa (2) and the stock car oval (1); ENGINE.md paragraph on open track; Notion re-check; the emergency services plan; drizzle under 0.12 is hardly seen on screen.
-- ON THE LINK, NEW: ARDS test (?ardstest) with traffic (?opentrack), cones (missions/ardscones.ts: 15/12/10/5/0 by difficulty), the instructor (?instructor, 87 voice clips); track days with traffic; Caravan Convoy has caravans. Traffic = race AI, chill drivers: ai/headway.ts (gap behind you from where the car really is, pulls out before closing) and game/pitjoin.ts (lets a car leaving the pits in). Measured: tools/scratch/_opentrackpass.mjs, _opentrack.mjs, _opentrackrun.mjs.
-- LICENCES FLOW (BUILT on worker/n27-licences behind ?licflow=1, testlist licflow): LICENCES = 3 buttons (DRIVING, ADVANCED DRIVING, ARDS) each with a submenu; the EVENTS row counts licences held and shows their symbols (menu/licencesymbols.ts); RESET starts a driving mission or lesson again (no fail; ARDS keeps its RESET fail), RESTART has no loading screen or fly-in (missions/inplace.ts); the end sheet is PASSED / NOT PASSED YET with reason, tip, ACCEPT or RETRY, the licence EARNED moment (menu/licencesheet.ts, missions/sheetwords.ts); the ADVANCED stamp on the driving licence card. The loop fix (end sheet silences the race bus, menuflow.ts) is plain. Proof: tools/scratch/n27-licflow-run.mjs. Needs the owner's yes on the picture set, then the switch goes on the link.
-- ADVANCED LICENCE (BUILT on branch worker/n25-advanced behind ?advlicence=1, testlist advlicence, spec docs/specs/advanced-licence.md): four lessons at the Test Centre, any order, free: SKID CONTROL, HANDBRAKE TURNS, DRIFT CONTROL, A NIGHT AND WET DRIVE; ticked only when really done; 15 rep once all four; unlocks nothing. 34 instructor lines to record (voice C): assets/instructor/advanced-todo.json (silent until recorded). Numbers marked CHOICE live in one table, src/missions/advanced.ts NUM. Check: node tools/scratch/advancedreaders.mjs.
-- ASK THE OWNER: highway runs whose name promises something the traffic does not show (NOTES 12-25 A RUN SHOWS WHAT ITS NAME SAYS); which circuits a TRACK DAY opens at which rep.
-- GRID PLACES AGREED 12-25 and on the link (?repgrid; story/gridplace.ts; it also turns on the 400 rep pop-up). NEXT on it: the street races' step up in rivals, traffic, litter and length at 400: measure first, figures to the owner before any change.
-- DRIFT TRACKS, AGREED 12-25 (build after the ARDS test): Knobhill "The Hill" (Duffus Dip, Leslie's, Scotsman) and Fuji part-reversed (300R to past Coca-Cola corner; a new venue) make 5 with Ebisoo, Mayhem and Slidden; more after that. NO ovals, nothing banked.
-- WAITING ON THE OWNER: the tests at the top of this file; Zandvroom's banking (the field rubs more: numbers in the roundup doc); lorry / van / bus shares in the LOTS OF events; itch only when asked.
-- IN NOTION (links in the foreman memory, not here): the tables and the game guide. Tables follow the code when the owner decides a number.
-- DECIDED 12-25: street races 3-6 km early, slower climb, 20 km only at rep 1000 (NOTES); no concrete kerb lane, no cloud fly, no sticker sample; LOTS OF traffic only in themed Story events and Test's picker.
-- OWNER 12-25 NIGHT, GAP FILLS WANTED (his message was cut off after "I also": ask for the rest): (1) CARS: "missing loads other than some specific things, so gap fill"; (2) HILL CLIMBS: more on road, later harder and longer ones; (3) OFF-ROAD HILL CLIMBS: "quite extreme gradients, need extreme cars and tyres" (new event type, nothing built). Lists to him first, then build.
-- OWNER 12-25 NIGHT, MORE: DRIFT needs more tracks (only one) and more cars; the drift event is OPEN: cars not classed as drift cars may enter, and cars can be levelled up to fit it. CHAMPIONSHIPS carry most rally, rallycross and circuit events, with some one-offs: follow the old notes (NOTES 12-24 STORY EVENTS ANSWERS, docs/specs/story-events-next.md). 5 or more workers allowed. Car list and names already approved 12-22 (docs/specs/batch19-plan.md ANSWERS).
-- OWNER 12-25 MORNING, DECIDED (all in NOTES): winning early stays, now at 150 m (built, test entry getawaylead); JUNIOR RALLY class for the four slow 1.0-1.2 L cars (built); makers NORMAL and OH-SELLA (with worker cars-b); extreme off-road: ONE TEST HILL first, watch how the AI copes, no tipping backwards (next free worker); championships: retry one race at a time, re-entry at half fee for half prizes; local rallies and club rallycross open once ARDS is done, no rep (both with worker events); GITHUB BY THE NOTES ROUTINE without asking (foreman branch, every check green, then main); itch still asks.
-- TYRE SCREENS REDESIGN (owner 12-25), MOCK-UP APPROVED ("spot on now"), BUILT behind ?tyrescreens, awaiting the phone test (testlist entry 'tyrescreens'; worker n25-tyres; spec docs/specs/tyre-screens.md): claude.ai artifact "RAC3R tyre screens". One screen for the Story rack, the Story shop and Test: info at the top (9 grip bars against a compared tyre), the home scene in the middle, buttons at the bottom (conditions, then brand, then step through). Story never tries, Test never buys. Owner 12-25: "looks quite good"; NO yellow circle round the picked tyre, a SHORT white arcade flash when picked (like the menu buttons' press: the white OUTLINE only, no shading inside it, chunky blocks, five hard on / off blinks in about 0.2 s that SPEED UP as they go out (34 ms down to 17 ms, one screen frame, FLICKER in tools/scratch/tyremock/mockup.html), never a fade, also with the phone's Reduce Motion on), then nothing; the same on the car picked, along its own outline, with no box or button showing over the cars (the tap area is invisible); PIN was unclear, now COMPARE THIS. DECIDED (my picks, approved with it): tyres that do not fit are hidden in the shop and in Test (the rack keeps them, NO FIT, so they can be sold); a worn set shows the grip it has now; part-worns behind USED TODAY in the shop; Test shows a plain garage floor with the car and the tyres in a row.
-- CHECK: a white box shows above the BUY TYRES pane at home (tools/scratch/_tyremock.mjs pictures now-shop-tall / -wide): real, or only the script?
-- EXTREME OFF-ROAD CLIMBS: facts and a first plan in docs/specs/offroad-climbs.md; decided: one steep test hill first, no tipping backwards. Nothing built.
-
-## QUEUED NEW FEATURES (owner 12-24: build only AFTER the roundup pass; check what exists first, reuse it)
-
-- MORE CIRCUITS (worker n25-circuits, ?morecircuits=1 needs ?storyevents; ?eventlimit=1; docs/specs/circuit-championships.md): stage 1 built: ten lower-end championships and five up the ladder (story/circuitrows.ts, laps from the AI's lap time per circuit, mix dealt without ?eventmix, greyed until the rep), and the upgrade limit (events.ts limitOf, 'TOO FAST FOR THIS ONE'). Checks: tools/circuitrowscheck.mjs, tools/scratch/n25-circuitfield.mjs. Stage 2 (the five banger events, spec window) waits.
-- EVENT AI (worker n25-eventai, behind switches, no testlist entry yet): ?eventmix=1 (needs ?careerramp) deals each Story event's driver mix to its field (story/eventmix.ts KIND_DIALS, ai/tune.ts kinds); ?eventramp=0.3 sets the share of the way to the chosen difficulty an event's field is at rep 100 (default 0.1 = today's). The owner picks the table values from the measured options; tools/scratch/n25-ev*.mjs measure them.
-- PROCESSIONS: a themed run has 1, maybe 2; another may appear late in the run by chance (seeded, as the rest of the game). Overtaking any party is fine, no rep loss: they are obstacles. FUNERAL = hearse + black cars, slow and steady. WEDDING = a parody white vintage LIMO (a normal car you can buy and see in traffic, wearing a WEDDING LIVERY when it leads a wedding) + a train of one-colour cars, fast, random lane changes; it may tow small objects on strings that get knocked off and become road debris (reuse debris/loose objects). Followers copy their leader. One convoy system for all (later: classic rally, police escort, transporter convoy).
-- STOCK CAR (OVAL) EVENTS IN EARLY CAREER (owner 12-24, beside grass track): plan with the Story events, owner OK first; MICKY TOMSON pays on them.
-- STORY EVENTS: steps 2-3 (save and pay, a circuit round, the series card) built on worker/n25-events behind ?storyevents (+ ?ards=1 for tests; ?evlaps=N shortens rounds for tests). Still to do: step 4 mixes, 5 rival spec + career feel, 6 stage events (hill, rally: deterministic grid slot), 7 ARDS, 8 the rest (rally, rallycross, grass, track days).
-- HOME SCENES (ladder order, Carstle track early in parallel; Carstle 250 cars).
-- TRACK DAYS + HUB TAPS (owner 12-24, plan agreed in chat, build after the roundup): tapping the TYRE RACK on the home opens it; tapping the ROAD opens TRACK DAYS, also the TOP row of EVENTS. Track days feel like Test mode but with your Story cars: tracks open by rep/licence, ALL test tracks (Bowling Alley, test grounds etc.) open from the start; a track picked -> a setup page: live (world) weather, SOLO (ghosts on, optional) or OPEN TRACK (AI in your class, rolling start, endless: a car pits after ~3 laps and vanishes, a new one joins; no race, no result); the page shows the track price (varies per track, more at famous ones) and its TRACK DAY BADGE once done, which also shows in Test mode when earned in Story. Reuse: ghosts (menu/ghostrow), rolling start, pits, accolades, the costs screen (damage + wear billed), the events table (trackday row), the world weather.
-- SPONSOR DEALS BUILD (owner yes 12-28, worker/n33-deals, ?deals): STEP 1 data (story/dealdata.ts, tools/dealscheck.mjs), STEP 2 seeded offers (dealoffers.ts, dealvalue.ts, tools/dealoffers.mjs), STEP 3 pictures of the screens to the owner BEFORE pay, discounts and breaking are built. Signing unlocks the sticker only. STATE 12-28: steps 1-3 built behind ?deals (dealdata/dealoffers/dealvalue/dealsign/dealpay/dealperks/dealwords/dealsave, menu/dealscreens.ts in MORE > SPONSORS, results sponsor lines); settings in dealdata.ts (DEAL_DRAW kind, DEAL_WINDOW_READING point, DISTANCE_STEPS 2-3 payments), fee 1 % a grade in dealvalue.ts; rules built: fee after the first raced event, best discount counts, a discounted buy never sells for more (OwnedCar.paid, carworth.ts saleCap). NOT built (next, after the owner sees the pictures): pay and discount wiring in the shops, notePaid in the buy paths, km counter, the finished-event record, breaking. Checks: tools/dealscheck.mjs, tools/dealoffers.mjs, tools/dealeventlen.mjs, tools/floggerloop.mjs, pictures tools/scratch/_n33deals.mjs.
-- SPONSOR DEALS WIRED (?deals, unchecked on the PC): T1 T2 T4 T5 T6 (tyres: story/tyredeal.ts, tyrebuy.ts, spum.ts), M2 D5 D2 (cars: story/cardeal.ts, market.ts buyListing, sell.ts), M4, D3 D4 (loans: story/loandeal.ts, bank.ts offersAt); sticker x3 / x2 in its own sponsor's event and an offer after a top three there (dealpay.ts, dealoffers.ts eventBrandOffer), one card line (menu/eventsponsor.ts). NOT built: the sponsor's boards at the track. Income walk: node tools/dealwalk.mjs prints flat lines three ways, not yet run.
-- SPONSOR LOYALTY built (?deals, story/dealloyalty.ts): points a sponsor, steps NEW/REGULAR/TRUSTED/FAVOURITE (0/15/40/80) set the best grade, how often it offers and, from TRUSTED, offers past its window; the step word shows on SPONSORS rows and deal pages. Check: tools/dealscheck.mjs section 8.
-- SPONSOR DEALS 12-28 NIGHT (worker/n33-deals): pay, discounts for parts and repairs, ribbons, ends, SIGNING BONUS wording, offers from rep 100, sponsored-events table + card line (story/eventsponsors.ts, menu/eventsponsor.ts) are in behind ?deals; STILL TO DO: wire T1 T2 T4 T5 T6 M2 D5 M4 D2 D3 D4 (tyres, cars, loans), step A loyalty, three-ways balance walk, step B event pay x3 and offers after a top three, page checks of RESTART / RETRY / closed on RESULTS / one real race. Owner has not yet said yes to the sponsored events list.
-- SPONSOR DEALS (owner 12-24: queue for future work; the design is already agreed - read NOTES OWNER 12-21 SPONSORS, STORY PRIZES, SPONSOR ART ROUND 2, OWNER 12-23 "sponsors later", docs/specs/story-events-next.md section 4 and story/stickerdeals.ts before planning): tiers LOCAL / NATIONAL / BIG / TOP by rep, SPUM the starter sponsor, conditional deals (tyre brands, GO COMPARED clean finish, MOANSTER show, dodgy dealers street races), exclusivity, deals for N events, stickers on the car from deals only, works bonus from car makers, championship + podium bonus hook (story/payout.ts sponsorBonus), sponsor liveries later.
-- NEXT CARS AND TRACKS (owner 12-26: "Go ahead with the rest"): in small batches, each checked before the next starts. After the six cars: F40, McLaren F1, Skyline R34 GT-R, Countach, 911 Turbo 930. After the two drift tracks: Laguna Seca, then the Japanese mountain pass. All behind switches; pictures to the owner. No VW. Story mode stays at what is approved.
-- THE MUST-HAVE LIST (owner 12-26: tracks and cars people would want to drive; "refer to that as our must-have list"): docs/must-have-list.md. Ideas for spare time: ask the owner which first.
-- CARS PER MAKER, LIST AGREED (owner 12-25: "Yes car list ok"; ideally 2-5 cars a maker, true to the real maker, no cheap cars forced on Teslur or Lotuss). Build after the ARDS test, in this order: JAGWAR E-Type, XJ220, F-Type, X-Type; LOTUSS Elise, Exige, Esprit; ASTON MARTYR DB5, DBS, Vantage GT3; then TESLUR Model S Plaid, Model 3, first Roadster; BENTLEE Continental GT3, 1920s Blower; ALPHA ROMEO Giulia Quadrifoglio, 147 GTA, 4C; SCATERHAM Seven 620R; AERIAL Nomad, Atom V8; BAK Mono R; (no DYEHATSU: the Copen was culled 12-12, the Terios is a filler, owner 12-26); LARDER Niva 4x4; SARB 9-3 Viggen, 96 rally car; TRABUNT 601 rally car (26 cars, the fillers dropped by the owner 12-26: ForTwo and its Brabus, Riva, Seven 170; the must-have list goes before the rest; real names here, parody names when built). Then the other car makers still on one (El Torro ...) up to two or more: list to the owner first. Tractors, buses, lorries, monster trucks and F1 teams stay at one.
-- CARS PER MAKER CHUNK 1 BUILT (worker n26-cars, ?cars26=1, test entry cars26): Jagwar E-Typo and X-Typo, Lotuss Eliss 111R and Espree V8, Aston Martyr DB5 and DBS V12 (src/newcars35.ts; rest of the list still to build: XJ220, F-Type, Exige, Vantage GT3 and the other makers). Waits for the foreman's look and the owner's phone.
-- MUST-HAVE CARS BATCH 2 BUILT (worker n26-cars, ?cars27=1, test entry cars27): Freeari F40, Macaren F1, Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (930) (src/newcars36.ts; docs/must-have-list.md: strike these five). Waits for the foreman's look and the owner's phone.
-- STORY FLY OVER ENDLESS FIELDS (owner 12-25, design agreed; NOTES 'OWNER 12-25 STORY FLY'): BUILT behind ?flyfields=1 (needs ?flylive; plan docs/specs/story-fly.md; how it works: ENGINE.md; test list 'flyfields'); waits for the foreman's look, then the owner's phone. Not in it: from an ENDLESS HIGHWAY menu race the fly is the ?flylive one (no countryside there); cars on the public road outside the park (plan point F). FOREMAN REVIEW 12-25: fields good; sent back because the home's own floor (gravel and tape edge, 600 m of plain bands) shows before the park. OFF the owner's link until fixed. OWNER 12-25: a longer fly is fine, but they judge the length on the phone: ask when it is on the link.
-- MORE SHORT LOCAL HILL CLIMBS (owner 12-25: OK): two or three more British climbs of about 1 km, after the ARDS test and the off-road test hill; new-track standard steps; place each in menu/listorder.ts (BRITISH HILL CLIMBS).
-- ELUSIVE EVENTS (owner 12-25; NOTES same name): MIDNIGHT MEETUP BUILT behind ?elusive=1 (story/elusive.ts; test entry elusive): 23:45 to 00:15 each game night, always one of the three places, pay x2 (races on 6 hours or less x1.25: proposals), rivals rougher and upgraded with your rep and build, little traffic. Open: more elusive events (names to the owner), the phone test; put elusive=1 on the next link.
-- HARDER START (?frontrunners, merged switched off; the figures go to the owner before it is on a link). MEASURED at rep 20, stock car, 18 races a cell, realish: club circuit 0 wins of 54, top 3 in 24, average prize £617-661; grass 17 wins of 54, top 3 in 50 (an upgraded car is only 1-1.5 % quicker on grass, so there only the driver can make the difference). One rally stage: front runners 143 s, a decent player stock 152.5, upgraded 141.4. Hill climbs not measured. Front runners one difficulty up, grass, rep 20, 12 races a cell: decent 2 wins, quick 4 (6 of 18 each without): little gained, so not proposed; rep 100 stock on the circuit: decent 0 wins of 12, top 3 in all 12. folk races have no upgraded rivals.
-- RIVALS BY REP (?rivalmix2=1, needs ?careerramp and ?frontrunners, off by default, not on a link yet): fields of rookies to pros by rep, aggression and defence rising with rep by event type (circuit and rallycross most, F1 neat), folk races get upgraded front runners; every number is one table (story/rivalmix2.ts) for the owner to scale; measured in docs/specs/event-rivals.md: stock never wins from rep 100, no rams on the player. Testlist: rivalmix2.
-- THE NEXT LINK HOLDS ALL OF IT (owner 12-26: "Let's get all that in on the next link as well"): merged = voice volumes, folk race entry, ?onerun, ?tyrewarehouse, ?trophyset; coming = ?frontrunners (figures to the owner first), ?finerweather, ?eventforecast (picture first), ?intertyres, ?tyrebalance (lap times first), ?morecircuits, ?eventlimit, ?advlicence. The owner restarts the story on it: say clearly when.
-- TYRE GAPS (owner 12-26: "any tire gaps you think need filling to, feel free"; "slightly padded out, so there's a bit of choice and preference and price difference"): up to ten new tyres behind ?tyregaps, thin brands first, each with a character you can feel or a real price difference; with the tyre worker.
-- TYRE BALANCE (owner 12-26: "make sure we have some good range and balance"; measured with tools/scratch/_tyrebalance.mjs, the owner said yes to the changes: ?tyrebalance): the race Soft gives 1.6 % over the Hard for £500 more and twice the wear; Pilot Sporty is the best road tyre from 10 to 50 % wet; Polyglass and Radial T/A are worse than the £30 standard set; ET Streat and Drift are beaten by cheaper tyres; Gravel Hard costs more than Gravel for less grip; a GT3 or BTCC build may run the Semi-Slick (1.24) against its rivals' factory slicks (1.06 / 1.12).
-- INTERMEDIATE TYRES (owner 12-26, ?intertyres): for the damp between slicks and wets; they wear slightly less on a dry road than wets do (rain tyres x2.5 today). None in the game before.
-- FINER WORLD WEATHER (BUILT, hand-back pending the owner's phone test; owner 12-26, ?finerweather; world/finerweather.ts: a step each game hour on a ladder, the seasons' shares within 1.5 points, wet-tyre change per 4 minute race winter 23 % / spring 15 % / summer 9 % / autumn 17 %, drizzle is a new kind): a dice roll each game hour (2.5 minutes of play) that keeps the weather or moves it one step on HOT / DRY / DRIZZLE / RAIN / HEAVY (winter: snow the same way), the seasons' shares unchanged; a 4 minute race changes between dry and wet 1 time in 4 "or less"; "a pretty good chance to pick the right tyre". No clouds drawn, no warning words: the rain is seen falling, puddles form, the track temperature falls. Measured before: the same weather lasts 22 minutes, 18 % of races change.
-- FORECAST FOR AN EVENT (BUILT behind ?eventforecast, pictures go to the owner before it is served; story/forecast.ts, menu/forecastrows.ts, tools/forecastcheck.mjs: shown % calibrated within 5 points, next round called right 93 % vs last 66 %, each line of the event true 6 in 10 or more; owner 12-26: "forecast for the event would be cool, but obviously that will change potentially, or have a risk, a percentage chance"): on the event card, a line per round, its chance of rain (and snow) in %, no tyres can be bought mid-championship. From the world weather that already runs (world/worldweather.ts, a spell every six game hours) at the time each round would start: the forecast tells the truth with a share that falls the further ahead it looks, else a deal from the season's odds, and the % shown is the real chance that follows, so it is honest and can be wrong. Abroad: the season's odds as the event setup shows. Again on the between-rounds card for the rounds left. Picture to the owner first.
-- MORE CIRCUIT CHAMPIONSHIPS (docs/specs/circuit-championships.md; the owner said yes): ten at the lower end and the plain up the ladder ones first, the fully modified banger ones after, top races about 8 minutes; each needs its own trophy set. With them the agreed upgrade limit per event, which nothing enforces yet (?eventlimit).
-- UPGRADED AI IN EVENTS (owner 12-25; NOTES same name): the same rule (your build, by rep) for street races and every championship, and to even out classes: story-events-table.md section 9, measure first, figures to the owner. ALSO CHECK: for five cars the first ENGINE level above stock gives LESS power (levelMods: lambo-awd, folks-passatt20, freeari-488, honder-nsx, chevvy-z06; x0.83-0.95), perhaps the race build's limited engine: ask the owner.
-- REP, HOMES AND CAREER END (owner 12-25; NOTES same name): balance once all Story events are in; no figure changes without the owner. GRID PLACE: rule and test written (story/gridplace.ts, not wired in): the rep for "always near the back" is with the owner (proposed 700).
-- LAST / BEST RESULT ON EVENTS (owner 12-25): BUILT under ?storyevents: the best and last finish of the series with a gold, silver or bronze cup on the event's row and card, best times on hills and stages. Open: drift points once drift events exist; the phone test.
-- EMERGENCY SERVICES ON HIGHWAY RUNS (owner 12-25; NOTES same name): ambulances (very quick, weaving) and fire engines (slower, push through) at random; traffic moves over for them as for police. MOVING OVER, faults read in ai/trafficYield.ts (from the code, not yet measured): (1) a car with police behind and no room on its left does not ease off to drop in (only a flashed car does: yieldSlowing reads yieldT), so it stays in the way; (2) in the nearside lane of a road with under 2 m of hard shoulder it cannot move at all and does not slow; (3) it looks a fixed 90 m back whatever the closing speed, short for something much quicker; (4) it stops moving over the moment the police car is alongside; (5) oncoming cars on a two-way road never react. Plan and figures to the owner before building.
-- STORY EVENTS: every kind but parking and drift starts, races and pays (12-25). Open: rally, rallycross and folk need ARDS (test not built: ards=1 on the link); a TRACK DAY offers every circuit from rep 0, the owner's rule is by rep / licence with the test tracks always open: propose which opens when.
-- PORSCHES in car batch 19 (road cars + a one-make cup).
-
-- [ ] GAME GUIDE (owner 12-25: "written docs for you to navigate and for us to reference for player tips and loading screens"): last step of the refurb. (1) rerun tools/codemap.mjs and check docs/code-map-intro.md; (2) a plain-words guide to how each system plays, every line checked against the code; (3) new loading tips from it for menu/loadtips.ts (23 now: none on Story, tyre wear, police, slipstream or damage) and recheck the 23; the owner reads the tips before they go in. TIPS DONE 12-25: the owner passed all 25, in menu/loadtips.ts (48 now); GUIDE DONE 12-25 (in Notion, linked from its front page). Still to do: the code map run again at the end of the refurb. DECIDED 12-25: tips stay RANDOM; the guide lives in NOTION beside the tables; the tables are fine for now.
-## ROUNDUP PASS (owner 12-24, queued): once today's work is in and solid and NOTHING is changing (workers idle), the FOREMAN himself (not a worker, not juggling) reads the whole game code plus our conversations and writes: (1) a reusable CODE MAP - the hierarchy of systems, files, switches and where things live, so nobody gets lost; (2) a PLAN / PROGRESS CHECK - done, in progress, still to do, with the owner decisions; (3) an IDEA WRANGLE - future ideas and workflows kept tight; (4) GAP FILLS and BUG CATCHES found on the way. Show the owner, then keep the map current. OWNER 12-24 ADD: a GAME DATABASE / BIBLE the owner can view and edit on his laptop (his friend suggested Notion): cars, tracks, events, sponsors, tyres, switches, with what each is for in game and what we call it in chat; source of docs, player tips and future features. DECIDED: NOTION holds the game DATA tables (code stays code); the owner edits there; NO automatic sync - on "pull the Notion changes" the foreman fetches, shows the exact diff, validates (ranges, ids, nothing required empty, knock-on effects), applies to the data files, runs the checks and ships it in a bundle. Owner to connect Notion (connector or an integration key kept outside the repo). Sponsors first.
-
-## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
-
-- GF2 worker/flogger2 (from 05b9fc4c): Flogger step 2 behind ?flogger - car instances (duplicates, no limit), SELL, TEST DRIVE, strip fix, purchase moment, Story garage own cars + own levels.
-- GF MERGED b70bcbec (worker/flogger 80032c13), ON TEST behind ?flogger: FLOGGER step 1. NEXT (queued): Flogger step 2 - owned car INSTANCES (duplicates allowed, no car limit at any home), SELL, TEST DRIVE; the strip money cell clips £50,000 at 390 px (fix).
-- QUEUED LATER (owner 12-21, with Story sponsors): SPONSOR LIVERIES - full schemes in each sponsor's colours, offered by a signed sponsor, a pay bonus for running it, unlocked in Test mode too.
-- QUEUED (owner 12-21, after ALL sponsor art is approved): A BOARDS PASS - where sponsor boards stand (placement, spacing, angles, which brands where - e.g. tyre brands at circuits, fuel at the highway, local dealers on rally stages), across every level type.
-- QUEUED LATER (owner 12-21, not urgent): REAR PARTS OFF - rear springs/arms, rear axles, prop shafts (and other drive parts) can be thrown like the front ones; check every vehicle (incl. rigs, buses, off-road); physics/damage change: measure.
-- QUEUED (owner 12-21): PIT STOPS WORK FOR EVERY CAR - a check job: every class with PIT STOPS switched on pits, refuels and changes tyres correctly (road, rally, RX, touring, off-road, trucks); fix what fails; NO default/rule change (suggest pit rules per event and ask).
-- QUEUED (owner 12-21, design agreed, NOTES INSURANCE): STORY INSURANCE - after the REPAIR BILL (rows 92-93) is built; BANK splits into BANK + INSURANCE; quotes via GO COMPARED.
-- QUEUED (owner 12-21): DAKAR CO-DRIVER - general phrases, not pace notes ("you're going off course, mind that"), same voice; after GD.
-- GB MERGED fa9db5dd (worker/storybank b1761dcc), ON TEST behind ?storybank (bank numbers OK for now): THE STORY BANK behind ?storybank - BARCLUNKS main = your payments, a LOANS button (3 terms stated up front, limit by rep), the loan in the save and the strip; numbers in one table (story/bank.ts) as proposals for the owner. Repay-from-prize written, not wired (no Story prizes yet).
-- SERVED 266dc637: licacc + teacher lessons + Story pause ways (fmli19 worldhash/simhash/page errors pass; fmpw20 page errors none).
-- FY2 worker/storyfly (from e860960b): THE STORY FLY REDONE (owner 12-21 phone: the 500 ms veil "is not convincing ... too short, you can see the transition"): menus fall away, the real camera zooms out from the menu race, flies and blurs, the hub swaps in behind the blur, the camera flies in on the home, the menus rock back in; the same reversed for MAIN MENU.
-- FS MERGED c65169c1 (worker/hwcards 1b4f3bf4): all 15 highway road cards (14 new, the approved one byte-identical); ?hwcards = no code-painted fallback (a plain menu card under the picture); paintCard deleted once the owner passes it.
-- FN MERGED df0caa18 (worker/wideline 29da2cfd), behind ?wideline: best driver's braking share 0.65 by skill, push moments (2.5-5 % once a corner, skill x aggression, never wet/snow/close behind), the plan reads the fitted tyre per surface; carstats NOT stale (197/208 identical). d4 48 races: incidents base 74 -> 61, laps 0.6-0.7 % quicker every band, off-road 264 -> 334 (inside the spread). WORSE: wet grid off-road 70 -> 118, Shelsley AI 3.3-3.6 % slower; single-seaters faster at the Sillystone kink (F2 offs 2 -> 8; the PLAIN game already has F1 16/40 off there - likely downforce not in the plan grip). NEXT (queued, AI FOLLOW-UP): single-seaters over the limit (downforce in the plan?), the wet and the hill-climb regressions - measure, behind ?wideline.
-- FO MERGED 134fb440 (worker/dakarground squashed), behind ?gateblind: each gate-blind driver drives its own smooth seeded curve through its gate pick (no spokes, no kinks; laid marks the same: laid vs live spread dakar-1 11.8 vs 12.3 m, dakar-4 10.2 vs 10.1, dakar-6 9.4 vs 9.3), holds to the speed a rock it SEES can be swerved or stopped from after its reaction (sight 35-75 m and reaction 0.6-0.25 s by skill; what is seen too late is hit). A read of dips/crests on the own path measured no effect, not kept. Chord -> curve, 15 AI, 667 s: dakar-1 d0 finishers 0-1 -> 4-5, put-backs 59-63 -> 44-65, stuck 2-4 -> 15-22; dakar-4 d0 finishers 0 -> 3, put-backs 243-244 -> 49-68; dakar-6 d0 finishers 6-7 -> 8-10; still ~2-3x the gateblind-off time. Pictures C:\Users\Admin\Desktop\G\_fo-pics (fo-before/after-dakar1/4-d0-s1.png). OWNER TEST: the smoothed marks and drivers; on a pass gateblind becomes the default.
-QUEUED (after FN merges, it builds on the plan grip): AI TYRE CHOICE, behind a switch (owner 12-20: "it should be based on what tyres the AI are using - tyre choice goes with track; more premium tyres can be randomly applied to the field, so some racers can afford them, some can't; driver skill doesn't come into it, but maybe a higher chance higher-skilled drivers picked wets on a wet day"). TODAY: AI run their stock tyre (pre-spun) except race-series builds (racegrip fitRaceTyre). PLAN: each AI car fits a tyre its class may use (TYRES cls + tyreFits) suited to the event's surfaces (gravel stage: gravel / soft gravel; tarmac circuit: road sport / semi-slick; snow: studded; series cars keep the series tyre); a seeded per-car BUDGET (not skill) decides how premium (price tiers); on a WET day the chance of wets rises with skill; the speed plan reads the fitted tyre (FN generalises planGripOf). Measure the field's pace / incidents before and after, per class. Plan to the owner first.
-QUEUED (after FN, owner 12-20 YES): TARMAC SLIDE HOLD for skilled drivers - a small held slide on dry tarmac (skill >= 0.8, feathered throttle + counter-steer, driverSlide's hold reused), and a MID-CORNER SAVE (front slipping: a light brake + throttle cut, not only a lift); dry and wet measured apart (the wet-tarmac hold once made 3x the offs).
-FRAME DROPS STUDY DONE 12-20 (worker FM, merged a774f81e; docs/specs/frame-drops.md, tools/phoneslow.mjs; phone data up to 12-16): slow frames are single spikes (93 %), worst in a race's first 3 s (1.5 % vs 0.3-0.5 %); classes: nothing of ours 38-43 %, tile UPLOAD bursts 18-22 % (3+ tiles uploaded in one frame: 2.6 % slow vs 0.3 %; prefetch paints tiles ahead but uploads on first draw), our JS 16-17 % (the cars layer 6.2 ms before a slow frame vs 0.15 normal; one costly sim step, not catch-up), race start 12 %. PLAN (owner 12-20 "you can tidy up", same game: simhash / worldhash / renderhash unchanged, each behind a switch, A/B): (1) upload prefetched tiles one a frame (sink.preload exists), (2) car pictures: counters first, then prebuild the field's sprites at load + grow-only canvas, (3) start window: re-measure with ?loadall phone reports first, (4) memoise querySubtrackInto + a per-section sim clock in the report.
-FU DONE 12-21, NOT MERGED (worker/frametidy 42352d1f, both off-by-default switches, A/B in its frame-drops.md s.6): ?tileup (prefetched tiles uploaded one a frame, within one tile of the view): highway x2 uploads 35 -> 49-56, work p99 44.5-49.5 -> 50.8-56.1 ms, no gain; every 3+ upload burst also painted a tile inline in the same frame (fly-in hand-over), which prefetch cannot cover - a real fix changes how an inline tile reaches the screen. ?carsprite (prebuild + grow-only canvases): the field's sprites are already built behind the loading screen; reallocs 12 -> 0 (0.5-1.4 ms per 20 s race); the real cars-layer spike is highway traffic's first-sight sprites (1-3 per race, 17-67 ms). worldhash/simhash/renderhash unchanged. MORNING QUESTION: neither measured better on the PC - drop both, or merge for a phone test? And a plan for the highway traffic sprite spike / the inline tile hand-over?
-FX MERGED ad3e5ece (worker/storylic 3bf88eba), ON TEST: ?story - passing THE TEST (tc5) grants the driving licence (sheet row DRIVING LICENCE: EARNED; gate opens); passed missions in save.done, ticked and blue (#4fd8ff) in the mission list, replayable, the test shows LICENCE HELD (Story only; a restart clears the ticks, keeps the licence). ?indcancel: the indicator cancels like a real stalk (after a 30 deg turn its way, wheel back under 0.08, no longer turning), 8 s timer kept; NOT measured (owner: "I'm going to test it"). NOTE: at a roundabout exit the examiner wants LEFT; a RIGHT still lit at the exit = WRONG SIGNAL (UK rule). OWNER OK NEEDED: FX's words for missions 1-4 (signal cues in M1, M2, M4; examiner lines in M1, M2; a WHAT THE TEST ADDS card in M4).
-FW MERGED bec585ca (worker/albertpark 648fd169), ON TEST behind ?albertpark: ALBERT SPARK (names proposed: Albert Spark; Albert Parked, Albert Bark), the Albert Park GP circuit at 1/2 (real 5278 m, game 2636 m) from OSM park roads, lake, 1073 trees, laid pit lane (joins 3.6 m off centre), 6 stands, 8 gravel traps, Armco + fences; menu card (Melbourne towers over the lake). Lapdriver 125.3 s (Mugellow 124.1); AI field 6 cars x 3 laps d0/d4 both seeds all finish, 3-7 incidents a run; the d4 s7 car off 22 s on the pit straight at the old lane end -> 4.2 s after the join fix. propcheck/barriercheck/venueaudit/solidcheck clean. Switch off: worldhash/simhash unchanged.
-FY MERGED 73ce5046 (worker/softsignal d5b5c372), ON TEST behind ?tcexaminer: SOFT SIGNALS - no signal = a minor; the other side only = ADVICE on the sheet, never counted; the 5-minor fail needs one non-signal minor; a signal counts any time from 60 m out until the manoeuvre is done (a lamp cancelled mid-roundabout still counts; right on a roundabout approach never wrong); all 12 signal spots match the real turn (heading -92..+91 deg) within 3.6 m of the junction on ?tclayout4. ?compassfinish built d4293e51 (the Dakar compass points to the finish after the last gate).
-FE MERGED 686510be (worker/teacher 4fdd5e38), ON TEST behind ?tcexaminer: lessons 1-4 have a TEACHER box with a line for every step (where to go, what to do, what is coming, signal cues), the test keeps the EXAMINER; FX's card additions in. All four lessons driven by script and passed at both sizes (55 lines, none off screen). NOT replayed under ?tclayout4 (only loaded): watch the M2 roundabout lines on the phone.
-FT MERGED c9acc86e (worker/aifollow ed5ae9f9), ON TEST behind ?wideline (round 5): the driver pedal law read in road-car units (12 single-seaters only, ratio 0.30-0.36; every road car ratio 1) + a lock release after a locked wheel by the driver's own reaction (no-ABS cars only) + the wide solve left off a stage's run-out. F1 locked braking 20 % -> 1 %, F1 d4 field incidents 135 -> 98, off-road 637 -> 446 car-s, contact 243 -> 442 s (bunches more); single-seater laps no slower (Formula Won Real Monaco 65.0 -> 61.7 s); kink offs NOT down (F1 12 -> 10 of 40, F2 8 -> 11: within seed spread; cause of the remaining offs not found: cars carry 7-20 km/h over plan into the apex); ABS road cars, dry/wet/rolling and the highway identical; wet +23 % off-road still unexplained. Hill climb: the finish crossing 38.5 -> 42.2 m/s (base 43.8).
-FH STEP 1 MERGED a29bca51 (worker/storyhub d1dcdb34), ON TEST behind ?story&storyhub: the hub level "Sunnyvale" holiday park (rows of caravans, 5 real parked cars, lamps lit at night, bins/tables/washing lines), your pitch 23 m for the longest rig (the Scanyah artic + trailer), scene camera centred in the free screen, strip + menu (below / left), EVENTS -> LICENCES (missions 1-5, ADVANCED + ARDS locked), GARAGE zoom (owned cars), joker exit arrow (tap = EVENTS), car tap = GARAGE, empty pitch hint, MORE (HOMES, SAVE CODE, RESTART), MAIN MENU, the blur fly menu race <-> hub, Story results RETRY / HOME, L plates until the licence. Hub load 2.2-4.4 s (1x-4x CPU). DONE (FH, merged d25f4f1d): statics 11 x 3.8 m (your decking, steps, bin, gas), neighbours 7 m apart on your row, every pitch a kerbed concrete pad. NEXT, after the owner tests step 1: step 2 the drive-out (the 12-08 vision: country roads, endless highway while you pick, exit, the event gates). &hubcar=ID stands a car on the pitch until BUY exists.
-FV REPORTED 12-21 (worker/simclock 6993b1d1, frame-drops.md s.7): SIM CLOCK in the ?report=1 row (16 numbers on the end, phoneslow SIM CLOCK table): in a sim step over 6 ms (PC x4, 5 AI) the AI cars are 61-67 % (decision ~1/3, applyGround ~1/4, own physics ~1/5, clampWorld ~1/10), then the loose-cone step 1.5-1.7 ms on whaanga/mexico (runs even with nothing loose). START WINDOW with ?loadall (12-20 phone runs, small sample): slow 0-6 s 1.18 % -> 1.17 %, HUD layer before a slow start frame 4.69 -> 1.90 ms, start class share 12.4 -> 7.2 %. ?subtrackmemo NOT MERGED: snow edge band -3.5..-12 %, road height +23..27 % (MORNING QUESTION with FU's two). NOW: FV splits the sim clock out to merge alone (worker/simclock2), then ?coneskip (identical-result skip of the cone step; simhash TOTAL proof with it on), applyGround reported only.
-WHEN THE QUEUE RUNS DRY (owner 12-13 plan, re-checked 12-20; the full wording in "OVERNIGHT EXTRAS" below): BUILT since: all 9 WRC stages, Dakar 4-6, Hockenheim, Mugello. LEFT: (a) CAR BATCHES 18+, thin classes first: classcheck 12-20 lists 20 thin classes (8 one-make), but it counts roster rows, not the race builds batches 15-17 added (Rally4, Drift Pro ...) - the first step is a plan from what the player really gets in each class (classcheck --grid), names proposed to the owner; (b) TRACKS: F1 Albert Park, Interlagos, Red Bull Ring, Zandvoort, Imola, Montreal, Singapore (night); Mondello Park; Isle of Man Mountain Course in stages; Portimao; the Nurburgring GP loop as a second layout beside the Nordschleife; every one the standard steps (natural line, props pass, barrier check, full size); (c) DEMOLITION DERBY (owner design 12-13: UK style, laps, reversing, damage points, out when it cannot move ~10 s / engine dead / two wheels lost; LAST CAR STANDING, MOST POINTS, LAPS + POINTS).
-- FR MERGED (worker/story1 b848a873): STORY STAGE 1 behind ?story - save carsim.story.v1, save code R3S1-<base64url JSON>-<FNV-1a> (name + number carried, name re-filtered; storysavecheck ALL OK), the start (5 difficulties, locked), identity, placeholder hub (DRIVING TEST / SAVE CODE / RESTART STORY), gating (locked -> Test Centre only -> all; menu only). Wording FR's ("THE REST OF STORY IS COMING" etc.). NEXT: Story stage 2 (the licence chapter) after the owner tests stage 1.
-- FQ MERGED a5a110af (worker/tcround4 fa04ee5b): ?tclayout4 (ring roundabouts head-on, west crossroads, turning heads gone, 3 T-bar hammerheads, Y arrow gone, zebra give-way lines) + ?tcexaminer (2.5 s hold then MOVE OFF after the hill start and the bay) + Mission 4 cues (WELL PARKED., what is missing while nearly parked) + start cards on every restart (?tcmissions2). MORNING QUESTIONS: (1) learners cannot reverse out of a hammerhead, so 5 roads lose their learner traffic (forecourt north 26->0, service road 158->7, skid pan road 22->0, Park St side 20->0, west road 12->0, cul-de-sac 11->0; Park Street 300->172) - accept, or a learner turn-round (its own job)?; (2) park tolerances unchanged (8 deg, 90 % in, under 1 km/h for 1 s); FQ suggests 10 deg and 2 km/h; (3) the mission boxes and the lap line are game goals, not UK paint - keep?; (4) Elm Road keeps its turning circle; the ring exits have no splitter islands - fine?; (5) the Mission 4 examiner words (FQ's).
-- MORNING QUESTION (owner 12-21): the two GREY SQUARES in the owner's 12-19 Test Centre night shot are NOT paint - FQ found they are the car's own EXHAUST puffs (render/enginesmoke.ts emitEngineSmoke via particles.ts emitPuff; cold air / night shows them most; every level). The Y arrow was paint and is gone under ?tclayout4. Ask: keep the exhaust as is, or make the puffs softer / rounder / fainter (its own job)?
-PART OPEN: the AI reading open ground (sand, dips, rocks at speed) - GATEBLIND PASSED 12-20 (owner: "the AI clearly go to gates and then figure out where to go"): make it the default AFTER FO's smooth paths / ground reading merge (FO works on the switch now) and the owner's look at the smoothed marks. MERGED 12-20: worker/gateblind e45d1ab3 - DAKAR GATE AI behind ?gateblind, ON TEST (owner 12-20: "that looks perfect ... Dakar was unrealistic and people didn't crash, that's not Dakar - keep it and have me test it"): a driver knows only the gate in front, picks its own point in it; variety gate std 0.2-0.8 m -> 7-13 m; dakar-1 / 4 no finisher in 667 s (62-311 put-backs), dakar-6 half finish at 2.6x the time. OPEN (owner: "kinda 3, but I thought we had a system for this already - check first, talk to me"): the AI reading open ground (sand, dips, rocks at speed).
-MERGED 12-20: worker/tc3 TEST CENTRE ROUND 3 behind ?tcmissions2 / ?tcexaminer (no hidden zebra / roundabout speed, 30 signs + examiner says the limit, silent instruction cards, new mission starts); OPEN: the owner's OK on the road-layout plan (west knot, seven turning-head loops, Oak Close, dual-carriageway end roundabouts: picture tools/scratch/fi-layout.mjs), whether the zebra should get walkers, mission 3's start (cone apron, not a road), repeat 30 signs on the ring for mission 2.
-PART OPEN: owner to say the Sweaty Lamb / Killder road totals against their finish lengths - MERGED 12-20 NIGHT: worker/cardfix be33578d - every track card shows its length (8 set stages, 3 hill climbs = COURSE, the generator), a fix, no switch. Dakar mud pop NOT reproduced (no switch built): ask the owner when it shows. Owner to say: Sweaty Lamb / Killder show the road total 1.99 / 2.18 km, the finish is 1.82 / 1.97.
-WIDELINE (worker/wideline 3bcdb172, NOT MERGED; ROUND 3 12-20: no row gives a lighter Sillystone brake AND d4 off-road no worse than base - lighter pedal p1-55: peak 0.50-0.69 g vs 0.65-0.87, d4 off-road 427 vs 322; p1-65: off-road 306 vs 322 but not reliably lighter, laps = base; the entry-grip circle made it worse, removed. Foreman recommends DROP; asked the owner: drop, or phone-test the lighter pedal). Earlier: ROUND 1 REPORTED (not merged): laps 1.0-2.4 % quicker, but the field suite worse at d4 (incidents 48 -> 66, off-road +30-100 %) and the Sillystone brake 2-5 m later but HARDER (0.66 -> 0.88 g); the line DOES use the width (60 %) - the short radius is the smoothing (R 48 vs best peak ~73 m with the next corner); real full-brake 10.3 m/s2 tarmac vs the plan 7.7. ROUND 2 REPORTED (2408025e, not merged): round-1 field variants never reached the races (fixed); ablation: line-only brings the d4 spins, brake-only the well-offs; one fix (wall room from the plain 1.6 m reach): d2 23 incidents vs base 43 (BETTER), d4 47 vs 52 but off-road 225 vs 157 (+43 %, WORSE); laps 1-2 % quicker; the Sillystone pole brake later and shorter but HARDER on every row (0.66-0.87 g -> 0.72-1.14). Highway out of the brake change (simhash SAME with it on). ROUND 3 running: the pedal by the NEEDED decel (lighter, lift/dab when the shed is small), corner-entry front grip (combined braking + turning) for the d4 entry spins, first-30-s split base vs wideline; d4 rows 48 races.
-MERGED 12-20 NIGHT: ?linevary rework 37f2116d (laid marks by the live AI's own habits, made ready on the loading screen; live driving unchanged; open: dakar-6 salt d4 live spread ~3x the laid); highway 29946fb9 (solo finish from the green line FIXED - in directly; ?hwlorries=N dial (seen 3.8 % at =3, 5.1 % at =5; was 2.9 %); ?picload pictures cached on the boot bar (Fast 3G: 71 of 77 pictures in by the bar's end, was 0); the 15 road-layout cards have no hand-made art - needs art). MERGED 12-19: PASS a96e3c61 (EY) - buildlist, racegrip, axlegrip, enginelevel are the default; NEW DEFAULT simhash 9df903f122c12abc71656b508518689f33ba0c9c6da2836260dad751875e7a54 (axlegrip), worldhash 2f814c13... unchanged. ?axlegrip 6973a38f (PASSED), ?enginelevel 4c196158 (PASSED, the Nova and the character rule kept as built), ?linevary b3bf2c37 (on test). Served b3bf2c37 (verify OK; worldhash/simhash TOTALS unchanged).
-NEXT WORKER (first free slot) - EXAMINER JOB (owner phone 12-19, mission 5 THE TEST with ?tcexaminer): (a) BUG: from the car park the first line TAKE THE NEXT RIGHT is unclear - a roundabout half on the car park edge, then a junction after it where the line actually means; the owner took both and the run did NOT progress; make the way unambiguous AND make every step progress on the right road (drive the whole route by script and by hand); (b) INDICATORS (car.indicator, the HUD arrows / Q E): not signalling before a turn, a roundabout exit or pulling up = a minor fault; (c) the EXAMINER REMINDS in his box: not signalling as a turn nears ("remember to signal"), over the limit ("watch your speed"). No banners.
-HIGHWAY JOB: (a) BUG: solo highway runs (no AI) do not start / end as a race (owner 12-19): a solo 5 KM run counts its distance DURING the rolling start (it must count from the green only), and reaching 5 km did NOT trigger the finish; CAUSE OF THE FIRST (read 12-19): highwayrace.ts createHwFlow puts the finish at the SPAWN's road distance + 5000 (sRef), not the green line (HW_LINE_M 260 m up the road, rollgrid.ts) - make it the green line + the distance, ONE line for everyone (owner: AI and player the same start and finish); the time finish from the green too; probe tools/scratch/fm-hwsolo.mjs (its demo driver did not drive on the highway - fix the probe or drive by input); solo ENDLESS has no start at all (by design: check with the owner what a solo endless run should do); (b) LORRIES: the set shares are 5 / 3 / 1 % of new vehicles (ai/trafficRig.ts) but the 45 m / 50 m room rule likely leaves ~1 % seen; measure the real on-road share, then a ?hwlorries dial (3 and 5 % SEEN, every highway type) for the owner to pick; (c) PICTURES: highway cards paint the old drawn card and fetch the hand-made picture per card, uncached (menu/thumbfiles.ts paintSceneryPicture) - on a slow connection the old card shows; read every hand-made picture once in the opening loading screen and cache it; check every highway road type and scenery has its picture.
-DONE 12-17: ?tracks merged (the global tyre-track store: road ahead marked 0 % -> ~100 % on ouninpohja and Dakar, ground worn where the earlier cars drove, about +0.08 ms/frame, load faster). Stored marks now last longer (owner 12-17, still ?tracks, on test): rubber on tarmac 3 x (450 s), a rut in loose ground 8 x (20 min), so a car 5+ starts ahead still shows (Dakar 1, full field: cars with marks visible 8 of 16 -> 16 of 16 at the start, the road at km 6 0.47 -> 1.0); salt mostly turns to dirt, little mud (the existing salt rule).
-OWNER LIST 12-19 (digested; order = bugs first, then loading, then the rest after discussion):
-PART OPEN: the DRIFT event waits 13 s for the field's runs (ask the owner) - B3. A HUGE WAIT BEFORE RESULTS in some events (BUG): find which and why; results come promptly. DONE 12-19 (worker EU): race / RX 16.6 s -> 2.6, stage / hill climb / Dakar 11.6-11.8 -> 2.6-2.8 (raceflow WAIT_TOP3 / STAGE_WAIT 15 / 10 -> 1). OPEN, ask the owner: the DRIFT event waits 13 s (19 s at 4x CPU) after your last run while the rest of the field's runs are simulated (board says RUNNING THE FIELD); a speed-up would change the AI scores or cost frame rate.
-D5. DRIFT AI IN RANDOM (non-drift) EVENTS does not drift - hard to drift next to a car that grips. Plan first.
-D6. LAID TYRE MARKS VARIETY: more like real runs (accidents, offs, cut corners) - resume ES ?linevary and add incidents to the laid passes. MERGED 12-19 behind ?linevary (b3bf2c37); open: dakar-1 d4 +4.2 % (ES).
-PART OPEN: objects that stand at load on ground steeper than their friction - D7. OBJECTS REACT TO SURFACE: loose objects use the ground's grip as cars do (sand holds unless on a slope, ice slides a lot, water/puddles drag) - reuse the car's surface data. BUILT 12-20 (worker FH, branch worker/loosesurf) behind ?loosesurf, on test: ice slides far, sand / grass / gravel stop sooner, a puddle drags, slopes pull; see ENGINE.md LOOSE OBJECTS ON THE GROUND. Open: the owner's phone test, and the question of objects that stand at load on ground steeper than their friction (226, left still).
-D8. HEAVY LEVELS: certain levels drop the frame rate - profile them (finishing-pass performance). MEASURED 12-20 (worker FL, docs/specs/heavy-levels.md): no outlier level; owner decides which costs to fix (car drawing, AI step, tyrewall querySubtrackInto); nothing built.
-NEXT, in order:
-0a. DAKAR MUD PATCHES POPPING (owner 12-17): the speckled mud patches pop in and out on a ZOOM CHANGE - they do not follow the normal terrain zoom-change fix; make them use it (one system with the terrain's). Check every patch / speckle layer for the same. (12-20 worker FF: NOT REPRODUCED, see NOTES.md; waiting for the owner's moment)
-1. Tyre tracks later steps (owner decides): recorded AI lines as data. (Circuits rubbering in: OFF, owner 12-19 - circuits do not pre-rubber.)
-2. Junction data fixes that limit 25-30 moving (EH): the west ring roundabout knot, Oak Close's single exit, car-park entrances; and what the player sees (goals near the player).
-ON TEST (owner to judge): ?tcmissions2 + ?tcexaminer (the examiner speaks in MISSION 5).
-LATER: Story (the CAR NOT TO SPEC launch rule, licence gating, L-plate rule, the licence accolade); championships; the finishing pass (bug sweep, then a major performance pass); multiplayer.
-Test page for the owner: _listen/test/ in the served clone (built by the scratchpad fm-testpage.mjs from the testlist).
-
-## 0a. OWNER PASSES 12-12 EVENING - DONE: made the default by worker S (worker/pass1212 7718269e, merged 7f502c19); entries moved to TODO-DONE.md "PASSED 12-12 EVENING". Batch 12's road cars into the highway traffic: MERGED ed18b22f behind ?b12traffic (worker V): Renolt Four 303 licensed (howrareismycar 2025 Q4) off hatch-fwd, 1 in ~135,000; Fyat Nova 500 F EST 139 (the 500 D's count; no source lists the F) off hatch-rwd, 1 in ~295,000; total weight unchanged. Owner asked for a real 500 F figure if known.
-
-## 0a4. OWNER PHONE TEST 12-13 AFTERNOON
-
-- [ ] PASSED (owner: "everything else on that link seems to pass"; "trailer wheels definitely pass", "hisses yep", "bent arms pass", "lorry rolling behaves correctly"): trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip, b12traffic -> MADE THE DEFAULT a4cd3f32 (worker AG, worker/pass1213 da208bfa): switches, off paths (old wasReset jump test, single-ground trailer grip, HISS_TRIM, LIQUID.tyreLeak, gates) and testlist entries gone; head with no switches = 712b27d6 with all nine ON (worldhash SAME, simhash SAME on all 12 runs); served ee6dad37.
-- [ ] NOT PASSED: turinigrade + turiniprops -> TURINI REWORK (owner): (a) less steep still (a 4WD on normal tyres made it; the AI still struggles); (b) split the long stage into stages; (c) keep the snow and its patchy variation; (d) the loopy close-together hairpin sections partway through: remove the tight overlapping loops - widen and exaggerate them so the turns stay but legs no longer sit close / overlap (track-cut penalties there are unfair, hard to see under snow) - do not change anything else; (e) props very close or slightly in the road in places: check. PLAN DONE (worker AJ, worker/turinirework 97e87814, scratch only; plan tools/scratch/turini/rework-plan.md, pictures sent): 7 close-leg clusters (2.8 km of 6); S1 1023-1409 a spiral that CROSSES ITSELF 5x (gap 0.1 m; 510 leg pairs under 9 m let a car skip a loop unpenalised), S3 2880-3477 with 2.4 m curls; S2/S4-S7 ladders 6-9 m apart. Reshape (same endpoints/headings, relaxed, real fitClimbRoad): crossings 6 -> 0, min gap 0.1 -> 17.9 m, length 5979 -> 6044, tightest R 2.4 -> 4.7 m; S1 becomes a zig-zag R-L-R-L (hairpin 3 flips L -> R: keeping the corkscrew would move the road around it too). The smoothing moves 1.35 km of road > 10 m (a tighter push possible). Grade: dial 0.3 (WRZ standing climbs the worst ramp 36.5 s; all 5 AI still moving at 420 s, leaders 5.1-5.4 km). Board 3854 across a hairpin stops AI dead on the new road: the prop fix must land with it (whole footprint vs every leg; crowds are 14 x 4 m boxes straddling legs). Split: 2 stages at 2997 m (2997 / 3047 m), or 3 at 1910 / 4235. Ids turini-1 / turini-2, names for the owner. ASKED: zig-zag OK, tighter push, dial 0.3, 2 or 3 stages, names, retire the old turini id (ANSWERED 12-13, see BUILT). BUILT (worker AN, branch worker/turinirework, switch ?turinirework, owner answers 12-13: zig-zag OK, tighter push, grade 0.35, 2 stages, names Col de Turnip 1: Moo-linet / 2: Hairpin Hullabaloo): tools/turinireshape.mjs (+ tools/lib/reshape.mjs) regenerates src/world/levels/venues/turini-rework.ts; the push is confined to the close sections +-10 m (eased over 30 m, Gaussian 30 m): road moved > 2 m outside the sections (+-60 m approach) 8 m, > 10 m 0 m (the plan's push: 4.0 km / 1.35 km over the whole road); crossings 6 -> 0, closest leg gap 18.6 m (at 4818, was 17.9 in the plan), length 6041 m, tightest radius 4.8 m; cut 2997 (stage 1 2997 m, stage 2 3044 m). Grade 0.35 baked (TURINI_GRADE in levels/turinirework.ts; ?turinigrade stays a test override). Props: levels/turinifoot.ts, whole footprint vs every leg, crowds shortened, else dropped: no solid on the road or within 1 m on either stage (propcheck OK for both). Hairpin ramp 710-880 m in winter: the 4WD WRZ on stock tyres is on the edge at 0.35 (standing times out at 169 of 170 m, rolling 40 km/h stops at 91 m; at 0.3 it makes it in 39 s / 35 s); studded and the Quattro make it. AI field (5 WRZ, winter, diff 1/2/3): no prop stops; 40-70 s waits on the 710-880 m ramp at diff 1/2. With the switch off worldhash and simhash are SAME as at the merge base. NOT PASSED: owner phone test.
-PART OPEN: owner to say if 300 stones a km is right (placeholder dial) - - [ ] OWNER 12-14 NOTES 5, 6, 8, 9 - MADE (worker BZ, worker/stones; NOTES "STONES, SOFT EDGES, SALT WEAR, FLUID SOAK"; each behind its switch, all off = worldhash / simhash SAME): ?stones2 (the WRC stages were never skipped: the top-up rule only fills a stage under 90 a km and they had 136-183; on, every off-road stage is topped to 300 a km, half in the nearest ~4 m: Fafe 137 -> 300, Dakar 1-6 129-145 -> 274-280, Estonia 140 -> 295); ?softedge (the salt lake's and oasis' ellipse edges, and the edge of a road of one loose surface, speckle like the blend squares); ?saltwear (a real SALT CRUST surface: dirt's grip to the number, 2 passes break it to dirt, or by the dirt's mud chance to mud); ?fluidsoak (oil, fuel, milk soak into soft ground as a fading stain: 8-36 s by ground, no spread, the ground's grip; each liquid's splash and bow wave in its own colours). PHONE: &stones2=1&softedge=1&saltwear=1&fluidsoak=1&dakar456=1&estonia=1 (testlist has one entry each). OWNER: 300 a km is a placeholder - more, fewer?
-- [ ] LEFT from the 12-14 pass: (a) at pro pace on gravel the plan's corner speed itself sits at the tyre limit (the Dakar salt lake: dirt bend speed planned at 1.18 g); a corner-factor retune would help - the owner's call; (b) pressing R twice in one step breaks a trailer pin (not looked at), recoverAI untouched; (c) the rolled underside has no crush clamp (look there if a rolled lorry still shows a stub).
-PART OPEN: the pro AI runs wide on Estonia's 50-80 m bends (AI tuning) - - [ ] WRC ESTONIA (the 9th and last) - MERGED (worker BV cf10673f) behind ?estonia, name "Estonian Lift-Off" (approved by rule): Veski - Prangli gravel east of Elva, 5.3 / 2.65 km, 6.5 m, five authored jumps 1.2-3.4 m (Jump gained optional straightR/apartM, Estonia only), pine/birch forest close, fields with bales; pro AI 18 m wide on the 50-80 m bends (-> AI tuning); frame ~1.3x Corsica (more ground tiles on the faster lap; noisy). Not in the 12-14 pass (built after it). PHONE: &estonia=1.
-- [ ] FIRST-TIME INTROS (owner 12-13, NOTES): every new event type's first-time intro is thorough; Story missions say what/why. (The card restyle PASSED 12-14: TODO-DONE.)
-- [ ] MORE HILL CLIMBS (owner 12-13): more hill-climb tracks - overnight / gap work, or while we work through Story (with the track queue). BUILT AND MERGED 12-25 (behind ?moreclimbs, on test, testlist moreclimbs): Gurston Frown (968 m, Wiltshire, starts downhill), Hairwood Hill (1,432 m, Yorkshire), Lotion Park (1,346 m, Shropshire) at full size and Les Danglers (Saint-Ursanne - Les Rangiers, 2.6 km of the real 5.2, half size), traced from OpenStreetMap by tools/shelsleytrace.mjs and tools/spikestrace.mjs (--venue); names are working parodies, the owner picks (ideas in the hand-over). Story ladder (small at 0 rep, bigger at 100, long at ~500) NOT wired: events.ts untouched.
-- [ ] DRIVING LICENCE ACCOLADE (owner 12-13): once granted, the licence is kept in ACCOLADES as a pixel-art driving licence (our style). With the Test Centre / Story build. NEXT FREE SLOT (owner 12-21: "I've already asked you to design an in-style licence for accolades made in pixel art"; the licence is now earned in Story but does not show in ACCOLADES): a parody pixel-art licence card in our style (no real DVLA logo or flag), the player's own Story name only, shown to the owner as a picture before it goes in the link. DONE 12-21 (foreman c5627393): passing THE TEST ticks lessons 1-4 too (they are optional).
-- [ ] OWNER 12-14 NIGHT: (1) THE TEST CENTRE USES TRAFFIC, NOT RACER AI: turning on racer AI there does nothing; its moving cars are learner TRAFFIC (the traffic system), and PARKING is a skill BOTH traffic and racer AI have (Test Centre bays, fuel stations, pit stops) - one shared park planner/follower used by both drivers (BQ's ai/parkPlan/parkFollow/parkRoute/parkPick are the shared core; driverPark is the racer's use of it; the traffic gets its own use of the same core). NEXT Test Centre job = learner traffic (traffic system) that parks with the shared core; racer AI disabled on the Test Centre. (2) ESTONIA: "didn't notice jumps" - no marking needed, but the terrain crests must be more severe so they really are jumps (the authored crests gave 0-0.9 s air at a careful pace): QUEUED. (3) CAR BATCH 15: "can't see the cars" - they are race BUILDS reached by levels (garage: upgrade the GT-R to race levels -> GT-R GT3), and the Test-mode class lists show only a class's own cars, not its builds; OWNER: 'make sure all cars are in their appropriate classes as per the test garage menu' - FACT: builds are in carclass.ts .builds but NO menu reads .builds (true for every race build since batch 13). -> OWNER CONFIRMED DESIGN (12-14): a car's CLASS never changes with upgrades (the Astra is always a 1.5-1.6 hatch); upgrades only decide which RACES it may enter. Race classes (BTCC, GT3, Group B, Kit car, S1600, RX Supercar...) are race SERIES open to their purpose-built cars AND any car whose race row meets them; Test-mode series pickers show every eligible car once (road cars shown at race spec, picked at race levels); road class pages unchanged; garage count stays 198 (no duplicate cars); AI series fields draw the same list. BX building it as ?buildlist. OWNER: the STORY garage changes spec (upgrades); the TEST-MODE garage does not (stock from the road class, race spec from a series picker; paint/livery still editable). NOTE for UPGRADE VARIETY (17): upgrades change eligibility, NOT class.
-- [ ] TEST CENTRE PLAN (worker BL, docs/specs/test-centre.md, merged ddc524fc; pictures on the morning page). OWNER 12-14: layout A (ring + cross, 3 roundabouts, skid pan, 3 car parks, crossing, 8 % hill start, coned course, office; 3 AI learner loops; mission 5 route ~1.8 km) BUT BIGGER (more roads and areas); DRESSED like a real UK test centre (kerbs, bollards, white lines, signs, office/cafe, fences); mission 5 faults on an END SHEET only; after the licence your car loses its L plates everywhere, Test Centre AI learners keep theirs; plain "EXAMINER"; Settings/Accolades/Credits stay open while other menus are greyed. OWNER 12-14 (gating refined): TEST MODE is greyed in the main menu until the player has TRIED the test in Story (started the Test Centre missions) OR backed out of Story; from then until the licence, Test mode is open but holds ONLY the Test Centre level; after the licence, everything. Build order (each its own switch): level data ?tcmap -> look/dress -> L plates by rule ?tclicence -> parking forward/reverse/parallel/leave ?tcpark -> loop traffic + roundabout give-way ?tctraffic -> missions 1-5 ?tcmissions -> licence save + gating + accolade. STEPS 1+2 BUILT 12-14 (worker BN, worker/tcmap, ?tcmap, branch not merged): the bigger layout A as level data, dressed, 354 bays as Level.bays; see docs/specs/test-centre.md section 8. STEP 4a BUILT 12-14 (worker BQ, worker/tcpark, ?tcpark, branch not merged): the AI parks in FORWARD bays and backs out and rejoins the ring (ai/driverPark.ts + parkRoute/Plan/Follow/Pick.ts); measured in node: 83 of 90 parks square, but the pull-out clips a parked car 17 times and cars going in and out meet head-on; see docs/specs/test-centre.md section 9. NEXT: owner looks at it, then step 3 (L plates by rule ?tclicence) / the parking steps. BUILT SO FAR: steps 1-2 ?tcmap (worker BN fb854123: 600 x 450 m, ring 1401 m subtrack, 8 roundabouts, office/cafe/forecourt, car parks A forward / B reverse / supermarket, Park Street + Elm Road parallel, Oak Close, zebra, hill start (a table bump, 8 % at the box), wet skid pan, coned course, dual carriageway + slips, houses, 52 street lights, signs, fences, road paint; 354 bays as data, world/bays.ts). OWNER 12-14 PHONE: "ugly line painting / roads", "cars in the car park aren't real", "no traffic seen" -> FIX merged (BN 3d3d2c87): real parked roster cars (97; loose banger-kind objects carrying carId), smooth roundabouts, clean islands, aisles 7.3 m, entrances mid-aisle, T-ended bays; traffic = step 8, after the parking. OWNER 12-14 PHONE AGAIN: "crashing into cars in the car park is broken - they don't collide properly and seem weighted differently than the normal cars they look like": cause - they are LOOSE objects (the loose-object contact disc and impulse), not car bodies. FIXED + MERGED (BN fd3fa103): parked cars are real traffic car bodies (ai/trafficParked.ts; game.traffic.parked {car, bay, live, asleep}; join the contact within 40 m, sleep when still; a hatch into a parked hatch/van matches a plain handbraked car within ~1 % on damage); chevrons across each entry, arrows left (clockwise); UK markings: double give-way dashes at every roundabout entry, centre dashes + hazard dashes before roundabouts, stop/give-way at T-junctions, mini roundabout white disc, the ring's edge lines off; the lorry "hang" was the screenshot tool's teleport dragging the trailer, not the game. WAS: parked cars become real stationary CAR bodies in contact.ts carContact (OBB, the spec's mass, damage), asleep until touched; same look; bays[i].carId kept. ALSO SEEN (BP): selecting the lorry (scanyah-r450) in the Test Centre hangs the screenshot tool, with the switches off too - check for a real hang. Frame cost of the parked cars: to measure on a quiet laptop. OWNER 12-14 PHONE (3): "roundabout chevron signs 90 deg out" and "still improper road markings" -> with the parked-car fix: chevron boards on every roundabout island face the traffic entering (arrows pointing the way round, clockwise for UK... check the ring's driving side) and a road-marking pass to UK standard (roundabout give-way double dashes at each entry, single centre dashes on two-way roads, mini-roundabout white disc, no stray or overlapping marks, edge lines where a real road has them), pictures of every roundabout and junction at 390x844 before/after.
-- [ ] AI PARKING - L-PLATE DESIGN PASSED 12-14 (owner: "L-plate design for learner drivers is pass": plates front/rear 5 px face + 1 px rim, roof sign on school cars; render/lplates.ts). It stays behind ?lplates/?lroof (Pickanto only) until the Test Centre build wires it to the agreed rule (every car in test mode until the licence; roof sign on school cars) - made default then, not as "every Pickanto". (owner 12-13: overnight if the queue runs dry, start it and let the owner see where it got to; plan first): a practice car park level; AI cars come up a road and park; now and then a parked car leaves the car park and drives off. OWNER 12-13: (1) it IS the driving licence venue, used for Story too: a driving centre / learn-to-drive centre, a MUCH LARGER level with the player placed on one part of it; learner cars get an L plate - DECIDED: small L plates on the front and rear edges + a roof sign on school cars; show the owner ONE car first; L plates on EVERY car in test mode until the player has the driving licence; test mode locked until the licence (as agreed 11-22); other menus greyed out so a new player does the first part of Story (learning to drive) first; (2) the AI parks every normal way: forwards and reverse into bays, and parallel; (3) the look: a driving-test learning area (practice road layout, bays, cones), not a real road or a real car park; the map is called TEST CENTRE (its loading screen title too). OWNER 12-13: an ELABORATE map - a skid pan, lots of different parking areas (bays forwards/reverse, parallel), lots of different roads, roundabouts and other features; LOW-VOLUME TRAFFIC of other test cars (L plates) driving round. Missions (agreed shape): 1 pull away and stop (step-by-step walkthrough), 2 a lap without touching anything (walkthrough), 3 parking (bay, reverse bay, pull out), 4 a CONED COURSE, 5 an actual TEST (a bit of everything, examined) -> the licence; FAIL 5 = resit only 5, never the whole lot (missions 1-4 stay passed). Each opens with what and why (Story). LOOK-FIRST BUILT (worker BB, switch ?lplates, ?lroof): ONE car, the Kiya Pickanto (&pickanto=1): L plates 5 px face + rim (0.29 m face, 0.40 m with rim) front and rear, roof sign 11 x 5 px face with &lroof=1 (render/lplates.ts); owner to judge size and the L before it goes on other cars.
-
-## 0a3. PRE-STORY SHAKE-DOWN (owner 12-13; decisions in NOTES.md)
-
-- [ ] AI DRIVING (worker AD, worker/aisteer 538453a4, tools only, NOTHING SHIPPED): jitter CAUSE = ai/driverSteps.ts steerAim ~70-76: the aim's heading lead uses the look-ahead (2 + 0.15 v) as feed-forward, over-aiming 2-3x the wheelbase/R at speed, gain 1 in steerLaw -> heading ringing (yaw 0.04-0.49 vs 0.21-0.28 wanted, ~1.4 s). The plan radius is NOT 10 % high (planR/R20 median 1.00; U's "12-15 % tighter" was the yaw overshoot read as v/yaw). Fix tried (lead share 0.5, scaled variants): lone car smoother and faster, but FIELD runs worse (aifieldsuite stable ref: off-road 141/148 -> 442, mostly Naffcar; AREF=12 neutral to slightly worse, AREF=1000 faster but more off-road) - the speed plan seems tuned around the jitter; smoother steering needs a matching plan retune. DROPPED by the rule. Pembreezy tarmac / RX off-road and first-corner pile-ups NOT explained by jitter. Naffcar planR/fit 1.4 (4.2 m spacing) odd. OWNER 12-13: go for the bigger job (option 2, plan first) BUT "we don't want to remove all contact - some crashes or going off track is ok and realistic": keep the skill / mistake system's errors and racing contact; remove only the unforced ones (jitter, plan mismatch). PLAN APPROVED 12-13 ("yes"): (1) steering lead fix, (2) corner speeds retuned by skill/aggression so good drivers carry more and weaker/aggressive ones still overcook, mistake system kept, (3) find the Pembreezy (tarmac + RX) off-track cause and the first-corner pile-up cause (contact kept, fewer big pile-ups), (4) every track type measured, numbers reported not zeroed, one switch. QUEUED (next free worker).
-- [ ] HILLS: Acropolis + Spikes Peak grades (they use flattenHairpinRise), climb tests, can their weather bring snow/ice, their Story season (worker, measure only). MEASURED (worker/hillcheck data, 12-13; read by the foreman 12-14): SPIKES PEAK 5153 m, 13 hairpin apexes, 1726 m held flat -> grade max 15.1 % raw -> 27.6 % in game (med 3.5, p90 20.9; 675 m over 20 %, 145 m over 25 %; the real road is ~7 % mean, ~10 % max). Climbs (6 steepest stretches, standing | rolling 40 km/h, of 12): DRY 4WD WRZ / studded / Delta / FWD Maxxi / E36 Peak 12, RWD Escourt 10; WET all 12 but Escourt 4; SNOW cover 0.25: all 12 but Escourt 7; cover 0.5: WRZ 12, studded 12, Delta 10, E36 9, FWD 8, Escourt 1. Weather: winter 68 % of starts snowy but only ~9 % of the road snow (mu 0.87), spring 23 %, autumn 20 %, summer 0. ACROPOLIS 2309 m, 3 apexes, max 21.3 % raw -> 20.9 % (flattening barely changes it; 15 m over 20 %); every car 12/12 dry and wet; never snow (Greek summer rally: right). OWNER 12-14: LEAVE IT, on the condition it is never as steep as Turini AND snowy at the same time (Turini failed at 73 % max on ~94 % snow). Holds: Spikes Peak 27.6 % max, but winter lays snow on only 2-11 % of its road (mean ~9 %); at 25 % cover every 4WD/FWD made all 12 climbs. Was: FOREMAN'S RECOMMENDATION: Acropolis leave alone; Spikes Peak gets the Turini treatment - the same grade dial (?turinigrade's code, per level) at about 0.55 so its max comes back near the raw road's 15 %, the RWD car then climbing in the wet; its light winter snow stays.
-- [ ] OVERNIGHT: crash/part/liquid sounds into the phone report; housekeeping.
-
-## 0. OWNER REPORTS 12-12 (diagnosing, workers A/B/C; no fix yet)
-
-- [ ] AI SLOW FOR SNOW / ICE PATCHES (owner 12-12: "still slowed down slightly too much for patches of snow ... maybe slow down a bit, but aggressive braking maybe not appropriate, unless they are doing that for the corner anyway"; felt grip suggested). History: B3 felt grip MEASURED 11-04 not needed (slide / understeer feedback caught x0.7-0.85 unknown grip), ON HOLD; the AI plans by the covers drawn (snow, ice); ?wetrace (passed 11-07) set standing water NOT planned (ai/line.ts lineMu reads the ground under a puddle; 0/30/60/100 % of the loss measured the same -> none). QUEUED: measure first (snow and ice patches on a straight, a braking zone and a corner; speed trace, brake use, laps, offs, spins) at 0/25/50/100 % of the patch's grip loss planned, OWNER 12-12 DESIGN (?feltgrip): the base road surface stays known (option A); PATCHES are not planned in full - a short patch not at all, a SUSTAINED change (a long stretch of snow/ice on the line) predicted a little: ease off a bit before it, keep speed into it, NEVER slam the brakes or crawl (a gentle lift / light braking cap for a surface change; corner braking unchanged); each driver keeps a felt-grip number from its tyres (slip vs force, sooner for skilled drivers) that scales its braking points and corner speeds and recovers. Measure first (straight, braking zone, corner; snow, ice, water, oil; speed traces, brake pressure, laps, offs, spins) on every start / road / mode type; numbers to the owner. BUILT (worker K, worker/feltgrip 5e7425fa, not merged): ai/patchPlan.ts (bareMu = the layer base, damp; patch share 0 to 15 m, 0.5 at 60-250 m, 1.0 at 600 m+; plan never below 1/3... capped at 3x the patch grip), ai/driverFelt.ts (felt grip from slip > 1.6x peak, floor 0.6, 0.08-0.48 s by skill, recovers 0.25/s; vPlan x sqrt). Thruston means (snow/ice/oil/mud) lap loss off -> on: straight 10 m 0.81 -> 0.08 s, brake 10 m 0.93 -> 0.03, corner 10 m 1.82 -> 0.84, corner 60 m 4.52 -> 2.77 (offs 0 -> 0.8 s/run); 10 m ice on a straight 43 -> 21 m/s before, 43 -> 37 after. The owner's gentle lift cap MEASURED worse (corner 60 offs 12-19/run) - dropped, to tell the owner. aifieldsuite 48 races: neutral. Gaps closed (worker K, 120 s x 3 seeds, real game): the Dakar 5 km/h car was a staggered-start wait (felt grip 1); the base road is never a patch (Dakar/Sardinia grip = planned grip); snow runs on: 5-15 km/h faster, less time under 10 km/h, felt grip active (min 0.6, mean 0.94-0.97) - the plan reads lying snow at ~97-100 % of tarmac (runs under 250 m: 0.5 cap / 3x factor the dials if the AI is too fast in snow). Sardinia start stagger differs between runs (noise; no lap logging there). MERGED bc144094. Waiting for the phone test.
-- [ ] OWNER PHONE 12-12 21:22 (session 3uyup6, highway, link with strapwear on, the strap fix in): (1) a CONTAINER that came off goes UNDER the flatbed once the flatbed has rolled onto its side (picture); (2) a loose container SPINS when a car hits it - too light; (3) transporter cars still hard to knock off: "happened once but I couldn't reproduce it - check it's working as intended; if so that's ok, it shouldn't happen too easily". DONE (worker T, merged 20440098): (3) live highway, 3 runs ~16 min ~4.2 km with hard brakes and weaves: 1 trailer contact (hatch ~6 km/h, strength 1.99 m/s under the 4.5 start), 0 pieces freed - traffic mostly avoids the rig, so a car coming off is rare, as the owner wants. (1) cause: a loose container was a 1.3 m CIRCLE at its middle (cones/coneConsts.ts DEBRIS); ?loosesolid gives it 13 circles along its 12.19 m (cones/coneLong.ts), overlap with a rolled trailer 2.44 m -> 0. (2) cause: transferMomentum ignored mass (object took car speed x (1+e), random spin); ?loosesolid: container real two-body impulse, 18 t, box I 231,800 kg m2, e 0.45; load pieces share by weight. Hatch into container at 30/50 km/h broadside: container 19.6/30.8 m/s -> 0.85/1.0 m/s, spin 2.2 -> 0.05 rad/s; the car recoils 7.4 m/s at 50 km/h (e 0.45; car-car uses 0.25 - asked). Suggestion: a rolled trailer keeps its upright collision width (invisible wall beside the thin drawn bar) - asked. Earlier plan: live highway knock log on the rig (every trailer contact: closing speed, impulse strength, wear, frees) vs worker R's at-rest table; the loose container vs the rolled flatbed (collision / z) and its mass and inertia against a car.
-
-## 1. UNDER TEST (on the phone now)
-
-The live list is `src/core/fixes.ts` FIX (a switch there = under test) and `src/testlist.ts`. Each
-build's full record (what was built, every number) is in `TODO-DONE.md` under its round.
-
-## 2. BEING BUILT
-
-- THE RUST LOOK, TO REVISIT (owner 12-02, passing ?rustgrade: "pretty good ... maybe we can work
-  on that later"): the graded rust (QUALITY 1-4; render/upgradeparts.ts paintRustCover) is the
-  default; its look to be worked on later, with the owner.
-PART OPEN: the series specs and the TEST AI UPGRADES toggle - - THE AI'S UPGRADES (owner 12-02: "AI should have random upgrades applied for a race, within spec
-  for that race"; then, CHANGED 12-02: "let's not do the 0-2 steps above stock for now. Hold off and
-  make sure they only vary in known race events [events with a defined spec]; otherwise they are
-  stock"): ?aiupgrades (game/aiupgrades.ts) - an AI car's levels vary ONLY in a race whose event
-  has a defined spec (a series' limits): each limited stat drawn between the spec's bottom and top,
-  seeded by the race, the others at stock; its mods (levelMods), QUALITY's faults and (?upgradelooks)
-  its looks. No event has a spec yet (raceSpec: none), so today NO AI CAR VARIES: each at its stock -
-  a road version in a rally / RX class at its rally build, its class's own spec (?roadversions step
-  e; the class itself, not random variation). WITH THE SERIES SPECS (docs/specs/upgrades.md
-  "Series"; Story): the specs themselves; TEST's AI UPGRADES ON / OFF toggle comes back (built in
-  f6fc0805, taken out while test races have no spec). The first build's interim window (anchor + 0-2) and its
-  numbers (f6fc0805, 92888ffe): the AI field quicker by 1.3-2.8 s a lap, its best laps 0.4-0.7 s
-  more spread, more contact on the circuits (5.3 -> 11.1, 10.0 -> 15.7 s a race).
-PART OPEN: items 1, 6, 8, 11 and 14 carry no PASSED line - - THE OWNER'S LIST OF 11-21 ("digest and fit into the todo ... discuss anything needed before
-  actioning"; each item gets a brief plan / the cause before any build, behind its own switch):
-  BUGS
-  1. RESET STUCK: after a reset the car sometimes cannot pull away - not the slippery-ground case
-     (that is fine) - find it.
-  2. RESET ROLLED: a reset sometimes leaves the car upside down, or keeps its momentum, after a crash.
-     PASSED 11-21 (?resetclean), the default (TODO-DONE, PASSED 11-21, RESET CLEAN AND LAMPS).
-  3. NO CHEQUERED FLAG at the finish (seen at Angle Sleezy); every AI race must have a finish.
-     PASSED 11-21 (?flagfix), the default (TODO-DONE, PASSED 11-21, ... THE FLAG).
-  4. TYRE MARKS CUT OFF in straight lines on one surface (Snoozuka, a couple of turns before the
-     tunnel; other tracks too) - a ground-tile edge?
-     PASSED 11-21 (?marksage), the default (TODO-DONE, PASSED 11-21, ... THE FLAG).
-  5. HEADLIGHT GLOW drawn behind the lamp, on the car's own body: each car's lamps light only what
-     a real one would, with their own shape and reach.
-     PASSED 11-21 (?lamps), the default (TODO-DONE, PASSED 11-21, RESET CLEAN AND LAMPS).
-  6. PEMBREEZY AI: odd behaviour - put back whatever the earlier "fix" changed so it drives like
-     every other level; check the line for kinks, queuing, braking on straights (suspect: the
-     brake-and-steer-to-avoid rule, to tune with the rest of the AI).
-  AI (one phase, the AI rework / tune - 3e's case with it; ?pbzline's place taken by ?looseline,
-  PASSED 11-29)
-  7. THE AI WAITS behind traffic and the police dodge traffic better than racers - find the bug
-     (fixes went in before); explain to the owner how the AI looks ahead; make it aware of other
-     racers, traffic, police and angry (aggro) cars.
-  8. TRAFFIC DODGES RACERS too, gently, by its drivers' skill.
-  9. TUNE THE AI with the skill sliders across a range of levels: few crashes (not none), faster
-     laps, real racing (rubbing, overtakes, the field moving - not a parade), first corners not
-     chaos; fast cars in big packs on tight first corners crash too much now. OWNER 11-21: first-
-     corner contact is OK but like real racing, not a pile-up every time; cars behind a crash weave
-     and avoid it well and only sometimes add to it.
-     THE OWNER'S TESTS FOR THE TUNE (11-21: "it should be possible to test and prove"), measured
-     before / after on many levels, seeded, on the PC: (a) FASTER lap times; (b) crashes - mostly
-     small, now and then a big one, not a pile-up every race; (c) NO random braking halfway down a
-     straight (a per-car brake / lift trace on straights: zero without a real reason); (d) cars do
-     not want to touch but are happy to run close (contacts down, close-running time up).
-     OWNER 11-21: "we ideally want to TUNE our racer AI not change it - but do what's needed, discuss
-     first as always": the sliders / numbers first; a code change only where a bug needs it, planned first.
-     THE TUNE PLAN, owner yes 11-21 (?aitune, Worker A): K_BRAKE up on tarmac AND loose ("let the ai
-     drivers correct" - no slow loose driving, no odd surface changes); the pedal feed-forward if
-     dabbing stays; followers copy the leader's braking but still race; pile-ups by better dodging
-     (faster reactions / prediction), NOT lower aggression; close-running clearance; the "why held"
-     trace on the highway AND circuits. ONE BASE AI, highway-only tweaks only where essential.
-     PASSED 11-22, the default (TODO-DONE, PASSED 11-22, THE AI TUNE): shared hazard awareness, the
-     soft return, the steady brake pedal, the gap picker on the highway; ?aitune and ?gapcommit
-     dropped; the reverse only when truly stuck - and out with room, sooner (REVERSE OUT WITH
-     ROOM passed 11-22, TODO-DONE). Contact costs by kind (?contactcost) dropped 11-22;
-     the slider sweep not run (owner 11-22: "I can test, no need for heavy tests atm"). GO ROUND
-     EARLIER AND WIDER PASSED 11-22, the default (TODO-DONE, PASSED 11-22, GO ROUND EARLIER AND
-     WIDER).
-  10. ROLLING STARTS: after the GREEN the cars still move a bit uniform, as a block - each should
-     race its own line from the green (owner 11-21: b). PASSED 11-21, the default (TODO-DONE,
-     PASSED 11-21, THE ROLLING GREEN AND THE HIGHWAY FAN): each AI's own reaction at the green, a
-     few jumping it, the start phase from the release; the highway start's slide to one lane fixed.
-  11. AI HANDBRAKE use; drifting later (drift modes / tracks / events).
-  FEATURES
-  12. FLASHING: PASSED 11-21 (?lampflash), the default (TODO-DONE, PASSED 11-21, TRAILHEAL,
-     CABGLASS, LAMPFLASH).
-  13. FPS counter as a HUD-list toggle.
-     PASSED 11-21 (?fpshud), the default (TODO-DONE, PASSED 11-21, ... THE FLAG).
-  14. CAMERA SHAKE in crashes: it already exists (owner 11-21: "there is but it's ok let's leave it
-     for now"; it may have changed since the camera keeps the player's car clear of the HUD). Parked.
-  15. HIGHWAY: a city theme, Stockholm - PASSED 11-22 (?stockholm, ?keepright), the default
-     (TODO-DONE, PASSED 11-22, GETAWAY STOCKHOLM, KEEP RIGHT, POLICE BY SCENERY).
-
-- SPEED, NEXT (owner 11-14 on PERFPASS: "Still seems to drop slightly at times / starting levels
-  seems to drop / be slow"; "Pass, fix drops next"). From the phone reports (11-14, ?report=1):
-  - LEVEL STARTS: the first ~5 s hold several 150-370 ms frames (Spa 25 of them): the ground and
-    pictures made while driving. The LOADING SCREEN (below) does that work before the start.
-  - THE FLY-IN (foreman, laptop CPU x4, tools/scratch/_flyprof.mjs, Spa): most of a fly-in frame
-    is drawing every prop and loose object one by one (zoomed out: Spa's 8 000 trees and 3 329
-    cones each frame; drawProps 1.76 s, drawCones 1.03 s of 4.55 s drawing), not the whole-level
-    picture. See SMOOTH FLY-IN.
-  - IN RACE: 0.3-0.6 % slow frames, nearly all ZOOMED OUT while new ground tiles go to the GPU.
-    Measure first, then spread the uploads over frames (or paint ahead), behind its own switch.
-    READ FROM THE REPORTS (foreman, 11-14 14:00-18:00, the owner's phone, 118 674 in-race frames
-    after each run's first 600, the fly-ins and the phone's sleeps left out): 473 slow (0.40 %),
-    329 of them 26-35 ms (one refresh missed); 72 over 50 ms (one in ~1 650 frames, ~27 s): our
-    JS 32, GPU uploads 13, tiles 3, none of those 24. The one real cluster: YAS MARINA (night,
-    heavy rain) - six frames of 81-299 ms DRAW (sim 5-15 ms, 2-3 uploads); Le Manky two of 39 ms
-    draw. Next: what that Yas Marina draw is (night + rain + zoom), before any change.
-  - MENU TAPS: the track lists' lengths and the rally stages' thumbnails PASSED 11-14 (TODO-DONE).
-
-## 3. OPEN, IN THE OWNER'S ORDER
-
-- [ ] THE ROAD FROM HERE (owner 12-13, after a check of what is really built): DONE and in: the Settings screen (steering controls, SOUND, accolades, credits; sound menu shared with the pause menu), test mode's per-event difficulty, upgrades + faults + the garage (passed 12-01), ghosts, accolades, pit stops, the frame-rate pass, the tracks of every championship, ~120 cars. THE ORDER NOW: (1) finish this round (trailwheels, hissmatch, turinigrade) and clear the phone tests; (2) the AI PARKING CONTROLLER (B below) - BEFORE Story's first stage, because the DRIVER-ED / learner / driving-licence stage uses AI examples of parking and driving properly; (3) STORY MODE level by level, each tested by the owner, starting with the licence stage: save codes, rep, money and prices, the garage/upgrades in Story (upgrade steps 4-6 - race targets, series gates, road twins - land here as the rules of each event), the Story general difficulty in Settings; (4) the CHAMPIONSHIPS one by one, mostly RULES now (which cars, levels and limits may enter, rounds, points), since the tracks and cars exist; (5) the finishing pass: BUG SWEEP, then a MAJOR PERFORMANCE PASS (owner 12-15: phone frame rate with full fields; WRC stages and some others feel slow - take easy wins along the way), loading if still wanted and itch only on the owner's word; (6) MULTIPLAYER after Story works. Keep ticking items off here and the handover current as each lands.
-
-- [ ] BEFORE STORY MODE - UPGRADE PATHS AND EVENT RULES (owner 12-07: "when we're done with the cars and we think we're getting close to starting story mode ... check that upgraded cars, road cars, there's enough that you can pick ... 5 at least, that you could upgrade and fit most of the race classes. So story mode can work. You can buy cars and upgrade and bring your car up to a few different race specs, or buy a new car and do the same ... make sure that when we do story mode and have races and events in there, that it's clear what a car requires for it. Before entering, and it won't let you race if you don't have a suitable car selected, i.e. in your garage chosen."): (1) a coverage tool: for every race class, the road cars whose upgrade ladder (carlevels / series gates) can reach it - at least 5 road cars per race class where real life allows; report the gaps and pad them in car batches; (2) story events show their car requirement (class / spec / gates) BEFORE entry, and entry is refused with the reason unless the garage's chosen car qualifies. Thin rally and RX classes are expected to fill this way (road cars upgraded), not by more race cars. ELIGIBILITY BY REALISM (owner 12-07, "let's just be logical"): (a) purpose-built-only classes - F1 and single-seaters, NASCAR, prototypes, SST - only with that class's own car (bought on the race-car marketplaces); (b) touring cars - a race touring car, OR a top-tier road car of the right type that meets the class requirements once upgraded; (c) off-road / trophy truck - a trophy truck, OR a maxed real 4x4 or pickup (Hilux, Land Rover-like), never a hatchback; (d) rally and rallycross - a maxed road car of the right type may enter, but a bought rally / RX car (then upgraded) is the better route; (e) never across types: a Peugeot 106 can never enter trophy trucks however upgraded, no road car in F1 or NASCAR. Each class lists the TYPES it accepts and the spec gates; the garage shows OUT OF CLASS with the reason.
-- [ ] STORY MODE - OWNER ANSWERS 12-08 (the Story plan page, artifact 3kcpcQke6JeUk4JBDR5P54): saves = a copy/paste save code; championships 3-5 rounds; the clock stays constant real time (as now); missed seasonal events = majors seasonal, others any time; debt = a loan with interest sized by rep, short on repayment -> random cars taken as collateral + rep loss, no cars -> forced restart with an explanation; F1/top classes = a seat by rep or buying the car, whichever comes first; no travel fee (entry paid once, first time, unless Story restarts); tyre wear carries over, fixed in the Story garage for a fee; the end = complete every event, rep kept as the accolade. HUB = garage as the hub in a pixel-art scene: the car parked outside your house/garage (later by your trailer), menu on the left like the main menu; tap the car = zoom in and the garage around it (owned cars only), back = zoom out; tap the exit (a joker arrow) = the car drives out by single-lane country roads onto an endless highway while you pick an event, then takes the next exit and small winding roads to the event gates; later a lorry carries the race car; AI-driven following the taps; the house improves with rep; only finishing last costs rep (100). Licences beyond driving + ARDS: suggested to drop (rep gates instead), awaiting OK. Story vibe: suggested light career (a rival, short in-scene lines, no cutscenes), awaiting OK.
-- [ ] OWNER 12-08 NIGHT ANSWERS: the Autograss Special and the Grass track class are CULLED (worker/g2-cull); the kei three cull is HELD - remind the owner on 12-09 (culling all three leaves the Smurt Roadstar alone in Sports up to 1.2 L); RESET keeps worn tyres (no change); the car transporter gets no car over the cab and no tilted deck, only the loose-cargo fixes as asked; the five SST tracks pass; WRC and Dakar tests on 12-09.
-- [ ] STORY MODE - THE RIVAL (owner 12-08): never a person or face, only a car: fully blacked out, and no other car anywhere (test, road, AI, traffic, Story) is ever that black (paint palettes must exclude it). Appears at random in Story: in the hub drive between places and in highway races; drives up close, a speech bubble with its jeer, then speeds off very fast and drives perfectly. LICENCES (owner 12-08 "Ok"): only the driving licence and the ARDS race licence; rep gates the rest.
-- [ ] STORY MODE - REPUTATION (owner 12-08 idea, plan stage): a rep number that mostly builds (OWNER 12-13: it CAN go down if you finish completely last, and in some other occasional scenarios; RESTARTING Story resets rep), from race results by position and damage, street and solo events (a highway run pays a little money, mostly rep), not getting caught. Low rep early: car dealers and others look down on you ("you can't afford this", dressed like trash). Rep can lock events and higher racing tiers ("not good enough / the field is full") and unlock them later; together with money it is the gate, used only where needed. Finishing story mode = completing (not winning) every event; the rep at that moment is kept as an accolade, and rep can still climb after. The game must still work with low rep (no dead ends). Keep it not too gimmicky. Fold into the Story plan page.
-- [ ] STORY - GROUND UP (owner 12-21: "build it from the ground up so it looks right and works right as we go"; the hub, EVENTS -> licences, the bank, before more chapters; the licence bit folded into the full Story asap). NEW ORDER: (a) the HUB MOCKUP for the owner's OK - claude.ai artifact "RAC3R Story Hub" https://claude.ai/artifact/5KuR2Hcnzx1neuvkQ5Vpb8 (hub portrait + landscape, EVENTS, LICENCES, BARCLUNKS); (b) build that hub for real behind ?story (the strip, the garage scene, the menu below / left), EVENTS -> LICENCES holding the Test Centre missions 1-5 (ticks, LICENCE HELD), the other groups locked with their reason; (c) BANK, GARAGE, BUY & SELL each made real in turn, each to the agreed look; then the money loop and chapters in the order below.
-- [ ] STORY MODE - BUILD ORDER (foreman 12-20, owner answered): 1 save + start + gating; 2 the licence (Test Centre missions 1-5 as chapter one, licence accolade, L plates off, Test unlocks); 3 the hub (garage scene, menu below in portrait); 4 the money loop (highway runs floor, street races, entry fees, prizes, repair bill, tyre prices, loans by choice); 5 buying (Flogger, dealers, race-car sites, selling, auctions); 6 the branch after the licence (hill climbs, grass track, street, parking, drift, lower-spec; event spec + CAR NOT TO SPEC); 7 ARDS + road-car championships; 8 up the ladder (rep locks, seat or buy for top classes, seasonal majors); 9 flavour (rival on the drive scenes, house by rep, sponsors, the drive-out scene); 10 the end (complete every event, rep accolade, restart any time). Each stage its own switch and phone test. OWNER 12-20 EVENING, STORY ANSWERS (on the foreman's 10-stage build plan): HUB MENU below the scene in PORTRAIT (left in landscape); the hub menu holds BUY & SELL (Flogger, dealers, race-car sites, selling) and GARAGE (zooms in on your car: change car, upgrade, paint) and the events; MONEY and the loan are seen in the hub between races. DEBT is never accidental: when you cannot pay (a repair bill etc.) you must CHOOSE - take a loan (its amount and terms stated up front, the LIMIT set by rep: early game a couple of grand, late game 100,000 or more) or force-restart (foreman ideas welcome on where money lives and how debt is controlled). FIRST CAR: bought from FLOGGER, before or after the driving test, either way (Flogger open from the start). TEST DRIVES: wreck it freely, nothing carries over - just to feel the car. RACE-CAR SITES (Pisstonheads etc.) are part of Story from the start, always available, just unaffordable early (not a later stage). EVENT SPEC listed clearly on the event before you go down that path; the car can be changed on that screen, with the garage there just before launch for a last-minute change. ARDS: the lap time from the AVERAGE of a normal field, not quick / high-skill AI. REP LOCKS: higher-ladder events rep-locked (serious rallies, actual WRC; basic local rallies not); rallycross maybe rep-locked as sought after, or controlled by the cars - some rallycross events in shared/cheap cars not locked (foreman to propose). THE RIVAL appears ONLY on the loading / driving scenes between events (the drive from your garage hub to the event), not in races (replaces 12-08's "hub drive and highway races"). THE END: RESTART STORY ("are you sure?") is always an option in the hub, any time; prompted once you have officially finished, never forced. FUEL: tyre wear carries over between races, fuel does NOT - every race starts full; fuel only exists in races that need it (already true: game/fuel.ts fuelOn only where a race has pit stops, the gauge only when refuelling is needed). QUEUE: "if we're sure on what we're doing for Story, it can be queued" - STORY STAGE 1 queued after the Test Centre job. Open: championship points (foreman suggested F1's 25-18-15-12-10-8-6-4-2-1). OWNER 12-20 LATER: the always-visible STRIP (money, rep, loan) at the top of the hub and a BANK item in the hub menu (parody name, e.g. BARCLUNKS; the last money moves; loan requests live there) AGREED. LOANS like a real loan: the term (a number of events) is agreed when you take it out; a LONGER term gives a smaller amount, a SHORTER term (you think you can win races) lets you borrow slightly more; all proportional to rep; repaid from a share of each prize, payable early at the bank; past the term: warning, then a car taken + rep loss (12-08). When a bill can't be paid the choices are loan / sell a car or parts / leave the damage unrepaired / restart. REP LOCKS AGREED: never locked - grass track, small hill climbs, local rallies, street races, highway runs, club rallycross in cheap/shared cars; rep + spec locked - national rally championships, WRC, Supercar rallycross, BTCC, GT, Dakar, Pikes Peak, NASCAR, F1. The DRIVING TEST is always in the school (test) car, even if a car was bought from Flogger first. POINTS (owner 12-20, AGREED): ONE system of our own for every championship and event type - RAC3R POINTS: 1 point per car beaten + 1 for finishing, plus +2 for a win and +1 for second (no third bonus); not finishing 0; no extras (no fastest-lap points). 20 cars: 22, 20, 18 ... 10th 11 ... last 1; 10 cars: 12, 10, 8 ... last 1.
-- [ ] STORY MODE - SEASONAL EVENTS (owner 12-07 idea): some events only run in their real season on the UK game clock (e.g. Pikes Peak in June, Monte Carlo / Turini in January, Safari in its slot, ice and snow events in winter), using the local-season climates (world/clock.ts climateOf). The calendar shows when each comes round. Not now: with story mode.
-
-- [ ] SOUND POLISH PASS (owner 12-06: "can you do a pass over the sounds after our current work is in ... just volume. Check everything and smooth / quick fade on n outs on all sounds that need it - impacts should have no fade in for example"). AFTER the sound jobs in hand land (bits, rain/menu, distance + other cars' engines, tyre/liquid, crash layers). (1) LEVELS: measure every sound as heard in the game (offline render through the game's playback: engine families at idle / cruise / full, road, rain, wind, crowd, siren, crashes by tier, parts, tyre, liquids) and report one table of dB against the engine; the owner judges by ear, balance changes are proposals. (2) FADES: every one-shot ends with a short fade (no click on a cut tail), every loop starts and stops with a quick fade (no click), voice stealing fades; IMPACTS (crashes, thuds, pops, knocks) keep a hard start - no fade in. A check tool lists each sound's start/end slope so a click is caught. (3) DUCKING (owner 12-06: "perhaps we need to sidechain some things so the impact in crashes and stuff cuts through the other sounds"): a short duck of the engine / road / loops under a crash impact (sidechain), proposed with numbers and demos for the owner's ear.
-
-THE ROAD TO THE FINISHED PRODUCT (owner 11-22: "that's about right"): 1 ghost + accolades (PASSED
-11-22: TODO-DONE, PASSED 11-22, GHOST CARS AND ACCOLADES), the stage fixes, SPIKES PEAK; 2 PIT STOPS; 3 LOADING + PERFORMANCE (a steady 60 fps: the catch-up spike PASSED 11-22, TODO-DONE; the wins 2-6 to
-measure); 4 the new
-rallycross tracks + Old Wobbly; 4b 40 MORE CARS (owner 11-22: "before sound and story so it's padded
-out and ready", in batches of 10; NO REPEATED CARS - a race / rally / RX / Dakar version is the road car
-UPGRADED to that spec, not a second car; the EXISTING PAIRS - Saxo VTR / Saxo Max, Clio RS 200 / Clio Cup,
-Fiesta / Fiesta RX and any others - MERGE into one car with upgrade paths when the upgrade system comes); 5 SOUND + SETTINGS (G); 6 UPGRADES + GARAGE + STORY (H, the plan
-discussed with the owner first, any time); 7 the CHAMPIONSHIPS (3c). Then MULTIPLAYER (I).
-Foreman's rough estimate 11-22: 6-8 weeks at the current pace.
-STATUS 12-05: 1, 2 done; 3 the frame-rate pass done (perfpass, spikecap), LOADING HELD (owner 12-05:
-"loading feels okay ... hold off until later", measure first when it comes); 4 done (Nitrous Nook =
-the Glen Hellish brief, Crossover Cross = Swapsies, Old Wobbly, all PASSED); 4b done (car batches 1-5,
-100 cars in the roster); 6 upgrades steps 0-3 + 7 PASSED 12-01 (H below: steps 4-6 open). NEW CARS
-(owner 12-05): always the ONE CAR system - check roadversions.ts / carlevels.ts / upgradeparts.ts
-first; every new car gets its levels, upgrade paths and the visuals for them.
-ORDER (owner 12-05): NEXT 5 SOUND + SETTINGS (G); then STORY, built from its start level by level, each
-tested by the owner; more cars and the unbuilt levels alongside. H's race targets (Saxo VTR -> Max)
-not needed now; series gates only once Story is built. Smoke pool by screen size: BUILT (worker/a-puffscreen b9c0a087, not stacked) and PARKED until the
-owner can test on a computer (on-screen AI cuts 941 -> 0 at 1280x720, but a whiteout and ~2x the puff
-draw time when full; foreman recommends drop). A SILENT PHONE STILL PLAYS THE GAME (owner 12-26).
-
-- PARKING CONTROLLER (B, LATER - owner 11-30 "Okay A now, B later"; plan it with the owner before
-  building): its own module (beside the pit stop and the drive-out, sharing ai/revRoom.ts's room
-  read) - a target position AND heading with a tolerance, short forward and reverse arcs (a 2-3 move
-  reverse-in), crawl control (~1-2 m/s), a read of the room round the spot (props, walls, cars - today
-  the AI only reads along the road ahead), give up and retry. For: AI cars in car parks (looks),
-  parking examples, then harder parking scenarios; the PARKING exercises and PARK-ON-THE-TRAILER
-  events (docs/specs/levels-events.md). Today's low-speed control: forwards along a path only; the
-  only reverse is the stuck drive-out (ai/driveOut.ts: 1-3 s back, the wheel turned, 3 tries).
-
-### 3a. The owner's list (11-10: "Add this to the todo and work thru it logically"), round 5
-
-ROUND 5, LOADING AND SPEED:
-13. The first load is long, and a circuit loads slower than "I'm able to drive faster than circuits
-    even load in an f1" - fix.
-14. If a wait cannot be avoided: a loading bar of our cars driving right to left into a traffic jam
-    / a wall, crashing and stacking.
-15. A performance pass once the list is recorded and its simple parts fixed.
-    Owner 11-10: "loading is only if we need it hopefully our performance pass will solve this and
-    frame rate dropping below 60 on some tracks with large grids" - so the performance pass FIRST
-    (the load times and the big-grid frame rate), the loading bar (14) only if a wait is left.
-
-### 3a2. The owner's list of 11-13 (bugs first, then tracks: "Do all tracks first", then cars)
-
-RACE TRACKS:
-PART OPEN: the Nordschleife GP circuit and pits (later) - 16. PIT STOPS - steps 1-2 PASSED 11-22, the default (TODO-DONE, PASSED 11-22, PIT STOPS): the pit
-    lanes, your stop, the AI's stops, the signposting, your box's colours, fresh tyres at 50 C.
-    Step 3 FUEL (?fuel, the owner's plan of 11-22: real rates, REFUEL NONE / TO THE END / FULL, the
-    gauge, a dry reset's splash and penalty) PASSED 11-29 with ?fuelstart, the default (TODO-DONE,
-    PASSED 11-29 (fourth batch)). OPEN: the Nordschleife's GP circuit and pits, later.
-    - ?pitlanes PASSED 11-29, the default (TODO-DONE, PASSED 11-29).
-    - DECIDED 11-23 (the owner: "make fuel and pit stops on any track with pit stops available";
-      the start amount left to us, the foreman's call): fuel is ON wherever pit stops are; a race of
-      3 laps or fewer starts with the race's fuel and the 1-lap margin; a race over 3 laps starts
-      with HALF the race's fuel and the margin (as far as the tank holds) - always one stop; the AI
-      the same (?fuelstart; PASSED 11-29, the default).
-    - ?pitmouth (every pit lane's mouths joined to its road; a layout none of whose pit lanes
-      meets its road has no pit stops - Cadwallop Club, Snotterton 100, Anglesleazy Club) and
-      ?cooldown (the AI's cool-down lap) PASSED 11-29, the default (TODO-DONE, PASSED 11-29
-      (second batch)).
-    The answers (kept for step 3 and later):
-    - ON in F1 / GT / endurance-type real races of MORE THAN 3 LAPS on proper circuits over ~2 km; off
-      for sprints, rallycross, stock cars, stages, the highway; test mode: a PIT STOPS on/off option.
-    - COMPULSORY only where the real rules make it so (F1 dry: two compounds); extra stops always allowed.
-    - Pit lanes: the 20 venues with one mapped; ADD Le Manky and the Nordschleife from the map data.
-    - The stop: the driver stops in the box THEMSELVES (no auto-steer; 30 %+ in the box opens the picture
-      menu: repairs, tyres same again / wets / slicks / the car's own choices); its time = the player's
-      own taps + ~0.5 s, then the race start's GO reused. No pit crew.
-    - Fuel: every car carries fuel (its weight counts), topped up per race automatically, refuelling only
-      where a race needs it; charged in career / story later.
-    - Pit lane: automatic limiter, no penalty. AI: the same rules, a short skill-based delay for the menu.
-    - Cost: free in test mode, charged later.
-    - THE MENU (owner 11-22, with the owner's icons and mock-up in Desktop/G/owner-art/pitstop, NOT in the
-      repo): our normal menu style (no mock-up banner), only the title PIT STOP a bit bigger; one row each
-      TYRES / REFUEL / REPAIR with the owner's icons cut out with their glow at our pixel size ("let's try it
-      and see"), a bar and value each (wear %, fuel %, damage %); then CONFIRM & GO (the GO) and CANCEL (leave
-      with nothing done). TYRES keeps the agreed choice (same again / wets / slicks / the car's own) - the
-      mock-up's single REPLACE is wrong. REFUEL only where a race needs refuelling (fuel on the HUD maybe
-      later, if it fits nicely). REPAIR all or nothing. Prices: FREE in test mode, $ in Story.
-    - THE STOP'S TIME (owner 11-22): the taps + ~0.5 s PLUS the work - repairs and refuelling OVERLAP
-      (the longest counts, not the sum); worse damage takes longer to repair; fuel by the litre.
-    - THE PLAN'S ANSWERS (owner 11-22): pit-lane limit 60 km/h (the limiter light only); the compulsory stop
-      = ONE STOP FOR FRESH TYRES (more tyre types, F1 compounds, later), +30 s at the finish if missed; the
-      race runs on while you are in the menu, the AI the same; your box = your grid slot's, in the pit lane;
-      fuel after the first build. THE NORDSCHLEIFE: no pit stops now, LATER the GP circuit and its real pits.
-      Le Manky's 24-hour pit lane traced (worker/pitstops 5254c8a3, scenery, behind ?pitstops).
-    - FUEL ON THE HUD (owner 11-22, with step 3): portrait - on the right, under the HUD stack (below the
-      FPS panel); landscape - on the left, under the minimap (the owner's circled screenshots).
-    - NO RESET IN THE PIT LANE (owner 11-22): a reset in the pit lane puts you back on the track at the
-      pit lane's entrance.
-    - WALKTHROUGH (owner 11-15: "Make sure it's all explained in the walk thru the first time an event of
-      that type ect starts"): the event rules walkthrough (guide.ts RULES) gets pit-stop cards shown the first
-      time a race WITH pit stops starts: the pit lane and limiter, stopping in your box, the menu, compulsory
-      stops where they apply, fuel.
-17. LITTER / JUNK on race tracks: very light (props we have). To discuss.
-
-PART OPEN: other hill climbs and time attacks - TRACKS (after the RX queue in 3b): DRIFT tracks (none yet; the drift cars exist), PIKES PEAK, other
-hill climbs and time attacks.
-
-CARS (after the tracks; FIRST: every car's updated pictures, its rolls and its damage, checked;
-"Don't build new cars until that's settled"). A few of each type, real-life copies with parody
-names: lorries and artics with CARGO a separate option (flatbed, box, haulage, military, fuel,
-milk: fuel and milk spill), a car transporter (loaded and empty), vans, 4x4 trucks, trophy trucks,
-Dakar support trucks, a monster truck, Land Rovers, Range Rovers, touring cars, more rally / RX /
-Group B, the Toyota TS010 and the Rebellion (Le Mans prototypes), a Porsche 911 GT3 R, a Caterham,
-Clio Cup, Saxo Max; buses (school bus, bus, double decker) and everyday cars (Focus, Ibiza, a
-"Freeari", Mercedes, Audi, electric: Tesla, BYD and worse) as TRAFFIC and drivable. The Pikes Peak
-cars: the Hoonigan pink Porsche, the BMW E36.
-CAR TOOLS (owner: "tools first"): BUILT 11-15 - tools/newcar.mjs <id> (every check for one car on
-one sheet, shots/newcar/<id>/) and tools/newcarstart.mjs (a new car's starting row from the nearest
-car, the real numbers filled in); NOTES "Tools worth knowing". The real cars' published top speed
-and 0-100 are in tools/lib/realfigures.mjs (EST where marked; none for the builds and classes).
-FOUND while building them (nothing changed): src/carstats.ts, the garage's measured numbers, is
-out of date for the Formula Won (saved 347 km/h, 2.8 s, 32.3 m, 1.83 g; measured now 349, 2.9,
-34.0, 1.87 - re-run tools/carstats.mjs); tools/tyrecheck.mjs's full run fails 5 of its claims on
-the base (the burnout and drift times of the hatch-rwd, the muscle car, the F1 and the Naffcar: the
-tyres heat faster than its limits; it is not in CI) - its --car mode shows those times unjudged.
-
-### 3b. Tracks (the venue helper builds, the foreman reviews, the owner passes; one switch each)
-
-- DEMOLITION DERBY (owner 11-10: "Demolition derby levels classic tarmac circle - and we can reuse
-  stock car tracks ect for that too"): a classic tarmac circle arena, and a derby mode on the stock
-  car tracks (Stock Car, Grass Track, Old Wobbly). Questions when we come to it (the AI ramming, how
-  a car is out, the winner).
-
-### 3c. CHAMPIONSHIPS (plan agreed 11-09: "F1 / Gt / Maybe btcc not dtm", "Sst it is then", "Dakar
-ok", "Wrc ok", "we forgot rally cross", "your suggested working order for this is fine")
-
-Names agreed with the owner before they ship (the register: NOTES.md ONE PARODY PER REAL NAME).
-1. F1 / GT / BTCC: every planned track is built and passed (F1: Sillystone, Moanaco, Spa-
-   Frankenchumps, Monzarella, Snoozuka, Yass Marina; GT: the Nerdburgring Nordschlep, Le Manky,
-   Spa, Bathworst, the Dieatona road course; BTCC: the UK venues we have - no new tracks). Open:
-   the championships themselves; DUBAI (Dubious Autodrome) a possible extra.
-2. WRC: one famous stage per rally remade from the map data as the venues are (Col de Turini,
-   Ouninpohja, Sardinia, Safari, Acropolis; Sweaty Lamb is Wales).
-3. DAKAR: open desert, checkpoint gates, other racers, Deaf Valley's terrain; short stages (3-6
-   min). NO EXTRA HAZARDS (owner 11-09: "jsut what's there terrain cactus other racers ect rocks
-   surfaces ect is dangerous enough"); a missed checkpoint a time penalty. NAVIGATION DECIDED (owner
-   11-10): a MAP in the pause menu - pixel art, like a real map but not exact, looking like a BOOK
-   (its surface in our terrain look), unclear as a real one: NO "you are here", only landmarks and
-   rock features; a procedural stage's map from the SAME SEED as the stage. And a small pixel-art
-   COMPASS on screen for those events. ("ask any questions when we come to do it".)
-4. SST (Stadium Super Trucks): "keep it simple 5-10 tracks and a couple different trucks with
-   different specs"; street circuits, our circuits and stadiums, with jump ramps. PLAN: docs/specs/sst.md
-   (12-07). BUILT behind ?sst=1 (world/levels/sst-venues.ts: no joker, measured ramps; in the test list: sst):
-   L.A. Lively SST (3 ramps), Nitrous Nook SST (4 ramps + its gap jump), Wobbly Stadium SST (2 ramps), The Bird's Mess SST (3 ramps), Brands Snatch Indy SST (3 ramps).
-   TO DO: the owner's answers to the plan's questions, the two new street layouts (Long Beech, Adelaid),
-   the two trucks (a note for J).
-5. RALLYCROSS: the RX tracks and cars we have (Knobhill RX, Slidden Hill; the Fjord Fiester RX) plus
-   the new tracks above. The event HEAD-TO-HEADBUTT (the ROC format): 1v1 heats (best of three, a
-   knockout bracket) AND a 4-car race round the whole path - the heats and the bracket a game mode
-   to agree with the owner first, after the police (owner 11-11).
-6. DEMOLITION DERBY (above).
-CARS: talk to the owner once the tracks are done (trucks, a Dakar car / truck).
-
-### 3d. The older open plans (in this order)
-
-The owner's orders as agreed: 10-25 "Then (owner to order): ... sound + settings G, Story +
-upgrades H, new levels (Dieatona), multiplayer I"; 11-03 "2 the UPGRADE SYSTEM with the agreed
-garage (below); 3 SOUND (ask about every sound first); 4 STORY". The 10-24 order: "9 G sound /
-settings -> 10 H upgrades with Story mode -> 11 I multiplayer (spike earlier, to keep the sim
-ready for it)".
-
-G. SOUND + SETTINGS (M): pause menu SOUND sub-menu (car, environment, radio channel, menu: each a
-volume + mute); a SETTINGS screen off the main menu with the same and the GENERAL DIFFICULTY;
-TEST MODE's difficulty applies to that event only; the main difficulty (settings) is for Story.
-BANNERS (owner): an option in settings; the difficulty sets its default (on for easy, fewer on
-hard, forced OFF on the hardest), changeable without changing difficulty; TEST MODE may change
-it for the event. SLAVE FM: the owner's own project on the laptop (read it, NEVER change it);
-stream at slaveFM.duckdns.org. SOUNDS: consult the owner on every sound before building it,
-and a test to approve - no running ahead.
-  AS BUILT: the baked sounds are the only engine sound (PASSED 12-06, NEW ENGINE SOUNDS and ENGINE FAMILIES, TODO-DONE); crash sounds PASSED 12-06 (TODO-DONE). OPEN: other cars (Doppler), weather, sounds for flying car parts (to plan with the owner).
-- ANTENNAS + A CB RADIO (owner 11-07: "talk to me about it when it comes to sound"): a few-pixel
-  antenna on the cars that have one, a bolt-on CB radio UPGRADE with push-to-talk - discuss then.
-
-H. UPGRADES + GARAGE (XL, with Story mode). Steps 0-3 and 7 PASSED 12-01, the default (owner: "upgrades
-with icons, pass. Faults, pass"; the stats for every car, F1 included, and toughness past 10
-passed too): THE DESIGN, THE LADDER, the stock levels per car and stat, FAULTS AND COSTS and every
-built step's record are in TODO-DONE (PASSED 12-01, UPGRADES AND FAULTS) and docs/specs/upgrades.md.
-OPEN STEPS (each its own switch and phone test): 4 the race targets (Saxo VTR -> Saxo Max first);
-5 series gates and AI levels (SERIES gate on BODY - a cage minimum 4-6, a weight / spec maximum -
-and an ENGINE range; SUSPENSION / DRIVETRAIN loosely if at all; QUALITY never); 6 the road twins of
-batches 3-4 (the rally / RX builds their road cars' level targets). Story's prices, BUY and the
-repair bill with Story; TRAVEL not built (the agreed garage's item). BODY & AERO and the Story
-items: their own entries below.
-- [ ] UPGRADES + PROGRESSION: every car from base spec up (BRIEF.md's 10-pip system; the mods seam
-  exists, every multiplier 1.0); limited by SERIES ELIGIBILITY (over-upgrade and the car no longer
-  qualifies); mods shown with the stats ("Engine v2: top speed +10 mph"). Not started.
-- RACE CONVERSIONS AND SERIES ENTRY (owner 11-16): a road car is upgraded INCREMENTALLY, through the
-  normal upgrade levels (nothing new), towards its one-make race version: the road Renolt Cleo RS
-  200 (Clio III 200 Cup) towards the Cleo Cup race car (switched to the Clio III Cup to pair); the
-  road Citrone Saxo towards SAXMAX spec. Story entry rule, owner: "you can't enter Sax Max
-  Championship in story mode until you've upgraded your car ... max out bodywork ... because that
-  would cover strength and weight". So BODY must cover weight (a stripped, lighter shell) as well
-  as strength - today's plan has Body as damage and puncture chance only: confirm when H is built.
-  ROAD CARS ARE STOCK (owner 11-16): every road car is its real base standard spec. A championship
-  sets its own limits (the series baseline, caps, weight limits); the player upgrades up to them,
-  and if over a limit must downgrade, or buy another car - the player juggles it. Upgrades and
-  downgrades both exist.
-  AI CARS VARY TOO (owner 11-16): each AI car's upgrade level is spread between the series'
-  bottom and top limits, like driver skill, so the field has variety.
-- THE REPAIR BILL (owner 11-16): after a Story race, back in the garage, the bill pops up, part by
-  part (what is missing or broken, a price each), and the player pays it or goes into DEBT.
-- THE AGREED GARAGE (owner 11-03, mockup "RAC3R Menu Redesign"; the menu look is done): the
-  upgradeable parts' level bars head the sections they apply to (Engine, Drivetrain, Suspension,
-  Body, Quality); tap a stat -> its upgrade screen (levels, now vs that level, gains, price);
-  TOUGHNESS (Body, per car from its real build, measured from a 50 km/h wall hit); TRAVEL (a
-  suspension travel limit: bottoming out, clearance in mud - world/belly.ts); UNITS one game-wide
-  setting (a KM/H / MPH chip). TEST garage TRY vs STORY garage BUY; test wear never reaches story;
-  paint costs in story.
-- With it: COLOURED SPRINGS AND DAMPERS with the suspension upgrade (owner 11-07; the strut a wheel
-  throws in its brand colours, render/carparts.ts flatStrut); the Naffcar extras (active AIR
-  BRAKES / cowl flaps, aero parts as upgrades; roadmap G).
-- BODY & AERO (owner 11-30, liked from their upgrades art, owner-art/upgrades): BODY upgrades also
-  improve AERO - downforce and drag (Cd) - alongside weight and toughness. To plan with the owner
-  (how much per level, which cars, the look on the car: splitters, wings) before building.
-
-STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" with tick / untick):
-- STORY PLAN (owner 11-22, the ladder - later order to discuss as we get there). Currency: £. START
-  MONEY BY THE DIFFICULTY picked ONCE at the start of Story (owner 11-22): Mobile game £3,000, Game £2,200,
-  Realish £1,600, Real but you're rich £1,200, Real £900; the difficulty LOCKED for that Story save; your first car a low-statted banger. A crash or RESET in a licence event fails it: a free
-  restart (a fee only the first time).
-  THE DRIVING LICENCE IS THE GAME'S FIRST EVENT (owner 11-22): semi-realistic, BLENDED WITH THE
-  WALKTHROUGH that pops up (it teaches the controls); TEST MODE LOCKED until you have the driving licence.
-  1. DRIVING LICENCE: 4 events in a car park (drive round the parked and moving cars without a crash;
-     pull up in a space; reverse park; pull out, round again and out onto a road) in the school car,
-     teaching every control; run as a mini championship (all 4 for the trophy, the licence).
-  2. SOLO HIGHWAY RUNS unlock: pick 5-10 km and the traffic density, survive; more money the quicker,
-     always some - THE MONEY FLOOR, always available.
-  3. ADVANCED DRIVING LICENCE: 3-4 events (night, wet, handbrake turns ...), a mini championship.
-     OPTIONAL (owner 11-30), as in real life: not needed to race - hard-mode skilled-driver training
-     for whoever wants it.
-  4. ARDS RACE LICENCE: one clean lap under a fair time (the AI average x ~1.15 in a fixed hire car) on one
-     of ~5 UK circuits.
-  5. GRASS TRACK + SMALL ENGLISH HILL CLIMBS (popular ones you can throw a cheap car round and come back
-     to in another class / upgraded; coned or small - NOT Pikes Peak yet). TO BUILD before / with Story.
-  6. ROAD CARS ON UK CIRCUITS, then up naturally. (Owner 11-22:) several road-car championships open
-     at once, by power band (low to high powered road cars) - the order is open, but at first you can
-     only afford a car / the money for one; the 40 new cars must give a good spread for this.
-  STREET RACES (the highway, story speak): ALWAYS available, not pushed. Randomised: field size, a class
-  you own, the drivers' skill - scaling with your Story progress. An entry fee by Story progression; the
-  pot: 20 cars - the winner most, the next 3 most of the rest, a little to 5th; 10 cars - top 3; 5 cars -
-  winner takes all. Police: fines rising with the wanted level and crimes, speed cameras too; BUSTED 3
-  TIMES IN ONE STREET RACE = the car impounded, a release fee.
-  RESTART CAREER (owner 11-22): a RESTART STORY option for when you run out of money. Licences once
-  earned are KEPT whatever difficulty they were earned on: a restart (or a fresh career after them)
-  skips past the licences to "about to buy your first car" with that difficulty's start money; the
-  difficulty can be CHANGED at a restart (otherwise locked per save).
-  REPLAYS: Story events stay replayable as another way to earn, always IN SPEC (the event's class /
-  spec limits - no fast car in a slow race).
-  (Owner 11-22:) a restart keeps ONLY the licences you have finished; all other trophies, money,
-  cars and upgrades are lost. A replay pays HALF the first win, but never less than enough to cover
-  basic damage plus a little bonus; street races and solo highway runs pay as normal.
-  BUYING CARS (owner 11-22): the start money buys a few cars, more on easier difficulties. A FAKE
-  MARKETPLACE of used-car adverts: randomised cars, each priced at random within its range by its
-  CONDITION; each advert in our menu style - the car's image, its stats and upgrades listed below - and
-  a TEST DRIVE button that opens a solo endless-highway run in it.
-  SAVES: a SAVE CODE (copy out / paste back) - "still unsure", to discuss more; Safari wipes site data
-  unvisited for 7 days.
-- [ ] STORY MODE: ROOKIE SEASON (grass track, stock car, time trials: hillclimb / runway cones) ->
-  ROOKIE 2 (similar events, track variations, harder to win); we pick the events; money / points
-  also for NOT finishing top 3; replayable events / championships for more money (finish 5th,
-  earn, upgrade, come back and win). Not started (the menu shows Story locked). Outside TEST MODE
-  the setup's SEASON slider gives way to the global season then.
-- [ ] STORY ECONOMY AND EVENTS (owner 11-30, the design - build with Story, step 5 of the upgrades):
-  - IN SPEC: an event takes a car that meets its series' base spec, with a little room to upgrade
-    inside the class. A car OVER the limit cannot enter: you downgrade it yourself (SELL the part,
-    some money back), or use / buy another car. Not an automatic downgrade.
-  - YOUR GARAGE (storage) holds several cars, the same model more than once (e.g. three 205s at
-    different levels for different events). Progress mostly means upgrading, not downgrading.
-  - THE FIELD LEANS per event: some fields bunch near the top of the allowed spec, some near the
-    bottom (a first try at a tough one may cap you at 4th: earn, upgrade, come back and win).
-  - PAY DOWN THE PLACES: prize money to the top half (top 10 of 20, top 5 of 10), the most to 1st,
-    falling steadily ("that kind of flow makes sense"). SPONSORS from the in-game brands (SPUM,
-    KUM, GOOD YEAH, CREEM ...) offer their own amounts by event and placing; one may pay more at an
-    event where it has more advertising. Where the money comes from depends on the event.
-  - ENTRY FEE the first time you enter an event (replays as agreed 11-22).
-  - OPEN, NOT LINEAR: several things to do at once; buy a dearer car and start higher, come back
-    richer to upgrade for weaker championships. LOCKED BY MONEY (and driver skill): no F1 at once
-    because you cannot afford it.
-  - BUYING CARS: the MARKETPLACE as a very basic, eBay-like flow, SWIPED like a dating app: pixel
-    cars with their stats shown like the garage page, a BUY page. Upgraded versions of the portal as
-    you progress. Its name: FLOGGER (owner 11-30; eBay-like, "flogging" your car).
-  - NEW OR USED (owner 12-01: "new prices too, depending on how a player buys the car; both options
-    will be possible in story"): BUYING NEW from a dealer at the car's new price, or USED (FLOGGER,
-    a random condition and spec within a range). Each car's used value and new price (the year's
-    and today's money): docs/specs/car-values.md. Recorded only; not built.
-  - THE BUYING RULES (owner 12-02): NEW is generally dearer than used; a car can be bought NEW only
-    if it is still manufactured (today's list price) - out-of-production cars are used-only;
-    classics carry their real appreciated value (car-values.md's used / classic figures), so a
-    classic can cost more than it did new. Which cars are still on sale new: car-values.md "Still
-    on sale new". Recorded only; not built.
-  - BUY CARS (?buycars=1, needs ?flogger=1; owner 12-26, BUILT, to test on the phone): the home's BUY & SELL row
-    reads BUY CARS and opens the list of places (menu/storyplaces.ts): FLOGGER; cheap dealers DODGY
-    DAVE'S DISCOUNT MOTORS, HONEST RON'S CAR SALES, ARTHUR DALLY MOTORS (used; Dave and Ron fib about the
-    condition: the advert claims a better one, the test drive and the car show the truth); main dealers
-    FJORD MAIN STEALER, VAXHAUL CENTRE, PUGOAT SHOWROOM, CITRONE STEALERSHIP (own make, brand new at the
-    new price, only cars still made: Fjord sells 2 Transits, Pugoat the 208, VAXHAUL and CITRONE sell
-    NOTHING because none of their cars is still made, so their rows are greyed); big dealers ARNOLD
-    CLUNK, EVENS HALFSHORE, MOTOR POINTLESS, SCAR GIANT (better used, dearer, honest); PISSTONHEADS
-    (race cars, tuned cars, dear classics). A row of SITES in story/sitedata.ts each (every number is
-    the owner's to change, new prices in NEW_PRICES), one market (story/market.ts), Flogger's own advert
-    card, buying and TEST DRIVE; the card also says SUITS: an open event the car can enter. SELL YOUR CAR
-    is a row of the list (Flogger's own selling screens). Test: tools/buycarscheck.mjs. Cars sold
-    nowhere: the 4 buses and 4 lorries only.
-  - SEVERAL PLACES TO BUY CARS (owner 12-01: "a few places you can buy vehicles, like motorsport
-    community selling forums in real life, and dealerships etc."): a DEALERSHIP (new cars, the new
-    price), FLOGGER (general used, swiped), a MOTORSPORT CLASSIFIEDS forum (race-prepped / upgraded
-    cars at their spec, with the sellers' write-ups), and maybe an AUCTION - each in the game's
-    parody naming. Recorded only; not built.
-  - THE PLACES' NAMES (owner 12-02): BRAND DEALERS - FJORD MAIN STEALER, VAXHAUL CENTRE, PUGOAT
-    SHOWROOM, CITRONE STEALERSHIP; DEALER GROUPS - ARNOLD CLUNK, EVENS HALFSHORE, MOTOR POINTLESS,
-    SCAR GIANT; MARKETPLACES - FLOGGER (the swipe app), PISSTONHEADS, PINKCAR, RACECARS INDIRECT,
-    CAR & CLAPPED, AUTO TRAITOR, FACEPLANT MARKETPLACE, SCUMTREE; CHEAPER DEALERS - ARTHUR DALLY
-    MOTORS, HONEST RON'S CAR SALES, DODGY DAVE'S DISCOUNT MOTORS, CASH 4 CLUNKERS, PINCH; RESALE -
-    COPOUT (salvage), BODGE CAR AUCTIONS, WE BUY ANY BANGER. Recorded only; not built.
-  - WHO SELLS WHAT, AND RACE CARS (owner 12-07; built WITH story mode, not before): the general
-    marketplaces (FLOGGER, SCUMTREE, FACEPLANT MARKETPLACE: eBay / Gumtree-like) sell normal road
-    cars and the odd tired race car; the PISSTONHEADS-like ones (PISSTONHEADS, RACECARS INDIRECT,
-    PINKCAR, CAR & CLAPPED) are mostly race cars - a few of each place; the dealerships sell better
-    road cars. Some race classes are entered only with a bought race car: race cars are ALWAYS
-    listed but unaffordable until later in the story; their condition and spec vary (a bit beaten
-    up, nearly good, mostly just below or at their stock upgrade levels, sometimes ABOVE stock - and
-    then expensive). Recorded only; not built.
-  - AUCTIONS (owner 12-02): run simply in the background once you list a car - a reserve price, or
-    no reserve; chance decides whether it sells and how far over the reserve. Recorded only.
-  - EACH PLACE ITS OWN FLAVOUR (owner 12-02), spread and balanced: some lie a bit about condition
-    or spec, some are pricey but honest, some now and then turn up a gem, some sell only high
-    quality at a premium - a nice variety to pick from. Recorded only.
-  - FIELD TOUGHNESS: NOT shown before entry. Set MOSTLY BY THE DIFFICULTY picked; a SLIGHT tilt by
-    Story progress steps (a little easier early, a little harder later - only a little).
-  - THE LEAN IS RANDOM EACH TIME, as the AI fields are now (cars, levels, grid differ; a restart
-    re-deals too): every race feels a little different. Nothing extra to build.
-  - PAY TO THE TOP HALF is for events; STREET RACES keep their own agreed pot (11-22).
-  - BRANCHING AFTER THE DRIVING LICENCE (owner 11-30, revises the 11-22 ladder's order): hill climbs,
-    street races and lower-spec events open straight after it; RACE events need the ARDS licence
-    first; without ARDS also PARKING CHALLENGES and DRIFT EVENTS. A choice of which direction to push
-    first; everything must be completed eventually.
-  - CLASSES BY THE CURRENT SPEC (owner 12-01, with the classes' pass: "for classes, keep things like
-    touring car or certain race classes available for when in Story mode you upgrade a car to that
-    level; it can then class as that, and in the other classes it fits in potentially"): a car's
-    class comes from its CURRENT spec (its levels), not only its stock row, and a car may fit more
-    than one class. Recorded only; not built.
-  - CAR NOT IN SPEC (owner 12-01): a Story race refuses a car outside its spec and says so: CAR NOT
-    IN SPEC! Every event card shows its spec clearly, so you can pick the right car before entering.
-    No presets: a car changes only by your own upgrades ("cars don't magically change").
-  - UPGRADE PRICES (owner 12-01, docs/specs/upgrades.md "Prices"; shown in TEST by ?upgradeprice):
-    Story charges them; a part can be SOLD for less than it cost; the REPAIR BILL reuses the same
-    car tiers (a cheaper car is cheaper to fix).
-- [ ] BRIEF.md open questions before the economy: rivals vs ghosts, the broke-player floor, fuel /
-  damage persistence, what a pip is worth in lap seconds.
-
-I. MULTIPLAYER (XL): possible on the web now - WebRTC works in Safari and inside an iPhone app
-wrapper, so it is built once. Needs a small signalling server (room codes) and a relay for strict
-networks; one phone hosts the race (best connection, measured in the lobby), the others send
-inputs and get the cars back. A SPIKE (two phones on the tunnel) before committing.
-- Owner (10-24): "Multiplayer: no rush; talk it through in detail when we get there."
-- Owner (11-22): "Multiplayer is still a desire but only after we iron out most issues and keep
-  the FPS constant at 60" - so it comes after the finished product (below), gated on a steady 60 fps.
-- A player too far behind is LEFT BEHIND (the endless road would grow past memory): a hard limit by
-  time or distance; the place at that limit is the result (first out of a 10-car race = 10th).
-- The other players' cars are drawn through the same off-view cull as the AI's (render/screen.ts
-  forEachDrawnCar; CARCULL), or a full online grid loses it. Every phone must build the same world:
-  worldhash (tools/worldhash.mjs) is the check that the build is identical.
-
-### 3e. Small open items
-
-- THE TYRE CHECK'S WHEELSPIN BANDS (tools/tyrecheck.mjs test 3; widened twice in batch 1, +4 then
-  +8 C - foreman 11-23: never again; a car that fails it is reported with its numbers). WHAT THEY
-  MEAN, MEASURED (tools/scratch/_spinslip.mjs): 8 s full throttle from rest on wet tarmac, the
-  driven tyres warm ~0.25-0.3 C a metre of slip they scrub. Under +1.5 C: no spin (the Yawris,
-  Pollo 0 m; the Fiester 2.8 m). Under +8 C, A LITTLE spin, the driven tyres only the warmer: the
-  Pugoat 106 17.6 m (+4.9 C), Coarsa 20.3 m (+5.7), Ibiza 28.0 m (+7.3). Over +8 C (~30 m, ~4 s
-  over 3 m/s), A REAL SPIN, the driven tyres 5 C+ over the rest: the Saxo VTR 30.6 m (+8.4), Astra
-  36.1 m (+8.8), Qashqai 41.9 m (+11.5), Golf 67.7 m (+17.3). The line sits between the Ibiza and
-  the Saxo VTR. Better later: judge by the slip scrubbed (the tool's numbers), not the heat.
-- FOR THE AI REWORK / TUNE (owner 11-16: "still looks like on tarmac Pembreezy too many drivers
-  come off the track - maybe this should be saved for the ai rework / tune as they seem to go off
-  to regularly / pile up on first corner"; "that the same on dongington ect"): the AI on
-  Pembreezy's tarmac, Dongington and other circuits leave the track too often and pile up at the
-  first corner. PARKED HERE TOO (owner: "Yes they should wait too"): the Pembreezy RX fixes are
-  the default now - ?driftbrake (no held drift over the speed plan) and ?looseline (the loose
-  line by skill on every level, which replaced ?pbzline), PASSED 11-29. Not fixed now: measure
-  it with the AI tools (seeded, tools/scratch/_seedrandom.mjs) as the first case of the AI tune.
-- FARTMOOR (owner 11-08): a highway theme - a super country lane with crossroads and traffic.
-- THE WOODEN-FENCE CENTRAL RESERVATION (11-09 NEXT on the varied reservation): the varied
-  reservation passed 11-09 (git 3195055; the dual carriageway has wood 15 %, highway/presets.ts) -
-  check with the owner whether anything is left, else close it.
-- BRANDS SNATCH: kerbs on the closed GP loop (11-07: "Not yet").
-- THE NORDSCHLEP and LE MANKY in full (both passed 11-10 as SIMPLE first builds): the pit lanes,
-  roads, buildings and stands; the Nurburgring GP circuit; the Bugatti circuit.
-- THE STUDIO NAME in the credits (menu/credits.ts says "made by G"): a parody pun, to be picked; a
-  line there for anything else the game takes.
-- MILITARY TRAILERS: FUEL LEAKS / EXPLOSIONS (owner 12-08 idea, "discuss at the time, later"): a chance
-  of fuel leaking from a crashed military load, or an explosion. Not now; talk it through first.
-- CARS IN THE WEATHER (Q9 ideas, approved 10-24): mud and dust building up on the car body; a wet
-  sheen on cars in rain.
-  OWNER 12-08: getting wet (puddles, fords, rain) washes dirt and dust off; a recently wet car
-  picks up dust and dirt faster. Build it as a light overlay on the car sprite, never a rebuild of
-  it (the car must never vanish). Not built yet; plan to the owner first.
-PART OPEN: the other tech-debt items (the Killder objcheck note is stale) - - TECH DEBT: objcheck fails on main (Killder: 6 of 1118 objects at rest move at load);
-  JokerRule.estCost is read but never set (an unfinished car's joker always costs 5 s); thick mud
-  road stretches keep their white edge lines (road.ts strokeRibbonEdge omits dirt / mud / grass, not
-  thick mud); two Surface types (cars.ts, world/types.ts) and the renderer's / HUD's car shapes
-  narrower than the traffic's (loop.ts casts) - one car type; carstats a little stale (a re-measure
-  moved 6 numbers by 0.1 after 11-03); KNOWN BUGS (tools/runall.mjs KNOWN): racecheck, an RX race
-  with two jokers - case C stuck on lap 3, no +30 s penalty.
-
-- NEXT AI REWORK (owner 11-22, on SPIKES PEAK): "AI seem to really struggle staying on the road on the
-  hairpins / don't brake appropriately" - the hill climb's tight hairpins (R 5-15 m) at real grades; for the
-  next AI rework, not now.
-
-PART OPEN: the NEXT AI REWORK items (sharp corners, straights, hairpins, the SUVs' incidents) - - OWNER 11-23 MORNING DECISIONS: batch 2 names approved; the GC8 Impreza DROPPED (the Subaroo WRZ is
-  the Impreza - one car, many specs) and ADDED instead: the Ford Sierra RS Cosworth, the Peugeot 205 GTi,
-  the Renault 5 GT Turbo (12 cars; parody names to approve); the M3 E46 its own car; rare classics at
-  their real traffic share. Fuel: real rates, the 1-lap start margin kept. TURBO LAG approved (behind a
-  switch). PERF: global fixes only - the AI deciding 30 times a second first, then other global wins (no
-  device cap, no cheap far-away AI). RESETS (all tracks): only ever back onto track already driven this
-  lap (?resetdriven, Worker C; PASSED 11-29). Nitrous Nook: banking and joker as built. Hill climbs: smooth corners;
-  SPIKES PEAK's patches round one corner blended into one, no rim; Shelsley: woods across the map, the
-  road running on past the start and finish. NEXT AI REWORK, plan first: too slow through sharp corners,
-  braking / steering on straights at nothing, overshooting sharp hairpins; the beached cars at Ste
-  Devote; the SUVs' incidents. BUILT (Worker A, approved plan E -> A+B -> C -> D -> F/G -> H): E
-  ?beached (PASSED 11-29, owner: "Beach ai pass", the default); A ?aispeed (the plan's tight-corner
-  factor 2 m, not 6), C ?aiexit (the throttle
-  within the grip circle on the exit) and D ?aipedals (one foot): PASSED 11-29 (owner: "Ai seem good
-  yes"), the default. aifieldcheck (8 circuits x hatch / F1
-  x 3 seeds, Realish): A+C laps median 1.0 % quicker (9 of 16 quicker, 5 slower), incidents 486 ->
-  497 (car-to-car hits 82 -> 55, spins 102 -> 86, put-backs 40 -> 64), off-road +9 %. DROPPED,
-  measured worse: 0.95 of the cornering grip (incidents 641), B - 0.85 of the braking grip
-  (incidents 961), the downforce counted in the plan (the F1 at Thruston 0 -> 61 put-backs). The
-  early braking was the plan's 0.70 braking curve followed exactly (no other trigger); D next:
-  the pedals hunt (alone: brake / throttle both pressed ~10 % of the time, ~70 flips a minute).
-  F ?aisight PASSED 12-01, the default (owner: "cleared those problems, approved it, pass it";
-  TODO-DONE, PASSED 12-01, AI SIGHT).
-
-#### Pulled from the old state blocks (12-25 tidy; the whole blocks are in TODO-DONE.md)
-
-From 12-24 MIDDAY STATE:
-- QUEUED: STOCKHOLM SINGLE-LANE PETROL STATIONS/GARAGES ACROSS THE ROAD (owner 12-24 screenshots; old generator bug: highway/stations.ts, cityplan.ts) - next free slot; HOME SCENES for every home + THE CARSTLE with its private test track (owner: include in the homes work; ask order); hub weather line under the clock (GW step 3 after homeclock). OWNER OPEN: drunk drivers (remind), ARDS car pick (BMV EM5?) + hire fee meaning, banger-bash cap, folk-friday, round length, parking/drift rep, homes order.
-
-From 12-24 MORNING ANSWERS:
-- Drunk drivers - no answer, REMIND. NEW ASK: live current weather on the home hub - weather is per event only (world/weather.ts rolls at race start from the season); needs owner decision whether hub weather = the weather events start in. Itch: not yet.
-
-From MORNING 12-24 FOR THE OWNER:
-- QUESTIONS: drunk strength (remind); hub clock still at home - should time pass at home?; early 9-car win £720 vs his ~£500; GAME top field tops at HOT SHOTS (PROS only on Real); highway time bonus tiers (+25/50/100 %); Story events 10 Qs; itch (not yet).
-
-From OWNER ASLEEP 12-24:
-- morning: one link + test notes + questions (REMIND drunk drivers testing; hub clock stands still at home (game clock runs only while driving) - should time pass at home?; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
-
-From 12-23 END OF DAY:
-- Drunk drivers: few soft weaves seen - ASK AGAIN after more testing whether to make slight/very stronger (option b).
-
-- Steeper water shine, traffic snap-back fix: not yet commented by owner.
-
-- ITCH: NOT YET (owner 12-23) - after payouts/labels/fixes; ASK every time.
-
-- NEXT QUEUE (plan each first, owner OK before building): NEXT STORY EVENTS - GM4 drafting docs/specs/story-events-next.md from past decisions (worker/storyplan); sponsor deals LATER (owner 12-23) unless needed; roadworks with signs, car batch 19, F1 pace Imola/Zandvroom, traffic at 300%, PASS ROUND making the passed switches default (hashes move), liquid squares 0.75 m only if ever needed for speed.
-
-From NIGHT 12-22/23:
-- SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
-
-- ALLEY WATER 'jumps with zoom' (GC): no tint/edge/tile change with zoom (19-zoom colour sweep); only the diagonal sheen streaks sweep across the 520 m uniform strip as you zoom - MORNING: ask the owner what jumps (pinch or speed zoom, which part); option: no sheen on that lane.
-
-- CO-DRIVER (merged 6ee09a5e): 12 new lines on _listen/codriver.html (A-F) + dot-fix check (G); VOLUME slider default 75 % = +3.5 dB (100 % = +6 dB, 2x) - owner to listen; MORNING: re-trim the pace-note clips' 0.06-0.34 s hiss lead-in (moves call timing) yes/no.
-
-From REMINDER FOR THE OWNER 12-23:
-- ASK AGAIN later: drunk drivers stronger (b)?
-
-- When water, fuel, milk and oil all look the same as they wipe off and spread (the SMALL-SQUARE style, worker GL), REMIND the owner about pushing to itch, and ASK first (never push without his yes).
-
-From 12-22 DAY:
-- SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
-
--   - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; (BUGS late starters past slot 8 and the first pace note: FIXED, NOTES STAGE FIXES A + B); long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
-
--   - DAKAR SALT PANS: the small salt pans on every Dakar stage are CONCRETE ground (dakarfield.ts), only dakar-6's dried lake is salt: ask the owner.
-
-From OVERNIGHT 12-21/22:
-- OWNER QUESTIONS: the morning list (salt lake, WRC stage pace, part-built WRC class, Dakar phrase
-
-- numbers, weak stickers/makers, missing maker names, pit geometry for long vehicles, portrait pit
-
-- menu clipping, F1 AI put-backs at Brands, repair bill plan, Focust RS Mk3 name, 720S GT3 power,
-
-- classcheck in verify, batch 19 questions, track names).
-
-## 4. IDEAS / PARKED (one line each; the full wording is in TODO-DONE.md)
-
-- Judder: Safari's held frames - "ignore judder, it's ok atm"; before itch a screen recording.
-- itch.io: build #2201136 (10-24); push only when the owner says; the page pictures ready, unloaded.
-- The lean drawing plan (paused 10-17) and fixed zoom steps (only for the lean path).
-- The minimap simplified, if ever needed (owner offered; no need measured).
-- Outside TEST MODE the setup's SEASON slider gives way to the global season (with Story mode).
-- STORMS + LIGHTNING (K19): flashes, darker sky, gusts; thunder later (sounds: ask). Cost first.
-- HEAT SHIMMER (K20): a faint wobble over hot tarmac; measure the phone's cost first.
-- LOOSE-GROUND SIDE GRIP (K14): a berm against the sidewall on gravel / sand - to discuss.
-- SPARKS ON BARE RIMS by the wheel's own spin (a wheel spinning on its rim).
-- MORE VEHICLES (e.g. an M3 as its own car).
-- Tyre marks adding grip on the racing line; mud carried onto tarmac - not built, ASK if wanted.
-- The highway AI's dodging (owner: "let's leave it for now"; "ai don't dodge properly").
-- Weak drivers over-driving on purpose (felt grip, R4 part 2) - on hold, owner to discuss.
-- WATCH: an AI F1 field spins more since the real aero (its braking without ABS) - when it comes up.
-- WATCH: the menu race on the highway sat still once (cars at 0 km/h) - not reproduced.
-- WATCH: markjump (a rim mark after a reset, 11-04) - "unless I see it again".
-- WATCH (found 11-15, section 2 THE MENU RACE'S NaN): a NaN car state once in menucheck (11-04).
-
-## 5. QUESTIONS FOR THE OWNER
-
-- CROUGHED RX'S START (worker 11-15): no source found says where Croft's rallycross grid stood.
-  Built: the grid on the circuit's Main Straight (the start lane), the line where it meets the lap
-  north of the pits, the first corner Clervaux (a 2016 report: "spun into the gravel at the first
-  corner" - Clervaux's trap). RECOMMENDED: keep it.
-- CROUGHED RX'S BIG SCREEN (worker 11-15): no screen prop exists (existing props only): a board
-  labelled LIVE stands in by the start. RECOMMENDED: a big-screen prop (new art) if you want one.
-- [ ] TYRE WAREHOUSE (testlist tyrewarehouse, ?tyrescreens=1&tyrewarehouse=1; worker n25-warehouse): the tyre shop and USED TODAY as a scrolling warehouse; buying a tyre for another car you own (a question first), none that fit no car of yours; docs/specs/tyre-screens.md THE WAREHOUSE
+# RAC3R - what is open
+
+## A. How this file works
+
+- One entry is one thing. Words like (?flylook) at the end are switches: parts that can be on or off
+  on a link. Numbers like [old 28] are line numbers in the full copy, where every detail still
+  stands. [old 1]
+- Every new ask from the owner goes in here the moment it arrives. It leaves only when it is on a
+  link and accepted, or when he drops it. Section B takes the place of the old BOARD and HANDOVER
+  blocks. Finished work moves to docs/todo-finished-2026-12.md; older finished work is in
+  TODO-DONE.md, and his rules and lessons are also in NOTES.md. [old 3, 178-180, 198]
+- The full copy from before this tidy-up is docs/todo-full-2026-12-31.md: never edit it.
+  docs/todo-map-2026-12-31.md shows where each old entry went. "(check: may be done)" means nobody
+  could tell from the old notes whether it is finished. [old 1]
+
+## B. Right now (night of 30 to 31 December)
+
+### The two links
+
+- NORMAL LINK: serves the build with the garages, the castle parking, the mansion ring, the quicker
+  EVENTS list, the doubled-car fix, the advice before a race and the new home streets. To go back
+  one step: 4dd2882ce; before that 803739df2, then d10fdb8ef. (now 2399b673d; ?homegarage
+  ?raceadvice ?homestreets) [old 45]
+- AI LINK: its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
+  SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
+  the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
+  ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
+- PUBLIC CODE (GitHub, main): 803739df2. [old 45]
+- NEXT for the normal link: the race code made quicker is already merged; real cars standing at the
+  castle track; the new flight home, once it beats today's. (n62, n63, n61) [old 45]
+
+### What is running, and the night plan
+
+- The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
+  morning. I only work on things that are clear". [old 33]
+- PART A, finish what is running: the flight home (on the link only if it is smoother in every
+  flight), with it the real castle cars; the AI test tools; the car buttons on the race card and car
+  pictures in SELL, up to PICTURES only; keeping the results when the game is closed, built and
+  checked. (n61, n63, n64, n66 ?carflick ?sellpics, n67 ?resultskept) [old 33]
+- PART B, then the tidy-up: finished working copies and old tests, this file condensed, the code
+  map, Notion. Anything doubtful goes on a list for him. [old 33, 44]
+- PART C, only if A and B are done: old CLEAR fixes with no choice of look or feel. They are the gap
+  frames at Knobhill and Sillystone, slow menu buttons, the blank garage picture on return, the
+  castle opening's first seconds, out-of-date comparison figures for the driving check, and the five
+  failing tyre checks. After that the chicane test, crash replays and settings search for the AI, as
+  MEASUREMENTS ONLY. [old 33]
+- NOT WITHOUT HIM: new cars, tracks, championships, balance, AI changes on a link, anything that
+  needs a picture, itch. [old 33]
+- PAUSE AND TIDY-UP (owner, 30 December 21:00): once the running work is done, no new work until the
+  tidy-up is finished. Old tests, notes and files that are not needed go; what is needed stays, but
+  condensed; Notion is brought up to date; it is done together with the roundup pass (section E,
+  Tools and records). If unsure, ask him. The laptop disk is 99 % full: list by size first. [old 44]
+
+### Morning list for the owner (31 December)
+
+- 1. PICTURES to show: the car buttons on the race card, and the car pictures in SELL. If he says
+  yes: merge, then the link. (?carflick, ?sellpics; worker/n66-carflick 6aa005a2a; pictures folder
+  n66b) [old 39-40, 51]
+- 2. QUESTION: closing the game in the MIDDLE of a race today costs only the entry fee: damage,
+  fines, repairs and lost rep are all escaped. Close that gap too, and how? One way: charge the
+  repairs and fines so far when he comes back, with no result. [old 41]
+- 3. GAMING PC DISK: 8 GB free of 931. His games take 545 GB and his videos 167 GB; drive F: has 182
+  GB free. Move the videos there? [old 42]
+- 4. Working copies and files that nobody is sure about, from the tidy-up. [old 43]
+
+## C. Waiting for the owner
+
+### Questions, newest first
+
+- RIVALS AND CHICANES: may a rival who is all alone straighten chicanes? In full races it made more
+  crashes and no quicker laps, so it is off. (?linecut) [old 26]
+- CARE ALL RACE LONG: should rivals in the pack keep a light extra care all race, on every track,
+  not only in the first corners? [old 47]
+- MORE COMPUTERS: GitHub's machines could run AI races for us. Not chosen yet. [old 27]
+- CASTLE RACE FROM HOME: racing alone against your best lap is the foreman's pick, and the tyre
+  stacks move into the garage. He was asked, and said yes to the plan as a whole. Anything
+  different? [old 25, 61]
+- PARKED CARS AT HOME: each standing car costs about 0.12 ms a frame. Proposal: draw the standing
+  cars into the ground picture and redraw only the car at home. Yes? [old 75]
+- PRE-RACE ADVICE: should a tap on a line open TYRES or UPGRADES? Only suggested. (?raceadvice)
+  [old 60]
+- TERRACE AND SEMI STREETS: pictures were sent on 30 December and his yes was awaited, yet the
+  newest note has them on the normal link. Is the look right? (?homestreets) [old 45, 48]
+- PASSING CARS: numbers for how often a car passes were proposed for each home; the owner decides.
+  (?homepass; tools/scratch/_homepass.mjs) [old 207, 211]
+- FIELDS: hedges, trees and props also belong to the race tracks' surroundings, so they were not
+  changed with the new field look. Change them too? (?flylook) [old 407]
+- DIFFICULTY BUTTONS: what they still do beside the RIVALS slider is to be put to him; change
+  nothing until agreed. [old 227-228]
+- OLD AI / NEW AI button beside the slider, to compare the two? Asked twice. [old 293, 320]
+- PONDS: make the two ponds (castle and detached house) of the game's own water too? [old 293, 317]
+- ROLLING: a stock estate no longer rolls at 70 mph on full lock. Right, or a little more tippy?
+  [old 279]
+- NEW SPONSORS offer only their smallest deal until about rep 600. All right? (?deals) [old 285]
+- TYRE WARMER: which heat is set when you buy it (now the one that suits the tyres on the car);
+  which races count towards the 30 circuit rep (only circuit races today); no event opens at rep 900
+  or more yet, so the rule that everybody has a warmer there never comes in; no tyre blankets are
+  drawn (new art). [old 281, 286, 515]
+- WHAT VETERAN AND EXPERT UNLOCK: nothing new opens after 900 rep today. The foreman's pick: touring
+  cars and GT racing. [old 397, 398]
+- DRIVETRAIN 8 may give a road car four-wheel drive inside its class, but only for the player. All
+  right? [old 387]
+- CASTLE TRACK: what does driving it give (prize, rep, wear)? Today only a lap time. [old 355]
+- WHEN THE CASTLE OPENS: it is on sale at rep 1,500; the older idea was after winning the last big
+  event as an EXPERT. [old 355, 445]
+- UNEVEN ENGINE UPGRADES: 74 of 156 cars have a race build and gain 43 % power to weight by ENGINE 6
+  at about £62 a kW per tonne; the other 82 gain only 11 % at about £452. Example at ENGINE 6: Kar
+  63, Coarsa C 150. Proposal: raise only the weak types (ordinary 1.22 to 1.9, old 1.18 to 1.6,
+  saloon 1.30 to 1.9), with prices and race builds left alone and all balance measured together.
+  [old 526]
+- EVEN FRONT RUNNERS: a built part gives front runners even power to weight, because a Coarsa F ran
+  5 s a lap clear of the other leaders. Asked, not merged. (?evenfront) [old 526]
+- WARNING BEFORE A CLASS CHANGE: at ENGINE 6 the Coarsa C becomes Super 1600 and at rep 102 fits NO
+  event, and nothing warns before the buy. Proposed card: HANG ON / THAT MOVES YOUR CAR UP TO SUPER
+  1600. / ALL YOUR HATCH EVENTS SAY NO. / DON'T DO IT / DO IT ANYWAY. [old 522, 524]
+- THE TWO "UPGRADED" EVENTS are no tougher and pay no more than ordinary ones. Harder rivals do not
+  help (measured up to +5), so more pay is the way. Yes? [old 522, 524]
+- FIVE CARS LOSE POWER at the first ENGINE level above stock (0.83 to 0.95 of it): lambo-awd,
+  folks-passatt20, freeari-488, honder-nsx, chevvy-z06. Perhaps the race build's limited engine.
+  Fix? [old 648]
+- REAL PARKED CARS: homes have them; also in track car parks and on the city highway? [old 521]
+- PC TESTS: use the graphics card for all tests that do not compare pictures dot by dot (10 to 59
+  frames a second)? [old 481]
+- RIVALS' NAMES: keep the same names for a whole season? [old 481]
+- MORE SNOW IN WINTER? Asked on 27 December, after winter had been made milder. [old 492]
+- TRACK DAYS: which circuit opens at which rep? Every circuit is open from rep 0 today; his rule is
+  by rep or licence, with the test tracks always open. [old 604, 652]
+- HIGHWAY RUNS whose name promises something the traffic does not show: which ones to change?
+  [old 604]
+- HIS MESSAGE OF 25 DECEMBER was cut off after "I also": what was the rest? [old 610]
+- STORY PLACES for new tracks: Laguna Seka, Hairuna Pass, Knobhill The Hill and Fudji Drift Reverse
+  are in no Story event yet; the owner picks. [old 153-156]
+- ELUSIVE EVENTS: names for more of them. [old 638]
+- MUST-HAVE LIST: which cars and tracks first? (docs/must-have-list.md) [old 632]
+- EXTREME OFF-ROAD, BANGERS: neither starts without him (see E). [old 599]
+
+### Older questions (may be answered since: ask once, briefly)
+
+- DRUNK DRIVERS: are they strong enough now, or stronger still? He was to be reminded. (?drunk2)
+  [old 172, 194, 1296, 1299, 1302, 1305, 1308, 1324]
+- LORRY, VAN AND BUS shares in the LOTS OF events. [old 194, 607]
+- ZANDVROOM's banking: the field rubs more with it (numbers in the roundup document). Keep?
+  [old 607]
+- ARDS: the car to use (a BMV EM5?) and what the hire fee means; the cap for BANGER BASH; FOLK
+  FRIDAY; how long a round is; rep for parking and drift; the order of the homes. [old 1296]
+- EARLY WIN of a 9-car race paid £720 against his figure of about £500; the GAME difficulty's best
+  field tops at HOT SHOTS (PROS only on Real); highway time bonus steps of 25 / 50 / 100 %; ten
+  questions on Story events. [old 1302, 1305]
+- HOME CLOCK: the game clock runs only while driving. Should time pass at home? [old 1302, 1305]
+- HOME WEATHER: he asked for live weather at home; is it the weather the events start in? [old 1299]
+- LICENCE LESSON WORDS: the words for missions 1 to 4 and for the examiner in mission 4 need his OK.
+  [old 678, 687]
+- TEST CENTRE, from 21 December: (1) learners cannot reverse out of a hammerhead, so 5 roads lose
+  their learner cars (Park Street 300 to 172): accept, or build a learner turn-round? (2) loosen
+  parking from 8 to 10 degrees and from 1 to 2 km/h? (90 % in the bay for 1 s stays.) (3) keep the
+  mission boxes and the lap line, which are game marks, not UK road paint? (4) Elm Road keeps its
+  turning circle and the ring exits have no splitter islands: fine? [old 687]
+- TEST CENTRE ROADS: his OK on the road layout plan (west knot, seven turning-head loops, Oak Close,
+  the dual carriageway's end roundabouts); should the zebra get walkers; mission 3 starts on the
+  cone apron, not a road; repeat the 30 signs on the ring for mission 2? [old 690]
+- GREY SQUARES in his night picture of the Test Centre are the car's own exhaust puffs, not paint.
+  Leave them, or make them softer, rounder or fainter? [old 688]
+- TRACK LENGTHS: Sweaty Lamb and Killder show the road's total, 1.99 and 2.18 km; the finish is at
+  1.82 and 1.97. Which to show? [old 691]
+- DRIFT EVENT RESULTS come 13 s after your last run (19 s on a slow phone), because the field's runs
+  are worked out then. A speed-up would change the AI's scores or cost frame rate. [old 698]
+- STONES: 300 a km on off-road stages is a first guess. More or fewer? (?stones2) [old 717]
+- CONTAINERS: a car bounces off a container harder (0.45) than off a car (0.25): right? A rolled
+  trailer keeps its upright width, an invisible wall beside the thin bar: change it? [old 736]
+- MUD PATCHES that pop in and out on a zoom change on the Dakar stages could not be repeated: tell
+  us when it shows. [old 691, 704]
+- TYRE MARKS made from recorded AI lines: wanted? [old 705]
+- SPEED EXPERIMENTS: two parts measured no better on the PC, one-a-frame ground uploads and car
+  pictures made early: drop both, or try on the phone? A third, a road memory, made snow edges 3.5
+  to 12 % quicker but road height 23 to 27 % slower. (?tileup, ?carsprite, ?subtrackmemo) [old 677,
+  684]
+- WIDE LINE, third try: the foreman recommended dropping the lighter brake pedal; drop, or test on
+  the phone? (check: may be done, the wide line is on both links) [old 692]
+- FIRST LOAD: (A) a bar that keeps moving honestly; (B) the server lets the phone keep files (a
+  repeat load near 0) and packs them 23 % smaller; (C) load track data only when needed (32 to 46 %
+  less, a bigger change); and make the menu race lighter or later? [old 1317]
+- ALLEY WATER "jumps with zoom": which part, and is it the pinch or the speed zoom? Only the
+  slanting shine moves. Option: no shine on that lane. [old 1319]
+- CO-DRIVER: listen to 12 new lines and the dot fix; volume slider at 75 % is +3.5 dB, 100 % is +6
+  dB. Trim the 0.06 to 0.34 s of hiss before the pace notes (it moves the timing)? [old 1321]
+- WATER, FUEL, MILK AND OIL: when they all wipe off and spread in the same look, remind him about
+  itch, and ask first. [old 1326]
+- STEEPER WATER SHINE and the end of traffic snapping back into its lane: he has not commented.
+  [old 1310]
+- RALLY STAGES: AI never picks tyres for the weather; cars that are home before your green never
+  meet snow or ice, which is unfair; a did-not-finish shows as twice the winner's time; long chained
+  calls come early at slow speed; one dry car stuck at Ikeaflatpack, 1,737 m. [old 1331]
+- DAKAR SALT PANS: the small ones are made of concrete ground; only stage 6's dried lake is salt.
+  Change? [old 1333]
+- LIST FROM 21 DECEMBER: salt lake, WRC stage pace, the part-built WRC class, numbers for the Dakar
+  phrases, weak stickers and makers, missing maker names, pit room for long vehicles, the upright
+  pit menu clipping, F1 rivals put back at Brands, the repair bill plan, the name Focust RS Mk3, the
+  720S GT3's power, the class check in the full check, batch 19 questions, track names.
+  [old 1336-1342]
+- HILL CLIMB NAMES (Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers) are working names; he
+  picks. ALBERT SPARK was proposed beside Albert Parked and Albert Bark. [old 679, 721]
+- THREE TINY JAPANESE CARS (kei cars): the cull was held on 8 December and he was to be reminded.
+  Culling all three leaves the Smurt Roadstar alone in Sports up to 1.2 L. [old 848]
+- CROUGHED RALLYCROSS START: no source says where the real grid stood. Built: the grid on the Main
+  Straight, the first corner Clervaux (a 2016 report: "spun into the gravel at the first corner").
+  Recommended: keep it. [old 1366-1369]
+- CROUGHED RALLYCROSS BIG SCREEN: a LIVE board stands in. A real big screen needs new art: wanted?
+  [old 1370-1371]
+- BEFORE THE STORY ECONOMY: rivals or ghosts, a floor for the broke player, do fuel and damage carry
+  over, what one upgrade step is worth in lap seconds (check: mostly answered since).
+  [old 1206-1207]
+- A REAL FIGURE for how many Fyat Nova 500 F are still on the road (used now: 139), if known.
+  [old 711]
+- WOODEN FENCE in the middle of the highway: anything left to do? The varied barrier passed on 9
+  November. [old 1242-1244]
+
+### To test: tick off when checked
+
+From the newest links:
+
+- [ ] EVENTS opens fast now. Look for: no wait of seconds. [old 45, 50]
+- [ ] YOUR CARS AT THE SEMI, and no car standing there twice. [old 45, 49]
+- [ ] GARAGE: tap it, the tyres open (detached, mansion, castle). (?homegarage) [old 45, 75]
+- [ ] CASTLE PARKING and the wider MANSION RING. [old 45, 75]
+- [ ] PEMBREEZY RALLYCROSS in mud: are the jerks gone? [old 53]
+- [ ] BIG TRACKS (full Sillystone, Nordschlep) and the HIGHWAY: smooth, no hitches. [old 64]
+- [ ] HOME SOUNDS: hear every sound AND your engine. (?homesounds) [old 62, 63, 204]
+- [ ] CUSTOM TRACK in the castle's list, on an upright phone. [old 61]
+- [ ] FLAT: the garage view, with the tyre rack in view. [old 78, 93]
+- [ ] LIMIT CARDS say nothing about the rivals. [old 79]
+- [ ] POP-UPS: does any of them still make a sound during loading? [old 93]
+- [ ] LEAVE A RACE for another app and come back: the picture is whole, nothing slides, the pause
+      menu is up. (?awaypause) [old 405]
+- [ ] DONGINGTON at night in rain: no light dots or dashes on the underpasses (he wants this in the
+      main game). [old 263]
+- [ ] CHEAP HATCH and the other races under one balance rule: does it feel right? (?allblend)
+      [old 414]
+- [ ] HIGHWAY at night in heavy rain: does it move evenly? [old 337, 366]
+- [ ] LAP RECORDER: five tracks, 5 clean laps each, SEND REPORT after each track. [old 101, 426]
+
+The big link of 26 December and after:
+
+- [ ] SOUND ON A SILENT IPHONE: ring switch off, first tap, back from the lock screen. [old 112]
+- [ ] ARDS with the quicker cars on race tyres (0:47.2, 1:06.7, 1:14.4): goal card at start, restart
+      and retry; RESET shows only the instructor and the sheet; traffic in step. [old 113]
+- [ ] ADVANCED DRIVING again: quicker cars, advice when you half get it, the relaxed funny voice, 2
+      to 3 wordings each. Say which line sounds odd. [old 114]
+- [ ] LESSONS 1 to 4 as a training course, the first-start card, the progress box in the drift.
+      (?clearlessons ?testprogress) [old 102, 426, 467]
+- [ ] PRAISE in lessons and tests (never driven by a tester). (?praise) [old 103, 467]
+- [ ] TEST CENTRE CLEARED: other tests' cones and marks away, arrows where the way is not clear.
+      (?cleartests) [old 104]
+- [ ] A CHAMPIONSHIP to its trophy card: calm, centred, confetti by place, the buttons back in the
+      next race. [old 115]
+- [ ] TYRES rebalanced, what the fitted tyre and engine class lines say, the DEALERS. [old 116]
+- [ ] FORECAST against the sky: never DRY while it snows or rains. [old 117]
+- [ ] DAMAGED CAR LOOKS DAMAGED: home, garage, paint and sticker views, between rounds. REPAIR glows
+      when you are short, flickers and says £x SHORT. EVENTS stay open while another whole car suits
+      them. (?damagelook) [old 118]
+- [ ] HOMES FROM OUTSIDE: each home's plot from above. (?homeshow) [old 119]
+- [ ] ARDS TEST: EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line;
+      contact, 2 s off or too many cones fail; the three voices together. (?ardstest ?instructor)
+      [old 120]
+- [ ] TRACK DAY WITH TRAFFIC: cars already lapping let you out of the pits; overtake with room; pit
+      and come back as another car. (?opentrack) [old 121]
+- [ ] CARAVAN CONVOY: caravans in the traffic. [old 122]
+- [ ] TYRE RACK, SHOP, HOME TAPS: DIRT beside MUD; tap the tyres or a car at home, short white
+      flicker. (?tyrescreens) [old 123]
+- [ ] FLY-IN OVER FIELDS, for STORY and MAIN MENU: is the LENGTH right (about 9 to 11 s)?
+      (?flyfields) [old 124, 636]
+- [ ] EVEN PACE: the highway at night in rain moves evenly. (?evenpace) [old 125]
+- [ ] FLY JOIN SHADE: no change of ground shade on the way home; the weather moves earlier.
+      (?flyjoin) [old 126]
+- [ ] SHARPER FLY-IN: fine ground when climbing and landing, even motion, same length. (?flysharp)
+      [old 127]
+- [ ] FLY-IN HITCH at the join. (?flywarm, ?flyhand) [old 408, 409]
+- [ ] MIDNIGHT MEETUP: 23:45 to 00:15 on the game clock, first in the list, double pay. (?elusive)
+      [old 128]
+- [ ] EVENTS THAT START NOW: grass track, hill climb, rally, rallycross, folk race, track day.
+      (?storyevents) [old 129]
+- [ ] MORE EVENTS: STOCK CARS, 24 new events, bigger grids, one model twice in other colours.
+      (?moreevents) [old 130]
+- [ ] NEW RIBBONS AND THE UNLOCK CARD: the blue ribbon on events never opened, "N NEW" on types and
+      EVENTS, the card back home with confetti. (?newevents) [old 131]
+- [ ] EARLY EVENTS: twelve more grass track and stock car events (six at the start, six at rep 50,
+      two for UPGRADED small hatches), five street races, a street win gives three quarters of the
+      old rep. (?earlyevents) [old 132]
+- [ ] HARDER START, MORE CIRCUIT CHAMPIONSHIPS and TOO FAST FOR THIS ONE, ADVANCED LICENCE, TYRE
+      WAREHOUSE, INTERMEDIATES AND NEW TYRES, WEATHER THAT CHANGES MID-RACE. [old 134, 1372]
+- [ ] CHAMPIONSHIPS IN ONE RUN: between rounds tyres, upgrade, repair, bail out; the over-spec
+      question; the final card. (?onerun) [old 135]
+- [ ] ROLL CAGE WEIGHT: BODY 4 and up on a Pollo 6R. [old 136]
+- [ ] TRAFFIC MAKES WAY for a police chase on a motorway, a dual carriageway and the single-lane
+      road; police after a weaving drunk. [old 137]
+- [ ] A TROPHY FOR THE PODIUM ONLY: 1st to 3rd lit and counted, 4th or lower dim. (?topthree)
+      [old 138]
+- [ ] TROPHIES AT HOME: a NEW BEST is presented at ACCEPT of the last round; ACCOLADES and SETTINGS
+      under MORE; the trophy room when you tap the house. (?trophyhome) [old 139]
+- [ ] POLICE TICKETS KEPT: the last 10 fines, cameras and busts together, a tap lists them; a busted
+      run shows no place, and REP takes only what you had. (?ticketlog) [old 140]
+- [ ] REP BELOW ZERO: a warning on each drop below 0 and at -9, CAREER OVER at -10, START AGAIN
+      keeps the licences. (?repfloor) [old 141]
+- [ ] A TROPHY FOR EVERY EVENT: 3rd worn, 2nd tidy, 1st shiny with a glint; the cabinet in
+      ACCOLADES. Street race trophies waited for a stored best place (later he ruled: none for
+      street races). (?trophyset) [old 142]
+- [ ] EVENTS MENU: by rep, greyed bigger events, NO SUITABLE CAR, the cups. [old 143]
+- [ ] GRID PLACES: the front at low rep, near the back by 400; street races nearer the front again
+      at 400. (?repgrid) [old 144]
+- [ ] LIST ORDER: tracks under headings, small and local first; cars slowest to quickest in a class.
+      [old 145]
+- [ ] DRIFT SCORE: only sliding scores now. [old 146]
+- [ ] STORY CHAMPIONSHIPS: enter a series (opens with the ARDS licence) and race it round by round.
+      [old 147]
+- [ ] FIRST HIGHWAY RUN alone after the driving licence, and TYRES between rounds. (?firstrun)
+      [old 587, 588]
+- [ ] BUY CARS: the list of places and their adverts. (?buycars) [old 1149-1161]
+- [ ] LAST AND BEST RESULT on each event, with its cup. [old 650]
+
+New tracks and cars to drive:
+
+- [ ] MORE ROAD HILL CLIMBS: Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers. (?moreclimbs)
+      [old 148, 721]
+- [ ] LAGUNA SEKA at half size, with the Corkscrew. (?lagunaseca) [old 153]
+- [ ] HAIRUNA PASS: 1.6 km downhill at full size, linked hairpins. (?harunapass) [old 154]
+- [ ] KNOBHILL THE HILL, a drift track: Duffus Dip, Leslie's, Scotsman. (?hilldrift) [old 155]
+- [ ] FUDJI DRIFT REVERSE: part of the circuit backwards, a laid return road closes the lap.
+      (?fudjidrift) [old 156]
+- [ ] MORE DRIFT TRACKS: Mayhem Sportsland and Slidden Hill Drift. (?moredrift) [old 157]
+- [ ] ALBERT SPARK, the Melbourne circuit at half size. (?albertpark) [old 679]
+- [ ] WRC ESTONIA, "Estonian Lift-Off": are the jumps real jumps? (?estonia) [old 719, 723]
+- [ ] TURINI REWORK, two stages: Col de Turnip 1: Moo-linet and 2: Hairpin Hullabaloo.
+      (?turinirework) [old 716]
+- [ ] KIT CARS AND GROUP B: Ibeefa, Cleo Maxi, 106 Maxi, Escourt; Delta S4, 205 T16, Metrow 6R4,
+      Bee-Ex 4TC. [old 149]
+- [ ] HILL CLIMB AND DRIFT CARS: 8 more Unlimited hill climb cars, 4 more Drift Pro cars. [old 150]
+- [ ] CLUB RALLY CARS: JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5 to 1.6 L. [old 151]
+- [ ] NEW CARS: Jagwar E-Typo and X-Typo, Lotuss Eliss and Espree V8, Aston Martyr DB5 and DBS;
+      Freeari F40, Macaren F1, Skylane R34, Countash, Porch 911 Turbo. (?cars26 ?cars27) [old 634,
+      635]
+
+Highway, damage and small fixes:
+
+- [ ] WINNING EARLY on the highway needs a 150 m lead. [old 152]
+- [ ] Strip a cheap Flogger car and sell the shell: money is lost. [old 158]
+- [ ] An upgrade left on a car raises the SELL offer by less than it cost. [old 159]
+- [ ] A damaged car's repair bill comes off the SELL offer. [old 160]
+- [ ] Two cars of one model: the garage button, and the next race uses the one picked. [old 161]
+- [ ] The home says RAIN until the rain stops. [old 162]
+- [ ] RUN LENGTHS: street races mostly 3 to 6 km, highway runs grow longer more slowly. [old 163]
+- [ ] FIXES, THIRD BATCH: Zandvroom's banking on the last corner, dark petrol station roofs,
+      knocked-off wings gone, 25 new tips. [old 164]
+- [ ] LAP LINES: Test Track and Test Centre count the lap on the painted line. [old 165]
+- [ ] FIXES, SECOND BATCH: Killder's tyre walls, no tape or flags through bend boards on stages,
+      ford sounds with a trailer, Flogger quicker. [old 166]
+- [ ] FIXES, FIRST BATCH: the gantry's lap, square hits, Stockholm's lamps and arrows, used tyres
+      nearly worthless, F1 pit stop compulsory in rain too, dry lines last longer in a wet race.
+      [old 167]
+- [ ] STABILITY AID (TCS on): MACAREN 720S GT3 or MERSHADY-AMG GT3 over 100 km/h: long bends without
+      the engine cutting so much, quick lane changes still catchable. [old 168]
+- [ ] HITS: rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from
+      the side (it spins, you hardly turn). (?hitpoint) [old 169]
+- [ ] GARAGE SLIP ROAD on dual carriageways: drive it on the phone; the look passed from the photo.
+      (?garageslip) [old 170]
+- [ ] THE OTHER SIDE OF THE ROAD: past the barrier traffic overtakes, changes lane and has fast,
+      drunk, hesitant and towing drivers; in Deaf Valley the cars coming at you stay on their side.
+      (?bothways) [old 171]
+- [ ] DRUNK DRIVERS: 5 min on a motorway by day and 5 at night, DRIVING set to DRUNK DRIVERS; in the
+      left lane they now cross the hard shoulder line. (?drunk2) [old 172]
+- [ ] TRAILERS ON HILLS: slower up, pushed on down, the brake holds it when stopped. [old 173]
+- [ ] SLIPSTREAM close behind a lorry, bus or van works as it does behind a car. [old 174]
+- [ ] ROLLING: back on its wheels, the car no longer flips again with nothing touching it. [old 175]
+- [ ] HUD boxes, start lights and the one finish time. [old 176]
+- [ ] LOOSE OBJECTS on the ground: ice slides far; sand, grass and gravel stop them sooner; a puddle
+      drags. (?loosesurf) [old 701]
+- [ ] STONES, SOFT EDGES, SALT WEAR, LIQUIDS SOAKING IN. (?stones2 ?softedge ?saltwear ?fluidsoak)
+      [old 717]
+- [ ] AI ON SNOW AND ICE PATCHES by feel. (?feltgrip) (check: may be done, one list has it as
+      passed) [old 715, 734-735]
+- [ ] SMOOTHED GATE DRIVERS and their marks on the Dakar stages; on a pass it becomes the standard.
+      (?gateblind) [old 673, 689]
+- [ ] TEST CENTRE: the mission 2 roundabout lines; the examiner in mission 5. (?tcmissions2
+      ?tcexaminer ?tclayout4) [old 681, 707]
+- [ ] INDICATOR that cancels like a real stalk: never measured, he said "I'm going to test it".
+      (?indcancel) [old 678]
+
+## D. Rules and decisions that still hold
+
+### AI and driving
+
+- CRASHES, RULE FOR ALL AI WORK (30 December): every race stays unique, with a chance of crashes.
+  Today's number is acceptable, some fewer is fine, far fewer is NOT (unrealistic). Every AI report
+  shows crashes, overtakes and how much races differ from one draw to the next, before and after.
+  Daft crashes may go, but some ROOKIES still make errors like that; EXPERTS make mistakes too,
+  rarer. His feel beside them decides; numbers only screen. [old 29]
+- MEASURING: races are random, so at least 10 paired races per setting, run with the same switches
+  as his links. Field runs now repeat to the digit with a fixed seed: use that for every AI
+  measurement. Small differences measured before 29 December are doubtful, because those runs were
+  not repeatable. (tools/lib/linkflags.mjs with LINK=ai or normal; tools/lib/seedmath.mjs) [old 15,
+  28, 277, 280]
+- QUICKER LINES BY RANK: "yes, I want semi-pros and above to straighten chicanes like that, link
+  corners and other fast things, and progressively. So the faster they are, the more towards expert
+  they are, the better they are." [old 26]
+- CUTTING CORNERS: "Subtly cutting some corners should be allowed for semi-pros and above." Some
+  corners only, inside the track limits the player has too; ROOKIE and AMATEUR do not. [old 350]
+- LEARNING FROM HIS LAPS: "don't take all of my driving motions, just what's quick and what looks
+  better than how the AI drive currently": corner by corner, only where it is quicker AND looks
+  better; pictures of both lines to him; nothing changes before his yes. [old 351]
+- TOP RANKS: EXPERTS should be quicker than his best lap, "maybe vets too". PRO, VETERAN and EXPERT
+  "should be really quick and obviously on a gradient with rank / skill"; "Ideally one ai that's
+  jsut split into ranks and behavioural leans"; "they should straight line S bends and take lines
+  for connected corners and be very good at car control and what ever is fastest not necessarily
+  normal"; "skim the edges / take some kerb and be genuinely hard to beat". [old 440, 442]
+- KINDS OF CAR: "Maybe use some different cars on different tracks as much quicker cars will behave
+  differently for the ai if they try to copy my driving in a slow car". So faster lines are searched
+  per kind of car. [old 436]
+- FIRST CORNERS, his words: "first corners tend to be a bit of a disaster. Anybody above like a
+  rookie or an amateur should start to be a bit aware and cautious of first corners ... places can
+  be won or lost there ... good AI to basically almost back off in the first corner a tiny bit from
+  race pace and avoid incidents better there, and be ready to weave wider, break harder ... Just
+  like real life." [old 274, 299]
+- FIRST CORNERS, how long: "mostly for the first corner ... soften after the first corner ... full
+  race pace by corner 3. Perhaps if there's no major accidents, they can go to full race pace after
+  corner 1 ... only be a subtle difference and more of like a behavioural shift in the AI than a
+  full pace change. Definitely a bit slower maybe though." [old 296]
+- FIRST CORNERS BY RANK: better drivers are "more aware and ready to break, but don't really back
+  off as much"; semi-pros back off most; "experts know they can still squeeze through a gap here and
+  there"; rookies are "blind and dumb" to it. [old 295]
+- FIRST CORNERS, packed field (30 December): corners 1 to 3, by how packed the cars are: a bit
+  slower, more caution; clean drivers who touch others back off or steer away for a moment, dirty
+  drivers the opposite. [old 23]
+- FIRST-CORNER CONTACT (21 November, still stands): contact is fine but like real racing, not a
+  pile-up every time; cars behind a crash weave round it well and only sometimes add to it.
+  [old 274, 299, 788-789]
+- KEEP CONTACT AND MISTAKES: "we don't want to remove all contact - some crashes or going off track
+  is ok and realistic": keep the errors that come from skill; remove only the unforced ones.
+  [old 729]
+- TUNE, DO NOT REPLACE: "we ideally want to TUNE our racer AI not change it - but do what's needed,
+  discuss first as always": numbers first, code only where a bug needs it, planned first. One base
+  AI; highway-only tweaks only where essential. His tests: faster laps; crashes mostly small, now
+  and then a big one; no random braking halfway down a straight; cars that do not want to touch but
+  are happy to run close. [old 790-801]
+- HANDBRAKE for rivals on loose ground and in tight linked bends: "could improve them especially on
+  loose terrain or insane Oulton Pork top corners triple link", by style: "clean uses faster and
+  without it, there's a chance they use handbrake". The quickest drivers use whatever measures
+  quicker. [old 15]
+- TYRES OF RIVALS: right for the event, with a bit of chance; worse drivers worse tyres, better
+  drivers better; under a class limit some rivals stand at the limit, never beyond. This replaced
+  his words of 20 December (tyre choice goes with the track; premium tyres dealt at random by
+  budget, "driver skill doesn't come into it", but better drivers more likely to pick wets on a wet
+  day). [old 24, 674]
+- SNOW AND ICE PATCHES: "still slowed down slightly too much for patches of snow ... maybe slow down
+  a bit, but aggressive braking maybe not appropriate, unless they are doing that for the corner
+  anyway". A short patch is not planned for at all; for a long one they ease off a little, never
+  slam the brakes or crawl. [old 734-735]
+- PACK STYLES (NERVOUS, DIRTY, CLEAN, QUICK, strength +1 to +3): on the WHOLE PACK, "subtle
+  behavioural tunes"; one per event, not all events; early NERVOUS, higher DIRTY, QUICK or CLEAN;
+  "perhaps later events can have multiple"; "challenges should definitely have these applied". The
+  look of the cards is final: "happy with style cards yes thanks". "Our rep scales from 0 -1500+ So
+  styles should ramp with them". [old 289, 307, 308]
+- THE RIVALS SLIDER in Test mode: "The slider should just put more experts and veterans when full
+  and more rookies and amateurs when full [low]"; the hardness settings stay: "They act as big jumps
+  and the slider as fine tuning effectively". It "appears when you turn AI on in the pre-race menu,
+  just beneath the AI icon". [old 310, 320]
+- TRAFFIC QUIRKS stay on every road; the old bumps on dual and walled roads are rare: leave them.
+  [old 186]
+- RIVALS' CHARACTER IN STORY: a mix of types from rookie to pro; their aggression and small traits
+  vary, with upgrades to set the pace, so that you cannot win without an upgraded car. Skill and
+  aggression rise through the events, quite a lot higher at high rep, above all in circuit racing
+  and rallycross; F1 less aggressive, neat and fast. Scale it by feel. [old 586, 592]
+- FELT GRIP: each driver keeps a feeling for the grip from his own tyres, quicker for skilled
+  drivers; it moves his braking points and corner speeds, and recovers. [old 734]
+
+### Races, crashes and the class limits
+
+- SAME LIMITS FOR ALL: "Both players and rivals could only upgrade to the same limits of the class.
+  I thought I'd already stated that." One number per stat for both sides (ENGINE, BODY, SUSPENSION,
+  DRIVETRAIN); QUALITY has no limit, and the card says so. "engine and body shouldn't be the only
+  restricting factors for a class. There should be more things, like all of your stats should be
+  relevant, or if they're not, and they're allowed to be maxed out, and that should be stated too,
+  not just left off the list". [old 399, 402]
+- EACH CAR ITS OWN LIMITS: "faster cars should be limited more on upgrades and slower cars less ...
+  there can still be advantages in owning slightly better cars, but it should be subtle rather than
+  huge". Rivals in quicker models were "inordinately quicker". One second a lap from best to worst
+  "might be too great, but driver skill should do the rest. If that's just vehicle performance,
+  that's okay": so 1 s is the MOST. [old 96, 229-232, 246-250]
+- LOW REP RACES: "for lower rep events ... upgrade limits aren't too high, otherwise early game
+  players won't be able to compete ... not low rep races with no limits"; some upgrades that make a
+  race easier are fine. [old 8]
+- LIMIT CARDS: "I don't think we should show rivals upgrade limits, because that's just confusing.
+  You're just restricted personally on your car". Some cars may stay a little quicker: "advantages
+  to be found, but subtle". [old 208]
+- CLEAR LIMITS: "it needs to be clearer before an event what the limits for upgrades are / might not
+  be linear and might be specific to vehicle". If nothing is locked the card says so (ANY CAR); MORE
+  INFO lists all your stats and their limits, rallies too. [old 390, 472]
+- GRADED FIELDS: "All races should have gradiented driver skill and car upgrade levels of
+  competitors but within class limits". "It should be balanced with skill and speed, not illegal
+  power." One rule for ALL events ("We like concistent"; random chance between races is fine).
+  [old 416, 450, 485]
+- FIELDS GROW WITH REP: "Lower opening events have chiller lower rank ai. But as your rank climbs
+  that can climb too to balance with your skill and cars upgrade level". "balance the fields ...
+  people to race all the way through ... a good gap between first and last still ... the head of the
+  pack still quite quick, nearly as quick as we can be ... some amateurs, some rookies, and a couple
+  of pros ... mix it, blend it, skill level, everything". The model is CHEAP HATCH: "check all races
+  for this balance it should be done by balancing driver skill / ranks and with in limit upgrades
+  yeah ?" [old 416, 447, 527]
+- PROS IN A MIXED FIELD: "I'd have thought pros or semi pros would win these races even from the
+  back - or at least generally place 7th -1st". [old 353]
+- GRID: "Early rivals pros / better drivers start further back": the better rivals start further
+  back ALL THROUGH the career, except where qualifying sets the grid, on stages, hill climbs and in
+  challenges. Your own place comes from your rep; there is NO choice of front or back: "No your
+  placed on the grid based on your rank compared to that event so above the ladder events or rep
+  limited events reset that for those events only so you have to re climb for new events and are
+  considered less skilled". The front at low rep, near the back by 400. [old 144, 377, 379, 451,
+  605]
+- ROLLING OVER: "it should be possible to roll but maybe not easily like it was happening with ai
+  before". A stock car hit hard sideways off a barrier rolling about 1 in 4 is FINE; it depends on
+  speed. Cornering alone never rolls a low car (?lowstay). [old 32, 265, 487]
+- ARDS: ANY contact fails, you hitting them or them hitting you. Its lap time comes from the AVERAGE
+  of a normal field, not quick drivers; a clean lap under about 1.15 times that. [old 487, 852,
+  1089-1090]
+- CLOSING THE GAME ON THE RESULTS must not dodge fines and rep: the same results wait for you.
+  (?resultskept) [old 32]
+- LAPS: grass track and stock car heats stay short early on: "STOCK CAR LAPS TOO HIGH, especially
+  for early events". [old 538, 580]
+- ROUNDS DIFFER: "3 different races on the same track with the same number of laps. That shouldn't
+  happen"; "Some championships can use the same track sometimes ... or the final can be on one of
+  the heat tracks ... just as long as not all four are the same track and the same number of laps,
+  or if it is the case, maybe call it the Croft Cup ... but variation is best." [old 458]
+- RACER NAMES: challengers are "only ever be called like race names from our race AI name list, not
+  Debbie from accounts"; no name twice in a type. "Can we make sure we've parodied the names yeah";
+  "Made up names are fine". [old 287, 288]
+- STREET RACES show no race numbers in the results: "Rival race numbers shouldn't show in street
+  race results coz no one shows numbers". [old 392]
+- STICKERS TELL THE RANK: "the colour scheme for experts and stuff doesn't have to be so consistent
+  ... there needs to be some variety, and the main way to tell ... is the amount of stickers and how
+  fast they drive". Paint varies at every rank; more and bigger brands step by step; also at track
+  days and street races. "Maybe a bit but like I still want top sponsors on top competitors
+  regardless of track". Rivals only wear what the player can pick too. [old 403, 430-432, 434, 485,
+  517]
+- FUEL AND PITS: on any track that has pits; over 3 laps a car starts with half the race's fuel and
+  a one-lap margin; the stop is free in Test and charged in Story. [old 908-912, 928, 935]
+- PIT RULES KEPT: 60 km/h limiter; the compulsory stop is one stop for fresh tyres, +30 s if missed;
+  repair and fuel overlap; no reset in the pit lane (you go back to its entrance). Every new kind of
+  event is explained the first time it starts. [old 917-950]
+- RESETS: a reset only ever puts you back on track you have already driven this lap, and keeps worn
+  tyres. [old 848, 1274-1275]
+- STICKERS AND PAINT, first ask: "rivals should have their own sponsor deals / stickers and custom
+  paint jobs"; "Sponsored rivals should get better sponsors the better their rank - so you can learn
+  and visually tell also more sponsor deals"; "no track days can have the same system". Rookies
+  plain and scruffy, amateurs two colours and local sponsors, pros full designs and big sponsors;
+  regulars keep their look; cars of one model must stay easy to tell apart. [old 430, 434, 516]
+- IN SPEC: an event takes a car that meets its series' base spec, with a little room to upgrade.
+  Over the limit you downgrade it yourself (sell the part) or use another car; never an automatic
+  downgrade. Your garage may hold the same model several times. [old 1122-1126]
+- RIVALS' LEVELS IN A SERIES: rivals' levels are spread between a series' bottom and top limits,
+  like driver skill, so the field has variety. [old 1056-1057]
+
+### Story, money and the career
+
+- THE CLIMB: "events should have progressive limits / cars required ... as you rank up, unlock more
+  events, you face quicker rivals in quicker cars, and so you have to buy quicker cars and then have
+  them upgraded as well late game to keep up. But early on that's not so essential. Stock cars are
+  more suitable, but there's probably still people in your class with more upgraded cars and who
+  drive fast. Just so there's challenges all the way through, but so it scales". [old 398]
+- RANKS BY REP (his figures): NOBODY 0, ROOKIE 150, AMATEUR 400, SEMI-PRO 700, PRO 900, VETERAN
+  1,100, EXPERT 1,350. "Your rank should show next to your rep points and rank change with rep
+  limits close to house rep unlock levels". [old 451]
+- PRIZES: one steady climb for everything: "it should ramp through out maybe with tiny boosts at rep
+  point markers". Challenges are never below today; house prices stay. If prizes move, house prices
+  move with them and he is told. [old 338, 348, 360]
+- BALANCE: "I have to keep all of this in balance as we change things": everything that reads rep
+  (homes, loans, prizes, fees, rivals, grid, race length, shop stock, sponsors) goes through ONE
+  conversion. [old 577]
+- REP STEPS: a step of the ladder opens only once most of the lower events are done. [old 576]
+- LONGER HIGHWAY RUNS: "Yes longer runs can offer more rep" (3 or 4). They "should always be graded
+  and rewarded on time". "NO trophies tho, street races and highway runs have no trophies like real
+  street racing, just the honour". [old 361, 551]
+- STREET RACES climb with your rank: rivals of your rank and one either side. 3 to 6 km early, 20 km
+  only at rep 1,000. "Street races should allow upgrades cars and stickers and unique paint".
+  [old 365, 431, 441, 609]
+- CHALLENGES: "Can the challenge cards sit within their respective events? The story here is locals
+  have challenged you to a race to sort of prove your worthiness ... pop up on street races ... in
+  the grass track championship on the grass track tracks ... circuits ... progressively on as you
+  progress up the levels by unlocking them with your rep. There should be some rep locked higher up
+  as well. Again, ideally on pretty much all event types". They must not all "sit at the top of an
+  event type. They should be throughout the event types, and they should be appropriately rep locked
+  for how hard they are". Prizes stay: "the top end is about right". Name: "Let's call them
+  Challenge yeah haha (prove your self / show them )". [old 324, 381, 395, 446]
+- TAKING UPGRADES OFF sells at the garage price and putting them back costs full: "it costs like
+  that for a reason to stop you earning free money". [old 381]
+- REP BELOW ZERO: a warning on any drop below 0, a second at -9; "Hit -10, game over". One loss
+  never ends it: it stops at -9 first. START AGAIN keeps the licences and loses cars, money and
+  trophies. Highway, street and starter events stay open below 0. [old 532]
+- LOSING REP: finishing completely last costs 1, busts cost 3, 6 or 10. [old 532]
+- BUSTS: the first catch of a career is let off, "we will let you off this time": no fine, no rep
+  lost, the run goes on. Fines are 60 % at rep 0 (£300 / £600 / £1,200), rising to £500 / £1,000 /
+  £2,000. [old 501, 563]
+- LOANS are shown but locked until the first highway run has ended in any way; "going broke is part
+  of the game" (no last-chance car). Debt is never an accident: you choose a loan, sell, leave the
+  damage or restart. A longer term gives a smaller loan, a shorter one slightly more; all by rep;
+  repaid from a share of each prize. [old 563, 851-852]
+- REPAIRS: a wrecked stock part costs 6 % of the car's value, never under £20; any damage at least
+  £5; value above £250,000 counts at 0.5 %. "expensive cars should cost more to repair... later
+  races pay much better so it should balance out". [old 581]
+- PAINT COSTS in Story: "slightly more expensive, it's a luxury not essential", "paint is expensive
+  irl". On a £4,000 car: body £250, second colour £120, third £80, rims £120, spokes £150, chrome or
+  gold double. [old 569]
+- STORY EXPLAINS ITSELF AS IT GOES: "the first time you come across some of these things, it should
+  explain them ... at appropriate stages"; "separated out a bit so it is clearer and slower"; "any
+  suggestions or warning boxes should be concise but clear". Some things are introduced BEFORE they
+  happen (police, crashes, fines, the bank). "subtle repetition in some places for complicated parts
+  is maybe okay". Loads of crashes on the first run mean a loan; a couple must not bankrupt you.
+  [old 562, 564, 565]
+- START OF STORY: driving licence, then the FIRST HIGHWAY RUN on its own (5 rep), everything else
+  greyed and locked by REP: "I think they should lock it with rep". Later a safety net: highway runs
+  are always there. ARDS stays at 20. [old 585, 589, 1084-1085]
+- NO CAR OWNED: every event row looks the same, greyed with NEEDS A CAR; the order is licence, rep,
+  car. A car that does not fit keeps the row open with NO SUITABLE CAR. [old 582]
+- CHANGE OF CAR: "give you the option to just select which car you're going to enter the event with,
+  in case you have multiple that suit. Once the championship has started, though, you can't change
+  car". A wrong car "should warn you but then select that car from your garage if you press it and
+  accept the warning - to save fighting menus". "If youve upgraded over spec but have another car
+  suitable for that event it should suggest that". [old 393, 470, 568]
+- LEAVING a race or a round from the pause menu asks first. [old 579]
+- BETWEEN ROUNDS: one screen with the forecast, the chance to change tyres, and go; nothing more to
+  click through. No tyres can be bought in the middle of a championship. [old 585, 646]
+- UNLOCKS: say what opened when back home, with confetti; never while a series is under way. The
+  ribbon is BLUE and diagonal, "more of a diagonal ribbon across the top corner", flashes out on the
+  first tap and never comes back. [old 460, 473, 476, 477]
+- STORED LISTS STAY SMALL: police tickets are the last 10, "same as lap times best ones only shown
+  etc... save on saving pointless or infinite info". No total is ever kept: "I don't mind speeding
+  tickets fill in that a bit ... it's just funny". [old 531, 546]
+- TROPHIES: only the top three get one. They are shown after the last result, then go to ACCOLADES
+  and the trophy room; "NO LAWN TROPHIES". A trophy moment: "Yes and confetti, more the better you
+  do". [old 492, 510, 544, 571]
+- CHAMPIONSHIPS carry most rally, rallycross and circuit events, with some one-offs, 3 to 5 rounds.
+  Retry one race at a time; entering again costs half and pays half. Local rallies and club
+  rallycross open once ARDS is done. [old 611, 612, 847]
+- GRIDS: most events 8 to 10 cars ("more cars on the grid is fun"), a couple with 3 to 5 rivals to
+  keep it hard. [old 586]
+- POINTS: 1 per car beaten, +1 for finishing, +2 for a win, +1 for second; no finish 0; no extras.
+  20 cars: 22, 20, 18 ... 1; 10 cars: 12, 10, 8 ... 1. [old 852]
+- REP LOCKS: never locked are grass track, small hill climbs, local rallies, street races, highway
+  runs and club rallycross in cheap cars. Locked by rep and car: national rally, WRC, Supercar
+  rallycross, BTCC, GT, Dakar, Pikes Peak, NASCAR, F1. [old 852]
+- LICENCES: only driving, advanced (optional) and ARDS. Passed ones are kept for good, whatever the
+  difficulty or a restart. A restart skips the licences, to "about to buy your first car". The
+  difficulty is locked for a save and can change at a restart. [old 849, 1078, 1087, 1101-1108]
+- START MONEY: Mobile game £3,000, Game £2,200, Realish £1,600, Real but you're rich £1,200, Real
+  £900. [old 1075-1077]
+- FUEL never carries over between races; tyre wear does. [old 847, 852]
+- THE END: complete (not win) every event; the rep then is kept as an accolade; RESTART STORY is
+  always there, never forced. No dead ends at low rep. [old 847, 850, 852]
+- WHAT OPENS WHEN (30 November): straight after the driving licence hill climbs, street races and
+  lower-spec events, also PARKING CHALLENGES and DRIFT EVENTS; RACE events need the ARDS licence. A
+  choice of direction, but everything must be completed in the end. (Since 26 December the first
+  highway run comes before all of it.) [old 1191-1194]
+- REPLAYS: events stay replayable, always IN SPEC. A replay pays HALF the first win, but never less
+  than covers basic damage plus a little; street races and solo highway runs pay as normal.
+  [old 1105-1109]
+- UPGRADE PRICES: Story charges them; a part SELLS for less than it cost; repairs use the same car
+  price steps, so a cheaper car is cheaper to fix. [old 1203-1205]
+- LOANS NOT PAID BACK: after the agreed number of events a warning, then a car is taken and rep is
+  lost; with no cars, a restart with an explanation. Early loans are a couple of grand, late ones
+  £100,000 or more. No travel fee; the entry fee is paid once, the first time. [old 847, 852]
+- TEST DRIVES: wreck the car freely, nothing carries over; every advert has one. Test wear never
+  reaches Story. The driving test is always in the school car. [old 585, 852, 1065]
+- SHOP STOCK FOLLOWS THE CAREER: bangers and small engines first, in worse condition, nothing he
+  cannot afford at the start, a few to pick from that fit the open events; better cars as rep grows.
+  [old 574]
+- NO BALANCE FIGURE changes without the owner; "always near the back" of the grid was proposed at
+  rep 700, then agreed at 400. [old 605, 649]
+- LICENCE TESTS may be slightly tricky: clear, possible, not too easy, and the player should feel
+  they learned a skill. Failing the last test means only that one again. All four advanced lessons
+  give an ADVANCED stamp on the driving licence. Each lesson says how you should END UP. [old 592,
+  593, 725]
+- LOTS OF traffic only in themed Story events and in Test's picker. [old 609]
+- DIFFICULTY: Test mode's setting counts for that event only; the main one in SETTINGS is for Story.
+  [old 1022]
+
+### Sponsors
+
+- START: none below rep 100: "no sponsor should offer you below 50 rep points ... let them get some
+  races happening first. Maybe not to like 100 even". SPUM first, but it blocks nobody; other offers
+  rise to normal by about 200. [old 323]
+- SIGNING BONUS is the name for the money you get for signing ("Ace"), never "fee"; you never pay to
+  sign. [old 314]
+- STICKERS KEPT: "once you've got a sponsor, you can just put their sticker on your car
+  indefinitely. Even if your deal's expired, you keep the sticker." After a finished deal it still
+  pays a tenth, after a broken one nothing. [old 322]
+- STICKER PAY: "wearing a sticker should be worth a bit more as well. Maybe from 2 to 5%" of a win
+  an event. [old 329]
+- SPONSORED EVENTS: "some events can be sponsor-branded events. And if you're sponsored by that
+  sponsor and do well in that event, you get a higher percentage". About one in three: stickers pay
+  3 times for a win, 2 times for 2nd or 3rd; a top three without a deal can bring a small offer. The
+  list of 21: "Yes happy". [old 309, 326, 328]
+- TRUST: +1 an event with their sticker, car or tyres, +1 more for 2nd or 3rd, +2 more for a win,
+  double in their own event, +5 for a deal done, -10 for one broken. NEW 0, REGULAR 15, TRUSTED 40,
+  FAVOURITE 80. The best grade is the smaller of the sponsor's size + 1 and your level, less 3 / 2 /
+  1 / 0 by step (the foreman's plan; he may change it). [old 325]
+- SCREENS AND AMOUNTS approved ("They look great", "spot on"); the biggest few are held for EXPERT.
+  "Can we use the new banner when there's new sponsor deals available? The little corner ribbon
+  we've been using everywhere else." [old 330]
+- INCOME SHARE of 6, 18 and 31 % by rep is fine. [old 265, 285]
+- MORE ON SPONSORED EVENTS: the logo on the card and boards at the track; event names stay; the 60 %
+  cap on income stays. "Yeah, I like that. Sounds good". Leaning on one sponsor gets better deals
+  sooner. [old 326, 328]
+- STICKERS IN STORY come from sponsor deals only; in Test any approved sticker goes on any spot.
+  [old 192]
+
+### Cars and classes
+
+- NO REPEATED CARS: a race or rally version is the road car UPGRADED, not a second car. Always the
+  one car system: check roadversions.ts, carlevels.ts and upgradeparts.ts first. [old 861-863,
+  870-871]
+- CLASSES: a car's CLASS never changes with upgrades; upgrades decide which RACES it may enter. Race
+  series are open to their own cars AND any car whose race build meets them. (This replaced his
+  words of 1 December, that a car's class comes from its current levels.) [old 722, 723, 1195-1199]
+- WHO MAY ENTER, "let's just be logical": F1, single-seaters, NASCAR, prototypes and stadium trucks
+  only with that class's own car; touring cars also a top road car of the right type; off-road also
+  a maxed real 4x4 or pickup, never a hatchback; rally and rallycross a maxed road car may enter,
+  but a bought one is better; never across types. [old 845-846]
+- ROAD CARS ARE STOCK, their real standard spec. "cars don't magically change": only your own
+  upgrades change a car. [old 1052-1055, 1202]
+- CAR NOT IN SPEC: the race refuses the car and says why; every card shows its spec clearly before
+  you enter. [old 1200-1201]
+- RIVALS' UPGRADES vary only where an event has a defined spec: "AI should have random upgrades
+  applied for a race, within spec for that race"; "let's not do the 0-2 steps above stock for now.
+  Hold off and make sure they only vary in known race events [events with a defined spec]; otherwise
+  they are stock". [old 748-760]
+- CLASS MOVES: "your classes are fine to shuffle around". The COROLLA is the GR SPORT 2.0 hybrid and
+  stays in Hatch over 2.0. [old 8, 22]
+- CARS THAT STAY: the Macaren F1 is never dealt as a rival, a fun car to own; the Lotuss Eliss is
+  one class down, now Sports 2.0 L. The same model may race twice in one field if colours and
+  numbers differ. [old 575, 584, 592, 597]
+- PER MAKER: 2 to 5 cars, true to the real maker; no cheap cars forced on Teslur or Lotuss; no VW;
+  no Dyehatsu. [old 631, 633]
+- PRICES: the 24 road cars are priced as road cars (yes). Nobody can earn by buying new and selling.
+  New is dearer than used; only cars still made are sold new; classics carry their real value.
+  [old 371, 375, 1144-1148]
+- LENT CARS: "The cars for the ards test and advanced driving should be quite upgraded and
+  noticeably quick yeah / easy to drift ect"; "ards cars shouldn't have drift tyres haha they should
+  have race tyres and be ready to go fast"; "Yeah speed cars up to match" for the ARDS traffic.
+  [old 511, 512, 513]
+- L PLATES never in races: only at the Test Centre and on your own car before the licence. [old 578]
+- GARAGES: the STORY garage changes a car's spec, by upgrades; the TEST garage does not (stock in
+  its road class, race spec from a series picker; paint can still be edited). TRY in Test, BUY in
+  Story. [old 723, 1065]
+- CAR TRANSPORTER: no car over the cab, no tilted deck. [old 848]
+- A STARTED SEASON keeps the car's old class when classes move. [old 8]
+
+### Tyres, warmers and weather
+
+- TYRE MENU: the simple one with the nine grip bars, "it looks good". ON YOUR CAR first, tap a set
+  to compare (blue better, red worse), FILTER, one main button FIT, in the style of the garage and
+  event cards. [old 55, 66, 98, 236-238]
+- TYRE WARMER: "you can buy / unlock a tyre warmer for your tyre rack so your races start with warm
+  tyres, the tyre warmer has 3 temp options cool Warm and hot". "Cool 30° warm 60° hot 90°". It only
+  sets the temperature, NO extra wear. Keep the three buttons: "people have different driving styles
+  and tyres and being hot means faster wear and not everyone will want that". [old 263, 265, 515]
+- WARMER UNLOCK: rep 200, or "let's say like 200rep less if you have 30 rep or more from circuit
+  racing events" (built as 100 with 30 circuit rep); about £1,200. Rivals: "needs to be soon ...
+  some AI above amateur should have a chance of having a tire warmer ... higher ranked races should
+  also have this ... pros ... ready to race". [old 297, 515]
+- WARMER IN TEST MODE: he can pick OFF / COOL 30 / WARM 60 / HOT 90 in the race setup, as in Story;
+  rivals use the heat that suits their tyres. [old 55]
+- HOT TYRES: rivals may cool their tyres: "AI might gently run off the track to cool their tires on
+  grass or water and stuff? Is that possible?" Approved ("Yes, please add it to the list"), then
+  measured: almost never needed, so not built. [old 271, 294]
+- TYRE PRICES MEAN SOMETHING: "some brands are very close together despite large difference in
+  price, the effect should be more varied and cheaper ones wearing faster than expensive ones
+  generally". [old 548]
+- TYRE CHOICE: "any tire gaps you think need filling to, feel free"; "slightly padded out, so
+  there's a bit of choice and preference and price difference"; "make sure we have some good range
+  and balance". [old 642, 643]
+- WINTER: rain may fall down to -2 C, colder it is snow; "too much snow, that needs balancing: snow
+  should be slightly rare as should freezing ice but still in the depths of winter". Later "yes or
+  less". [old 538, 567]
+- WEATHER CHANGES in a 4-minute race about 1 time in 4 "or less"; "a pretty good chance to pick the
+  right tyre". No clouds drawn and no warning words. DRIZZLE: leave it. [old 592, 645]
+- FORECAST: "forecast for the event would be cool, but obviously that will change potentially, or
+  have a risk, a percentage chance": honest, and can be wrong. [old 646]
+- TYRE SCREENS, agreed with the look: tyres that do not fit are hidden in the shop and in Test (your
+  rack keeps them, NO FIT, so they can be sold); a worn set shows the grip it has now; part-worn
+  sets are behind USED TODAY. Story never tries, Test never buys. Picked tyres flash white, outline
+  only, five blinks in about 0.2 s, never a fade. [old 613]
+- CIRCUIT RIVALS at your level have warmers too; race tyres. A tyre for another car you own may be
+  bought, after a question. [old 465, 515]
+
+### Tracks
+
+- EVERY NEW TRACK gets the standard steps: natural line, props pass, barrier check, full size for
+  short courses. [old 685]
+- PARKED CARS must never stand where a track is or may end up (near is fine), and they are real
+  cars, solid, not pictures. [old 31]
+- CASTLE AS A FULL LEVEL: "The whole castle house needs to be a level really the same way our other
+  levels are built". [old 316]
+- CASTLE TRACK: "Maybe let players pick from 3 tracks when they buy the carstle but that locks it
+  in". THE LONG WAY ROUND 1,330 m, THROUGH THE CASTLE 1,060 m, THE SNAKE 930 m. Best lap: "nice idea
+  perhaps it goes on the trophy cabinet for the castles lap times". Cracked grassy patches on the
+  road: leave. The castle is never picked for the main menu race. [old 217, 265, 333, 338, 341, 343]
+- CASTLE MOAT: "fix the moat so it's one thing not seperate bits of water". "Make sure it's using
+  our water too", "in a rut terrain wise too a very steep one". [old 317]
+- WOOD is "a hard material, non-degradable ... built similar to the rest of our system. So it's
+  cohesive". [old 318]
+- GRASS TRACKS: "yes maybe that's a good idea - the surface should be the main change other than
+  subtle corner and length / size changes to the track it should mostly be props - maybe reuse one
+  of our stadiums / make them pretty and based off real tracks like the rest of our tracks where
+  possible"; "okay for grass tracks but maybe not time warps just modern day versions". Names: SHALE
+  NIGHT, TURNIP HOLLOW. BRANDS SNATCH stays unless he says so. [old 413, 415, 449, 453]
+- LAGUNA SEKA: golden grass and sand traps yes, the traps the usual grey. HAIRUNA PASS: the name is
+  fine, the yellow centre line yes, a good sign of danger. [old 575, 592]
+- DRIFT TRACKS: no ovals, nothing banked. The drift event is OPEN: cars not classed as drift cars
+  may enter and be upgraded to fit. [old 606, 611]
+- NEVER STEEP LIKE TURINI AND SNOWY AT ONCE. Acropolis and Spikes Peak are left alone. [old 730]
+- PITS: a race of 3 laps or fewer has no fuel stop. CIRCUITS do not start with rubber laid down.
+  [old 705, 909-910]
+- DAKAR: no extra hazards, "jsut what's there terrain cactus other racers ect rocks surfaces ect is
+  dangerous enough"; a missed gate is a time penalty; the map in the pause menu has NO "you are
+  here". "that looks perfect ... Dakar was unrealistic and people didn't crash, that's not Dakar -
+  keep it and have me test it". [old 689, 992-998]
+- NAMES: one parody per real name, agreed before they ship. [old 985]
+
+### Homes and garages
+
+- ORDER OF HOMES: caravan, flat, terraced, semi, detached, mansion, castle. Rep 500, 700, 800, 900,
+  1,000, castle 1,500: leave it, do NOT lower it. (His earlier wish: "we maybe need to scale the rep
+  unlock level for houses as we balance".) [old 235, 548, 557, 577]
+- PRICES: flat 9,500, terraced 18,000, semi 45,000, detached 65,000, mansion 165,000, castle
+  400,000; half as deposit; a mortgage apart from the loan takes 25 % of each prize, the rest times
+  1.2: "the prices are okay, and yeah, let's go with the mortgage". Every home is on sale: "like
+  everything should be on sale". [old 338, 348]
+- MOVING: "yes sell your old house when you buy a new one automatically. This should all be told to
+  the player tho concisely when they buy their new house". It sells at the price you paid, with the
+  mortgage taken out of it. [old 333]
+- BEFORE BUYING: "it should let you view it before buying. And tell you how many cars and tyres it
+  can fit". Money pages "should say mortgage and be clear how it works - maybe a warning pop up /
+  same with loans please". [old 312, 366]
+- HOUSE NUMBER: "Can we make your house number always the same as your race number". [old 354]
+- LOOK: "a little bit logical and still look like your cars and tyres are chucked outside your
+  house, with progressive improvements as the houses improve". Keep the flashes, the lifting
+  spinning tyres, the headlights and exhaust: "perfect". From the detached house up, the tyre rack
+  is a garage floor. [old 232-235, 255]
+- PASSING CARS: caravan and flat often, terraced less, semi less again, detached least, mansion and
+  castle none, "in area appropriate quality vehicles". Now and then a police car with lights and
+  siren at the first three homes ("annoying but funny"). [old 83, 207, 211, 542]
+- HOME STREETS: terrace with more green in front, cars and tyres off the road; semi visitors come in
+  and go out, never lost or looping; a NEW car each visit; the mansion ring wide enough for a limo;
+  every home checked for room for your cars AND traffic. [old 57]
+- HOME CARDS: a new house and new sponsor offers each get their own card: "Maybe it should be on its
+  own separate one, houses, and sponsors should be on their own separate one too". [old 13, 22]
+- FEATURES OF A HOME are explained the first time you buy a home that has them. [old 25]
+- PARKED CARS AT HOME: "use real cars for parked cars ... not the scrap car shells". [old 521]
+- TROPHY ROOMS: "look good, they just don't have consistent shelves within their own room, keep it
+  clear n consistent; not clear what room is for what house; they should look progressively
+  fancier". Grotty in the caravan, better with each home. [old 560, 571]
+- THE CASTLE explains how to race on its track the first time. [old 25]
+- YOU SHOULD FEEL the place change with the quality of the house. [old 209]
+
+### Screens, words and pictures
+
+- SHOW FIRST: "show me all these things before they go in": pictures and his yes before anything new
+  goes on a link. [old 229]
+- FIT CHECK for every new feature first: ART, TECHNICAL and META (docs/GAME.md). [old 25]
+- OUR MENU STYLE: BUTTONS ONLY, never swipe ("to keep in our menu style"). Reuse the menus' own look
+  and the player's own car; no invented symbols: "It should show your car", "match our style, not
+  make up a new one". "tied together, cohesive, use what's already there. That should always be
+  happening when we make features". A new screen is checked in a picture BESIDE the one it borrows
+  from, at a phone's sharpness. [old 32, 547, 590]
+- NO NEW CAR PICKER: "we already have a car selection tool", "I don't think we need to build
+  anything new there". CHANGE CAR before a race: left and right buttons that step through your cars
+  in place; unfit ones greyed and crossed. SELL stays a list, with the car's picture beside its
+  price. [old 30, 32]
+- ALL PRE-RACE SCREENS: "better spacing n less clutter", "more concise no repeated information and
+  condensed where possible", "People are gunna skip thru it so it needs to be in ya face - all of
+  our pre race stuff ever should follow these rules too". A big headline goal, one short line,
+  figures in gold on the right. [old 497]
+- ONE CARD FOR ALL EVENTS: "Street races / highway runs need the same style of pre race screen as
+  circuit events - all events should. Follow that pre event look where it shows you the limits in
+  more info and clear weather conditions and grid size at the top and rivals details". [old 388,
+  411]
+- EVENT CARDS: extra detail only under MORE INFO, "so you can see how out paced you'll be / what you
+  can upgrade to clearly"; the race behind stays visible where possible: "it's part of the vibe".
+  "it can maybe show what tyres are on your car too / what's in your rack before you start a
+  championship". [old 545, 570]
+- PRE-RACE ADVICE: in red and very short, plus OVER LIMIT and CAN UPGRADE; advice only; NO weather
+  pictures there, just text. [old 52, 59]
+- THE REP AN EVENT OPENS AT always stands bottom right on its button, gold while short.
+  [old 221-222]
+- WORDS IN LESSONS: "Okay, sounds good. I say we don't want to not give them information, but we
+  don't want to drown them in info either. So just clear, concise messages when needed, and goals
+  and stuff on the beginning." Start shows all cards, goal first; RESTART and RETRY the goal card
+  alone; RESET only voice and pop-up: "Make sure ards / advanced driving / learner stuff all clearly
+  explains the mission goal at the start or at a restart / retry and reset only shows teacher /
+  examiner / instructor pop ups / voice lines". "Say fail conditions clearly". [old 461, 509, 513]
+- LESSON CAMERA: "You should only use the normal follow cam that we have everywhere else"; "Don't
+  change zoom for lesson zoom is automatic already and changes with speed". Text boxes never move
+  the camera: "We should only have the normal camera". [old 423, 425, 433]
+- PRAISE: "good at criticising but not great at encouragement. It should be funny but clear as well.
+  Keep it brief"; only when earned, none once passed. ARDS and advanced driving "should be more
+  relax and funny"; teacher and examiner stay as they are. [old 479, 520]
+- FAILING IN LESSONS: out of the area, a sign or a crash means start again: "quite locked down. It's
+  training". [old 463]
+- MPH picked shows 0-60 MPH and braking from 60. [old 541, 585]
+- PAUSE BY ITSELF when the app is left: yes. [old 400]
+- LOADING TIPS stay random. [old 655]
+- HOME MENU: below the scene when upright, on the left when sideways. A strip at the top always
+  shows money, rep and loan; the BANK is BARCLUNKS. [old 851, 852]
+- SYMBOLS in place of lines of text where they can be (weather), more space around text. [old 570]
+- ACCOLADES AND THE CABINET are one collection in two views: the cabinet is laid out as your house
+  is, ACCOLADES shows as much as possible at once, tickets included. [old 507]
+- TURNED DOWN: a concrete kerb lane, a flight through clouds, a sticker sample, a FRONT / BACK
+  choice. [old 473, 609]
+
+### Flying home
+
+- ONE WORLD: the menu race and the home have the same time and weather; the fields must not fade or
+  change in flight; a hotter or colder land builds up gradually ahead, field by field, like the
+  highway. [old 56]
+- "should use minimal blur or fading", "it should be smooth in function without that". The highway
+  race is left and entered sideways over the fields; the weather must not pop on when the home
+  arrives. [old 548, 554]
+
+### Sound
+
+- EVERY SOUND TO HIM FIRST, easy to play; no running ahead. [old 209, 1026-1027]
+- HOME SOUNDS (approved plan): caravan birds, wind, a distant dog, muffled voices, cars "kind of
+  loud", a RARE owl; flat distant traffic, a door, voices; terraced and semi birds, dog, mower by
+  day, voices quieter; detached, mansion and castle no voices or traffic, but breeze, fountain,
+  gravel, wind, crows, moat water, an owl EVERY night, now and then quiet ghosts at the castle.
+  Crickets grow from home to home. "nothing ridiculous ever". [old 209]
+- CAR AND POLICE SOUND at home comes ONLY from the real car passing ("not from the played sound").
+  [old 11]
+- WOOD SOUND of the bridges is final: 1 and 3 ("spot on now"). [old 310, 318]
+- A SILENT IPHONE STILL PLAYS THE GAME (replaces 5 December). [old 533, 876]
+- VOICE LINES: "Make sure all voice lines are in and have 2-3 variants for each cue". [old 514]
+- IMPACTS have a hard start, no fade in; everything else fades quickly in and out. [old 855]
+
+### Links, testing and working rules
+
+- TWO LINKS ONLY: "don't give me loads of links, just 2. One when the other stuff is in, and one for
+  the AI." The AI link must not change what the normal link serves. Sent as plain tappable text.
+  [old 321, 327]
+- ITCH only after asking, every time. [old 194, 612, 1312, 1347]
+- GITHUB by the routine without asking: the foreman's branch, every check green, then main. Push
+  once a batch. [old 553, 612]
+- PC PACING: "not trying to run too many things on the PC at once when it's heavy tests": two slots,
+  the third for finishing checks only. Before a link, events need only a brief check; the full tests
+  run while he plays. [old 288, 530]
+- ORDER OF WORK: "work in whatever order you see right"; small balance tweaks are fine. [old 294]
+- CLEAN-UP (30 December): after every session, at least once a day, on the laptop AND the gaming PC:
+  one true copy and one working copy on each, plus only what a running job uses. A merged and
+  checked branch loses its working copy the same day; workers reuse working copies. [old 36]
+- CONDENSING: in this file, the rules and the notes NO INFORMATION MAY BE LOST: shorter wording
+  only, still there, discernible and human readable. Keep a dated full copy first, then check old
+  against new entry by entry; if doubtful, leave it. [old 37]
+- GAMING PC FILES that are not ours are never touched. [old 38]
+- SPEED WORK must leave the driving identical. Global fixes only: no phone-dependent cap, no cheap
+  far-away rivals. [old 64, 1273-1274]
+- NOTION holds the game's tables and the guide; he edits there; nothing syncs by itself. On "pull
+  the Notion changes" the foreman fetches, shows the exact difference, checks it, applies it and
+  runs the tests. [old 608, 656]
+- STORY MODE stays at what he approved; no new cars, tracks or championships without him. [old 599,
+  631]
+- BUILD FROM THE GROUND UP: "build it from the ground up so it looks right and works right as we
+  go". [old 851]
+- FIXES WITH SIDE EFFECTS: research; build if straightforward; if it affects anything else, ask him
+  first and WAIT. [old 69]
+- REMINDERS: "remind me to check them off in the future": the tick list in section C is brought up
+  in status replies. [old 110]
+- THE LAP RECORDER is a tool for us, never part of the game. [old 101]
+- WORKERS: 5 or more at once are allowed. [old 611]
+
+## E. Open work
+
+### AI and driving (ON HOLD on any link until its tools are done)
+
+- THE ORDER HE SET (30 December): (1) the race code measured and made quicker, which also makes it
+  clearer; (2) a chicane-only test: a few cars, set gaps, only those seconds, with full races as the
+  last check; (3) crash replays: what each car did just before; (4) a settings search overnight. On
+  hold with it: tyre choice, chicanes, the rest of the gap to his laps. (1) has begun and is merged
+  ("you can start working on the race code, yes"); results had to stay identical. (n62) [old 27, 45]
+- SECOND STEP OF (1): messy code that is heavy and does not help the driving may be improved too:
+  its own list, each item raced before and after. [old 27]
+- TOOLS READY for (2) and (3): exact crash replay, 7 of 7 crashes; section tests 38 to 50 times
+  faster than races. (n64) [old 34, 47]
+- FIRST-CORNER CARE NEVER ENDS on 38 of 91 lap tracks, because corner 3's exit lies past half a lap.
+  The fix is built but NOT merged: at Croughed Club (dry and wet, SEMI-PRO and VETERAN, 10 paired
+  races) lap times were the same but cars spent 9 to 16 s MORE off the road a race in all four. So
+  the care stays on all race there. The suspected 0.70 braking number is innocent (0.47 % of
+  decisions, and crashes do not follow it). (?opencare; worker/n65-careend e72327cca) [old 47]
+- FIRST CORNERS AND COLD TYRES are on the AI link. Owner, 30 December: "I believe it was better. AI
+  behaved well, they were quick. There was less crashes, especially on first corners." His races
+  there were tests with crashes of his own, so not a sample. Measured on his own Croughed pack
+  (powerful older cars, VETERAN and EXPERT, 5 C, 10 paired races): cars off in the first 25 s 11.6
+  without, 11.8 with, so no change; touches 153 to 116. The clear gain was on a calmer mixed field.
+  Why cars go off there: 40 % pushed, 17 % understeer going in, 9 % late braking, 1 of 116 power.
+  LEFT: that pack's pushes; single-seaters on cold tyres at the Redbull Ring (the same two corners
+  every lap, 78 to 141 offs a race). Before that he had said the first corner was "still a bit of a
+  disaster"; his two Croughed races had 15 and 17 cars off at corner 1 on a 2 C track. (?opencare
+  ?coldplan; docs/specs/ai-tuning.md) [old 23, 54, 199]
+- STORY GETS THE AI SET once the tyre choice is in and he has seen how much quicker Story rivals
+  get. [old 54]
+- LINKED BENDS (on the AI link): SEMI-PRO and up take the quicker line when the road is clear and
+  change to it gently, well before a corner. 76 dry pairs of races on four tracks: field lap 1.06 s
+  quicker (+-0.18), first five 1.71 s (+-0.16), crashes -1.3 (+-1.7), cars off no more, overtakes
+  level. 20 rain pairs (Thruston, Oulton): field lap 1.33 s quicker (+-0.34), cars off -2.1 (+-0.7),
+  overtakes 13 of 152 fewer (+-7). NEXT after his test: rivals judge where the cars round them WILL
+  be at the next corner, then the handbrake. LATER, his idea: know the whole road and take the
+  quickest way from where the car is, by rank. (?linkedbends ?linkedhand; n54) [old 15, 19, 20, 201]
+- GAP TEST (a rival attacks only into a lane with no car in it): measured on four tracks, 96 races a
+  setting, NOT on: crashes a little down, laps 0.35 s quicker, none of it clear, and Snotterton had
+  1.6 more cars off to corner 2. He had said it "seems pretty good", and that "a bit slower" is
+  accepted but "significantly slower" is not. Kept. (?gaptest; keep/gaptest 4fbe4142b) [old 7, 20,
+  67, 200]
+- STRAIGHT CHICANES AND FASTER RANKS: built, off. Alone at Oulton International EXPERT gained 3.0 s,
+  PRO 1.6, SEMI-PRO 0.7 a lap; in 10 full races crashes rose from 57 to 70, touches rose and laps
+  were no quicker. Higher corner pace by rank at Croughed was 1.7 s a lap SLOWER in a pack. One more
+  try (clear road only, warm tyres, 4 laps; 15 C 5 races, 2 C 3 races): crashes +48 and +29 a race,
+  though the first five lapped 1.9 and 1.3 s quicker. The cause of the extra crashes is not known;
+  the edge rules were not it (6 crashes looked at). (?linecut ?rankgain; n54) [old 26]
+- THE GAP TO HIS LAPS (30 December): the best rival is 3.2 s slower at Oulton International (16 C),
+  0.3 s slower at Snotterton 100, and 8 s quicker at Snotterton, where his tyres were 30 to 44 %
+  worn. 14 to 19 % of his laps are driven with the car's middle past the road edge. Two Oulton
+  corners (1,094 to 1,154 m and 1,355 to 1,415 m) hold 3.2 s: later braking, and a cut over the
+  grass. His laps, all on pre-spun tyres: Oulton International, Porch 911 992, 76.19 then 72.93 (16
+  C); Snotterton, Civvic FK8, 97.16 (28 C); Snotterton 100 in a 20-car race, Ordi RS4 on
+  semi-slicks, 35.28 (8 C). To do: compare an EXPERT alone in the same car, levels, tyre and
+  temperature. [old 26, 65]
+- RIVALS' TYRE CHOICE (on hold): he laps Croughed Club in 33.9 s, the best rival 36.7 (37.5 in the
+  same car). Cause found: rivals judge a tyre by the TRACK's temperature, so nobody ever picks
+  semi-slicks (they work from 75 to 120 C), not even at 25 C, though tyres reach 56 to 103 C in a
+  race. (?aityrewarm; n56) [old 24]
+- PACK STYLES at the new steps: NERVOUS, CLEAN and QUICK were not measured again as built. DIRTY +3
+  costs the player about £239 in repairs against £105 a race (12 races, very spread, not certain).
+  (?packstyle b73bfc9a5) [old 276, 277]
+- RANKS CLOSE AT THE TOP: on REAL, PRO, VETERAN and EXPERT are near each other (35 % overlap of pro
+  and veteran at Brands), and semi-pros leave the road a lot there (4 of 12 had no clean lap). The
+  study's advice was to leave the ranks alone. 40 % of drivers come out a rank or more below the one
+  dealt, but the lap follows the dealt rank. [old 282, 284]
+- EXPERT AGAINST HIM at Croughed in the Evo 9: his best is 64.4 s; before the linked bends EXPERT
+  did 70.7, VETERAN 72.3, PRO 74.0, SEMI-PRO 76.5, AMATEUR 79.4, ROOKIE 95. Half of the 6.4 s is the
+  first corner complex, which he takes flat at 105 to 112 km/h where EXPERT brakes to 64; 0.7 and
+  1.15 s more at the last two corners. EXPERT brakes for 22 % of the lap, he for 4 %. [old 346]
+- WHOLE RACES with the first-corner behaviour, rallycross and other classes were not checked. Two
+  old test tools fail when they start (startcheck, gridcheck). (?firstcorner) [old 270]
+- RIVALS ON ICE AND SNOW: still a little slow and too careful; they should be aware of ice on the
+  corner they take, and how far ahead they judge grip should follow skill, so weaker drivers make
+  natural mistakes. CHANGE WHAT IS THERE, nothing new on top. Measured with one car on one track:
+  planning with 35 % more grip is 4.3 % quicker on snow (115.7 to 110.7 s) and never leaves the
+  road; on ice 7.2 % quicker (184.8 to 171.5 s) but 4 s off the road instead of 0.5. It coasts 19 %
+  of a snow lap and 39 % of an ice lap. LEFT: more cars, 4x4s and winter tyres, then a plan to him.
+  (docs/specs/ai-ice-snow.md, tools/scratch/_aislip.mjs) [old 492, 500, 506]
+- CARS LEAVING THE PITS: rivals should ease off earlier for them. At Castle Kum they brake only
+  about 22 m behind. Needs its own switch. [old 493]
+- PEMBREEZY: a crowd bank stood on the road at 396 to 417 m (up to 2.2 m high) and was set back
+  (?pembank). Before that every rank arrived 8 to 17 km/h too fast at the left bend and ran 8 to 22
+  m wide, 9.4 s against his 6.6. Its tarmac and rallycross runs off the road, and Dongington's, are
+  the first case for the next AI round. (check: may be done) [old 342, 383, 729, 1233-1240]
+- WIDE LINE follow-ups (on both links): F1 cars still leave the road at the Sillystone kink, cause
+  not found (cars carry 7 to 20 km/h over plan into the apex; F1 12 to 10 of 40, F2 8 to 11); 23 %
+  more off-road in the wet, not explained; the Shelsley hill climb was 3.3 to 3.6 % slower.
+  (?wideline; docs/specs/ai-tuning.md) [old 442, 672, 682]
+- SLIDE HOLD (yes on 20 December): skilled drivers hold a small slide on dry tarmac, and save the
+  front in the middle of a corner with a light brake and less throttle. Measure dry and wet apart:
+  on wet tarmac it once made three times the offs. [old 675]
+- NEXT AI ROUND, older asks: too slow through sharp corners; braking or steering on straights at
+  nothing; overshooting sharp hairpins; "AI seem to really struggle staying on the road on the
+  hairpins / don't brake appropriately" (Spikes Peak); beached cars at Ste Devote; SUV incidents;
+  Estonia's 50 to 80 m bends, where the pro runs 18 m wide. Steps G and H of that plan were left.
+  (check: partly done) [old 719, 1265-1267, 1269-1271, 1277-1291]
+- STEERING THAT WOBBLES: cause known. The aim looks 2 to 3 times too far ahead at speed, so the car
+  swings about every 1.4 s. A fix made one car smoother and faster, but fields worse (off-road 141
+  to 442), because the speeds are tuned round the wobble. Approved plan: (1) the steering fix, (2)
+  corner speeds set again by skill and aggression, (3) the causes at Pembreezy and of first-corner
+  pile-ups, (4) every track type measured. (worker/aisteer 538453a4) [old 729]
+- DRIFT EVENTS: rivals in ordinary events should not drift beside a car that grips; plan first. The
+  use of the handbrake and later drifting belongs here too. [old 699, 813]
+- AI READING OPEN GROUND (sand, dips, rocks at speed): "kinda 3, but I thought we had a system for
+  this already - check first, talk to me". One try at reading dips had no effect. [old 673, 689]
+- PRO PACE ON GRAVEL: the plan sits at the tyre's limit (the Dakar salt lake's bends planned at 1.18
+  g). Setting the corner factor again would help; his call. [old 718]
+- STILL WITHOUT A PASS from his list of 21 November (check: may be done): a reset after which the
+  car sometimes cannot pull away; rivals that wait behind traffic; traffic that dodges racers
+  gently, by skill. [old 761-765, 781-784]
+- RIVALS PICK THEIR TYRES, his first words (20 December): "it should be based on what tyres the AI
+  are using - tyre choice goes with track; more premium tyres can be randomly applied to the field,
+  so some racers can afford them, some can't; driver skill doesn't come into it, but maybe a higher
+  chance higher-skilled drivers picked wets on a wet day". [old 674]
+- PEMBREEZY AND DONGINGTON, his first words: "still looks like on tarmac Pembreezy too many drivers
+  come off the track - maybe this should be saved for the ai rework / tune as they seem to go off to
+  regularly / pile up on first corner"; "that the same on dongington ect". [old 1233-1236]
+- ALSO FROM 21 NOVEMBER: check Pembreezy's line for kinks, queuing and braking on straights; fast
+  cars in big packs on tight first corners crash too much. [old 776-780, 785-788]
+- DRIVER MIX PER EVENT: each Story event deals its own mix; the share of the way to the chosen
+  difficulty at rep 100 is 0.1 today, 0.3 was offered. He picks the values. (?eventmix ?eventramp;
+  check: may be done) [old 620]
+
+### Highway, traffic and police
+
+- EMERGENCY SERVICES: ambulances (very quick, weaving) and fire engines (slower, push through) at
+  random. Traffic makes way as it does for police. Faults read in the code: a car with police behind
+  and no room on its left does not ease off; in the nearside lane with under 2 m of hard shoulder it
+  cannot move and does not slow; it looks a fixed 90 m back; it stops moving over once the police
+  car is alongside; oncoming cars on a two-way road never react. ROADWORKS with signs go with it.
+  Neither is built. Plan to him first; after the houses. [old 505, 548, 600, 651, 1314]
+- PROCESSIONS: one party a run, maybe two. Overtaking is fine, no rep lost. FUNERAL: a hearse and
+  black cars, slow and steady. WEDDING: a parody white vintage LIMO (a normal car you can buy, in
+  wedding dress when it leads) and a train of one-colour cars, fast, random lane changes, towing
+  small things on strings that become debris. Followers copy their leader. One convoy system for
+  all; later a classic rally, police escort, transporters. [old 621]
+- THE LIMO: picture first. It circles the mansion roundabout now and then, "you can barely hear it",
+  and leaves; the same car later leads the weddings. No limo exists yet. [old 84, 209, 212]
+- THE COPPER TALKS: the first time you are pulled over, a box says what the cop says, in ANOTHER
+  voice; every later arrest has its own box, "You busted, punk" or the like, a few versions. Voice
+  samples and a picture to him first. [old 503]
+- A TICKET when you are busted says why you were pulled over; every one goes to ACCOLADES and the
+  trophy cabinet. The wall ticket "looks much better"; "can highway speed camera speeding fines also
+  be shown on your wall? Perhaps included in the police tickets count": both count. (?ticketlog,
+  built and on the link; the picture of the single ticket: check, may be done) [old 504, 531]
+- BUSTED RESULTS PAGE said P1 YOU, and REP -3 when rep was already 0. (check: may be done with the
+  tickets) [old 555]
+- STREET RACES at 400 rep: the step up in rivals, traffic, litter and length. Measure first, figures
+  to him before any change. [old 600, 605]
+- LORRIES on the road: 3.8 or 5.1 % seen by a dial, 2.9 % before; he picks 3 or 5 %. The 15 pictures
+  of road layouts are done. (?hwlorries) [old 693, 695]
+- SOLO ENDLESS HIGHWAY has no start at all, by design: ask what it should do. [old 695]
+- STOCKHOLM: petrol stations and garages stand across single-lane roads (an old fault, his pictures
+  of 24 December). Next free slot. [old 1296]
+- FARTMOOR: a highway theme, a super country lane with crossroads and traffic. [old 1241]
+- STILL OPEN from 23 December: traffic at 300 %. (his queue, plan each first) [old 1314]
+- THE MENU RACE on the highway stood still once, and a car broke down to an impossible state (NaN)
+  once in the menu check: watch for both. [old 1360, 1362]
+
+### Story, events and money
+
+- PLAN ONLY: copy a Story event into Test mode, "much later, because that seems like a big job".
+  [old 86, 301]
+- CLOSING THE GAME ON THE RESULTS: being built, the same results wait for you. (?resultskept, n67)
+  [old 32]
+- DRIFT IN STORY (BACK END OUT, TURNING JAPANESE): not built, and more than wiring. The qualifying
+  ends on its own sheet with no Story result, no ACCEPT and no place; the rivals are Drift Pro
+  builds, not fair against a stock road car; there is no drift cup. Drift points in the results wait
+  for it. [old 133, 650]
+- UPGRADED RIVALS in street races and every championship, by your build and rep, also to even out
+  classes. Folk races have no upgraded front runners outside ?rivalmix2. Measure first, figures to
+  him. (docs/specs/story-events-table.md section 9) [old 639, 648]
+- BALANCE KNOWN TO BE OFF: BUMPER TO BUMPER is still easy; DEPUTY HEAD DASH 0 wins in 36 (two rivals
+  3 to 5 s a lap quicker); PASTA AND PADDOCKS got worse (16 to 24 %) under the one rule, so it stays
+  as it was; BIG BADGE BRAWL is won 12 of 12 by a GTR R34 at ENGINE 8; more touches in CHEAP HATCH,
+  CLUB CROSS and BUMPER. [old 340, 417, 490]
+- CAR LIMITS, for later: real races for the finishing gap, solo laps for the other 3 events, the
+  estate 4x4's figure 5 % too quick, classes that do not suit, and POCKET ROCKET CUP's gap of 5.7
+  that became 6.0 % with own limits. He accepts BIG BADGE BRAWL 2.9 % and CHEAP HATCH CUP 4.4 %: no
+  more tuning. (n46) [old 96]
+- FAIRER UPGRADES (on the normal link): rivals' target is the middle car + 1 level a part up to rep
+  100, 2 at 200, 3 at 400, 4 at 600, open from 750; no car more than 2 above that over its own
+  stock; folk races limited too. The EVEN PACE button is out ("We don't want it"). "It sounds good".
+  He also said "suggest away, show me" about cars that do not suit their class. (?ownlimits) [old 8,
+  73]
+- STAGE EVENTS IN STORY: each driver's own mix, rival spec and career feel, a fixed grid slot for
+  hill and rally. (check: mostly done since) [old 620, 623]
+- CHAMPIONSHIPS still to come: the five fully modified banger ones, NOT without him
+  (docs/specs/circuit-championships.md); top races of about 8 minutes; trophies for the 15 new ones;
+  F1, GT, BTCC, WRC, Dakar, SST and rallycross as events, mostly RULES now since the tracks and cars
+  exist. Names agreed first. [old 599, 619, 647, 844, 984-1009]
+- STOCK CAR OVAL EVENTS early in the career beside grass track; MICKY TOMSON pays on them. (check:
+  may be done with ?moreevents) [old 622]
+- MORE EVENTS: "Maybe we need more still": offer a second list. Also his wish for more events by
+  engine size and level: "a little slow to climb rep / not enough street races / grass track / stock
+  car events to pick from, maybe some more events for different engine sizes / upgrade levels".
+  Twelve small events, a step at rep 50 and 5 street races were built from it. [old 539, 584]
+- HOW FAST HOMES COME: 161 races, always 3rd, reach the homes after 22, 30, 35, 40 and 45 events at
+  rep 500 to 1,000. Kept as it is, but part of every rep balance pass. [old 557, 558]
+- WALKTHROUGH, SLOWER: "a bit overwhelming with the quantity of things". He agreed to the plan
+  ("Yeah, cool"). Found: 14 cards before a new player can drive, 4 to 6 before each later lesson, 6
+  on the first highway run, and its first one is WRONG for Story (it says endless road; the run is 5
+  km with a finish). Next: first cards as pictures to him. [old 562, 564, 565]
+- FIRST CRASH should explain RESET and RESTART, that crashing costs money and that RESET mends the
+  car but the cost stays. Measured for a £700 banger: light knock £5, proper crash £25, a wreck
+  £170. [old 564]
+- FIRST-TIME INTROS: every new kind of event is explained thoroughly the first time; Story missions
+  say what and why. [old 720]
+- TRACK DAYS: tapping the ROAD at home opens them, also the TOP row of EVENTS. They feel like Test
+  mode with your Story cars: a setup page with live weather, SOLO (ghosts optional) or OPEN TRACK
+  (rolling start, endless; a car pits after about 3 laps and a new one joins; no result); a price
+  per track and its TRACK DAY BADGE, also shown in Test mode. Tapping the TYRE RACK opens it.
+  (partly built: check the price, the badge and the road tap) [old 625]
+- NOT STARTED WITHOUT HIM: track day fuel. [old 599]
+- DAMAGE WORDS: cars held only by fines should say FINES UNPAID / PAY; highway runs, street races
+  and between rounds should offer the other car too. (check: may be done) [old 493, 496, 568]
+- EVENT CARDS: what an event needs, shown before you go down that path; the car can be changed
+  there. Not finished for every kind: the swap on the card for street races. (check: may be done
+  with ?onecard) [old 568, 852]
+- INSURANCE: after the repair bill; the BANK splits into BANK and INSURANCE, with quotes through GO
+  COMPARED. (NOTES, INSURANCE) [old 666]
+- REPAIR BILL BY PART: after a Story race the bill pops up in the garage, a price for each missing
+  or broken part. The results already list each crash. (check: may be enough) [old 1058-1059]
+- STREET RACE MONEY as first agreed: an entry fee by progress, a pot (20 cars: the winner most, the
+  next 3 most of the rest, a little to 5th; 10 cars: top 3; 5 cars: winner takes all); BUSTED 3
+  TIMES IN ONE STREET RACE = the car impounded, a release fee. (check: the impounding is not seen as
+  built) [old 1096-1100, 1190]
+- PRIZES DOWN THE PLACES: money to the top half (10 of 20, 5 of 10), most to 1st: "that kind of flow
+  makes sense". The field leans strong or weak at random each time; toughness is NOT shown before
+  entry. [old 1127-1133, 1186-1189]
+- BUYING, still not built from the agreed plan: PINKCAR, RACECARS INDIRECT, CAR & CLAPPED, AUTO
+  TRAITOR, FACEPLANT MARKETPLACE, SCUMTREE, CASH 4 CLUNKERS, PINCH; resale at COPOUT, BODGE CAR
+  AUCTIONS and WE BUY ANY BANGER; auctions that run in the background with or without a reserve; a
+  swipe look for FLOGGER (his later rule: buttons, never swipe). Each place has its own flavour:
+  some fib a little, some are dear but honest, some now and then turn up a gem. BUY & FIT can offer
+  to "buy what you last tested". Race cars are always listed but out of reach early. [old 1110-1113,
+  1137-1143, 1162-1185]
+- FLOGGER, second step: several cars of one model, no limit, SELL, TEST DRIVE, own cars in the
+  garage; the money cell clips £50,000 on a narrow phone. (check: most of it is on the link)
+  [old 660, 661]
+- DEALERS: approved used cars of their own make at all four main dealers and a new Coarsa 1.2 Turbo
+  ("reflected in price / quality"), because VAXHAUL and CITRONE had nothing new to sell. (check: may
+  be done) [old 541, 548, 1153-1155]
+- THE RIVAL: never a person, only a fully blacked-out car; no other car anywhere is ever that black.
+  It draws up close, a speech bubble jeers, then it speeds off and drives perfectly. It appears ONLY
+  on the drives between your home and the events, not in races. [old 849, 852]
+- THE DRIVE-OUT: tap the exit arrow and the car drives by country lanes onto an endless highway
+  while you pick an event, then takes the exit to the event's gates; later a lorry carries the race
+  car; AI drives, following your taps. [old 683, 847]
+- STORY'S STAGES still ahead: seats by rep or buying the car for top classes; majors in their
+  season; rep gates for higher tiers; the end of the story. Dealers look down on you at low rep
+  ("you can't afford this", "not good enough / the field is full"). [old 847, 850, 852]
+- SEASONAL EVENTS: some run only in their real season on the UK clock (Pikes Peak in June, Turini in
+  January, ice in winter); a calendar shows when. [old 853]
+- LICENCE EVENTS: a crash or RESET fails one, a restart is free (a fee only the first time). Several
+  road-car championships open at once by power, low to high; at first you can only afford one.
+  (check: mostly built since) [old 1077-1095]
+- 5 CARS AT LEAST for every race class that you can reach by upgrading a road car: "when we're done
+  with the cars and we think we're getting close to starting story mode ... check that upgraded
+  cars, road cars, there's enough that you can pick ... 5 at least, that you could upgrade and fit
+  most of the race classes. So story mode can work. You can buy cars and upgrade and bring your car
+  up to a few different race specs, or buy a new car and do the same ... make sure that when we do
+  story mode and have races and events in there, that it's clear what a car requires for it. Before
+  entering, and it won't let you race if you don't have a suitable car selected, i.e. in your garage
+  chosen." A tool that lists the gaps is still to be made. [old 845-846]
+- CHALLENGES, not built: street offers opened by a beaten rank, and rivals with looks of their own.
+  An event's regular rivals are open too. [old 446, 517]
+- BUYING, his words: "new prices too, depending on how a player buys the car; both options will be
+  possible in story"; "a few places you can buy vehicles, like motorsport community selling forums
+  in real life, and dealerships etc." [old 1140-1141, 1162-1166]
+
+### Sponsors
+
+- CHECK IN A REAL RACE: no real race has been driven to RESULTS with a deal yet; the paying was
+  tested by code. Page checks of RESTART, RETRY and closing on RESULTS were on the list too.
+  (?deals) [old 285, 629]
+- NOTION: a page under "Deals by type" holds the trust numbers: bring it in line. [old 325]
+- HELD MAKERS AND GAPS: 36 of 67 makers have no car that Flogger can sell; nothing new for sponsors
+  from 1,000 to 1,350 rep; the 8-minute bonus fits only long highway runs, as Story rounds last
+  about 3.5 min; no oval event; ARTHUR DALLY, HONEST RON and DODGY DAVE have no deal for "off their
+  cars"; show deals pay drift only (drifts, jumps and overtakes were agreed); GOOD YEAH, GULP and
+  MARTEENY lost their classic car bonus. (check: may be done) [old 194, 376]
+- FROM THE AGREED DESIGN, still later: championship and podium bonus, works bonus from car makers,
+  deals that need a clean finish (GO COMPARED), a show (MOANSTER) or street races (dodgy dealers).
+  (docs/specs/sponsor-deals.md) [old 630]
+- SPONSOR LIVERIES: full schemes in a sponsor's colours, offered by a signed sponsor, a pay bonus
+  for running one, unlocked in Test mode too. [old 630, 662]
+- BOARDS PASS: where sponsor boards stand on every kind of level: tyre brands at circuits, fuel at
+  the highway, local dealers on rally stages; spacing and angles. [old 663]
+- HOW MANY DEALS AT ONCE: the notes say both 3 and one per sticker spot (6 spots). Check which the
+  game uses. [old 194]
+
+### Cars and classes
+
+- NOT WITHOUT HIM: no more new cars until he has seen the ones on the link. [old 598]
+- CARS PER MAKER, list agreed ("Yes car list ok"), still to build in this order: JAGWAR XJ220,
+  F-Type; LOTUSS Exige; ASTON MARTYR Vantage GT3; TESLUR Model S Plaid, Model 3, first Roadster;
+  BENTLEE Continental GT3, 1920s Blower; ALPHA ROMEO Giulia Quadrifoglio, 147 GTA, 4C; SCATERHAM
+  Seven 620R; AERIAL Nomad, Atom V8; BAK Mono R; LARDER Niva 4x4; SARB 9-3 Viggen, 96 rally car;
+  TRABUNT 601 rally car. Then other makers still on one (El Torro ...) up to two or more, list to
+  him first. Tractors, buses, lorries, monster trucks and F1 teams stay at one. [old 599, 633, 634]
+- PORSCHES (batch 19): road cars and a one-make cup. [old 653, 1314]
+- "missing loads other than some specific things, so gap fill": his words on cars. Drift needs more
+  tracks and cars. [old 610, 611]
+- THIN CLASSES: 20 thin classes, 8 of them one-make, by the roster; first count what the player
+  really gets, then batches from 18 on, names to him. [old 685]
+- RALLY CARS AS UPGRADES: steps 4 to 6 of the upgrade plan: race targets (Saxo VTR to Saxo Max
+  first), gates and rival levels per series, and road versions of the rally cars in batches 3 and 4.
+  "you can't enter Sax Max Championship in story mode until you've upgraded your car ... max out
+  bodywork ... because that would cover strength and weight". (docs/specs/upgrades.md) [old 873-874,
+  1032-1041, 1042-1051]
+- BODY AND AERO: BODY upgrades should also improve downforce and drag. To plan: how much, which
+  cars, the look (splitters, wings). [old 1070-1072]
+- WITH THE UPGRADES: coloured springs and dampers; the Naffcar's air brakes and flaps; suspension
+  TRAVEL as a stat. [old 1063-1064, 1067-1069]
+- RIVALS THAT VARY IN TEST: an AI UPGRADES on/off switch comes back with the series specs.
+  [old 755-760]
+- THE RUST LOOK (QUALITY 1 to 4): "pretty good ... maybe we can work on that later". [old 745-747]
+- REAR PARTS OFF: springs, arms, axles and prop shafts can be thrown like the front ones; check
+  every vehicle. [old 664]
+- PIT STOPS FOR EVERY CAR: check that every class with pit stops can stop, refuel and change tyres;
+  fix what fails; no rule change. [old 665]
+- CARS STILL WANTED from the November list (check: many exist now): lorries with cargo,
+  transporters, Dakar support trucks, a monster truck, Land and Range Rovers, more Group B, the
+  TS010 and the Rebellion, a 911 GT3 R, a school bus, a double decker, electric cars, the Hoonigan
+  pink Porsche. "Don't build new cars until that's settled": each car's pictures, rolls and damage
+  checked first. [old 956-964]
+- CAR NUMBERS: the garage's saved figures were a little out of date for the Formula Won (347 km/h
+  and 2.8 s saved, 349 and 2.9 measured). [old 969-971, 1361-1362]
+
+### Tyres and weather
+
+- FIVE FAILING TYRE CHECKS: burnout and drift times of the rear-wheel hatch, the muscle car, the F1
+  and the Naffcar; the tyres heat faster than the check allows. On the night plan, part C. [old 87,
+  33, 971-973]
+- WHEELSPIN BANDS of the tyre check: never widen them again; report a car that fails with its
+  numbers. Under +1.5 C no spin; under +8 C a little; over it a real spin. The line lies between the
+  Ibiza (28.0 m of slip) and the Saxo VTR (30.6 m). Better later: judge by the slip, not the heat.
+  [old 1224-1232]
+- RIVALS PICK TYRES in every class: see the AI part. A plan existed with a price budget dealt per
+  car. [old 674]
+- NOT DONE for the warmer in Story: see the questions in C. [old 515]
+
+### Tracks
+
+- CASTLE CARS: real, solid cars parked at the castle track, never where a track runs. (n63) [old 31,
+  45]
+- CASTLE, STAGE THREE: from the home pick a car, hit RACE and drive with NO loading screen. [old 25,
+  75]
+- CASTLE TRACK, not checked: the night look, the phone, wet and snow on the run-off, races on track
+  B after its approaches were made straight, a lap with a touched post that must not count. The
+  gravel's night, rain and snow looks were not looked at either. [old 10, 269]
+- GAP FRAMES at Knobhill and Sillystone, and the castle opening's first seconds: small known faults.
+  [old 33]
+- HAIRUNA PASS before a link: the van (8.3 m) and the AE86 (4.7 m) ran wide where the rail stands at
+  2.1 m. Its width of 6.5 m is a guess. (check: it went on the link on 26 December as a solo run)
+  [old 595, 598]
+- MORE SHORT HILL CLIMBS: two or three more British ones of about 1 km. Four were built since; more
+  only with him. His wish: more on road, later harder and longer ones. [old 599, 610, 637, 721]
+- EXTREME OFF-ROAD HILL CLIMBS: "quite extreme gradients, need extreme cars and tyres". Decided: ONE
+  steep test hill first, watch how the AI copes, no tipping backwards. Nothing built.
+  (docs/specs/offroad-climbs.md) [old 599, 610, 612, 615]
+- STILL TO BUILD: Interlagos, Red Bull Ring, Zandvoort, Imola, Montreal, Singapore at night;
+  Mondello Park; the Isle of Man in stages; Portimao; the Nurburgring GP loop with its pits; the
+  Bugatti circuit at Le Manky; the pits, roads, buildings and stands of the Nordschlep and Le Manky
+  in full. (check: some exist now) [old 685, 906, 941, 1246-1247]
+- DEMOLITION DERBY: "Demolition derby levels classic tarmac circle - and we can reuse stock car
+  tracks ect for that too". UK style: laps, reversing, damage points; out when it cannot move for
+  about 10 s, the engine is dead or two wheels are lost; LAST CAR STANDING, MOST POINTS, LAPS +
+  POINTS. [old 685, 977-980]
+- STADIUM TRUCKS: his answers to the plan's questions, two new street layouts (Long Beech, Adelaid)
+  and two trucks. "keep it simple 5-10 tracks and a couple different trucks with different specs".
+  (docs/specs/sst.md) [old 999-1004]
+- HEAD-TO-HEADBUTT: 1 against 1 heats, best of three, and a 4-car race round the whole path. Agree
+  the mode with him first. [old 1005-1008]
+- DUBIOUS AUTODROME: a possible extra. [old 989]
+- DAKAR CO-DRIVER: general phrases, not pace notes ("you're going off course, mind that"), same
+  voice. [old 667]
+- DAKAR MAP AND COMPASS: a pixel-art map like a book in the pause menu, with landmarks only, from
+  the same seed as the stage; a small compass on screen. (check: the compass exists) [old 680,
+  992-998]
+- LOOSE OBJECTS THAT START ON A SLOPE: 226 stand on ground steeper than their grip and were left
+  still. [old 701]
+- MARKS FROM REAL RUNS: laid tyre marks with accidents, offs and cut corners. (?linevary passed most
+  of it; dakar-1 was 4.2 % off) [old 693, 700]
+- LITTER ON RACE TRACKS: very light, from props we have. To discuss. [old 951]
+- BRANDS SNATCH: kerbs on the closed GP loop ("Not yet"). [old 1245]
+- SMALL FAULTS: Killder's 6 loose objects that move at load; the joker's cost is never set (always 5
+  s); thick mud keeps its white edge lines; a rallycross race with two jokers gets stuck on lap 3
+  with no +30 s penalty; two kinds of ground and car shapes in the code should be one.
+  [old 1257-1263]
+- MORE HILL CLIMBS AND TIME ATTACKS, after the rallycross tracks; talk to him about trucks and a
+  Dakar car once the tracks are done. [old 953-954, 1010]
+
+### Homes and garages
+
+- GARAGES AND CASTLE FOR 250 CARS: stages 1 and 2 are on the link. The castle holds 250 (the gravel
+  fills first, 120 bays, then the field); older notes said 100, then "200 plus". Measured on the PC:
+  the castle takes 15.8 ms a frame with 1 car and 27.3, 30.7 and 45.3 ms with 100, 120 and 250
+  different cars. (?homegarage, n58) [old 25, 75, 355, 624]
+- SEMI VISITORS: parking and reversing out again is NOT in: the shared parking code leaves a bay
+  across the island or grass. (?homestreets) [old 58]
+- PASSING CARS AND THE POLICE CAR on the link, once the cost on the phone is known (about 0.7 to 0.8
+  ms a frame on the PC). (?homepass) [old 22, 73, 83, 341]
+- SIMPLE TYRE MENU: approved for the next normal link, with the garage floor from the detached house
+  up. (?tyresimple; check: is it on the link?) [old 9, 55]
+- INSIDES AND OUTSIDES of the homes: the flat was to be built fully first, then the rest. (check:
+  may be done) [old 543, 556]
+- HOME WEATHER LINE under the clock. (check: may be done) [old 1296]
+
+### Screens
+
+- PRE-RACE ADVICE is on the link: the tyre line in red, OVER LIMIT with every part and how much, CAN
+  UPGRADE with every part that has room. (?raceadvice, n59) [old 59, 60]
+- CAR BUTTONS AND SELL PICTURES: waiting for his yes, see the morning list. (n66) [old 32, 51]
+- SLOW MENU BUTTONS: a known fault, on the night plan. [old 33]
+- BLANK GARAGE PICTURE: after leaving and coming back, about 1 run in 3, the Story garage can be
+  blank at the moment of the return. To find out: is it drawn again on the next frame, or does the
+  player see it? [old 70]
+- LAMPS float a dot off cars lying on their side. [old 493]
+- THE ARDS LICENCE SHEET repeats the goal card that follows it. [old 497]
+- RESULTS SCREEN: ACCEPT was below the edge when the phone lies sideways. (check: may be done)
+  [old 600]
+- WHITE BOX above the BUY TYRES pane at home: real, or only in the test script? [old 614]
+- SMALL MENU PICTURES could load with the game, so a dropped connection leaves no holes. [old 591]
+- BANNERS: an option in SETTINGS; the difficulty sets how many (more on easy, forced OFF on the
+  hardest). (check: may be done) [old 1023-1025]
+
+### The flight home
+
+- THE NEW FLIGHT (?flyworld, n61): his link still has the old one: "still jerky", and the fields
+  looked low quality. Before it goes on, numbers and side-by-side pictures at phone size must show
+  no holds in any phase, joining too, and fields as good as the levels. Phone record of 3 flights:
+  60 frames a second, with 51 and 56 ms frames at the hand-over and the landing. Flights now go into
+  the phone report. Let him know when it is ready. [old 46, 52, 56]
+- HISTORY OF THE JERK, for whoever works on it: at both joins the land stepped by about one frame of
+  movement (11 px, 22 if the phone shows a frame later), because the fields move at display time and
+  the live picture at the time it was read. A fix under 1 px on the PC is on the link; Chromium
+  cannot show his phone's delay, so his report settles it. One long frame of 27 to 47 ms also came
+  at the start of "over" in 10 of 10 flights and at landing in 6 of 10. (?flyhand ?flywarm; report
+  columns flyHand, flyLagMs) [old 6, 408, 409]
+
+### Sound
+
+- SILENT IPHONE: the sound works on a fresh page and was lost on one that had been open for a while.
+  Until fixed: refresh the page. (check: may be done; it is first on the big link's test list)
+  [old 112, 533, 876]
+- SOUND POLISH PASS: "can you do a pass over the sounds after our current work is in ... just
+  volume. Check everything and smooth / quick fade on n outs on all sounds that need it - impacts
+  should have no fade in for example". (1) one table of every sound against the engine; he judges by
+  ear. (2) short fades on every end and loop. (3) "perhaps we need to sidechain some things so the
+  impact in crashes and stuff cuts through the other sounds": a short duck under a crash, with
+  demos. [old 855]
+- VOICE CLIPS: about 34 lines of the advanced licence were waiting; later all 185 instructor lines
+  were found to have a clip. YOU ROLLED IT and lesson 3 clips: check. [old 483, 550, 599, 603]
+- MORE VARIETY still missing: the layer for each kind of vehicle, bale hits, about 35 single sounds,
+  scrapes, rims, squeals, rain, shots, tyre and liquid sounds. (tools/soundcoverage.mjs) [old 1329]
+- STILL TO PLAN WITH HIM: other cars passing (Doppler), weather sounds, flying car parts. [old 1028]
+- PHONE REPORT: crash, part and liquid sounds in it. [old 731]
+
+### Speed and smoothness
+
+- BIG TRACKS: two causes were found in his phone reports after the return fix: rivals thinking in
+  one step (full Sillystone 39 frames over 50 ms in 15.7 min, Nordschlep 27 in 3 min) and a picture
+  read in mid-drive (highway 78, 139 and 264 ms). The first is fixed with identical driving
+  (Sillystone 21.6 to 4.5 ms, Nordschlep 103 to 14.8, Oulton Fosters 8.8 to 1.1). Check again on his
+  next reports. (n57) [old 64, 202]
+- HIGHWAY AT NIGHT IN HEAVY RAIN was the only slow place: 11.7 % of frames over 25 ms, and 15.7 % of
+  frames where the road jumps by over 8 ms (0.5 % by day). Three fixes are on the link; that worst
+  case is still unmeasured with them. Fewer ground repaints in rain and drawing car pictures under
+  the loading screen were on the same list. (?evenpace ?wheelcache ?halflight) [old 337, 380]
+- HEAVY LEVELS: no level stands out; he decides which costs to fix: drawing cars, the AI step, tyre
+  walls. (docs/specs/heavy-levels.md) [old 702]
+- LEVEL STARTS: the first 5 s hold several frames of 150 to 370 ms. In race 0.3 to 0.6 % slow
+  frames; the one real cluster is Yas Marina at night in heavy rain, six frames of 81 to 299 ms:
+  find out what is drawn. (check: old figures of November) [old 824-839]
+- THE LOOSE-CONE STEP costs 1.5 to 1.7 ms on two tracks even with nothing loose: skip it. Highway
+  cars drawn for the first time cost 17 to 67 ms. (?coneskip; check: may be done) [old 677, 684]
+- LOADING: wait until it is needed: "loading is only if we need it hopefully our performance pass
+  will solve this and frame rate dropping below 60 on some tracks with large grids"; "I'm able to
+  drive faster than circuits even load in an f1". If a wait stays: a bar of our cars driving into a
+  traffic jam and stacking. [old 866-868, 890-897]
+- MAJOR PERFORMANCE PASS after the bug sweep: phone frame rate with full fields; the WRC stages feel
+  slow. [old 844]
+- MANY PARKED CARS at the castle: see the question about parked cars in C. [old 75]
+
+### Licences and the Test Centre
+
+- TEST CENTRE TRAFFIC: racer AI does nothing there; its moving cars are learner TRAFFIC, which parks
+  with the same parking code as racers use. Parked cars are real cars. [old 722]
+- THE PARKING: 83 of 90 forward parks are square, but pulling out clips a parked car 17 times, and
+  cars going in and out meet head-on. Later: reverse and parallel bays, giving up and trying again,
+  PARKING and PARK-ON-THE-TRAILER events. (docs/specs/test-centre.md) [old 724, 878-885]
+- LEVEL DATA that limits the 25 to 30 moving cars: the west roundabout knot, Oak Close's single
+  exit, car-park entrances; and goals near the player. [old 706]
+- MISSION 5: the way out of the car park must be clear and every step must move on by the right
+  road; not signalling is a minor fault; the examiner reminds you ("remember to signal", "watch your
+  speed"). (check: may be done) [old 694]
+- LICENCE IN ACCOLADES as a pixel-art licence in our style: "I've already asked you to design an
+  in-style licence for accolades made in pixel art". No real logo; the player's own Story name;
+  picture first. (check: may be done) [old 722, 721]
+- WHO WEARS L PLATES: L plates on every car in Test until the licence; Test mode opens once you have
+  tried the test in Story, with only the Test Centre until you pass. (check: built since) [old 724,
+  725]
+- SMALL FAULTS found while testing: pressing R twice in one step breaks a trailer pin; a rolled
+  lorry's underside has no crush limit. [old 718]
+
+### Links, tools and records
+
+- THE TIDY-UP: 113 working copies on the laptop. 35 are merged with nothing unsaved, so clear to go
+  (about 20 GB; their branches stay); 17 of those only LINK to the shared tools folder: take the
+  link away first, never delete through it. The rest are looked at one by one; "original",
+  rac3r-ref, rac3r-venue, rac3r-wt2, wh2, pitsall and the locked ones: ask him. Do the gaming PC
+  too. [old 35, 36]
+- GAMING PC: ours is only about 16 GB (game copies 12, old test browser folders 3.3, clear to go
+  unless in use). [old 38]
+- OLD TOOLS hold a laptop path: make it relative, or drop them. [old 34]
+- CHECKS WITH OLD FIGURES: the driving check's comparison figures are out of date (two stages differ
+  since a wanted fix of 26 December); new reference 686fb11cb. [old 33, 283]
+- SHORT LINK: what he has played and accepted becomes the game's standard ("the link is huge ...
+  commit some of this over to the main game"). About 155 switches moved; the link then holds only
+  what is new. After every pass, move the next ones and take the old switches out (that also covers
+  the fair-touch code, which stays off for good). (src/core/standard.ts) [old 21, 71, 182, 487, 600,
+  1314]
+- ROUNDUP PASS: once nothing is changing, the FOREMAN himself reads the whole code and our
+  conversations and writes: (1) a reusable code map, (2) a plan and progress check with his
+  decisions, (3) the ideas kept tight, (4) gaps and bugs found on the way. First done on 24 December
+  (docs/roundup-2026-12-24.md, docs/code-map.md); to be done again with this tidy-up. [old 44, 196,
+  655, 656]
+- NOTION TO BRING UP TO DATE: the new events, winter weather, homes, prizes (one climb),
+  BUILD_BY_REP and grid order, car prices, sponsor deals, trust numbers. Not compared yet: about 60
+  money rows and the AI rows that are lists, other columns of the 110 older tracks, 65 of 70 event
+  rows. [old 88, 325, 336, 372, 553]
+- GAME.md: add his words on the career climb. [old 398]
+- DOCUMENTS: ENGINE.md needs a paragraph on the open track; track day touches at Spa (2) and the
+  stock car oval (1). [old 600]
+- FULL CHECKS not finished on the build of 28 to 29 December: a rival looks and storyevents check
+  said F1 is not asked at rep 800 with the link's switches. [old 387]
+
+## F. Ideas and much later
+
+- FINISHING ORDER he agreed ("that's about right"): the list, pit stops, loading and speed, tracks,
+  cars, sound and settings, upgrades and Story, then championships; then the bug sweep and the
+  performance pass; itch only on his word; MULTIPLAYER after Story works. [old 708, 844, 857-875,
+  1012-1018]
+- MULTIPLAYER: "Multiplayer: no rush; talk it through in detail when we get there."; "Multiplayer is
+  still a desire but only after we iron out most issues and keep the FPS constant at 60". One phone
+  hosts, the others send their inputs; a small server for room codes, a relay for strict networks.
+  Try two phones first. A player too far behind is LEFT BEHIND and gets the place he had. Every
+  phone must build the same world. [old 1209-1220]
+- STORY MODE LATER: ROOKIE SEASON, ROOKIE 2; you can finish 5th, earn, upgrade, come back and win.
+  [old 1116-1120]
+- UPGRADES shown with what they give, as first planned ("Engine v2: top speed +10 mph").
+  [old 1042-1044]
+- MILITARY TRAILERS that leak fuel or explode: "discuss at the time, later". [old 1250-1251]
+- CARS IN THE WEATHER: mud and dust build up on the body, a wet sheen in rain; getting wet washes
+  dirt off, and a wet car picks up dust faster. A light layer over the car, never a rebuild. Plan to
+  him first. [old 1252-1256]
+- ANTENNAS AND A CB RADIO: "talk to me about it when it comes to sound". [old 1029-1030]
+- SLAVE FM: his own radio project: read it, NEVER change it. [old 1025-1026]
+- THE STUDIO NAME in the credits: a parody pun, to be picked. [old 1248-1249]
+- SMOKE BY SCREEN SIZE: built and parked until he can test on a computer (rivals' smoke cut short
+  941 to 0 at 1280x720, but a whiteout and twice the drawing time when full; the foreman recommends
+  dropping it). [old 874-876]
+- CAMERA SHAKE: it exists, "there is but it's ok let's leave it for now". [old 819-820]
+- STORMS AND LIGHTNING: flashes, a darker sky, gusts; thunder later. Cost first. [old 1351]
+- HEAT SHIMMER over hot tarmac; measure the phone's cost first. [old 1352]
+- A BERM against the tyre on gravel and sand: to discuss. [old 1353]
+- SPARKS on bare rims from the wheel's own spin. [old 1354]
+- MORE VEHICLES, for example an M3 as its own car. [old 1355]
+- TYRE MARKS that add grip on the racing line; mud carried onto tarmac: ask if wanted. [old 1356]
+- HIGHWAY RIVALS' DODGING: "let's leave it for now"; "ai don't dodge properly". [old 1357]
+- WEAK DRIVERS over-driving on purpose: on hold, to discuss. [old 1358]
+- WATCH: F1 fields spin more since the real aero; a rim mark after a reset ("unless I see it
+  again"). [old 1359, 1361]
+- JUDDER on Safari: "ignore judder, it's ok atm"; before itch, a screen recording. [old 1346]
+- ITCH: the last build there is of 24 October; the page pictures are ready, not loaded. [old 1347]
+- THE LEANING DRAWING PLAN (paused 17 October) and fixed zoom steps; a simpler minimap if ever
+  needed. [old 1348, 1349]
+- THE SEASON SLIDER gives way to the world's season outside Test mode. [old 1350]
+
+## G. Figures and working notes (for whoever does the work; the owner can skip this)
+
+### AI
+
+- GAP TEST, first round (Oulton, 12 paired races): cars off 16.9 to 13.7 a race, better in 8, worse
+  in 3; touches 64.5 to 63.2; big hits 4.0 and 4.0; overtakes 80 to 74. [old 7]
+- LINKED BENDS, full numbers: both parts together field lap -1.04 s, crashes -2.6 +-2.4, cars off to
+  corner 2 +1.0 +-0.6 (Snotterton +3.6 +-1.0), Thruston crashes +5 +-8. Alone at Croughed: VETERAN
+  72.4 to 68.0, PRO 74.4 to 71.2, SEMI-PRO 76.7 to 75.4, his best 64.38; with ?wideline EXPERT is
+  69.6. [old 15, 20]
+- TOUCHES to corner 2 with the first-corner behaviour 46.7 to 43.5 a race. Snotterton and Brands:
+  put-backs 2.8 to 2.2 and 2.2 to 1.2, spins 2.7 to 1.5 and 0.8 to 1.3; thinking cost +3 %.
+  [old 270, 276]
+- START OF A RACE: for 9 s rivals only give more room alongside; cold tyres have 0.87 of the grip.
+  [old 274, 299]
+- STYLES: NERVOUS and CLEAN are 3 times the mistakes step (+50 to 80 % and -80 to -95 % mistakes at
+  strength 3); QUICK is 3 times the risk (brakes 7 m later at Brands); DIRTY keeps from 0.25 m down
+  to paint on paint. [old 276, 277]
+- ROLLING: estate tip point 1.12 g against 1.15 g of grip; corner plan held to 0.78 to 0.93 of a
+  car's tip point by skill; SUSPENSION lowers and widens the car. Spins did not clearly fall (4 to
+  13, 11 to 21, 11 to 25). [old 279, 303]
+- COOLING HOT TYRES already exists: 20 C over the window, chance 8 to 70 % by skill, eases to 96 %
+  for 5 s, never in a battle, never off the usable road. [old 294]
+- KERBS AND CUTS: 73 flat kerbs with nothing solid behind on 33 levels; circuits have no track-limit
+  rule. At the Thruston chicane he clips 0.7 m of grass, at Brands Indy 5 up to 0.5 m, at Brands
+  Indy 3 he is 1.5 m past the kerb. [old 342, 347]
+- FRONT OF THE FIELD: raise the 150 and 400 rows of FIELD_BY_REP to bring stronger front runners
+  back; CHEAP HATCH is 17 % first to last (24 to 25 % on the old link). Under the one rule: biggest
+  gap 10-28 % to 5-9 %, street 47 s to 23 s first to last. [old 414, 417]
+- EARLY RIVALS' BUILDS: .55, .6, .7 and 1 of the way at rep 0, 250, 700 and 900. [old 340]
+- ICE PATCHES, seconds lost before and after at 10 m on a straight 0.81 to 0.08 s, braking 0.93 to
+  0.03, corner 1.82 to 0.84, a 60 m corner 4.52 to 2.77. A patch counts nothing up to 15 m, half at
+  60 to 250 m, fully from 600 m. [old 735]
+- STEERING WOBBLE: off-road 141 and 148 became 442 in the test fields; the plan's corner radius
+  itself is right. [old 729]
+- F1 AND SINGLE-SEATERS after the pedal fix: locked braking 20 to 1 %, incidents 135 to 98, off-road
+  637 to 446 car-seconds, contact 243 to 442 s. [old 682]
+- WIDE LINE, 48 races: incidents 74 to 61, laps 0.6 to 0.7 % quicker, off-road 264 to 334; wet grid
+  70 to 118. [old 672]
+- GATE DRIVERS on the Dakar stages: finishers 0-1 to 4-5 on stage 1, 0 to 3 on stage 4, 6-7 to 8-10
+  on stage 6; sight 35 to 75 m, reaction 0.6 to 0.25 s by skill; still about 2 to 3 times the old
+  time. The laid marks on stage 6's salt spread about a third of the live ones. [old 673, 693]
+- TIGHT CORNERS PLAN (November): laps 1.0 % quicker, incidents 486 to 497, hits 82 to 55, spins 102
+  to 86, put-backs 40 to 64, off-road +9 %. Dropped as worse: 0.95 of the cornering grip (641
+  incidents), 0.85 of the braking grip (961), downforce in the plan (F1 at Thruston 0 to 61
+  put-backs). Pedals both pressed about 10 % of the time, about 70 flips a minute. [old 1283-1289]
+- RANK STUDY laps: Thruston REALISH 74.4, 70.9, 68.0, 65.1, 62.5, 61.5; REAL 71.0, 67.2, 63.9, 62.2,
+  60.8, 60.4 (rookie to expert). Brands Indy REALISH 45.9, 43.7, 42.2, 40.9, 40.0, 39.6. [old 282]
+
+### Story and money
+
+- LADDER OF REP (opening points moved): 20 to 100, 100 to 350, 150 to 500, 300 to 600, 400 to 700,
+  500 to 750, 600 to 800, 800 to 900; the end game 1,000. [old 576]
+- ONE PRIZE CLIMB at rep 534: events 2,275 to 5,300, runs 430 to 2,990. At 900: street 34,800 to
+  20,640, events 54,700 to 33,700. At 1,100: events 137,500 to 66,700. Street curve 720 + 86,780 x
+  (rep / 1,350)^3.5, with +4 % at each rank mark; runs pay half a street win a minute. [old 336,
+  360, 364]
+- CHALLENGES open at 5, 150, 400, 700, 900 and 1,100 rep; prizes 1,260, 1,480, 2,150, 7,900, 24,900
+  and 62,500. Proposed: +30 rep, free entry, -3 rep for a loss, a rematch each game day at half pay.
+  From about 400 rep some street wins paid more. [old 385, 395, 396]
+- HIGHWAY GRADES: A in 80 % of the target +100 % pay, B in 90 % +50 %, C under it +25 %, D nothing.
+  [old 551]
+- CAR POWER up the ladder: 58 kW a tonne at rep 5, 130 at 350, 155 at 600, 234 at 750. SUSPENSION
+  from 3 to 10 is about +25 % grip. [old 398, 402]
+- EARLY EVENTS, measured: at rep 5 to 99 a hatch up to 1.2 L fits 3 events, 1.3-1.4 L 2, 1.5-1.6 L
+  1, small sports 1, every other class none, though such cars are sold from £600 to £1,800.
+  [old 539]
+- HARDER START, measured at rep 20 in a stock car: club circuit top 3 in 24 of 54, prize £617 to
+  £661; grass 17 wins of 54, top 3 in 50; a rally stage 143 s for front runners, 152.5 for a decent
+  player in a stock car, 141.4 upgraded. [old 639]
+- FINES AND REP: fines grow by career point 100. PAINT above a £4,000 car rises more steeply (power
+  1.4). [old 563, 569]
+- SPONSOR INCOME of a middling player who takes every offer: 6 % of income at 400 to 700 rep, 18 %
+  at 700 to 1,000, 31 % at 1,000 to 1,350; a player who sticks to a few, 0 to 2 %. [old 285]
+
+### Tyres and weather
+
+- TYRE GRIP on a dry road: 1.00 at £30, 1.02 at £140, 1.05 at £320, 1.08 at £420, 1.10 at £540, 1.13
+  at £640, 1.20 at £980, semi-slick 1.24 at £950; race Hard, Medium, Soft 1.26, 1.27, 1.28.
+  [old 549]
+- LAPS FROM A SET, before to after: £30 22 to 12, £140 14 to 13, £320 17 to 16, £420 21 to 19, £540
+  21 to 21, £640 22 to 24, £980 25 to 29. [old 540]
+- WHEELSPIN CHECK, slip and warming: Pugoat 106 17.6 m (+4.9 C), Coarsa 20.3 (+5.7), Ibiza 28.0
+  (+7.3), Saxo VTR 30.6 (+8.4), Astra 36.1 (+8.8), Qashqai 41.9 (+11.5), Golf 67.7 (+17.3).
+  [old 1226-1231]
+- STARTING HEAT: every car starts at the air's temperature; race tyres work best from about 75 to 90
+  C; pit stop tyres come at 50 C. [old 515]
+- WEATHER: dry to wet or back in a 4-minute race: winter 23 %, spring 15, summer 9, autumn 17.
+  Before: the same weather lasted 22 minutes and 18 % of races changed. FORECAST: right 93 % for the
+  next round, 66 % for the last. [old 645, 646]
+
+### Tracks, homes and highway
+
+- SNOW ON HILLS: Spikes Peak is 27.6 % at its steepest in the game (15.1 % real data), winter lays
+  snow on 2 to 11 % of its road; Acropolis 20.9 %, never snow. Turini had failed at 73 % on about 94
+  % snow. If ever needed: the Turini dial at about 0.55 for Spikes Peak. [old 730]
+- TURINI as built: grade 0.35, length 6,041 m, tightest radius 4.8 m. On the ramp at 710 to 880 m in
+  winter the 4x4 on stock tyres is on the edge; at 0.3 it makes it; studded tyres and the Quattro
+  make it. [old 716]
+- STONES A KM, before to after: Fafe 137 to 300, the Dakar stages 129-145 to 274-280, Estonia 140 to
+  295. LIQUIDS soak in within 8 to 36 s. [old 717]
+- ESTONIA: 5.3 and 2.65 km, 6.5 m wide, five jumps of 1.2 to 3.4 m; 1.3 times the frame cost of
+  Corsica. [old 719]
+- HILL CLIMB LENGTHS: Gurston Frown 968 m, Hairwood Hill 1,432 m, Lotion Park 1,346 m, Les Danglers
+  2.6 of the real 5.2 km. Planned openings: small at 0 rep, bigger at 100, long at about 500, not
+  wired. [old 721]
+- ALBERT SPARK: 2,636 m for the real 5,278 m; 1,073 trees, 6 stands, 8 gravel traps; a good lap
+  125.3 s. [old 679]
+- TERRACE front gardens are 6.5 m deeper with both rows of cars off the street. PASSING CARS come
+  every 20 to 30 s today at every home. [old 58, 207]
+- CASTLE frame cost for tracks A, B and C 3.53, 3.60 and 3.49 ms against the mansion's 3.34. Gravel
+  A, B, C 2,308, 1,458 and 2,555 m2. [old 217, 355]
+- ARDS CONES allowed: 15, 12, 10, 5, 0 by difficulty. ADVANCED LICENCE: 15 rep for all four, unlocks
+  nothing; its chosen numbers sit in one table (missions/advanced.ts NUM). [old 601, 603]
+- EXAMINER'S SIGNAL RULES: no signal is a minor; the wrong side only advice; five minors fail only
+  with one that is not about signals; a signal counts from 60 m out. At a roundabout exit he wants
+  LEFT. The indicator cancels after a 30 degree turn, or 8 s. [old 678, 680]
+- ELISS: 1.4 to 2.4 s a lap quicker than its new class. [old 575]
+- PARKED CARS weigh and crumple like normal cars, within about 1 % of a handbraked one; they join in
+  within 40 m. [old 724]
+- LORRY SHARES set at 5, 3 and 1 %; the room rule of 45 or 50 m keeps them rarer. [old 695]
+- SLOW FRAMES of November: one slow frame over 50 ms in about 1,650; 473 of 118,674 slow; Spa draws
+  8,000 trees and 3,329 cones each frame when zoomed out. [old 828-836]
+
+### Files and tools
+
+- ENGINE.TS stood at 798 of 800 lines: split it before the next change there. [old 495]
+- LAP RECORDER keeps about 1.5 M characters of laps on the device; 60 readings a second; read with
+  tools/laprecread.mjs. [old 101]
+- UPGRADE REPORT he parked: never looked at was ENGINE and BODY taken to their bar together.
+  [old 420]
+- MULTIPLAYER checks: every car goes through one drawing cull; tools/worldhash.mjs proves the same
+  world. [old 1218-1220]
