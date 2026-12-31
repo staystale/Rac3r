@@ -46,6 +46,7 @@ import { addClearMore } from './clearmore.ts';
 import { addFieldBox } from './onecard.ts';
 import { showSeriesUpgrade } from './cardupgrade.ts';
 import { changeCarOf } from './pickcar.ts';
+import { carShown, settling } from './carflick.ts';
 import type { ChangeCar } from './pickcar.ts';
 import type { GridInfo } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
@@ -301,9 +302,9 @@ function cardCar(menu: Menu, card: { event: StoryEvent; again: () => void }, rec
 { car: OwnedCar | undefined; isLocked: boolean; change?: ChangeCar } {
   const save = storyStore().save!, locked = FIX.onecard ? lockedCarOf(save, record) : undefined;
   if (locked || !FIX.onecard) return { car: locked ?? carToDrive(), isLocked: !!locked };
-  const car = carToDrive();
+  const key = 'e' + card.event.id, car = carShown(save, key, carToDrive());
   return { car, isLocked: false, change: changeCarOf(menu, save, car, {
-    reasonOf: (each) => listReason(card.event, each), again: card.again }) };
+    reasonOf: (each) => listReason(card.event, each), again: card.again, key }) };
 }
 
 /**
@@ -539,6 +540,8 @@ interface GoInfo {
   isNewSeason: boolean; isMore: boolean;
   /** ?onecard: the season is under way in this car: no other car is offered */
   isLocked?: boolean;
+  /** the car box's stepping (?carflick) */
+  change?: ChangeCar;
 }
 
 /**
@@ -580,7 +583,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const isNewSeason = !!old && old.season < record.season;
   const { car, isLocked, change } = cardCar(menu, { event,
     again: () => showSeriesCard(menu, event, back, isMore) }, record);
-  const info = { save, event, car, record, isNewSeason, isMore, isLocked };
+  const info = { save, event, car, record, isNewSeason, isMore, isLocked, change };
   const shown = isMore && isNewSeason ? old! : record;
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
@@ -624,7 +627,10 @@ function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () =
   }, blocked: '' } : base;
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
-  addClearButtons(menu, panel, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+  // (?carflick: the car shown becomes the car at home when you start with it or leave on it)
+  const ways = settling(info.change?.flick, start, back);
+  addClearButtons(menu, panel, ways.start, { back: ways.back,
+    moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyres(menu, row, { save, car: car!, again }) : undefined });
 }

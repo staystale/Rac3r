@@ -12,7 +12,7 @@ const OUT = process.env.OUT || 'n59out';
 mkdirSync(OUT, { recursive: true });
 const SW = [...readFileSync(new URL('./_n31link.txt', import.meta.url), 'utf8').trim().split(',')
   .map((each) => each.split('=')[0]), 'onecard', 'clearcards', 'clearlimits', 'allblend',
-  'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin', 'challenges']
+  'statlimits', 'ownlimits', 'classfit', 'raceadvice', 'awaypause', 'flyjoin', 'challenges', ...(process.env.CARS && !process.env.NOFLICK ? ['carflick'] : [])]
   .filter((name, index, list) => list.indexOf(name) === index
     && !(process.env.NOADVICE && name === 'raceadvice'));
 for (const name of SW) process.env[name.toUpperCase()] = '1';
@@ -48,6 +48,16 @@ for (let hour = START_H; hour < START_H + 24 * 120 && !(rainHour && dryHour && s
 console.log('snow hour', snowHour, forecastAt(snowHour));
 console.log('rain hour', rainHour, forecastAt(rainHour), 'dry hour', dryHour, forecastAt(dryHour));
 const stock = stockLevels(CAR);
+// ?carflick pictures: CARS=12 owns that many (the first is CAR), NOFIT=1 puts a car that does not fit
+// the event at home (CARS needs ?carflick on the link)
+const { ROSTER: ALL_CARS } = await import('../../src/cars.ts');
+const COUNT = Number(process.env.CARS || 1);
+const stray = ALL_CARS.filter((row) => row.id !== CAR && stockLevels(row.id));
+const misfit = stray.find((row) => !E.fitsEvent(event, row.id, stockLevels(row.id)))?.id;
+const fitting = stray.filter((row) => E.fitsEvent(event, row.id, stockLevels(row.id)))
+  .map((row) => row.id);
+const others = [...(misfit ? [misfit] : []), ...fitting, ...stray.map((row) => row.id)]
+  .filter((id, at, list) => list.indexOf(id) === at).slice(0, Math.max(0, COUNT - 1));
 // maxed: every part taken up as far as the event allows
 let maxed = { ...stock };
 for (let pass = 0; pass < 12; pass++) {
@@ -94,7 +104,9 @@ async function freshPage(spec, width, height) {
   if (page) await page.context().close();
   const save = { v: 1, diff: 'game', money: 20000, rep: 259, licences: ['driving', 'ards'],
     owned: [{ id: 'c1', carId: CAR, condition: 'good', levels: spec.levels,
-      set: { tyre: spec.tyre, wear: [0, 0, 0, 0] } }], done: ['tc5', 'hw-first'], tried: true,
+      set: { tyre: spec.tyre, wear: [0, 0, 0, 0] } }, ...others.map((id, at) => ({ id: 'c' + (at + 2),
+      carId: id, condition: 'good', levels: stockLevels(id) }))],
+    ...(process.env.NOFIT && misfit ? { pick: misfit } : {}), done: ['tc5', 'hw-first'], tried: true,
     started: true, market: { seed: 4242, bought: [], saved: [] },
     ...(CARD === 'between' ? { events: { [event.id]: { season: 1, paid: true, dealt: 30,
       places: [2], pts: [12], best: [], bonus: false, rv: [8, 9, 10], top: 0, last: 0,
@@ -187,6 +199,53 @@ const measure = () => page.evaluate(() => {
     start: view(/START/), tyres: view(/TYRES/), upgrades: view(/UPGRADES/), back: view(/BACK/),
     more: view(/MORE INFO/), rows };
 });
+/** Presses the card's right arrow 10 times at CPU x4 and says how long each took (ms). */
+async function timePresses() {
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const times = [];
+  for (let press = 0; press < 10; press++) {
+    // (the longest task in the 700 ms after the tap, the press blink's wait not counted: the long
+    // task list only holds tasks over 50 ms, so no entry says the redraw took under 50 ms)
+    times.push(await page.evaluate(() => new Promise((resolve) => {
+      const longest = { ms: 0 };
+      const watcher = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) longest.ms = Math.max(longest.ms, entry.duration);
+      });
+      watcher.observe({ type: 'longtask', buffered: false });
+      [...document.querySelectorAll('#menu button')].find((each) => each.innerText.trim()
+        === '\u25b6').click();
+      setTimeout(() => {
+        watcher.disconnect();
+        resolve(longest.ms ? Math.round(longest.ms) : '<50');
+      }, 700);
+    })));
+  }
+  if (process.env.PROFILE) {
+    // (where the time goes: the top functions by self time over five presses)
+    await client.send('Profiler.enable');
+    await client.send('Profiler.start');
+    for (let press = 0; press < 5; press++) {
+      await page.evaluate(() => [...document.querySelectorAll('#menu button')].find((each) =>
+        each.innerText.trim() === '\u25b6').click());
+      await page.waitForTimeout(700);
+    }
+    const { profile } = await client.send('Profiler.stop');
+    const self = new Map();
+    const step = profile.timeDeltas;
+    profile.samples.forEach((id, at) => self.set(id, (self.get(id) || 0) + (step[at] || 0)));
+    const byName = new Map();
+    for (const node of profile.nodes) {
+      const call = node.callFrame, name = (call.functionName || '(anon)') + ' ' + call.url
+        .split('/').pop() + ':' + call.lineNumber;
+      byName.set(name, (byName.get(name) || 0) + (self.get(node.id) || 0));
+    }
+    console.log('PROFILE ms/5 presses', [...byName].sort((one, two) => two[1] - one[1]).slice(0, 14)
+      .map(([name, us]) => Math.round(us / 1000) + ' ' + name).join(' | '));
+  }
+  console.log('PRESS ms at CPU x4', times.join(' '));
+  await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+}
 const out = {}, TAG = process.env.NOADVICE ? 'off-' : '';
 for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')) {
   for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 390]]) {
@@ -194,7 +253,10 @@ for (const name of (process.env.ONLY || Object.keys(CASES).join(',')).split(',')
     await openCard();
     out[name + '-' + label] = await measure();
     console.log(TAG + name, label, JSON.stringify(out[name + '-' + label]));
-    await page.screenshot({ path: OUT + '/n59-' + TAG + CARD + '-' + name + '-' + label + '.png' });
+    const suffix = COUNT > 1 ? '-c' + COUNT + (process.env.NOFIT ? 'no' : 'fit') : '';
+    await page.screenshot({ path: OUT + '/n59-' + TAG + CARD + suffix + '-' + name + '-' + label
+      + '.png' });
+    if (COUNT > 1 && width === 440 && process.env.TIMING) await timePresses();
   }
 }
 writeFileSync(OUT + '/n59-measure.json', JSON.stringify(out, null, 1));

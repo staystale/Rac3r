@@ -10,6 +10,7 @@ import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferLis
   watchOffer } from './storyhwrun.ts';
 import { showOneCard } from './onecard.ts';
 import { changeCarOf } from './pickcar.ts';
+import { carShown } from './carflick.ts';
 import { addRivalBars } from './limitbars.ts';
 import { addCashFact } from './clearcards.ts';
 import { classLabel } from '../carclass.ts';
@@ -335,7 +336,8 @@ function addStreetMore(box: HTMLElement, version: StreetVersion, car: OwnedCar):
  */
 function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
   isMore: boolean): void {
-  const save = storyStore().save!, car = carToDrive()!, paid = stateOf(save).paid.includes(
+  const save = storyStore().save!, key = 's' + version.key;
+  const car = carShown(save, key, carToDrive())!, paid = stateOf(save).paid.includes(
     version.key);
   const forecast = runForecast(version, 'street'), why = specReason(version, car.carId,
     car.levels) || carReasonOf(car);
@@ -355,7 +357,7 @@ function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
     start: { text: 'START RACE ▶', run: () => startRace(menu, version, car),
       blocked: why || short, isQuiet: !!why },
     change: changeCarOf(menu, save, car, { again: () => showOneStreet(menu, version, back, isMore),
-      reasonOf: (each) => specReason(version, each.carId, each.levels) || carReasonOf(each) }),
+      key, reasonOf: (each) => specReason(version, each.carId, each.levels) || carReasonOf(each) }),
     back, again: (more) => showOneStreet(menu, version, back, more),
     more: (box) => addStreetMore(box, version, car) }, isMore);
   watchOffer(panel, version, offers, (next) => showOneStreet(menu, next, back, isMore),

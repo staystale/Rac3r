@@ -23,6 +23,7 @@ import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { showOneCard } from './onecard.ts';
 import { changeCarOf } from './pickcar.ts';
+import { carShown } from './carflick.ts';
 import { addRivalBars } from './limitbars.ts';
 import type { OneRow } from './onecard.ts';
 import { oneForecast } from './forecastrows.ts';
@@ -379,7 +380,8 @@ function addRunMore(box: HTMLElement, version: HighwayVersion, car: OwnedCar): v
  * @param isMore MORE INFO is open
  */
 function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMore = false): void {
-  const save = storyStore().save, car = carToDrive();
+  const save = storyStore().save, key = 'r' + version.key;
+  const car = carShown(save, key, carToDrive());
   if (!save || !car) {
     showRunPanel(menu, version, back);
     return;
@@ -392,7 +394,7 @@ function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMor
     start: { text: 'START RUN ▶', run: () => startRun(menu, version, car), blocked: reason,
       isQuiet: !!reason },
     change: changeCarOf(menu, save, car, { again: () => showOneRun(menu, version, back, isMore),
-      reasonOf: (each) => (FIX.storycosts && isLocked(each) ? carReasonOf(each) : '') }),
+      key, reasonOf: (each) => (FIX.storycosts && isLocked(each) ? carReasonOf(each) : '') }),
     back, again: (more) => showOneRun(menu, version, back, more),
     more: (box) => addRunMore(box, version, car) }, isMore);
   watchOffer(panel, version, offers, (next) => showOneRun(menu, next, back, isMore),

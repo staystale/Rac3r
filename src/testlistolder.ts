@@ -692,4 +692,10 @@ export const OLDER_TESTS: TestEntry[] = [
     where: 'Story link + &homebuy=1&homepass=1&homestreets=1: VIEW the terrace and the semi',
     try: 'Terrace: cars on grass, street clear. Semi: visitors in, one lap, out. All: new car.',
     wrong: 'A car on the road, a lap twice, the same model back soon, a change in view.' },
+  { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
+    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in changing '
+    + 'weather',
+    try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
+    wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
+      + 'steering any differently.' },
 ];
