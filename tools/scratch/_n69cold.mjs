@@ -57,7 +57,12 @@ async function opening(isOn) {
     .catch(() => undefined);
   await page.waitForTimeout(6000);
   for (const step of ['STORY', 'PASTE A SAVE CODE', 'CODE', 'LOAD']) {
-    if (step === 'CODE') await page.locator('textarea:visible').first().fill(code);
+    if (step === 'CODE') {
+      await page.locator('textarea:visible').first().fill(code, { timeout: 8000 }).catch(async (error) => {
+        console.log('NO TEXTAREA; screen:', await page.evaluate(() => (document.querySelector('#menu')?.innerText ?? 'none').replace(/\s+/g, ' ').slice(0, 200)), '| tried', step);
+        throw error;
+      });
+    }
     else await tap(step);
     await page.waitForTimeout(2500);
   }
