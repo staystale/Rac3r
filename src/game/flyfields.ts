@@ -602,11 +602,12 @@ function pump(one: Trip): void {
     return;
   }
   const began = performance.now();
-  // (over the level come to the ground is painted already: thin slices do)
+  // (over the level come to thin slices do while the ground ahead is painted already)
+  const isEased = one.phase === 'over' && isGroundAhead(one, one.metres);
   // (nor is a frame slow by our own longer slice while the climb waits for its ground)
   const thin = FIX.flyworld && one.phase === 'ready' ? READY_SLICE_MS : LIVE_SLICE_MS;
   const slowMs = SLOW_FRAME_MS + thin - LIVE_SLICE_MS;
-  const isSlow = FIX.flyworld && one.phase !== 'over' && one.frameMs > slowMs;
+  const isSlow = FIX.flyworld && !isEased && one.frameMs > slowMs;
   const live = isSlow ? SLOW_SLICE_MS : thin;
   const until = began + (isLive(one) || one.lead ? live : COVER_SLICE_MS);
   let isMore = work(one);
