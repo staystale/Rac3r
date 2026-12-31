@@ -18,17 +18,17 @@
 ### The two links
 
 - NORMAL LINK: serves the build with the garages, the castle parking, the mansion ring, the quicker
-  EVENTS list, the doubled-car fix, the advice before a race and the new home streets. To go back
-  one step: 4dd2882ce; before that 803739df2, then d10fdb8ef. (now 2399b673d; ?homegarage
-  ?raceadvice ?homestreets) [old 45]
+  EVENTS list, the doubled-car fix, the advice before a race, the new home streets and, since 31
+  December 02:15, his real cars on the castle track and the results that wait if the game is closed
+  on them. (1ed5ca508; ?homegarage ?raceadvice ?homestreets ?resultskept) To go back one step:
+  2399b673d without ?resultskept; before that 4dd2882ce, then 803739df2. [old 45]
 - AI LINK: its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
 - PUBLIC CODE (GitHub, main): 027045019 (31 December, 01:05): it also has his real cars standing on
   the castle track, and the AI test tools.
-- NEXT for the normal link: his cars on the castle track (ready), the results that wait for you
-  (being finished), and the new flight home once it beats today's. (n63, n67, n61)
+- NEXT for the normal link: the new flight home, once it beats today's. (n61)
 
 ### What is running, and the night plan
 
