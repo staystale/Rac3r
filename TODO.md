@@ -17,11 +17,11 @@
 
 ### The two links
 
-- NORMAL LINK: serves the build with the garages, the castle parking, the mansion ring, the quicker
-  EVENTS list, the doubled-car fix, the advice before a race, the new home streets and, since 31
-  December 02:15, his real cars on the castle track and the results that wait if the game is closed
-  on them. (1ed5ca508; ?homegarage ?raceadvice ?homestreets ?resultskept) To go back one step:
-  2399b673d without ?resultskept; before that 4dd2882ce, then 803739df2. [old 45]
+- NORMAL LINK: serves 82abb5fe4 since 31 December 09:47: everything of the night (garages, castle,
+  mansion ring, home streets, advice before a race, results kept) and new: the car arrows on the race
+  card, car pictures in SELL, the results TOTAL with money out in red, wheelspin heating the tyres a
+  quarter less, EVENTS quicker the first time. (?carflick ?sellpics ?spinease) To go back one step:
+  1ed5ca508 without those three; before that 2399b673d without ?resultskept. [old 45]
 - AI LINK: its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
