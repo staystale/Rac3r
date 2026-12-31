@@ -13,6 +13,7 @@ import { type Mods, type Curve, type RosterRow } from './cars.ts';
 import { raceRows, rosterRowOf } from './rosterrow.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
+import { keptLevels } from './levelskept.ts';
 import { RACE_VERSIONS, raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
 import { FIX } from './core/fixes.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
@@ -415,34 +416,15 @@ export const engineKindOf = (carId: string): string | null => ENGINE_SPECS[carId
  */
 export const engineLitresOf = (carId: string): number => ENGINE_SPECS[carId]?.[0] ?? 0;
 
-// the levels found, by ref (the limits ask for the same cars again and again)
-const STOCK_KEPT = new Map<string, CarLevels | null>();
-const RALLY_KEPT = new Map<string, CarLevels | null>();
-
 /**
  * A car's stock levels, or null for a fixed-spec car.
  * @param carId the roster id (an AI's "id#n" too)
  * @returns the levels
  */
 export function stockLevels(carId: string): CarLevels | null {
-  let kept = STOCK_KEPT.get(carId);
-  if (kept === undefined) {
-    // (a road version's own row; its rally build's is rallyLevels)
-    const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
-    kept = row ? levelsOfRow(row) : null;
-    STOCK_KEPT.set(carId, kept);
-  }
-  // (a copy: the caller may change what it is given)
-  return kept && { ...kept };
-}
-
-/**
- * A row of levels as levels.
- * @param row the levels in STAT_NAMES order
- * @returns the levels
- */
-function levelsOfRow(row: readonly number[]): CarLevels {
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+  // (a road version's own row; its rally build's is rallyLevels; found once, a copy given)
+  const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
+  return keptLevels('stock', carId, row);
 }
 
 /**
@@ -452,13 +434,7 @@ function levelsOfRow(row: readonly number[]): CarLevels {
  * @returns the levels, or null
  */
 export function rallyLevels(ref: string): CarLevels | null {
-  let kept = RALLY_KEPT.get(ref);
-  if (kept === undefined) {
-    const version = raceVersionOf(ref);
-    kept = version ? levelsOfRow(version.levels) : null;
-    RALLY_KEPT.set(ref, kept);
-  }
-  return kept && { ...kept };
+  return keptLevels('rally', ref, raceVersionOf(ref)?.levels);
 }
 
 // the race rows found so far, by build key
@@ -719,23 +695,19 @@ function climbOf(carId: string, stock: number): EngineClimb {
   return { anchor: onTheWay ? build : null, peak: own, swap: null };
 }
 
-// the climbs found, by car and stock level (every build of a car is asked its climb)
+// the climbs found, by car and stock level
 const CLIMBS = new Map<string, EngineClimb>();
 
 /**
- * A car's ENGINE climb (see climbOf above): found once.
+ * A car's ENGINE climb, found once (see climbOf).
  * @param carId the roster id, or a build key
  * @param stock its stock ENGINE level
  * @returns the climb
  */
 export function engineClimb(carId: string, stock: number): EngineClimb {
   const key = carId + '/' + stock;
-  let climb = CLIMBS.get(key);
-  if (!climb) {
-    climb = climbOf(carId, stock);
-    CLIMBS.set(key, climb);
-  }
-  return climb;
+  if (!CLIMBS.has(key)) CLIMBS.set(key, climbOf(carId, stock));
+  return CLIMBS.get(key)!;
 }
 
 /**
