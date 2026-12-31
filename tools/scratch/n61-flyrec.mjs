@@ -201,6 +201,7 @@ async function record(page, tag, pattern, idle) {
   await page.evaluate(() => {
     window.__rows.length = window.__long.length = window.__pieces.length = 0;
     window.__on = true;
+    performance.mark(`flight ${performance.now()}`);
   });
   // (how busy the machine is: ms of a fixed piece of work, the best of three)
   const load = await page.evaluate(() => Math.min(...[0, 0, 0].map(() => {
@@ -336,7 +337,7 @@ async function flights(level, run) {
   await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().waitFor({ timeout: 90000 });
   const home = await dwell(page);
   if (TRACE) await browser.startTracing(page, { path: `${OUT}/${tag}.trace.json`,
-    categories: ['devtools.timeline', 'v8.execute', 'disabled-by-default-v8.cpu_profiler'] });
+    categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.user_timing', 'v8.execute', 'disabled-by-default-v8.cpu_profiler'] });
   await record(page, tag + '-out', /MAIN MENU/, home);
   await record(page, tag + '-in', /^STORY$/, await dwell(page));
   if (TRACE) await browser.stopTracing();
