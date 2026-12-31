@@ -419,7 +419,9 @@ function readCanvases() {
       if (isOpaque ? data[at] + data[at + 1] + data[at + 2] > 0 : data[at + 3] > 0) shown++;
       sum = (sum * 31 + (data[at] >> 3) + (data[at + 1] >> 3) * 7 + (data[at + 2] >> 3) * 49) | 0;
     }
-    return { shown, sum };
+    const owner = canvas.parentElement;
+    return { shown, sum, what: `${canvas.width}x${canvas.height} in ${owner?.className || owner?.id
+      || owner?.tagName} ${canvas.className}`.trim() };
   });
 }
 
@@ -452,6 +454,10 @@ async function menusPart() {
           requestAnimationFrame(done))));
         const now = await page.evaluate(readCanvases);
         blank = before.filter((one, at) => one.shown && !now[at]?.shown).length;
+      }
+      if (blank) {
+        console.log('     blank: ' + before.filter((one, at) => one.shown && !after[at]?.shown)
+          .map((one) => one.what).join(' ; '));
       }
       if (atOnce) {
         console.log(`     ${name} ${what}: ${atOnce} blank at the return, drawn again after ${frames
