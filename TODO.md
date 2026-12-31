@@ -74,6 +74,11 @@
 - CAR CLASSES: the game is right. Six cars were moved to the class their pace fits (n46) and Notion
   was not told; Notion corrected on 31 December, with the power of three cars.
 
+- RESULTS SCREEN: "Anything negative deducted from your pay should be red", and a TOTAL of the event
+  (blue when money was made, red when lost) in place of MONEY AFTER, which was "almost irrelevant".
+  Done: PAID is now the whole prize, loan, mortgage, repairs and fines are red with a minus, and
+  the lines add up to the TOTAL. (tools/scratch/_restotal.mjs)
+
 ### Still open from the night
 
 - 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
