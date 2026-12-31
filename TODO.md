@@ -89,12 +89,16 @@
 
 ### Still open from the night
 
-- 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
-  shorter (by 1 to 3 s), and the worst freeze is 0.07 s against 0.10 to 0.30 s today. Two things are
-  still worse: flying home from the desert waits 1.3 to 1.6 s after the tap against 0.6 to 0.95 s
-  (cause found, a small fix is being built), and leaving home for the desert or snow has about twice
-  as many small missed frames, about 100 a flight (being looked into). The highway menu race (about
-  1 in 5) keeps the old flight. (?flyworld, worker/n61-flyworld 20383359d, not merged)
+- 6. THE NEW FLIGHT HOME, on the link or not? He was asked on 31 December, 10:00, after "it still jerks,
+  and I still see fields fade and change colour" (that is the old flight, the only one on the link).
+  Built, checked and merged, switched off. At normal PC speed: every flight 1 to 3 s shorter, long
+  freezes (over 50 ms) from 4 to 9 a flight down to 0 to 3, the desert's wait after the tap now 0.6 s
+  against 0.75 s. Still a little worse: leaving home for the desert has 76 small missed frames
+  against 59, for the snow 73 against 65. On a PC slowed to a quarter, leaving home is worse than
+  today (more small missed frames, up to 5 s longer) though its worst freeze is shorter. So his
+  phone decides; ?report=1 posts each flight phase by phase (tools/phonereport.mjs). The highway
+  menu race (1 in 5) keeps the old flight with its fade. (?flyworld, n61, c6a46752c)
+
 ## C. Waiting for the owner
 
 ### Questions, newest first
