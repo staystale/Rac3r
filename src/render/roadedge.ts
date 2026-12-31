@@ -29,6 +29,23 @@ function isRoadAt(x: number, y: number): boolean {
   return ROAD_IDS.has(groundSurfaceAt(x, y).id);
 }
 
+const isRoadGround = (x: number, y: number): boolean => ROAD_IDS.has(groundSurfaceAt(x, y).id);
+
+/**
+ * How to ask for the road in a square of land: where the track's ribbon is too far off to reach it,
+ * only the ground is asked (the same answers, sooner).
+ * @param x the square's middle x, m
+ * @param y its middle y, m
+ * @param sideM its side, m
+ * @returns the question, for edgeOf
+ */
+export function roadNear(x: number, y: number, sideM: number): (x: number, y: number) => boolean {
+  const track = LEVEL.subtrack, reach = sideM * Math.SQRT1_2 + SNOW_EDGE_WIDTH_M;
+  const isFar = !track
+    || querySubtrackInto(track, x, y, RIBBON_HIT).dist > track.width / 2 + reach + 1;
+  return isFar ? isRoadGround : isRoadAt;
+}
+
 /**
  * Whether a square lies in the road's edge band: on road ground with non-road ground within
  * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is

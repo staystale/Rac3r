@@ -686,7 +686,9 @@ function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1) || warmSheets(one)) return true;
   if (one.phase === 'over') {
-    return paintDense(one, 'landing') || warmHome(one) || (FIX.flyworld && makeLandAhead(one));
+    // (one short piece a frame of what the fields' time did not suffice for)
+    return paintDense(one, 'landing') || warmHome(one)
+      || (FIX.flyworld && makeLandAhead(one) && false);
   }
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
   // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)

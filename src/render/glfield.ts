@@ -18,6 +18,7 @@ import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
 import { isPartlyWiped } from "../world/liquids.ts";
 import { pieceCode, waterPieceCode } from "./liquidmask.ts";
+import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { groundDirtyAreas } from "../world/puddles.ts";
 import {
@@ -36,7 +37,7 @@ import {
 import { createChunkStore } from './chunkstore.ts';
 import { farFieldBlock } from './farfield.ts';
 import { blockOf, FAR_BLOCK, isWornIn } from './farland.ts';
-import { edgeOf } from './roadedge.ts';
+import { edgeOf, roadNear } from './roadedge.ts';
 import { buildProgram, gridTexture, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
@@ -491,13 +492,15 @@ function makeSquares(grid: FieldGrid, chunkX: number, chunkY: number) {
   const levelCovers = levelCoversNear({
     x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
   }, grid.everywhere);
+  const isRoad = FIX.flyworld ? roadNear(minX + CHUNK_M / 2, minY + CHUNK_M / 2, CHUNK_M)
+    : undefined;
   for (let row = 0; row < CHUNK_SQ; row++) {
     for (let col = 0; col < CHUNK_SQ; col++) {
       const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
       const index = row * CHUNK_SQ + col;
       grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
       grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
-      grid.catchPixels[index * 3 + 2] = edgeOf(x, y);
+      grid.catchPixels[index * 3 + 2] = edgeOf(x, y, isRoad);
       const code = levelCovers ? squareCode(x, y) : 0;
       grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
     }
