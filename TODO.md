@@ -77,11 +77,18 @@
   and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
   Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
 
-- 6. THE NEW FLIGHT HOME: smoother and mostly quicker on farm and snow, both ways, and leaving home
-  for the desert. But flying home FROM the desert there is about 1.6 s between the tap and take-off,
-  against 0.7 to 0.9 s today (the whole flight takes about the same, 14 s). Put it on the link as it
-  is, or keep it off until that wait is shorter? The highway menu race (about 1 in 5) keeps the old
-  flight. (?flyworld, worker/n61-flyworld 63122e011, not merged)
+- 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
+  shorter (by 1 to 3 s), and the worst freeze is 0.07 s against 0.10 to 0.30 s today. Two things are
+  still worse: flying home from the desert waits 1.3 to 1.6 s after the tap against 0.6 to 0.95 s
+  (cause found, a small fix is being built), and leaving home for the desert or snow has about twice
+  as many small missed frames, about 100 a flight (being looked into). The highway menu race (about
+  1 in 5) keeps the old flight. (?flyworld, worker/n61-flyworld 20383359d, not merged)
+- 7. TYRES IN LONG BURNOUTS AND DRIFTS: since 2 November, when wheelspin began to heat the tyres (his
+  wish, passed), they pop sooner than the October limits of our check. Held flat out: the rear-wheel
+  hatch's burnout pops the tyre after 22 s (check: 40 to 75 s). In one long drift the hatch pops
+  after 30 s, the muscle car 39 s, the Naffcar 21 s, the F1 16 s (check: not within 80 to 90 s).
+  Is that right in the game (then the check gets the new figures), or too soon (then the heating is
+  eased)?
 
 ## C. Waiting for the owner
 
@@ -1368,7 +1375,10 @@ Highway, damage and small fixes:
 ### Tyres and weather
 
 - FIVE FAILING TYRE CHECKS: burnout and drift times of the rear-wheel hatch, the muscle car, the F1
-  and the Naffcar; the tyres heat faster than the check allows. On the night plan, part C. [old 87,
+  and the Naffcar; the tyres heat faster than the check allows. Looked into on 31 December: they
+  fail since 2 November (b6db35670), when a spinning wheel began to heat its tyre as a locked one
+  does, which he asked for and passed; the check's limits are from October. Waiting for him:
+  question 7 in section B. (n70; tools/scratch/_n70heat.mjs) [old 87,
   33, 971-973]
 - WHEELSPIN BANDS of the tyre check: never widen them again; report a car that fails with its
   numbers. Under +1.5 C no spin; under +8 C a little; over it a real spin. The line lies between the
@@ -1392,6 +1402,14 @@ Highway, damage and small fixes:
   B after its approaches were made straight, a lap with a touched post that must not count. The
   gravel's night, rain and snow looks were not looked at either. [old 10, 269]
 - GAP FRAMES at Knobhill and Sillystone, and the castle opening's first seconds: small known faults.
+  Looked into on 31 December from the phone reports: 0.07 % and 0.04 % of the driving frames, one or
+  two missed screen refreshes each. Picture uploads and sound are ruled out; no cause of ours was
+  found. The castle's slow first seconds are the flight painting its fields, not the cars (250 cars
+  add under 0.1 s on the PC). The HOME screens: 480 to 715 such frames an hour against 20 to 180
+  in racing, but that is from the builds of 27 and 28 December; the newer builds have only about 2
+  minutes of home time in the reports, too little to judge. On the old builds the worst moment was
+  the half second after a tap (n69), and a wet home was about 1.5 times a dry one. Measure again
+  from the phone reports once he has spent 10 minutes at home on the present link. (n70)
   [old 33]
 - HAIRUNA PASS before a link: the van (8.3 m) and the AE86 (4.7 m) ran wide where the rail stands at
   2.1 m. Its width of 6.5 m is a guess. (check: it went on the link on 26 December as a solo run)
