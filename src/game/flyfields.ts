@@ -649,6 +649,7 @@ function workCovered(one: Trip): boolean {
     one.isPainted = true;
     return FIX.flyworld && workOn(one, here);
   }
+  if (FIX.flyworld) return workReadying(one);   // (or a slow device never gets to the join)
   const isShort = one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_KEPT + 1;
   // (the first strip of the new look, then the landing while the old strips last, then the rest)
   const isSpare = one.phase === 'look' && one.nextStrip > one.firstStrip
