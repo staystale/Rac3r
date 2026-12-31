@@ -17,12 +17,6 @@ export const TEST_LIST: TestEntry[] = [
   { id: 'homegarage', added: '2026-12-30', name: 'Garages, castle 250 (?homegarage=1)',
     where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
     try: 'Tap the garage: tyre rack.', wrong: 'Pop-in, a car drawn twice, a hitch.' },
-  { id: 'aiplanfast', added: '2026-12-30', name: 'No hitch when the weather changes the grip',
-    where: 'Any link: Pembreezy RX on a warm day; a big circuit (Sillystone full) in changing '
-    + 'weather',
-    try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
-    wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
-      + 'steering any differently.' },
   { id: 'backtex', added: '2026-12-30', name: 'No hitch after coming back to the game',
     where: 'Any link: a highway drive, leave the app for a while (the phone may wipe '
       + 'the pictures), come back',
@@ -794,4 +788,12 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &storycosts=1&resultskept=1: finish a run, close the game on its results',
     try: 'Open Story again: the same results, ACCEPT and RETRY as before, then settle once.',
     wrong: 'Another screen first, other numbers, money moved twice, RETRY missing.' },
+  { id: 'carflick', added: '2026-12-30', name: 'Choose your car in place (?carflick=1)',
+    where: 'Story link + &onecard=1&carflick=1: any pre-race card, two or more cars',
+    try: 'CAR ◀ ▶ steps through your cars in the car box. Quick to tap?',
+    wrong: 'A stall per press, TYRES or UPGRADES pushed off, the wrong car started.' },
+  { id: 'sellpics', added: '2026-12-30', name: 'A car picture in each SELL row (?sellpics=1)',
+    where: 'Story link + &sellpics=1: BUY CARS, SELL YOUR CAR',
+    try: 'Each row shows the car (your paint and damage) beside its price.',
+    wrong: 'A stall on opening a long list, a cut price, a wrong car picture.' },
 ];
