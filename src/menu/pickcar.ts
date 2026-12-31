@@ -8,14 +8,20 @@ import { rowButton, pane } from './storyscreens.ts';
 import { carCanvas } from './clearcards.ts';
 import { switchHomeCar } from './storycars.ts';
 import { carNameOf } from '../story/eventcar.ts';
+import { flickOf } from './carflick.ts';
+import type { Flick } from './carflick.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
 
 // the car's length in a list row, px
 const CAR_ROW_PX = 64;
 
-/** The CHANGE CAR button of a card's car box. */
-export interface ChangeCar { words: string; isLit: boolean; run: () => void }
+/**
+ * The CHANGE CAR button of a card's car box; with ?carflick no button but the stepping (flick),
+ * and isLit says another car of yours fits.
+ */
+export interface ChangeCar { words: string; isLit: boolean; run: () => void; flick?: Flick }
 
 /** Why a car cannot go in this race ('' = it can). */
 export type ReasonOf = (car: OwnedCar) => string;
@@ -59,10 +65,15 @@ void {
  * @returns the button's description, or none
  */
 export function changeCarOf(menu: Menu, save: StorySave, car: OwnedCar | undefined,
-  pick: { reasonOf: ReasonOf; again: () => void }): ChangeCar | undefined {
+  pick: { reasonOf: ReasonOf; again: () => void; key?: string }): ChangeCar | undefined {
   if (save.owned.length < 2) return undefined;
   const other = car && pick.reasonOf(car) ? save.owned.find((each) => each !== car
     && !pick.reasonOf(each)) : undefined;
+  const key = pick.key;
+  if (FIX.carflick && key && car) {
+    return { words: '', isLit: !!other, run: () => undefined,
+      flick: flickOf(menu, save, car, { key, reasonOf: pick.reasonOf, again: pick.again }) };
+  }
   // (the START button and the red line say which car fits: nothing said twice)
   return { words: 'CHANGE CAR', isLit: !!other,
     run: () => showPickCar(menu, save, pick.reasonOf, pick.again) };

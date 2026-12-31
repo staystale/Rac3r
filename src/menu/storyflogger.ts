@@ -12,6 +12,7 @@ import { pane, rowButton } from './storyscreens.ts';
 import { pounds, poundsShort } from './storystrip.ts';
 import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storyadvert.ts';
 import { showLoans } from './storybank.ts';
+import { fillPictures, reservePicture } from './sellpics.ts';
 import { celebratePurchase } from './buycelebration.ts';
 import { hideMenu } from '../menu.ts';
 import { startHome } from '../story/homes.ts';
@@ -363,10 +364,13 @@ export function showSell(menu: Menu, ways: HomeWays, leave?: () => void): void {
   if (!cars.length) addElement(panel, 'div', 'YOU HAVE NO CARS TO SELL.', 'fnote');
   else addElement(panel, 'div', 'BUYERS PAY LESS THAN AN ADVERT ASKS: THE WORSE THE CAR, THE '
     + 'LESS.', 'fnote');
+  const pictures: (() => void)[] = [];
   for (const car of cars) {
-    rowButton(menu, panel, carNameOf(car.carId), sellNote(car), () => showOffer(menu, ways, car,
-      leave), 'cat');
+    const row = rowButton(menu, panel, carNameOf(car.carId), sellNote(car), () => showOffer(menu,
+      ways, car, leave), 'cat');
+    if (FIX.sellpics) reservePicture(menu, row, car, pictures);
   }
+  if (pictures.length) fillPictures(panel, pictures);
   addButton(menu, panel, leave ? '◀ BACK TO THE PLACES' : '◀ BACK TO THE ADVERTS',
     leave ?? (() => showFlogger(menu, ways)));
 }

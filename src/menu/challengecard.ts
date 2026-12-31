@@ -12,6 +12,7 @@ import { showOneCard } from './onecard.ts';
 import { eventAdviceOf } from './raceadvice.ts';
 import type { OneRow } from './onecard.ts';
 import { changeCarOf } from './pickcar.ts';
+import { carShown } from './carflick.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { addSpecBlock } from './clearmore.ts';
 import { isCompactMenu } from './panelrow.ts';
@@ -223,7 +224,7 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   const styles = challengeStyles(type.slug, def.rank);
   const isFirst = !Object.values(save.challenges ?? {}).some((each) => each.won);
   const again = (more: boolean) => {
-    const now = carToDrive();
+    const now = carShown(save, 'c' + def.id, carToDrive());
     if (now) showChallenge(menu, type, def, now, back, more);
     else back();
   };
@@ -242,7 +243,7 @@ export function showChallenge(menu: Menu, type: ChallengeType, def: ChallengeDef
   money: [['ENTRY', 'FREE'], ['WIN', pounds(money.prize)], ['REP', '+' + money.rep]],
   start: { text: GO_WORDS + ' ▶', run: () => startChallenge(menu, { type, def, car, event,
     field, version }), blocked: reason, isQuiet: !!reason },
-  change: changeCarOf(menu, save, car, { again: () => again(isMore),
+  change: changeCarOf(menu, save, car, { again: () => again(isMore), key: 'c' + def.id,
     reasonOf: (each) => carReason(type, def, each) }),
   back, again, more: (box) => addSpecBlock(box, event, car) }, isMore);
 }
