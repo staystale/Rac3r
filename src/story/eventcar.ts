@@ -6,7 +6,6 @@ import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { carReasonOf, isLocked } from './runcosts.ts';
 import { fitsEvent, lockReasonOf } from './events.ts';
-import { warmTarget } from './ownlimits.ts';
 import { gateRepOf } from './eventladder.ts';
 import { specAt } from '../seriesspec.ts';
 import type { StoryEvent } from './events.ts';
@@ -31,63 +30,6 @@ export function suitableCars(event: StoryEvent, owned: readonly OwnedCar[]): Own
   const fitting = owned.filter((car) => suits(event, car));
   // (?clearlimits: the strongest first, by kW per tonne; the sort is stable)
   return FIX.clearlimits ? fitting.sort((one, two) => powerOf(two) - powerOf(one)) : fitting;
-}
-
-// the pause between two events' warming, ms (a frame or two to draw in between)
-const WARM_GAP_MS = 40;
-// the time one slice of the warm-up may take, ms of the real clock (a phone's x4 is the same ms
-// of a slower one)
-const WARM_SLICE_MS = 1;
-// the wait before it looks again while the screen is not free, ms
-const WARM_WAIT_MS = 100;
-// the wait before the first one, ms
-const WARM_FIRST_MS = 200;
-
-/** Where the warm-up is: the event, the car in it, and whether the event's target is made. */
-interface WarmAt { event: number; car: number; isTargeted: boolean }
-
-/**
- * One slice of the warm-up: the event's target a pool car at a time, then each of your cars in it,
- * until the time is up.
- * @param state where it is (moved on)
- * @param events the events
- * @param owned the cars in the garage
- */
-function warmSlice(state: WarmAt, events: readonly StoryEvent[], owned: readonly OwnedCar[]):
-  void {
-  const until = performance.now() + WARM_SLICE_MS, event = events[state.event];
-  if (!state.isTargeted) state.isTargeted = !event.bands.length || warmTarget(event, until);
-  while (state.isTargeted && state.car < owned.length && performance.now() < until) {
-    suits(event, owned[state.car++]);
-  }
-  if (state.isTargeted && state.car >= owned.length) {
-    Object.assign(state, { event: state.event + 1, car: 0, isTargeted: false });
-  }
-}
-
-/**
- * Works out which cars suit each event in slices of about a millisecond while the home stands, so
- * the limits are kept (story/ownlimits.ts) before EVENTS is opened: the first open of EVENTS did
- * all of it. It only fills those caches; what a screen shows is the same, and a tap on EVENTS
- * before it is done finds what is made and does the rest as before.
- * @param events the events
- * @param save the save (none: nothing is warmed)
- * @param isShown whether the home is still on screen (it stops when not)
- * @param isReady whether the screen is free for it (it waits while not: the camera flying in)
- */
-export function warmEventCars(events: readonly StoryEvent[], save: StorySave | null | undefined,
-  isShown: () => boolean, isReady: () => boolean = () => true): void {
-  const owned = save?.owned ?? [], state: WarmAt = { event: 0, car: 0, isTargeted: false };
-  const step = () => {
-    if (!isShown() || state.event >= events.length) return;
-    if (!isReady()) {
-      setTimeout(step, WARM_WAIT_MS);
-      return;
-    }
-    warmSlice(state, events, owned);
-    setTimeout(step, WARM_GAP_MS);
-  };
-  setTimeout(step, WARM_FIRST_MS);
 }
 
 /** @returns a car's kW per tonne at its levels (0 when it has no figure) */
