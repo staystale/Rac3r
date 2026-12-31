@@ -51,14 +51,20 @@
   out of line with the frames beside them, at the climb and the join: mostly a fault in the
   report (n76). Real so far: 9 to 15 px jump on the PC when the fields come on after late frames;
   a missed refresh is followed by a double step; the level change and setting up the race's cars.
+- GOING ON THE LINK (same address, 13:00): 904e88208, flight fixes (n77, merged): the fields come on
+  without a jump (27 px to 11 on Thruston, 66 to an even 33 on Wobbly); the light on arrival is ready
+  (up to 55 ms down to 7 to 16); the rivals' racing lines are made in 8 ms slices under the fields
+  (blocks up to 1.9 s gone; same 180 lines on 30 tracks). Flights out are 0.6 s longer on average.
+  Late frames in the climb and the landing remain. Films to compare, not in the game: after a missed
+  refresh, one double step (now) or catching up over a few frames (worker/n77-catchup).
 - THE PRELOAD PLAN (n75, measured on the PC, normal speed; late frames a flight, today and with
   everything made first): farm out 55 and 27, farm home 79 and 51, desert out 78 and 32, desert home
-  111 and 72. Under the fields 6 to 8 became 0 or 1; what is left is the live menu race. PROPOSED to
-  him (scheme 2): pick the menu race while the game loads, make the land between it and home once on
-  the first loading screen (about 2 to 4 s more on his phone, an estimate; about 40 MB), use it both
-  ways, drop it for a race, make it again on the loading screen back. Not tried: the same land used
-  backwards. First two small fixes: light and shade on arrival, and the jump when the fields come on
-  (n77).
+  111 and 72. Under the fields 6 to 8 became 0 or 1; what is left is the live menu race. PUT TO HIM at
+  11:25: the menu race picked while the game loads, its land made on the first loading screen
+  (about 2 to 4 s more on his phone, an estimate; about 40 MB), dropped for a race, made again on the
+  loading screen back. CHANGED at 13:00: the same land cannot be used both ways (the flight back lands
+  106 m to the side, and the light has moved on), so the next flight's land is made fresh while the
+  player is at home or in the main menu, one way at a time, about 40 MB.
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
