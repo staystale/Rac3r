@@ -77,12 +77,12 @@
   and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
   Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
 
-- 6. THE NEW FLIGHT HOME: smoother and mostly quicker on farm and snow, both ways, and leaving home
-  for the desert. But flying home FROM the desert there is about 1.6 s between the tap and take-off,
-  against 0.7 to 0.9 s today (the whole flight takes about the same, 14 s). Put it on the link as it
-  is, or keep it off until that wait is shorter? The highway menu race (about 1 in 5) keeps the old
-  flight. (?flyworld, worker/n61-flyworld 63122e011, not merged)
-
+- 6. THE NEW FLIGHT HOME, on the link or not? Measured again on the final build: every flight is
+  shorter (by 1 to 3 s), and the worst freeze is 0.07 s against 0.10 to 0.30 s today. Two things are
+  still worse: flying home from the desert waits 1.3 to 1.6 s after the tap against 0.6 to 0.95 s
+  (cause found, a small fix is being built), and leaving home for the desert or snow has about twice
+  as many small missed frames, about 100 a flight (being looked into). The highway menu race (about
+  1 in 5) keeps the old flight. (?flyworld, worker/n61-flyworld 20383359d, not merged)
 - 7. TYRES IN LONG BURNOUTS AND DRIFTS: since 2 November, when wheelspin began to heat the tyres (his
   wish, passed), they pop sooner than the October limits of our check. Held flat out: the rear-wheel
   hatch's burnout pops the tyre after 22 s (check: 40 to 75 s). In one long drift the hatch pops
