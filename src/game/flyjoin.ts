@@ -60,6 +60,8 @@ export function isRacePast(one: Trip): boolean {
 
 // m of ground past the take-over's view shaded with it (the shading's grids wrap at 512 m)
 const TAKE_OVER_AHEAD_M = 130;
+// m past its place the take-over waits for that, at the most
+const TAKE_OVER_WAIT_M = 60;
 
 /**
  * A piece of the light and shade, and the water lying, that the first live view over the level come
@@ -78,6 +80,16 @@ export function warmTakeOver({ path, size, takeOver, layer }: Trip): boolean {
   }));
   return !isMade;
 }
+
+/**
+ * The last look before the live view takes over: nothing it shows is left to be made in its first
+ * frame, or it has been waited for long enough (the strips do not last for ever).
+ * @param one the trip
+ * @param place where the fields are, m along the trip
+ * @returns true when it may take over
+ */
+export const isTakeOverWarm = (one: Trip, place: number): boolean =>
+  !warmTakeOver(one) || place > one.takeOver + TAKE_OVER_WAIT_M;
 
 // m: a row of the shading's and the water's chunks (render/glshade.ts); ms of a piece of them
 const CHUNK_ROW_M = 8, AHEAD_PIECE_MS = 2;

@@ -16,6 +16,8 @@ import { shared } from './state.ts';
 // ms of the lines' work between two frames
 const SLICE_MS = 8;
 
+// (a timer in a chain waits 4 ms more each time)
+const { port1: bell, port2: waiting } = new MessageChannel();
 let heldSeed: number | null = null, isComing = false;
 let afterLines: (() => void)[] = [], wanted: Traits[] = [];
 
@@ -84,11 +86,12 @@ export function lineUpInPieces(lineUp: () => void): void {
       heldSeed = null;
       return;
     }
-    if (LEVEL === level) setTimeout(next, 0);
+    if (LEVEL === level) bell.postMessage(0);
     else {
       isComing = false;
       lineUp();
     }
   };
+  waiting.onmessage = next;
   next();
 }

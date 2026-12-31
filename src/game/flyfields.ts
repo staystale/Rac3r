@@ -27,11 +27,10 @@ import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLaye
   from './flyhand.ts';
 import { climbSouthY, denseLook, DENSE_FROM_ZOOM, noteSouth, paintDense, veilAt, VEIL_TOP_SHARE,
   warmHome } from './flydensework.ts';
-import { CLEAR_M, coveredFrom, dropLandAhead, isRacePast, layJoin, LOOK_FADE_MS, makeLandAhead,
-  warmTakeOver } from './flyjoin.ts';
+import { CLEAR_M, coveredFrom, dropLandAhead, isRacePast, isTakeOverWarm, layJoin, LOOK_FADE_MS,
+  makeLandAhead, warmTakeOver } from './flyjoin.ts';
 import { isCruiseShort, isLateShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
-  STRIPS_KEPT }
-  from './flystrips.ts';
+  STRIPS_KEPT } from './flystrips.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { easeFly, smooth, speedShare, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
@@ -488,7 +487,7 @@ function stepCovered(one: Trip, dt: number): void {
 /** @returns true when the live camera may take over from the fields at a place */
 const mayTakeOver = (one: Trip, place: number): boolean => one.phase === 'joining'
   && !one.layer.isFading() && place >= one.takeOver && isGroundAhead(one, place)
-  && (!FIX.flyworld || (one.isLandReady && !warmTakeOver(one)));
+  && (!FIX.flyworld || (one.isLandReady && isTakeOverWarm(one, place)));
 
 /** Draws the rain and snow on the layer's fields for the frame. */
 function rainOn(one: Trip, dt: number): void {
@@ -657,9 +656,8 @@ function workCovered(one: Trip): boolean {
   return isShort && !isSpare ? paintStrip(one) : workReadying(one);
 }
 
-/** ?flyworld: all is painted: the take-over's shading (later strips took its place), then on. */
+/** ?flyworld: all is painted for the take-over: on to the landing. */
 function workOn(one: Trip, here: number): boolean {
-  if (warmTakeOver(one)) return true;
   // (the ground all the way to the landing, while no live frame waits for it)
   const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
   return (!one.lead && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here)))
@@ -709,8 +707,10 @@ function workJoined(one: Trip, here: number): boolean {
   const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
     + size.highM * (0.5 + TAKE_OVER_ROOM) + (FIX.flyhand ? handRoom(one) : 0);
   if (isStripNext(one, needed, here)) return paintStrip(one);
+  // (its shading again after each strip further on, which may have taken its place)
+  if (FIX.flyworld && warmTakeOver(one)) return true;
   if (FIX.flyworld && !one.isLandReady) {
-    if (!warmTakeOver(one)) readyLand(one);
+    readyLand(one);
     return true;
   }
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5) - (FIX.flyworld ? 1 : 0);
