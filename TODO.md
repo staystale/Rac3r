@@ -83,8 +83,9 @@
   each); each car's figures are now found once. Same figures for all 271 cars. Merged, for the next
   link. (n69) A test of the first opening on his phone is still to come.
 
-- WAITING FOR HIS ANSWER (31 December, 09:25): the RACE LEFT picture (?midrace, merged, off), and: the
-  pause menu's EXIT and RESTART also skip the repairs and fines; bill EXIT too? RESTART stays free?
+- RACE LEFT SCREEN: yes, it goes on the link. EXIT in the pause menu charges the repairs and fines so
+  far too: yes. RESTART stays free, as RETRY is. (?midrace; EXIT being built, n74; both go on the
+  link together)
 
 ### Still open from the night
 
