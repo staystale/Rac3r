@@ -37,7 +37,7 @@
 ### HANDOVER (resume here): 31 December, 10:45
 
 - ON THE NORMAL LINK NOW: ebdae757a (newfull30.txt in the foreman's scratchpad); sent to him to test.
-- GOING ON THE LINK (same address): a79f83f94, the phone's report writes every frame of a flight; the
+- ON THE LINK since 11:27 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
   20 are green, main. Asked of him: five flights, and a screen recording of one flight each way.
 - WORKERS: (a) n75, the flight: a measured plan for having the home, the menu race and the fields
