@@ -522,6 +522,7 @@ Highway, damage and small fixes:
 - ARDS: ANY contact fails, you hitting them or them hitting you. Its lap time comes from the AVERAGE
   of a normal field, not quick drivers; a clean lap under about 1.15 times that. [old 487, 852,
   1089-1090]
+  (Fuller in NOTES.md: OWNER 12-25 ARDS FAILS AND CONES; ARDS RACE LICENCE TEST.)
 - CLOSING THE GAME ON THE RESULTS must not dodge fines and rep: the same results wait for you.
   (?resultskept) [old 32]
 - LAPS: grass track and stock car heats stay short early on: "STOCK CAR LAPS TOO HIGH, especially
@@ -606,6 +607,7 @@ Highway, damage and small fixes:
 - REPAIRS: a wrecked stock part costs 6 % of the car's value, never under £20; any damage at least
   £5; value above £250,000 counts at 0.5 %. "expensive cars should cost more to repair... later
   races pay much better so it should balance out". [old 581]
+  (Fuller in NOTES.md: OWNER 12-22 REPAIRS AND FINES.)
 - PAINT COSTS in Story: "slightly more expensive, it's a luxury not essential", "paint is expensive
   irl". On a £4,000 car: body £250, second colour £120, third £80, rims £120, spokes £150, chrome or
   gold double. [old 569]
@@ -637,11 +639,14 @@ Highway, damage and small fixes:
 - TROPHIES: only the top three get one. They are shown after the last result, then go to ACCOLADES
   and the trophy room; "NO LAWN TROPHIES". A trophy moment: "Yes and confetti, more the better you
   do". [old 492, 510, 544, 571]
+  (Fuller in NOTES.md: OWNER 12-25 EVENING, TROPHIES.)
 - CHAMPIONSHIPS carry most rally, rallycross and circuit events, with some one-offs, 3 to 5 rounds.
   Retry one race at a time; entering again costs half and pays half. Local rallies and club
   rallycross open once ARDS is done. [old 611, 612, 847]
+  (Fuller in NOTES.md: OWNER 12-25 CHAMPIONSHIP RULES.)
 - GRIDS: most events 8 to 10 cars ("more cars on the grid is fun"), a couple with 3 to 5 rivals to
   keep it hard. [old 586]
+  (Fuller in NOTES.md: OWNER 12-25 GRID PLACE, FINAL.)
 - POINTS: 1 per car beaten, +1 for finishing, +2 for a win, +1 for second; no finish 0; no extras.
   20 cars: 22, 20, 18 ... 1; 10 cars: 12, 10, 8 ... 1. [old 852]
 - REP LOCKS: never locked are grass track, small hill climbs, local rallies, street races, highway
@@ -650,6 +655,7 @@ Highway, damage and small fixes:
 - LICENCES: only driving, advanced (optional) and ARDS. Passed ones are kept for good, whatever the
   difficulty or a restart. A restart skips the licences, to "about to buy your first car". The
   difficulty is locked for a save and can change at a restart. [old 849, 1078, 1087, 1101-1108]
+  (Fuller in NOTES.md: OWNER 12-21 LICENCES.)
 - START MONEY: Mobile game £3,000, Game £2,200, Realish £1,600, Real but you're rich £1,200, Real
   £900. [old 1075-1077]
 - FUEL never carries over between races; tyre wear does. [old 847, 852]
@@ -664,9 +670,11 @@ Highway, damage and small fixes:
   [old 1105-1109]
 - UPGRADE PRICES: Story charges them; a part SELLS for less than it cost; repairs use the same car
   price steps, so a cheaper car is cheaper to fix. [old 1203-1205]
+  (Fuller in NOTES.md: OWNER 12-24 CAR AND PART PRICES.)
 - LOANS NOT PAID BACK: after the agreed number of events a warning, then a car is taken and rep is
   lost; with no cars, a restart with an explanation. Early loans are a couple of grand, late ones
   £100,000 or more. No travel fee; the entry fee is paid once, the first time. [old 847, 852]
+  (Fuller in NOTES.md: LOANS LIKE A REAL LOAN.)
 - TEST DRIVES: wreck the car freely, nothing carries over; every advert has one. Test wear never
   reaches Story. The driving test is always in the school car. [old 585, 852, 1065]
 - SHOP STOCK FOLLOWS THE CAREER: bangers and small engines first, in worse condition, nothing he
@@ -711,15 +719,18 @@ Highway, damage and small fixes:
   sooner. [old 326, 328]
 - STICKERS IN STORY come from sponsor deals only; in Test any approved sticker goes on any spot.
   [old 192]
+  (Fuller in NOTES.md: STORY STICKERS PLAN.)
 
 ### Cars and classes
 
 - NO REPEATED CARS: a race or rally version is the road car UPGRADED, not a second car. Always the
   one car system: check roadversions.ts, carlevels.ts and upgradeparts.ts first. [old 861-863,
   870-871]
+  (Fuller in NOTES.md: ONE CAR, MANY SPECS.)
 - CLASSES: a car's CLASS never changes with upgrades; upgrades decide which RACES it may enter. Race
   series are open to their own cars AND any car whose race build meets them. (This replaced his
   words of 1 December, that a car's class comes from its current levels.) [old 722, 723, 1195-1199]
+  (Fuller in NOTES.md: CLASSES ARE FIXED, SERIES ARE BY SPEC.)
 - WHO MAY ENTER, "let's just be logical": F1, single-seaters, NASCAR, prototypes and stadium trucks
   only with that class's own car; touring cars also a top road car of the right type; off-road also
   a maxed real 4x4 or pickup, never a hatchback; rally and rallycross a maxed road car may enter,
@@ -739,6 +750,7 @@ Highway, damage and small fixes:
   numbers differ. [old 575, 584, 592, 597]
 - PER MAKER: 2 to 5 cars, true to the real maker; no cheap cars forced on Teslur or Lotuss; no VW;
   no Dyehatsu. [old 631, 633]
+  (Fuller in NOTES.md: OWNER 12-25 CARS PER MAKER.)
 - PRICES: the 24 road cars are priced as road cars (yes). Nobody can earn by buying new and selling.
   New is dearer than used; only cars still made are sold new; classics carry their real value.
   [old 371, 375, 1144-1148]
@@ -795,6 +807,7 @@ Highway, damage and small fixes:
 
 - EVERY NEW TRACK gets the standard steps: natural line, props pass, barrier check, full size for
   short courses. [old 685]
+  (Fuller in NOTES.md: EVERY NEW TRACK, STANDARD STEPS.)
 - PARKED CARS must never stand where a track is or may end up (near is fine), and they are real
   cars, solid, not pictures. [old 31]
 - CASTLE AS A FULL LEVEL: "The whole castle house needs to be a level really the same way our other
@@ -814,8 +827,10 @@ Highway, damage and small fixes:
   NIGHT, TURNIP HOLLOW. BRANDS SNATCH stays unless he says so. [old 413, 415, 449, 453]
 - LAGUNA SEKA: golden grass and sand traps yes, the traps the usual grey. HAIRUNA PASS: the name is
   fine, the yellow centre line yes, a good sign of danger. [old 575, 592]
+  (Fuller in NOTES.md: LAGUNA SEKA BUILT; HAIRUNA PASS BUILT.)
 - DRIFT TRACKS: no ovals, nothing banked. The drift event is OPEN: cars not classed as drift cars
   may enter and be upgraded to fit. [old 606, 611]
+  (Fuller in NOTES.md: DRIFT TRACKS 4 AND 5.)
 - NEVER STEEP LIKE TURINI AND SNOWY AT ONCE. Acropolis and Spikes Peak are left alone. [old 730]
 - PITS: a race of 3 laps or fewer has no fuel stop. CIRCUITS do not start with rubber laid down.
   [old 705, 909-910]
@@ -824,6 +839,7 @@ Highway, damage and small fixes:
   here". "that looks perfect ... Dakar was unrealistic and people didn't crash, that's not Dakar -
   keep it and have me test it". [old 689, 992-998]
 - NAMES: one parody per real name, agreed before they ship. [old 985]
+  (Fuller in NOTES.md: ONE PARODY PER REAL NAME.)
 
 ### Homes and garages
 
@@ -948,6 +964,7 @@ Highway, damage and small fixes:
 - ITCH only after asking, every time. [old 194, 612, 1312, 1347]
 - GITHUB by the routine without asking: the foreman's branch, every check green, then main. Push
   once a batch. [old 553, 612]
+  (Fuller in NOTES.md: TO MAIN.)
 - PC PACING: "not trying to run too many things on the PC at once when it's heavy tests": two slots,
   the third for finishing checks only. Before a link, events need only a brief check; the full tests
   run while he plays. [old 288, 530]
