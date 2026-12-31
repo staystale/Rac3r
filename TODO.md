@@ -26,18 +26,19 @@
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
-- PUBLIC CODE (GitHub, main): 027045019 (31 December, 01:05): it also has his real cars standing on
+- PUBLIC CODE (GitHub, main): 1ed5ca508 (31 December), the same as the normal link; it also has his real cars standing on
   the castle track, and the AI test tools.
-- NEXT for the normal link: the new flight home, once it beats today's. (n61)
+- NEXT for the normal link: the new flight home, if he says yes to question 6 below. (n61)
 
 ### What is running, and the night plan
 
 - The owner went to sleep on 30 December with: "stop if you're unsure and ask me questions in the
   morning. I only work on things that are clear". [old 33]
 - PART A, finish what is running. DONE: castle cars, AI test tools, car buttons and SELL pictures up
-  to pictures (merged, switched off, waiting for his yes). STILL RUNNING: the flight home (on the
-  link only if it is smoother in every flight); the results kept when the game is closed; the proof
-  that START, TYRES and UPGRADES use the car shown on the card. (n61, n67, n68) [old 33]
+  to pictures (merged, switched off, waiting for his yes). DONE too: the results kept when the game
+  is closed (on the link), and the proof that START, TYRES and UPGRADES use the car shown on the
+  card. THE FLIGHT HOME is built but NOT on the link: better everywhere but the desert flight home;
+  a last measurement on a quiet PC is running. (n61, n67, n68) [old 33]
 - PART B, the tidy-up. DONE: laptop from 113 working copies to 15 (61 GB free), about 3,000 unused
   test files out of the project (all in its history), old logs and pictures in one archive folder on
   each machine, this file condensed. The notes and rules, the old
@@ -75,6 +76,12 @@
   Espree are Supercar in Notion and Sports over 2.0 L in the game; the Cinq Turbo 2 is Hatch 2.0 L
   and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
   Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
+
+- 6. THE NEW FLIGHT HOME: smoother and mostly quicker on farm and snow, both ways, and leaving home
+  for the desert. But flying home FROM the desert there is about 1.6 s between the tap and take-off,
+  against 0.7 to 0.9 s today (the whole flight takes about the same, 14 s). Put it on the link as it
+  is, or keep it off until that wait is shorter? The highway menu race (about 1 in 5) keeps the old
+  flight. (?flyworld, worker/n61-flyworld 63122e011, not merged)
 
 ## C. Waiting for the owner
 
