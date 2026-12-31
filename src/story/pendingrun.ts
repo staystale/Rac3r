@@ -38,6 +38,8 @@ export interface PendingRun {
   results: PendingResults | null;
   /** none: no RETRY (a bust, a track day) */
   launch: PendingLaunch | null;
+  /** ?midrace: a race the game was closed in, kept as it stood (no result, no results table) */
+  left?: boolean;
 }
 
 // the most characters of one pending record in the save (a corrupt or forged one is dropped)

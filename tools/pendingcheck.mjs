@@ -4,12 +4,15 @@
 // crashed out and busted: the run closed at its results, the game opened again and ACCEPT pressed
 // gives the SAME save as ACCEPT at once, byte for byte; closing during ACCEPT (before or after its
 // write), two tabs, the save code out and in, and an old code are walked too. Prints the size of a
-// pending record and of a save code with and without one. node tools/pendingcheck.mjs
+// pending record and of a save code with and without one. ?midrace: a race closed on while it
+// runs (record written on a fine, on the page hidden, every few seconds when the bill changed;
+// settled once as repairs and fines, no result; EXIT, RESTART, RETRY, a new run and a finish give
+// it up or replace it; Test runs never). node tools/pendingcheck.mjs
 const memory = new Map();
 globalThis.localStorage = { getItem: (key) => memory.get(key) ?? null,
   setItem: (key, value) => memory.set(key, String(value)) };
 for (const name of ['STORY', 'STORYMONEY', 'STORYCOSTS', 'RESULTSKEPT', 'STORYEVENTS', 'STREETRACES',
-  'CHALLENGES', 'TICKETLOG']) process.env[name] ??= '1';
+  'CHALLENGES', 'TICKETLOG', 'MIDRACE']) process.env[name] ??= '1';
 const S = await import('../src/story/save.ts');
 const Code = await import('../src/story/savecode.ts');
 const Run = await import('../src/story/storyrun.ts');
@@ -241,6 +244,176 @@ Run.restoreKeptRun();
 const withLoan = Run.acceptStoryRun();
 check('BARCLUNKS and back (the money changed on the results): ACCEPT still settles once',
   !!withLoan && Run.acceptStoryRun() === null && Store.storyStore().save.money >= before + 500);
+
+// ---- ?midrace: A RACE CLOSED ON WHILE IT RUNS
+let clockMs = 1000;
+performance.now = () => clockMs;
+const hurt = { engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 };
+let writeCount = 0;
+const setItem = globalThis.localStorage.setItem;
+globalThis.localStorage.setItem = (key, value) => {
+  if (key === STORE_KEY) writeCount++;
+  setItem(key, value);
+};
+/** A run under way (not ended) of a kind, in a fresh save. */
+function running(kind, withFine = true) {
+  memory.clear();
+  const save = freshSave();
+  const { version } = kinds[kind]();
+  Run.beginStoryRun({ carUid: 'c1', version }, { levelId: 'highway', carId: 'hatch-fwd',
+    opts: { story: { carUid: 'c1', version }, laps: 3 } });
+  clockMs += 10000;
+  if (withFine) Run.noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA 95 MPH', amount: 150,
+    mph: 95 });
+  return save;
+}
+const roundsOf = (save) => Object.values(save.events ?? {}).reduce((sum, record) =>
+  sum + record.places.length, 0);
+
+for (const kind of Object.keys(kinds)) {
+  const tag = 'midrace ' + kind;
+  const save = running(kind, false);
+  const moneyThen = save.money, repThen = save.rep, roundsThen = roundsOf(save);
+  Run.keepRunningRace(hurt);
+  clockMs += 5000;
+  Run.keepRunningRace(hurt);
+  check(tag + ': hurt and running: the record is written', save.pending?.left === true
+    && save.pending.ended === 'crashout' && save.pending.results === null
+    && save.pending.launch === null);
+  const closed = onDevice();
+  reopen(closed);
+  const back = Run.restoreKeptRun();
+  check(tag + ': the game opened again brings the left race back', back?.left === true);
+  const shown = Run.storySettlement();
+  check(tag + ': nothing but repairs and fines: no pay, no rep, no round', shown.pay === 0
+    && shown.repairs > 0 && shown.rep === 0 && shown.end === 'crashout');
+  const settled = Run.acceptStoryRun();
+  const after = Store.storyStore().save;
+  check(tag + ': ACCEPT takes exactly the repairs and fines shown', !!settled
+    && after.money === moneyThen - shown.repairs - shown.fineTotal && after.rep === repThen
+    && roundsOf(after) === roundsThen && !after.pending);
+  check(tag + ': settled once', Run.acceptStoryRun() === null);
+}
+
+// a fine writes at once; a clean run writes nothing; the bill is written only when it changed
+{
+  const save = running('highway run', false);
+  const before = writeCount;
+  Run.keepRunningRace({ engine: 0, body: 0, suspension: 0, quality: 0 });
+  clockMs += 5000;
+  Run.keepRunningRace({ engine: 0, body: 0, suspension: 0, quality: 0 });
+  check('midrace: a clean car and no fines: nothing is written, no screen', !save.pending
+    && writeCount === before);
+  Run.noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA 95 MPH', amount: 150, mph: 95 });
+  check('midrace: a fine writes at once', !!Store.storyStore().save.pending?.left);
+  const afterFine = writeCount;
+  for (let tick = 0; tick < 50; tick++) {
+    clockMs += 100;
+    Run.keepRunningRace(hurt);
+  }
+  check('midrace: 5 s of frames at the same bill: at most one write', writeCount - afterFine <= 1,
+    (writeCount - afterFine) + ' writes');
+  const mark = writeCount;
+  for (let tick = 0; tick < 100; tick++) {
+    clockMs += 100;
+    Run.keepRunningRace(hurt);
+  }
+  check('midrace: 10 s more at the same bill: no write', writeCount === mark);
+  hurt.body = 0.9;
+  clockMs += 5000;
+  Run.keepRunningRace(hurt);
+  check('midrace: more damage: written again', writeCount === mark + 1);
+  hurt.body = 0.5;
+  clockMs += 100;
+  hurt.engine = 0.8;
+  Run.flushRunningRace();
+  check('midrace: the page hidden writes now, whatever the clock', writeCount === mark + 2);
+  hurt.engine = 0.3;
+}
+
+// the race goes on (hidden and back): finishing replaces the record with the results; ACCEPT = ACCEPT at once
+{
+  memory.clear();
+  runTo('street race', 'finish', kinds['street race']);
+  const direct = Run.acceptStoryRun();
+  const directMoney = Store.storyStore().save.money;
+  running('street race');
+  Run.flushRunningRace();
+  check('midrace: hidden, the record stands but the race is not charged (money as it was)',
+    !!Store.storyStore().save.pending?.left && Store.storyStore().save.money === 50000 - 0);
+  Run.endStoryRunAs('finish', hurt, 2, [2, 1, 3], 83.2);
+  Run.keepFlowResults('LEVEL', flow, false);
+  check('midrace: the finish replaces the record with its results', !Store.storyStore().save.pending
+    ?.left && !!Store.storyStore().save.pending);
+  const settled = Run.acceptStoryRun();
+  check('midrace: a finished race settles by its results alone, once', !!settled
+    && Run.acceptStoryRun() === null && typeof directMoney === 'number' && !!direct);
+}
+
+// the ways out clear it: EXIT (as it dodges today), RESTART, RETRY / a new run; a Test run never
+{
+  running('highway run');
+  check('midrace way out: record written', !!Store.storyStore().save.pending?.left);
+  Run.endStoryRun();
+  check('midrace EXIT: the record goes (EXIT bills nothing, as before)',
+    !Store.storyStore().save.pending && !JSON.parse(onDevice()).save.pending);
+  running('highway run');
+  Run.noteStoryRestart();
+  check('midrace RESTART: the record goes', !Store.storyStore().save.pending
+    && !JSON.parse(onDevice()).save.pending);
+  running('highway run');
+  Run.beginStoryRun({ carUid: 'c1', version: highway }, { levelId: 'highway', carId: 'hatch-fwd',
+    opts: { story: { carUid: 'c1', version: highway } } });
+  check('midrace a new run: the old record goes', !Store.storyStore().save.pending);
+  memory.clear();
+  freshSave();
+  Run.beginStoryRun(null);
+  Run.noteStoryFine({ kind: 'camera', what: 'X', amount: 100, mph: 90 });
+  Run.keepRunningRace(hurt);
+  Run.flushRunningRace();
+  check('midrace a Test run or lesson: never', !Store.storyStore().save.pending);
+  // another run's kept results are never written over
+  running('highway run', false);
+  Run.endStoryRunAs('finish', hurt, 0);
+  Run.keepFlowResults('LEVEL', flow, false);
+  const keptId = Store.storyStore().save.pending.id;
+  Run.keepRunningRace(hurt);
+  Run.flushRunningRace();
+  check('midrace: kept results are not written over', Store.storyStore().save.pending.id === keptId
+    && !Store.storyStore().save.pending.left);
+}
+
+// SAVE CODE with a left race in it, and two tabs
+{
+  const save = running('highway run');
+  Run.flushRunningRace();
+  const code = Code.encodeSave(save, { name: 'TEST', raceNum: 7 });
+  const decoded = Code.decodeSave(code);
+  check('midrace save code: the left race goes out and comes back', 'save' in decoded
+    && decoded.save.pending?.left === true);
+  memory.clear();
+  Store.setSave(decoded.save);
+  Run.restoreKeptRun();
+  const moneyThen = Store.storyStore().save.money;
+  const settled = Run.acceptStoryRun();
+  check('midrace save code: pasted in, it settles once', !!settled
+    && Store.storyStore().save.money < moneyThen && Run.acceptStoryRun() === null);
+  running('highway run');
+  Run.flushRunningRace();
+  const both = onDevice();
+  reopen(both);
+  Run.restoreKeptRun();
+  Run.acceptStoryRun();
+  const afterA = onDevice();
+  const heldB = JSON.parse(both).save;
+  memory.set(STORE_KEY, afterA);
+  Store.reloadStore();
+  const money = Store.storyStore().save.money;
+  Store.storyStore().save.pending = heldB.pending;
+  Run.restoreKeptRun();
+  check('midrace two tabs: the second ACCEPT pays nothing', Run.acceptStoryRun() === null
+    && Store.storyStore().save.money === money);
+}
 
 console.log(failed ? failed + ' FAILED' : 'all ok');
 process.exit(failed ? 1 : 0);
