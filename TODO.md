@@ -1414,11 +1414,12 @@ Highway, damage and small fixes:
 
 ### Tyres and weather
 
-- FIVE FAILING TYRE CHECKS: burnout and drift times of the rear-wheel hatch, the muscle car, the F1
+- FIVE FAILING TYRE CHECKS, SOLVED: burnout and drift times of the rear-wheel hatch, the muscle car, the F1
   and the Naffcar; the tyres heat faster than the check allows. Looked into on 31 December: they
   fail since 2 November (b6db35670), when a spinning wheel began to heat its tyre as a locked one
-  does, which he asked for and passed; the check's limits are from October. Waiting for him:
-  question 7 in section B. (n70; tools/scratch/_n70heat.mjs) [old 87,
+  does, which he asked for and passed; the check's limits are from October. ANSWERED
+  31 December: wheelspin heats a quarter less, F1 about 20 s and hatch about 30 s; on the link, new
+  limits in the check. (?spinease; n70; tools/scratch/_n70heat.mjs) [old 87,
   33, 971-973]
 - WHEELSPIN BANDS of the tyre check: never widen them again; report a car that fails with its
   numbers. Under +1.5 C no spin; under +8 C a little; over it a real spin. The line lies between the
