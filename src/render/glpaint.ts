@@ -382,6 +382,28 @@ function patchBox(view: PaintView, patch: GroundPatch) {
 }
 
 /**
+ * The painter's call that bakes the next surface of a list not on the GPU yet (a piece of work).
+ * @param own what the painter holds
+ * @param own.webgl the WebGL2 context
+ * @param own.textures the baked surfaces
+ * @param own.palette the palette on the GPU
+ * @param own.snapped the snapped colours
+ * @param own.frame the frame now
+ * @returns the call: the patches, how many of them, the palette; true when it baked one
+ */
+const bakeCall = (own: { webgl: WebGL2RenderingContext; textures: SurfaceCache;
+  palette: PaletteTex; snapped: Map<string, number[]>; frame: () => number }) =>
+  (patches: GroundPatch[], count: number, lookup: Uint32Array): boolean => {
+    const { webgl, textures, palette } = own;
+    if (palette.lookup !== lookup) dropBaked(webgl, textures, own.snapped);
+    bindPalette(webgl, palette, lookup);
+    const missing = patches.slice(0, count).find((patch) => patch.texture
+      && !textures.get(patch.texture)?.has(patch.base));
+    if (missing) surfaceTexture(webgl, textures, missing, lookup, own.frame());
+    return !!missing;
+  };
+
+/**
  * Creates the GPU ground painter on the GPU ground's WebGL2 context.
  * @param webgl the context of the GPU ground canvas
  * @param parseColour turns a CSS colour into RGBA 0..1 (glground.ts, cached)
@@ -448,7 +470,7 @@ export function createGlPaint(webgl: WebGL2RenderingContext,
   }
 
   return {
-    /** The baked surfaces and snapped colours are made again when next drawn. */
+    bakeNext: bakeCall({ webgl, textures, palette, snapped, frame: () => frameNo }),
     dropPictures: () => dropBaked(webgl, textures, snapped),
     /**
      * Paints the patches, in order, over what the canvas already holds.

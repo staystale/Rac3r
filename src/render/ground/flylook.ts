@@ -9,11 +9,14 @@
 import { paintTexture } from '../textures.ts';
 import { BUSH_LOOKS } from './bushes.ts';
 import type { SurfaceArt } from '../types.ts';
+import type { CellLand } from '../../world/countryfields.ts';
 import type { Patch, Zone } from '../../world/types.ts';
 import type { GroundCtx } from './types.ts';
 
 /** What the ground painter reads: set while a fly sheet's field is painted. */
-export const flightLook = { isOn: false, zone: null as Zone | null, artId: '', isHedge: false };
+// (land: ?flyworld, where the cell painted now lies on the land; none: the world's own places)
+export const flightLook = { isOn: false, zone: null as Zone | null, artId: '', isHedge: false,
+  land: null as CellLand | null | undefined };
 
 /** ms spent on each part of the look in the sheets so far (the tools read them). */
 export const lookMs = { ground: 0, tone: 0, loose: 0, hedge: 0 };
@@ -36,6 +39,17 @@ export const HEDGE_PAIR_M = 6.5;
 export const HEDGE_JUDGED_M = 5;
 const HEDGE_SIDE = 0.62, HEDGE_GAPS = 0.1, HEDGE_TEAL = 0.2;
 
+/**
+ * A place a field's or hedge's own marks are dealt from. ?flyworld: its place on the land, in
+ * steps of 1/8 m, so the marks are the same wherever the land is laid in the world.
+ * @returns the two numbers
+ */
+function placeOf(spot: { x: number; y: number }): [number, number] {
+  const { land } = flightLook;
+  if (!land) return [spot.x, spot.y];
+  return [Math.round((spot.x + land.offX) * 8) / 8, Math.round((spot.y + land.offY) * 8) / 8];
+}
+
 /** @returns a steady 0..1 from two places (the same every time) */
 function share(first: number, second: number, salt: number): number {
   const value = Math.sin(first * 12.9898 + second * 78.233 + salt * 37.719) * 43758.5453;
@@ -46,7 +60,8 @@ function share(first: number, second: number, salt: number): number {
 const PERIOD_M = 64, PPM_LEAST = 0.5, PPM_MOST = 16, PPM_STEP = 8;
 // the tone: m across its repeat, the m a square is across, the clumps of squares in it, the
 // squares of a clump (least, and up to that many more), and the alpha of a step
-const TONE_M = 512, TONE_CELL_M = 3, TONE_CLUMPS = 230, TONE_LEAST = 5, TONE_MORE = 16;
+const TONE_CELL_M = 3, TONE_M = 171 * TONE_CELL_M;
+const TONE_CLUMPS = 230, TONE_LEAST = 5, TONE_MORE = 16;
 const TONE_ALPHA = 0.05;
 // the share of the game texture's own speckle that is laid down, and of its mown stripes
 const TEXTURE_SHARE = 0.5, STRIPE_SHARE = 0.85;
@@ -115,7 +130,8 @@ function kindMarks(gfx: CanvasRenderingContext2D, artId: string, ppm: number): v
 /** @returns the look a field is shown in: some green fields are shown as wheat, plough or rape */
 function kindShown(zone: Zone, artId: string): string {
   if (artId !== 'pastureG' && artId !== 'grassLong' && artId !== 'grass') return artId;
-  const roll = share(zone.x, zone.y, 2);
+  // (?flyworld: near a level the fields are shown as they are, as its live tiles show them)
+  const roll = share(...placeOf(zone), 2) / (flightLook.land?.crops ?? 1);
   if (roll < WHEAT_TO) return 'wheat';
   if (roll < PLOUGH_TO) return 'plough';
   return roll < RAPE_TO ? 'rapeseed' : artId;
@@ -192,7 +208,7 @@ export function hedgeSkips(bushes: Patch[], box: { x0: number; y0: number; x1: n
  * @returns the square to paint, or null for a gap
  */
 export function flightHedge(patch: Patch): Patch | null {
-  if (share(patch.x, patch.y, 3) < HEDGE_GAPS) return null;
+  if (share(...placeOf(patch), 3) < HEDGE_GAPS) return null;
   const field = (patch as { field?: number }).field ?? 0;
   const art = share(field, 0, 4) < HEDGE_TEAL ? 'bushTeal' : 'bush';
   return { ...patch, art, w: patch.w * HEDGE_SIDE, h: patch.h * HEDGE_SIDE };
@@ -258,10 +274,10 @@ function toneCanvas(): HTMLCanvasElement {
 
 /** A few small bushes and tufts loose in a green field, as beside the circuit (sparse). */
 function looseBushes(ctx: CanvasRenderingContext2D, zone: Zone, ppm: number): void {
-  const count = Math.round(zone.w * zone.h / LOOSE_PER_M2);
+  const count = Math.round(zone.w * zone.h / LOOSE_PER_M2), [placeX, placeY] = placeOf(zone);
   for (let item = 0; item < count; item++) {
-    const along = (share(zone.x, zone.y, 10 + item) - 0.5) * (zone.w - 8);
-    const across = (share(zone.y, zone.x, 40 + item) - 0.5) * (zone.h - 8);
+    const along = (share(placeX, placeY, 10 + item) - 0.5) * (zone.w - 8);
+    const across = (share(placeY, placeX, 40 + item) - 0.5) * (zone.h - 8);
     const isTuft = share(along, across, 70) < 0.6;
     const side = (isTuft ? 1 : 2 + share(along, across, 71) * 2) * ppm;
     const look = BUSH_LOOKS[LOOSE_KINDS[Math.floor(share(across, along, 72) * LOOSE_KINDS.length)]];
@@ -285,7 +301,7 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
   const artId = kindShown(zone, flightLook.artId), art = SURFACE_ART[artId], ppm = PPMz();
   if (!art || !(ppm > 0)) return;
   // (mown bands on some green fields only: a crop has its own marks)
-  const isBanded = artId === flightLook.artId && share(zone.x, zone.y, 1) < BANDED_SHARE;
+  const isBanded = artId === flightLook.artId && share(...placeOf(zone), 1) < BANDED_SHARE;
   const picture = patternFor(artId, art, ppm, isBanded);
   const unit = ppm / (picture.width / PERIOD_M), smooth = ctx.imageSmoothingEnabled;
   const began = performance.now();
@@ -314,7 +330,10 @@ export function paintFlightLayers(groundCtx: GroundCtx, box: number[]): void {
 function fillTone(ctx: CanvasRenderingContext2D, box: number[], ppm: number): void {
   const broad = ctx.createPattern(toneCanvas(), 'repeat');
   if (!broad) return;
-  broad.setTransform(new DOMMatrix().scale(ppm * TONE_CELL_M, ppm * TONE_CELL_M));
+  // (?flyworld: the tone lies on the land, not on the world)
+  const { land } = flightLook, wrap = (metres: number) => -(metres % TONE_M) * ppm;
+  broad.setTransform(new DOMMatrix().translate(wrap(land?.offX ?? 0), wrap(land?.offY ?? 0))
+    .scale(ppm * TONE_CELL_M, ppm * TONE_CELL_M));
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = broad;
   const [minX, minY, maxX, maxY] = box;

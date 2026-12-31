@@ -47,7 +47,27 @@ function seedShare(prop: Prop, salt: number): number {
  * @returns 0 winter .. 3 autumn
  */
 function seasonNow(): number {
-  return treeSeason(weatherSeason() ?? calendarAt(CLOCK.globalS).season);
+  return treeSeason(ukSeason());
+}
+
+/** @returns the UK season of the event, else the game clock's, 0 winter .. 3 autumn */
+const ukSeason = (): number => weatherSeason() ?? calendarAt(CLOCK.globalS).season;
+
+// ?flyworld: snow comes on the countryside's trees one by one as it starts to fall: this hard for
+// the first and for the last of them (a flurry is 0.3)
+const FIRST_SNOWY = 0.05, LAST_SNOWY = 0.25;
+
+/**
+ * The season and snow of one tree: the level's, or a countryside tree's own (?flyworld).
+ * @param prop the tree
+ * @param look the season and the snow now
+ * @returns its season and whether snow lies on it
+ */
+function lookOf(prop: Prop, look: FarLook): FarLook {
+  if (!prop.climate) return look;
+  const limit = FIRST_SNOWY + (LAST_SNOWY - FIRST_SNOWY) * seedShare(prop, 5);
+  return { season: treeSeason(look.ukSeason, prop.climate), ukSeason: look.ukSeason,
+    snowy: WEATHER.snow > limit || FIELD.snow > SNOW_LYING };
 }
 
 /**
@@ -146,12 +166,12 @@ function drawBareShadow(ctx: CanvasRenderingContext2D, size: number): void {
  * @param size its canopy's side, px
  */
 export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: number): void {
-  const half = size / 2, snowy = isSnowy();
+  const half = size / 2, { season, snowy } = lookOf(prop, farLook());
   const square = (offX: number, offY: number, side: number, colour: string) => {
     ctx.fillStyle = colour;
     ctx.fillRect(-half + size * offX, -half + size * offY, size * side, size * side);
   };
-  const season = seasonNow(), bare = treeKind(prop) === 'leafy' && season === 0;
+  const bare = treeKind(prop) === 'leafy' && season === 0;
   if (bare) drawBareShadow(ctx, size);
   else {
     ctx.fillStyle = 'rgba(10,12,16,0.32)';
@@ -171,10 +191,13 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
 }
 
 /** What a far view draws every tree with: the season and the snow, looked up once a frame. */
-export interface FarLook { season: number; snowy: boolean }
+export interface FarLook { season: number; snowy: boolean;
+  /** the UK's season, for a tree with a climate of its own */
+  ukSeason: number }
 
 /** @returns the season and the snow now, for drawFarTree */
-export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() });
+export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy(),
+  ukSeason: ukSeason() });
 
 // ?flylook: the far trees are the game's own whole tree (crown and shadow, or bare branches),
 // painted once a kind, season, colour and size into a small picture that is drawn a tree
@@ -184,8 +207,8 @@ const FLIGHT_TREES_MOST = 160, FLIGHT_TREE_PAD = 0.45;
 
 /** Draws a far tree as the game's own tree from its small picture (?flylook). */
 function drawFlightTree(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
-  prop: Prop, look: FarLook): void {
-  const side = Math.max(4, Math.round(size / 2) * 2);
+  prop: Prop, levelLook: FarLook): void {
+  const look = lookOf(prop, levelLook), side = Math.max(4, Math.round(size / 2) * 2);
   const key = [treeKind(prop), look.season, look.snowy, (prop.seed || 0) % 6, side].join('|');
   let picture = FLIGHT_TREES.get(key);
   if (!picture) {
@@ -219,14 +242,15 @@ function drawFlightTree(ctx: CanvasRenderingContext2D, x: number, y: number, siz
  * @param y the tree's screen y
  * @param size its canopy's side, px
  * @param prop the tree
- * @param look the season and the snow
+ * @param levelLook the season and the snow
  */
 export function drawFarTree(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
-  prop: Prop, look: FarLook): void {
+  prop: Prop, levelLook: FarLook): void {
   if (FIX.flylook) {
-    drawFlightTree(ctx, x, y, size, prop, look);
+    drawFlightTree(ctx, x, y, size, prop, levelLook);
     return;
   }
+  const look = lookOf(prop, levelLook);
   const left = x - size / 2, top = y - size / 2;
   ctx.fillStyle = 'rgba(10,12,16,0.32)';
   ctx.fillRect(left + 0.25 * size, top + 0.35 * size, size, size);

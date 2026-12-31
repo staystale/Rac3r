@@ -36,6 +36,8 @@ export interface Overview {
   y1: number;
   // (?flylive) a coarser picture of the floor and the countryside round it, painted under this one
   under?: Overview;
+  // (?flyworld) its colours are means of finer ones, as a tile's made smaller: not snapped again
+  isMean?: boolean;
 }
 
 // The level fly-in: time so far, the level centre, the start zoom and the overview picture.
@@ -79,7 +81,7 @@ export interface CamState {
   lift?: { x: number; y: number; zoom: number; ov: Overview | null;
     hold?: { x: number; y: number; shareX: number; shareY: number } | null,
     /** (?flysharp) how much of the ov picture still lies over the ground the tiles draw, 0..1 */
-    veil?: number,
+    veil?: number, isShaded?: boolean,
     /** (?flywarm) pictures to keep on the GPU / upload, one a frame (render/tiles.ts) */
     warm?: HTMLCanvasElement[] } | null;
   // the zoom the last frame was drawn at, the lift in (for the tools)

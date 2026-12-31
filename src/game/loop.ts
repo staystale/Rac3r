@@ -30,6 +30,7 @@ import { newBodyFrame } from '../render/rollbody.ts';
 import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
 import { FLY_PHASE_NAMES } from '../render/flyview.ts';
+import { noteFlyReport } from './flyreport.ts';
 import { handColumns } from './flyhand.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
@@ -41,6 +42,7 @@ import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts'
 import { talkNow } from '../story/chaltalk.ts';
 import { missionWaitsForCards, syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
+import { stepFlyAhead } from './hubscene.ts';
 import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -416,6 +418,7 @@ export function loop(now: number) {
   // (the report's frame start and how late it began - ui/gpustat.ts)
   statFrameStart(now);
   const frameMs = now - shared.last;   // the meter's dt, before the clamp below
+  if (shared.reporter) noteFlyReport(frameMs);
   // whole display refreshes, not the browser's rounded timestamps (game/pacing.ts)
   const gameMs = shared.pacer.step(now, shared.last);
   const wallDt = Math.min(0.1, gameMs / 1000);
@@ -439,7 +442,7 @@ export function loop(now: number) {
   if (loadingNow()) return;
   // (?flyfields: the Story fly's camera for this frame; its pictures cover the game: nothing to
   // draw under them)
-  shared.flyStep?.(now);
+  shared.flyStep?.(now, gameMs);
   if (shared.flyCovers) return;
 
   const drawT0 = renderFrame({ now, wallDt, frameMs, meterSim });
@@ -459,6 +462,7 @@ export function loop(now: number) {
   }
   // one rolled car's body may be made in the next frame (render/rollbody.ts)
   newBodyFrame();
+  if (FIX.flyworld) stepFlyAhead(frameMs, performance.now() - now);
 }
 
 // (game/rollpreroll.ts steps the world with it under the loading cover)

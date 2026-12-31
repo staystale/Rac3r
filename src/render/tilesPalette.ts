@@ -98,12 +98,30 @@ function tintGrass(lut: Uint32Array, helpers: PaletteHelpers, tint: number[]) {
   return out;
 }
 
+// the lookup without a tint, and the tinted ones, a tint each: the art and colours never change,
+// and a build is over 100 ms (the Story fly comes to a level of another season in mid flight)
+let plain: { art: PaletteHelpers['SURFACE_ART']; lut: Uint32Array } | null = null;
+const tinted = new Map<number[], Uint32Array>();
+
 /**
  * The 32768-entry lookup (5 bits a channel) from a colour to its nearest palette entry.
  * @param helpers the renderer helpers (SURFACE_ART, PUDDLE_TINT)
+ * @param grassTint the season's tint of the grass (a table row), or null
  * @returns the lookup, ABGR pixels
  */
 export function buildPalette(helpers: PaletteHelpers, grassTint: number[] | null = null) {
+  if (plain?.art !== helpers.SURFACE_ART) {
+    plain = { art: helpers.SURFACE_ART, lut: nearestColours(helpers) };
+    tinted.clear();
+  }
+  if (!grassTint) return plain.lut;
+  const kept = tinted.get(grassTint) ?? tintGrass(plain.lut, helpers, grassTint);
+  tinted.set(grassTint, kept);
+  return kept;
+}
+
+/** @returns each 5-bit colour's nearest entry of the palette, ABGR */
+function nearestColours(helpers: PaletteHelpers): Uint32Array {
   const pal = collectPalette(helpers);
   const lut = new Uint32Array(32768);
   for (let index = 0; index < 32768; index++) {
@@ -118,5 +136,5 @@ export function buildPalette(helpers: PaletteHelpers, grassTint: number[] | null
     const chosen = pal[best];
     lut[index] = (255 << 24) | (chosen[2] << 16) | (chosen[1] << 8) | chosen[0];
   }
-  return grassTint ? tintGrass(lut, helpers, grassTint) : lut;
+  return lut;
 }

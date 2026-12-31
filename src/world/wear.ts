@@ -213,7 +213,7 @@ function patchListAt(x: number, y: number): Patch[] | undefined {
   if (!PATCH_GRID.size) return undefined;
   return PATCH_GRID.get(patchKey(Math.floor(x / PATCH_CELL), Math.floor(y / PATCH_CELL)));
 }
-function patchAt(x: number, y: number): Surface | null {
+export function patchAt(x: number, y: number): Surface | null {
   const list = patchListAt(x, y);
   if (!list) return null;
   for (let i = 0; i < list.length; i++) {

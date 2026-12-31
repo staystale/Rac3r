@@ -166,6 +166,17 @@ function resyncCell(cell: WearCell, layers: Layers): void {
  * @param area the area
  */
 function resyncCells(area: Area): void {
+  const across = Math.floor(area.x1 / WEAR_CELL) - Math.floor(area.x0 / WEAR_CELL) + 1;
+  const down = Math.floor(area.y1 / WEAR_CELL) - Math.floor(area.y0 / WEAR_CELL) + 1;
+  // (a harbour at a race's start: far fewer cells are worn than its squares hold)
+  if (wearMap.size < across * down) {
+    for (const cell of [...wearMap.values()]) {
+      if (cell.cx < Math.floor(area.x0 / WEAR_CELL) || cell.cx > area.x1 / WEAR_CELL
+        || cell.cy < Math.floor(area.y0 / WEAR_CELL) || cell.cy > area.y1 / WEAR_CELL) continue;
+      resyncCell(cell, layersAt((cell.cx + 0.5) * WEAR_CELL, (cell.cy + 0.5) * WEAR_CELL));
+    }
+    return;
+  }
   for (let cellI = Math.floor(area.x0 / WEAR_CELL); cellI <= area.x1 / WEAR_CELL; cellI++) {
     for (let cellJ = Math.floor(area.y0 / WEAR_CELL); cellJ <= area.y1 / WEAR_CELL; cellJ++) {
       const cell = wearMap.get(wearKey(cellI, cellJ));

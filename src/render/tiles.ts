@@ -411,7 +411,7 @@ function drawFlyOverview(tcx: TilesCtx, sink: GroundSink, overview: Overview,
   const drawPicture = (picture: Overview) => {
     if (picture.under) drawPicture(picture.under);
     sink.image(picture.c, toScreenX(picture.x0), toScreenY(picture.y0),
-      (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz());
+      (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz(), picture.isMean);
   };
   drawPicture(overview);
   let uploads = 1;
@@ -548,6 +548,8 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
       return tileState.paletteLUT;
     },
     paintTile: (step: number, i: number, j: number) => paintTile(tcx, step, i, j),
+    /** A tile's layers into the view as it is set (a fly sheet: render/camera.ts). */
+    drawLayers: () => drawLayerCalls(tcx),
     startTile: (step: number, i: number, j: number) => startTile(tcx, step, i, j),
     stepTile: (job: TileJob) => stepTile(tcx, job),
     finishTile: (job: TileJob) => finishTile(tcx, job),

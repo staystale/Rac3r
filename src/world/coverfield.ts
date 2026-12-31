@@ -22,6 +22,7 @@
 // the field again when the weather moves (syncFieldCells).
 import {
   ICE_MELT_SHARE, WEATHER, setMeltSoak, weatherRandom, weatherRuns, weatherSnowy,
+  weatherStartsEven,
 } from "./weather.ts";
 import { wearMap, wearDirty, WEAR_CELL } from "./wear.ts";
 import { isCracked } from "./icecrack.ts";
@@ -61,7 +62,7 @@ const SYNC_S = 1, REFILL_PER_S = 1 / 15;
 // CATCH: noise cells of CATCH_BIG_M and CATCH_SMALL_M (weight CATCH_SMALL_K) in world space, then
 // stretched from CATCH_LOW..CATCH_HIGH to 0..1 (two smooth octaves pile up in the middle; this
 // spreads them so the coat grows steadily); the water's and the snow's own seeds
-const CATCH_BIG_M = 16, CATCH_SMALL_M = 5, CATCH_SMALL_K = 0.35;
+export const CATCH_BIG_M = 16, CATCH_SMALL_M = 5, CATCH_SMALL_K = 0.35;
 const CATCH_LOW = 0.1, CATCH_HIGH = 0.82;
 export const WATER_SEED = 0x2c1b3c6d, SNOW_SEED = 0x297a2d39;
 // the field lies in FIELD_SQ squares, each read at its centre - the covers' grid (coverlookup.ts
@@ -137,7 +138,7 @@ export function frostKindOf(surfaceId: string): FrostKind | null {
  * @param seed the stream
  * @returns 0..1
  */
-function gridValue(gridX: number, gridY: number, seed: number): number {
+export function gridValue(gridX: number, gridY: number, seed: number): number {
   let hash = Math.imul(gridX, 0x27d4eb2d) ^ Math.imul(gridY, 0x165667b1) ^ seed;
   hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
   hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
@@ -161,6 +162,10 @@ function valueNoise(x: number, y: number, seed: number): number {
   return top + (bottom - top) * easeY;
 }
 
+/** @returns a noise value 0..1 stretched to the catch's byte, 0..255 */
+export const catchOfNoise = (noise: number): number =>
+  Math.round(Math.max(0, Math.min(1, (noise - CATCH_LOW) / (CATCH_HIGH - CATCH_LOW))) * 255);
+
 /**
  * How high water or snow must rise to cover a point, 0..1 in 255 steps (the GPU keeps it in a
  * byte: the physics compares the very same numbers).
@@ -172,8 +177,7 @@ function valueNoise(x: number, y: number, seed: number): number {
 export function catchAt(x: number, y: number, seed: number): number {
   const noise = (valueNoise(x / CATCH_BIG_M, y / CATCH_BIG_M, seed) * (1 - CATCH_SMALL_K)
     + valueNoise(x / CATCH_SMALL_M, y / CATCH_SMALL_M, seed + 1) * CATCH_SMALL_K);
-  return Math.round(Math.max(0, Math.min(1, (noise - CATCH_LOW) / (CATCH_HIGH - CATCH_LOW))) * 255)
-    / 255;
+  return catchOfNoise(noise) / 255;
 }
 
 /**
@@ -504,6 +508,14 @@ function noteBand(slot: number, level: number): boolean {
   return true;
 }
 
+/**
+ * ?flyworld: counts the levels' tenths a new race starts with now, as its first step would: plans
+ * made after it are not made again in that step.
+ */
+export function noteStartBands(): void {
+  if (weatherRuns()) noteBands();
+}
+
 /** How many times the field's levels have moved by a tenth (ai/line.ts plans again). */
 export function coverEpoch(): number { return epoch; }
 
@@ -600,9 +612,22 @@ export function resetCoverField(): void {
     FROST.mud = Math.min(LEVEL_MAX, (MUD_FREEZE_C - WEATHER.trackC) * START_FROST_PER_C);
     FROST.thickMud = FROST.mud * THICK_FROST_RATE;
   }
+  if (weatherStartsEven()) {
+    Object.assign(FIELD, evenLevels(WEATHER));
+    return;
+  }
   Object.assign(FIELD, startLevels(WEATHER, weatherSnowy(), (range) => range[0]
     + (range[1] - range[0]) * weatherRandom(), () => weatherRandom() < SNOW_LYING));
 }
+
+/**
+ * The levels at a start with the dice at the middle of each range: what the Story fly carries
+ * across a level change, and (?flyworld) what the menu race and the home start with.
+ * @param sky the weather at the start
+ * @returns the levels
+ */
+export const evenLevels = (sky: StartSky): Levels =>
+  startLevels(sky, false, (range) => (range[0] + range[1]) / 2, () => false);
 
 /** What an event's start reads of the weather. */
 export interface StartSky { rain: number; snow: number; wetness: number; trackC: number }

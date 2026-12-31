@@ -109,6 +109,14 @@ export function createReporter(query: string, level: () => string,
     });
     fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
   };
+  /** @returns the fields every special post starts with, and the next part number */
+  const next = () => ({ session, part: part++, query, level: level(), run: run(),
+    weather: weatherNow() });
+  /** Posts one thing at once: a post of its own, no frames (the readers skip it). */
+  const special = (own: object) => {
+    fetch('/__report', { method: 'POST', body: JSON.stringify({ ...next(), ...own, frames: [] }),
+      keepalive: true }).catch(() => {});
+  };
   // (the page's errors: a new one is posted at once)
   watchPageErrors(level, post);
   return {
@@ -125,23 +133,17 @@ export function createReporter(query: string, level: () => string,
      * Posts a race's RESULTS table at once: one post of its own, no frames (the readers skip it).
      * @param table the table (ui/reportrun.ts resultsInfo)
      */
-    results(table: object) {
-      const body = JSON.stringify({ session, part: part++, kind: 'results', query, level: level(),
-        run: run(), weather: weatherNow(), results: table, frames: [] });
-      fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
-    },
+    results: (table: object) => special({ kind: 'results', results: table }),
     /**
-     * Posts a drift run's TRACE at once (?driftrec, game/driftrec.ts): one post of its own, no
-     * frames (the readers skip it), read by tools/drifttrace.mjs.
+     * Posts a Story flight's sums (game/flyreport.ts): one post of its own, no frames.
+     * @param flight where from and to, and each phase's frames
+     */
+    flight: (flight: object) => special({ kind: 'flight', flight }),
+    /**
+     * Posts a drift run's TRACE (?driftrec, game/driftrec.ts; read by tools/drifttrace.mjs).
      * @param trace the recorded run: header and sample rows
      */
-    trace(trace: object) {
-      const body = JSON.stringify({ session, part: part++, kind: 'trace', query, level: level(),
-        run: run(), weather: weatherNow(), trace, frames: [] });
-      fetch('/__report', { method: 'POST', body, keepalive: true }).catch(() => {});
-    },
-    /** @returns the fields every special post starts with, and the next part number */
-    next: () => ({ session, part: part++, query, level: level(), run: run(),
-      weather: weatherNow() }),
+    trace: (trace: object) => special({ kind: 'trace', trace }),
+    next,
   };
 }

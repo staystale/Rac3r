@@ -244,6 +244,26 @@ export function aiWant(entry: AiEntry, dt: number) {
 }
 
 /**
+ * An AI driver's controls, asked for every few steps only while the race is seen from high up in
+ * the Story fly (?flyworld; shared.thinkSteps): the cars take turns, each keeps what it wanted.
+ * @param entry the AI entry
+ * @param dt the step in seconds
+ * @returns the wanted controls
+ */
+function easedWant(entry: AiEntry, dt: number): CarInput {
+  const steps = shared.thinkSteps ?? 1;
+  if (steps <= 1) {
+    entry.easeWant = undefined;
+    return aiWant(entry, dt);
+  }
+  entry.easeStep = (entry.easeStep ?? game.ai.indexOf(entry)) + 1;
+  if (!entry.easeWant || entry.easeStep % steps === 0) {
+    entry.easeWant = aiWant(entry, entry.easeWant ? dt * steps : dt);
+  }
+  return entry.easeWant;
+}
+
+/**
  * The controls an AI car steps with: its own, or held on the grid (in formation at a rolling
  * start, braked at a standing one).
  * @param entry the AI entry
@@ -417,7 +437,7 @@ export function stepAICar(entry: AiEntry, dt: number) {
     addSimMs('simGround', groundT0);
     // (a finished car at a cruise - game/cooldown.ts)
     const thinkT0 = simNow();
-    const want = entry.held || aiWant(entry, dt);
+    const want = entry.held || easedWant(entry, dt);
     addSimMs('simAiThink', thinkT0);
     // the AI's brake lights show its brakes
     car.brakeLight = game.start.placed ? 0 : want.brake;

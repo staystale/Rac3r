@@ -16,8 +16,8 @@ import { catOf } from '../world/levels/category.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { setLevel } from "../world/load.ts";
-import type { WeatherPlan } from "../world/weather.ts";
-import { CLOCK, calendarAt, climateOf, startEventClock } from "../world/clock.ts";
+import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
+import { joinWorld, worldPlan } from './menuworld.ts';
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
@@ -189,7 +189,7 @@ export function enterMenu(quiet = false) {
   const picked = !quiet && loadScreenOn() ? menuLevel() : null;
   if (picked !== null && picked !== LEVEL.id) {
     runLoading('MENU', [
-      { key: 'leave', weight: 0.1, work: leaveRace },
+      { key: 'leave', weight: 0.1, work: () => (leaveRace(), joinWorld(picked)) },
       { key: 'build', weight: 0.7, work: () => enterLevel(picked) },
       { key: 'settle', weight: 0.2, work: () => {
         settleLevel();
@@ -202,6 +202,7 @@ export function enterMenu(quiet = false) {
   // (?flylive: the fly back lands on the menu track it left - still built, so no build in the fly)
   const isBackToLast = FIX.flylive && quiet && !!lastMenuId && lastMenuId !== LEVEL.id;
   const menuId = picked ?? (isBackToLast ? lastMenuId! : menuLevel());
+  joinWorld(menuId);
   if (LEVEL.id !== menuId) selectLevel(menuId); else doRestart();
   startMenuRace();
 }
@@ -281,6 +282,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     shared.hub = true;
     // (?worldweather: the hub starts in the world's weather, as an event at home does)
     shared.weatherPlan = worldPlan(homeId, true) ?? shared.weatherPlan;
+    joinWorld(homeId);
   };
   if (loadScreenOn() && LEVEL.id !== homeId) {
     runLoading('HOME', [
@@ -337,21 +339,6 @@ const learnerShareOf = (value?: number): number | undefined => (value == null ? 
  */
 const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
   opts.trafficStyle ?? (FIX.hwtraffic ? opts.story?.version.style : undefined) ?? '';
-
-/**
- * ?worldweather: a Story place's weather plan at home (UK climate): the world's at the game clock,
- * which the event or the hub starts in and follows. Abroad, Test mode or no clock: none.
- * @param levelId the level
- * @param isStory true for a Story event or the Story hub
- * @returns the plan, or null
- */
-function worldPlan(levelId: string, isStory: boolean): WeatherPlan | null {
-  const level = LEVELS.find((item) => item.id === levelId);
-  if (!FIX.worldweather || !isStory || !CLOCK.isOn || !level || climateOf(level) !== 'north')
-    return null;
-  return { mode: 'season', season: calendarAt(CLOCK.globalS).season, followWorld: true,
-    seed: Math.floor(Math.random() * 2147483646) + 1 };
-}
 
 /**
  * A Story championship round's field: the cars it is dealt from and the seed.

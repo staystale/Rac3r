@@ -108,3 +108,62 @@ first), the lead eased to 0 over 0.4 s by a slightly slower speed. The fields go
 at least with the lead gone and 4 calm frames in a row, never later than 0.9 s or past the strips
 in hand (`stats.handCapped`). The strips are painted 0.9 s of flight further for it. The other way
 the fields start one frame back. Work in those frames is the live slice (6 ms).
+
+## One world, one flight (?flyworld; needs ?flyhand, ?flylook, ?openedge)
+- ONE WORLD (game/menuworld.ts): with a Story save and its clock on, the menu race has the home's
+  sun (`setLevelClimate(climate, sunClimate)`) and, at a track in the home's climate, the world's
+  weather plan, as a Story race does. Its water and snow lying start at the middle of their ranges
+  (`WeatherPlan.isEven`), as `homeSky` deals them. A track abroad keeps its climate's weather: the
+  sky then moves over the trip both ways (`carrySky` on the way back).
+- ONE PAINTING: there is no second look. The strips go on from the last one in hand
+  (phase `joining` straight from the change) and nothing on the screen is painted again. A field's
+  crop, bands, hedge gaps, bushes and tone are dealt from its place on the LAND (`CellLand`), so
+  they are the same wherever the land is laid; within 150 m of a floor the fields show their real
+  kind, as the live tiles do, the fly's own crops coming in up to 500 m (`cropsShare`).
+- A LAND GIVES WAY BIT BY BIT (world/countryblend.ts): from 300 to 1100 m past the floor each piece
+  is dealt the level's land, a land between (desert - dry - green, snow - mountain - green) or the
+  green one by its distance; each tree its climate and kind the same way (a green level's trees
+  from 30 to 230 m).
+- ONE MOTION: the compositor moves the fields while the level changes; 1.2 s before the take-over
+  the frame step takes them (`settleLayer`) and eases their lead away, so at the take-over there is
+  none left; the live camera goes by the paced frame time; the speed on the screen and the zoom
+  start and stop smoothly (`speedShare`, `easeFly`). The menu's pieces are set to rock in while the
+  fields still cover the screen.
+- THE JOIN is laid as soon as the new level is up, in strips still 0.7 to 1.8 s ahead of the
+  screen by how fast the device paints (`firstUnseen`); strips already painted past it are dropped and painted again, unseen. The last
+  200 m of a land's way, nearly all green, count as farmland to join to.
+- WORK UNDER THE FIELDS (`readyLand`, game/racewarm.ts): the landing's tiles, the walls' reach field
+  and the race drivers' speed plans are made while the fields cover the screen; the fields stay till
+  they are. These calls only fill caches: no step, no dice, no time, so the race is the same one.
+- THE CLIMB'S OWN HAND-OVER (`climbVeil`): the first sheet comes up over the live tiles from the
+  climb's start to the zoom the sheets take over at (0.2 s), as the landing's veil goes the other way.
+- GROUND SHEETS: once all that is needed is painted, the sheets on to the landing are painted too,
+  still under the fields (up to 11 kept); over the level come to a sheet grows 40 rows at a time,
+  not 96 (before the change the strips wait for the sheets: thin bands there made the flight longer).
+- ONE PAINTER: a fly sheet is one big ground tile, painted by the tiles' own painter
+  (`drawTileLayers`, `view.fillsOnGpu`), and the fields, the lying water and snow and the hill
+  shading over it are the GPU's, as in a level (`isShaded` lift, `warmLand`). So a field from up
+  high is the same picture as in the level.
+  Land with nothing of the level in it (render/farland.ts `isFarLand`) is shaded and watered in
+  32 m blocks (render/farshade.ts, render/farfield.ts): the same bytes as chunk by chunk (checked
+  when it was built). The strips' shading has grids of its own (`inFarLand`), which
+  become the live view's when it comes to that land (`enterFarLand`).
+- PAINTED AHEAD (game/flyahead.ts): sheets lie on a grid that starts at the floor's edge, so they are
+  the same from one fly to the next. While the home idles, those a climb from here
+  shows, the first three past the floor and the climb's shading are made in what is left of a frame;
+  a fly takes what is there and paints the rest itself. Not over the menu race: measured, it had no
+  frame time to spare, so the way in paints all its own from the tap on.
+- THE HIGHWAY MENU RACE (about 1 in 5) keeps the old way with its cross-fade in this version.
+- THE RACE BEHIND THE CLIMB: from the zoom of the sheets on its drivers think every 4th step
+  (`thinkSteps`), and it is held once none of its cars is in view (`isRacePast`).
+- A SLOW DEVICE (mean frame over 50 ms) paints in 40 ms pieces, so that the fields cover the screen
+  before the cruise's 8 s are up; a sheet's bands are cut by how long the last one took.
+- THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
+  not told of each step of the wetness (every one would plan the whole track again in one frame).
+  The race come to has its own true weather before its first step.
+- The climb waits only for the ground its frames show (`climbSouthY`, `cutSouth`): a sheet that
+  reaches further back ends there. tools/scratch/n61-taps.mjs looks for ground without a sheet in
+  every live frame, for taps from several places of the menu race (n61-flyrec.mjs TAPS).
+- The level's own shade, water and wet chunks are made under the fields before the live flight and
+  kept as bytes (`makeLandAhead`, render/chunkstore.ts); dropped when the landing starts.
+- Checked by tools/scratch/n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).

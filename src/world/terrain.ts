@@ -261,8 +261,21 @@ function roadGroundHeight(track: Subtrack, hit: SubtrackHit, x: number, y: numbe
 }
 // the ground point handed to level.roadside (no allocation per lookup)
 const ROADSIDE_AT = { x: 0, y: 0 };
+/**
+ * A height with the level's own bumps added (a hill can reach a kilometre past the floor).
+ * @param height the height so far, m
+ * @param x world x, m
+ * @param y world y, m
+ * @param smooth true to skip kerb ridges and washboard ripples
+ * @returns m
+ */
+export function withBumps(height: number, x: number, y: number, smooth: boolean): number {
+  ensureBumpGrid(LEVEL.bumps);
+  // _bumpGrid was just set above if it was stale
+  const cell = cellAt(LEVEL._bumpGrid!, x, y, BUMP_CELL) || NO_BUMPS;
+  return addBumpHeights(height, cell, x, y, smooth);
+}
 export function bumpAt(x: number, y: number, smooth = false): number {
-  const list = LEVEL.bumps;
   // ONE subtrack query per lookup, shared by the banking, the camber and the curved kerbs. MEASURED
   // (requirement: still seeing lag at high speeds): three separate scans made a Test Track ground
   // tile cost ~12 ms to shade on a PC.
@@ -272,10 +285,7 @@ export function bumpAt(x: number, y: number, smooth = false): number {
   let height = bankHeightAt(x, y, hit) + camberHeightAt(x, y, hit) - rutAt(x, y)
     + naturalHeightAt(x, y);
   if (hit) height += roadGroundHeight(track!, hit, x, y);
-  ensureBumpGrid(list);
-  // _bumpGrid was just set above if it was stale
-  const cell = cellAt(LEVEL._bumpGrid!, x, y, BUMP_CELL) || NO_BUMPS;
-  height = addBumpHeights(height, cell, x, y, smooth);
+  height = withBumps(height, x, y, smooth);
 
   // Curved rumble kerbs along corner apexes and exits
   if (!smooth && LEVEL.subtrack && LEVEL.subtrack.curvedKerbs && hit)
@@ -405,8 +415,8 @@ function camberHeightAt(x: number, y: number, qIn?: SubtrackHit | null): number 
 // NAT_CELL grid, averaged over the cell and interpolated between cells, so where gravel meets
 // tarmac the bumps FADE over a few metres instead of stepping (a step is an infinite slope). Seeded
 // per level, so a track is the same every visit.
-const NAT_CELL = 3;
-const NAT_FAMILY = {            // wavelength (m) of each family
+export const NAT_CELL = 3;
+export const NAT_FAMILY = {            // wavelength (m) of each family
   small: 2.5,                   // gravel chatter
   medium: 4.5,                  // mud: medium, aggressive (sharpened)
   rolling: 26,                  // grass: rolling hills (+ a half-size octave)
@@ -422,7 +432,8 @@ const NAT_SURF: Record<string, Record<string, number>> = {
   sand: { whoops: 0.15, small: 0.02 },
   snow: { small: 0.02 },
 };
-function hash2(i: number, j: number, seed: number): number {
+/** A noise corner's value, 0..1. */
+export function hash2(i: number, j: number, seed: number): number {
   let mixed = (i * 374761393 + j * 668265263 + seed * 2147483647) | 0;
   mixed = (mixed ^ (mixed >>> 13)) * 1274126177 | 0;
   return ((mixed ^ (mixed >>> 16)) >>> 0) / 4294967295;
@@ -436,10 +447,14 @@ function vnoise(x: number, y: number, seed: number): number {   // smooth value 
     + (v01 * (1 - smoothX) + v11 * smoothX) * smoothY) * 2 - 1;
 }
 let natCache = new Map<number, NatCell>(), natLevel: Level | null = null, natSeed = 0;
+/** What says which ground lies at a point (its id): the level's, or a quicker one there. */
+export type GroundIdAt = (x: number, y: number) => string;
+const levelBaseAt: GroundIdAt = (x, y) => layersAt(x, y).base;
 const NAT_CACHE_MAX = 60000;   // cap on cached cells: the endless highway would grow it forever
 // NUMBER keys (perf): string keys made every height lookup ~5x slower (0.04 -> 0.7
 // us).
-function natCell(i: number, j: number): NatCell {
+/** How much of each family a cell of the ground has. */
+export function natCell(i: number, j: number, baseAt: GroundIdAt = levelBaseAt): NatCell {
   const key = (i + 32768) * 65536 + (j + 32768);
   let cell = natCache.get(key);
   if (cell) return cell;
@@ -450,8 +465,7 @@ function natCell(i: number, j: number): NatCell {
   // ONE sample at the cell centre (perf): 9 per cell cost ~1200 surface lookups per new ground tile
   // (tiles 22 -> ~30 ms at CPU x4). The bilinear blend between cell centres is what keeps the edges
   // smooth; the averaging added little.
-  const layers = layersAt((i + 0.5) * NAT_CELL, (j + 0.5) * NAT_CELL);
-  const surf = NAT_SURF[layers.base];
+  const surf = NAT_SURF[baseAt((i + 0.5) * NAT_CELL, (j + 0.5) * NAT_CELL)];
   // cast: for-in gives string, and the families are the only keys
   if (surf) for (const family in surf) cell[family as NatFamily] += surf[family];
   cell.zero = !(cell.small || cell.medium || cell.rolling || cell.whoops);
@@ -462,19 +476,31 @@ function natCell(i: number, j: number): NatCell {
 // the cache they come from is replaced with the level: blockCache names it)
 let blockCache: Map<number, NatCell> | null = null, blockI = NaN, blockJ = NaN;
 const block: NatCell[] = [];
-function naturalHeightAt(x: number, y: number): number {
+/** @returns the seed of the level's natural ground (the cells of the one before forgotten) */
+export function natSeedNow(): number {
   if (natLevel !== LEVEL) {
     natCache = new Map(); natLevel = LEVEL; natSeed = 0;
     for (const char of LEVEL.id) natSeed = (natSeed * 31 + char.charCodeAt(0)) | 0;
   }
+  return natSeed;
+}
+/**
+ * The height of the ground's own humps.
+ * @param x world x, m
+ * @param y world y, m
+ * @param baseAt says the ground at a point (the same as the level would)
+ * @returns m
+ */
+export function naturalHeightAt(x: number, y: number, baseAt: GroundIdAt = levelBaseAt): number {
+  natSeedNow();
   // amplitudes at this point: bilinear between the four surrounding cell CENTRES
   const fracX = x / NAT_CELL - 0.5, fracY = y / NAT_CELL - 0.5,
     i = Math.floor(fracX), j = Math.floor(fracY), blendX = fracX - i, blendY = fracY - j;
   // (the same four cells as the last lookup: the wheels' points lie a few tenths of a metre apart)
   if (blockCache !== natCache || blockI !== i || blockJ !== j) {
     blockCache = natCache; blockI = i; blockJ = j;
-    block[0] = natCell(i, j); block[1] = natCell(i + 1, j);
-    block[2] = natCell(i, j + 1); block[3] = natCell(i + 1, j + 1);
+    block[0] = natCell(i, j, baseAt); block[1] = natCell(i + 1, j, baseAt);
+    block[2] = natCell(i, j + 1, baseAt); block[3] = natCell(i + 1, j + 1, baseAt);
   }
   const c00 = block[0], c10 = block[1], c01 = block[2], c11 = block[3];
   // hard ground all round: flat, no noise

@@ -18,9 +18,9 @@ import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
 import { isPartlyWiped } from "../world/liquids.ts";
 import { pieceCode, waterPieceCode } from "./liquidmask.ts";
+import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
-import { querySubtrackInto } from "../world/tyrewall.ts";
-import type { SubtrackHit } from "../world/types.ts";
+import { groundDirtyAreas } from "../world/puddles.ts";
 import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
 } from "../world/wear.ts";
@@ -34,7 +34,12 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
-import { buildProgram } from "./glprogram.ts";
+import { writeCatch } from '../world/catchblock.ts';
+import { createChunkStore } from './chunkstore.ts';
+import { farFieldBlock } from './farfield.ts';
+import { blockOf, FAR_BLOCK, isWornIn, levelCoversNear } from './farland.ts';
+import { edgeOf, roadNear } from './roadedge.ts';
+import { buildProgram, gridTexture, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
 
@@ -284,6 +289,7 @@ interface FieldGrid {
   blank: Float64Array;       // per slot: the key of the chunk it was masked for, not computed yet
   catchPixels: Uint8Array;   // one chunk of catch (RG), reused
   maskPixels: Uint8Array;    // one chunk of mask (R), reused
+  farCatch: Uint8Array; farMask: Uint8Array;   // the same of a block of far land
   level: unknown;            // the level, track layout and wear epoch the chunks were made for
   layout: number;
   epoch: number;
@@ -296,34 +302,11 @@ interface FieldGrid {
 /** Whether a set of levels covers anything at all. */
 const levelsShow = (levels: Levels) => levels.water + levels.snow + levels.ice + levels.packed > 0;
 
-/** a number modulo a count, never negative */
-const wrapIndex = (index: number, count: number) => ((index % count) + count) % count;
+/** a number modulo a count (a power of 2), never negative */
+const wrapIndex = (index: number, count: number) => index & (count - 1);
 
 /** the key of a chunk (chunk indices stay far inside +-500000) */
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
-
-/**
- * A texture of the grid's size, one or two 8-bit channels, nearest filtered.
- * @param webgl the WebGL2 context
- * @param channels 1 (R) or 2 (RG)
- * @param fill the starting value of every byte
- * @returns the texture
- */
-function gridTexture(webgl: WebGL2RenderingContext, channels: 1 | 2 | 3, fill: number) {
-  const tex = webgl.createTexture()!;
-  const [internal, format] = channels === 1 ? [webgl.R8, webgl.RED]
-    : channels === 2 ? [webgl.RG8, webgl.RG] : [webgl.RGB8, webgl.RGB];
-  webgl.bindTexture(webgl.TEXTURE_2D, tex);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
-  webgl.texImage2D(webgl.TEXTURE_2D, 0, internal, GRID_SQ, GRID_SQ, 0, format, webgl.UNSIGNED_BYTE,
-    new Uint8Array(GRID_SQ * GRID_SQ * channels).fill(fill));
-  for (const param of [webgl.TEXTURE_MIN_FILTER, webgl.TEXTURE_MAG_FILTER]) {
-    webgl.texParameteri(webgl.TEXTURE_2D, param, webgl.NEAREST);
-  }
-  webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_S, webgl.CLAMP_TO_EDGE);
-  webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_T, webgl.CLAMP_TO_EDGE);
-  return tex;
-}
 
 /**
  * Whether the level's ground itself, its road or its lanes are a level area (a snow stage): then
@@ -336,27 +319,6 @@ function groundIsArea(): boolean {
     return true;
   }
   return (LEVEL.lanes || []).some((lane) => areaKindOf(lane.surface.id));
-}
-
-/**
- * Whether the level lays a cover of its own anywhere over a world rectangle: its ground, an area
- * zone, or a level cover whose box reaches it (then the chunk's squares are tested one by one).
- * @param rect the rectangle, m
- * @param everywhere groundIsArea() for this level
- * @returns true when one may
- */
-function levelCoversNear(rect: ShadeRect, everywhere: boolean): boolean {
-  if (everywhere) return true;
-  const reaches = (area: { x: number; y: number; w: number; h: number }) => {
-    const reach = Math.hypot(area.w, area.h) / 2;
-    return area.x + reach >= rect.x0 && area.x - reach <= rect.x1
-      && area.y + reach >= rect.y0 && area.y - reach <= rect.y1;
-  };
-  for (const zone of LEVEL.zones || []) {
-    if (areaKindOf(zone.surface.id) && reaches(zone)) return true;
-  }
-  for (const cover of LEVEL._staticCovers || LEVEL.covers || []) if (reaches(cover)) return true;
-  return false;
 }
 
 /**
@@ -453,19 +415,11 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
 // blue-grey. The band: a square on the road (isRoadAt) with non-road ground within
 // SNOW_EDGE_WIDTH_M of it. Computed once when a chunk is made (edgeOf) and carried in the catch
 // texture's third channel.
-const SNOW_EDGE_WIDTH_M = 0.8, SNOW_EDGE_STRENGTH = 0.6;
+const SNOW_EDGE_STRENGTH = 0.6;
 const SNOW_EDGE_LIGHT = [1.0, 1.0, 1.0], SNOW_EDGE_DARK = [0.78, 0.84, 0.93];
 // the snow thickness (0 thin .. 1 opaque, `thick` in lookOf) at which the band is fully dark, and
 // the range under it over which it changes from the light shade
 const SNOW_EDGE_SWITCH = 0.9;
-// the road grounds (a bridge's or tunnel's deck is tarmac, groundSurfaceAt: so it has a band too);
-// a track's own ribbon (any surface: a gravel or dirt stage, a rallycross track, a packed snow
-// road) is road wherever the level has a subtrack (isRoadAt)
-const ROAD_IDS = new Set(['racetarmac', 'tarmac', 'broken', 'kerb', 'wood']);
-// the ribbon query's hit, reused (no allocation per square)
-const RIBBON_HIT: SubtrackHit = { dist: Infinity, side: 'left', trackDist: 0, seg: null };
-// directions probed around a square
-const PROBES = 8;
 /**
  * Uploads the road-edge band's two shades, strength and switch point.
  * @param webgl the WebGL2 context
@@ -479,37 +433,71 @@ function setEdgeUniforms(webgl: WebGL2RenderingContext, uniforms: Uniforms): voi
 }
 
 /**
- * Whether a point is on a driven road: inside the level's track ribbon (whatever its surface), or
- * on a road ground (a pit lane, a bridge deck, a kerb).
- * @param x world x, m
- * @param y world y, m
- * @returns true on the road
+ * Computes a block of chunks of land with nothing of the level in it (render/farland.ts): the
+ * block goes up in one piece.
+ * @param webgl the WebGL2 context
+ * @param tex the catch and mask textures
+ * @param grid the grid
+ * @param firstX the block's first chunk column
+ * @param firstY its first chunk row
  */
-function isRoadAt(x: number, y: number): boolean {
-  const track = LEVEL.subtrack;
-  if (track && querySubtrackInto(track, x, y, RIBBON_HIT).dist <= track.width / 2) return true;
-  return ROAD_IDS.has(groundSurfaceAt(x, y).id);
+function computeFarBlock(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, firstX: number, firstY: number): void {
+  const side = CHUNK_SQ * FAR_BLOCK, { farCatch, farMask } = grid;
+  farFieldBlock({ left: (firstX * CHUNK_SQ + 0.5) * FIELD_SQ,
+    top: (firstY * CHUNK_SQ + 0.5) * FIELD_SQ, stepM: FIELD_SQ, side }, grid.frosty, farCatch,
+  farMask);
+  const slotX = wrapIndex(firstX, GRID_CHUNKS), slotY = wrapIndex(firstY, GRID_CHUNKS);
+  const left = slotX * CHUNK_SQ, top = slotY * CHUNK_SQ;
+  uploadBytes(webgl, tex.catchTex, webgl.RGB, left, top, side, side, farCatch);
+  uploadBytes(webgl, tex.maskTex, webgl.RED, left, top, side, side, farMask);
+  for (let row = 0; row < FAR_BLOCK; row++) for (let col = 0; col < FAR_BLOCK; col++) {
+    grid.owner[(slotY + row) * GRID_CHUNKS + slotX + col] = chunkKey(firstX + col, firstY + row);
+  }
 }
 
-/**
- * Whether a square lies in the road's edge band: on road ground with non-road ground within
- * SNOW_EDGE_WIDTH_M metres of it, in any of 8 directions. Run once per square when its chunk is
- * made.
- * @param x the square's centre x, m
- * @param y its centre y, m
- * @returns 255 in the band, else 0
- */
-function edgeOf(x: number, y: number): number {
-  if (!isRoadAt(x, y)) return 0;
-  for (let probe = 0; probe < PROBES; probe++) {
-    const angle = probe * Math.PI * 2 / PROBES;
-    if (!isRoadAt(x + Math.cos(angle) * SNOW_EDGE_WIDTH_M,
-      y + Math.sin(angle) * SNOW_EDGE_WIDTH_M)) {
-      return 255;
+/** Computes a missing chunk, or on far land the block it is in. */
+function computeAt(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, chunkX: number, chunkY: number): void {
+  const { firstX, firstY, count } = blockOf(chunkX, chunkY, CHUNK_M, 1);
+  if (count > 1 && !grid.everywhere
+    && !isWornIn(firstX * CHUNK_M, firstY * CHUNK_M, FAR_BLOCK * CHUNK_M)) {
+    computeFarBlock(webgl, tex, grid, firstX, firstY);
+  } else computeChunk(webgl, tex, grid, chunkX, chunkY);
+}
+
+/** Computes a chunk's catch and mask, but for what the tyres changed, into the grid's bytes. */
+function makeSquares(grid: FieldGrid, chunkX: number, chunkY: number) {
+  const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
+  const levelCovers = levelCoversNear({
+    x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
+  }, grid.everywhere);
+  const isRoad = FIX.flyworld ? roadNear(minX + CHUNK_M / 2, minY + CHUNK_M / 2, CHUNK_M)
+    : undefined;
+  if (FIX.flyworld) {
+    // (the same bytes, the noise's corners asked once a chunk)
+    const squares = { left: minX + FIELD_SQ / 2, top: minY + FIELD_SQ / 2, stepM: FIELD_SQ,
+      side: CHUNK_SQ };
+    writeCatch(squares, WATER_SEED, grid.catchPixels, 3, 0);
+    writeCatch(squares, SNOW_SEED, grid.catchPixels, 3, 1);
+  }
+  for (let row = 0; row < CHUNK_SQ; row++) {
+    for (let col = 0; col < CHUNK_SQ; col++) {
+      const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
+      const index = row * CHUNK_SQ + col;
+      if (!FIX.flyworld) {
+        grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
+        grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
+      }
+      grid.catchPixels[index * 3 + 2] = edgeOf(x, y, isRoad);
+      const code = levelCovers ? squareCode(x, y) : 0;
+      grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
     }
   }
-  return 0;
 }
+
+// the chunks the Story fly made ahead (render/chunkstore.ts)
+const fieldAhead = createChunkStore();
 
 /**
  * Computes one chunk's catch and mask and uploads them into its slot.
@@ -521,50 +509,18 @@ function edgeOf(x: number, y: number): number {
  */
 function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
     maskTex: WebGLTexture }, grid: FieldGrid, chunkX: number, chunkY: number) {
-  const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
-  const levelCovers = levelCoversNear({
-    x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
-  }, grid.everywhere);
-  for (let row = 0; row < CHUNK_SQ; row++) {
-    for (let col = 0; col < CHUNK_SQ; col++) {
-      const x = minX + (col + 0.5) * FIELD_SQ, y = minY + (row + 0.5) * FIELD_SQ;
-      const index = row * CHUNK_SQ + col;
-      grid.catchPixels[index * 3] = Math.round(catchAt(x, y, WATER_SEED) * 255);
-      grid.catchPixels[index * 3 + 1] = Math.round(catchAt(x, y, SNOW_SEED) * 255);
-      grid.catchPixels[index * 3 + 2] = edgeOf(x, y);
-      const code = levelCovers ? squareCode(x, y) : 0;
-      grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
-    }
-  }
+  const ready = fieldAhead.take(chunkKey(chunkX, chunkY)), squares = CHUNK_SQ * CHUNK_SQ;
+  if (ready) {
+    grid.catchPixels.set(ready.subarray(0, squares * 3));
+    grid.maskPixels.set(ready.subarray(squares * 3));
+  } else makeSquares(grid, chunkX, chunkY);
   maskWornCells(grid, chunkX, chunkY);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
-  upload(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
-    grid.catchPixels);
-  upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
+  uploadBytes(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ,
+    CHUNK_SQ, grid.catchPixels);
+  uploadBytes(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
     grid.maskPixels);
   grid.owner[slotY * GRID_CHUNKS + slotX] = chunkKey(chunkX, chunkY);
-}
-
-/**
- * Uploads a block of 8-bit texels (bytes as they are: no premultiplying, tight rows).
- * @param webgl the WebGL2 context
- * @param tex the texture
- * @param format RED or RG
- * @param left the block's first column
- * @param top the block's first row
- * @param width its width
- * @param height its height
- * @param pixels its bytes
- */
-function upload(webgl: WebGL2RenderingContext, tex: WebGLTexture, format: number, left: number,
-    top: number, width: number, height: number, pixels: Uint8Array) {
-  webgl.bindTexture(webgl.TEXTURE_2D, tex);
-  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
-  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, left, top, width, height, format, webgl.UNSIGNED_BYTE,
-    pixels);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 4);
-  webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 }
 
 /**
@@ -603,7 +559,7 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
       }
     }
   }
-  upload(webgl, maskTex, webgl.RED, wrapIndex(sqX, GRID_SQ), wrapIndex(sqY, GRID_SQ), CELL_SQ,
+  uploadBytes(webgl, maskTex, webgl.RED, wrapIndex(sqX, GRID_SQ), wrapIndex(sqY, GRID_SQ), CELL_SQ,
     CELL_SQ, cellMask);
 }
 
@@ -629,13 +585,13 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
       const slot = slotY * GRID_CHUNKS + slotX, key = chunkKey(chunkX, chunkY);
       if (grid.owner[slot] === key) continue;
       if (performance.now() < deadline) {
-        computeChunk(webgl, tex, grid, chunkX, chunkY);
+        computeAt(webgl, tex, grid, chunkX, chunkY);
         continue;
       }
       if (isWarming) continue;
       if (grid.blank[slot] === key) continue;
-      upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
-        fullMask);
+      uploadBytes(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ,
+        CHUNK_SQ, fullMask);
       grid.owner[slot] = NaN;
       grid.blank[slot] = key;
     }
@@ -652,6 +608,8 @@ function resetOnChange(grid: FieldGrid) {
   if (grid.level === LEVEL && grid.layout === layout && grid.epoch === wearEpoch) return false;
   grid.owner.fill(NaN);
   grid.blank.fill(NaN);
+  // (every chunk is made anew from the ground as it is now: what changed so far is in them)
+  for (const area of groundDirtyAreas) maskedAreas.add(area);
   const everywhere = groundIsArea();
   const anyArea = everywhere || (LEVEL.zones || []).some((zone) => areaKindOf(zone.surface.id))
     || (LEVEL._staticCovers || LEVEL.covers || []).some((cover) => !cover.water);
@@ -661,13 +619,18 @@ function resetOnChange(grid: FieldGrid) {
   return true;
 }
 
+// changed areas the chunks made since hold already (MEASURED: a harbour's was 160 ms again)
+const maskedAreas = new WeakSet<object>();
+
 /** @returns an empty grid: no chunk computed, no cover in the mask */
 function newFieldGrid(): FieldGrid {
   return {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     blank: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 3),
-    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null, layout: 0, epoch: -1,
+    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null,
+    farCatch: new Uint8Array((CHUNK_SQ * FAR_BLOCK) ** 2 * 3),
+    farMask: new Uint8Array((CHUNK_SQ * FAR_BLOCK) ** 2), layout: 0, epoch: -1,
     everywhere: false, anyArea: false, frosty: false, owned: false,
   };
 }
@@ -701,8 +664,62 @@ export function createGlField(webgl: WebGL2RenderingContext) {
   try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'cover field'); } catch { return null; }
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
-  const vao = webgl.createVertexArray();
-  const tex = { catchTex: gridTexture(webgl, 3, 0), maskTex: gridTexture(webgl, 1, 255) };
+  const kit = { webgl, program, uniforms, vao: webgl.createVertexArray() };
+  // (another grid, for land elsewhere: the Story fly's strips)
+  return Object.assign(fieldOn(kit), { another: () => fieldOn(kit) });
+}
+
+/** What every grid of the field is drawn with. */
+interface FieldKit { webgl: WebGL2RenderingContext; program: WebGLProgram; uniforms: Uniforms;
+  vao: WebGLVertexArrayObject | null }
+
+/** The field's levels for its shader. */
+function setLevels(webgl: WebGL2RenderingContext, uniforms: Uniforms,
+    areaLevels: Float32Array): void {
+  webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
+  AREA_KINDS.forEach((kind, index) => {
+    const area = AREAS[kind];
+    areaLevels.set([area.water, area.snow, area.ice, area.packed], index * 4);
+  });
+  webgl.uniform4fv(uniforms.areaLevels, areaLevels);
+  webgl.uniform2f(uniforms.frost, FROST.mud, FROST.thickMud);
+}
+
+/**
+ * Whether the field has anything to show. The tyre-made covers are drawn here too - oil, glass, a
+ * radiator's water - so with one masked in, a dry day draws the field (MEASURED 11-03: skipped,
+ * every leak and spill on a dry track was there, slippery, and never drawn).
+ */
+function isShown(grid: FieldGrid): boolean {
+  resetOnChange(grid);
+  const isFrozen = grid.frosty && FROST.mud + FROST.thickMud > 0;
+  return levelsShow(FIELD) || grid.anyArea || isFrozen || grid.owned;
+}
+
+/** Makes missing chunks ahead of the frames that show them (as render/glshade.ts does). */
+function makeFieldAhead(grid: FieldGrid, rect: ShadeRect, until: number): boolean {
+  resetOnChange(grid);
+  return fieldAhead.fill(rect, until, { chunkM: CHUNK_M, edgeM: 1, keyOf: chunkKey,
+    isThere: (chunkX, chunkY) => grid.owner[wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS
+      + wrapIndex(chunkX, GRID_CHUNKS)] === chunkKey(chunkX, chunkY),
+    make: (chunkX, chunkY) => {
+      makeSquares(grid, chunkX, chunkY);
+      const bytes = new Uint8Array(grid.catchPixels.length + grid.maskPixels.length);
+      bytes.set(grid.catchPixels);
+      bytes.set(grid.maskPixels, grid.catchPixels.length);
+      return bytes;
+    } });
+}
+
+/**
+ * The field on a grid of its own.
+ * @param kit what it is drawn with
+ * @returns the calls
+ */
+function fieldOn(kit: FieldKit) {
+  const { webgl, program, uniforms, vao } = kit;
+  const tex = {
+    catchTex: gridTexture(webgl, 3, 0, GRID_SQ), maskTex: gridTexture(webgl, 1, 255, GRID_SQ) };
   const grid = newFieldGrid();
   const areaLevels = new Float32Array(AREA_KINDS.length * 4);
   const cellMask = new Uint8Array(CELL_SQ * CELL_SQ);
@@ -716,9 +733,15 @@ export function createGlField(webgl: WebGL2RenderingContext) {
     update(view: ShadeRect, widest: ShadeRect) {
       resetOnChange(grid);
       const deadline = performance.now() + CHUNK_BUDGET_MS;
-      fillRect(webgl, tex, grid, view, deadline);
-      fillRect(webgl, tex, grid, widest, deadline);
+      for (const rect of [view, widest]) fillRect(webgl, tex, grid, rect, deadline);
     },
+    drop: () => Object.values(tex).forEach((one) => webgl.deleteTexture(one)),
+    // (other land lies at the same places now: the Story fly)
+    forget: () => { grid.level = null; fieldAhead.clear(); },
+    makeAhead: (rect: ShadeRect, until: number) => makeFieldAhead(grid, rect, until),
+    dropAhead: () => fieldAhead.clear(),
+    // (?flyworld: whether there is anything to draw; none is made for the fly on a dry day)
+    isShown: () => isShown(grid),
     /** Makes missing chunks over a rectangle within the budget; returns how many are left. */
     warm(rect: ShadeRect): number {
       resetOnChange(grid);
@@ -730,6 +753,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
      * @param rect the rectangle, m
      */
     cellsChanged(rect: ShadeRect) {
+      if (maskedAreas.has(rect)) return;
       for (let cellY = Math.floor(rect.y0 / WEAR_CELL); cellY * WEAR_CELL < rect.y1; cellY++) {
         for (let cellX = Math.floor(rect.x0 / WEAR_CELL); cellX * WEAR_CELL < rect.x1; cellX++) {
           maskCell(webgl, tex.maskTex, grid, cellX, cellY, cellMask);
@@ -742,11 +766,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
      * @param camera where the world lands on the canvas this frame
      */
     draw(size: { width: number; height: number }, camera: PaintCamera) {
-      const frozen = grid.frosty && FROST.mud + FROST.thickMud > 0;
-      // the tyre-made covers are drawn here too - oil, glass, a radiator's water - so
-      // with one masked in, a dry day draws the field (MEASURED 11-03: skipped, every leak and
-      // spill on a dry track was there, slippery, and never drawn)
-      if (!levelsShow(FIELD) && !grid.anyArea && !frozen && !grid.owned) return;
+      if (!isShown(grid)) return;
       webgl.useProgram(program);
       webgl.bindVertexArray(vao);
       webgl.activeTexture(webgl.TEXTURE2);
@@ -763,13 +783,7 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       webgl.uniform2f(uniforms.camInSq, camera.x - sqX * FIELD_SQ, camera.y - sqY * FIELD_SQ);
       webgl.uniform2i(uniforms.camSq, sqX, sqY);
       setEdgeUniforms(webgl, uniforms);
-      webgl.uniform4f(uniforms.levels, FIELD.water, FIELD.snow, FIELD.ice, FIELD.packed);
-      AREA_KINDS.forEach((kind, index) => {
-        const area = AREAS[kind];
-        areaLevels.set([area.water, area.snow, area.ice, area.packed], index * 4);
-      });
-      webgl.uniform4fv(uniforms.areaLevels, areaLevels);
-      webgl.uniform2f(uniforms.frost, FROST.mud, FROST.thickMud);
+      setLevels(webgl, uniforms, areaLevels);
       webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, 4);
     },
   };

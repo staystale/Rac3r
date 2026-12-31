@@ -174,6 +174,17 @@ function releaseAll(all: HTMLCanvasElement[], isSpread: boolean): void {
   else releaseAll(all, false);
 }
 
+/** Takes the strips an index test picks off the page; their canvases wait to be used again. */
+function takeOff(strips: Map<number, HTMLCanvasElement>, spare: HTMLCanvasElement[],
+  isPicked: (index: number) => boolean): void {
+  for (const [index, canvas] of strips) {
+    if (!isPicked(index)) continue;
+    canvas.remove();
+    strips.delete(index);
+    spare.push(canvas);
+  }
+}
+
 /**
  * The strips in the scenery: one look of the land, or two while the new one comes in.
  * @param scenery the moving box
@@ -190,12 +201,8 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
   };
   const retire = (place: number): void => {
     const behind = place - size.highM * (0.5 + SPARE_SCREENS);
-    for (const { strips } of looks) for (const [index, canvas] of strips) {
-      if ((index + 0.5) * size.stepM >= behind) continue;
-      canvas.remove();
-      strips.delete(index);
-      spare.push(canvas);
-    }
+    for (const { strips } of looks)
+      takeOff(strips, spare, (index) => (index + 0.5) * size.stepM < behind);
   };
   return {
     /** The next strips are of another look, unseen as yet (the first one is seen). */
@@ -225,6 +232,12 @@ function createStrips(scenery: HTMLElement, plan: LayerPlan, view: FlyView) {
     },
     /** Takes the strips that have left the screen off the page (they wait to be used again). */
     retire,
+    /**
+     * Takes the newest look's strips from an index on off the page: they are painted again.
+     * @param from the first index
+     */
+    dropFrom: (from: number): void =>
+      takeOff(looks[looks.length - 1].strips, spare, (index) => index >= from),
     /** Lays a painted strip on the newest look. */
     add(index: number, canvas: HTMLCanvasElement): void {
       const look = looks[looks.length - 1];
@@ -299,6 +312,11 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
     },
     /** @returns a canvas to paint the next strip on */
     canvas: () => strips.canvas(motion.isOn() ? motion.placeNow() : -Infinity),
+    /** ?flyworld: the strips from an index on, not on the screen yet, are to be painted again. */
+    dropFrom(index: number): void {
+      strips.dropFrom(index);
+      motion.run(motion.placeNow(), strips.reach());
+    },
     /** Lays a painted strip; the way goes on over it. */
     add(index: number, canvas: HTMLCanvasElement): void {
       strips.add(index, canvas);

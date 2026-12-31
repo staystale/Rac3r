@@ -3,12 +3,15 @@
 // fade) while the camera lifts off, and the next screen's pieces rock back in (a small overshoot)
 // as the camera comes down. The CSS `translate` of the pieces the screens already have (it
 // composes with their own transform: the hint is centred by one).
+import { FIX } from '../core/fixes.ts';
 
 // the pieces of the main menu and of the home: the logo, the buttons' box, the strip, the menu,
 // the caption, the hint (a box goes whole: its own panel is drawn behind the buttons)
 const PIECES = '.logobox, .btns, .hstrip, .hmenu, .hcap, .hhint';
 // ms: a piece's slide off, its slide on, the gap between one piece's start and the next
 const FALL_MS = 340, ROCK_MS = 520, STAGGER_MS = 45;
+// ms of the landing before the first piece moves (game/hubscene.ts ROCK_AT of its LAND_MS)
+const LAND_LEAD_MS = 400;
 // px a piece goes past its place before it settles back
 const OVERSHOOT_PX = 9;
 
@@ -63,10 +66,18 @@ export function holdAway(root: HTMLElement): void {
  * @param slow the fly's slow-down
  */
 export function rockIn(root: HTMLElement, delayMs: number, slow: number): void {
-  root.style.pointerEvents = '';
+  // (?flyworld: set up well ahead of the landing, so the screen takes its taps when it lands)
+  const early = FIX.flyworld ? delayMs - LAND_LEAD_MS * slow : 0;
+  if (early > 0) {
+    setTimeout(() => {
+      root.style.pointerEvents = '';
+    }, early);
+  } else root.style.pointerEvents = '';
   root.style.visibility = '';
-  root.querySelectorAll<HTMLElement>(PIECES).forEach((piece, index) => {
-    const way = wayOf(piece);
+  // (all read, then all set: a read after a set lays the whole screen out again)
+  const pieces = [...root.querySelectorAll<HTMLElement>(PIECES)], ways = pieces.map(wayOf);
+  pieces.forEach((piece, index) => {
+    const way = ways[index];
     const past = way.x * -OVERSHOOT_PX + 'px ' + way.y * -OVERSHOOT_PX + 'px';
     piece.animate([
       { translate: offscreen(way), easing: 'cubic-bezier(.15,.6,.3,1)' },

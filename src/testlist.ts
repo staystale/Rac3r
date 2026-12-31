@@ -29,13 +29,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'broad light and dark, in tones near our circuits\' grass, not flat blocks.',
     wrong: 'A change of tone or a line where the fly meets the level or the home, a hitch, a '
       + 'longer trip, anything different without the switch.' },
+  { id: 'flyworld', added: '2026-12-30', name: 'One world: the fly never fades (?flyworld=1)',
+    where: 'Story link + &flyhand=1&flylook=1&flyworld=1: STORY, then MAIN MENU',
+    try: 'Compare the light and weather of the race and your home; watch the land below.',
+    wrong: 'A jump in light, rain or speed, a fade, a line between two lands, a hitch.' },
   { id: 'flyhand', added: '2026-12-29', name: 'No jerk where the fields hand over (?flyhand=1)',
-    where: 'Test link + the flywarm switches + &flyhand=1 (&report=1): STORY from the menu '
-      + 'race, and MAIN MENU from home',
-    try: 'The same fly as before. Watch the moment the fields give way to the live game, and the '
-      + 'moment they come on: the land should keep one even pace, no step back or forward.',
-    wrong: 'A step or hitch in the land at either moment, a longer trip, a gap or a line in the '
-      + 'fields, a page error, anything different without the switch.' },
+    where: 'Test link + the flywarm switches + &flyhand=1: STORY, and MAIN MENU',
+    try: 'Watch the fields come on and give way.', wrong: 'A step, a hitch, a gap or a line.' },
   { id: 'owncards', added: '2026-12-29',
     name: 'A new home and new offers have own cards (?owncards=1)',
     where: 'Story link + the newevents, homebuy and deals switches + &owncards=1: earn the rep for '

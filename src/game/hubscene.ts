@@ -15,6 +15,7 @@ import { stacksOut } from './hubrack.ts';
 import { LEVEL } from '../world/state.ts';
 import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
+import { dropAhead, stepAhead } from './flyahead.ts';
 import { canFlyFields, dropFields, flyInFields, flyOutFields, settleFlyTail } from './flyfields.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 
@@ -468,6 +469,26 @@ export function flyIn(way: number, rock: (delayMs: number) => void): void {
   rock(FIX.flylive ? flyInLive(way) : flyInBlurred(way));
 }
 
+/** @returns the zoom the fly over the fields goes up to, coming down on a view of a zoom */
+const peakOver = (landing: number): number =>
+  Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
+
+/**
+ * ?flyworld: a frame of the home is drawn: a piece of the next fly's first fields is painted if
+ * there is time (game/flyahead.ts). Not over the menu race: that has no frame time to spare.
+ * @param frameMs ms from the last frame to this one
+ * @param workMs ms of it the game's own work took
+ */
+export function stepFlyAhead(frameMs: number, workMs: number): void {
+  if (shared.mode !== 'menu' || !shared.hub || !canFlyFields()) {
+    if (!shared.flyStep) dropAhead();
+    return;
+  }
+  if (!current) return;
+  stepAhead({ way: -1, size: shared.renderer.flyView.size(peakOver(Infinity)), lineX: current.x },
+    frameMs, workMs);
+}
+
 /**
  * What the trip over the fields (game/flyfields.ts) needs of this level's view and the fly.
  * @param way +1 flying to the home, -1 back to the menu race
@@ -476,7 +497,7 @@ export function flyIn(way: number, rock: (delayMs: number) => void): void {
 function fieldsPlan(way: number): FieldsPlan {
   const { W: width, H: height } = shared.renderer;
   const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
-  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
+  peakZoom = peakOver(landing);
   cruise = Math.max(height, Math.sqrt(width * height)) * LIVE_CRUISE;
   return { way, peakZoom, cruise, slow: FLY_SLOW, liftMs: LIFT_MS, landMs: LAND_MS,
     rockAt: ROCK_AT, climbViews: () => viewsAlong((share) => ({ offset: 0,

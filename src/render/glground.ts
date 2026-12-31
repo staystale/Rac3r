@@ -21,7 +21,8 @@ import { trackCanvas } from '../core/memorybudget.ts';
 /** Where the ground pass draws: the 2D art buffer or the GPU canvas. CSS px of the view. */
 export interface GroundSink {
   fill(colour: string): void;
-  image(source: HTMLCanvasElement, x: number, y: number, width: number, height: number): void;
+  image(source: HTMLCanvasElement, x: number, y: number, width: number, height: number,
+    isMean?: boolean): void;
   /**
    * Keeps a picture's texture from expiring; with `upload`, also uploads it (with mipmaps) if
    * that is not done yet. Returns true when it uploaded or built mipmaps.
@@ -281,7 +282,7 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       state.opacity = opacity;
       state.keepSolid = keepSolid;
     },
-    image(source, x, y, width, height) {
+    image(source, x, y, width, height, isMean = false) {
       const frame = state.frame;
       if (!frame || !source.width || !source.height) return;
       const art = frame.artDpr * frame.blockPx;
@@ -295,7 +296,7 @@ function createSink(webgl: WebGL2RenderingContext, program: WebGLProgram,
       webgl.uniform2f(uniforms.texSize, source.width, source.height);
       webgl.uniform1f(uniforms.scale, scale);
       // over the GPU painter's ground the tiles are not palette-snapped on the CPU (tiles.ts)
-      webgl.uniform1i(uniforms.snapTexels, state.painted ? 1 : 0);
+      webgl.uniform1i(uniforms.snapTexels, state.painted && !isMean ? 1 : 0);
       webgl.uniform1i(uniforms.palette, 1);
       webgl.uniform1f(uniforms.wet, WEATHER.wetness);
       webgl.uniform1f(uniforms.opacity, state.opacity);
@@ -311,8 +312,11 @@ interface GlParts {
   sink: GroundSink;
   textures: Map<HTMLCanvasElement, TexEntry>;
   painter: NonNullable<ReturnType<typeof createGlPaint>>;
-  shade: GlShade;
-  field: GlField;
+  shade: Omit<GlShade, 'another'>;
+  field: Omit<GlField, 'another'>;
+  /** the shading and the field of land far from the view (the Story fly's strips), or null */
+  far: Pick<GlParts, 'shade' | 'field'> | null;
+  makeFar: () => Pick<GlParts, 'shade' | 'field'>;
 }
 
 /**
@@ -335,7 +339,8 @@ function buildParts(webgl: WebGL2RenderingContext, colours: ColourCache,
   const painter = createGlPaint(webgl, (rgb) => parseColour(colours, rgb));
   const shade = createGlShade(webgl), field = createGlField(webgl);
   if (!painter || !shade || !field) throw new Error('a GPU ground program did not build');
-  return { sink, textures, painter, shade, field };
+  return { sink, textures, painter, shade, field, far: null,
+    makeFar: () => ({ shade: shade.another(), field: field.another() }) };
 }
 
 /**
@@ -358,6 +363,11 @@ function fieldCalls(parts: () => GlParts, state: SinkState) {
      * @returns how many chunks of it are still missing
      */
     warmField(rect: ShadeRect): number { return parts().field.warm(rect); },
+    /** Whether the field has anything to show now (none lying on a dry day). */
+    isFieldShown: (): boolean => parts().field.isShown(),
+    /** Bakes the next surface of a list not on the GPU yet (glpaint.ts bakeNext). */
+    bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array): boolean =>
+      parts().painter.bakeNext(patches, count, lookup),
     /**
      * The wear cells over a rectangle changed: the field's mask follows.
      * @param rect the rectangle, m
@@ -398,7 +408,51 @@ function shadeCalls(parts: () => GlParts, state: SinkState) {
      * Readies the hill shading over a rectangle within its budget, drawing nothing (glshade.ts).
      * @param rect the rectangle, m
      */
-    warmShade(rect: ShadeRect) { parts().shade.warm(rect); },
+    warmShade: (rect: ShadeRect): boolean => parts().shade.warm(rect),
+    /** Makes the shading, and the lying cover if any shows or is to come, over a rectangle (m)
+     * ahead of the frames that show it, till a time; true when none is missing
+     * (render/chunkstore.ts). */
+    makeAhead(rect: ShadeRect, until: number, isCoverDue: boolean): boolean {
+      const { shade, field } = parts();
+      return shade.makeAhead(rect, until)
+        && (!(isCoverDue || field.isShown()) || field.makeAhead(rect, until));
+    },
+    /** What was made ahead is given back. */
+    dropAhead(): void {
+      parts().shade.dropAhead();
+      parts().field.dropAhead();
+    },
+    /** Forgets the field's and the shading's chunks: other land lies there now (the Story fly). */
+    forgetLand(): void {
+      const { shade, field, far } = parts();
+      for (const one of [shade, field, far?.shade, far?.field]) one?.forget();
+    },
+    /**
+     * Runs a painter with the shading and the field of land far from the view (their own grids:
+     * the view's would be made anew each frame).
+     * @param paint the painter
+     */
+    inFarLand(paint: () => void): void {
+      const all = parts(), { shade, field } = all;
+      Object.assign(all, all.far ??= all.makeFar());
+      try {
+        paint();
+      } finally {
+        Object.assign(all, { shade, field });
+      }
+    },
+    /** The far land is the view's from now on: its grids are, and the view's are the far ones. */
+    enterFarLand(): void {
+      const all = parts(), { shade, field, far } = all;
+      if (far) Object.assign(all, far, { far: { shade, field } });
+    },
+    /** The far land's grids are given back. */
+    dropFarLand(): void {
+      const all = parts();
+      all.far?.shade.drop();
+      all.far?.field.drop();
+      all.far = null;
+    },
     /**
      * Draws the hill shading over the whole GPU ground (after the tiles).
      * @param camera where the world lands on the canvas this frame

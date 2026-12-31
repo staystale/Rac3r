@@ -13,7 +13,10 @@ import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShad
 import { wrapTexels } from "./glpaint.ts";
 import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
+import { farShadeBlock, isPlainShade } from './farshade.ts';
+import { blockOf, FAR_BLOCK, FAR_EDGE_M, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
+import { createChunkStore } from './chunkstore.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
 const CHUNK_CELLS = 16;             // cells per chunk side (8 m)
@@ -98,8 +101,8 @@ function buildGridTexture(webgl: WebGL2RenderingContext) {
   return tex;
 }
 
-/** a number modulo a count, never negative */
-const wrapIndex = (index: number, count: number) => ((index % count) + count) % count;
+/** a number modulo a count (a power of 2), never negative */
+const wrapIndex = (index: number, count: number) => index & (count - 1);
 
 /** the key of a chunk (chunk indices stay far inside +-500000) */
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
@@ -115,7 +118,10 @@ const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
  */
 function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32Array) {
   const cell = SHADE_CELL_M, width = span * cell;
-  const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2);
+  const isFar = isFarLand({ x0: minX - FAR_EDGE_M, y0: minY - FAR_EDGE_M,
+    x1: minX + width + FAR_EDGE_M, y1: minY + width + FAR_EDGE_M });
+  const heights = sampleHeights(span, cell, width, minX + width / 2, minY + width / 2,
+    isFar ? farHeightAt : undefined);
   const { levels } = shadeLevels(heights, span, cell, fromRoad);
   const looks = dropLooksOn(), side = span + 2, cellRgba = [0, 0, 0, 0];
   const rgba = new Float64Array(span * span * 4);
@@ -123,8 +129,10 @@ function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32
     const centreX = minX + ((index % span) + 0.5) * cell,
       centreY = minY + (Math.floor(index / span) + 0.5) * cell;
     // (a bush's cells unshaded - it sits on top of the shaded ground; owner 11-10, passed)
-    const level = bushAt(centreX, centreY) ? 0 : levels[index], strength = Math.abs(level);
-    const tint = level === 0 ? null : shadeTint(level, centreX, centreY);
+    const level = levels[index] && !bushAt(centreX, centreY) ? levels[index] : 0;
+    const strength = Math.abs(level);
+    const tint = level === 0 ? null : shadeTint(level, centreX, centreY,
+      isFar ? farGroundAt : undefined);
     cellRgba[0] = tint ? tint[0] * strength : 0;
     cellRgba[1] = tint ? tint[1] * strength : 0;
     cellRgba[2] = tint ? tint[2] * strength : 0;
@@ -142,35 +150,56 @@ function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32
 }
 
 /**
- * Computes one chunk's cells (tilesShade.ts heights, bands and colours) and uploads them into its
- * slot of the grid texture.
- * @param webgl the WebGL2 context
- * @param grid the grid
+ * Computes the cells of a chunk or a block (tilesShade.ts heights, bands and colours).
  * @param chunkX the chunk column (world x / CHUNK_M)
  * @param chunkY the chunk row
+ * @param count the chunks a side
+ * @param pixels their bytes, written here
  */
-function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: number,
-    chunkY: number) {
-  const startMs = performance.now();
-  const cells = CHUNK_CELLS, cell = SHADE_CELL_M, pixels = grid.pixels;
+function paintCells(chunkX: number, chunkY: number, count: number, pixels: Uint8Array) {
+  const cells = CHUNK_CELLS * count, cell = SHADE_CELL_M;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (the height read from the nearest road on a level with one, render/roadheight.ts)
-  const drawn = shadeCells(cells, minX, minY,
+  const isBlock = count > 1 && isPlainShade();
+  if (isBlock) farShadeBlock(cells, minX, minY, pixels);
+  const drawn = isBlock ? [] : shadeCells(cells, minX, minY,
     LEVEL.roadRiseAt ? roadHeights(cells, cell, minX, minY) : undefined);
-  for (let offset = 0; offset < cells * cells * 4; offset += 4) {
+  for (let offset = 0; offset < drawn.length; offset += 4) {
     pixels[offset] = Math.round(drawn[offset]);
     pixels[offset + 1] = Math.round(drawn[offset + 1]);
     pixels[offset + 2] = Math.round(drawn[offset + 2]);
     pixels[offset + 3] = Math.round(drawn[offset + 3] * 255);
   }
+}
+
+// the chunks the Story fly made ahead (render/chunkstore.ts)
+const shadeAhead = createChunkStore();
+
+/**
+ * Uploads one chunk's cells into its slot of the grid texture: those made ahead, or made now.
+ * @param webgl the WebGL2 context
+ * @param grid the grid
+ * @param chunkX the chunk column (world x / CHUNK_M)
+ * @param chunkY the chunk row
+ * @param count the chunks a side made from there on (a block: render/farland.ts)
+ */
+function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: number,
+    chunkY: number, count = 1) {
+  const startMs = performance.now();
+  const cells = CHUNK_CELLS * count;
+  const ready = count === 1 ? shadeAhead.take(chunkKey(chunkX, chunkY)) : undefined;
+  const pixels = ready ?? grid.pixels;
+  if (!ready) paintCells(chunkX, chunkY, count, pixels);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
   // the cells are already premultiplied: the GPU ground's context premultiplies uploads otherwise
   webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, slotX * cells, slotY * cells, cells, cells, webgl.RGBA,
-    webgl.UNSIGNED_BYTE, pixels);
+  webgl.texSubImage2D(webgl.TEXTURE_2D, 0, slotX * CHUNK_CELLS, slotY * CHUNK_CELLS, cells, cells,
+    webgl.RGBA, webgl.UNSIGNED_BYTE, pixels);
   webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  grid.owner[slotY * GRID_CHUNKS + slotX] = chunkKey(chunkX, chunkY);
-  grid.chunks++;
+  for (let row = 0; row < count; row++) for (let col = 0; col < count; col++) {
+    grid.owner[(slotY + row) * GRID_CHUNKS + slotX + col] = chunkKey(chunkX + col, chunkY + row);
+  }
+  grid.chunks += count * count;
   grid.ms += performance.now() - startMs;
 }
 
@@ -181,19 +210,22 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
  * @param grid the grid
  * @param rect the rectangle, m
  * @param deadline performance.now() to stop at, or Infinity
+ * @returns true when none is missing
  */
 function fillRect(webgl: WebGL2RenderingContext, grid: ShadeGrid, rect: ShadeRect,
-    deadline: number) {
+    deadline: number): boolean {
   const left = Math.floor(rect.x0 / CHUNK_M), right = Math.floor(rect.x1 / CHUNK_M);
   const top = Math.floor(rect.y0 / CHUNK_M), bottom = Math.floor(rect.y1 / CHUNK_M);
   for (let chunkY = top; chunkY <= bottom; chunkY++) {
     for (let chunkX = left; chunkX <= right; chunkX++) {
       const slot = wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS + wrapIndex(chunkX, GRID_CHUNKS);
       if (grid.owner[slot] === chunkKey(chunkX, chunkY)) continue;
-      if (performance.now() > deadline) return;
-      computeChunk(webgl, grid, chunkX, chunkY);
+      if (performance.now() > deadline) return false;
+      const { firstX, firstY, count } = blockOf(chunkX, chunkY, CHUNK_M, FAR_EDGE_M);
+      computeChunk(webgl, grid, firstX, firstY, count);
     }
   }
+  return true;
 }
 
 /**
@@ -209,6 +241,25 @@ function resetOnChange(grid: ShadeGrid) {
 }
 
 /**
+ * Makes the missing chunks over a rectangle ahead of the frames that show them.
+ * @param grid the grid
+ * @param rect the rectangle, m
+ * @param until performance.now() to stop at
+ * @returns true when none is missing
+ */
+function makeShadeAhead(grid: ShadeGrid, rect: ShadeRect, until: number): boolean {
+  resetOnChange(grid);
+  return shadeAhead.fill(rect, until, { chunkM: CHUNK_M, edgeM: FAR_EDGE_M, keyOf: chunkKey,
+    isThere: (chunkX, chunkY) => grid.owner[wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS
+      + wrapIndex(chunkX, GRID_CHUNKS)] === chunkKey(chunkX, chunkY),
+    make: (chunkX, chunkY) => {
+      const bytes = new Uint8Array(CHUNK_CELLS * CHUNK_CELLS * 4);
+      paintCells(chunkX, chunkY, 1, bytes);
+      return bytes;
+    } });
+}
+
+/**
  * Creates the GPU hill shading on the GPU ground's WebGL2 context.
  * @param webgl the context of the GPU ground canvas
  * @returns the shading, or null when its shader does not compile
@@ -218,15 +269,30 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
   try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'hill shade'); } catch { return null; }
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
-  const vao = webgl.createVertexArray();
-  const tex = buildGridTexture(webgl);
+  const kit = { webgl, program, uniforms, vao: webgl.createVertexArray() };
+  // (another grid, for land elsewhere - the Story fly's strips: the two never share a slot)
+  return Object.assign(shadeOn(kit), { another: () => shadeOn(kit) });
+}
+
+/** What every grid of the shading is drawn with. */
+interface ShadeKit { webgl: WebGL2RenderingContext; program: WebGLProgram; uniforms: Uniforms;
+  vao: WebGLVertexArrayObject | null }
+
+/**
+ * The shading on a grid of its own.
+ * @param kit what it is drawn with
+ * @returns the calls
+ */
+function shadeOn(kit: ShadeKit) {
+  const { webgl, program, uniforms, vao } = kit, tex = buildGridTexture(webgl);
   const grid: ShadeGrid = {
     owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
     stale: new Uint8Array(GRID_CHUNKS * GRID_CHUNKS),
-    pixels: new Uint8Array(CHUNK_CELLS * CHUNK_CELLS * 4), level: null, layout: 0, epoch: -1,
+    pixels: new Uint8Array((CHUNK_CELLS * FAR_BLOCK) ** 2 * 4), level: null, layout: 0, epoch: -1,
     chunks: 0, ms: 0,
   };
   return {
+    drop: () => webgl.deleteTexture(tex),
     /** chunks computed and the ms they took, for the tools */
     get stats() { return { chunks: grid.chunks, ms: grid.ms }; },
     /**
@@ -256,12 +322,20 @@ export function createGlShade(webgl: WebGL2RenderingContext) {
      * Computes missing chunks over a rectangle within SHADE_BUDGET_MS, drawing nothing: the
      * fly-in readies the hand-over view, which otherwise computed it all at once.
      * @param rect the rectangle, m
+     * @returns true when none is missing
      */
-    warm(rect: ShadeRect) {
+    warm(rect: ShadeRect): boolean {
       resetOnChange(grid);
       webgl.bindTexture(webgl.TEXTURE_2D, tex);
-      fillRect(webgl, grid, rect, performance.now() + SHADE_BUDGET_MS);
+      return fillRect(webgl, grid, rect, performance.now() + SHADE_BUDGET_MS);
     },
+    /** Forgets every chunk: other land lies at the same places now (the Story fly). */
+    forget(): void {
+      grid.level = null;
+      shadeAhead.clear();
+    },
+    makeAhead: (rect: ShadeRect, until: number) => makeShadeAhead(grid, rect, until),
+    dropAhead: () => shadeAhead.clear(),
     /**
      * Draws the shading over everything on the GPU canvas.
      * @param size the canvas size, device px

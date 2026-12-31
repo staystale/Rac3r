@@ -262,13 +262,38 @@ export function paintTexture(
   }
 }
 
+// a texture's halves, quarters ...: each pixel the mean of the four under it
+const halves = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
+/**
+ * A texture halved until it is less than twice as fine as the picture it is painted into (a fly
+ * sheet: every nth texel alone speckles; the live tiles are painted finer and made smaller).
+ * @param tex the texture
+ * @param ppm the picture's px a metre
+ * @returns the texture to fill with
+ */
+export function lesserTexture(tex: HTMLCanvasElement, ppm: number): HTMLCanvasElement {
+  let texture = tex;
+  while (texture.width / TEX_M >= 2 * ppm && texture.width > 1) {
+    let half = halves.get(texture);
+    if (!half) {
+      const side = Math.ceil(texture.width / 2);
+      half = cpuCanvas(side, side);
+      half.getContext('2d')!.drawImage(texture, 0, 0, half.width, half.height);
+      halves.set(texture, half);
+    }
+    texture = half;
+  }
+  return texture;
+}
+
 // fill [x0, x1] x [y0, y1] (world m; the context is at the world origin) with the texture: one
 // texel is ppm / TEX_PPM of the context's units, so every zoom shows the same picture, nearest
 // neighbour (smoothing off), anchored at the world origin
 export function fillTexture(gfx: Gfx, tex: HTMLCanvasElement, ppm: number, rect: number[]) {
   const pat = gfx.createPattern(tex, 'repeat');
   if (!pat) return;
-  const unit = ppm / TEX_PPM;
+  const unit = ppm / TEX_PPM * (Math.round(TEX_M * TEX_PPM) / tex.width);
   pat.setTransform(new DOMMatrix().scale(unit, unit));
   const smooth = gfx.imageSmoothingEnabled;
   gfx.imageSmoothingEnabled = false;
