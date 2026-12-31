@@ -44,6 +44,7 @@ async function opening(isOn) {
       return later(call, ms, ...rest);
     };
   }, isOn);
+  page.on('pageerror', (error) => console.log('PAGE ERROR', error.message.slice(0, 200)));
   const cdp = await page.context().newCDPSession(page);
   const tap = (words) => page.evaluate((text) => {
     const hit = [...document.querySelectorAll('button')].find((each) => each.offsetParent
