@@ -247,7 +247,8 @@ check('BARCLUNKS and back (the money changed on the results): ACCEPT still settl
 
 // ---- ?midrace: A RACE CLOSED ON WHILE IT RUNS
 let clockMs = 1000;
-performance.now = () => clockMs;
+Object.defineProperty(globalThis, 'performance', { value: { now: () => clockMs },
+  configurable: true });
 const hurt = { engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 };
 let writeCount = 0;
 const setItem = globalThis.localStorage.setItem;

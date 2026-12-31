@@ -42,7 +42,7 @@ let lastLaunch: PendingLaunch | null = null;
 // ?midrace: the car of the run under way (its damage is read at each write), the id its kept
 // record has, what the last write held and when it was made
 let liveDamage: (DamageRead & LookRead) | null = null;
-let leftId = '', leftKey = '', leftAt = 0;
+let leftId = '', leftKey = '', leftAt = -Infinity;
 // ms between two writes of a running race (and only when its bill changed)
 const KEEP_EVERY_MS = 4000;
 
@@ -82,7 +82,7 @@ function dropPending(): void {
 function forgetLeft(): void {
   leftId = '';
   leftKey = '';
-  leftAt = 0;
+  leftAt = -Infinity;
   liveDamage = null;
 }
 
