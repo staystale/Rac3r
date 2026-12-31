@@ -89,7 +89,7 @@
 
 ### Still open from the night
 
-- 6. THE NEW FLIGHT HOME, on the link or not? He was asked on 31 December, 10:00, after "it still jerks,
+- 6. THE NEW FLIGHT HOME, YES, on the link ("as soon as possible", 31 December 10:10), after "it still jerks,
   and I still see fields fade and change colour" (that is the old flight, the only one on the link).
   Built, checked and merged, switched off. At normal PC speed: every flight 1 to 3 s shorter, long
   freezes (over 50 ms) from 4 to 9 a flight down to 0 to 3, the desert's wait after the tap now 0.6 s
@@ -98,6 +98,11 @@
   today (more small missed frames, up to 5 s longer) though its worst freeze is shorter. So his
   phone decides; ?report=1 posts each flight phase by phase (tools/phonereport.mjs). The highway
   menu race (1 in 5) keeps the old flight with its fade. (?flyworld, n61, c6a46752c)
+  NEXT, his wish: "find a way around it so it loads on the initial loading screen before the game
+  actually starts ... Just so it's loaded and hidden ... when you tap story or main menu from story
+  mode, it should just be smooth because it's already loaded, [also] coming back into the story hub
+  from a track or when you first enter the game." A measured plan comes first: what is made during
+  the flight, what can be made behind a loading screen, seconds and memory. (n75)
 
 ## C. Waiting for the owner
 
