@@ -429,12 +429,20 @@ export function stockLevels(carId: string): CarLevels | null {
   if (kept === undefined) {
     // (a road version's own row; its rally build's is rallyLevels)
     const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
-    kept = row ? Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels
-      : null;
+    kept = row ? levelsOfRow(row) : null;
     STOCK_KEPT.set(carId, kept);
   }
   // (a copy: the caller may change what it is given)
   return kept && { ...kept };
+}
+
+/**
+ * A row of levels as levels.
+ * @param row the levels in STAT_NAMES order
+ * @returns the levels
+ */
+function levelsOfRow(row: readonly number[]): CarLevels {
+  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
 }
 
 /**
@@ -447,8 +455,7 @@ export function rallyLevels(ref: string): CarLevels | null {
   let kept = RALLY_KEPT.get(ref);
   if (kept === undefined) {
     const version = raceVersionOf(ref);
-    kept = version ? Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]]))
-      as CarLevels : null;
+    kept = version ? levelsOfRow(version.levels) : null;
     RALLY_KEPT.set(ref, kept);
   }
   return kept && { ...kept };
