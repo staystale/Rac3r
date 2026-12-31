@@ -13,7 +13,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const sets = JSON.parse(readFileSync(new URL('../lib/linkflags.json', import.meta.url), 'utf8'));
 const params = sets[process.env.LINK || 'normal'].map((name) => name + '=1').join('&');
 const code = readFileSync(process.env.SAVE, 'utf8').trim();
-const AFTER_MS = 2500, SLOW_MS = 80, DEPTH = 3;
+const MAX_ROWS = Number(process.env.MAXROWS || 5), AFTER_MS = 2500, SLOW_MS = 30, SLOW_GAP_MS = 150, DEPTH = 3;
 // (buttons that move money, start something or change the save are never pressed)
 const SKIP = /START|BUY|SELL|BAIL|ACCEPT|REPAIR|SAVE|RESTART|PAY|TAKE|SHOW THEM|OFFER|CONFIRM|LOAN|MORTGAGE|DELETE|MAIN MENU|TEST DRIVE|PASS|RETRY|RESET|WIPE|CODE|CLEAR|FIT|NEW SET|STAND|MOVE|HOME \d|PICK|CHOOSE|SET$/;
 const server = await startServer(), browser = await launchBrowser();
@@ -78,7 +78,7 @@ async function measure(path, words, length = AFTER_MS) {
   const { profile } = await cdp.send('Profiler.stop');
   const handler = await page.evaluate(() => window.__handlerMs);
   const row = { path: path.join(' > '), gap, handler, screen: await screenOf() };
-  if (handler > SLOW_MS) row.top = topOf(profile);
+  if (handler > SLOW_MS || gap > SLOW_GAP_MS) row.top = topOf(profile);
   rows.push(row);
   return gap;
 }
@@ -107,7 +107,9 @@ function topOf(profile) {
   const pick = (map, count, skip = /^\((root|program|idle|garbage)|drawImage|frame |loop /) => [...map]
     .filter(([name]) => !skip.test(name)).sort((one, two) => two[1] - one[1]).slice(0, count)
     .map(([name, us]) => Math.round(us / 1000) + ' ' + name);
-  return { own: pick(byName, 8), inclusive: pick(inclusive, 12) };
+  // (the menu's and the story's own code under the tap, the frame loop left out)
+  const menuCode = new Map([...inclusive].filter(([name]) => /(menu|story|events?|eventcard|ownlimits|\bgame)\w*\.ts:|storyscreens|widgets/.test(name)));
+  return { own: pick(byName, 8), inclusive: pick(menuCode, 16) };
 }
 /** Presses the first back button of the screen. */
 const back = async () => (await tap('◀')) >= 0;
@@ -115,10 +117,14 @@ const back = async () => (await tap('◀')) >= 0;
 /** Walks the buttons of the screen we are on, then the screens behind them. */
 async function walk(path, depth) {
   const here = await screenOf(), list = [...new Set(await labels())];
+  let pressed = 0;
   for (const label of list) {
+    // (a long list of rows: the first few only)
+    if (pressed >= MAX_ROWS) break;
     const key = path.join('>') + '>' + label;
     if (label.startsWith('◀') || SKIP.test(label) || seen.has(key) || label.length > 40) continue;
     seen.add(key);
+    pressed++;
     const before = await screenOf();
     await measure([...path, label], label);
     await page.waitForTimeout(400);
