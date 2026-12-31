@@ -1392,6 +1392,11 @@ Highway, damage and small fixes:
   B after its approaches were made straight, a lap with a touched post that must not count. The
   gravel's night, rain and snow looks were not looked at either. [old 10, 269]
 - GAP FRAMES at Knobhill and Sillystone, and the castle opening's first seconds: small known faults.
+  Looked into on 31 December from the phone reports: 0.07 % and 0.04 % of the driving frames, one or
+  two missed screen refreshes each. Picture uploads and sound are ruled out; no cause of ours was
+  found. The castle's slow first seconds are the flight painting its fields, not the cars (250 cars
+  add under 0.1 s on the PC). The HOME screens are worse: 480 to 715 such frames an hour against 20
+  to 180 in racing; being split by cause. (n70)
   [old 33]
 - HAIRUNA PASS before a link: the van (8.3 m) and the AE86 (4.7 m) ran wide where the rail stands at
   2.1 m. Its width of 6.5 m is a guess. (check: it went on the link on 26 December as a solo run)
