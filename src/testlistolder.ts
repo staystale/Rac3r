@@ -3,6 +3,14 @@
 import type { TestEntry } from './testlist.ts';
 
 export const OLDER_TESTS: TestEntry[] = [
+  { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
+      + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
+    try: 'In these two the field runs from rookies at the back through amateurs, locals '
+      + 'and veterans to a few pros at the front. Is there always a car to chase and one behind '
+      + 'you? MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
+    wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
+      + 'bunch, the card not matching the race, any other event changed.' },
   { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
     where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
     try: 'A better finish than your best (or your first diamond) shows its big trophy right after '

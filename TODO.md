@@ -1212,6 +1212,9 @@ Highway, damage and small fixes:
   [old 86, 301]
 - CLOSING THE GAME ON THE RESULTS: being built, the same results wait for you. (?resultskept, n67)
   [old 32]
+- CLOSING THE GAME MID-RACE: built (?midrace, n72), waiting for his picture: opening Story after it
+  shows RACE LEFT with the repairs and fines so far, TOTAL, ACCEPT; no place, no prize. The pause
+  menu's EXIT and RESTART still bill nothing: his answer is needed (n72 table).
 - DRIFT IN STORY (BACK END OUT, TURNING JAPANESE): not built, and more than wiring. The qualifying
   ends on its own sheet with no Story result, no ACCEPT and no place; the rivals are Drift Pro
   builds, not fair against a stock road car; there is no drift cup. Drift points in the results wait
