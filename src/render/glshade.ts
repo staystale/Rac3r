@@ -16,6 +16,7 @@ import { addDropLooks, dropLooksOn } from './droplooks.ts';
 import { farShadeBlock, isPlainShade } from './farshade.ts';
 import { blockOf, FAR_BLOCK, FAR_EDGE_M, farGroundAt, farHeightAt, isFarLand } from './farland.ts';
 import { roadHeights } from './roadheight.ts';
+import { createChunkStore } from './chunkstore.ts';
 import type { PaintCamera } from "./glpaint.ts";
 
 const CHUNK_CELLS = 16;             // cells per chunk side (8 m)
@@ -149,18 +150,14 @@ function shadeCells(span: number, minX: number, minY: number, fromRoad?: Float32
 }
 
 /**
- * Computes one chunk's cells (tilesShade.ts heights, bands and colours) and uploads them into its
- * slot of the grid texture.
- * @param webgl the WebGL2 context
- * @param grid the grid
+ * Computes the cells of a chunk or a block (tilesShade.ts heights, bands and colours).
  * @param chunkX the chunk column (world x / CHUNK_M)
  * @param chunkY the chunk row
- * @param count the chunks a side made from there on (a block: render/farland.ts)
+ * @param count the chunks a side
+ * @param pixels their bytes, written here
  */
-function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: number,
-    chunkY: number, count = 1) {
-  const startMs = performance.now();
-  const cells = CHUNK_CELLS * count, cell = SHADE_CELL_M, pixels = grid.pixels;
+function paintCells(chunkX: number, chunkY: number, count: number, pixels: Uint8Array) {
+  const cells = CHUNK_CELLS * count, cell = SHADE_CELL_M;
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   // (the height read from the nearest road on a level with one, render/roadheight.ts)
   const isBlock = count > 1 && isPlainShade();
@@ -173,6 +170,26 @@ function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: nu
     pixels[offset + 2] = Math.round(drawn[offset + 2]);
     pixels[offset + 3] = Math.round(drawn[offset + 3] * 255);
   }
+}
+
+// the chunks the Story fly made ahead (render/chunkstore.ts)
+const shadeAhead = createChunkStore();
+
+/**
+ * Uploads one chunk's cells into its slot of the grid texture: those made ahead, or made now.
+ * @param webgl the WebGL2 context
+ * @param grid the grid
+ * @param chunkX the chunk column (world x / CHUNK_M)
+ * @param chunkY the chunk row
+ * @param count the chunks a side made from there on (a block: render/farland.ts)
+ */
+function computeChunk(webgl: WebGL2RenderingContext, grid: ShadeGrid, chunkX: number,
+    chunkY: number, count = 1) {
+  const startMs = performance.now();
+  const cells = CHUNK_CELLS * count;
+  const ready = count === 1 ? shadeAhead.take(chunkKey(chunkX, chunkY)) : undefined;
+  const pixels = ready ?? grid.pixels;
+  if (!ready) paintCells(chunkX, chunkY, count, pixels);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
   // the cells are already premultiplied: the GPU ground's context premultiplies uploads otherwise
   webgl.pixelStorei(webgl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -221,6 +238,25 @@ function resetOnChange(grid: ShadeGrid) {
   grid.owner.fill(NaN);
   grid.stale.fill(0);
   Object.assign(grid, { level: LEVEL, layout, epoch: wearEpoch });
+}
+
+/**
+ * Makes the missing chunks over a rectangle ahead of the frames that show them.
+ * @param grid the grid
+ * @param rect the rectangle, m
+ * @param until performance.now() to stop at
+ * @returns true when none is missing
+ */
+function makeShadeAhead(grid: ShadeGrid, rect: ShadeRect, until: number): boolean {
+  resetOnChange(grid);
+  return shadeAhead.fill(rect, until, { chunkM: CHUNK_M, edgeM: FAR_EDGE_M, keyOf: chunkKey,
+    isThere: (chunkX, chunkY) => grid.owner[wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS
+      + wrapIndex(chunkX, GRID_CHUNKS)] === chunkKey(chunkX, chunkY),
+    make: (chunkX, chunkY) => {
+      const bytes = new Uint8Array(CHUNK_CELLS * CHUNK_CELLS * 4);
+      paintCells(chunkX, chunkY, 1, bytes);
+      return bytes;
+    } });
 }
 
 /**
@@ -296,7 +332,10 @@ function shadeOn(kit: ShadeKit) {
     /** Forgets every chunk: other land lies at the same places now (the Story fly). */
     forget(): void {
       grid.level = null;
+      shadeAhead.clear();
     },
+    makeAhead: (rect: ShadeRect, until: number) => makeShadeAhead(grid, rect, until),
+    dropAhead: () => shadeAhead.clear(),
     /**
      * Draws the shading over everything on the GPU canvas.
      * @param size the canvas size, device px

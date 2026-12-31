@@ -33,10 +33,11 @@ import {
   CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
   MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
 } from "./glfieldcodes.ts";
+import { createChunkStore } from './chunkstore.ts';
 import { farFieldBlock } from './farfield.ts';
 import { blockOf, FAR_BLOCK, isWornIn } from './farland.ts';
 import { edgeOf } from './roadedge.ts';
-import { buildProgram, uploadBytes } from './glprogram.ts';
+import { buildProgram, gridTexture, uploadBytes } from './glprogram.ts';
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
 
@@ -306,29 +307,6 @@ const wrapIndex = (index: number, count: number) => index & (count - 1);
 const chunkKey = (chunkX: number, chunkY: number) => chunkX * 1e6 + chunkY;
 
 /**
- * A texture of the grid's size, one or two 8-bit channels, nearest filtered.
- * @param webgl the WebGL2 context
- * @param channels 1 (R) or 2 (RG)
- * @param fill the starting value of every byte
- * @returns the texture
- */
-function gridTexture(webgl: WebGL2RenderingContext, channels: 1 | 2 | 3, fill: number) {
-  const tex = webgl.createTexture()!;
-  const [internal, format] = channels === 1 ? [webgl.R8, webgl.RED]
-    : channels === 2 ? [webgl.RG8, webgl.RG] : [webgl.RGB8, webgl.RGB];
-  webgl.bindTexture(webgl.TEXTURE_2D, tex);
-  webgl.pixelStorei(webgl.UNPACK_ALIGNMENT, 1);
-  webgl.texImage2D(webgl.TEXTURE_2D, 0, internal, GRID_SQ, GRID_SQ, 0, format, webgl.UNSIGNED_BYTE,
-    new Uint8Array(GRID_SQ * GRID_SQ * channels).fill(fill));
-  for (const param of [webgl.TEXTURE_MIN_FILTER, webgl.TEXTURE_MAG_FILTER]) {
-    webgl.texParameteri(webgl.TEXTURE_2D, param, webgl.NEAREST);
-  }
-  webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_S, webgl.CLAMP_TO_EDGE);
-  webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_T, webgl.CLAMP_TO_EDGE);
-  return tex;
-}
-
-/**
  * Whether the level's ground itself, its road or its lanes are a level area (a snow stage): then
  * every square is tested.
  * @returns true for such a level
@@ -507,16 +485,8 @@ function computeAt(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
   } else computeChunk(webgl, tex, grid, chunkX, chunkY);
 }
 
-/**
- * Computes one chunk's catch and mask and uploads them into its slot.
- * @param webgl the WebGL2 context
- * @param tex the catch and mask textures
- * @param grid the grid
- * @param chunkX the chunk column (world x / CHUNK_M)
- * @param chunkY the chunk row
- */
-function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
-    maskTex: WebGLTexture }, grid: FieldGrid, chunkX: number, chunkY: number) {
+/** Computes a chunk's catch and mask, but for what the tyres changed, into the grid's bytes. */
+function makeSquares(grid: FieldGrid, chunkX: number, chunkY: number) {
   const minX = chunkX * CHUNK_M, minY = chunkY * CHUNK_M;
   const levelCovers = levelCoversNear({
     x0: minX, y0: minY, x1: minX + CHUNK_M, y1: minY + CHUNK_M,
@@ -532,6 +502,26 @@ function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTextu
       grid.maskPixels[index] = code || !grid.frosty ? code : mudCode(groundSurfaceAt(x, y).id);
     }
   }
+}
+
+// the chunks the Story fly made ahead (render/chunkstore.ts)
+const fieldAhead = createChunkStore();
+
+/**
+ * Computes one chunk's catch and mask and uploads them into its slot.
+ * @param webgl the WebGL2 context
+ * @param tex the catch and mask textures
+ * @param grid the grid
+ * @param chunkX the chunk column (world x / CHUNK_M)
+ * @param chunkY the chunk row
+ */
+function computeChunk(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, chunkX: number, chunkY: number) {
+  const ready = fieldAhead.take(chunkKey(chunkX, chunkY)), squares = CHUNK_SQ * CHUNK_SQ;
+  if (ready) {
+    grid.catchPixels.set(ready.subarray(0, squares * 3));
+    grid.maskPixels.set(ready.subarray(squares * 3));
+  } else makeSquares(grid, chunkX, chunkY);
   maskWornCells(grid, chunkX, chunkY);
   const slotX = wrapIndex(chunkX, GRID_CHUNKS), slotY = wrapIndex(chunkY, GRID_CHUNKS);
   uploadBytes(webgl, tex.catchTex, webgl.RGB, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ,
@@ -714,6 +704,18 @@ function isShown(grid: FieldGrid): boolean {
   return levelsShow(FIELD) || grid.anyArea || isFrozen || grid.owned;
 }
 
+/** Makes missing chunks ahead of the frames that show them (as render/glshade.ts does). */
+function makeFieldAhead(grid: FieldGrid, rect: ShadeRect, until: number): boolean {
+  resetOnChange(grid);
+  return fieldAhead.fill(rect, until, { chunkM: CHUNK_M, edgeM: 1, keyOf: chunkKey,
+    isThere: (chunkX, chunkY) => grid.owner[wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS
+      + wrapIndex(chunkX, GRID_CHUNKS)] === chunkKey(chunkX, chunkY),
+    make: (chunkX, chunkY) => {
+      makeSquares(grid, chunkX, chunkY);
+      return Uint8Array.from([...grid.catchPixels, ...grid.maskPixels]);
+    } });
+}
+
 /**
  * The field on a grid of its own.
  * @param kit what it is drawn with
@@ -721,7 +723,8 @@ function isShown(grid: FieldGrid): boolean {
  */
 function fieldOn(kit: FieldKit) {
   const { webgl, program, uniforms, vao } = kit;
-  const tex = { catchTex: gridTexture(webgl, 3, 0), maskTex: gridTexture(webgl, 1, 255) };
+  const tex = {
+    catchTex: gridTexture(webgl, 3, 0, GRID_SQ), maskTex: gridTexture(webgl, 1, 255, GRID_SQ) };
   const grid = newFieldGrid();
   const areaLevels = new Float32Array(AREA_KINDS.length * 4);
   const cellMask = new Uint8Array(CELL_SQ * CELL_SQ);
@@ -739,7 +742,9 @@ function fieldOn(kit: FieldKit) {
     },
     drop: () => Object.values(tex).forEach((one) => webgl.deleteTexture(one)),
     // (other land lies at the same places now: the Story fly)
-    forget: () => { grid.level = null; },
+    forget: () => { grid.level = null; fieldAhead.clear(); },
+    makeAhead: (rect: ShadeRect, until: number) => makeFieldAhead(grid, rect, until),
+    dropAhead: () => fieldAhead.clear(),
     // (?flyworld: whether there is anything to draw; none is made for the fly on a dry day)
     isShown: () => isShown(grid),
     /** Makes missing chunks over a rectangle within the budget; returns how many are left. */

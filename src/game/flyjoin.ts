@@ -79,6 +79,38 @@ export function warmTakeOver({ path, size, takeOver, layer }: Trip): boolean {
   return !isMade;
 }
 
+// m: a row of the shading's and the water's chunks (render/glshade.ts); ms of a piece of them
+const CHUNK_ROW_M = 8, AHEAD_PIECE_MS = 2;
+let aheadOf: Trip | null = null, aheadM = 0;
+
+/**
+ * A piece of the light and shade, and the water lying, of the land still to be flown over live,
+ * from the take-over's view on to the landing's.
+ * @returns true while there was some to do
+ */
+export function makeLandAhead(one: Trip): boolean {
+  const { path, size, homeMetres } = one, { flyView } = shared.renderer, half = size.highM / 2;
+  const until = performance.now() + AHEAD_PIECE_MS;
+  if (aheadOf !== one) aheadM = one.takeOver + half;
+  aheadOf = one;
+  let isWhole = true;
+  path.inLand(() => {
+    while (isWhole && aheadM < homeMetres + half && performance.now() < until) {
+      const { x, y } = path.placeAt(aheadM);
+      isWhole = flyView.makeAhead({ x0: x - size.wideM / 2, x1: x + size.wideM / 2, y0: y, y1: y },
+        until);
+      if (isWhole) aheadM += CHUNK_ROW_M;
+    }
+  });
+  return aheadM < homeMetres + half;
+}
+
+/** The landing starts: the level's race runs again, and its tyres change the ground. */
+export function dropLandAhead(): void {
+  aheadOf = null;
+  shared.renderer.flyView.dropAhead();
+}
+
 /**
  * The land flown over is joined to the new level's own: past the strips painted so far, and off
  * the screen till the new look is in (the old strips show the land flown over to their end).

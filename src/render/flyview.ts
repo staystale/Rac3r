@@ -36,6 +36,7 @@ interface FlyViewCtx {
   gpu: { canvas: HTMLCanvasElement; active: boolean;
     warmField: (rect: Box) => number; warmShade: (rect: Box) => boolean;
     isFieldShown: () => boolean;
+    makeAhead: (rect: Box, until: number) => boolean; dropAhead: () => void;
     forgetLand: () => void; inFarLand: (paint: () => void) => void; dropFarLand: () => void;
     enterFarLand: () => void;
     bakeNext: (patches: GroundPatch[], count: number, lookup: Uint32Array) => boolean;
@@ -164,6 +165,9 @@ function landCalls(gpu: FlyViewCtx['gpu']) {
      * is); true when none is missing. */
     warmLand: (rect: Box): boolean => gpu.warmShade(rect)
       && (!gpu.isFieldShown() || !gpu.warmField(rect)),
+    /** ?flyworld: makes a rectangle's shading and cover on the CPU; true when none is missing. */
+    makeAhead: (rect: Box, until: number): boolean => gpu.makeAhead(rect, until),
+    dropAhead: (): void => gpu.dropAhead(),
     /** ?flyworld: other land lies at the same places now: its heights and chunks are made anew. */
     newLand: (): void => {
       clearNaturalCache();

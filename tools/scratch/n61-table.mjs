@@ -14,13 +14,16 @@ for (const dir of process.argv.slice(2)) for (const name of readdirSync(dir)) {
   const over = (least) => gaps.filter((gap) => gap.ms > least).length;
   const longest = gaps.reduce((most, gap) => (gap.ms > most.ms ? gap : most), { ms: 0 });
   const key = `${level}${cpu} ${way}`, list = flights.get(key) ?? { off: [], on: [] };
-  const phases = {};
-  for (const { ms, phase } of gaps) if (ms > 34) phases[phase] = (phases[phase] ?? 0) + 1;
+  const phases = {}, missed = {};
+  for (const { ms, phase } of gaps) {
+    if (ms > 34) phases[phase] = (phases[phase] ?? 0) + 1;
+    if (ms > 25) missed[phase] = (missed[phase] ?? 0) + 1;
+  }
   const tapped = rows.filter((row) => row.phase === 'ready');
   list[side].push({ held: rows.filter((row, index) => index && rows[index - 1].phase === 'ready'
       && row.t - rows[index - 1].t > 34).length,
     ready: tapped.length ? flown[0].t - tapped[0].t : 0, s: (flown.at(-1).t - flown[0].t) / 1000, 25: over(25), 34: over(34),
-    50: over(51), longest, stats, phases, broken: stats.dropped });
+    50: over(51), longest, stats, phases, missed, broken: stats.dropped });
   flights.set(key, list);
 }
 const one = (values, digits = 0) => values.map((value) => value.toFixed(digits)).join('/');
@@ -34,6 +37,8 @@ for (const [key, sides] of [...flights].sort()) {
     console.log(`  ${side.padEnd(3)} s ${one(of((run) => run.s), 1)} | over 25: ${one(of((run) =>
       run[25]))} | over 34: ${one(of((run) => run[34]))} | over 50: ${one(of((run) => run[50]))
     } | longest ${of(({ longest }) => `${longest.ms.toFixed(0)} ${longest.phase}`).join(', ')}`);
+    console.log(`      over 25 by phase ${of(({ missed }) => JSON.stringify(missed)
+      .replace(/[{}"]/g, '')).join(' / ')}`);
     console.log(`      over 34 by phase ${of(({ phases }) => JSON.stringify(phases)
       .replace(/[{}"]/g, '')).join(' / ')}; dropped ${one(of((run) => run.broken))}; ms from tap to climb ${
       one(of((run) => run.ready))} (over 34 in it ${of((run) => run.held).join('/')}); waits ${one(of(({ stats }) => stats.waits))}, fields slowed ${

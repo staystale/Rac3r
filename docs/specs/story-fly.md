@@ -143,10 +143,10 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - ONE PAINTER: a fly sheet is one big ground tile, painted by the tiles' own painter
   (`drawTileLayers`, `view.fillsOnGpu`), and the fields, the lying water and snow and the hill
   shading over it are the GPU's, as in a level (`isShaded` lift, `warmLand`). So a field from up
-  high is the same picture as in the level (tools/scratch/n61-crops.mjs puts them side by side).
+  high is the same picture as in the level.
   Land with nothing of the level in it (render/farland.ts `isFarLand`) is shaded and watered in
-  32 m blocks (render/farshade.ts, render/farfield.ts): the same bytes as chunk by chunk, checked by
-  tools/scratch/n61-chunkbench.mjs. The strips' shading has grids of its own (`inFarLand`), which
+  32 m blocks (render/farshade.ts, render/farfield.ts): the same bytes as chunk by chunk (checked
+  when it was built). The strips' shading has grids of its own (`inFarLand`), which
   become the live view's when it comes to that land (`enterFarLand`).
 - PAINTED AHEAD (game/flyahead.ts): sheets lie on a grid that starts at the floor's edge, so they are
   the same from one fly to the next. While the home idles, those a climb from here
@@ -161,5 +161,7 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - THE SKY MOVES FOR THE EYE ONLY over a race (`applySky` isShowOnly, `holdWeather`): its drivers are
   not told of each step of the wetness (every one would plan the whole track again in one frame).
   The race come to has its own true weather before its first step.
-- Checked by tools/scratch/n61-landcheck.mjs (a land moved 25 km is the same land),
-  n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).
+- The climb waits only for the ground its frames show (`climbSouthY`, `cutSouth`): a sheet that
+  reaches further back ends there. tools/scratch/n61-taps.mjs looks for ground without a sheet in
+  every live frame, for taps from several places of the menu race (n61-flyrec.mjs TAPS).
+- Checked by tools/scratch/n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).

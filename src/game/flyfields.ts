@@ -26,8 +26,8 @@ import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLaye
   from './flyhand.ts';
 import { climbSouthY, denseLook, DENSE_FROM_ZOOM, noteSouth, paintDense, veilAt, VEIL_TOP_SHARE,
   warmHome } from './flydensework.ts';
-import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
-  from './flyjoin.ts';
+import { CLEAR_M, coveredFrom, dropLandAhead, isRacePast, layJoin, LOOK_FADE_MS, makeLandAhead,
+  warmTakeOver } from './flyjoin.ts';
 import { isCruiseShort, isLateShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
   STRIPS_KEPT }
   from './flystrips.ts';
@@ -537,6 +537,7 @@ function stepOver(one: Trip, dt: number): void {
   shared.flyHold = false;
   if (!one.isRocked) one.rock!(plan.rockAt * plan.landMs * plan.slow);
   if (!FIX.flyworld) return;
+  dropLandAhead();
   // (the rest of the frame is flown in the landing: left out, the picture stood still for it)
   one.phaseMs = (wanted - start) / one.speed * 1000;
   stepLanding(one);
@@ -660,7 +661,8 @@ function workOn(one: Trip, here: number): boolean {
   if (one.layer.placeNow() > one.takeOver && warmTakeOver(one)) return true;
   // (the ground all the way to the landing, while no live frame waits for it)
   const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
-  return !one.lead && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here));
+  return (!one.lead && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here)))
+    || makeLandAhead(one);
 }
 
 /** Paints the first ground sheet missing among so many from a place on; false: none is. */
@@ -683,7 +685,9 @@ function warmSheets(one: Trip): boolean {
 function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1) || warmSheets(one)) return true;
-  if (one.phase === 'over') return paintDense(one, 'landing') || warmHome(one);
+  if (one.phase === 'over') {
+    return paintDense(one, 'landing') || warmHome(one) || (FIX.flyworld && makeLandAhead(one));
+  }
   if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
   // (?flyjoin: a strip painted in the weather left would be a shade off the live view at the join)
   if (FIX.flyjoin && one.sky && !one.sky.isHome && !one.isLeft) return false;
