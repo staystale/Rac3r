@@ -40,6 +40,7 @@ import { circuitTrailer, followedTrailer, placeTrailer, rigInset } from './rigre
 import type { RigPose } from './rigreset.ts';
 import { resetCar, armStart, startHeld, startAtOf } from './order.ts';
 import { fitRollGreen } from './rollgrid.ts';
+import { lineUpInPieces } from './fieldahead.ts';
 import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
 import { warmTheGrid } from './warmgrid.ts';
@@ -653,10 +654,10 @@ function restartNow(isInPlace: boolean) {
   // the field: the crash bench's (game/crashbench.ts, you in it), else the race grid
   // (counted for the loading screen, which paints the ground round the grid once it is done)
   noteFieldQueued();
-  setTimeout(() => {
+  setTimeout(() => lineUpInPieces(() => {
     noteFieldDone();
     if (!lineUpCrashBench()) startField();
-  }, 0);   // after this function has put the player on the spawn
+  }), 0);   // after this function has put the player on the spawn
   game.car.prevWheels = null;
   game.car.simTime = 0;
   shared.lapState.lap = 0;

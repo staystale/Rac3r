@@ -3,8 +3,8 @@
 // countryside is on the screen; there the layer of strips (game/fieldlayer.ts: the same land,
 // painted by the game) carries the motion on while the level changes under it, for as long as that
 // takes; the land flown over and the land round the new level are one (world/countryside.ts
-// frames), joined at a line between two rows of fields; past that line the live camera takes over
-// at the same place and speed, crosses to the view and comes down on it.
+// frames), joined between two rows of fields; past that line the live camera takes over at the same
+// place and speed, crosses to the view and comes down.
 //
 // The trip is measured in METRES along its straight way. All its work (sheets of ground, strips,
 // the new level's tiles) is done in timers between the frames: a little a frame while the game is
@@ -14,6 +14,7 @@ import { takeAhead } from './flyahead.ts';
 import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
+import { isFieldComing } from './fieldahead.ts';
 import { reachFieldSteps } from '../world/reachfield.ts';
 import { holdWeather, WEATHER } from '../world/weather.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
@@ -26,11 +27,10 @@ import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLaye
   from './flyhand.ts';
 import { climbSouthY, denseLook, DENSE_FROM_ZOOM, noteSouth, paintDense, veilAt, VEIL_TOP_SHARE,
   warmHome } from './flydensework.ts';
-import { CLEAR_M, coveredFrom, dropLandAhead, isRacePast, layJoin, LOOK_FADE_MS, makeLandAhead,
-  warmTakeOver } from './flyjoin.ts';
+import { CLEAR_M, coveredFrom, dropLandAhead, isRacePast, isTakeOverWarm, layJoin, LOOK_FADE_MS,
+  makeLandAhead, warmTakeOver } from './flyjoin.ts';
 import { isCruiseShort, isLateShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
-  STRIPS_KEPT }
-  from './flystrips.ts';
+  STRIPS_KEPT } from './flystrips.ts';
 import { landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
 import { applySky, carrySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { easeFly, smooth, speedShare, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
@@ -59,9 +59,8 @@ const CLIMB_CAP_MS = 1000;
 const CRUISE_CAP_MS = 8000;
 // s ahead of now the follow camera's place is guessed for the climb's line
 const LINE_AHEAD_S = 0.8;
-// ms the new level's light comes in over the same fields, and the least of it when the join is near
-// (it is over before the join shows: past it the old strips have other fields); a trip broken off
-// fades away in
+// ms the new level's light comes in over the same fields, and the least of it near the join (it is
+// over before the join shows); a trip broken off fades away in
 const LOOK_FADE_LEAST_MS = 250, DROP_FADE_MS = 380;
 // s of flight before the first strip in the new level's light; s of the old strips that must be
 // left for the landing to be readied before more strips are painted
@@ -71,17 +70,15 @@ const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
 const STUDIO_M = 25000, FURTHER_M = 8000;
 // s the live camera takes to slow when the ground ahead of it is not painted yet
 const HOLD_S = 0.5;
-// screens of strips past the place the live camera takes over at (the layer must not slow there;
-// more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
+// screens of strips past the take-over (the layer must not slow there; more than STRIPS_KEPT with
+// the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
-// ?flyworld: physics steps between a rival's thoughts while the race is seen from high up (1/30 s)
+// ?flyworld: physics steps between a rival's thoughts, seen from high up (1/30 s)
 const THINK_STEPS = 4;
-// ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
-// slow frame moves the camera as far as the time it took
+// ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut
 const PAUSE_MAX_MS = 1000;
-// ?flywarm: ms and frames into the live flight over the home's land before the denser sheet is put
-// on the GPU
+// ?flywarm: ms and frames of live flight over the home before the denser sheet is put on the GPU
 const DENSE_WARM_MS = 300, DENSE_WARM_FRAMES = 12;
 
 let trip: Trip | null = null;
@@ -424,15 +421,16 @@ function holdCruise(one: Trip): void {
 
 /** Live over the level's land at the peak, until its floor is past and the strips are in hand. */
 function stepCruise(one: Trip, dt: number): void {
+  const before = one.metres;
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
   if (one.lastMs - one.cruiseAt > CRUISE_CAP_MS * one.plan.slow) return void breakOff(one);
   // (?flyworld: no car of the level's race is on the screen any more: it need not run)
   if (FIX.flyworld && isRacePast(one)) shared.flyHold = true;
-  if (!mayCover(one, one.metres)) return;
-  // (?flyhand: the layer's first frame shows its place a frame on: it starts a frame back, so the
-  // land goes on from the last live frame by one frame)
-  one.layer.start(one.metres - (FIX.flyhand ? lagMetres(one) : 0));
+  // (the layer shows its place a frame on: it starts a frame back, where the land was last shown)
+  const start = FIX.flyworld ? before : one.metres - (FIX.flyhand ? lagMetres(one) : 0);
+  if (!mayCover(one, FIX.flyworld ? start : one.metres)) return;
+  one.layer.start(start);
   shared.flyCovers = shared.flyHold = true;
   if (mayLeave(one, one.metres)) leaveSoon(one);
 }
@@ -453,7 +451,6 @@ function stepCovered(one: Trip, dt: number): void {
   }
   rainOn(one, dt);
   if (one.isUncovering) {
-    // (the live game has drawn the same place under the fields: they go)
     one.metres = layer.placeNow();
     one.isUncovering = false;
     layer.end(0);
@@ -490,7 +487,7 @@ function stepCovered(one: Trip, dt: number): void {
 /** @returns true when the live camera may take over from the fields at a place */
 const mayTakeOver = (one: Trip, place: number): boolean => one.phase === 'joining'
   && !one.layer.isFading() && place >= one.takeOver && isGroundAhead(one, place)
-  && (!FIX.flyworld || one.isLandReady);
+  && (!FIX.flyworld || (one.isLandReady && isTakeOverWarm(one, place)));
 
 /** Draws the rain and snow on the layer's fields for the frame. */
 function rainOn(one: Trip, dt: number): void {
@@ -637,6 +634,8 @@ function workCovered(one: Trip): boolean {
     return isCruiseShort(one) && paintStrip(one);
   }
   // (?flyworld: the new level's ground, in slices, before the first strip in its light)
+  // (the landing is planned from the grid: the race's field first; the next frame asks again)
+  if (isFieldComing()) return false;
   if (one.warmLevel) {
     if (one.warmLevel(performance.now() + COVER_SLICE_MS)) one.warmLevel = null;
     return true;
@@ -657,9 +656,8 @@ function workCovered(one: Trip): boolean {
   return isShort && !isSpare ? paintStrip(one) : workReadying(one);
 }
 
-/** ?flyworld: all is painted for the take-over: what a later one shows, then on to the landing. */
+/** ?flyworld: all is painted for the take-over: on to the landing. */
 function workOn(one: Trip, here: number): boolean {
-  if (one.layer.placeNow() > one.takeOver && warmTakeOver(one)) return true;
   // (the ground all the way to the landing, while no live frame waits for it)
   const last = Math.floor(one.homeMetres / one.size.stepM + 0.5);
   return (!one.lead && paintAhead(one, here, Math.min(SHEETS_MOST, last + 1 - here)))
@@ -709,8 +707,10 @@ function workJoined(one: Trip, here: number): boolean {
   const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
     + size.highM * (0.5 + TAKE_OVER_ROOM) + (FIX.flyhand ? handRoom(one) : 0);
   if (isStripNext(one, needed, here)) return paintStrip(one);
+  // (its shading again after each strip further on, which may have taken its place)
+  if (FIX.flyworld && warmTakeOver(one)) return true;
   if (FIX.flyworld && !one.isLandReady) {
-    if (!warmTakeOver(one)) readyLand(one);
+    readyLand(one);
     return true;
   }
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5) - (FIX.flyworld ? 1 : 0);

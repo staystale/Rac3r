@@ -21,6 +21,7 @@ import { START_STEP, ROLL_BACK } from './order.ts';
 import { shared, game } from './state.ts';
 import { STAGE_PLAN_RATIO } from '../raceflow.ts';
 import { racerCount } from './racercount.ts';
+import { takeHeldSeed } from './fieldahead.ts';
 import { layStageTracks } from './stagetracks.ts';
 import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
@@ -536,7 +537,8 @@ function fitPlayerDrift() {
   game.car.spec.looks = looksOf(carId, levels);
 }
 /** @returns the seed the field is dealt from: a championship round's, else a random one */
-const dealSeedNow = (): number => shared.dealSeed ?? 1 + Math.floor(Math.random() * 1e6);
+const dealSeedNow = (): number => takeHeldSeed() ?? shared.dealSeed
+  ?? 1 + Math.floor(Math.random() * 1e6);
 /**
  * Your start slot: a Story stage event's fixed one (from its event, season and round:
  * story/eventrun.ts gridSlotOf), else the draw.

@@ -111,6 +111,9 @@ function setBump(work: Work, low: Float64Array, high: Float64Array, from: Float6
   }
 }
 
+// points tried between two breaks of the work
+const PIECE_POINTS = 32;
+
 /**
  * The quickest line through the linked bends: the plain offsets with bumps added where they save
  * time, then blended with the plain ones.
@@ -119,10 +122,11 @@ function setBump(work: Work, low: Float64Array, high: Float64Array, from: Float6
  * @param high the upper limits, per point
  * @param plain the plain line's offsets
  * @param share 0 (the plain line) .. 1 (the refined one)
+ * @yields every few points tried
  * @returns the offsets
  */
-export function linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Array,
-  plain: Float64Array, share: number): Float64Array {
+export function* linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Array,
+  plain: Float64Array, share: number): Generator<undefined, Float64Array> {
   const { sub, centre, count } = ctx;
   const span = Math.max(1, Math.round(RADIUS_SPAN_M / centreStep(sub, count)));
   const edge = Math.round(EDGE_M / centreStep(sub, count)), room = 2 * count;
@@ -143,6 +147,7 @@ export function linkedOffsets(ctx: LineCtx, low: Float64Array, high: Float64Arra
     for (let sweep = 0; sweep < SWEEPS; sweep++) {
       for (const height of BUMP_HEIGHT) {
         for (let place = 0; place < count; place += Math.max(1, half >> 1)) {
+          if (place % PIECE_POINTS === 0) yield;
           for (const sign of [1, -1]) {
             before.set(work.off);
             const first = place - half - span, last = place + half + span;
