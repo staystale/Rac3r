@@ -104,6 +104,12 @@ function reopen(text) {
   Store.reloadStore();
   Run.endStoryRun();
 }
+/** A game opened afresh on a text: nothing is under way in it (a page just loaded). */
+function reopenFresh(text) {
+  memory.set(STORE_KEY, text);
+  Store.reloadStore();
+  Run.beginStoryRun(null);
+}
 let sizeNote = '';
 
 for (const [kind, build] of Object.entries(kinds)) {
@@ -284,7 +290,7 @@ for (const kind of Object.keys(kinds)) {
   check(tag + ': hurt and running: the record is written', kept?.left === true
     && kept.ended === 'crashout' && kept.results === null && kept.launch === null);
   const closed = onDevice();
-  reopen(closed);
+  reopenFresh(closed);
   const back = Run.restoreKeptRun();
   check(tag + ': the game opened again brings the left race back', back?.left === true);
   const shown = Run.storySettlement();
@@ -403,7 +409,7 @@ for (const kind of Object.keys(kinds)) {
   running('highway run');
   Run.flushRunningRace();
   const both = onDevice();
-  reopen(both);
+  reopenFresh(both);
   Run.restoreKeptRun();
   Run.acceptStoryRun();
   const afterA = onDevice();

@@ -86,11 +86,14 @@ function forgetLeft(): void {
   liveDamage = null;
 }
 
-/** ?midrace: the player leaves the race by its EXIT: what was kept of it goes (as before). */
+/**
+ * ?midrace: the player leaves a race by its EXIT: what was kept of it goes (as before). A game
+ * just opened has no race under way: what it finds kept stays.
+ */
 function dropLeft(): void {
-  const save = storyStore().save;
+  const save = storyStore().save, isRacing = !!current;
   forgetLeft();
-  if (!FIX.midrace || !save?.pending?.left) return;
+  if (!FIX.midrace || !isRacing || !save?.pending?.left) return;
   delete save.pending;
   autoSave();
 }
