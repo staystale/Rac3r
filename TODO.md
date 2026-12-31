@@ -1,5 +1,7 @@
 # RAC3R - open work
 
+(Full copy of this file before it was condensed: docs/todo-full-2026-12-31.md. Nothing in it is thrown away.)
+
 ## THE BOARD (foreman keeps it current: every new ask goes on it the moment it arrives; a line leaves only when it is on a link or the owner drops it; the detail is in the blocks below)
 
 **Being built now**
