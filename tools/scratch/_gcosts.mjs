@@ -209,11 +209,11 @@ async function accept() {
     fines === camera);
   check(`${TAG} nothing moved before ACCEPT`, (await saved(page)).money === before.money);
   const pay = money(text, 'PAID');
-  const after = money(text, 'MONEY AFTER');
+  const total = Number(text.match(/TOTAL (-?)£([0-9,]+)/)?.slice(1).join('').replace(/,/g, ''));
   const allFines = [...text.matchAll(/FINE · [A-Z0-9 ]+ -£([0-9,]+)/g)].reduce((sum, hit) =>
     sum + Number(hit[1].replace(/,/g, '')), 0);
-  check(`${TAG} PAID £${pay} - repairs - every fine = money after £${after}`,
-    after === before.money + pay - bill - allFines);
+  check(`${TAG} PAID £${pay} - repairs - every fine = total £${total}`,
+    total === pay - bill - allFines);
   if (MODE === 'retry') return retry(page, before);
   await press(page, /^ACCEPT/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
@@ -380,7 +380,7 @@ async function loan(page) {
   await shot(page, 'results-after-loan');
   const text = await menuText(page);
   check(`${TAG} back on the results with the loan taken: it can be paid now`,
-    !/CANNOT PAY/.test(text) && /MONEY AFTER/.test(text));
+    !/CANNOT PAY/.test(text) && /TOTAL/.test(text));
   await press(page, /^ACCEPT/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
   const now = await saved(page);

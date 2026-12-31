@@ -1,8 +1,8 @@
 // menu/storyresults.ts - WHAT A STORY RUN COST, ON THE RESULTS (?storycosts; owner 12-22): the
-// lines PAID, REPAIRS, FINES (each as its card said) and REP, then ACCEPT (the money moves; the
-// car comes back whole, or locked with what it owes when you cannot pay), RETRY (the attempt never
-// happened) and, when you cannot pay, BARCLUNKS for a loan. A bust has no RETRY. Leaving an event
-// from the menu is free and shows none of this.
+// lines PAID, REPAIRS, FINES (each as its card said), REP and the event's TOTAL, then ACCEPT (the
+// money moves; the car comes back whole, or locked with what it owes when you cannot pay), RETRY
+// (the attempt never happened) and, when you cannot pay, BARCLUNKS for a loan. A bust has no
+// RETRY. Leaving an event from the menu is free and shows none of this.
 import { addButton, addElement } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
@@ -25,7 +25,7 @@ export interface CostWays { retry: (() => void) | null; leave: () => void; again
  * @param panel the pane
  * @param name the words
  * @param value the figure
- * @param good the figure is money in (green), else money out (red)
+ * @param good the figure is money in (blue), else money out (red)
  */
 function addCostLine(panel: HTMLElement, name: string, value: string, good: boolean): void {
   const row = addElement(panel, 'div', '');
@@ -47,7 +47,9 @@ function addTimeLines(box: HTMLElement, settled: Settlement): void {
   const { grade, next, nextS } = gradeOf(settled.timeS, settled.targetS);
   if (grade) addCostLine(box, 'GRADE' + (next ? ' · BEAT '
     + clockText(Math.floor(nextS)) + ' FOR ' + next : ''), grade, settled.bonus > 0);
-  if (settled.bonus > 0) addCostLine(box, 'TIME BONUS', '+' + pounds(settled.bonus), true);
+  if (settled.bonus > 0) {
+    addCostLine(box, 'TIME BONUS (IN PAID)', '+' + pounds(settled.bonus), true);
+  }
 }
 
 /**
@@ -71,8 +73,23 @@ function addSeriesLines(box: HTMLElement, series: Series): void {
 const mendWords = (mends: number[]): string => (mends.length < 2 ? ''
   : ' · ' + (mends.length <= MENDS_LISTED ? mends.join(' + ') : mends.length + ' CRASHES'));
 
+/** Money that left your pay: '-' and red, nothing at all in blue. */
+const addMoneyOut = (box: HTMLElement, name: string, amount: number): void =>
+  addCostLine(box, name, (amount ? '-' : '') + pounds(amount), !amount);
+
 /**
- * The lines of a settlement: PAID, REPAIRS, FINES, REP, then what is left or what cannot be paid.
+ * What the event made or lost: every money line of the results added up (a cost that cannot be
+ * paid yet counts too).
+ * @param settled the settlement
+ * @returns pounds, minus for a loss
+ */
+const totalOf = (settled: Settlement): number => settled.pay - settled.loanShare
+  - settled.mortgageShare - settled.repairs - settled.fineTotal
+  + (settled.sponsors ?? []).reduce((sum, line) => sum + line.amount, 0);
+
+/**
+ * The lines of a settlement: PAID (the whole prize), what was taken from it, REPAIRS, FINES, REP,
+ * then the event's TOTAL. What the lines say adds up to the TOTAL.
  * @param panel the pane
  * @param settled the settlement
  */
@@ -83,25 +100,24 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
     + 'column-gap:24px;row-gap:4px';
-  const kept = settled.pay - settled.loanShare - settled.mortgageShare;
-  addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
-    + pounds(settled.loanShare) + ')' : ''), true);
-  if (settled.mortgageShare) addCostLine(box, 'MORTGAGE TOOK', pounds(settled.mortgageShare), true);
+  addCostLine(box, 'PAID', pounds(settled.pay), true);
+  if (settled.loanShare) addMoneyOut(box, 'LOAN TOOK', settled.loanShare);
+  if (settled.mortgageShare) addMoneyOut(box, 'MORTGAGE TOOK', settled.mortgageShare);
   if (settled.targetS) addTimeLines(box, settled);
   for (const line of settled.sponsors ?? []) {
     addCostLine(box, line.brand, '+' + pounds(line.amount), true);
   }
-  if (settled.sponsorCut) addCostLine(box, 'OVER THE SPONSOR CAP', '-' + pounds(settled.sponsorCut),
-    false);
-  addCostLine(box, 'REPAIRS' + mendWords(settled.mends),
-    (settled.repairs ? '-' : '') + pounds(settled.repairs), !settled.repairs);
-  for (const fine of settled.fines) addCostLine(box, 'FINE · ' + fine.what,
-    '-' + pounds(fine.amount), false);
+  addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
+  for (const fine of settled.fines) addMoneyOut(box, 'FINE · ' + fine.what, fine.amount);
   addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
   if (settled.series) addSeriesLines(box, settled.series);
+  const total = totalOf(settled);
+  addCostLine(box, 'TOTAL', (total < 0 ? '-' : '') + pounds(Math.abs(total)), total >= 0);
+  // (the sponsors' lines are already what the cap left)
+  if (settled.sponsorCut) addElement(panel, 'div', 'SPONSOR CAP: ' + pounds(settled.sponsorCut)
+    + ' NOT PAID', 'sub');
   if (settled.owed) addElement(panel, 'div', 'YOU CANNOT PAY ' + pounds(settled.owed)
     + ': THIS CAR STAYS LOCKED UNTIL IT IS REPAIRED. A LOAN AT BARCLUNKS WOULD HELP.', 'sub');
-  else addCostLine(box, 'MONEY AFTER', pounds(settled.after), true);
 }
 
 /**
