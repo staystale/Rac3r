@@ -34,6 +34,8 @@ export function suitableCars(event: StoryEvent, owned: readonly OwnedCar[]): Own
 
 // the pause between two events' warming, ms (a frame or two to draw in between)
 const WARM_GAP_MS = 40;
+// the wait before the first one, ms
+const WARM_FIRST_MS = 200;
 
 /**
  * Works out which cars suit each event one event at a time while the home stands, so the limits
@@ -52,7 +54,7 @@ export function warmEventCars(events: readonly StoryEvent[], save: StorySave | n
     suitableCars(events[next++], owned);
     setTimeout(step, WARM_GAP_MS);
   };
-  setTimeout(step, WARM_GAP_MS * 4);
+  setTimeout(step, WARM_FIRST_MS);
 }
 
 /** @returns a car's kW per tonne at its levels (0 when it has no figure) */
