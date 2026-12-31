@@ -14,7 +14,7 @@ import { FAST_SHARE, fastLane } from "../world/pitlane.ts";
 import type { PitLevel } from "../world/pitlane.ts";
 import { debugValue } from "../core/debug.ts";
 import { FIX } from "../core/fixes.ts";
-import { openCorners } from "./wideLine.ts";
+import { openCorners, type GripMap } from "./wideLine.ts";
 import { linkedOffsets } from "./linkedLine.ts";
 import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
@@ -139,14 +139,21 @@ function shapeMu(x: number, y: number): number {
   const { cover, area, fixed } = layersAt(x, y);
   return cover && !area && !fixed ? bareMu(x, y) : lineMu(x, y);
 }
+// rows of grip read, and rounds of smoothing, between two breaks of the line's work (lineSteps)
+const PIECE_ROWS = 48, PIECE_ROUNDS = 20;
+
 /** Grip across the road at every point, smoothed along the track, and the best of each row. */
-function gripMap(ctx: LineCtx) {
+function* gripMap(ctx: LineCtx): Generator<undefined, GripMap> {
   const { sub, centre, count, reach } = ctx;
   // grip across the road at every point (1 m lateral steps): mu of whatever is there
   const lat: number[] = [];
   for (let offset = -reach; offset <= reach + 1e-6; offset += 1) lat.push(+offset.toFixed(2));
-  const rawGrip = centre.map((point) => lat.map((offset) => shapeMu(point.x + point.nx * offset,
-    point.y + point.ny * offset)));
+  const rawGrip: number[][] = [];
+  for (const point of centre) {
+    rawGrip.push(lat.map((offset) => shapeMu(point.x + point.nx * offset,
+      point.y + point.ny * offset)));
+    if (rawGrip.length % PIECE_ROWS === 0) yield;
+  }
   // SMOOTHED ALONG THE TRACK (+-MU_SMOOTH m) before the surface bias reads it (requirement: Slidden
   // Hill dirt to tarmac, the AI still slows down!!). Where a surface edge crosses the road at an
   // angle, a few cross-sections are half dirt / half tarmac and the bias jerked the line
@@ -166,9 +173,9 @@ function gripMap(ctx: LineCtx) {
 
 
 /** Gradient descent on each lateral offset, clamped to the road; returns the offsets. */
-function smoothLine(
-  ctx: LineCtx, map: ReturnType<typeof gripMap>, low: Float64Array, high: Float64Array,
-) {
+function* smoothLine(
+  ctx: LineCtx, map: GripMap, low: Float64Array, high: Float64Array,
+): Generator<undefined, Float64Array> {
   const { sub, centre, count, reach } = ctx;
   const { lat, grip, best } = map;
   const off = new Float64Array(count),
@@ -215,11 +222,14 @@ function smoothLine(
     }
   };
   const step = centreStep(sub, count);   // m per point
-  for (const metres of [40, 20, 10, 5, 2.5]) {
+  for (const metres of [40, 20, 10, 5, 2.5, 0]) {
+    const rounds = metres > 0 ? 300 : 400;
     const gap = Math.max(1, Math.round(metres / step));
-    smooth(gap, 300);
+    for (let done = 0; done < rounds; done += PIECE_ROUNDS) {
+      smooth(gap, PIECE_ROUNDS);
+      yield;
+    }
   }
-  smooth(1, 400);
   return off;
 }
 
@@ -248,12 +258,40 @@ export function findCorners(pts: LinePoint[], count: number) {
 export function racingLine(level: Level, band: number | null = null, share = 0): RacingLine {
   if (share > 0) return bandLine(level, band ?? 0, share).line;
   if (band != null) return bandLine(level, band).line;
-  if (level._line) return level._line;
-  const made = buildLine(level, 0);
-  level._line = made.line;
-  level._branches = made.branches;
-  return made.line;
+  if (!level._line) wholeOf(lineSteps(level, null, 0));
+  return level._line!;
 }
+
+/** Runs a line's work to its end at once. */
+function wholeOf<Made>(steps: Generator<undefined, Made>): Made {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * Makes the line racingLine then finds, in pieces (a caller with frames to keep short stops
+ * between them). The ground must not change meanwhile.
+ * @param level the level
+ * @param band as racingLine's
+ * @param share as racingLine's
+ * @yields after each piece
+ */
+export function* lineSteps(level: Level, band: number | null, share: number):
+  Generator<undefined, void> {
+  if (share <= 0 && band === null) {
+    if (level._line) return;
+    const { line, branches: lanes } = yield* buildLine(level, 0);
+    level._line = line;
+    level._branches = lanes;
+    return;
+  }
+  const lines = (level._bandLines ??= new Map()), key = lineKey(band ?? 0, Math.max(0, share));
+  if (!lines.has(key)) lines.set(key, yield* buildLine(level, band ?? 0, Math.max(0, share)));
+}
+
+/** One line per band and share: the share's hundredths ride above the band's tenths. */
+const lineKey = (band: number, share: number): number => band + Math.round(share * 100) * 1000;
 
 /**
  * A band's line and branches, made once a level.
@@ -263,15 +301,9 @@ export function racingLine(level: Level, band: number | null = null, share = 0):
  * @returns the line and its branches
  */
 function bandLine(level: Level, band: number, share = 0) {
-  const lines = (level._bandLines ??= new Map());
-  // (one line per band and share: the share's hundredths ride above the band's tenths)
-  const key = band + Math.round(share * 100) * 1000;
-  let made = lines.get(key);
-  if (!made) {
-    made = buildLine(level, band, share);
-    lines.set(key, made);
-  }
-  return made;
+  const key = lineKey(band, share);
+  if (!level._bandLines?.has(key)) wholeOf(lineSteps(level, band, share));
+  return level._bandLines!.get(key)!;
 }
 
 /**
@@ -290,9 +322,10 @@ export function branchesOf(level: Level, line: RacingLine): Branches {
  * @param level the level
  * @param looseMargin m kept from the edge on loose ground (0: none)
  * @param share ?linkedbends: the share of the quickest line through linked bends (0: none)
+ * @yields after each piece of the work
  * @returns the line and its branches
  */
-function buildLine(level: Level, looseMargin: number, share = 0) {
+function* buildLine(level: Level, looseMargin: number, share = 0) {
   // (! : a level with a lap has its subtrack by the time the AI looks)
   const sub = level.subtrack!,
     centre = sub.pts,
@@ -302,17 +335,17 @@ function buildLine(level: Level, looseMargin: number, share = 0) {
       ? (debugValue("WIDE_MARGIN") as number || WIDE_MARGIN) : LINE_MARGIN));
   const wallReach = Math.max(0.5, halfWidth - LINE_MARGIN);
   const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach, wallReach, looseMargin };
-  const map = gripMap(ctx);
+  const map = yield* gripMap(ctx);
   const { low, high } = hairpinLimits(ctx);
   coneLimits(ctx, low, high);
   wallLimits(ctx, low, high);
   looseLimits(ctx, low, high);
-  const base = smoothLine(ctx, map, low, high);
+  const base = yield* smoothLine(ctx, map, low, high);
   const wide = FIX.wideline && !debugValue("WNOLINE");
-  const opened = wide ? openCorners(ctx, map, low, high, base) : base;
+  const opened = wide ? yield* openCorners(ctx, map, low, high, base) : base;
   // (LB_MODE 2: the quick line starts from the plain line, not the wide line)
   const start = debugValue("LB_MODE") === 2 ? base : opened;
-  const off = share > 0 ? linkedOffsets(ctx, low, high, start, share) : opened;
+  const off = share > 0 ? yield* linkedOffsets(ctx, low, high, start, share) : opened;
   // (cast: finishPath, just below, sets h, R, turn and mu on these points)
   const pts = centre.map((point, i) => ({
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],

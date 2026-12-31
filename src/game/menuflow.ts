@@ -14,6 +14,7 @@ import { dueSheet, missionById, missionKey, setMission, sheetShown } from '../mi
 import { setHighwayPreset } from '../highway.ts';
 import { catOf } from '../world/levels/category.ts';
 import { createAIDriver } from '../ai/circuit.ts';
+import { isFieldCovered, makeWithField } from './fieldahead.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { setLevel } from "../world/load.ts";
 import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
@@ -299,8 +300,12 @@ function startMenuRace() {
   if (profile) {
     game.car.spec.looks = looksOf(demoCar, levelsOf(demoCar, (profile.levels || {})[demoCar]));
   }
-  shared.demo = createAIDriver(LEVEL,
-    aiTraits(shared.DEMO_DIFF, 2, shared.aiCount + 1, 1 + Math.floor(Math.random() * 1e6)));
+  const traits = aiTraits(shared.DEMO_DIFF, 2, shared.aiCount + 1,
+    1 + Math.floor(Math.random() * 1e6));
+  const make = () => { shared.demo = createAIDriver(LEVEL, traits); };
+  // (under the Story fly's fields its line is made in slices, with the field's)
+  shared.demo = null;
+  if (isFieldCovered()) makeWithField(traits, make); else make();
 }
 /**
  * The ROAD TYPE of a launch (endless highway, Test Mode setup) - and its scenery (?hwpick=1) - set
