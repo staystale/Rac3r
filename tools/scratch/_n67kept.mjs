@@ -63,6 +63,8 @@ for (const [label, width, height] of [['440x746', 440, 746], ['844x390', 844, 39
         time: 79.9, penalty: 0, total: 79.9, est: false, dnf: false, best: null, bill: 0 }],
     t: 90, endT: 88, laps: 3, highway: false, endWhy: 'finish' };
     if (layout) {
+      // (one racer: the table at once, as the podium needs a real car's sprite)
+      flow.results = [{ ...flow.results[0], pos: 1, gap: 0 }];
       window.__game.menu.results(flow, { name: 'LEVEL', restart() {}, tracks() {}, menu() {},
         costs: { name: version.name, settlement: () => Run.storySettlement(), accept() {},
           eventId: undefined } });
