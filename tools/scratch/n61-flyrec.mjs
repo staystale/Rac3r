@@ -21,7 +21,7 @@ const QUERY = '&menu=1&loadscreen=0&tapgate=0&hubcar=hatch-rwd&flyhand=1&flylook
   + (env.EXTRA || '').replace(/,/g, '&') + extraQuery();
 
 /** Before the page's scripts: the save, the clock, the dice, the menu race's track, the logger. */
-function prepare([store, levelId, clockS, seed, asSnow]) {
+function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
   const { find, filter } = Array.prototype;
   let state = seed;
   Array.prototype.find = function noRoad(test, self) {
@@ -89,10 +89,30 @@ function prepare([store, levelId, clockS, seed, asSnow]) {
       }
     }).observe({ type: 'long-animation-frame', buffered: false });
   } catch { /* not this browser */ }
+  // (TRACE=1: every piece of ground painted, what for and how long: n61-ready.mjs)
+  window.__pieces = [];
+  let isWrapped = !isNoted;
+  const wrap = (owner, name, tell) => {
+    const real = owner[name];
+    owner[name] = (...values) => {
+      const began = performance.now(), got = real(...values);
+      if (window.__on) window.__pieces.push({ name, t: began, ms: performance.now() - began,
+        phase: window.__game.renderer.flyView.stats.phase, ...tell(values, got) });
+      return got;
+    };
+  };
+  const wrapAll = ({ flyView, flyPrep }) => {
+    isWrapped = true;
+    wrap(flyPrep, 'step', () => ({}));
+    wrap(flyView, 'startSheet', () => ({}));
+    wrap(flyView, 'paintSheet', ([job], isDone) => ({ isDone, rect: job.pictures[0].rect,
+      px: [job.pictures[0].overview.c.width, job.pictures[0].overview.c.height] }));
+  };
   // (runs before the game's frame: what it reads is the frame before, the time it kept)
   let pending = 0;
   const tick = (now) => {
     const game = window.__game, view = game?.renderer, stats = view?.flyView?.stats;
+    if (!isWrapped && view?.flyPrep && view.flyView) wrapAll(view);
     if (window.__on && stats) {
       if (pending) {
         window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
@@ -141,7 +161,7 @@ async function startCast(page, tag) {
 /** One way of the trip recorded (with pictures in SHOTS mode). */
 async function record(page, tag, pattern, idle) {
   await page.evaluate(() => {
-    window.__rows.length = window.__long.length = 0;
+    window.__rows.length = window.__long.length = window.__pieces.length = 0;
     window.__on = true;
   });
   // (how busy the machine is: ms of a fixed piece of work, the best of three)
@@ -183,6 +203,8 @@ async function record(page, tag, pattern, idle) {
   const got = await page.evaluate(() => {
     window.__on = false;
     return { rows: window.__rows.slice(), long: window.__long.slice(),
+      pieces: window.__pieces.slice(), cam: { ...window.__game.renderer.cam },
+      floor: window.__game.level.bounds ?? window.__game.level.floor,
       stats: { ...window.__game.renderer.flyView.stats } };
   });
   Object.assign(got.stats, { load, idle });
@@ -218,7 +240,7 @@ async function flights(level, run) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript(prepare, [STORE, level, Number(env.CLOCK || 10 * 86400 + 50400),
-    3 + run, env.AS_SNOW === '1']);
+    3 + run, env.AS_SNOW === '1', TRACE]);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err.stack || err)));
