@@ -3,6 +3,14 @@
 One-off scripts from earlier tasks, kept for reference. Run from the repo root,
 for example `node tools/scratch/_aismoke.mjs`.
 
+Tidied 2026-12-31: 2990 old scripts, pictures and outputs that no tool, note, to-do entry or newer script
+names were taken out. They are all in the history: `git checkout 76be38322 -- tools/scratch/NAME` brings one back.
+
+Rule: a job's scratch files go when the job is merged and checked, unless a check, a note or the
+to-do names them. Pictures and outputs are never committed here; they go to a folder outside.
+
+What some of them do (a script not found here any more is in the history, as above):
+
 - `_aismoke.mjs` - the REAL game with AI racing: a Knobhill race and a highway race,...
 - `_animalcheck.mjs` - a car driven through lab sheep and cows at set speeds
 - `_animalshots.mjs` - PHOTOGRAPH cows + sheep in the real game on...
