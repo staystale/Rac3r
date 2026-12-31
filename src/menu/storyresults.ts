@@ -104,6 +104,22 @@ function addPayLines(box: HTMLElement, settled: Settlement): void {
 }
 
 /**
+ * REPAIRS, FINES and REP (a race left shows only the ones it has).
+ * @param box the lines
+ * @param settled the settlement
+ * @param isLeft a race left
+ */
+function addOutLines(box: HTMLElement, settled: Settlement, isLeft: boolean): void {
+  if (!isLeft || settled.repairs) {
+    addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
+  }
+  for (const fine of settled.fines) addMoneyOut(box, 'FINE · ' + fine.what, fine.amount);
+  if (!isLeft || settled.rep) {
+    addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
+  }
+}
+
+/**
  * The lines of a settlement: PAID (the whole prize), what was taken from it, REPAIRS, FINES, REP,
  * then the event's TOTAL. What the lines say adds up to the TOTAL.
  * @param panel the pane
@@ -119,11 +135,7 @@ export function addCostLines(panel: HTMLElement, settled: Settlement, isLeft = f
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
     + 'column-gap:24px;row-gap:4px';
   if (!isLeft) addPayLines(box, settled);
-  addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
-  for (const fine of settled.fines) addMoneyOut(box, 'FINE · ' + fine.what, fine.amount);
-  if (!isLeft || settled.rep) {
-    addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
-  }
+  addOutLines(box, settled, isLeft);
   if (settled.series && !isLeft) addSeriesLines(box, settled.series);
   const total = totalOf(settled);
   addCostLine(box, 'TOTAL', (total < 0 ? '-' : '') + pounds(Math.abs(total)), total >= 0);

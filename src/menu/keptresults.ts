@@ -46,14 +46,14 @@ function retryOf(menu: Menu, kept: PendingRun): (() => void) | null {
  * @param menu the menu context
  * @param costs the run's costs
  */
-function showLeftCosts(menu: Menu, costs: StoryCosts): void {
+export function showLeftCosts(menu: Menu, costs: StoryCosts): void {
   menu.root.className = '';
   const panel = pane(menu, true);
   addElement(panel, 'h2', 'RACE LEFT');
   addElement(panel, 'div', costs.name, 'sub');
   addCostLines(panel, costs.settlement(), true);
-  addCostButtons(menu, panel, costs, { retry: null, leave: () => menu.homeBack!('home'),
-    again: () => showLeftCosts(menu, costs) });
+  addCostButtons(menu, panel, costs, { retry: null, leave: () => (costs.dest === 'menu'
+    ? menu.storyOut!() : menu.homeBack!('home')), again: () => showLeftCosts(menu, costs) });
 }
 
 /**

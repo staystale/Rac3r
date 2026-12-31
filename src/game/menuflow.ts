@@ -21,11 +21,10 @@ import { joinWorld, worldPlan } from './menuworld.ts';
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
-import { eventCardOf } from '../story/eventrun.ts';
 import { homeLevelId, isHomeLevel } from '../story/homes.ts';
-import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, keepFlowResults, settleStoryRun,
-  storyRunNow, storySettlement } from '../story/storyrun.ts';
-import { isTrackDay } from '../story/trackday.ts';
+import { beginStoryRun, endStoryRun, keepFlowResults, settleStoryRun,
+  storyRunNow } from '../story/storyrun.ts';
+import { leaveBilled, storyCostsOf } from './leaverun.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
@@ -534,20 +533,6 @@ function closePause() {
   shared.paused = false;
   shared.audio.setPaused(false);
 }
-/**
- * Leaving a Story track day from the pause menu: the run ends (its damage on the bill) and its
- * costs show, ACCEPT settling them.
- * @returns it was a track day under way (the costs are showing)
- */
-function leaveTrackDay(): boolean {
-  const run = storyRunNow();
-  if (!FIX.storycosts || !run || run.ended || !isTrackDay(run.version)) return false;
-  saveTyreWear();
-  endStoryRunAs('finish', game.car);
-  keepFlowResults(LEVEL.name, null, true);
-  shared.menu!.costs(storyCostsOf()!);
-  return true;
-}
 export function openPause(isTapped = true) {
   // (the pause button's tap, not the pause of a page left: ?awaypause)
   if (isTapped) sfx('menu-tap');
@@ -580,7 +565,7 @@ export function openPause(isTapped = true) {
       enterMenu();
     },
     close: closePause,
-    leaveRun: leaveTrackDay,
+    leaveRun: leaveBilled,
   });
 }
 // TRACK THUMBNAILS (the menu's track lists): SHIPPED as images (menu/thumbfiles.ts; owner 11-10),
@@ -732,20 +717,6 @@ function storyResultOf(flow: object): { story?: ResultsActions['story']; costs?:
   if (costs) return { costs };
   const run = storyRunNow(), pay = run && endedOnLine(flow) ? settleStoryRun() : null;
   return run && pay ? { story: { name: run.version.name, pay } } : {};
-}
-
-/**
- * ?storycosts: a Story run's costs for the results (the run has ended), or null.
- * @returns the costs, or null (not a Story run, or the switch is off)
- */
-function storyCostsOf(): StoryCosts | null {
-  const run = storyRunNow();
-  if (!FIX.storycosts || !run?.ended) return null;
-  return { name: run.version.name, settlement: () => storySettlement()!,
-    eventId: eventCardOf(run.version),
-    accept: () => {
-      acceptStoryRun();
-    } };
 }
 
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
