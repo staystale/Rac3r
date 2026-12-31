@@ -24,8 +24,8 @@ import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLayer, stepHand }
   from './flyhand.ts';
-import { denseLook, DENSE_FROM_ZOOM, paintDense, veilAt, VEIL_TOP_SHARE, warmHome }
-  from './flydensework.ts';
+import { climbSouthY, denseLook, DENSE_FROM_ZOOM, noteSouth, paintDense, veilAt, VEIL_TOP_SHARE,
+  warmHome } from './flydensework.ts';
 import { CLEAR_M, coveredFrom, isRacePast, layJoin, LOOK_FADE_MS, warmTakeOver }
   from './flyjoin.ts';
 import { isCruiseShort, isLateShort, isStripNext, mayCover, mayLeave, skipPassed, stripsAhead,
@@ -124,6 +124,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     pieceMs: 0, pieces: 0, pieceMost: 0, sheetMost: 0, stripMost: 0, landMs: 0, landMost: 0,
     ahead: 0, sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
+    southSlackM: Infinity,
     handFrame: 0, handLagMs: 0, handOffsetPx: 0, handFrames: 0, handCapped: 0, handUp: false,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
@@ -151,7 +152,8 @@ function aim(one: Trip): void {
     // (that strip starts right at the floor's edge, whatever the camera's place: it is the same
     // one from one flight to the next, and none of the way to it is flown for nothing)
     one.metres = one.startM = (one.firstStrip - 0.5) * size.stepM - exit;
-    path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM });
+    path.enter({ ...path.leg(), y0: from.y + plan.way * one.startM,
+      ...(plan.way > 0 ? { southY: climbSouthY(one) } : {}) });
     ready?.jobs.forEach((job, index) => {
       path.adopt(one.firstStrip + index, job);
       shared.renderer.flyView.stats.ahead++;
@@ -399,6 +401,7 @@ function stepClimb(one: Trip, dt: number): void {
   shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
     { shareX: left, shareY: left, south: -plan.way * (one.metres - one.startM) });
   noteSlack(from, left, zoom, one);
+  noteSouth(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
   one.cruiseAt = one.lastMs;

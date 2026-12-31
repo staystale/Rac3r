@@ -27,6 +27,8 @@ export interface Leg {
   land: Land | null;
   /** world y of the level's own view the camera leaves or comes down on (null: none here) */
   viewY: number | null;
+  /** ?flyworld, a trip north: no frame shows a sheet's ground south of this world y */
+  southY?: number;
 }
 
 /** A sheet is done with: its memory is given back now, not when the canvas is collected. */
@@ -101,6 +103,24 @@ export function sheetHigh(size: StripSize): number {
 }
 
 /**
+ * ?flyworld: a sheet that reaches past the ground any frame shows ends there (its px where they
+ * would lie anyway).
+ * @param centre the whole sheet's middle
+ * @param highM its height, m
+ * @param artPerM art px a metre
+ * @param southY the world y no frame shows ground past
+ * @returns the middle and the height left, of one row at least
+ */
+function cutSouth(centre: { x: number; y: number }, highM: number, artPerM: number,
+  southY: number): { centre: { x: number; y: number }; highM: number } {
+  const rows = Math.ceil(highM * artPerM), top = centre.y - rows / artPerM / 2;
+  const left = Math.max(1, Math.ceil((southY - top) * artPerM));
+  if (left >= rows) return { centre, highM };
+  // (half a px less: the sheet's own rounding up comes to the same rows)
+  return { centre: { x: centre.x, y: top + left / artPerM / 2 }, highM: (left - 0.5) / artPerM };
+}
+
+/**
  * The row of sheets.
  * @param view the renderer's fly calls
  * @param size the strips' sizes
@@ -148,9 +168,9 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       let job = sheets.get(index);
       if (job?.isDone) return job.pictures[0].overview;
       if (!job) {
-        const place = placeAt(index * size.stepM);
-        job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
-          sheetHigh(size), size.artPerM);
+        const place = placeAt(index * size.stepM), wide = sheetWide(leg, place.y, size.stepM);
+        const cut = cutSouth(place, sheetHigh(size), size.artPerM, leg.southY ?? Infinity);
+        job = view.startSheet(cut.centre, size.wideM * wide, cut.highM, size.artPerM);
         sheets.set(index, job);
         noteMemory(view, sheets);
       }

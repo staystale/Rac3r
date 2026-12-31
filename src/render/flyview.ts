@@ -158,6 +158,8 @@ function landCalls(gpu: FlyViewCtx['gpu']) {
   return {
     /** ?flysharp: makes cover field chunks over a rectangle (m); returns how many are left. */
     warmField: (rect: Box): number => gpu.warmField(rect),
+    /** Whether any water, snow or ice shows on the level's land now. */
+    isFieldShown: (): boolean => gpu.isFieldShown(),
     /** ?flyworld: makes hill shading over a rectangle, then the water or snow lying on it (if any
      * is); true when none is missing. */
     warmLand: (rect: Box): boolean => gpu.warmShade(rect)
@@ -276,7 +278,7 @@ export const FLY_PHASE_NAMES = ['', 'ready', 'climb', 'cruise', 'leaving', 'look
 export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
   mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
-  denseSkipped: 0, veil: 0, fieldMissing: -1,
+  denseSkipped: 0, southSlackM: Infinity, veil: 0, fieldMissing: -1,
   // (the phone's report: css px a metre as shown now, ms of the pieces of work between frames)
   shownPpm: 0, pieceMs: 0,
   // (the tools: slices of work, the longest, and the longest single piece of each kind)

@@ -89,6 +89,15 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
       }
     }).observe({ type: 'long-animation-frame', buffered: false });
   } catch { /* not this browser */ }
+  // (the live camera's ground: the rectangles of the finished sheets it draws, n61-taps.mjs)
+  let held = null, isHoldSeen = false;
+  const sheetsNow = ({ isCovered }) => {
+    const list = [];
+    for (let sheet = isCovered ? null : held; sheet; sheet = sheet.under) {
+      if (sheet.c.width) list.push([sheet.x0, sheet.y0, sheet.x1, sheet.y1]);
+    }
+    return list;
+  };
   // (TRACE=1: every piece of ground painted, what for and how long: n61-ready.mjs)
   window.__pieces = [];
   let isWrapped = !isNoted;
@@ -112,12 +121,20 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
   let pending = 0;
   const tick = (now) => {
     const game = window.__game, view = game?.renderer, stats = view?.flyView?.stats;
+    if (!isHoldSeen && view?.flyView) {
+      isHoldSeen = true;
+      const { hold } = view.flyView;
+      view.flyView.hold = (place, sheets, ...rest) => {
+        held = sheets;
+        return hold(place, sheets, ...rest);
+      };
+    }
     if (!isWrapped && view?.flyPrep && view.flyView) wrapAll(view);
     if (window.__on && stats) {
       if (pending) {
         window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
           covered: stats.isCovered, up: stats.handUp, ppm: stats.ppm, lead: stats.handOffsetPx,
-          ...drawn, waits: stats.waits,
+          ...drawn, sheets: sheetsNow(stats), waits: stats.waits,
           slowed: stats.slowed, way: stats.way, veil: stats.veil, work, sheetMs: stats.sheetMs,
           landMs: stats.landMs, stripMs: stats.stripMs,
           dark: game.daylight.darkness, rain: game.weather.rain, snow: game.weather.snow,
@@ -234,6 +251,23 @@ async function dwell(page) {
   });
 }
 
+/**
+ * Waits for the moment of a tap from the menu race: so many ms, or 'water' (the car near the level's
+ * water and coming nearer).
+ */
+async function waitForTap(page, tap) {
+  const isWet = await page.evaluate(() => (window.__game.level.covers ?? []).some(({ water }) => water));
+  if (tap !== 'water' || !isWet) return page.waitForTimeout(Number(tap) || 30000);
+  await page.waitForFunction(() => {
+    const { car, level } = window.__game;
+    const far = (x, y) => Math.min(...(level.covers ?? []).filter((cover) => cover.water)
+      .map((cover) => Math.max(0, Math.hypot(cover.x - x, cover.y - y)
+        - Math.hypot(cover.w, cover.h) / 2)));
+    const now = far(car.x, car.y);
+    return now < 40 && far(car.x + car.vx / 2, car.y + car.vy / 2) < now - 3 && car.vy > 5;
+  }, null, { timeout: 120000, polling: 30 }).catch(() => console.log('(never by the water)'));
+}
+
 /** A page on a track's menu race, the home seen once, then the flights out and in. */
 async function flights(level, run) {
   const errors = [];
@@ -285,6 +319,19 @@ async function flights(level, run) {
   await record(page, tag + '-out', /MAIN MENU/, home);
   await record(page, tag + '-in', /^STORY$/, await dwell(page));
   if (TRACE) await browser.stopTracing();
+  // (TAPS=20000,40000,water: more ways home, tapped at those moments of the menu race)
+  let turn = 0;
+  for (const tap of (env.TAPS || '').split(',').filter(Boolean)) {
+    turn++;
+    await page.waitForTimeout(3000);
+    await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+    await page.waitForFunction(() => window.__game.renderer.flyView.stats.phase, null,
+      { timeout: 60000, polling: 20 });
+    await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase, null,
+      { timeout: 300000, polling: 100 });
+    await waitForTap(page, tap);
+    await record(page, `${tag}${turn}-in`, /^STORY$/, {});
+  }
   if (errors.length) failed++;
   console.log(errors.length ? `${tag} PAGE ERRORS ${errors.slice(0, 3).join('\n')}`
     : `${tag} page errors: 0`);

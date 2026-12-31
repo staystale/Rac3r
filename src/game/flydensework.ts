@@ -2,7 +2,7 @@
 // (?flysharp; game/flyfields.ts): where the denser sheet is planned and painted, how much of it
 // still veils the ground on the landing, and the cover field's chunks made ahead of it.
 import { FIX } from '../core/fixes.ts';
-import { shared } from './state.ts';
+import { game, shared } from './state.ts';
 import { climbLeg, denseZone, shareAtZoom } from './flydense.ts';
 import { easeFly, smooth, speedShare, zoomBetween } from './flypath.ts';
 import { halfGround, landingPlace, SHEETS_FROM_ZOOM } from './flytrip.ts';
@@ -69,6 +69,29 @@ function climbDenseLeg(one: Trip): DenseLeg {
     line: from, view: plan.view(), way: plan.way });
 }
 
+// ?flyworld: m, and s of the car's own speed, the climb's view may lie further back than reckoned
+const BEHIND_M = 8, BEHIND_S = 0.6;
+
+/** @returns the world y no frame of a climb north shows a sheet's ground south of */
+export function climbSouthY(one: Trip): number {
+  const leg = climbDenseLeg(one), { car } = game;
+  let southY = -Infinity;
+  for (let index = 0; index <= CLIMB_METRE_STEPS; index++) {
+    const share = index / CLIMB_METRE_STEPS, zoom = leg.zoomAt(share);
+    if (zoom >= SHEETS_FROM_ZOOM) continue;
+    southY = Math.max(southY, leg.centreAt(share).y + halfGround(one, zoom).down);
+  }
+  return southY + BEHIND_M + BEHIND_S * Math.hypot(car.vx, car.vy);
+}
+
+/** Notes the least ground painted past the screen's south edge on a climb north (the tools). */
+export function noteSouth(line: Spot, share: number, zoom: number, one: Trip): void {
+  const { southY } = one.path.leg(), { stats } = shared.renderer.flyView;
+  if (southY === undefined || zoom >= SHEETS_FROM_ZOOM) return;
+  const y = line.y + (one.plan.view().y - line.y) * share - (one.metres - one.startM);
+  stats.southSlackM = Math.min(stats.southSlackM, southY - y - halfGround(one, zoom).down);
+}
+
 /** @returns the camera over the landing, as stepLanding moves it */
 function landDenseLeg(one: Trip): DenseLeg {
   return { zoomAt: (share) => landingPlace(one, share).zoom,
@@ -84,12 +107,21 @@ function landDenseLeg(one: Trip): DenseLeg {
  */
 export function warmHome(one: Trip): boolean {
   if (!FIX.flysharp || !one.isLeft || !one.landing.length) return false;
-  const { stats } = shared.renderer.flyView, leg = landDenseLeg(one);
+  const { flyView } = shared.renderer, { stats } = flyView;
+  // (?flyworld: with cover lying the live view makes its own all the way down: made ahead, they
+  // and the land flown over took each other's places in the grid, again and again)
+  if (FIX.flyworld && flyView.isFieldShown()) return false;
+  const leg = landDenseLeg(one);
   const centre = leg.centreAt(shareAtZoom(leg.zoomAt, SHEETS_FROM_ZOOM));
   const half = halfGround(one, SHEETS_FROM_ZOOM);
   const reach = { across: half.across + HOME_WARM_MARGIN_M, down: half.down + HOME_WARM_MARGIN_M };
-  stats.fieldMissing = shared.renderer.flyView.warmField({ x0: centre.x - reach.across,
-    y0: centre.y - reach.down, x1: centre.x + reach.across, y1: centre.y + reach.down });
+  const warm = () => {
+    stats.fieldMissing = flyView.warmField({ x0: centre.x - reach.across,
+      y0: centre.y - reach.down, x1: centre.x + reach.across, y1: centre.y + reach.down });
+  };
+  // (under the fields, on the grid that is the live view's from the take-over on)
+  if (FIX.flyworld && shared.flyCovers) one.path.inLand(() => flyView.inFarLand(warm));
+  else warm();
   return stats.fieldMissing > 0;
 }
 
