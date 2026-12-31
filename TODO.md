@@ -71,6 +71,11 @@
   GB free. Move the videos there? [old 42]
 - 4. Working copies and files that nobody is sure about, from the tidy-up. [old 43]
 
+- 5. DATABASE AND GAME DIFFER on nine cars; which is right? Class: the Diabolo, the Countash and the
+  Espree are Supercar in Notion and Sports over 2.0 L in the game; the Cinq Turbo 2 is Hatch 2.0 L
+  and Hatch 1.3 to 1.4 L Sport; the E-Typo and the DB5 are Sports over 2.0 L and Muscle. Power: the
+  Macaren F1 618 hp and about 639; the Skylane R34 327 and about 340; the Porch 930 296 and about 309.
+
 ## C. Waiting for the owner
 
 ### Questions, newest first
