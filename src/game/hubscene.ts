@@ -313,7 +313,7 @@ export function standVehicle(shown: boolean,
 // while the new level, already moving at the cruise, comes in behind it; only then does the camera
 // slow and come down onto the new level's held view, the blur clearing. One speed for the camera,
 // the scenery and its edge; the same blur and scale for both. ?flyslow=N makes it N times slower.
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 export const FLY_SLOW = Number(params.get('flyslow')) || 1;
 // ms (at real speed): the lift-off (zooming out, speeding up to the cruise); the scenery's edge
 // crossing the screen (in, and out again: its travel is the screen's height and the edge, at the
