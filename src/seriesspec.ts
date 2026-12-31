@@ -57,6 +57,11 @@ export function bandOf(natives: string[], builds: string[]): SeriesBand {
     drives: [...new Set(rows.map((row) => driveKindOf(row!.drive)))], types: [] };
 }
 
+// the specs worked out, by car and levels (a spec is asked for again and again by the limits, the
+// fields and the cards; it is the same each time), and how many are kept before they start again
+const SPECS = new Map<string, SeriesSpec | null>();
+const SPECS_MOST = 20000;
+
 /**
  * A car's spec at its levels: its power to weight with the levels' power and weight, and its drive
  * (a road version's rally conversion at its race DRIVETRAIN level).
@@ -65,12 +70,20 @@ export function bandOf(natives: string[], builds: string[]): SeriesBand {
  * @returns the spec, or null for a car not in the roster
  */
 export function specAt(carId: string, levels: CarLevels): SeriesSpec | null {
+  const key = carId + '|' + STAT_NAMES.map((stat) => levels[stat]).join();
+  const known = SPECS.get(key);
+  if (known !== undefined) return known;
   const row = rosterRowOf(roadIdOf(carId));
-  if (!row) return null;
-  const mods = levelMods(carId, levels);
-  const build = rallyBuildSpec(carId, levels);
-  return { kwPerTonne: kwPerTonneOf(row.curve, row.mass * mods.mass) * mods.power,
-    drive: driveKindOf(build ? build.drive : row.drive) };
+  let spec: SeriesSpec | null = null;
+  if (row) {
+    const mods = levelMods(carId, levels);
+    const build = rallyBuildSpec(carId, levels);
+    spec = { kwPerTonne: kwPerTonneOf(row.curve, row.mass * mods.mass) * mods.power,
+      drive: driveKindOf(build ? build.drive : row.drive) };
+  }
+  if (SPECS.size >= SPECS_MOST) SPECS.clear();
+  SPECS.set(key, spec);
+  return spec;
 }
 
 /**

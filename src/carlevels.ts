@@ -13,6 +13,7 @@ import { type Mods, type Curve, type RosterRow } from './cars.ts';
 import { raceRows, rosterRowOf } from './rosterrow.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
+import { keptLevels } from './levelskept.ts';
 import { RACE_VERSIONS, raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
 import { FIX } from './core/fixes.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
@@ -421,10 +422,9 @@ export const engineLitresOf = (carId: string): number => ENGINE_SPECS[carId]?.[0
  * @returns the levels
  */
 export function stockLevels(carId: string): CarLevels | null {
-  // (a road version's own row; its rally build's is rallyLevels)
+  // (a road version's own row; its rally build's is rallyLevels; found once, a copy given)
   const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
-  if (!row) return null;
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+  return keptLevels('stock', carId, row);
 }
 
 /**
@@ -434,9 +434,7 @@ export function stockLevels(carId: string): CarLevels | null {
  * @returns the levels, or null
  */
 export function rallyLevels(ref: string): CarLevels | null {
-  const version = raceVersionOf(ref);
-  if (!version) return null;
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]])) as CarLevels;
+  return keptLevels('rally', ref, raceVersionOf(ref)?.levels);
 }
 
 // the race rows found so far, by build key
@@ -677,7 +675,7 @@ function buildSwapOf(carId: string, own: number): number | null {
  * @param stock its stock ENGINE level
  * @returns the climb
  */
-export function engineClimb(carId: string, stock: number): EngineClimb {
+function climbOf(carId: string, stock: number): EngineClimb {
   const road = roadIdOf(carId), own = ownPeak(road, stock), rally = rallyAnchor(carId);
   // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
@@ -695,6 +693,21 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
   const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
   return { anchor: onTheWay ? build : null, peak: own, swap: null };
+}
+
+// the climbs found, by car and stock level
+const CLIMBS = new Map<string, EngineClimb>();
+
+/**
+ * A car's ENGINE climb, found once (see climbOf).
+ * @param carId the roster id, or a build key
+ * @param stock its stock ENGINE level
+ * @returns the climb
+ */
+export function engineClimb(carId: string, stock: number): EngineClimb {
+  const key = carId + '/' + stock;
+  if (!CLIMBS.has(key)) CLIMBS.set(key, climbOf(carId, stock));
+  return CLIMBS.get(key)!;
 }
 
 /**
