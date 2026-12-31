@@ -107,7 +107,7 @@ async function checkOneCar(id) {
   // shown, not judged: the full run's drift and burnout limits (section 7) fail on the base for
   // the hatch-rwd, muscle-rwd, track-rwd and naffcar alike (the tyres heat faster than those
   // limits were set for), so a car's sheet would be red for the whole model
-  console.log(`  info (section 7's limit: never pops, overheats after 12 s+ - fails on the base too)`);
+  console.log('  info (the full run judges this for its own cars only)');
   const lab = await import('../src/lab.ts');
   lab.setLevel('test-track');
   const table = lab.LEVEL.bumps.find((bump) => bump.kind === 'table');
@@ -217,6 +217,9 @@ check(cooled.grass < cooled.tarmac - 10 && cooled.snow < cooled.grass, 'grass co
   console.log(`6. 60 s pinned burnout: rear peak ${peak.toFixed(0)} C, lowest after first passing 200 C: ${minAfterHot.toFixed(0)} C`);
   check(hot && minAfterHot > 150, 'an overheated tyre holds its heat — it never wraps round to cold'); }
 
+// THE LIMITS SINCE 2026-12-31 (owner: the F1 "like 20 seconds ish", the hatch "like 30 seconds"; the
+// game with ?spinease, so run this with SPINEASE=1): wheelspin heats the tyres since 2 November, so
+// the October limits below them in the history (burnout 40-75 s, a drift never pops) no longer hold.
 // 7. HARD TO OVERHEAT (user, 2026-10-03: "it should take long burnouts to pop them, excessive drifting on tarmac to
 // overheat, and off-road surfaces shouldn't get them up much"). Seconds for the hottest tyre to reach each mark.
 {
@@ -231,16 +234,18 @@ check(cooled.grass < cooled.tarmac - 10 && cooled.snow < cooled.grass, 'grass co
   const burn = () => ({ steer: 0, throttle: 1, brake: 0 }), drift = () => ({ steer: 0.35, throttle: 1, brake: 0 });
   const b = times('hatch-rwd', SURFACES.tarmac, burn, true, 0), d = times('hatch-rwd', SURFACES.tarmac, drift, false, 12);
   console.log(`7. hatch-rwd pinned burnout: too hot (110 C) ${s(b[110])}, pop point (260 C) ${s(b[260])}`);
-  check(b[110] >= 10 && b[260] >= 40 && b[260] <= 75, 'a burnout takes ~10 s+ to overheat and 40-75 s to reach the pop point');
+  check(b[110] >= 6.5 && b[260] >= 26 && b[260] <= 36, 'a burnout takes ~7 s to overheat and about 30 s to reach the pop point');
   console.log(`7. hatch-rwd tarmac drift: warm ${s(d[65])}, too hot ${s(d[110])}, pop point ${s(d[260])} (90 s)`);
   // TYRE FEEL (owner 2026-10-18: tyres should heat faster from sliding): a drift overheats them
-  // after 15 s+ (was 20 s+; 26 s before the tyre feel, 17 s with it)
-  check(d[65] <= 20 && d[110] >= 15 && d[260] === Infinity, 'a drift warms them, overheats only after 15 s+, never reaches the pop point');
-  for (const id of ['estate-4x4', 'muscle-rwd', 'rally-4x4', 'track-rwd', 'naffcar']) {
+  // (15 s+ then; since wheelspin heats them, about 10 s)
+  check(d[65] <= 20 && d[110] >= 8.5 && d[260] >= 32, 'a drift warms them, overheats after 9 s+, reaches the pop point after 32 s+');
+  // too hot and pop point no sooner than these, s
+  for (const [id, hotS, popS] of [['estate-4x4', 12, 80], ['muscle-rwd', 11, 50],
+    ['rally-4x4', 12, 80], ['track-rwd', 5.5, 18], ['naffcar', 7, 25]]) {
     // 80 s of drifting (was 90: the track car reached 259 C at 90 s before the tyre feel, ~88 s to
     // the pop point with it)
     const dd = times(id, SURFACES.tarmac, drift, false, 12, 80);
-    check(dd[260] === Infinity && dd[110] >= 12, `${id}: 80 s of drifting never pops, overheats after ${s(dd[110])}`);
+    check(dd[260] >= popS && dd[110] >= hotS, `${id}: drifting overheats after ${s(dd[110])}, pops after ${s(dd[260])}`);
   }
   // (the TRACTOR is exempt: its slow "drift" is a burnout on giant wheels — it reaches 260 C in ~44 s)
   for (const id of ['gravel', 'dirt', 'grass', 'mud', 'sand']) {

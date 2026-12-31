@@ -795,6 +795,6 @@ export const FIX = {
   resultskept: atLoad('resultskept') && atLoad('storycosts'),
   // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
   carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
-  // ?sellpics=1 (owner 12-30): each SELL row shows the car's own picture (menu/sellpics.ts)
-  sellpics: atLoad('sellpics'),
+  sellpics: atLoad('sellpics'), // each SELL row shows the car's own picture (menu/sellpics.ts)
+  spinease: atLoad('spinease'), // wheelspin heats the tyres a quarter less (physics/tyreheat.ts)
 };
