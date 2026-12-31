@@ -17,6 +17,7 @@ import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
 import { dropAhead, stepAhead } from './flyahead.ts';
 import { canFlyFields, dropFields, flyInFields, flyOutFields, settleFlyTail } from './flyfields.ts';
+import { timeLevelChange } from './flyreport.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 
 /** A rectangle of the screen, css px. */
@@ -403,7 +404,7 @@ function worldEdgePx(way: number, centreY: number, ppm: number): number {
 export function flyOut(way: number, arrived: () => void): void {
   settleFlyTail();
   if (canFlyFields()) {
-    flyOutFields(fieldsPlan(way), arrived);
+    flyOutFields(fieldsPlan(way), () => timeLevelChange(arrived));
     return;
   }
   if (FIX.flylive) {

@@ -21,7 +21,7 @@ const QUERY = '&menu=1&loadscreen=0&tapgate=0&hubcar=hatch-rwd&flyhand=1&flylook
   + (env.EXTRA || '').replace(/,/g, '&') + extraQuery();
 
 /** Before the page's scripts: the save, the clock, the dice, the menu race's track, the logger. */
-function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
+function prepare([store, levelId, clockS, seed, asSnow, isNoted, isCast]) {
   const { find, filter } = Array.prototype;
   let state = seed;
   Array.prototype.find = function noRoad(test, self) {
@@ -119,6 +119,26 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
   };
   // (runs before the game's frame: what it reads is the frame before, the time it kept)
   let pending = 0;
+  // (CAST=1: the frame's number as 16 black and white squares on the screen's left edge, committed
+  // with the frame's own picture)
+  let strip = null, count = 0;
+  const stamp = () => {
+    if (!strip) {
+      strip = document.createElement('canvas');
+      strip.width = 1;
+      strip.height = 16;
+      strip.style.cssText = 'position:fixed;left:0;top:0;width:8px;height:128px;z-index:99999;'
+        + 'image-rendering:pixelated';
+      document.body.append(strip);
+    }
+    count++;
+    const c2d = strip.getContext('2d');
+    for (let bit = 0; bit < 16; bit++) {
+      c2d.fillStyle = count >> bit & 1 ? '#fff' : '#000';
+      c2d.fillRect(0, bit, 1, 1);
+    }
+    return count;
+  };
   const tick = (now) => {
     const game = window.__game, view = game?.renderer, stats = view?.flyView?.stats;
     if (!isHoldSeen && view?.flyView) {
@@ -132,7 +152,7 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
     if (!isWrapped && view?.flyPrep && view.flyView) wrapAll(view);
     if (window.__on && stats) {
       if (pending) {
-        window.__rows.push({ t: pending, phase: stats.phase, metres: stats.metres,
+        window.__rows.push({ t: pending, frame: count, phase: stats.phase, metres: stats.metres,
           covered: stats.isCovered, up: stats.handUp, ppm: stats.ppm, lead: stats.handOffsetPx,
           ...drawn, sheets: sheetsNow(stats), waits: stats.waits,
           slowed: stats.slowed, way: stats.way, veil: stats.veil, work, sheetMs: stats.sheetMs,
@@ -142,6 +162,7 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted]) {
           level: game.level.id });
       }
       pending = now;
+      if (isCast) stamp();
     } else pending = 0;
     work = 0;
     realFrame(tick);
@@ -162,13 +183,13 @@ async function startCast(page, tag) {
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
   const origin = await page.evaluate(() => performance.timeOrigin);
-  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: 220,
-    maxHeight: 373 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1,
+    maxWidth: 440, maxHeight: 746 });
   return async () => {
     await cdp.send('Page.stopScreencast');
     const list = frames.map(({ t, data }, index) => {
       const name = String(index).padStart(4, '0');
-      writeFileSync(`${OUT}/${tag}-cast/${name}.png`, Buffer.from(data, 'base64'));
+      writeFileSync(`${OUT}/${tag}-cast/${name}.jpg`, Buffer.from(data, 'base64'));
       return { name, t: t - origin };
     });
     writeFileSync(`${OUT}/${tag}-cast/cast.json`, JSON.stringify(list));
@@ -274,14 +295,14 @@ async function flights(level, run) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript(prepare, [STORE, level, Number(env.CLOCK || 10 * 86400 + 50400),
-    3 + run, env.AS_SNOW === '1', TRACE]);
+    3 + run, env.AS_SNOW === '1', TRACE, env.CAST === '1']);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err.stack || err)));
   // (REPORT=1 with EXTRA=,report=1: the flights' posts kept, for tools/phonereport.mjs)
   if (env.REPORT === '1') page.on('request', (asked) => {
     const body = asked.method() === 'POST' ? asked.postData() ?? '' : '';
-    if (/"kind":"flight"/.test(body)) {
+    if (/"kind":"flight/.test(body)) {
       appendFileSync(`${OUT}/posts.jsonl`,
         JSON.stringify({ at: new Date().toISOString(), ...JSON.parse(body) }) + '\n');
     }
