@@ -55,6 +55,10 @@ const tap = async (words, wait = 1200) => {
 };
 const screen = () => page.evaluate(() => document.querySelector('#menu')?.innerText
   .replace(/\s+/g, ' ') ?? '');
+/** The car box of the card (the one with the stepping row): the car shown, no rival's car. */
+const carBox = () => page.evaluate(() => [...document.querySelectorAll('#menu .picker')].find(
+  (box) => [...box.querySelectorAll('button')].some((each) => each.innerText.trim() === '\u25b6'))
+  ?.innerText.replace(/\s+/g, ' ') ?? '');
 const homeCarId = () => page.evaluate(async () => {
   const { carToDrive } = await import('/src/menu/storyhwrun.ts');
   return carToDrive()?.carId;
@@ -111,14 +115,15 @@ async function walk(kind) {
   await openCard(kind);
   const home = await homeCarId();
   await tap(/^▶$/, 900);
-  const shown = (await screen());
+  const shown = await carBox();
   const other = cars.find((id) => id !== home && shown.includes(nameOf(id)));
   check(label + 'stepping shows another car than home', !!other && other !== home,
     'home ' + home + ' shown ' + other);
   if (!other) return;
   for (const [press, wait] of [[/MORE INFO/, 1200], [/^TYRES/, 2500], [/^UPGRADES/, 2500]]) {
     await tap(press, wait);
-    const text = await screen();
+    // (the card's own page: its car box; the tyre and upgrade screens: the whole screen)
+    const text = /MORE INFO/.test(String(press)) ? await carBox() : await screen();
     const rivals = cars.filter((id) => id !== other && nameOf(id) !== nameOf(other))
       .filter((id) => text.includes(nameOf(id)));
     check(label + String(press) + ' is for the car shown (no other of my cars named)',
@@ -126,7 +131,7 @@ async function walk(kind) {
     if (!/MORE INFO/.test(String(press))) {
       await tap(/BACK/, 2500);
     } else await tap(/LESS INFO/, 900);
-    const back = await screen();
+    const back = await carBox();
     check(label + String(press) + ': the card comes back with the car shown',
       back.includes(nameOf(other)) && !cars.filter((id) => nameOf(id) !== nameOf(other))
         .some((id) => back.includes(nameOf(id))), back.slice(0, 120));
@@ -146,7 +151,7 @@ async function walk(kind) {
   await openCard(kind);
   await tap(/^▶$/, 900);
   const shown2 = cars.find((id) => id !== home && true);
-  const before = await screen();
+  const before = await carBox();
   const wanted = cars.find((id) => before.includes(nameOf(id)));
   await tap(/BACK/, 1500);
   check(label + 'BACK: the car at home is the car shown', (await homeCarId()) === wanted,
