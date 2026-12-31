@@ -59,7 +59,7 @@ export function beginStoryRun(launch: StoryLaunch | null, args?: { levelId: stri
   setEventSponsor(sponsored?.brand ?? null);
 }
 
-/** How a launch is kept: its level, car and options, the Story part (kept with the run) left out. */
+/** How a launch is kept: level, car and options, the Story part (kept with the run) left out. */
 function launchOf(args: { levelId: string; carId: string; opts: object }): PendingLaunch {
   const opts = { ...args.opts } as Record<string, unknown>;
   delete opts.story;
