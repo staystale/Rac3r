@@ -88,18 +88,12 @@ const totalOf = (settled: Settlement): number => settled.pay - settled.loanShare
   + (settled.sponsors ?? []).reduce((sum, line) => sum + line.amount, 0);
 
 /**
- * The lines of a settlement: PAID (the whole prize), what was taken from it, REPAIRS, FINES, REP,
- * then the event's TOTAL. What the lines say adds up to the TOTAL.
- * @param panel the pane
+ * What the run paid and what was taken from it: PAID (the whole prize), the loan's and the
+ * mortgage's share, the time lines, the sponsors.
+ * @param box the lines
  * @param settled the settlement
  */
-export function addCostLines(panel: HTMLElement, settled: Settlement): void {
-  if (settled.end === 'crashout') addElement(panel, 'div', 'THE RUN DID NOT FINISH: NO PAY',
-    'sub');
-  // (the lines run in two columns where the pane is wide, so a short screen still shows ACCEPT)
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
-    + 'column-gap:24px;row-gap:4px';
+function addPayLines(box: HTMLElement, settled: Settlement): void {
   addCostLine(box, 'PAID', pounds(settled.pay), true);
   if (settled.loanShare) addMoneyOut(box, 'LOAN TOOK', settled.loanShare);
   if (settled.mortgageShare) addMoneyOut(box, 'MORTGAGE TOOK', settled.mortgageShare);
@@ -107,10 +101,30 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   for (const line of settled.sponsors ?? []) {
     addCostLine(box, line.brand, '+' + pounds(line.amount), true);
   }
+}
+
+/**
+ * The lines of a settlement: PAID (the whole prize), what was taken from it, REPAIRS, FINES, REP,
+ * then the event's TOTAL. What the lines say adds up to the TOTAL.
+ * @param panel the pane
+ * @param settled the settlement
+ * @param isLeft ?midrace: a race left (no pay, no standing): only what it cost
+ */
+export function addCostLines(panel: HTMLElement, settled: Settlement, isLeft = false): void {
+  if (settled.end === 'crashout' && !isLeft) {
+    addElement(panel, 'div', 'THE RUN DID NOT FINISH: NO PAY', 'sub');
+  }
+  // (the lines run in two columns where the pane is wide, so a short screen still shows ACCEPT)
+  const box = addElement(panel, 'div', '');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
+    + 'column-gap:24px;row-gap:4px';
+  if (!isLeft) addPayLines(box, settled);
   addMoneyOut(box, 'REPAIRS' + mendWords(settled.mends), settled.repairs);
   for (const fine of settled.fines) addMoneyOut(box, 'FINE · ' + fine.what, fine.amount);
-  addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
-  if (settled.series) addSeriesLines(box, settled.series);
+  if (!isLeft || settled.rep) {
+    addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
+  }
+  if (settled.series && !isLeft) addSeriesLines(box, settled.series);
   const total = totalOf(settled);
   addCostLine(box, 'TOTAL', (total < 0 ? '-' : '') + pounds(Math.abs(total)), total >= 0);
   // (the sponsors' lines are already what the cap left)

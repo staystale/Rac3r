@@ -773,14 +773,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'VETERAN, EXPERT. Is there always a car to chase? Can a fully built car run away?',
     wrong: 'A big gap in the field, a walkover, a field nobody can beat, a rival in a car you '
       + 'could not enter, CHEAP HATCH CUP different from before.' },
-  { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
-    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
-      + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
-    try: 'In these two the field runs from rookies at the back through amateurs, locals '
-      + 'and veterans to a few pros at the front. Is there always a car to chase and one behind '
-      + 'you? MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
-    wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
-      + 'bunch, the card not matching the race, any other event changed.' },
   { id: 'raceadvice', added: '2026-12-30', name: 'Advice rows (?raceadvice=1)',
     where: 'Story link + &clearcards=1&raceadvice=1', try: 'Red tyres, red over, gold room: clear?',
     wrong: 'A wrapped line, START, TYRES or UPGRADES hidden, a part named twice.' },
@@ -788,6 +780,12 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &storycosts=1&resultskept=1: finish a run, close the game on its results',
     try: 'Open Story again: the same results, ACCEPT and RETRY as before, then settle once.',
     wrong: 'Another screen first, other numbers, money moved twice, RETRY missing.' },
+  { id: 'midrace', added: '2026-12-31', name: 'A race you close on is billed (?midrace=1)',
+    where: 'Story link + &storycosts=1&resultskept=1&midrace=1: start a run, hit a wall or a speed '
+      + 'camera, close the game mid-race, open it, Story',
+    try: 'RACE LEFT: the repairs and fines so far, TOTAL, ACCEPT. Leaving and coming back with the '
+      + 'game alive: the race just goes on.',
+    wrong: 'A place or prize, a wrong total, a screen after a clean run, charged twice, a hitch.' },
   { id: 'carflick', added: '2026-12-30', name: 'Choose your car in place (?carflick=1)',
     where: 'Story link + &onecard=1&carflick=1: any pre-race card, two or more cars',
     try: 'CAR ◀ ▶ steps through your cars in the car box. Quick to tap?',
