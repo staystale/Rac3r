@@ -249,7 +249,9 @@ check('BARCLUNKS and back (the money changed on the results): ACCEPT still settl
 let clockMs = 1000;
 Object.defineProperty(globalThis, 'performance', { value: { now: () => clockMs },
   configurable: true });
-const hurt = { engine: 0.3, body: 0.5, suspension: 0.1, quality: 0.2 };
+// (the car's real damage fields: engine power left, the four corners' dents, parts off)
+const hurt = { engPowerK: 0.6, dmg: [0.3, 0.3, 0.3, 0.3], partsOff: 3 };
+const clean = { engPowerK: 1, dmg: [0, 0, 0, 0] };
 let writeCount = 0;
 const setItem = globalThis.localStorage.setItem;
 globalThis.localStorage.setItem = (key, value) => {
@@ -278,9 +280,9 @@ for (const kind of Object.keys(kinds)) {
   Run.keepRunningRace(hurt);
   clockMs += 5000;
   Run.keepRunningRace(hurt);
-  check(tag + ': hurt and running: the record is written', save.pending?.left === true
-    && save.pending.ended === 'crashout' && save.pending.results === null
-    && save.pending.launch === null);
+  const kept = Store.storyStore().save.pending;
+  check(tag + ': hurt and running: the record is written', kept?.left === true
+    && kept.ended === 'crashout' && kept.results === null && kept.launch === null);
   const closed = onDevice();
   reopen(closed);
   const back = Run.restoreKeptRun();
@@ -300,11 +302,11 @@ for (const kind of Object.keys(kinds)) {
 {
   const save = running('highway run', false);
   const before = writeCount;
-  Run.keepRunningRace({ engine: 0, body: 0, suspension: 0, quality: 0 });
+  Run.keepRunningRace(clean);
   clockMs += 5000;
-  Run.keepRunningRace({ engine: 0, body: 0, suspension: 0, quality: 0 });
-  check('midrace: a clean car and no fines: nothing is written, no screen', !save.pending
-    && writeCount === before);
+  Run.keepRunningRace(clean);
+  check('midrace: a clean car and no fines: nothing is written, no screen',
+    !Store.storyStore().save.pending && writeCount === before);
   Run.noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA 95 MPH', amount: 150, mph: 95 });
   check('midrace: a fine writes at once', !!Store.storyStore().save.pending?.left);
   const afterFine = writeCount;
@@ -320,16 +322,15 @@ for (const kind of Object.keys(kinds)) {
     Run.keepRunningRace(hurt);
   }
   check('midrace: 10 s more at the same bill: no write', writeCount === mark);
-  hurt.body = 0.9;
+  hurt.engPowerK = 0.3;
   clockMs += 5000;
   Run.keepRunningRace(hurt);
   check('midrace: more damage: written again', writeCount === mark + 1);
-  hurt.body = 0.5;
   clockMs += 100;
-  hurt.engine = 0.8;
+  hurt.engPowerK = 0.1;
   Run.flushRunningRace();
   check('midrace: the page hidden writes now, whatever the clock', writeCount === mark + 2);
-  hurt.engine = 0.3;
+  hurt.engPowerK = 0.6;
 }
 
 // the race goes on (hidden and back): finishing replaces the record with the results; ACCEPT = ACCEPT at once
