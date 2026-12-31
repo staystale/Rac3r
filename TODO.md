@@ -1540,6 +1540,9 @@ Highway, damage and small fixes:
   find out what is drawn. (check: old figures of November) [old 824-839]
 - THE LOOSE-CONE STEP costs 1.5 to 1.7 ms on two tracks even with nothing loose: skip it. Highway
   cars drawn for the first time cost 17 to 67 ms. (?coneskip; check: may be done) [old 677, 684]
+- WHERE THE LOADING TIME GOES (31 December, on the PC slowed to about a quarter): START ROUND of a
+  race with 13 rivals spends about 0.1 s in the menu and then about 6 s in one piece working out the
+  rivals' racing lines (one line per rival). A place to start when loading is taken up. (n69)
 - LOADING: wait until it is needed: "loading is only if we need it hopefully our performance pass
   will solve this and frame rate dropping below 60 on some tracks with large grids"; "I'm able to
   drive faster than circuits even load in an f1". If a wait stays: a bar of our cars driving into a

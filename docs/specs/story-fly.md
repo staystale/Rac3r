@@ -164,4 +164,6 @@ the fields start one frame back. Work in those frames is the live slice (6 ms).
 - The climb waits only for the ground its frames show (`climbSouthY`, `cutSouth`): a sheet that
   reaches further back ends there. tools/scratch/n61-taps.mjs looks for ground without a sheet in
   every live frame, for taps from several places of the menu race (n61-flyrec.mjs TAPS).
+- The level's own shade, water and wet chunks are made under the fields before the live flight and
+  kept as bytes (`makeLandAhead`, render/chunkstore.ts); dropped when the landing starts.
 - Checked by tools/scratch/n61-flyrec.mjs with n61-flyread.mjs (the motion) and n61-flypics.mjs (the pictures).
