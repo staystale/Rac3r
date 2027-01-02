@@ -386,7 +386,7 @@ function addBehaviourNote(menu: Menu, panel: HTMLElement, racers: ResultRow[]) {
   const typed = racers.filter((racer) => racer.car.behaviour);
   if (new Set(typed.map((racer) => racer.car.behaviour)).size < 2) return;
   addElement(panel, 'div', 'DRIVER TYPES · ' + typed.map((racer) => racerLabel(racer, menu.profile,
-    NAME_CAP_WIDE, true) + ' ' + racer.car.behaviour).join(' · '), 'sub');
+    NAME_CAP_WIDE, true).toUpperCase() + ' ' + racer.car.behaviour).join(' · '), 'sub');
 }
 
 /**
