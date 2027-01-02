@@ -14,12 +14,12 @@ const STORE = 'carsim.behaviour';
 
 /**
  * The choice kept over a reload.
- * @returns the choice's id ('' = today's)
+ * @returns the choice's key ('' = today's)
  */
 function readKept(): string {
   try {
     const text = localStorage.getItem(STORE) ?? '';
-    return BEHAVIOUR_CHOICES.some(([id]) => id === text) ? text : '';
+    return BEHAVIOUR_CHOICES.some(([key]) => key === text) ? text : '';
   } catch { return ''; }
 }
 
@@ -44,13 +44,13 @@ export function launchBehaviour(state: SetupState): { behaviour?: string;
 export function addBehaviourRow(menu: Menu, panel: HTMLElement, state: SetupState): void {
   if (!FIX.behaviour) return;
   state.behaviour ??= readKept();
-  const choices = BEHAVIOUR_CHOICES.map(([id, word]) => [word, id] as [string, string]);
+  const choices = BEHAVIOUR_CHOICES.map(([key, word]) => [word, key] as [string, string]);
   const box = addElement(panel, 'div', '');
   let line: HTMLElement | null = null;
-  const words = () => BEHAVIOUR_CHOICES.find(([id]) => id === state.behaviour)![2];
-  addChoiceRow(menu, box, 'RACER BEHAVIOUR', choices, () => state.behaviour ?? '', (id) => {
-    state.behaviour = id;
-    try { localStorage.setItem(STORE, id); } catch { /* fine: not kept */ }
+  const words = () => BEHAVIOUR_CHOICES.find(([key]) => key === state.behaviour)![2];
+  addChoiceRow(menu, box, 'RACER BEHAVIOUR', choices, () => state.behaviour ?? '', (key) => {
+    state.behaviour = key;
+    try { localStorage.setItem(STORE, key); } catch { /* fine: not kept */ }
     line!.textContent = words();
   });
   line = addElement(box, 'div', words(), 'sub');

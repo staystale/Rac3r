@@ -790,12 +790,4 @@ export const TEST_LIST: TestEntry[] = [
     try: 'RACE LEFT: the repairs and fines so far, TOTAL, ACCEPT. Leaving and coming back with the '
       + 'game alive: the race just goes on.',
     wrong: 'A place or prize, a wrong total, a screen after a clean run, charged twice, a hitch.' },
-  { id: 'carflick', added: '2026-12-30', name: 'Choose your car in place (?carflick=1)',
-    where: 'Story link + &onecard=1&carflick=1: any pre-race card, two or more cars',
-    try: 'CAR ◀ ▶ steps through your cars in the car box. Quick to tap?',
-    wrong: 'A stall per press, TYRES or UPGRADES pushed off, the wrong car started.' },
-  { id: 'sellpics', added: '2026-12-30', name: 'A car picture in each SELL row (?sellpics=1)',
-    where: 'Story link + &sellpics=1: BUY CARS, SELL YOUR CAR',
-    try: 'Each row shows the car (your paint and damage) beside its price.',
-    wrong: 'A stall on opening a long list, a cut price, a wrong car picture.' },
 ];
