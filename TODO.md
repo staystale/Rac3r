@@ -50,7 +50,11 @@
   overtakes, laps per type) on Thruston, 10 races each, 5 rivals: types barely differ. Lap: TODAY'S
   68.4 s, AMATEURS 69.4, PROS 68.1, VETERANS 68.0. Contacts: TODAY'S 18, AGGRESSIVE 30, AMATEURS 30,
   DIRTY 27, HOTHEADS 18.5 and FEWER mistakes (0.5 crashes against 0.8). Spreads as big as the gaps.
-  The dials are too weak for the words; being looked at why, then a proposal to him (strength).
+  HE SPOTTED (2 Jan): "in this experts weren't included ? Also I think we have confused ai
+  behaviour with rank". Right: the picker used the old driver kinds, which mix the two. RANK = the
+  RIVALS slider (rookie to expert); BEHAVIOUR = the agreed pack styles (NERVOUS, DIRTY, CLEAN,
+  QUICK, +1 to +3). The picker is being rebuilt on the styles (worker n82, ?behaviour, AI link only),
+  then each is measured in its own table. The table of 2 January above is not to be built on.
 - HIGHWAY NAMES merged (n80 part A), next normal link. Foreman checks fmn142 green; main = 9f5f824ff.
 - ASKED 2 January, WAITING: (a) impounded cars, (b) overdue loan takes a car, (c) track day from the
   road with a price, (d) pit boxes as many as cars. Plan: docs/specs/impound-loan-trackday.md;
