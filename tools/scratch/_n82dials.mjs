@@ -29,8 +29,9 @@ const runs = {};
 for (const cond of ['', ...conds]) {
   runs[cond] = [];
   for (let seed = 1; seed <= +seedCount; seed++) {
+    const began = Date.now();
     runs[cond].push(one(cond, seed));
-    console.log(`  race ${cond || 'BASE'} seed ${seed} done`);
+    console.log(`  race ${cond || 'BASE'} seed ${seed} done in ${((Date.now() - began) / 1000).toFixed(0)} s`);
   }
   const base = runs[''], rows = runs[cond];
   const fmt = (key) => {
