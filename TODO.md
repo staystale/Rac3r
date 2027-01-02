@@ -72,7 +72,11 @@
   to the track just left, because that was still built); and the last hitches, mostly when the new
   track joins on. The full preload plan waits: it may not be needed.
 - WORKERS stood still from 31 December (weekly limit) to 2 January 06:00; both go on.
-- WAITING FOR HIM: which film looks smoother (double step or catching up); the preload plan, yes or no; no other new question; the older ones are in section C.
+- THE TWO FILMS: "probably the second one looks smoother": after a missed refresh the camera catches
+  up over a few frames. Being built (n78).
+- HIS QUESTION (2 January): which approved features never went in? Every entry marked "check" is being
+  settled from the code (Desktop/G/_todo-settled.md).
+- WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
 - LATER: the last Notion counts (section E, Links, tools and records).
@@ -1599,7 +1603,10 @@ Highway, damage and small fixes:
   one step (full Sillystone 39 frames over 50 ms in 15.7 min, Nordschlep 27 in 3 min) and a picture
   read in mid-drive (highway 78, 139 and 264 ms). The first is fixed with identical driving
   (Sillystone 21.6 to 4.5 ms, Nordschlep 103 to 14.8, Oulton Fosters 8.8 to 1.1). Check again on his
-  next reports. (n57) [old 64, 202]
+  next reports. (n57) [old 64, 202] CHECKED on 2 January in his reports of 30 and 31 December: both
+  are on the normal link; late frames (over 25 ms) by day and night: highway 0.2 %, Imola, Zandvoort,
+  Laguna Seca, Monza, Mugello 0.1 to 0.2 %. Still the worst: the HOMES 0.8 to 1.2 %, the grass oval
+  at night 1.6 %, Pembreezy rallycross 0.85 %.
 - HIGHWAY AT NIGHT IN HEAVY RAIN was the only slow place: 11.7 % of frames over 25 ms, and 15.7 % of
   frames where the road jumps by over 8 ms (0.5 % by day). Three fixes are on the link; that worst
   case is still unmeasured with them. Fewer ground repaints in rain and drawing car pictures under
