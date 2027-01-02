@@ -37,13 +37,20 @@
 
 ### HANDOVER (resume here): 2 January, 09:30
 
-- BUG, FIRST: "my game just hung and crashed when coming back from a track day" (2 January, 10:20,
-  Malarkey Park Oval, Nissun GT-Arr R35, mansion). His phone posted no error; the page just stopped.
-  His words on it: "the loading screen just never loaded, and then went blank. I may have refreshed
-  the page." So it stuck LOADING THE HOME. Cause not known yet; being reproduced on the PC. (n81)
-- MERGED, NOT ON A LINK: n78, a new random track each flight and a camera that catches up after a
-  missed frame. Waits for the cause of the hang. Its link needs the PC's game SERVER restarted
-  (serve.mjs also serves /__trackworker.js); the tunnel stays up, so the address stays.
+- FIXED, ON BOTH LINKS (2 January, 11:45): "my game just hung and crashed when coming back from a
+  track day". The game still thought it was a track day when it built the home, and laid a field of
+  cars on the home's ring road, which is one endless bend: three loops never ended. Proof: same stack
+  on the old version; 40 trips home and one from Malarkey Park Oval with the fix. ?report=1 now posts
+  each loading step, so a stuck page shows where. (n81)
+- BOTH LINKS NOW HAVE n78 too (a new random track each flight, a camera that catches up), and the
+  Pembreezy bank off the road. Normal = 774a1b6ce, newfull31.txt (adds &pembank=1); AI = 65ba9fddf,
+  ailink8.txt (adds &behaviour=1). Both PC servers were restarted (rac3r-live-restart.ps1,
+  rac3r-ai-restart.ps1 on the PC). Step back: 904e88208.
+- RACER BEHAVIOUR is on the AI link (?behaviour, n82), to be tested by him. Its numbers (crashes,
+  overtakes, laps per type) are still to be measured: tools/scratch/_n82measure.mjs, two jobs.
+- PC QUEUE ON HOLD since 11:30 for another session's tests (he gave it priority), two hours at most.
+- PIT BOXES: "Some of those pit boxes look a bit small lol". Always 21 boxes of 5 x 2.6 m
+  (src/world/pitlane.ts laneBoxes), squeezed shorter on a short lane. Proposal to him first.
 - ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
 - ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
