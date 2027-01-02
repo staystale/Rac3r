@@ -88,8 +88,8 @@ await page.evaluate(() => {
 await shot('bust-PROPOSED-can-pay-440x746');
 await page.evaluate(() => window.__game.menu.costs({ name: 'THE MILK RUN', accept() {},
   isLeft: true, settlement: () => ({ end: 'busted', pay: 0, loanShare: 0, mortgageShare: 0,
-    rep: -6, bonus: 0, timeS: 0, targetS: 0, repairs: 0, mends: [], fines: [{ kind: 'bust',
-      what: 'BUSTED 2 STARS', amount: 2000 }], fineTotal: 2000, owed: 2000, after: 600 }) }));
+    rep: -10, bonus: 0, timeS: 0, targetS: 0, repairs: 0, mends: [], fines: [{ kind: 'bust',
+      what: 'BUSTED 3 STARS', amount: 2000 }], fineTotal: 2000, owed: 2000, after: 600 }) }));
 await page.waitForTimeout(800);
 await reword([['RACE LEFT', 'BUSTED'], ['THIS CAR STAYS LOCKED UNTIL IT IS REPAIRED',
   'THIS CAR STAYS IMPOUNDED UNTIL IT IS PAID'], ['ACCEPT', 'LEAVE IT IMPOUNDED']]);
