@@ -25,3 +25,27 @@ const laps = Object.values(LAP_METRES).filter((metres) => metres > 0).sort((one,
 console.log('tracks with a lap length', laps.length, 'shortest', Math.round(laps[0]), 'median',
   Math.round(laps[laps.length >> 1]), 'longest', Math.round(laps[laps.length - 1]),
   '| levels', LEVELS.length);
+
+// THE CAP QUESTION: a bust's fine against what the cheapest cars would sell for (an impounded car
+// whose fine is over its sale value: what a cap at the sale value would forgive)
+const { bustFineAt } = await import('../../src/story/runcosts.ts');
+const { offerFor } = await import('../../src/story/sell.ts');
+const { ROSTER } = await import('../../src/cars.ts');
+for (const rep of [0, 300, 1000]) {
+  console.log('rep', rep, 'bust fines by stars', [1, 2, 3].map((stars) => bustFineAt(stars, rep))
+    .join(' / '));
+}
+const sales = [];
+for (const row of ROSTER) {
+  const levels = stockLevels(row.id);
+  if (!levels || row.id.includes('#')) continue;
+  for (const condition of ['tired', 'good']) {
+    const offer = offerFor({ id: 'x', carId: row.id, condition, levels });
+    if (offer > 0) sales.push([offer, row.id, condition]);
+  }
+}
+sales.sort((one, two) => one[0] - two[0]);
+const at = (share) => sales[Math.floor(sales.length * share)];
+console.log('sale offers (stock levels), cars x conditions:', sales.length, '| cheapest 5:',
+  sales.slice(0, 5).map((each) => each[0] + ' ' + each[1] + '/' + each[2]).join(', '),
+  '| 10th percentile', at(0.1)[0], 'median', at(0.5)[0]);

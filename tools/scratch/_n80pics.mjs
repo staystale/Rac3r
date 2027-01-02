@@ -53,7 +53,7 @@ await press(/^STORY$/);
 await page.waitForFunction(() => /EVENTS/.test(document.querySelector('#menu')?.innerText ?? ''),
   null, { timeout: 120000 });
 await page.waitForTimeout(3000);
-// (5) the home, with the road tap proposed over a stretch of the road
+// (5) the home as it is (the road tap is invisible); the road's points on screen are printed
 const road = await page.evaluate(async () => {
   const { homeScene } = await import('/src/world/levels/homes/scene.ts');
   const scene = homeScene(), pts = scene.road.pts(), view = window.__game.renderer;
@@ -63,20 +63,7 @@ const road = await page.evaluate(async () => {
 });
 console.log('road points on screen', road ? road.length : 'none');
 await shot('home-real-440x746');
-if (road) {
-  await page.evaluate((points) => {
-    const xs = points.map((point) => point.x), ys = points.map((point) => point.y);
-    const box = document.createElement('div');
-    const left = Math.min(...xs), top = Math.min(...ys), right = Math.max(...xs);
-    Object.assign(box.style, { position: 'fixed', left: left + 'px', top: top + 'px',
-      width: Math.min(150, right - left) + 'px', height: '64px', border: '3px dashed #ffd23a',
-      background: 'rgba(255,210,58,0.18)', zIndex: 9999, font: '14px monospace', color: '#ffd23a',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' });
-    box.textContent = 'TRACK DAYS';
-    document.body.appendChild(box);
-  }, road);
-  await shot('home-PROPOSED-road-tap-440x746');
-}
+// (the road tap has no outline or mark: the home is shown as it is)
 // (1) the garage: the real DAMAGED row of a car that owes £150 (fines), then the proposed words
 await press(/^GARAGE/);
 await shot('garage-real-440x746');
