@@ -124,9 +124,9 @@
       YES (2 January) to a picker in Test Mode's race setup, AI LINK ONLY, called RACER BEHAVIOUR
       ("or we should call it like racer behaviors"): one type for the whole grid, or mixed. Tell him
       when he can test it. (?behaviour, n82)
-      BUILT on branch worker/n82-behaviour, AI link only: RACER BEHAVIOUR picker (TODAY'S, AMATEURS,
-      AGGRESSIVE, DIRTY, PROS, HOTHEADS, VETERANS, MIXED); MIXED names each type under the results. Waits for
-      his test (test list entry 'behaviour'). LOCALS left out: it has no offsets.
+      REDONE (owner: behaviour is not rank): RACER BEHAVIOUR is the pack STYLE (packstyle.ts NERVOUS,
+      DIRTY, CLEAN, QUICK, strength +1..+3, or MIXED one each), put on top of each rival's own rank dials;
+      RANK stays the RIVALS slider. AI link only. Waits for his test (test list entry 'behaviour').
   (7) PEMBREEZY BANK off the road: yes ("I think so"), next normal link. (?pembank)
   TRAFFIC THAT DRIVES DIFFERENTLY per highway run and street race is in and on the link (src/ai/trafficStyle.ts).
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.

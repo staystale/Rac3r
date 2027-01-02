@@ -514,10 +514,10 @@ const isStage = (level: Level): boolean => !!level.stage || !!level.gen;
  * @returns the choices
  */
 function setupChoices(state: SetupState): Partial<SetupState> {
-  const { road, scenery, traffic, litter, mix, driving, behaviour, learners, opponents, aiN, diff,
-    aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank } = state;
-  return { road, scenery, traffic, litter, mix, driving, behaviour, learners, opponents, aiN, diff,
-    aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank };
+  const { road, scenery, traffic, litter, mix, driving, behaviour, behaviourLevel, learners,
+    opponents, aiN, diff, aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank } = state;
+  return { road, scenery, traffic, litter, mix, driving, behaviour, behaviourLevel, learners,
+    opponents, aiN, diff, aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank };
 }
 
 /**

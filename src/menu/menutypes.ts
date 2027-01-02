@@ -86,6 +86,7 @@ export interface SetupState {
   road: string | null;   // the endless highway's road type
   scenery?: string | null;   // its scenery (?hwpick=1: highway/presets.ts HW_SCENERY)
   traffic: number; litter: number;   // endless: traffic and roadside litter density
+  behaviourLevel?: number;   // ?behaviour: the style's strength, 1..3
   behaviour?: string;   // ?behaviour: the RACER BEHAVIOUR picked ('': today's rivals)
   mix?: string; driving?: string;   // ?hwtraffic: the traffic's mix and driving presets picked
   learners?: number;   // the Test Centre's learner traffic, 0..1 
