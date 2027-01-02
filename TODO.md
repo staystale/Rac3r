@@ -39,7 +39,11 @@
 
 - BUG, FIRST: "my game just hung and crashed when coming back from a track day" (2 January, 10:20,
   Malarkey Park Oval, Nissun GT-Arr R35, mansion). His phone posted no error; the page just stopped.
-  Cause not known yet; being reproduced on the PC. (n81)
+  His words on it: "the loading screen just never loaded, and then went blank. I may have refreshed
+  the page." So it stuck LOADING THE HOME. Cause not known yet; being reproduced on the PC. (n81)
+- MERGED, NOT ON A LINK: n78, a new random track each flight and a camera that catches up after a
+  missed frame. Waits for the cause of the hang. Its link needs the PC's game SERVER restarted
+  (serve.mjs also serves /__trackworker.js); the tunnel stays up, so the address stays.
 - ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
 - ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
