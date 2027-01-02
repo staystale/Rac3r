@@ -143,8 +143,24 @@ await page.evaluate(() => {
 });
 await shot('loan-PROPOSED-warning-440x746');
 // (6) a track day card with a price and the badge line
-await press(/OK/).catch(() => undefined);
-await page.waitForTimeout(1500);
+await page.goto(`${server.url}/?touch=1${LINK}`);
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+await page.waitForTimeout(2500);
+await press(/^STORY$/);
+await page.waitForFunction(() => /EVENTS/.test(document.querySelector('#menu')?.innerText ?? ''),
+  null, { timeout: 120000 });
+await page.waitForTimeout(2500);
+await press(/^EVENTS/);
+await page.waitForTimeout(900);
+await press(/^TRACK DAY/);
+await page.waitForTimeout(900);
+await press(/SHORT CIRCUITS/).catch(() => press(/^(?!.*BACK)/));
+await page.waitForTimeout(900);
+await page.locator('#menu button:visible').filter({ hasNotText: /BACK/ }).first()
+  .evaluate((el) => el.click());
+await shot('trackday-card-real-440x746');
+await reword([['NO FEE', '£60'], ['NO PRIZE', 'BADGE WHEN DONE']]);
+await shot('trackday-card-PROPOSED-price-440x746');
 console.log('page errors', errors.length);
 await browser.close();
 server.stop();
