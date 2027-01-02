@@ -26,9 +26,9 @@ const tap = async (text) => {
   await page.locator('#menu button', { hasText: text }).first().click();
   await page.waitForTimeout(800);
 };
-// (the RIVALS slider above the row in the picture where it fits)
+// (centred: the RIVALS slider and this row are more than a screen apart)
 const seeRow = () => page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' }).evaluate(
-  (el) => el.scrollIntoView({ block: 'end' }));
+  (el) => el.scrollIntoView({ block: 'center' }));
 try {
   await page.goto(`${server.url}/?touch=1&menu=1&guide=0&loadscreen=0&noaudio=1${extraQuery()}`);
   await page.waitForSelector('#menu button', { timeout: 300000 });
