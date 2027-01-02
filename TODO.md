@@ -26,7 +26,8 @@
   card, car pictures in SELL, the results TOTAL with money out in red, wheelspin heating the tyres a
   quarter less, EVENTS quicker the first time. (?carflick ?sellpics ?spinease) To go back one step:
   1ed5ca508 without those three; before that 2399b673d without ?resultskept. [old 45]
-- AI LINK: its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
+- AI LINK (updated 2 January to 904e88208, the same game as the normal link plus the AI switches;
+  ailink7.txt): its own copy of the game with the newer rivals. Story is off on it, so Test mode is open.
   SEMI-PRO and better take the quicker line through linked bends when the road is clear. It also has
   the first-corner care and the cold-tyre plan. (d10fdb8ef; ?linkedbends ?opencare ?coldplan
   ?cornerpace ?pembank ?rollsense ?firstcorner) [old 19, 45, 54, 307]
@@ -77,11 +78,23 @@
 - HIS QUESTION (2 January): which approved features never went in? SETTLED from the code in
   docs/todo-settled-2027-01-02.md, which wins over every "check: may be done" below: 23 are in and on
   the link, 7 built but not on it, 14 approved but not built or only partly, 13 need the game played.
-  OFFERED TO HIM, in this order, waiting for his pick: (1) the shorter walkthrough, the highway card
-  that wrongly says the road never ends, a card at the first crash; (2) FINES UNPAID words; (3) track
-  days: price, badge, tapping the road at home; (4) the loan past its term, insurance, impounding
-  after three busts; (5) 17 cars of the agreed list and six tracks, held until he has seen the newest.
-  Also asked: the Pembreezy crowd bank fix (?pembank) onto the normal link.
+  HIS ANSWERS (2 January):
+  (1) NEW PLAYER HELP: yes. "it should be slightly simplified, but it still needs to show everyone
+  everything, just not overwhelming, and it needs to build up ... as if you're going to play it for the
+  first time and it's going to force you through ... show them things in stages." The highway card is
+  wrong, fix it. Plan and pictures first. (n79)
+  (1b) HIGHWAY NAMES: countryside HIGHWAY TO HULL, desert DEAF VALLEY, city GETAWAY STOCKHOLM; today
+  all three say Hull. (n80)
+  (2) IMPOUNDED: "a car that has fines on it for the police or whatever should be impounded and marked
+  as so"; when arrested too ("maybe that's fine actually"). Takes the place of FINES UNPAID. Plan. (n80)
+  (3) TRACK DAYS: pressing the road at home opens the track day menu, no obvious blue button on the
+  road. Price and badge: to plan. (n80)
+  (4) OVERDUE LOAN: yes, a warning and then a car is taken. Insurance: he said nothing; not now. (n80)
+  (5) CARS AND TRACKS: none of Singapore, Portimao, Isle of Man is in; held. The LOTUSS ELISS does not
+  look like an Elise to him: check against photographs, picture first. Not started.
+  (6) DRIVER TYPES: talk first, he wants to test them, "on the AI link or something". (?eventmix)
+  (7) PEMBREEZY BANK off the road: yes ("I think so"), next normal link. (?pembank)
+  TRAFFIC THAT DRIVES DIFFERENTLY per highway run and street race is in and on the link (src/ai/trafficStyle.ts).
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
