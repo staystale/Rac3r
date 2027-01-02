@@ -54,7 +54,7 @@ const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 
 // (game/flycatch.ts SLOW_FRAME_MS: one long frame is not a slow device)
 const SLOW_SLICE_MS = 40;
 // ?flyworld: ms of work between two frames while the climb waits for its ground (after the tap)
-const READY_SLICE_MS = 20;
+const READY_SLICE_MS = 10;
 const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
