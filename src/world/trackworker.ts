@@ -1,7 +1,6 @@
 // world/trackworker.ts - THE WORLD'S LEVELS BUILT BESIDE THE GAME (a worker; game/nexttrack.ts): a
 // message names a level, the answer is that level as the game would have built it and made it
-// current (world/levelpost.ts). It builds one and is then ended by the game: it has no stub to go
-// back to.
+// current (world/levelpost.ts). The game ends it once its next tracks are ready.
 import { LEVELS } from './levels/index.ts';
 import { packLevel } from './levelpost.ts';
 import { initWorld, setLevel } from './load.ts';

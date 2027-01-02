@@ -1,6 +1,7 @@
 // n78-tracks.mjs - THE NEXT TRACK EACH FLIGHT (src/game/nexttrack.ts): round trips from the menu to
 // the home and back, the track each one lands on, the worker's times, and the frames of the home and
 // the menu meanwhile. node tools/scratch/n78-tracks.mjs   env: TRIPS=8 STAY=3000 (ms at each end)
+//   NOWORKER=1 (the worker's code never comes: the flights land on tracks that are built)
 //   CPU=4 EXTRA=,switch=1 HOME_ID=mansion OUTDIR=dir (the flights' posts: tools/flightrows.mjs)
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
@@ -85,6 +86,7 @@ const stay = async (name) => {
     gaps.filter((gap) => gap > 25).length}, longest ${Math.max(...gaps).toFixed(0)} | ${
     log.join('; ')}`);
 };
+if (env.NOWORKER === '1') await page.route('**/__trackworker.js', (asked) => asked.abort());
 await page.goto(`${server.url}/?touch=1${QUERY}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
 await page.waitForFunction(() => {
