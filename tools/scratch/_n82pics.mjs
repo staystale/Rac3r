@@ -9,6 +9,13 @@ mkdirSync(OUT, { recursive: true });
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const context = await browser.newContext({ viewport: { width: 440, height: 746 },
   deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+// (Test mode opens once a Story career is backed out of)
+await context.addInitScript(() => {
+  if (localStorage.getItem('carsim.story.v1')) return;
+  localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: { v: 1,
+    diff: 'realish', money: 900, rep: 0, licences: ['driving'], owned: [], done: [], tried: true,
+    started: true } }));
+});
 const page = await context.newPage(), errors = [];
 page.on('pageerror', (err) => errors.push(err.message));
 let bad = 0;
