@@ -110,7 +110,9 @@
       learner car, you pay in your own, RESET and RESTART by their buttons; a logical path, and not
       drowning the player at the start.
       YES TO THE CARDS (2 January): "the pictures generally look fine and the style is matching. Just
-      make sure that everything is clear and concise, like wording wise". Being built (?helpstages).
+      make sure that everything is clear and concise, like wording wise". BUILT behind ?helpstages
+      (worker/n79-help), all checks green; two small changes and a last proof, then the normal link. He
+      has seen the old cards, so he needs a private tab to see the new ones.
   (1b) HIGHWAY NAMES: countryside HIGHWAY TO HULL, desert DEAF VALLEY, city GETAWAY STOCKHOLM; today
   all three say Hull. (n80)
   (2) IMPOUNDED: "a car that has fines on it for the police or whatever should be impounded and marked
