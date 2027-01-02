@@ -32,7 +32,7 @@ import { onTrack } from "./world/tyrewall.ts";
 import { zoneSurfaceAt, pruneWear } from "./world/wear.ts";
 import { zonesChanged } from "./world/zones.ts";
 import { seedFieldBlocks } from "./world/levelmud.ts";
-import { HW_PRESETS, roadPick, sceneryCfg, STEP, AHEAD, BEHIND, SPAWN_S,
+import { HW_LEVEL_NAMES, HW_PRESETS, roadPick, sceneryCfg, STEP, AHEAD, BEHIND, SPAWN_S,
   UP_HEADING, rng } from "./highway/presets.ts";
 import { laneGeo, stateOf, growTo, locate, roadFrame, shoulderOff } from "./highway/road.ts";
 import { syncCovers, SIDE_W_HALF } from "./highway/cuts.ts";
@@ -481,6 +481,7 @@ export function setHighwayPreset(level: HwLevel, preset: string, scenery?: strin
   if (level.roadType === pick.road && level.scenery === view) return;
   level.roadType = pick.road;
   level.scenery = view;
+  level.name = HW_LEVEL_NAMES[view];
   level._cfg = sceneryCfg(pick.road, view);
   level.base = baseOf(level._cfg);
   level.roadside = roadsideOf(level, level._cfg);
@@ -507,7 +508,7 @@ export function createHighway(seed: number = 4242, preset: string = 'motorway') 
     cfg = sceneryCfg(pick.road, view);
   const level = {
     id: "highway",
-    name: "Highway to Hull",
+    name: HW_LEVEL_NAMES[view],
     endless: true,
     floor: 1000000,
     seed,

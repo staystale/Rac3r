@@ -100,6 +100,9 @@ export const HW_SCENERY: Record<string, { name: string; line: string }> = {
   // (highway/city.ts)
   stockholm: { name: "GETAWAY STOCKHOLM", line: "CITY · NOISE WALLS · PINES" },
 };
+// the endless highway's level name by scenery (the level is each of these; its id does not change)
+export const HW_LEVEL_NAMES: Record<string, string> = { countryside: 'Highway to Hull',
+  canyon: 'Deaf Valley', stockholm: 'Getaway Stockholm' };
 export const HW_ROADS: Record<string, { name: string; line: string }> = {
   motorway: { name: "MOTORWAY", line: "3 + 3 LANES" },
   interstate: { name: "INTERSTATE", line: "4 + 4 LANES" },

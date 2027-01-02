@@ -17,6 +17,7 @@
 // steer or press a pedal (CLAUDE.md §4: a tap on the HUD must never also reach the world).
 
 import { LEVEL } from "./world/state.ts";
+import { HW_LEVEL_NAMES } from './highway/presets.ts';
 import type { HudRects } from './hud/layout.ts';
 import { sfx } from './audiosfx.ts';
 import { MISSION_RULES } from './missions/cards.ts';
@@ -330,9 +331,12 @@ export const RULES: Record<string, GuideCard[]> = {
   ],
   endless: [
     {
-      title: 'HIGHWAY TO HULL',
+      // (the level is named by its scenery: HIGHWAY TO HULL, DEAF VALLEY, GETAWAY STOCKHOLM)
+      get title() {
+        return LEVEL.name.toUpperCase();
+      },
       text: () => 'An endless motorway. Drive as far as you can — the DISTANCE and your BEST are '
-        + 'here. Hull never gets closer.',
+        + 'here.' + (LEVEL.name === HW_LEVEL_NAMES.countryside ? ' Hull never gets closer.' : ''),
       target: (scene: GuideScene) => scene.L.lap,
     },
     {
