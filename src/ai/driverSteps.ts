@@ -138,7 +138,8 @@ export function createHandbrakeStep(
     if (corner.angle !== undefined) return;
     const pts = path.pts;
     let sum = 0;
-    for (let i = corner.start; line.cid[i] === cornerId; i = (i + 1) % count) {
+    for (let i = corner.start, seen = 0; line.cid[i] === cornerId && seen < count;
+      i = (i + 1) % count, seen++) {
       const step = pts[(i + 1) % count].h - pts[i].h;
       sum += Math.atan2(Math.sin(step), Math.cos(step));
     }

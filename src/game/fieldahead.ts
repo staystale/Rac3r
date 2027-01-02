@@ -5,11 +5,11 @@
 // same ground, so the same lines: only the field's seed is drawn a little earlier.
 import { foldedTraits } from '../ai/cornerpace.ts';
 import { lineSteps, looseBandOf } from '../ai/line.ts';
-import { tuneOf } from '../ai/tune.ts';
 import { aiTraits } from '../ai/traits.ts';
 import type { Traits } from '../ai/types.ts';
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
+import { fieldTuneOf } from './behaviour.ts';
 import { racerCount } from './racercount.ts';
 import { shared } from './state.ts';
 
@@ -67,7 +67,7 @@ export function lineUpInPieces(lineUp: () => void): void {
     lineUp();
     return;
   }
-  const level = LEVEL, count = racerCount(), tune = shared.aiTune || tuneOf(shared.aiDiff);
+  const level = LEVEL, count = racerCount(), tune = fieldTuneOf(count);
   const seed = shared.dealSeed ?? 1 + Math.floor(Math.random() * 1e6);
   const drivers = Array.from({ length: count }, (unused, i) =>
     aiTraits(shared.aiDiff, i, count, seed, tune));

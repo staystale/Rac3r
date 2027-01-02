@@ -12,17 +12,17 @@ import { createCones } from '../cones.ts';
 import { rulesSeen } from '../guide.ts';
 import { dueSheet, missionById, missionKey, setMission, sheetShown } from '../missions/engine.ts';
 import { setHighwayPreset } from '../highway.ts';
-import { catOf } from '../world/levels/category.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { isFieldCovered, makeWithField } from './fieldahead.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { setLevel } from "../world/load.ts";
 import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
+import { nextTrack, noteRaced } from './nexttrack.ts';
 import { joinWorld, worldPlan } from './menuworld.ts';
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
-import { homeLevelId, isHomeLevel } from '../story/homes.ts';
+import { homeLevelId } from '../story/homes.ts';
 import { beginStoryRun, endStoryRun, keepFlowResults, settleStoryRun,
   storyRunNow } from '../story/storyrun.ts';
 import { leaveBilled, storyCostsOf } from './leaverun.ts';
@@ -149,26 +149,9 @@ export function start() {
     || (guideSetting !== '0' && !shared.guide.seen && !navigator.webdriver);
 }
 
-// THE MENU RACE (passed 11-07): the kinds of track it picks from (lapped racing - not the rally
-// stages or the test grounds; nor the highway, dropped 12-31: owner)
-const MENU_CATS = new Set(['circuits', 'ovals', 'rx']);
 // the field behind the menu, cars with the camera car, fewest .. most (owner 11-07:
 // "vary the ai amount 5-20 randomly")
 const FIELD_MIN = 5, FIELD_MAX = 20;
-
-/**
- * The menu race's track: a random circuit, oval or rallycross track, never the one
- * just raced nor a Story home's. Else Thruston.
- * @returns the level id
- */
-function menuLevel(): string {
-  const pool = LEVELS.filter((level) => MENU_CATS.has(catOf(level)) && !isHomeLevel(level.id)
-    && level.id !== LEVEL.id);
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : shared.DEMO_LEVEL;
-}
-
-// the menu race's track the last time it ran (?flylive: the fly back from your home lands there)
-let lastMenuId: string | null = null;
 
 // ---- MENU WIRING (only with ?menu=1 for now)
 /**
@@ -178,8 +161,8 @@ let lastMenuId: string | null = null;
  */
 export function enterMenu(quiet = false) {
   // (the level is picked first, to know whether the switch builds one)
-  const picked = !quiet && loadScreenOn() ? menuLevel() : null;
-  if (picked !== null && picked !== LEVEL.id) {
+  const picked = nextTrack(quiet);
+  if (!quiet && loadScreenOn() && picked !== LEVEL.id) {
     runLoading('MENU', [
       { key: 'leave', weight: 0.1, work: () => (leaveRace(), joinWorld(picked)) },
       { key: 'build', weight: 0.7, work: () => enterLevel(picked) },
@@ -191,11 +174,8 @@ export function enterMenu(quiet = false) {
     return;
   }
   leaveRace();
-  // (?flylive: the fly back lands on the menu track it left - still built, so no build in the fly)
-  const isBackToLast = FIX.flylive && quiet && !!lastMenuId && lastMenuId !== LEVEL.id;
-  const menuId = picked ?? (isBackToLast ? lastMenuId! : menuLevel());
-  joinWorld(menuId);
-  if (LEVEL.id !== menuId) selectLevel(menuId); else doRestart();
+  joinWorld(picked);
+  if (LEVEL.id !== picked) selectLevel(picked); else doRestart();
   startMenuRace();
 }
 
@@ -206,6 +186,8 @@ function leaveRace() {
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
   endStoryRun();
+  // (a track day's open field is not the next level's: a home is not lined up with cars)
+  shared.openTrack = false;
   shared.testDrive = false;
   shared.mode = 'menu';
   // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap
@@ -291,7 +273,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
 
 /** The menu race's camera car (your car from the garage, in its paint) and its driver. */
 function startMenuRace() {
-  lastMenuId = LEVEL.id;
+  noteRaced(LEVEL.id);
   // the camera car: YOUR car from the garage, in its paint and number (owner 11-01)
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);
@@ -347,6 +329,8 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiLimits = FIX.testlimits ? opts.aiLimits ?? null : null;
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
+  shared.aiBehaviour = FIX.behaviour ? opts.behaviour ?? '' : '';
+  shared.behaviourSeed = opts.behaviourSeed;
   shared.fixedSlot = opts.gridSlot ?? null;
   shared.aiLine = opts.aiLine ?? null;
   shared.warmRace = shared.warmArm;

@@ -35,13 +35,17 @@ function saveReport(req, res) {
 // over the tunnel (MEASURED, laptop with 80 ms a request: the last module arrived at 3.2 s). Built
 // on request, kept until one of its source files changes (their modification times are checked on
 // every request).
-let bundleCache = null;
+const bundleCaches = new Map();
+// what each address is built from: the game, and its worker (src/game/nexttrack.ts)
+const BUNDLES = { '/__bundle.js': 'src/main.ts', '/__trackworker.js': 'src/world/trackworker.ts' };
 
 /**
- * The bundle, rebuilt when a source file it was built from has changed or gone.
+ * A bundle, rebuilt when a source file it was built from has changed or gone.
+ * @param {string} entry the module it starts at
  * @returns {Promise<{code: Buffer, gzip: Buffer}>} the bundle and its gzipped copy
  */
-async function currentBundle() {
+async function currentBundle(entry) {
+  const bundleCache = bundleCaches.get(entry);
   if (bundleCache) {
     const stale = await Promise.all(bundleCache.inputs.map(([file, mtimeMs]) =>
       stat(file).then((info) => info.mtimeMs !== mtimeMs, () => true)));
@@ -49,7 +53,7 @@ async function currentBundle() {
   }
   const esbuild = await import('esbuild');
   const result = await esbuild.build({
-    entryPoints: [join(ROOT, 'src/main.ts')], bundle: true, format: 'esm', minify: true,
+    entryPoints: [join(ROOT, entry)], bundle: true, format: 'esm', minify: true,
     target: 'es2022', write: false, metafile: true, absWorkingDir: ROOT,
   });
   const code = Buffer.from(result.outputFiles[0].contents);
@@ -57,18 +61,20 @@ async function currentBundle() {
     const full = resolve(ROOT, file);
     return [full, (await stat(full)).mtimeMs];
   }));
-  bundleCache = { code, gzip: gzipSync(code), inputs };
-  return bundleCache;
+  const bundle = { code, gzip: gzipSync(code), inputs };
+  bundleCaches.set(entry, bundle);
+  return bundle;
 }
 
 /**
- * Sends the bundle (gzipped when the browser takes it), never cached by the phone.
+ * Sends a bundle (gzipped when the browser takes it), never cached by the phone.
  * @param {import('node:http').IncomingMessage} req the request
  * @param {import('node:http').ServerResponse} res the response
+ * @param {string} entry the module it starts at
  */
-async function sendBundle(req, res) {
+async function sendBundle(req, res, entry) {
   let bundle;
-  try { bundle = await currentBundle(); } catch (err) {
+  try { bundle = await currentBundle(entry); } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
       .end(String(err && err.message || err));
     return;
@@ -99,7 +105,7 @@ createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p === '/') p = '/index.html';
-    if (p === '/__bundle.js') { await sendBundle(req, res); return; }
+    if (BUNDLES[p]) { await sendBundle(req, res, BUNDLES[p]); return; }
     let full = join(ROOT, normalize(p).replace(/^(\.\.[/\\])+/, ''));
     if (!full.startsWith(ROOT)) { res.writeHead(403).end('no'); return; }
     let tsPath = null;

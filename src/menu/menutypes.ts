@@ -44,7 +44,7 @@ export interface ResultsActions {
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */
 export interface ResultRow {
-  car: Car & { spec: Car['spec'] & { name?: string }; driverName?: string };
+  car: Car & { spec: Car['spec'] & { name?: string }; driverName?: string; behaviour?: string };
   player: boolean; num: number; paint?: string;
   pos: number;
   time?: number; penalty: number; total: number;   // s; the penalty added; with it
@@ -78,6 +78,7 @@ export interface SetupUi {
   rPaint?: () => void;   // ?rankslider: writes the field in words
   lRow?: HTMLElement;   // ?testlimits: the CLASS row and the limits
   lPaint?: () => void;   // ?testlimits: repaints them
+  bhPaint?: () => void;   // ?behaviour: shows the RACER BEHAVIOUR row with VS AI
 }
 
 /** The setup screen's choices (menu/setup.ts showSetup). */
@@ -85,6 +86,7 @@ export interface SetupState {
   road: string | null;   // the endless highway's road type
   scenery?: string | null;   // its scenery (?hwpick=1: highway/presets.ts HW_SCENERY)
   traffic: number; litter: number;   // endless: traffic and roadside litter density
+  behaviour?: string;   // ?behaviour: the RACER BEHAVIOUR picked ('': today's rivals)
   mix?: string; driving?: string;   // ?hwtraffic: the traffic's mix and driving presets picked
   learners?: number;   // the Test Centre's learner traffic, 0..1 
   opponents: number;   // VS AI opponents (0 = solo)

@@ -128,7 +128,7 @@ export function createReporter(query: string, level: () => string,
       frames.push(frame);
       if (frames.length >= REPORT_FRAMES) post();
     },
-    flush: post,
+    flush: post, step: (name: string) => special({ kind: 'step', step: name }),
     /**
      * Posts a race's RESULTS table at once: one post of its own, no frames (the readers skip it).
      * @param table the table (ui/reportrun.ts resultsInfo)

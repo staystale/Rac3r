@@ -9,9 +9,11 @@ const dist = join(root, "dist");
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
+// (the game, and the worker that builds the menu race's next track: src/game/nexttrack.ts)
 await build({
-  entryPoints: [join(root, "src/main.ts")],
-  outfile: join(dist, "game.js"),
+  entryPoints: { game: join(root, "src/main.ts"),
+    __trackworker: join(root, "src/world/trackworker.ts") },
+  outdir: dist,
   bundle: true,
   format: "esm",
   minify: true,

@@ -10,6 +10,10 @@ import { FIX } from '../core/fixes.ts';
 const PIECES = '.logobox, .btns, .hstrip, .hmenu, .hcap, .hhint';
 // ms: a piece's slide off, its slide on, the gap between one piece's start and the next
 const FALL_MS = 340, ROCK_MS = 520, STAGGER_MS = 45;
+// ms a piece's slide off goes on for, lying still off the screen: a slide that ends has the browser
+// lay its screen out anew in the middle of the climb (on the owner's phone a frame of 26-39 ms,
+// 0.4-0.6 s after the tap, in 7 flights of 9); the pieces are gone before this, under the fields
+const LIE_MS = 6000;
 // ms of the landing before the first piece moves (game/hubscene.ts ROCK_AT of its LAND_MS)
 const LAND_LEAD_MS = 400;
 // px a piece goes past its place before it settles back
@@ -44,9 +48,10 @@ const offscreen = (way: Way): string => way.x * innerWidth + 'px ' + way.y * inn
 export function fallAway(root: HTMLElement, slow: number): void {
   root.style.pointerEvents = 'none';
   root.querySelectorAll<HTMLElement>(PIECES).forEach((piece, index) => {
-    piece.animate([{ translate: 'none' }, { translate: offscreen(wayOf(piece)) }],
-      { duration: FALL_MS * slow, delay: index * STAGGER_MS * slow, fill: 'forwards',
-        easing: 'cubic-bezier(.5,0,.9,.4)' });
+    const away = offscreen(wayOf(piece));
+    piece.animate([{ translate: 'none', easing: 'cubic-bezier(.5,0,.9,.4)' },
+      { translate: away, offset: FALL_MS / LIE_MS }, { translate: away }],
+    { duration: LIE_MS * slow, delay: index * STAGGER_MS * slow, fill: 'forwards' });
   });
 }
 

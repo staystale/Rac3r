@@ -37,6 +37,20 @@
 
 ### HANDOVER (resume here): 2 January, 09:30
 
+- FIXED, ON BOTH LINKS (2 January, 11:45): "my game just hung and crashed when coming back from a
+  track day". The game still thought it was a track day when it built the home, and laid a field of
+  cars on the home's ring road, which is one endless bend: three loops never ended. Proof: same stack
+  on the old version; 40 trips home and one from Malarkey Park Oval with the fix. ?report=1 now posts
+  each loading step, so a stuck page shows where. (n81)
+- BOTH LINKS NOW HAVE n78 too (a new random track each flight, a camera that catches up), and the
+  Pembreezy bank off the road. Normal = 774a1b6ce, newfull31.txt (adds &pembank=1); AI = 65ba9fddf,
+  ailink8.txt (adds &behaviour=1). Both PC servers were restarted (rac3r-live-restart.ps1,
+  rac3r-ai-restart.ps1 on the PC). Step back: 904e88208.
+- RACER BEHAVIOUR is on the AI link (?behaviour, n82), to be tested by him. Its numbers (crashes,
+  overtakes, laps per type) are still to be measured: tools/scratch/_n82measure.mjs, two jobs.
+- PC QUEUE ON HOLD since 11:30 for another session's tests (he gave it priority), two hours at most.
+- PIT BOXES: "Some of those pit boxes look a bit small lol". Always 21 boxes of 5 x 2.6 m
+  (src/world/pitlane.ts laneBoxes), squeezed shorter on a short lane. Proposal to him first.
 - ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
 - ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
   flight itself is unchanged (n76; read with tools/flightrows.mjs). GitHub is checking it; when all
@@ -83,6 +97,14 @@
   everything, just not overwhelming, and it needs to build up ... as if you're going to play it for the
   first time and it's going to force you through ... show them things in stages." The highway card is
   wrong, fix it. Plan and pictures first. (n79)
+      STATE: plan written (branch worker/n79-help, docs/specs/new-player-help.md): 16 cards before the
+      first metre become 3, 57 to the end of the first highway run become 27 to 32. Pictures of
+      six cards and the order sent to him 2 January; WAITS FOR HIS YES before the rest is built.
+      HE ADDED: the first crash is often in a lesson, so a card comes there too: no bill in the
+      learner car, you pay in your own, RESET and RESTART by their buttons; a logical path, and not
+      drowning the player at the start.
+      YES TO THE CARDS (2 January): "the pictures generally look fine and the style is matching. Just
+      make sure that everything is clear and concise, like wording wise". Being built (?helpstages).
   (1b) HIGHWAY NAMES: countryside HIGHWAY TO HULL, desert DEAF VALLEY, city GETAWAY STOCKHOLM; today
   all three say Hull. (n80)
   (2) IMPOUNDED: "a car that has fines on it for the police or whatever should be impounded and marked
@@ -93,6 +115,12 @@
   (5) CARS AND TRACKS: none of Singapore, Portimao, Isle of Man is in; held. The LOTUSS ELISS does not
   look like an Elise to him: check against photographs, picture first. Not started.
   (6) DRIVER TYPES: talk first, he wants to test them, "on the AI link or something". (?eventmix)
+      YES (2 January) to a picker in Test Mode's race setup, AI LINK ONLY, called RACER BEHAVIOUR
+      ("or we should call it like racer behaviors"): one type for the whole grid, or mixed. Tell him
+      when he can test it. (?behaviour, n82)
+      BUILT on branch worker/n82-behaviour, AI link only: RACER BEHAVIOUR picker (TODAY'S, AMATEURS,
+      AGGRESSIVE, DIRTY, PROS, HOTHEADS, VETERANS, MIXED); MIXED names each type under the results. Waits for
+      his test (test list entry 'behaviour'). LOCALS left out: it has no offsets.
   (7) PEMBREEZY BANK off the road: yes ("I think so"), next normal link. (?pembank)
   TRAFFIC THAT DRIVES DIFFERENTLY per highway run and street race is in and on the link (src/ai/trafficStyle.ts).
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.

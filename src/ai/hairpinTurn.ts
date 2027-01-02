@@ -81,7 +81,9 @@ function boostAt(grip: number): number {
 function angleOf(line: RacingLine, corner: Corner, cornerId: number): number {
   if (corner.angle !== undefined) return corner.angle;
   let sum = 0;
-  for (let idx = corner.start; line.cid[idx] === cornerId; idx = (idx + 1) % line.n) {
+  // (a loop that is one corner all the way round is walked once, not for ever)
+  for (let idx = corner.start, seen = 0; line.cid[idx] === cornerId && seen < line.n;
+    idx = (idx + 1) % line.n, seen++) {
     const step = line.pts[(idx + 1) % line.n].h - line.pts[idx].h;
     sum += Math.atan2(Math.sin(step), Math.cos(step));
   }
@@ -125,8 +127,10 @@ export function boostHairpins(path: { pts: { mu: number }[]; n: number; sp: numb
     if (!isHairpin(angleOf(whole, corner, cornerId), gripSpeed)
       || !gripShare(grips ? grips[corner.apex] : whole.pts[corner.apex].mu)) return;
     bends.add(cornerId);
-    for (let idx = corner.start; whole.cid[idx] === cornerId; idx = (idx + 1) % whole.n)
+    for (let idx = corner.start, seen = 0; whole.cid[idx] === cornerId && seen < whole.n;
+      idx = (idx + 1) % whole.n, seen++) {
       speed[idx] = Math.min(95, speed[idx] * boostAt(grips ? grips[idx] : whole.pts[idx].mu));
+    }
   });
 }
 
