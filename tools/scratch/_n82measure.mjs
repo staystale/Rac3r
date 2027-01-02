@@ -27,7 +27,9 @@ for (const kind of kinds) {
       events: +head.match(/in (\d+) events/)[1], overtakes: +head.match(/order changes (\d+)/)[1],
       lap: mean(laps) });
   }
-  const one = (key) => mean(rows.map((row) => row[key])).toFixed(1);
+  const sd = (key) => { const m = mean(rows.map((row) => row[key]));
+    return Math.sqrt(mean(rows.map((row) => (row[key] - m) ** 2))); };
+  const one = (key) => mean(rows.map((row) => row[key])).toFixed(1) + '+-' + sd(key).toFixed(1);
   console.log(`${(kind || 'TODAYS').padEnd(10)} n ${rows.length} crashes ${one('crashes')} (off ${one('off')} spin ${one('spin')} hit ${one('hit')} reset ${one('reset')}) | off-road s ${one('offS')} | contacts ${one('events')} | overtakes ${one('overtakes')} | mean lap ${one('lap')} s`);
   console.log('   per seed crashes ' + rows.map((row) => row.crashes).join(' ') + ' | laps '
     + rows.map((row) => row.lap.toFixed(1)).join(' '));
