@@ -13,7 +13,7 @@
   docs/archive/todo-map-2026-12-31.md shows where each old entry went.
   "(check: may be done)" means nobody could tell from the old notes whether it is finished. [old 1]
 
-## B. Right now (31 December)
+## B. Right now (2 January 2027)
 
 ### The two links
 
@@ -34,7 +34,7 @@
   the castle track, and the AI test tools.
 - NEXT for the normal link: see the handover below.
 
-### HANDOVER (resume here): 31 December, 10:45
+### HANDOVER (resume here): 2 January, 09:30
 
 - ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
 - ON THE LINK since 11:21 (same address): a79f83f94, the phone's report writes every frame of a flight; the
@@ -65,7 +65,14 @@
   loading screen back. CHANGED at 13:00: the same land cannot be used both ways (the flight back lands
   106 m to the side, and the light has moved on), so the next flight's land is made fresh while the
   player is at home or in the main menu, one way at a time, about 40 MB.
-- WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
+- HIS VERDICT on the flight (2 January): "the latest flight seems really good. Mostly fixed. There's
+  still a few small hitches, and it always seems to be the same [track] at the moment. I thought we
+  were going to randomly select tracks." His phone: 23 flights, 0 to 4 late frames in about 400.
+  BEING BUILT (n78): a new random track each flight out, built before the tap (until now it went back
+  to the track just left, because that was still built); and the last hitches, mostly when the new
+  track joins on. The full preload plan waits: it may not be needed.
+- WORKERS stood still from 31 December (weekly limit) to 2 January 06:00; both go on.
+- WAITING FOR HIM: which film looks smoother (double step or catching up); the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
 - LATER: the last Notion counts (section E, Links, tools and records).
