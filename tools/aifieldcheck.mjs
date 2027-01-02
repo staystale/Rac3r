@@ -328,3 +328,5 @@ if (inspSession) {
   if (process.env.CPUPROF) writeFileSync(process.env.CPUPROF, JSON.stringify((await post('Profiler.stop')).profile));
   if (process.env.HEAPPROF) writeFileSync(process.env.HEAPPROF, JSON.stringify((await post('HeapProfiler.stopSampling')).profile));
 }
+// (run alone, the tool ends when its report is written: a message port the game leaves open can keep node waiting)
+if (/aifieldcheck\.mjs$/.test(process.argv[1] ?? '')) process.stdout.write('', () => process.exit(0));
