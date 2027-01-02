@@ -96,6 +96,9 @@
   (5) CARS AND TRACKS: none of Singapore, Portimao, Isle of Man is in; held. The LOTUSS ELISS does not
   look like an Elise to him: check against photographs, picture first. Not started.
   (6) DRIVER TYPES: talk first, he wants to test them, "on the AI link or something". (?eventmix)
+      YES (2 January) to a picker in Test Mode's race setup, AI LINK ONLY, called RACER BEHAVIOUR
+      ("or we should call it like racer behaviors"): one type for the whole grid, or mixed. Tell him
+      when he can test it. (?behaviour, n82)
   (7) PEMBREEZY BANK off the road: yes ("I think so"), next normal link. (?pembank)
   TRAFFIC THAT DRIVES DIFFERENTLY per highway run and street race is in and on the link (src/ai/trafficStyle.ts).
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
