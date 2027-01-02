@@ -1052,6 +1052,8 @@ Highway, damage and small fixes:
 
 ### Links, testing and working rules
 
+- EXPLAIN BEFORE ASKING (2 January): "things need to be explained clearly to me before I approve them."
+  Every yes/no question says what it is, what happens today, what changes, and any downside.
 - TWO LINKS ONLY: "don't give me loads of links, just 2. One when the other stuff is in, and one for
   the AI." The AI link must not change what the normal link serves. Sent as plain tappable text.
   [old 321, 327]
