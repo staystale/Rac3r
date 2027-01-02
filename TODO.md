@@ -48,7 +48,10 @@
   rac3r-ai-restart.ps1 on the PC). Step back: 904e88208.
 - RACER BEHAVIOUR is on the AI link (?behaviour, n82), to be tested by him. Its numbers (crashes,
   overtakes, laps per type) are still to be measured: tools/scratch/_n82measure.mjs, two jobs.
-- PC QUEUE ON HOLD since 11:30 for another session's tests (he gave it priority), two hours at most.
+- HIGHWAY NAMES merged (n80 part A), next normal link. Foreman checks fmn142 green; main = 9f5f824ff.
+- ASKED 2 January, WAITING: (a) impounded cars, (b) overdue loan takes a car, (c) track day from the
+  road with a price, (d) pit boxes as many as cars. Plan: docs/specs/impound-loan-trackday.md;
+  pictures sent. Nothing of it is built.
 - PIT BOXES: "Some of those pit boxes look a bit small lol". Always 21 boxes of 5 x 2.6 m
   (src/world/pitlane.ts laneBoxes), squeezed shorter on a short lane. Proposal to him first.
 - ON THE NORMAL LINK NOW: 904e88208 (newfull30.txt in the foreman's scratchpad); sent to him to test.
