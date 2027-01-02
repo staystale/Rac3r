@@ -38,10 +38,9 @@ What the code does today (src/highway/dress.ts signLabel, canyon.ts, extras.ts):
   A NICE FIELD, HULL (NOT REALLY), THE NORTH...), which is wrong for a Swedish city.
 
 So the only Hull words outside the countryside are two exit names. Proposal, silly tone kept:
-- DEAF VALLEY exit name `HULL (STILL NOT)` -> `DEAF (STILL NOT)` or `A SLIGHTLY LESS DEAF VALLEY`.
-- GETAWAY STOCKHOLM exits: a list of its own replacing SLIP_NAMES there (new CITY_SLIP_NAMES):
-  SODERMALM (NOT REALLY), GAMLA STAN (OLD-ISH), IKEA (LEFT), FIKAHOLM, LAGOMVIK, ELKTORP, THE
-  ARCHIPELAGO (ALL 30,000), CENTRUM (NEARLY), SNOWVIK, ALLEN KEY JUNCTION.
+- DEAF VALLEY exit name `HULL (STILL NOT)` -> `DEAF (STILL NOT)`.
+- GETAWAY STOCKHOLM exits: a short list of its own in place of SLIP_NAMES there (new CITY_SLIP_NAMES):
+  SODERMALM (NOT REALLY), IKEA (LEFT), FIKAHOLM, ELKTORP, LAGOMVIK, CENTRUM (NEARLY).
 - COUNTRYSIDE keeps all its Hull lines. The owner approves the words.
 
 ## B1. IMPOUNDED
@@ -93,7 +92,15 @@ player would get nothing and still owe the rest.
   FINES £X in BARCLUNKS (nothing attached to a car), which takes half of every prize until it is
   paid, with no interest. The player is never stuck (they can race another car, or pay it in the
   bank) and nothing is forgiven.
-- The numbers (job n80-4, bust fines and what cheap cars sell for): TO FILL from _n80fees output.
+- The numbers (job n80-4, tools/scratch/_n80fees.mjs): a bust fine is a flat £500 / £1,000 / £2,000
+  for 1 / 2 / 3 stars at every rep (the rep ladder is off). What stock cars sell for (520 car and
+  condition pairs): the cheapest five £230-£300 (tired pugoat-306est, fjord-kar, renolt-cleo12,
+  fjord-fiestah, coarsa-c), the 10th percentile £920, the median £9,000. So on the cheapest cars a
+  3-star fine (£2,000) is about 7 to 9 times the sale value, and a cap would forgive up to about
+  £1,770 of it; a 2-star fine (£1,000) is over the value of roughly the cheapest 10% of pairs, and
+  a 1-star (£500) of the cheapest few. Only a cheap starter car is affected, which is exactly the
+  new player, so a cap would mostly forgive fines to beginners. With option 2 the same player
+  sells the car for £230 and owes £1,770 as UNPAID FINES, paid from half of each prize.
 
 ## B2. THE OVERDUE LOAN
 
@@ -122,7 +129,7 @@ cars, a restart with an explanation."
   - The sale value pays the loan; any surplus is paid to the player. A card says so: `BARCLUNKS
     TOOK YOUR SALOON. ITS SALE PAID £1,200.`
 - Rep: the agreed rule above says rep is lost when a car is taken, so the rule is there; the AMOUNT
-  is not agreed. Proposal: small, the same as a 1-star bust (-3). The owner picks the number, or
+  is not agreed. Proposal: small, the same as a 1-star bust (-3); the warning card in the picture says REP -3. The owner picks the number, or
   says none (the lost car is the punishment).
 - The mortgage is not part of this (no seizure rule exists and he only agreed the loan).
 - Touches: story/bank.ts, story/save.ts (`grace`), a card in the news flow (menu/owncards.ts style),
@@ -152,10 +159,19 @@ cars, a restart with an explanation."
   TAP THE ROAD AT HOME, OR EVENTS > TRACK DAY". Nothing on the home afterwards.
 
 ### Price and badge (proposal, numbers from job n80-4)
-- The fee scale the game already has (event entry fees and prizes at some reps, a street race fee of
-  10-15% of its prize with a £10 floor, a wrecked stock car's repair bill): TO FILL from _n80fees.
-- Proposal: a price by lap length, rounded to £5, from about £40 for a short track to about £600 for
-  the long famous circuits; the damage is still billed on leaving as today.
+- The fee scale the game already has (job n80-4): event entry fees, across the events open at that
+  rep: rep 0 £105-£200 (median £180, first prize median £755); rep 100 £205-£570 (median £385);
+  rep 300 £690-£1,915 (median £1,295, first prize median £3,000); rep 600 £4,040-£12,285 (median
+  £8,955); rep 1000 £36,250-£117,500 (median £88,125). A street race fee is 10-15% of its prize
+  (£10 floor). A wrecked stock car's repair bill: £840 (saloon), £2,880 (hatch), £9,600 (GT-R),
+  half that for half the damage. Lap lengths run 443 m to 10,420 m (median 1,905 m).
+- Because the fees climb steeply with rep, a fixed price would be pocket money later: the price
+  follows the median event fee at the player's rep.
+- Proposal: price = the median event entry fee at the player's rep x a factor of 0.15 (the shortest
+  track, 443 m) rising in a straight line to 0.6 (the longest, 10,420 m), rounded to £5. That gives
+  about £25-£110 at rep 0, £195-£780 at rep 300 (£220 at the 834 m Malarkey oval, £260 at the
+  1,485 m Castle Kum), £1,350-£5,400 at rep 600. The damage is still billed on leaving as today.
+  The picture shows the rep 300 prices on the circuits list.
 - The badge: finishing 3 laps of a track in a track day gives its badge; stored as a list of level
   ids on the save (old saves: none); shown as a small mark on the track's row and card, and in Test
   mode's list.
