@@ -43,15 +43,13 @@ export const FIX = {
   // 1/2 of real length (4.361 km): Senna S, L'Epingle hairpin, the long back straight beside the
   // rowing basin, the final chicane and Wall of Champions; with the F1 circuits (montreal-venue.ts)
   montreal: atLoad('montreal'),
-  // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
-  // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
-  // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
+  // ?hwcards=1 (owner 12-20): endless-road cards are their hand-made picture (art/hw-<scenery>-
+  // <road>.png) over a plain card if it is missing, no road painted in code (menu/roadpick.ts)
   hwcards: atLoad('hwcards'),
-  // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer
-  // than it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold
-  // (game/pitstop.ts inYourBox, as the AI's stop); a car longer than its box (a bus, a rig with
-  // its trailer) gets a box only where the boxes it lies across are free, none going to another
-  // car (world/pitpick.ts boxSpan); the menu fits a phone (menu/pitmenu.ts); off, as before
+  // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus, a
+  // monster truck) opens the PIT STOP menu at 30 % of what the box holds (game/pitstop.ts
+  // inYourBox, as the AI's stop); a car longer than its box gets a box only where the boxes it
+  // lies across are free (world/pitpick.ts boxSpan); fits a phone (menu/pitmenu.ts); off, as before
   pitsall: atLoad('pitsall'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
@@ -795,6 +793,8 @@ export const FIX = {
   midrace: atLoad('midrace') && atLoad('resultskept') && atLoad('storycosts'),
   // ?carflick=1 (needs ?onecard; owner 12-30): the car box steps through your cars in place
   carflick: atLoad('carflick') && atLoad('onecard') && numberAtLoad('clearcards') > 0,
+  // ?behaviour=1 (owner 2 Jan; AI link only): the Test setup's RACER BEHAVIOUR (game/behaviour.ts)
+  behaviour: atLoad('behaviour'),
   sellpics: atLoad('sellpics'), // each SELL row shows the car's own picture (menu/sellpics.ts)
   spinease: atLoad('spinease'), // wheelspin heats the tyres a quarter less (physics/tyreheat.ts)
 };

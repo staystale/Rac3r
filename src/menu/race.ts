@@ -377,6 +377,19 @@ function highwayVerdict(flow: ResultsFlow, racers: ResultRow[]): string {
 }
 
 /**
+ * ?behaviour, MIXED: a line saying which driver type each rival was, in finishing order.
+ * @param menu the menu context
+ * @param panel the results panel
+ * @param racers the results
+ */
+function addBehaviourNote(menu: Menu, panel: HTMLElement, racers: ResultRow[]) {
+  const typed = racers.filter((racer) => racer.car.behaviour);
+  if (new Set(typed.map((racer) => racer.car.behaviour)).size < 2) return;
+  addElement(panel, 'div', 'DRIVER TYPES · ' + typed.map((racer) => racerLabel(racer, menu.profile,
+    NAME_CAP_WIDE, true).toUpperCase() + ' ' + racer.car.behaviour).join(' · '), 'sub');
+}
+
+/**
  * The footnotes under the results grid: estimated times and time penalties.
  * @param panel the results panel
  * @param flow the race flow
@@ -477,6 +490,7 @@ export function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActi
   }
   startJingleIfAsked(grid, act);
   addResultsNotes(panel, flow, racers);
+  addBehaviourNote(menu, panel, racers);
   if (act.costs) {
     addCostsAndButtons(menu, panel, act, () => showResultsTable(menu, flow, act));
     return;

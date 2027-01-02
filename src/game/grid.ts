@@ -11,7 +11,6 @@ import { isOrganised } from '../world/levels/category.ts';
 import { FIX } from '../core/fixes.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
-import { tuneOf } from '../ai/tune.ts';
 import { carGrip, lineRun, planGrips } from '../ai/line.ts';
 import { lineTimes, planTimeAt } from '../ai/lineplan.ts';
 import { LEVEL } from "../world/state.ts";
@@ -22,6 +21,7 @@ import { shared, game } from './state.ts';
 import { STAGE_PLAN_RATIO } from '../raceflow.ts';
 import { racerCount } from './racercount.ts';
 import { takeHeldSeed } from './fieldahead.ts';
+import { behaviourOf, fieldTuneOf } from './behaviour.ts';
 import { layStageTracks } from './stagetracks.ts';
 import { prefillStageSplits } from './stagepos.ts';
 import type { GameCar } from './state.ts';
@@ -581,10 +581,10 @@ export const rivalTypeOf = (i: number, count: number, seed: number): RivalLook =
     if (dealt) return dealt === 'rookie' ? 'ROOKIE' : dealt === 'amateur' ? 'AMATEUR'
       : dealt === 'pro' ? 'PRO' : dealt;
     return rankAt(climbOfSkill(shared.aiDiff, aiTraits(shared.aiDiff, i, count, seed,
-      shared.aiTune || tuneOf(shared.aiDiff)).skill));
+      fieldTuneOf(count)).skill));
   }
   return dealt ?? typeOfSkill(aiTraits(shared.aiDiff, i, count, seed,
-    shared.aiTune || tuneOf(shared.aiDiff)).skill);
+    fieldTuneOf(count)).skill);
 };
 
 /**
@@ -633,8 +633,8 @@ export function makeRacer(deal: FieldDeal, i: number) {
   car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
   giveDriverName(car, driverNames[i]);
   // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
-  const tune = shared.aiTune || tuneOf(shared.aiDiff);
-  const traits = aiTraits(shared.aiDiff, i, count, seed, tune);
+  const traits = aiTraits(shared.aiDiff, i, count, seed, fieldTuneOf(count));
+  car.behaviour = behaviourOf(i, count);
   // (?opentrack: a track day's driver keeps a headway behind the car it follows)
   if (shared.openTrack) traits.followGap = OPEN_HEADWAY_S;
   if (deal.liveries[i]) applyLivery(car.spec, { ...deal.liveries[i], num: car.spec.num });

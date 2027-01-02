@@ -706,4 +706,12 @@ export const OLDER_TESTS: TestEntry[] = [
     try: 'Drive a lap with 12+ rivals while the ground gets wetter or snowier.',
     wrong: 'A short stutter about once a second while the weather moves, rivals braking or '
       + 'steering any differently.' },
+  { id: 'carflick', added: '2026-12-30', name: 'Choose your car in place (?carflick=1)',
+    where: 'Story link + &onecard=1&carflick=1: any pre-race card, two or more cars',
+    try: 'CAR ◀ ▶ steps through your cars in the car box. Quick to tap?',
+    wrong: 'A stall per press, TYRES or UPGRADES pushed off, the wrong car started.' },
+  { id: 'sellpics', added: '2026-12-30', name: 'A car picture in each SELL row (?sellpics=1)',
+    where: 'Story link + &sellpics=1: BUY CARS, SELL YOUR CAR',
+    try: 'Each row shows the car (your paint and damage) beside its price.',
+    wrong: 'A stall on opening a long list, a cut price, a wrong car picture.' },
 ];

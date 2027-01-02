@@ -42,7 +42,12 @@ const scaled = (dials) => Object.fromEntries(Object.entries(dials).map(([key, va
 // (traits and random stream), run STAGE_T s: the room kept, touches, hard hits, spins, damage (DMG=1)
 const STAGE = +(process.env.STAGE || 0), STAGE_T = +(process.env.STAGE_T || 22);
 const ACT_FROM = STAGE ? 1 : 12;
-const tuneOfRun = (diff, index) => { const base = POINTS ? dealtTune() : RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
+// KIND=DIRTY (or MIXED, LOCALS): RACER BEHAVIOUR (?behaviour, game/behaviour.ts): that kind on every driver, as the Test setup deals it
+const KIND = process.env.KIND || '';
+const { KIND_DIALS } = await import('../src/story/eventmix.ts');
+const KIND_LIST = !KIND ? null : KIND === 'MIXED' ? (await import('../src/game/behaviour.ts')).behaviourKinds('MIXED', +(process.argv[5] || 6), +(process.argv[6] || 7)) : null;
+const tuneOfRun = (diff, index) => { if (KIND) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, (unused, at) => KIND_DIALS[KIND_LIST ? KIND_LIST[at] : KIND]) };
+  const base = POINTS ? dealtTune() : RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
   const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
   return forAll ? { ...(base ?? tuneOf(diff)), kinds: Array.from({ length: FN }, (unused, at) => (STAGE || at !== +(process.env.PLAYER ?? -1) ? forAll : null)) } : base; };
