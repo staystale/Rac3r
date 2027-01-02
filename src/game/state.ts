@@ -47,7 +47,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   _skillK?: number;   // the skill part of its driven ratio
   _pitPen?: number;   // ?pitstops: s added at the finish (a compulsory stop missed)
   driverName?: string;   // ?names: an AI racer's driver name (drivernames.ts)
-  behaviour?: string;   // ?behaviour: the kind of driver it was dealt (game/behaviour.ts)
+  behaviour?: string;   // ?behaviour: the style it was dealt (game/behaviour.ts)
   // the levels it was launched at (its class by them - carclass.ts classMates)
   levels?: CarLevels | null;
   // ?buildlist: the race version picked (a build key; null: the road car), its class is that, not
@@ -109,7 +109,8 @@ export interface LaunchOpts {
   aiLimits?: TestLimits | null;   // ?testlimits: the levels Test rivals are built up to
   aiFront?: AiFront;   // ?frontrunners: the field's front runners (story/frontrunners.ts)
   aiTypes?: (RivalLook | null)[];   // ?rivallooks: how good each event driver is (null: by skill)
-  behaviour?: string; behaviourSeed?: number;   // ?behaviour: the setup's RACER BEHAVIOUR, its draw
+  // ?behaviour: the setup's RACER BEHAVIOUR (a pack style), the draw for MIXED, the strength 1..3
+  behaviour?: string; behaviourSeed?: number; behaviourLevel?: number;
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   aiLine?: number[];   // a Story race: each rival's place in the line of rivals (none: as dealt)
@@ -282,7 +283,8 @@ export interface Shared {
   aiUp?: AiUp | null;   // the field's upgrades (game/aiupgrades.ts)
   aiFront?: AiFront | null;   // ?frontrunners
   aiTypes?: (RivalLook | null)[] | null;   // ?rivallooks (none: from each driver's skill)
-  aiBehaviour?: string; behaviourSeed?: number;   // ?behaviour: the kind dealt (game/behaviour.ts)
+  // ?behaviour (game/behaviour.ts): the style dealt, the draw for MIXED, the strength
+  aiBehaviour?: string; behaviourSeed?: number; behaviourLevel?: number;
   // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
   fixedSlot?: number | null;
   // ?tyrewarmer: Test setup's warmer heat (C) armed by its LAUNCH, kept for that launch's race

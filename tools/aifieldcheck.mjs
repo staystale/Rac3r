@@ -42,11 +42,19 @@ const scaled = (dials) => Object.fromEntries(Object.entries(dials).map(([key, va
 // (traits and random stream), run STAGE_T s: the room kept, touches, hard hits, spins, damage (DMG=1)
 const STAGE = +(process.env.STAGE || 0), STAGE_T = +(process.env.STAGE_T || 22);
 const ACT_FROM = STAGE ? 1 : 12;
-// KIND=DIRTY (or MIXED, LOCALS): RACER BEHAVIOUR (?behaviour, game/behaviour.ts): that kind on every driver, as the Test setup deals it
-const KIND = process.env.KIND || '';
-const { KIND_DIALS } = await import('../src/story/eventmix.ts');
-const KIND_LIST = !KIND ? null : KIND === 'MIXED' ? (await import('../src/game/behaviour.ts')).behaviourKinds('MIXED', +(process.argv[5] || 6), +(process.argv[6] || 7)) : null;
-const tuneOfRun = (diff, index) => { if (KIND) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, (unused, at) => KIND_DIALS[KIND_LIST ? KIND_LIST[at] : KIND]) };
+// STYLE=DIRTY:3 (or MIXED:3): RACER BEHAVIOUR (?behaviour, game/behaviour.ts): that pack style at that strength on every driver, ON TOP of the
+// dials (with RANKSTOP=n: on top of each driver's rank), as the Test setup deals it
+const STYLE = process.env.STYLE ? process.env.STYLE.split(':') : null;
+const { behaviourStyles, addStyle } = await import('../src/game/behaviour.ts'), { styleDials: styleOffsets } = await import('../src/story/packstyle.ts');
+// DIALS=aggression:0.25,defence:0.1: those offsets (ai/tune.ts KindDials) on every driver, one dial at a time for a sensitivity run
+const DIALS = process.env.DIALS ? Object.fromEntries(process.env.DIALS.split(',').map((each) => { const [name, size] = each.split(':'); return [name, +size]; })) : null;
+const tuneOfRun = (diff, index) => {
+  const plain = tuneOfRun0(diff, index);
+  if (!STYLE) return plain;
+  const names = behaviourStyles(STYLE[0], FN, +(process.argv[6] || 7)), base = plain ?? tuneOf(diff);
+  return { ...base, kinds: names.map((name, at) => addStyle(base.kinds?.[at], styleOffsets([[name, +(STYLE[1] || 3)]]))) };
+};
+const tuneOfRun0 = (diff, index) => { if (DIALS) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, () => DIALS) };
   const base = POINTS ? dealtTune() : RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
   const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)

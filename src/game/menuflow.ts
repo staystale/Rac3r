@@ -331,6 +331,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiTypes = opts.aiTypes ?? null;
   shared.aiBehaviour = FIX.behaviour ? opts.behaviour ?? '' : '';
   shared.behaviourSeed = opts.behaviourSeed;
+  shared.behaviourLevel = opts.behaviourLevel;
   shared.fixedSlot = opts.gridSlot ?? null;
   shared.aiLine = opts.aiLine ?? null;
   shared.warmRace = shared.warmArm;
