@@ -13,7 +13,9 @@ for (const kind of kinds) {
   for (let seed = 1; seed <= +seedCount; seed++) {
     const run = spawnSync(process.execPath, ['--import', './tools/lib/linkflags.mjs',
       'tools/aifieldcheck.mjs', level, 'hatch-rwd', '2', '5', String(seed), lapArg],
-    { env: { ...process.env, LINK: 'ai', KIND: kind === 'TODAYS' ? '' : kind }, encoding: 'utf8', maxBuffer: 1 << 28 });
+    { env: { ...process.env, LINK: 'ai', KIND: kind === 'TODAYS' ? '' : kind }, encoding: 'utf8', maxBuffer: 1 << 28,
+      timeout: 300000 });
+    console.log(`  race ${kind || 'TODAYS'} seed ${seed} done (status ${run.status}, ${run.signal ?? 'ok'})`);
     const text = run.stdout || '';
     const head = text.split('\n').find((line) => line.includes('INCIDENTS'));
     if (!head) { console.log(`${kind || 'TODAYS'} seed ${seed}: no result ${run.stderr?.slice(-200)}`);
@@ -27,7 +29,9 @@ for (const kind of kinds) {
       events: +head.match(/in (\d+) events/)[1], overtakes: +head.match(/order changes (\d+)/)[1],
       lap: mean(laps) });
   }
-  const one = (key) => mean(rows.map((row) => row[key])).toFixed(1);
+  const sd = (key) => { const m = mean(rows.map((row) => row[key]));
+    return Math.sqrt(mean(rows.map((row) => (row[key] - m) ** 2))); };
+  const one = (key) => mean(rows.map((row) => row[key])).toFixed(1) + '+-' + sd(key).toFixed(1);
   console.log(`${(kind || 'TODAYS').padEnd(10)} n ${rows.length} crashes ${one('crashes')} (off ${one('off')} spin ${one('spin')} hit ${one('hit')} reset ${one('reset')}) | off-road s ${one('offS')} | contacts ${one('events')} | overtakes ${one('overtakes')} | mean lap ${one('lap')} s`);
   console.log('   per seed crashes ' + rows.map((row) => row.crashes).join(' ') + ' | laps '
     + rows.map((row) => row.lap.toFixed(1)).join(' '));
