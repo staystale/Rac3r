@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 
 const [level, seedCount, rivals, baseArg, ...conds] = process.argv.slice(2);
 const BASE = baseArg === '-' ? '' : baseArg;
+const RAW = process.env.RAW === '1';   // RAW=1: print one ROW line per race (cond, seed, json); _n82table.mjs makes the table
 const CONC = +(process.env.CONC || 2);
 const mean = (list) => list.reduce((sum, each) => sum + each, 0) / (list.length || 1);
 const race = (dials, seed) => new Promise((done) => {
@@ -23,7 +24,9 @@ const race = (dials, seed) => new Promise((done) => {
   child.stdout.on('data', (chunk) => { text += chunk; });
   child.on('close', () => {
     console.log(`  race ${dials || 'NONE'} seed ${seed} done in ${((Date.now() - began) / 1000).toFixed(0)} s`);
-    done(parse(text));
+    const row = parse(text);
+    if (RAW) console.log('ROW ' + dials + ' ' + seed + ' ' + JSON.stringify(row));
+    done(row);
   });
 });
 const parse = (text) => {
@@ -49,7 +52,7 @@ await Promise.all(Array.from({ length: CONC }, async () => {
     runs[cond][seed - 1] = await race(cond, seed);
   }
 }));
-for (const cond of [BASE, ...conds]) {
+if (!RAW) for (const cond of [BASE, ...conds]) {
   const base = runs[BASE], rows = runs[cond];
   const fmt = (key) => {
     const ok = rows.map((row, at) => (row && base[at] ? [row[key], base[at][key]] : null)).filter(Boolean);
