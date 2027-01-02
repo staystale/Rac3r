@@ -12,7 +12,7 @@ const LINK = sets.normal.map((name) => '&' + name + '=1').join('') + '&menu=1&no
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
 const errors = [];
-const save = { v: 1, diff: 'game', money: 2400, rep: 300, licences: ['driving'],
+const save = { v: 1, diff: 'game', money: 600, rep: 300, licences: ['driving'],
   owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good', owed: 150, hurt: [0, 0, 0, 0],
     levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 5 } },
   { id: 'c2', carId: 'saloon-rwd', condition: 'good',
@@ -72,23 +72,13 @@ await reword([['DAMAGED · OWES £150', 'IMPOUNDED · PAY £150'], ['LOCKED UNTI
 await shot('garage-PROPOSED-impounded-440x746');
 await press(/BACK/).catch(() => undefined);
 await page.waitForTimeout(2000);
-// (2) a race card with that car: the real block word, then the proposed
-await press(/^EVENTS/);
-await page.waitForTimeout(1000);
-await press(/^HIGHWAY RUN/);
-await page.waitForTimeout(1000);
-await page.locator('#menu button:visible').filter({ hasNotText: /BACK/ }).first()
-  .evaluate((el) => el.click());
-await shot('card-real-440x746');
-await reword([['CAR DAMAGED', 'CAR IMPOUNDED']]);
-await shot('card-PROPOSED-impounded-440x746');
 // (3) a bust: the costs screen as the game builds it, with the proposed headline, line and button
 await page.evaluate(() => window.__game.menu.costs({ name: 'THE MILK RUN', accept() {},
   isLeft: true, settlement: () => ({ end: 'busted', pay: 0, loanShare: 0, mortgageShare: 0,
     rep: -6, bonus: 0, timeS: 0, targetS: 0, repairs: 0, mends: [], fines: [{ kind: 'bust',
-      what: 'BUSTED 2 STARS', amount: 1000 }], fineTotal: 1000, owed: 0, after: 1400 }) }));
+      what: 'BUSTED 1 STAR', amount: 500 }], fineTotal: 500, owed: 0, after: 100 }) }));
 await page.waitForTimeout(800);
-await reword([['RACE LEFT', 'BUSTED'], ['ACCEPT', 'PAY £1,000 · GET YOUR CAR BACK']]);
+await reword([['RACE LEFT', 'BUSTED'], ['ACCEPT', 'PAY £500 · GET YOUR CAR BACK']]);
 await page.evaluate(() => {
   const line = document.createElement('div');
   line.className = 'sub';
@@ -99,7 +89,7 @@ await shot('bust-PROPOSED-can-pay-440x746');
 await page.evaluate(() => window.__game.menu.costs({ name: 'THE MILK RUN', accept() {},
   isLeft: true, settlement: () => ({ end: 'busted', pay: 0, loanShare: 0, mortgageShare: 0,
     rep: -6, bonus: 0, timeS: 0, targetS: 0, repairs: 0, mends: [], fines: [{ kind: 'bust',
-      what: 'BUSTED 2 STARS', amount: 3000 }], fineTotal: 3000, owed: 3000, after: 2400 }) }));
+      what: 'BUSTED 2 STARS', amount: 2000 }], fineTotal: 2000, owed: 2000, after: 600 }) }));
 await page.waitForTimeout(800);
 await reword([['RACE LEFT', 'BUSTED'], ['THIS CAR STAYS LOCKED UNTIL IT IS REPAIRED',
   'THIS CAR STAYS IMPOUNDED UNTIL IT IS PAID'], ['ACCEPT', 'LEAVE IT IMPOUNDED']]);
@@ -121,7 +111,7 @@ await page.evaluate(() => {
   };
   add('h2', 'LOAN OVERDUE');
   add('div', 'BARCLUNKS WANTS £1,200 BACK', 'sub');
-  add('div', '2 MORE EVENTS TO PAY IT (PAY OFF IN THE BANK). THEN THE BANK TAKES A CAR: ITS SALE PAYS THE LOAN, REP -10.', 'sub');
+  add('div', '2 MORE EVENTS TO PAY IT (PAY OFF IN THE BANK). THEN THE BANK TAKES A CAR: ITS SALE PAYS THE LOAN. REP -3.', 'sub');
   const row = add('div', '', 'row');
   const ok = document.createElement('button');
   ok.textContent = 'OK ▶';
@@ -146,7 +136,16 @@ await page.waitForTimeout(900);
 await page.locator('#menu button:visible').filter({ hasNotText: /BACK/ }).first()
   .evaluate((el) => el.click());
 await shot('trackday-card-real-440x746');
-await reword([['NO FEE', '£60'], ['NO PRIZE', 'BADGE WHEN DONE']]);
+await page.evaluate(() => {
+  // (the proposed price: the median event fee at rep 300 (£1,295) by lap length, 0.15 to 0.6)
+  const walker = document.createTreeWalker(document.querySelector('#menu'), NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const hit = node.nodeValue.match(/^(\d+) M$/);
+    if (!hit) continue;
+    const factor = 0.15 + 0.45 * (Number(hit[1]) - 443) / (10420 - 443);
+    node.nodeValue = hit[1] + ' M · £' + Math.round(1295 * factor / 5) * 5;
+  }
+});
 await shot('trackday-card-PROPOSED-price-440x746');
 console.log('page errors', errors.length);
 await browser.close();
