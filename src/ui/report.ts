@@ -129,12 +129,7 @@ export function createReporter(query: string, level: () => string,
       if (frames.length >= REPORT_FRAMES) post();
     },
     flush: post,
-    /**
-     * Posts the step a level change has reached (game/loading.ts): the last one tells where a page
-     * that went quiet stopped.
-     * @param name the step
-     */
-    step: (name: string) => special({ kind: 'step', step: name }),
+    step: (name: string) => special({ kind: 'step', step: name }),  // (a level change's step)
     /**
      * Posts a race's RESULTS table at once: one post of its own, no frames (the readers skip it).
      * @param table the table (ui/reportrun.ts resultsInfo)
