@@ -46,7 +46,10 @@ const ACT_FROM = STAGE ? 1 : 12;
 const KIND = process.env.KIND || '';
 const { KIND_DIALS } = await import('../src/story/eventmix.ts');
 const KIND_LIST = !KIND ? null : KIND === 'MIXED' ? (await import('../src/game/behaviour.ts')).behaviourKinds('MIXED', +(process.argv[5] || 6), +(process.argv[6] || 7)) : null;
-const tuneOfRun = (diff, index) => { if (KIND) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, (unused, at) => KIND_DIALS[KIND_LIST ? KIND_LIST[at] : KIND]) };
+// DIALS=aggression:0.25,defence:0.1: those offsets (ai/tune.ts KindDials) on every driver, one dial at a time for a sensitivity run
+const DIALS = process.env.DIALS ? Object.fromEntries(process.env.DIALS.split(',').map((each) => { const [name, size] = each.split(':'); return [name, +size]; })) : null;
+const tuneOfRun = (diff, index) => { if (DIALS) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, () => DIALS) };
+  if (KIND) return { ...tuneOf(diff), kinds: Array.from({ length: FN }, (unused, at) => KIND_DIALS[KIND_LIST ? KIND_LIST[at] : KIND]) };
   const base = POINTS ? dealtTune() : RANKMIX ? climbDials(diff, RANKMIX[index % RANKMIX.length]) : undefined;
   const forAll = PSTYLE ? scaled(styleDials(PSTYLE)) : (process.env.LEAN ? { lean: +process.env.LEAN } : null);
   // PLAYER=n: car n of the pack has no style (the stand-in for the player in the pack)
