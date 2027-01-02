@@ -74,8 +74,14 @@
 - WORKERS stood still from 31 December (weekly limit) to 2 January 06:00; both go on.
 - THE TWO FILMS: "probably the second one looks smoother": after a missed refresh the camera catches
   up over a few frames. Being built (n78).
-- HIS QUESTION (2 January): which approved features never went in? Every entry marked "check" is being
-  settled from the code (Desktop/G/_todo-settled.md).
+- HIS QUESTION (2 January): which approved features never went in? SETTLED from the code in
+  docs/todo-settled-2027-01-02.md, which wins over every "check: may be done" below: 23 are in and on
+  the link, 7 built but not on it, 14 approved but not built or only partly, 13 need the game played.
+  OFFERED TO HIM, in this order, waiting for his pick: (1) the shorter walkthrough, the highway card
+  that wrongly says the road never ends, a card at the first crash; (2) FINES UNPAID words; (3) track
+  days: price, badge, tapping the road at home; (4) the loan past its term, insurance, impounding
+  after three busts; (5) 17 cars of the agreed list and six tracks, held until he has seen the newest.
+  Also asked: the Pembreezy crowd bank fix (?pembank) onto the normal link.
 - WAITING FOR HIM: the preload plan, yes or no; no other new question; the older ones are in section C.
 - FROM HIS PHONE, still to read: the flights (part by part), ten minutes in the home menus, the
   first opening of EVENTS.
