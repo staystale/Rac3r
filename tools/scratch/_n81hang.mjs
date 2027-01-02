@@ -11,7 +11,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const sets = JSON.parse(readFileSync(new URL('../lib/linkflags.json', import.meta.url), 'utf8'));
 const LINK = sets.normal.map((name) => '&' + name + '=1').join('') + '&menu=1&noaudio=1&guide=0'
   + (process.env.BUNDLE === '1' ? '' : '&bundle=0');
-const CYCLES = Number(process.env.CYCLES || 20), TRACK = new RegExp(process.env.TRACK || 'MALARKEY');
+const CYCLES = Number(process.env.CYCLES || 20), TRACK = new RegExp(process.env.TRACK || 'MALARKEY.*OVAL');
 const EXITWAY = process.env.EXITWAY || 'HOME', DRIVE = Number(process.env.DRIVE || 25);
 const HOME = process.env.HOMEID || 'mansion', CAR = process.env.CAR || 'nissun-gtarr';
 const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
@@ -76,6 +76,11 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
   await press(/^TRACK DAY/);
   await page.waitForTimeout(800);
   for (let depth = 0; depth < 4 && !(await has(/^START/)); depth++) {
+    if (depth === 0 && (await has(/SHORT CIRCUITS/))) {
+      await press(/SHORT CIRCUITS/);
+      await page.waitForTimeout(800);
+      continue;
+    }
     const hit = (await has(TRACK)) ? TRACK : (await has(/OVAL/)) ? /OVAL/ : /^(?!.*BACK)/;
     await press(hit);
     await page.waitForTimeout(800);
@@ -109,12 +114,7 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
   const settled = Date.now();
   await press(/^ACCEPT/).catch(() => undefined);
   step = 'home coming ' + cycle;
-  if (way === 'MAIN MENU') {
-    await page.waitForFunction(() => /STORY/.test(document.querySelector('#menu')?.innerText ?? ''),
-      null, { timeout: 240000, polling: 200 });
-    await page.waitForTimeout(2500);
-    await press(/^STORY$/);
-  }
+  // (a track day's costs go home whichever way was picked, as they always did)
   console.log('cycle', cycle, 'ACCEPT pressed; after', Date.now() - settled, 'ms');
 }
 clearInterval(watchdog);
