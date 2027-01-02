@@ -3,6 +3,7 @@
 // the long animation frames with what ran in them, and in SHOTS mode pictures all along a slowed
 // flight. n61-flyread.mjs reads the rows, n61-flypics.mjs the pictures.
 // node tools/scratch/n61-flyrec.mjs   env: ON=1 (&flyworld=1) LEVELS=thruston,yasmarina SIZE=440x746
+//   JOLT=climb:500,over:200,landing:600 (a frame held back 24 ms, so many ms into a phase)
 //   CPU=4 GPU=1 HOME_ID=caravan CLOCK=game seconds SHOTS=1 SLOW=12 RUNS=1 OUTDIR=dir EXTRA=&x=1
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
@@ -21,7 +22,7 @@ const QUERY = '&menu=1&loadscreen=0&tapgate=0&hubcar=hatch-rwd&flyhand=1&flylook
   + (env.EXTRA || '').replace(/,/g, '&') + extraQuery();
 
 /** Before the page's scripts: the save, the clock, the dice, the menu race's track, the logger. */
-function prepare([store, levelId, clockS, seed, asSnow, isNoted, isCast]) {
+function prepare([store, levelId, clockS, seed, asSnow, isNoted, isCast, jolts]) {
   const { find, filter } = Array.prototype;
   let state = seed;
   Array.prototype.find = function noRoad(test, self) {
@@ -139,8 +140,21 @@ function prepare([store, levelId, clockS, seed, asSnow, isNoted, isCast]) {
     }
     return count;
   };
+  let phaseNow = '', phaseAt = 0, joltsLeft = [];
+  const jolt = (phase, now) => {
+    if (phase !== phaseNow) {
+      phaseNow = phase;
+      phaseAt = now;
+      joltsLeft = jolts.filter(([name]) => name === phase).map(([, ms]) => Number(ms));
+    }
+    if (!joltsLeft.length || now - phaseAt < joltsLeft[0]) return;
+    joltsLeft.shift();
+    const until = performance.now() + 24;
+    while (performance.now() < until);
+  };
   const tick = (now) => {
     const game = window.__game, view = game?.renderer, stats = view?.flyView?.stats;
+    jolt(stats?.phase ?? '', now);
     if (!isHoldSeen && view?.flyView) {
       isHoldSeen = true;
       const { hold } = view.flyView;
@@ -296,7 +310,8 @@ async function flights(level, run) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript(prepare, [STORE, level, Number(env.CLOCK || 10 * 86400 + 50400),
-    3 + run, env.AS_SNOW === '1', TRACE, env.CAST === '1']);
+    3 + run, env.AS_SNOW === '1', TRACE, env.CAST === '1',
+    (env.JOLT || '').split(',').filter(Boolean).map((one) => one.split(':'))]);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);
   page.on('pageerror', (err) => errors.push(String(err.stack || err)));
