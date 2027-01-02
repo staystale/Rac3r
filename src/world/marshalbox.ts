@@ -26,6 +26,13 @@ export function noteMarshalSolid(solid: Solid, prop: Prop): void {
 }
 
 /**
+ * The marshal post a solid box belongs to.
+ * @param solid the box
+ * @returns the post, or undefined
+ */
+export const hutOf = (solid: Solid): Prop | undefined => propOfSolid.get(solid);
+
+/**
  * Whether a marshal post has been smashed.
  * @param prop the marshal post
  * @returns true when wrecked

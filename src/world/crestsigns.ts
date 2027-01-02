@@ -87,9 +87,6 @@ export const BEND_RAD = 0.1;
 // m along the road either side: the bend the board's side is read from
 const BEND_SPAN_M = 30;
 
-// the levels whose boards are laid (once each)
-const LAID = new WeakSet<Level>();
-
 /** One severe spot of a road. */
 export interface Spot {
   kind: 'crest' | 'dip';
@@ -362,9 +359,9 @@ export function courseEndOf(level: Level, sub: Subtrack): number {
  */
 export function crestSignPass(level: Level): void {
   const sub = level.subtrack;
-  if (!sub || LAID.has(level) || level._hw
+  if (!sub || level._isSigned || level._hw
     || !isSignedLevel(level)) return;
-  LAID.add(level);
+  level._isSigned = true;
   const closed = Math.hypot(sub.pts[0].x - sub.pts[sub.pts.length - 1].x,
     sub.pts[0].y - sub.pts[sub.pts.length - 1].y) < sub.width * 2 && !sub.ghost;
   const spots = severeSpots(roadHeights(sub, courseEndOf(level, sub)), SIGN_SPEED_MPS, closed);
