@@ -1,8 +1,8 @@
 // game/flycatch.ts - HOW FAR THE STORY FLIGHT MOVES ON IN A FRAME (game/flyfields.ts). ?flyworld: a
 // refresh the phone missed is not made up in one double step, which shows as a jerk: the camera
-// goes on at its own pace and catches up over the next few frames. Only the camera: the game's clock and
-// the race go by the real time. While the browser itself moves the fields there is nothing to catch
-// up: they move on through a missed refresh.
+// goes on at its own pace and catches up over the next few frames. Only the camera: the game's
+// clock and the race go by the real time. While the browser itself moves the fields there is
+// nothing to catch up: they move on through a missed refresh.
 import { FIX } from '../core/fixes.ts';
 import { noteFrame } from './flyhand.ts';
 import { shared } from './state.ts';
@@ -28,21 +28,21 @@ const isMovedByUs = ({ phase, lead }: Trip): boolean => phase !== 'ready'
   && (!shared.flyCovers || !!lead);
 
 /** The step to fly for a frame: its own, or a missed refresh made up by degrees. */
-function caughtUp(one: Trip, ms: number): number {
+function caughtUp(one: Trip, frameMs: number): number {
   if (one.phase === 'ready') steps = [];
-  steps.push(ms);
+  steps.push(frameMs);
   if (steps.length > STEPS) steps.shift();
   if (!isMovedByUs(one)) {
     owedMs = 0;
-    return ms;
+    return frameMs;
   }
   const usual = [...steps].sort((less, more) => less - more)[steps.length >> 1];
-  let step = ms;
-  if (ms > usual * MISSED) {
-    owedMs += ms - usual;
+  let step = frameMs;
+  if (frameMs > usual * MISSED) {
+    owedMs += frameMs - usual;
     step = usual;
   }
-  if (!owedMs) return ms;
+  if (!owedMs) return frameMs;
   const paid = Math.max(owedMs < ALL_MS ? owedMs : owedMs * PAY_SHARE,
     owedMs - usual * BEHIND_MOST);
   owedMs -= paid;
@@ -56,10 +56,10 @@ function caughtUp(one: Trip, ms: number): number {
  * @returns the ms to fly
  */
 export function frameStep(one: Trip, passedMs: number): number {
-  const ms = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, passedMs));
-  one.frameMs += (Math.min(ms, SLOW_FRAME_MS * 3) - one.frameMs) * FRAME_TAKE;
-  noteFrame(one.hand, ms);
-  const step = FIX.flyworld ? caughtUp(one, ms) : ms;
+  const frameMs = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, passedMs));
+  one.frameMs += (Math.min(frameMs, SLOW_FRAME_MS * 3) - one.frameMs) * FRAME_TAKE;
+  noteFrame(one.hand, frameMs);
+  const step = FIX.flyworld ? caughtUp(one, frameMs) : frameMs;
   one.phaseMs += step;
   return step;
 }
