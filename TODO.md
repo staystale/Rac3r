@@ -95,7 +95,9 @@
       six cards and the order sent to him 2 January; WAITS FOR HIS YES before the rest is built.
       HE ADDED: the first crash is often in a lesson, so a card comes there too: no bill in the
       learner car, you pay in your own, RESET and RESTART by their buttons; a logical path, and not
-      drowning the player at the start. Plan being corrected, one more picture to come.
+      drowning the player at the start.
+      YES TO THE CARDS (2 January): "the pictures generally look fine and the style is matching. Just
+      make sure that everything is clear and concise, like wording wise". Being built (?helpstages).
   (1b) HIGHWAY NAMES: countryside HIGHWAY TO HULL, desert DEAF VALLEY, city GETAWAY STOCKHOLM; today
   all three say Hull. (n80)
   (2) IMPOUNDED: "a car that has fines on it for the police or whatever should be impounded and marked
