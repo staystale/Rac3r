@@ -47,7 +47,10 @@
   ailink8.txt (adds &behaviour=1). Both PC servers were restarted (rac3r-live-restart.ps1,
   rac3r-ai-restart.ps1 on the PC). Step back: 904e88208.
 - RACER BEHAVIOUR is on the AI link (?behaviour, n82), to be tested by him. Its numbers (crashes,
-  overtakes, laps per type) are still to be measured: tools/scratch/_n82measure.mjs, two jobs.
+  overtakes, laps per type) on Thruston, 10 races each, 5 rivals: types barely differ. Lap: TODAY'S
+  68.4 s, AMATEURS 69.4, PROS 68.1, VETERANS 68.0. Contacts: TODAY'S 18, AGGRESSIVE 30, AMATEURS 30,
+  DIRTY 27, HOTHEADS 18.5 and FEWER mistakes (0.5 crashes against 0.8). Spreads as big as the gaps.
+  The dials are too weak for the words; being looked at why, then a proposal to him (strength).
 - HIGHWAY NAMES merged (n80 part A), next normal link. Foreman checks fmn142 green; main = 9f5f824ff.
 - ASKED 2 January, WAITING: (a) impounded cars, (b) overdue loan takes a car, (c) track day from the
   road with a price, (d) pit boxes as many as cars. Plan: docs/specs/impound-loan-trackday.md;
