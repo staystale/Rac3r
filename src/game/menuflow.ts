@@ -186,6 +186,8 @@ function leaveRace() {
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
   endStoryRun();
+  // (a track day's open field is not the next level's: a home is not lined up with cars)
+  shared.openTrack = false;
   shared.testDrive = false;
   shared.mode = 'menu';
   // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap

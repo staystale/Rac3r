@@ -223,6 +223,7 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   resetLaidReady();
   screen ??= createLoadScreen();
   screen.show(name);
+  shared.reporter?.step(name + ':screen');
   // the event's sounds wait for its picture: silent until the screen fades
   shared.audio.setLoadingQuiet(true);
   // a pedal or the stick held into the screen is let go
@@ -273,6 +274,7 @@ export function runLoading(name: string, stages: LoadStage[]): void {
       stageStart = performance.now();
       // (the tools read each stage's start)
       performance.mark('load:' + stage.key);
+      shared.reporter?.step(loadName + ':' + stage.key);
     }
     const now = performance.now();
     pace.update(now, workShare(stage, now), stageStart
@@ -296,6 +298,7 @@ function finishLoading(generation: number, pace: BarPace): void {
   const fillMs = pace.finish(performance.now(), holdMs);
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
+    shared.reporter?.step(loadName + ':shown');
     shared.audio.setLoadingQuiet(false);
     waiting.splice(0).forEach((run) => run());
   }, fillMs);
