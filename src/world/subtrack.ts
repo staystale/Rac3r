@@ -1,7 +1,7 @@
 import { SURFACES } from "./surfaces.ts";
 import { smoothPath } from "./course.ts";
 import type {
-  AutoKerbOptions, CurvedKerb, Point, Sector, SubSeg, Subtrack, Surface, TraceOptions,
+  AutoKerbOptions, CurvedKerb, Point, Sector, SubSeg, Subtrack, TraceOptions,
   TrackPoint,
 } from "./types.ts";
 // =============================================================================================
@@ -409,19 +409,6 @@ export function createSubtrack(
     });
   }
 
-  function sectorAt(dist: number): Sector | { surface: Surface } {
-    if (!sectors.length) return { surface: SURFACES.tarmac };
-    for (let i = 0; i < sectors.length; i++) {
-      const sector = sectors[i];
-      if (sector.startDist > sector.endDist) {
-        if (dist >= sector.startDist || dist < sector.endDist) return sector;
-      } else {
-        if (dist >= sector.startDist && dist < sector.endDist) return sector;
-      }
-    }
-    return { surface: SURFACES.tarmac };
-  }
-
   // LOOKUP GRID (perf): segment indices per SUB_CELL m square of their padded box, so
   // querySubtrack checks a handful of segments instead of every one. MEASURED: a shaded Test
   // Track ground tile cost 34 ms at phone-ish CPU speed.
@@ -442,8 +429,23 @@ export function createSubtrack(
         list.push(i);
       }
   });
-  return { pts: sampled, segs, totalDist, width, sectors, sectorAt, curvedKerbs, grid };
+  return { pts: sampled, segs, totalDist, width, sectors, sectorAt: sectorFinder(sectors),
+    curvedKerbs, grid };
 }
+
+/**
+ * The lookup of the sector at a distance along a track.
+ * @param sectors the track's sectors, in order
+ * @returns the lookup (past them all: plain tarmac)
+ */
+export const sectorFinder = (sectors: Sector[]): Subtrack['sectorAt'] => (dist) => {
+  for (const sector of sectors) {
+    const { startDist, endDist } = sector;
+    if (startDist > endDist ? dist >= startDist || dist < endDist
+      : dist >= startDist && dist < endDist) return sector;
+  }
+  return { surface: SURFACES.tarmac };
+};
 
 // GHOST SEGMENT (point-to-point stages, requirement: rally stages are circular often — they should
 // mostly be a LINE). The engine's roads are closed loops (distances wrap at the start line); a

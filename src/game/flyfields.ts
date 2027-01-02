@@ -11,6 +11,7 @@
 // drawn live, flat out while the layer covers it.
 import { FIX } from '../core/fixes.ts';
 import { takeAhead } from './flyahead.ts';
+import { frameStep, SLOW_FRAME_MS } from './flycatch.ts';
 import { noteWork } from '../render/flyview.ts';
 import { DAYLIGHT } from '../world/daylight.ts';
 import { levelSteps } from './racewarm.ts';
@@ -23,7 +24,7 @@ import { giveFrame, isCountryOn, landNow, movedLand } from '../world/countryside
 import { createFieldLayer } from './fieldlayer.ts';
 import { resetLookMs } from '../render/ground/flylook.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
-import { beginHand, endHand, handRoom, lagMetres, newHand, noteFrame, settleLayer, stepHand }
+import { beginHand, endHand, handRoom, lagMetres, newHand, settleLayer, stepHand }
   from './flyhand.ts';
 import { climbSouthY, denseLook, DENSE_FROM_ZOOM, noteSouth, paintDense, veilAt, VEIL_TOP_SHARE,
   warmHome } from './flydensework.ts';
@@ -50,10 +51,10 @@ const SHEETS_MOST = 11;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
 const LIVE_SLICE_MS = FIX.flyworld ? 4 : 6, COVER_SLICE_MS = FIX.flyworld ? 8 : 30;
 // ?flyworld: a frame this long is not made smooth by a thin slice: the ground is painted faster
-// (the mean of the last frames, each taken in by a share: one long frame is not a slow device)
-const SLOW_FRAME_MS = 50, SLOW_SLICE_MS = 40, FRAME_TAKE = 0.15;
+// (game/flycatch.ts SLOW_FRAME_MS: one long frame is not a slow device)
+const SLOW_SLICE_MS = 40;
 // ?flyworld: ms of work between two frames while the climb waits for its ground (after the tap)
-const READY_SLICE_MS = 20;
+const READY_SLICE_MS = 10;
 const CLIMB_CAP_MS = 1000;
 // the longest the cruise waits for its strips (a slow device), then the level is changed plainly
 const CRUISE_CAP_MS = 8000;
@@ -73,11 +74,8 @@ const HOLD_S = 0.5;
 // screens of strips past the take-over (the layer must not slow there; more than STRIPS_KEPT with
 // the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
-const FRAME_MAX_MS = 100;
 // ?flyworld: physics steps between a rival's thoughts, seen from high up (1/30 s)
 const THINK_STEPS = 4;
-// ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut
-const PAUSE_MAX_MS = 1000;
 // ?flywarm: ms and frames of live flight over the home before the denser sheet is put on the GPU
 const DENSE_WARM_MS = 300, DENSE_WARM_FRAMES = 12;
 
@@ -305,12 +303,8 @@ function step(now: number, pacedMs: number): void {
   const one = trip;
   if (!one) return;
   // (?flyworld: the browser's own frame times are rounded, which shakes an even motion)
-  const passed = FIX.flyworld ? pacedMs : now - one.lastMs;
-  const dt = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, passed));
+  const dt = frameStep(one, FIX.flyworld ? pacedMs : now - one.lastMs);
   one.lastMs = now;
-  one.phaseMs += dt;
-  one.frameMs += (Math.min(dt, SLOW_FRAME_MS * 3) - one.frameMs) * FRAME_TAKE;
-  noteFrame(one.hand, dt);
   if (one.phase === 'ready') stepReady(one);
   else if (one.phase === 'climb') stepClimb(one, dt);
   else if (one.phase === 'cruise' && !shared.flyCovers) stepCruise(one, dt);

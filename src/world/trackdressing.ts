@@ -46,8 +46,6 @@ const BIG_LAP_M = 2800;
 const BOARD_HALF_DEEP_M = 1.2;
 // m: a long board is kept this far from the road's and a lane's edge; the steps it is pushed out in
 const ROAD_KEEP_M = 2, PUSH_STEP_M = 1, PUSH_MAX_M = 16;
-// the levels laid (once each)
-const LAID = new WeakSet<Level>();
 
 /**
  * How the level is dressed: a stage, a rallycross track (or a joker lane) or a circuit.
@@ -229,8 +227,8 @@ function takeOldBoards(level: Level): Prop[] {
  * @param level the level
  */
 export function trackDressingPass(level: Level): void {
-  if (!FIX.trackdressing || !level.subtrack || LAID.has(level) || level._hw) return;
-  LAID.add(level);
+  if (!FIX.trackdressing || !level.subtrack || level._isDressed || level._hw) return;
+  level._isDressed = true;
   const olds = takeOldBoards(level);
   moveBoardsOffRoad(level);
   const kind = kindOf(level);
