@@ -77,12 +77,12 @@ try {
     && new Set(info.kinds).size >= 2);
   // (the results list, built from the race's own cars)
   await page.evaluate(async () => {
-    const race = await import('/src/menu/race.ts'), game = window.__game;
+    const { shared } = await import('/src/game/state.ts'), game = window.__game;
     const cars = [game.car, ...game.ai.map((entry) => entry.car)];
     const results = cars.map((car, at) => ({ car, player: at === 0, num: car.num ?? at,
       paint: car.spec.paint, pos: at + 1, time: 90 + at, penalty: 0, total: 90 + at, est: false,
       dnf: false, best: 30 + at * 0.1, laps: 3, jokers: 0, bill: 0, gap: at * 0.4 }));
-    race.showResultsTable(game.menu, { results, t: 100, endT: 100, laps: 3 },
+    shared.menu.results({ results, t: 100, endT: 100, laps: 3 },
       { name: 'TEST', restart() {}, tracks() {}, menu() {} });
   });
   await page.waitForTimeout(1500);
