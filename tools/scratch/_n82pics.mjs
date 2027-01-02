@@ -33,8 +33,14 @@ try {
   await page.waitForSelector('#menu button', { timeout: 300000 });
   await page.waitForTimeout(1500);
   await tap('TEST MODE'); await tap('CIRCUITS');
-  await page.locator('#menu button.card').first().click();
-  await page.waitForTimeout(1200);
+  // (down the lists to a track's setup)
+  for (let depth = 0; depth < 4 && !(await page.locator('#menu button', { hasText: 'VS AI' }).count());
+    depth++) {
+    console.log('buttons: ' + (await page.locator('#menu button').allTextContents()).join(' | '));
+    await page.locator('#menu button.card').first().click();
+    await page.waitForTimeout(1200);
+  }
+  await shot('0-setup');
   check('solo: no picker', (await page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' })
     .evaluateAll((els) => els.filter((el) => el.offsetParent).length)) === 0);
   await tap('VS AI');
