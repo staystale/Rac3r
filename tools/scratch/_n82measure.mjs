@@ -13,7 +13,7 @@ for (const kind of kinds) {
   for (let seed = 1; seed <= +seedCount; seed++) {
     const run = spawnSync(process.execPath, ['--import', './tools/lib/linkflags.mjs',
       'tools/aifieldcheck.mjs', level, 'hatch-rwd', '2', '5', String(seed), lapArg],
-    { env: { ...process.env, LINK: 'ai', KIND: kind }, encoding: 'utf8', maxBuffer: 1 << 28 });
+    { env: { ...process.env, LINK: 'ai', KIND: kind === 'TODAYS' ? '' : kind }, encoding: 'utf8', maxBuffer: 1 << 28 });
     const text = run.stdout || '';
     const head = text.split('\n').find((line) => line.includes('INCIDENTS'));
     if (!head) { console.log(`${kind || 'TODAYS'} seed ${seed}: no result ${run.stderr?.slice(-200)}`);
