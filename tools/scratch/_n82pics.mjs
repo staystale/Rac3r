@@ -1,0 +1,86 @@
+// _n82pics.mjs - ?behaviour: the Test setup's RACER BEHAVIOUR picker and MIXED's results line, at
+// 440x746 (scale 2): pictures in OUT (first argument), and the launch carries the choice.
+// Link switches from RAC3R_QUERY (the AI link's, plus behaviour).
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+
+const OUT = process.argv[2] || 'tools/scratch/n82pics';
+mkdirSync(OUT, { recursive: true });
+const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
+const context = await browser.newContext({ viewport: { width: 440, height: 746 },
+  deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await context.newPage(), errors = [];
+page.on('pageerror', (err) => errors.push(err.message));
+let bad = 0;
+const check = (name, ok, extra = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + name + extra);
+  if (!ok) bad++; };
+const shot = (tag) => page.screenshot({ path: `${OUT}/${tag}.png` });
+const tap = async (text) => {
+  await page.locator('#menu button', { hasText: text }).first().click();
+  await page.waitForTimeout(800);
+};
+const seeRow = () => page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' }).evaluate(
+  (el) => el.scrollIntoView({ block: 'center' }));
+try {
+  await page.goto(`${server.url}/?touch=1&menu=1&guide=0&loadscreen=0&noaudio=1${extraQuery()}`);
+  await page.waitForSelector('#menu button', { timeout: 300000 });
+  await page.waitForTimeout(1500);
+  await tap('TEST MODE'); await tap('CIRCUITS');
+  await page.locator('#menu button.card').first().click();
+  await page.waitForTimeout(1200);
+  check('solo: no picker', (await page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' })
+    .evaluateAll((els) => els.filter((el) => el.offsetParent).length)) === 0);
+  await tap('VS AI');
+  await seeRow();
+  const words = () => page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' }).textContent();
+  check('starts on TODAY\'S', (await words()).includes('TODAY'), ' ' + await words());
+  await shot('1-todays');
+  await tap('RACER BEHAVIOUR'); await seeRow();
+  check('steps to AMATEURS', (await words()).includes('AMATEURS'));
+  for (let step = 0; step < 2; step++) await tap('RACER BEHAVIOUR');
+  await seeRow();
+  check('DIRTY', (await words()).includes('DIRTY'));
+  await shot('2-dirty');
+  for (let step = 0; step < 4; step++) await tap('RACER BEHAVIOUR');
+  await seeRow();
+  check('MIXED', (await words()).includes('MIXED'));
+  await shot('3-mixed');
+  await tap('RACER BEHAVIOUR');
+  check('wraps to TODAY\'S', (await words()).includes('TODAY'));
+  for (let step = 0; step < 7; step++) await tap('RACER BEHAVIOUR');
+  check('kept as the choice', (await words()).includes('MIXED'));
+  await page.locator('#menu button.go, #menu button', { hasText: 'LAUNCH' }).first().click();
+  await page.waitForFunction('window.__game && window.__game.ai && window.__game.ai.length > 2',
+    null, { timeout: 300000 });
+  await page.waitForTimeout(3000);
+  const info = await page.evaluate(async () => {
+    const { shared } = await import('/src/game/state.ts');
+    const game = window.__game;
+    return { choice: shared.aiBehaviour, seed: shared.behaviourSeed,
+      kinds: game.ai.map((entry) => entry.car.behaviour) };
+  });
+  console.log(JSON.stringify(info));
+  check('the launch carries MIXED', info.choice === 'MIXED' && info.kinds.length >= 2
+    && new Set(info.kinds).size >= 2);
+  // (the results list, built from the race's own cars)
+  await page.evaluate(async () => {
+    const race = await import('/src/menu/race.ts'), game = window.__game;
+    const cars = [game.car, ...game.ai.map((entry) => entry.car)];
+    const results = cars.map((car, at) => ({ car, player: at === 0, num: car.num ?? at,
+      paint: car.spec.paint, pos: at + 1, time: 90 + at, penalty: 0, total: 90 + at, est: false,
+      dnf: false, best: 30 + at * 0.1, laps: 3, jokers: 0, bill: 0, gap: at * 0.4 }));
+    race.showResultsTable(game.menu, { results, t: 100, endT: 100, laps: 3 },
+      { name: 'TEST', restart() {}, tracks() {}, menu() {} });
+  });
+  await page.waitForTimeout(1500);
+  await shot('4-results');
+  console.log((await page.evaluate(() => document.querySelector('#menu').innerText)).replace(/\s+/g, ' '));
+} catch (err) {
+  console.log('FAIL script error: ' + err);
+  bad++;
+}
+check('no page errors', errors.length === 0, ' ' + errors.join(' | '));
+console.log(bad ? `FAILED ${bad}` : 'ALL OK');
+await browser.close();
+server.close?.();
+process.exit(bad ? 1 : 0);
