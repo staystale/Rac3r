@@ -47,7 +47,11 @@ const watchdog = setInterval(async () => {
   setTimeout(() => { if (isHung) { console.log('exit: hung'); process.exit(2); } }, 3000);
 }, 2000);
 const press = (pattern) => page.locator('button:visible', { hasText: pattern }).first()
-  .evaluate((el) => el.click());
+  .evaluate((el) => el.click(), null, { timeout: 20000 }).catch(async (error) => {
+    console.log('CANNOT PRESS', String(pattern), 'at step', step, '| screen:', await page.evaluate(() =>
+      document.body.innerText.replace(/\\s+/g, ' ').slice(0, 260)));
+    throw error;
+  });
 const has = (pattern) => page.locator('button:visible', { hasText: pattern }).count();
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText ?? '')
   .replace(/\s+/g, ' ').slice(0, 110));
