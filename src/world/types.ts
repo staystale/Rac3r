@@ -597,8 +597,8 @@ export interface Level {
   _line?: RacingLine;   // ai/line.ts racingLine: the racing line, cached
   // stagegen.ts addStageLevels: a rally stage, generated on first use (load.ts buildLevel)
   _build?: () => Level;
-  // a level built on first use: its lap, m, read before it is (the menu: levels/category.ts lapOf)
-  _lap?: () => number;
+  // its lap, m, read before it is built (the menu: levels/category.ts lapOf)
+  _lap?: () => number; _isSigned?: boolean; _isDressed?: boolean;   // (crestsigns, trackdressing)
   _branches?: Branches;   // ai/line.ts racingLine: the joker / start lane paths, cached
   // ai/line.ts racingLine: the lines by loose-ground margin band, and their branches
   _bandLines?: Map<number, { line: RacingLine; branches: Branches }>;

@@ -42,7 +42,8 @@ export interface HandState {
   /** ms of the ease gone (a long frame counts as at most two normal ones) */
   easedMs: number;
   calm: number;
-  /** ms: the frame length guessed from the frames seen, and the lag used (about one frame) */
+  /** ms: the last frame, the length guessed from those seen, the lag used (about one frame) */
+  lastMs: number;
   frameMs: number;
   lagMs: number;
   /** m the fields lead the live place by now, and at the start; s they are eased away over */
@@ -55,8 +56,8 @@ export interface HandState {
 
 /** @returns the hand-over's state before any frame */
 export const newHand = (): HandState => ({ isOn: false, frames: 0, ms: 0, easedMs: 0, calm: 0,
-  frameMs: START_FRAME_MS, lagMs: START_FRAME_MS, offsetM: 0, offsetFromM: 0, easeS: EASE_S,
-  availMs: 0 });
+  lastMs: 0, frameMs: START_FRAME_MS, lagMs: START_FRAME_MS, offsetM: 0, offsetFromM: 0,
+  easeS: EASE_S, availMs: 0 });
 
 /**
  * Takes a frame's length into the guess of the display lag.
@@ -64,6 +65,7 @@ export const newHand = (): HandState => ({ isOn: false, frames: 0, ms: 0, easedM
  * @param dtMs ms since the last frame
  */
 export function noteFrame(hand: HandState, dtMs: number): void {
+  hand.lastMs = dtMs;
   if (dtMs < 4 || dtMs > 100) return;
   hand.frameMs += (Math.min(dtMs, hand.frameMs * FRAME_SPIKE) - hand.frameMs) * FRAME_TAKE;
 }
@@ -142,7 +144,7 @@ export function stepHand(one: Trip, dtMs: number, rain: () => void): void {
   hand.frames++;
   hand.ms += dtMs;
   hand.easedMs += Math.min(dtMs, hand.frameMs * FRAME_SPIKE);
-  hand.calm = dtMs <= CALM_SHARE * hand.frameMs ? hand.calm + 1 : 0;
+  hand.calm = hand.lastMs <= CALM_SHARE * hand.frameMs ? hand.calm + 1 : 0;
   // (the lead goes down a smooth curve: the speed changes by degrees, not at once)
   const gone = Math.min(1, hand.easedMs / (hand.easeS * 1000));
   hand.offsetM = hand.offsetFromM * (1 - gone * gone * (3 - 2 * gone));

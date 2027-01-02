@@ -145,6 +145,18 @@ function dropLevel(entry: { level: object; stub: Record<string, unknown> }): voi
 }
 
 /**
+ * Drops built levels, least recently played first, until so many are left.
+ * @param most how many stay
+ * @param kept levels that stay whatever their age
+ */
+export function keepFewBuilt(most: number, kept: object[]): void {
+  for (let index = 0; index < built.length && built.length > most;) {
+    if (kept.includes(built[index].level)) index++;
+    else dropLevel(built.splice(index, 1)[0]);
+  }
+}
+
+/**
  * Before a new level is built for play: drops built levels, least recently played first (never
  * the one being left or the one coming), then cached pictures, while over the budget.
  * @param leaving the current level

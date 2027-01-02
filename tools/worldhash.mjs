@@ -19,7 +19,7 @@ addHighwayLevel();
 const SAVE_FILE = fileURLToPath(new URL('./.worldhash', import.meta.url));
 // fields skipped: lazy draw-time caches, never part of the built data (none found at load:
 // the names below are skipped only if a level happens to carry them)
-const SKIP_KEYS = new Set([]);
+const SKIP_KEYS = new Set(['_isSigned', '_isDressed']);   // (marks: the boards are laid)
 
 /**
  * Serialise any value to a stable string (sorted keys, rounded numbers, cycle-safe).
