@@ -3,7 +3,7 @@
 // next ones are picked early and built beside the game, in a worker (world/trackworker.ts), and
 // taken in while the home stands still: a flight finds its track built. One that comes too soon
 // lands on a track that is built already.
-import { makeRoom } from '../core/memorybudget.ts';
+import { keepFewBuilt, makeRoom } from '../core/memorybudget.ts';
 import { isHomeLevel } from '../story/homes.ts';
 import { unpackLevel } from '../world/levelpost.ts';
 import { catOf } from '../world/levels/category.ts';
@@ -19,6 +19,8 @@ import type { Level } from '../world/types.ts';
 const MENU_CATS = new Set(['circuits', 'ovals', 'rx']);
 // tracks kept ready for the next flights, and how many of the last ones are not picked again
 const READY_MOST = 2, NOT_AGAIN = 8;
+// levels kept built (2-18 MB each, 3 on average: MEASURED, all of the menu's tracks)
+const BUILT_MOST = 8;
 // ms the menu or the home has run before a track is asked for
 const SETTLE_MS = 1000;
 const WORKER_URL = './__trackworker.js';
@@ -115,6 +117,7 @@ function takeIn(): void {
   if (level._build) {
     makeRoom(LEVEL, level);
     unpackLevel(level, posted);
+    keepFewBuilt(BUILT_MOST, [LEVEL, level, ...ready]);
   }
   ready.push(level);
   if (ready.length >= READY_MOST) endWorker();
