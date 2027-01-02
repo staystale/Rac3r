@@ -19,7 +19,7 @@ import type { SetupState } from './menutypes.ts';
  * @param get reads the chosen preset
  * @param set stores the chosen preset
  */
-function addChoiceRow(menu: Menu, panel: HTMLElement, label: string, choices: [string, string][],
+export function addChoiceRow(menu: Menu, panel: HTMLElement, label: string, choices: [string, string][],
   get: () => string, set: (preset: string) => void) {
   const row = addElement(panel, 'div', '', 'row');
   const nameOf = () => (choices.find(([, preset]) => preset === get()) ?? choices[0])[0];

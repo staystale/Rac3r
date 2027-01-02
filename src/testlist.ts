@@ -14,6 +14,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'behaviour', added: '2027-01-02', name: 'Racer behaviour (?behaviour=1)',
+    where: 'AI link + &behaviour=1: TEST MODE, a circuit, VS AI, RACER BEHAVIOUR under the AI rows',
+    try: 'Tap the button through the types, race each one; MIXED: the results list who was what.',
+    wrong: 'TODAY\'S driving changed, a type that drives like another, a crash or hitch.' },
   { id: 'homegarage', added: '2026-12-30', name: 'Garages, castle 250 (?homegarage=1)',
     where: 'Story link + &homebuy=1&owncards=1&homegarage=1: detached, mansion, Carstle',
     try: 'Tap the garage: tyre rack.', wrong: 'Pop-in, a car drawn twice, a hitch.' },

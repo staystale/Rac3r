@@ -32,6 +32,7 @@ import { FIX } from '../core/fixes.ts';
 import { addWarmerRow } from './warmerrow.ts';
 import { addRankRow, launchTune, rankAfterPanel, shownTune } from './rankrow.ts';
 import { addLimitRows, launchLimits } from './limitrow.ts';
+import { addBehaviourRow, launchBehaviour } from './behaviourrow.ts';
 
 // WEATHER: follow the SEASON (its chances; it can change in the race) or a fixed sky
 const WEATHER_MODES = [['season', 'SEASON'], ['dry', 'DRY'], ['hot', 'HOT'],
@@ -200,6 +201,7 @@ function addOpponentCountRows(menu: Menu, panel: HTMLElement, state: SetupState)
   if (FIX.rankslider) addDifficultyRow(menu, panel, state);
   addRankRow(menu, panel, state, addSetupSlider);
   addLimitRows(menu, panel, state);
+  addBehaviourRow(menu, panel, state);
 }
 
 /**
@@ -274,6 +276,7 @@ function paintSetupOpponents(state: SetupState) {
   if (wid.rRow) wid.rRow.style.display = display;
   wid.rPaint?.();
   wid.lPaint?.();
+  wid.bhPaint?.();
   if (wid.nLbl) wid.nLbl.textContent = state.aiN + (state.aiN === 1 ? ' AI CAR' : ' AI CARS');
   if (wid.dHead) wid.dHead.style.display = display;
   wid.dRow.style.display = display;
@@ -439,6 +442,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         scenery: state.scenery ?? null,
         aiCars: state.aiCars, aiTune: launchTune(state, aiPanel(menu)),
         ...launchLimits(state),
+        ...launchBehaviour(state),
         ...(state.weather ? { weather: state.weather } : {}),
         ...(state.time !== undefined ? { time: state.time } : {}),
         ...learnerOpts(menu, level, state),
@@ -510,10 +514,10 @@ const isStage = (level: Level): boolean => !!level.stage || !!level.gen;
  * @returns the choices
  */
 function setupChoices(state: SetupState): Partial<SetupState> {
-  const { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
-    rxRace, laps, time, aiTune, finish, ghost, pits, rank } = state;
-  return { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
-    rxRace, laps, time, aiTune, finish, ghost, pits, rank };
+  const { road, scenery, traffic, litter, mix, driving, behaviour, learners, opponents, aiN, diff,
+    aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank } = state;
+  return { road, scenery, traffic, litter, mix, driving, behaviour, learners, opponents, aiN, diff,
+    aiCars, rxRace, laps, time, aiTune, finish, ghost, pits, rank };
 }
 
 /**

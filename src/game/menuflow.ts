@@ -347,6 +347,8 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiLimits = FIX.testlimits ? opts.aiLimits ?? null : null;
   shared.aiFront = opts.aiFront ?? null;
   shared.aiTypes = opts.aiTypes ?? null;
+  shared.aiBehaviour = FIX.behaviour ? opts.behaviour ?? '' : '';
+  shared.behaviourSeed = opts.behaviourSeed;
   shared.fixedSlot = opts.gridSlot ?? null;
   shared.aiLine = opts.aiLine ?? null;
   shared.warmRace = shared.warmArm;
