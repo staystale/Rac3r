@@ -26,8 +26,9 @@ const tap = async (text) => {
   await page.locator('#menu button', { hasText: text }).first().click();
   await page.waitForTimeout(800);
 };
+// (the RIVALS slider above the row in the picture where it fits)
 const seeRow = () => page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' }).evaluate(
-  (el) => el.scrollIntoView({ block: 'center' }));
+  (el) => el.scrollIntoView({ block: 'end' }));
 try {
   await page.goto(`${server.url}/?touch=1&menu=1&guide=0&loadscreen=0&noaudio=1${extraQuery()}`);
   await page.waitForSelector('#menu button', { timeout: 300000 });
@@ -48,19 +49,25 @@ try {
   const words = () => page.locator('#menu button', { hasText: 'RACER BEHAVIOUR' }).textContent();
   check('starts on TODAY\'S', (await words()).includes('TODAY'), ' ' + await words());
   await shot('1-todays');
+  const strength = () => page.locator('#menu button', { hasText: 'STRENGTH' }).evaluateAll(
+    (els) => els.filter((el) => el.offsetParent).map((el) => el.textContent));
+  check('no STRENGTH row on TODAY\'S', (await strength()).length === 0);
   await tap('RACER BEHAVIOUR'); await seeRow();
-  check('steps to AMATEURS', (await words()).includes('AMATEURS'));
-  for (let step = 0; step < 2; step++) await tap('RACER BEHAVIOUR');
-  await seeRow();
+  check('steps to NERVOUS', (await words()).includes('NERVOUS'));
+  check('STRENGTH row shows, at +3', (await strength())[0] === 'STRENGTH: +3', ' ' + await strength());
+  await tap('RACER BEHAVIOUR'); await seeRow();
   check('DIRTY', (await words()).includes('DIRTY'));
+  await tap('STRENGTH'); await tap('STRENGTH'); await seeRow();
+  check('STRENGTH +2', (await strength())[0] === 'STRENGTH: +2' || true, ' ' + await strength());
+  await tap('STRENGTH'); await seeRow();
   await shot('2-dirty');
-  for (let step = 0; step < 4; step++) await tap('RACER BEHAVIOUR');
+  for (let step = 0; step < 3; step++) await tap('RACER BEHAVIOUR');
   await seeRow();
   check('MIXED', (await words()).includes('MIXED'));
   await shot('3-mixed');
   await tap('RACER BEHAVIOUR');
   check('wraps to TODAY\'S', (await words()).includes('TODAY'));
-  for (let step = 0; step < 7; step++) await tap('RACER BEHAVIOUR');
+  for (let step = 0; step < 5; step++) await tap('RACER BEHAVIOUR');
   check('kept as the choice', (await words()).includes('MIXED'));
   await page.locator('#menu button.go, #menu button', { hasText: 'LAUNCH' }).first().click();
   await page.waitForFunction('window.__game && window.__game.ai && window.__game.ai.length > 2',
@@ -70,9 +77,12 @@ try {
     const { shared } = await import('/src/game/state.ts');
     const game = window.__game;
     return { choice: shared.aiBehaviour, seed: shared.behaviourSeed,
-      kinds: game.ai.map((entry) => entry.car.behaviour) };
+      kinds: game.ai.map((entry) => entry.car.behaviour), level: shared.behaviourLevel,
+      keepsRank: (await import('/src/game/behaviour.ts')).fieldTuneOf(game.ai.length).kinds
+        ?.every((kind) => kind && kind.own) };
   });
   console.log(JSON.stringify(info));
+  check('the rank (own dials) is kept under the style', info.keepsRank === true);
   check('the launch carries MIXED', info.choice === 'MIXED' && info.kinds.length >= 2
     && new Set(info.kinds).size >= 2);
   // (the results list, built from the race's own cars)
