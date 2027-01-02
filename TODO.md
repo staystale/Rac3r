@@ -90,6 +90,9 @@
   everything, just not overwhelming, and it needs to build up ... as if you're going to play it for the
   first time and it's going to force you through ... show them things in stages." The highway card is
   wrong, fix it. Plan and pictures first. (n79)
+      STATE: plan written (branch worker/n79-help, docs/specs/new-player-help.md): 16 cards before the
+      first metre become 3, 57 to the end of the first highway run become 27 to 32. Cards being
+      corrected, then pictures and plan to him.
   (1b) HIGHWAY NAMES: countryside HIGHWAY TO HULL, desert DEAF VALLEY, city GETAWAY STOCKHOLM; today
   all three say Hull. (n80)
   (2) IMPOUNDED: "a car that has fines on it for the police or whatever should be impounded and marked
